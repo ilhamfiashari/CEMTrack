@@ -100,9 +100,25 @@ class ChemTrackingController extends Controller
 
         switch ($period) {
             case 'weekly':
-                $start = $date->copy()->startOfWeek();
-                $end = $date->copy()->endOfWeek();
-                $subPeriods = 7; // days
+                $dayOfMonth = $date->day;
+                $monthStart = $date->copy()->startOfMonth();
+                if ($dayOfMonth <= 7) {
+                    $start = $monthStart;
+                    $end = $start->copy()->addDays(6)->endOfDay();
+                    $subPeriods = 7;
+                } elseif ($dayOfMonth <= 14) {
+                    $start = $monthStart->copy()->addDays(7);
+                    $end = $start->copy()->addDays(6)->endOfDay();
+                    $subPeriods = 7;
+                } elseif ($dayOfMonth <= 21) {
+                    $start = $monthStart->copy()->addDays(14);
+                    $end = $start->copy()->addDays(6)->endOfDay();
+                    $subPeriods = 7;
+                } else {
+                    $start = $monthStart->copy()->addDays(21);
+                    $end = $monthStart->copy()->endOfMonth();
+                    $subPeriods = $start->diffInDays($end) + 1;
+                }
                 break;
             case 'monthly':
                 $start = $date->copy()->startOfMonth();
@@ -166,15 +182,34 @@ class ChemTrackingController extends Controller
     private function getTrendData($user, $period, $date)
     {
         $trend = [];
+
+        if ($period === 'weekly') {
+            $monthStart = $date->copy()->startOfMonth();
+            for ($w = 1; $w <= 4; $w++) {
+                $pStart = $monthStart->copy()->addDays(($w - 1) * 7);
+                if ($w === 4) {
+                    $pEnd = $monthStart->copy()->endOfMonth();
+                } else {
+                    $pEnd = $pStart->copy()->addDays(6)->endOfDay();
+                }
+
+                $val = $user->chemTrackings()
+                    ->whereBetween('created_at', [$pStart, $pEnd])
+                    ->sum('co2');
+
+                $trend[] = [
+                    'label' => 'Minggu ' . $w,
+                    'value' => $val
+                ];
+            }
+            return $trend;
+        }
+
         for ($i = 3; $i >= 0; $i--) {
             $currentDate = $date->copy();
             $label = '';
             
-            if ($period === 'weekly') {
-                $pStart = $currentDate->subWeeks($i)->startOfWeek();
-                $pEnd = $pStart->copy()->endOfWeek();
-                $label = 'W' . $pStart->weekOfYear;
-            } elseif ($period === 'monthly') {
+            if ($period === 'monthly') {
                 $pStart = $currentDate->subMonths($i)->startOfMonth();
                 $pEnd = $pStart->copy()->endOfMonth();
                 $label = $pStart->format('M');
