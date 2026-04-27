@@ -19,4 +19,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/chem-track', [ChemTrackingController::class, 'store']);
     Route::get('/history', [ChemTrackingController::class, 'history']);
+
+    // Admin routes
+    Route::middleware('admin')->prefix('admin')->group(function () {
+        Route::get('/dashboard', [\App\Http\Controllers\Api\AdminController::class, 'dashboard']);
+        Route::get('/users', [\App\Http\Controllers\Api\AdminController::class, 'users']);
+        Route::get('/users/search', [\App\Http\Controllers\Api\AdminController::class, 'searchUsers']);
+    });
 });
