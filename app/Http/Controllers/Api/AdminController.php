@@ -11,9 +11,6 @@ use Illuminate\Support\Facades\DB;
 
 class AdminController extends Controller
 {
-    // Batas emisi eco score (dalam gram). User dengan emisi >= nilai ini mendapat skor 0%.
-    const ECO_SCORE_BASELINE = 50000; // 50kg dalam gram
-
     // Jumlah hari tidak aktif untuk dianggap churn.
     const CHURN_DAYS = 60;
 
@@ -55,12 +52,20 @@ class AdminController extends Controller
             $totalCo2 = $user->chemTrackings->sum('co2');
             $totalDistance = $user->chemTrackings->sum('distance');
 
+            $totalE = $user->chemTrackings->sum(function($t) {
+                return ($t->ch4 * 27.2) + ($t->n2o * 273) + ($t->co2 * 0.1);
+            });
+            $totalBaseline = $user->chemTrackings->sum(function($t) {
+                $isDiesel = str_contains(strtolower($t->fuel_type), 'diesel');
+                return $t->distance * ($isDiesel ? 5.83 : 2.11);
+            });
+
             return [
                 'name' => $user->name,
                 'email' => $user->email,
                 'total_co2_kg' => $this->formatNumber($totalCo2 / 1000),
                 'total_distance_km' => $this->formatNumber($totalDistance),
-                'eco_score' => $this->formatNumber($this->calculateEcoScore($totalCo2))
+                'eco_score' => $this->formatNumber($this->calculateEcoScore($totalE, $totalBaseline))
             ];
         });
 
@@ -101,12 +106,20 @@ class AdminController extends Controller
             $totalCo2 = $user->chemTrackings->sum('co2');
             $totalDistance = $user->chemTrackings->sum('distance');
 
+            $totalE = $user->chemTrackings->sum(function($t) {
+                return ($t->ch4 * 27.2) + ($t->n2o * 273) + ($t->co2 * 0.1);
+            });
+            $totalBaseline = $user->chemTrackings->sum(function($t) {
+                $isDiesel = str_contains(strtolower($t->fuel_type), 'diesel');
+                return $t->distance * ($isDiesel ? 5.83 : 2.11);
+            });
+
             return [
                 'name' => $user->name,
                 'email' => $user->email,
                 'total_co2_kg' => $this->formatNumber($totalCo2 / 1000),
                 'total_distance_km' => $this->formatNumber($totalDistance),
-                'eco_score' => $this->formatNumber($this->calculateEcoScore($totalCo2))
+                'eco_score' => $this->formatNumber($this->calculateEcoScore($totalE, $totalBaseline))
             ];
         });
 
@@ -132,25 +145,35 @@ class AdminController extends Controller
         $currQuery = ChemTracking::whereBetween('created_at', [$start, $end]);
         if ($vehicleId) $currQuery->where('vehicle_id', $vehicleId);
         
-        $currEmissions = (clone $currQuery)->sum('co2');
-        $currUserCount = (clone $currQuery)->distinct('user_id')->count('user_id');
-        $currAvgEmission = $currUserCount > 0 ? ($currEmissions / $currUserCount) : 0;
+        $currStats = (clone $currQuery)->select(
+            DB::raw('SUM(co2) as total_co2'),
+            DB::raw('COUNT(DISTINCT user_id) as user_count'),
+            DB::raw('AVG(distance) as avg_distance'),
+            DB::raw('SUM((COALESCE(ch4, 0) * 27.2) + (COALESCE(n2o, 0) * 273) + (COALESCE(co2, 0) * 0.1)) as total_e'),
+            DB::raw('SUM(CASE WHEN LOWER(fuel_type) LIKE "%diesel%" THEN distance * 5.83 ELSE distance * 2.11 END) as total_baseline')
+        )->first();
         
+        $currAvgEmission = ($currStats && $currStats->user_count > 0) ? ($currStats->total_co2 / $currStats->user_count) : 0;
         $currNewUsers = User::where('role', 'user')->whereBetween('created_at', [$start, $end])->count();
-        $currAvgDistance = (clone $currQuery)->avg('distance') ?? 0;
-        $currEcoScore = $this->calculateEcoScore($currAvgEmission);
+        $currAvgDistance = $currStats->avg_distance ?? 0;
+        $currEcoScore = $this->calculateEcoScore($currStats->total_e ?? 0, $currStats->total_baseline ?? 0);
 
         // Previous Stats
         $prevQuery = ChemTracking::whereBetween('created_at', [$prevStart, $prevEnd]);
         if ($vehicleId) $prevQuery->where('vehicle_id', $vehicleId);
 
-        $prevEmissions = (clone $prevQuery)->sum('co2');
-        $prevUserCount = (clone $prevQuery)->distinct('user_id')->count('user_id');
-        $prevAvgEmission = $prevUserCount > 0 ? ($prevEmissions / $prevUserCount) : 0;
+        $prevStats = (clone $prevQuery)->select(
+            DB::raw('SUM(co2) as total_co2'),
+            DB::raw('COUNT(DISTINCT user_id) as user_count'),
+            DB::raw('AVG(distance) as avg_distance'),
+            DB::raw('SUM((COALESCE(ch4, 0) * 27.2) + (COALESCE(n2o, 0) * 273) + (COALESCE(co2, 0) * 0.1)) as total_e'),
+            DB::raw('SUM(CASE WHEN LOWER(fuel_type) LIKE "%diesel%" THEN distance * 5.83 ELSE distance * 2.11 END) as total_baseline')
+        )->first();
         
+        $prevAvgEmission = ($prevStats && $prevStats->user_count > 0) ? ($prevStats->total_co2 / $prevStats->user_count) : 0;
         $prevNewUsers = User::where('role', 'user')->whereBetween('created_at', [$prevStart, $prevEnd])->count();
-        $prevAvgDistance = (clone $prevQuery)->avg('distance') ?? 0;
-        $prevEcoScore = $this->calculateEcoScore($prevAvgEmission);
+        $prevAvgDistance = $prevStats->avg_distance ?? 0;
+        $prevEcoScore = $this->calculateEcoScore($prevStats->total_e ?? 0, $prevStats->total_baseline ?? 0);
 
         return [
             'avg_emission' => [
@@ -253,9 +276,10 @@ class AdminController extends Controller
         return ($change > 0 ? '+' : '') . number_format($change, 1, '.', '');
     }
 
-    private function calculateEcoScore($totalCo2)
+    private function calculateEcoScore($totalE, $totalBaseline)
     {
-        return max(0, min(100, 100 - ($totalCo2 / self::ECO_SCORE_BASELINE * 100)));
+        if ($totalBaseline <= 0) return 100;
+        return max(0, min(100, 100 * (1 - ($totalE / $totalBaseline))));
     }
 
     private function formatNumber($value)
