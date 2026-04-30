@@ -7,6 +7,11 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\URL;
+use App\Mail\ResetPasswordMail;
+use Carbon\Carbon;
 
 class AuthController extends Controller
 {
@@ -141,9 +146,71 @@ class AuthController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        // For now, just return a success message as requested for basic logic
-        return response()->json([
-            'message' => 'Password reset link has been sent to your email.'
+        $user = User::where('email', $request->email)->first();
+        
+        // Enkripsi ID user dan tambahkan timestamp untuk keamanan
+        $encryptedData = Crypt::encrypt([
+            'user_id' => $user->id,
+            'expires' => Carbon::now()->addMinutes(60)->timestamp
         ]);
+
+        // Generate signed URL agar tidak bisa dimanipulasi
+        $resetUrl = URL::temporarySignedRoute(
+            'password.reset',
+            now()->addMinutes(60),
+            ['token' => $encryptedData]
+        );
+
+        Mail::to($user->email)->send(new ResetPasswordMail($resetUrl, $user->name));
+
+        return response()->json([
+            'message' => '/forgot-password.'
+        ]);
+    }
+
+    public function showResetForm(Request $request, $token)
+    {
+        // Validasi signature URL (otomatis dilakukan oleh middleware signed jika didaftarkan, 
+        // tapi kita cek manual jika tidak pakai middleware)
+        if (!$request->hasValidSignature()) {
+            abort(403, 'Link reset password tidak valid atau sudah kadaluarsa.');
+        }
+
+        return view('auth.reset-password', ['token' => $token]);
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'token' => 'required',
+            'password' => 'required|string|min:8|confirmed',
+        ]);
+
+        if ($validator->fails()) {
+            return back()->withErrors($validator)->withInput();
+        }
+
+        try {
+            $data = Crypt::decrypt($request->token);
+            
+            // Cek kadaluarsa manual (tambahan selain signed route)
+            if (Carbon::now()->timestamp > $data['expires']) {
+                return back()->withErrors(['token' => 'Link reset password sudah kadaluarsa.']);
+            }
+
+            $user = User::find($data['user_id']);
+            if (!$user) {
+                return back()->withErrors(['token' => 'User tidak ditemukan.']);
+            }
+
+            $user->update([
+                'password' => Hash::make($request->password)
+            ]);
+
+            return back()->with('status', 'Password berhasil diperbarui! Silakan login kembali melalui aplikasi.');
+
+        } catch (\Exception $e) {
+            return back()->withErrors(['token' => 'Link reset tidak valid.']);
+        }
     }
 }
