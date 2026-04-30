@@ -43,27 +43,74 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'email' => 'required|string|email',
-            'password' => 'required|string',
-        ]);
+        $authType = $request->input('auth_type', 'normal');
 
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
+        if ($authType === 'normal') {
+            $validator = Validator::make($request->all(), [
+                'email' => 'required|string|email',
+                'password' => 'required|string',
+            ]);
 
-        $user = User::where('email', $request->email)->first();
+            if ($validator->fails()) {
+                return response()->json(['errors' => $validator->errors()], 422);
+            }
 
-        if (!$user) {
-            return response()->json([
-                'message' => 'Email atau password salah'
-            ], 401);
-        }
+            $user = User::where('email', $request->email)->first();
 
-        if (!Hash::check($request->password, $user->password)) {
-            return response()->json([
-                'message' => 'Email atau password salah'
-            ], 401);
+            if (!$user || !$user->password || !Hash::check($request->password, $user->password)) {
+                return response()->json([
+                    'message' => 'Email atau password salah'
+                ], 401);
+            }
+        } else {
+            // Social Login (Google/Facebook)
+            $validator = Validator::make($request->all(), [
+                'email' => 'required|string|email',
+                'name' => 'required|string',
+                'user_name' => 'required|string',
+                'provider' => 'required|string',
+                'provider_id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json(['errors' => $validator->errors()], 422);
+            }
+
+            $user = User::where('email', $request->email)->first();
+
+            if ($user) {
+                // If user exists and has a password, it means they registered via normal method
+                if ($user->password) {
+                    return response()->json([
+                        'message' => 'Email sudah terdaftar, silakan login menggunakan password'
+                    ], 422);
+                }
+                
+                // If user exists and no password, it means they are a social user
+                $user->update([
+                    'provider' => $request->provider,
+                    'provider_id' => $request->provider_id,
+                ]);
+            } else {
+                // Check if user_name is unique before creating
+                $existingUserName = User::where('user_name', $request->user_name)->first();
+                if ($existingUserName) {
+                    return response()->json([
+                        'errors' => ['user_name' => ['Username sudah digunakan.']]
+                    ], 422);
+                }
+
+                // Register new social user
+                $user = User::create([
+                    'name' => $request->name,
+                    'user_name' => $request->user_name,
+                    'email' => $request->email,
+                    'password' => null,
+                    'provider' => $request->provider,
+                    'provider_id' => $request->provider_id,
+                    'role' => 'user',
+                ]);
+            }
         }
 
         $token = $user->createToken('auth_token')->plainTextToken;
