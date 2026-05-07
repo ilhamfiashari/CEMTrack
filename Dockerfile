@@ -1,4 +1,7 @@
- FROM php:8.3-fpm
+FROM php:8.3-fpm
+
+LABEL author="Nurramware"
+LABEL website="nurramdanif.vercel.app"
 
 RUN apt-get update && apt-get install -y \
     git curl zip unzip libonig-dev libxml2-dev libzip-dev libicu-dev \
