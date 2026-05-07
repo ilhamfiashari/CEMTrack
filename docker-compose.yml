@@ -27,11 +27,11 @@ services:
       - APP_TIMEZONE=Asia/Jakarta
       - APP_LOCALE=id
 
-      networks:
-        - chem_track
+    networks:
+      - chem_track
       
-      depends_on:
-        - db
+    depends_on:
+      - db
 
   nginx:
     image: nginx:alpine
