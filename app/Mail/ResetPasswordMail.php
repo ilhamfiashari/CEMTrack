@@ -30,7 +30,7 @@ class ResetPasswordMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Reset Password ChemTack',
+            subject: 'Reset Password ChemTrack',
         );
     }
 

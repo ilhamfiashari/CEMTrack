@@ -11,11 +11,11 @@
 <body>
     <div class="container">
         <h2>Halo, {{ $name }}!</h2>
-        <p>Kami menerima permintaan untuk mereset password akun ChemTack Anda. Silakan klik tombol di bawah ini untuk melanjutkan:</p>
+        <p>Kami menerima permintaan untuk mereset password akun ChemTrack Anda. Silakan klik tombol di bawah ini untuk melanjutkan:</p>
         <a href="{{ $resetUrl }}" class="button">Reset Password</a>
         <p>Jika Anda tidak merasa melakukan permintaan ini, abaikan email ini.</p>
         <div class="footer">
-            &copy; {{ date('Y') }} ChemTack. All rights reserved.
+            &copy; {{ date('Y') }} ChemTrack. All rights reserved.
         </div>
     </div>
 </body>
