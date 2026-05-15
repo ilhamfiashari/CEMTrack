@@ -21,13 +21,15 @@ class AdminController extends Controller
     {
         $period = $request->query('period', '7days');
         $vehicleId = $request->query('vehicle_id');
+        $date = Carbon::now();
 
         [$start, $end, $prevStart, $prevEnd, $periodDays] = $this->getPeriodRange($period);
 
         return response()->json([
             'summary' => $this->getSummary(),
             'stats' => $this->getStats($start, $end, $prevStart, $prevEnd, $vehicleId),
-            'distribution' => $this->getDistribution($start, $end, $vehicleId, $periodDays)
+            'distribution' => $this->getDistribution($start, $end, $vehicleId, $periodDays),
+            'history' => $this->getAggregatedHistoryData($period, $date, $vehicleId)
         ]);
     }
 
@@ -233,23 +235,202 @@ class AdminController extends Controller
         ];
     }
 
+    private function getAggregatedHistoryData($period, $date, $vehicleId = null)
+    {
+        $query = ChemTracking::query();
+        if ($vehicleId) {
+            $query->where('vehicle_id', $vehicleId);
+        }
+
+        $subPeriods = 0;
+        $start = null;
+        $end = null;
+
+        switch ($period) {
+            case '7days':
+                $dayOfMonth = $date->day;
+                $monthStart = $date->copy()->startOfMonth();
+                if ($dayOfMonth <= 7) {
+                    $start = $monthStart;
+                    $end = $start->copy()->addDays(6)->endOfDay();
+                    $subPeriods = 7;
+                } elseif ($dayOfMonth <= 14) {
+                    $start = $monthStart->copy()->addDays(7);
+                    $end = $start->copy()->addDays(6)->endOfDay();
+                    $subPeriods = 7;
+                } elseif ($dayOfMonth <= 21) {
+                    $start = $monthStart->copy()->addDays(14);
+                    $end = $start->copy()->addDays(6)->endOfDay();
+                    $subPeriods = 7;
+                } else {
+                    $start = $monthStart->copy()->addDays(21);
+                    $end = $monthStart->copy()->endOfMonth();
+                    $subPeriods = $start->diffInDays($end) + 1;
+                }
+                break;
+            case 'monthly':
+                $start = $date->copy()->startOfMonth();
+                $end = $date->copy()->endOfMonth();
+                $subPeriods = $date->daysInMonth;
+                break;
+            case 'yearly':
+                $start = $date->copy()->startOfYear();
+                $end = $date->copy()->endOfYear();
+                $subPeriods = 365;
+                break;
+            default:
+                // Default 7 days
+                $start = $date->copy()->subDays(6)->startOfDay();
+                $end = $date->copy()->endOfDay();
+                $subPeriods = 7;
+        }
+
+        $trackings = $query->whereBetween('created_at', [$start, $end])->with('vehicle')->get();
+        $totalCo2 = $trackings->sum('co2');
+        $avgCo2PerDay = $subPeriods > 0 ? $totalCo2 / $subPeriods : 0;
+        
+        $activeVehiclesCount = $trackings->unique('vehicle_id')->count();
+        $trendData = $this->getTrendDataForHistory($period, $date, $vehicleId);
+        $emissionsPerVehicle = $this->getEmissionsPerVehicle($trackings, $totalCo2);
+
+        return [
+            'period' => $period,
+            'total_co2' => $totalCo2,
+            'avg_co2_per_day' => round($avgCo2PerDay, 4),
+            'active_vehicles' => $activeVehiclesCount,
+            'trend_emisi_co2' => $trendData,
+            'emisi_per_kendaraan' => $emissionsPerVehicle
+        ];
+    }
+
+    private function getTrendDataForHistory($period, $date, $vehicleId = null)
+    {
+        $trend = [];
+        $baseQuery = ChemTracking::query();
+        if ($vehicleId) {
+            $baseQuery->where('vehicle_id', $vehicleId);
+        }
+
+        if ($period === '7days') {
+            $monthStart = $date->copy()->startOfMonth();
+            for ($w = 1; $w <= 4; $w++) {
+                $pStart = $monthStart->copy()->addDays(($w - 1) * 7);
+                if ($w === 4) {
+                    $pEnd = $monthStart->copy()->endOfMonth();
+                } else {
+                    $pEnd = $pStart->copy()->addDays(6)->endOfDay();
+                }
+
+                $val = (clone $baseQuery)
+                    ->whereBetween('created_at', [$pStart, $pEnd])
+                    ->sum('co2');
+
+                $trend[] = [
+                    'label' => 'Minggu ' . $w,
+                    'value' => $val
+                ];
+            }
+            return $trend;
+        }
+
+        for ($i = 3; $i >= 0; $i--) {
+            $currentDate = $date->copy();
+            $label = '';
+            
+            if ($period === 'monthly') {
+                $pStart = $currentDate->subMonths($i)->startOfMonth();
+                $pEnd = $pStart->copy()->endOfMonth();
+                $label = $pStart->format('M');
+            } elseif ($period === 'yearly') {
+                $pStart = $currentDate->subYears($i)->startOfYear();
+                $pEnd = $pStart->copy()->endOfYear();
+                $label = $pStart->format('Y');
+            } else {
+                // Rolling 7-day windows for default/7days
+                $pEnd = $currentDate->subDays($i * 7)->endOfDay();
+                $pStart = $pEnd->copy()->subDays(6)->startOfDay();
+                $label = $pStart->format('d/m');
+            }
+
+            $val = (clone $baseQuery)
+                ->whereBetween('created_at', [$pStart, $pEnd])
+                ->sum('co2');
+            
+            $trend[] = [
+                'label' => $label,
+                'value' => $val
+            ];
+        }
+        return $trend;
+    }
+
+    private function getEmissionsPerVehicle($trackings, $totalCo2Overall)
+    {
+        $grouped = $trackings->groupBy('vehicle_id');
+        $result = [];
+
+        foreach ($grouped as $vehicleId => $items) {
+            $vehicle = $items->first()->vehicle;
+            $totalCo2 = $items->sum('co2');
+            $percentage = $totalCo2Overall > 0 ? ($totalCo2 / $totalCo2Overall) * 100 : 0;
+
+            $result[] = [
+                'nama_kendaraan' => $vehicle ? $vehicle->vehicle_name : 'Unknown',
+                'jarak' => $items->sum('distance'),
+                'total_perjalanan' => $items->count(),
+                'total_co2' => $totalCo2,
+                'persentase' => round($percentage, 2) . '%'
+            ];
+        }
+
+        return $result;
+    }
+
     private function getPeriodRange($period)
     {
-        $end = Carbon::now()->endOfDay();
+        $date = Carbon::now();
+        $end = $date->copy()->endOfDay();
         $start = null;
         $prevEnd = null;
         $prevStart = null;
         $periodDays = 0;
 
-        if ($period === 'monthly') {
-            $start = Carbon::now()->startOfMonth();
-            $periodDays = Carbon::now()->daysInMonth;
+        if ($period === '7days') {
+            $dayOfMonth = $date->day;
+            $monthStart = $date->copy()->startOfMonth();
+            if ($dayOfMonth <= 7) {
+                $start = $monthStart;
+                $end = $start->copy()->addDays(6)->endOfDay();
+            } elseif ($dayOfMonth <= 14) {
+                $start = $monthStart->copy()->addDays(7);
+                $end = $start->copy()->addDays(6)->endOfDay();
+            } elseif ($dayOfMonth <= 21) {
+                $start = $monthStart->copy()->addDays(14);
+                $end = $start->copy()->addDays(6)->endOfDay();
+            } else {
+                $start = $monthStart->copy()->addDays(21);
+                $end = $monthStart->copy()->endOfMonth();
+            }
+            $periodDays = $start->diffInDays($end) + 1;
             
-            $prevStart = Carbon::now()->subMonth()->startOfMonth();
-            $prevEnd = Carbon::now()->subMonth()->endOfMonth();
+            $prevEnd = $start->copy()->subSecond();
+            $prevStart = $prevEnd->copy()->subDays($periodDays - 1)->startOfDay();
+        } elseif ($period === 'monthly') {
+            $start = $date->copy()->startOfMonth();
+            $periodDays = $date->daysInMonth;
+            
+            $prevStart = $date->copy()->subMonth()->startOfMonth();
+            $prevEnd = $date->copy()->subMonth()->endOfMonth();
+        } elseif ($period === 'yearly') {
+            $start = $date->copy()->startOfYear();
+            $end = $date->copy()->endOfYear();
+            $periodDays = 365;
+            
+            $prevStart = $date->copy()->subYear()->startOfYear();
+            $prevEnd = $date->copy()->subYear()->endOfYear();
         } else {
             // Default 7days
-            $start = Carbon::now()->subDays(6)->startOfDay();
+            $start = $date->copy()->subDays(6)->startOfDay();
             $periodDays = 7;
             
             $prevEnd = $start->copy()->subSecond();
