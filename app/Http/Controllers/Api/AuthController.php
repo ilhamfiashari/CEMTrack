@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use App\Mail\ResetPasswordMail;
 use App\Mail\PasswordOtpMail;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 class AuthController extends Controller
 {
@@ -292,5 +293,28 @@ class AuthController extends Controller
         } catch (\Exception $e) {
             return back()->withErrors(['token' => 'Link reset tidak valid.']);
         }
+    }
+
+    function changeProfile(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string',
+            'photo' => 'file'
+        ]);
+
+        $updatedUser = ['name' => $request->name];
+
+        if($request->hasFile('photo')) {
+            $path = $request->file('photo')->store('users', 'public');
+            $updatedUser['photo'] = Storage::url($path);
+        }
+
+        $user = $request->user();
+        $user->update($updatedUser);
+
+        return response()->json([
+            'message' => 'user updated successfully.',
+            'data' => $user->fresh(),
+        ]);
     }
 }

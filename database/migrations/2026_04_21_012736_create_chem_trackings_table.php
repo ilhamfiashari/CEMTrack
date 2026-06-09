@@ -23,11 +23,6 @@ return new class extends Migration
                 ->onDelete('cascade')
                 ->onUpdate('cascade');
 
-            $table->string('fuel_type')
-                ->default('Bensin');
-            $table->integer('year');
-            $table->integer('engine_capacity');
-            $table->integer('fuel_consumption');
             $table->double('distance')->nullable();
             $table->string('duration')->nullable();
             $table->double('co2')->nullable();

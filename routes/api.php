@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChemTrackingController;
+use App\Http\Controllers\Api\VehicleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -18,14 +19,23 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
+    Route::post('/user', [AuthController::class, 'changeProfile']);
 
     Route::post('/chem-track', [ChemTrackingController::class, 'store']);
     Route::get('/history', [ChemTrackingController::class, 'history']);
+    Route::get('/daily-recap', [ChemTrackingController::class, 'dailyRecap']);
+
+    Route::get('/vehicles', [VehicleController::class, 'index']);
+    Route::post('/vehicles', [VehicleController::class, 'store']);
+    Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show']);
 
     // Admin routes
     Route::middleware('admin')->prefix('admin')->group(function () {
         Route::get('/dashboard', [\App\Http\Controllers\Api\AdminController::class, 'dashboard']);
         Route::get('/users', [\App\Http\Controllers\Api\AdminController::class, 'users']);
         Route::get('/users/search', [\App\Http\Controllers\Api\AdminController::class, 'searchUsers']);
+        Route::get('/vehicles', [VehicleController::class, 'adminIndex']);
+        Route::get('/vehicles/{vehicle}', [VehicleController::class, 'adminShow']);
+        Route::put('/vehicles/{vehicle}', [VehicleController::class, 'adminUpdate']);
     });
 });

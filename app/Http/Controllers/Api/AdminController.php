@@ -43,7 +43,8 @@ class AdminController extends Controller
 
         $users = User::where('role', 'user')
             ->with(['chemTrackings' => function ($query) use ($start, $end, $vehicleId) {
-                $query->whereBetween('created_at', [$start, $end]);
+                $query->whereBetween('created_at', [$start, $end])
+                    ->with('vehicle');
                 if ($vehicleId) {
                     $query->where('vehicle_id', $vehicleId);
                 }
@@ -58,7 +59,7 @@ class AdminController extends Controller
                 return ($t->ch4 * 27.2) + ($t->n2o * 273) + ($t->co2 * 0.1);
             });
             $totalBaseline = $user->chemTrackings->sum(function($t) {
-                $isDiesel = str_contains(strtolower($t->fuel_type), 'diesel');
+                $isDiesel = str_contains(strtolower($t->vehicle?->fuel_type ?? ''), 'solar');
                 return $t->distance * ($isDiesel ? 5.83 : 2.11);
             });
 
@@ -96,7 +97,8 @@ class AdminController extends Controller
                   ->orWhere('email', 'LIKE', "%$queryStr%");
             })
             ->with(['chemTrackings' => function ($query) use ($start, $end, $vehicleId) {
-                $query->whereBetween('created_at', [$start, $end]);
+                $query->whereBetween('created_at', [$start, $end])
+                    ->with('vehicle');
                 if ($vehicleId) {
                     $query->where('vehicle_id', $vehicleId);
                 }
@@ -112,7 +114,7 @@ class AdminController extends Controller
                 return ($t->ch4 * 27.2) + ($t->n2o * 273) + ($t->co2 * 0.1);
             });
             $totalBaseline = $user->chemTrackings->sum(function($t) {
-                $isDiesel = str_contains(strtolower($t->fuel_type), 'diesel');
+                $isDiesel = str_contains(strtolower($t->vehicle?->fuel_type ?? ''), 'solar');
                 return $t->distance * ($isDiesel ? 5.83 : 2.11);
             });
 
@@ -144,15 +146,17 @@ class AdminController extends Controller
     private function getStats($start, $end, $prevStart, $prevEnd, $vehicleId)
     {
         // Current Stats
-        $currQuery = ChemTracking::whereBetween('created_at', [$start, $end]);
-        if ($vehicleId) $currQuery->where('vehicle_id', $vehicleId);
-        
+        $currQuery = ChemTracking::query()
+            ->join('vehicles', 'chem_trackings.vehicle_id', '=', 'vehicles.id')
+            ->whereBetween('chem_trackings.created_at', [$start, $end]);
+        if ($vehicleId) $currQuery->where('chem_trackings.vehicle_id', $vehicleId);
+
         $currStats = (clone $currQuery)->select(
-            DB::raw('SUM(co2) as total_co2'),
-            DB::raw('COUNT(DISTINCT user_id) as user_count'),
-            DB::raw('AVG(distance) as avg_distance'),
-            DB::raw('SUM((COALESCE(ch4, 0) * 27.2) + (COALESCE(n2o, 0) * 273) + (COALESCE(co2, 0) * 0.1)) as total_e'),
-            DB::raw('SUM(CASE WHEN LOWER(fuel_type) LIKE "%diesel%" THEN distance * 5.83 ELSE distance * 2.11 END) as total_baseline')
+            DB::raw('SUM(chem_trackings.co2) as total_co2'),
+            DB::raw('COUNT(DISTINCT chem_trackings.user_id) as user_count'),
+            DB::raw('AVG(chem_trackings.distance) as avg_distance'),
+            DB::raw('SUM((COALESCE(chem_trackings.ch4, 0) * 27.2) + (COALESCE(chem_trackings.n2o, 0) * 273) + (COALESCE(chem_trackings.co2, 0) * 0.1)) as total_e'),
+            DB::raw('SUM(CASE WHEN LOWER(vehicles.fuel_type) LIKE "%solar%" THEN chem_trackings.distance * 5.83 ELSE chem_trackings.distance * 2.11 END) as total_baseline')
         )->first();
         
         $currAvgEmission = ($currStats && $currStats->user_count > 0) ? ($currStats->total_co2 / $currStats->user_count) : 0;
@@ -161,15 +165,17 @@ class AdminController extends Controller
         $currEcoScore = $this->calculateEcoScore($currStats->total_e ?? 0, $currStats->total_baseline ?? 0);
 
         // Previous Stats
-        $prevQuery = ChemTracking::whereBetween('created_at', [$prevStart, $prevEnd]);
-        if ($vehicleId) $prevQuery->where('vehicle_id', $vehicleId);
+        $prevQuery = ChemTracking::query()
+            ->join('vehicles', 'chem_trackings.vehicle_id', '=', 'vehicles.id')
+            ->whereBetween('chem_trackings.created_at', [$prevStart, $prevEnd]);
+        if ($vehicleId) $prevQuery->where('chem_trackings.vehicle_id', $vehicleId);
 
         $prevStats = (clone $prevQuery)->select(
-            DB::raw('SUM(co2) as total_co2'),
-            DB::raw('COUNT(DISTINCT user_id) as user_count'),
-            DB::raw('AVG(distance) as avg_distance'),
-            DB::raw('SUM((COALESCE(ch4, 0) * 27.2) + (COALESCE(n2o, 0) * 273) + (COALESCE(co2, 0) * 0.1)) as total_e'),
-            DB::raw('SUM(CASE WHEN LOWER(fuel_type) LIKE "%diesel%" THEN distance * 5.83 ELSE distance * 2.11 END) as total_baseline')
+            DB::raw('SUM(chem_trackings.co2) as total_co2'),
+            DB::raw('COUNT(DISTINCT chem_trackings.user_id) as user_count'),
+            DB::raw('AVG(chem_trackings.distance) as avg_distance'),
+            DB::raw('SUM((COALESCE(chem_trackings.ch4, 0) * 27.2) + (COALESCE(chem_trackings.n2o, 0) * 273) + (COALESCE(chem_trackings.co2, 0) * 0.1)) as total_e'),
+            DB::raw('SUM(CASE WHEN LOWER(vehicles.fuel_type) LIKE "%solar%" THEN chem_trackings.distance * 5.83 ELSE chem_trackings.distance * 2.11 END) as total_baseline')
         )->first();
         
         $prevAvgEmission = ($prevStats && $prevStats->user_count > 0) ? ($prevStats->total_co2 / $prevStats->user_count) : 0;

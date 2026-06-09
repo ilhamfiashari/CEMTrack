@@ -3,23 +3,19 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\ChemTracking;
 use App\Models\Vehicle;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class ChemTrackingController extends Controller
 {
+    const TREND_VEHICLES_LIMIT = 3;
+
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'vehicle_id' => 'required|exists:vehicles,id',
-            'fuel_type' => 'required|string',
-            'year' => 'required|integer',
-            'engine_capacity' => 'required|integer',
-            'fuel_consumption' => 'required|integer',
             'distance' => 'required|numeric',
             'duration' => 'required|string', // HH:MM:SS
             'co2' => 'required|numeric',
@@ -30,6 +26,14 @@ class ChemTrackingController extends Controller
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $vehicle = Vehicle::where('id', $request->vehicle_id)
+            ->where('user_id', $request->user()->id)
+            ->first();
+
+        if (! $vehicle) {
+            return response()->json(['message' => 'Vehicle not found for this user.'], 404);
         }
 
         $tracking = $request->user()->chemTrackings()->create($request->all());
@@ -160,9 +164,33 @@ class ChemTrackingController extends Controller
     private function calculateTotals($trackings)
     {
         $totalSeconds = 0;
+        $totalDistance = 0;
+        
+        // Emissions by fuel type
+        $co2Bensin = 0;
+        $co2Diesel = 0;
+        $ch4Bensin = 0;
+        $ch4Diesel = 0;
+        $n2oBensin = 0;
+        $n2oDiesel = 0;
+
         foreach ($trackings as $item) {
             $parts = explode(':', $item->duration);
-            $totalSeconds += ($parts[0] * 3600) + ($parts[1] * 60) + $parts[2];
+            $seconds = ($parts[0] * 3600) + ($parts[1] * 60) + $parts[2];
+            $totalSeconds += $seconds;
+            $totalDistance += $item->distance;
+
+            $fuelType = $item->vehicle->fuel_type ?? 'Bensin';
+
+            if ($fuelType === 'Bensin') {
+                $co2Bensin += $item->co2;
+                $ch4Bensin += $item->ch4;
+                $n2oBensin += $item->n2o;
+            } else {
+                $co2Diesel += $item->co2;
+                $ch4Diesel += $item->ch4;
+                $n2oDiesel += $item->n2o;
+            }
         }
 
         $h = floor($totalSeconds / 3600);
@@ -171,11 +199,14 @@ class ChemTrackingController extends Controller
         $totalTime = sprintf('%02d:%02d:%02d', $h, $m, $s);
 
         return [
-            'total_distance' => $trackings->sum('distance'),
+            'total_distance' => $totalDistance,
             'total_time' => $totalTime,
-            'total_co2' => $trackings->sum('co2'),
-            'total_ch4' => $trackings->sum('ch4'),
-            'total_n2o' => $trackings->sum('n2o'),
+            'total_co2_bensin' => $co2Bensin,
+            'total_co2_diesel' => $co2Diesel,
+            'total_ch4_bensin' => $ch4Bensin,
+            'total_ch4_diesel' => $ch4Diesel,
+            'total_n2o_bensin' => $n2oBensin,
+            'total_n2o_diesel' => $n2oDiesel,
         ];
     }
 
@@ -251,5 +282,257 @@ class ChemTrackingController extends Controller
         }
 
         return $result;
+    }
+
+    public function dailyRecap(Request $request)
+    {
+        $user = $request->user();
+
+        // 1. Calculate overall user active tracking days
+        $uniqueDays = $user->chemTrackings()
+            ->selectRaw('DATE(created_at) as tracking_date')
+            ->distinct()
+            ->pluck('tracking_date')
+            ->count();
+        $totalDays = max(1, $uniqueDays);
+
+        // 2. Fetch all user trackings (overall data)
+        $allTrackings = $user->chemTrackings()->with('vehicle')->get();
+
+        // 3. Filter trackings by fuel types
+        $bensinTrackings = $allTrackings->filter(function ($t) {
+            $fuel = strtolower($t->vehicle?->fuel_type ?? '');
+            return str_contains($fuel, 'bensin') || str_contains($fuel, 'rensin') || str_contains($fuel, 'petrol');
+        });
+        $dieselTrackings = $allTrackings->filter(function ($t) {
+            $fuel = strtolower($t->vehicle?->fuel_type ?? '');
+            return str_contains($fuel, 'solar') || str_contains($fuel, 'diesel');
+        });
+
+        // Calculate Bensin daily averages
+        $bensinCo2Avg = $bensinTrackings->sum('co2') / $totalDays;
+        $bensinCh4Avg = $bensinTrackings->sum('ch4') / $totalDays;
+        $bensinN2oAvg = $bensinTrackings->sum('n2o') / $totalDays;
+        $bensinTotalAvg = $bensinCo2Avg + $bensinCh4Avg + $bensinN2oAvg;
+
+        // Calculate Diesel daily averages
+        $dieselCo2Avg = $dieselTrackings->sum('co2') / $totalDays;
+        $dieselCh4Avg = $dieselTrackings->sum('ch4') / $totalDays;
+        $dieselN2oAvg = $dieselTrackings->sum('n2o') / $totalDays;
+        $dieselTotalAvg = $dieselCo2Avg + $dieselCh4Avg + $dieselN2oAvg;
+
+        // 4. Get active vehicles list with their daily averages
+        $vehicles = $user->vehicles()->where('status', 'aktif')->latest()->get();
+        $vehiclesData = $vehicles->map(function ($vehicle) use ($allTrackings, $totalDays) {
+            $vehicleTrackings = $allTrackings->where('vehicle_id', $vehicle->id);
+            $vCo2Sum = $vehicleTrackings->sum('co2');
+            $vCh4Sum = $vehicleTrackings->sum('ch4');
+            $vN2oSum = $vehicleTrackings->sum('n2o');
+            $vDailyAvg = ($vCo2Sum + $vCh4Sum + $vN2oSum) / $totalDays;
+
+            return [
+                'id' => $vehicle->id,
+                'vehicle_name' => $vehicle->vehicle_name,
+                'photo' => $vehicle->photo,
+                'fuel_type' => $vehicle->fuel_type,
+                'plate_number' => $vehicle->plate_number,
+                'rata_rata_harian' => round($vDailyAvg, 4),
+                'co2_harian' => round($vCo2Sum / $totalDays, 4),
+                'ch4_harian' => round($vCh4Sum / $totalDays, 4),
+                'n2o_harian' => round($vN2oSum / $totalDays, 4),
+            ];
+        });
+
+        // 5. Get "Tren Emisi" (Emission Trend) data
+        $period = $request->query('period', 'weekly'); // daily, weekly, monthly, yearly
+        $dateStr = $request->query('date', Carbon::now()->toDateString());
+        $date = Carbon::parse($dateStr);
+        $trendPeriods = [];
+        $trendRangeStart = null;
+        $trendRangeEnd = null;
+
+        if ($period === 'weekly') {
+            $monthStart = $date->copy()->startOfMonth();
+            $trendRangeStart = $monthStart->copy()->startOfDay();
+            $trendRangeEnd = $monthStart->copy()->endOfMonth()->endOfDay();
+
+            for ($w = 1; $w <= 4; $w++) {
+                $pStart = $monthStart->copy()->addDays(($w - 1) * 7);
+                if ($w === 4) {
+                    $pEnd = $monthStart->copy()->endOfMonth();
+                } else {
+                    $pEnd = $pStart->copy()->addDays(6)->endOfDay();
+                }
+                $trendPeriods[] = [
+                    'label' => 'Minggu ' . $w,
+                    'start' => $pStart,
+                    'end' => $pEnd,
+                ];
+            }
+        } elseif ($period === 'monthly') {
+            $trendRangeStart = $date->copy()->subMonths(3)->startOfMonth();
+            $trendRangeEnd = $date->copy()->endOfMonth();
+
+            for ($i = 3; $i >= 0; $i--) {
+                $pStart = $date->copy()->subMonths($i)->startOfMonth();
+                $pEnd = $pStart->copy()->endOfMonth();
+                $trendPeriods[] = [
+                    'label' => $pStart->format('M'),
+                    'start' => $pStart,
+                    'end' => $pEnd,
+                ];
+            }
+        } elseif ($period === 'yearly') {
+            $trendRangeStart = $date->copy()->subYears(3)->startOfYear();
+            $trendRangeEnd = $date->copy()->endOfYear();
+
+            for ($i = 3; $i >= 0; $i--) {
+                $pStart = $date->copy()->subYears($i)->startOfYear();
+                $pEnd = $pStart->copy()->endOfYear();
+                $trendPeriods[] = [
+                    'label' => $pStart->format('Y'),
+                    'start' => $pStart,
+                    'end' => $pEnd,
+                ];
+            }
+        } elseif ($period === 'daily') {
+            $trendRangeStart = $date->copy()->subDays(6)->startOfDay();
+            $trendRangeEnd = $date->copy()->endOfDay();
+
+            for ($i = 6; $i >= 0; $i--) {
+                $pStart = $date->copy()->subDays($i)->startOfDay();
+                $pEnd = $pStart->copy()->endOfDay();
+                $trendPeriods[] = [
+                    'label' => $pStart->format('d M'),
+                    'start' => $pStart,
+                    'end' => $pEnd,
+                ];
+            }
+        } else {
+            return response()->json(['error' => 'Invalid period'], 400);
+        }
+
+        // Get trackings in this range
+        $trendTrackings = $user->chemTrackings()
+            ->whereBetween('created_at', [$trendRangeStart, $trendRangeEnd])
+            ->get();
+
+        // Establish the pool of candidate vehicles for trend ranking
+        $userVehicles = $user->vehicles()->where('status', 'aktif')->get();
+        $trackingsVehicleIds = $trendTrackings->pluck('vehicle_id')->unique()->toArray();
+        $otherTrackedVehicles = Vehicle::whereIn('id', $trackingsVehicleIds)->get();
+        $candidateVehicles = $userVehicles->concat($otherTrackedVehicles)->unique('id');
+
+        // Apply vehicle filter if specified
+        $filterVehicleId = $request->query('vehicle_id');
+        if ($request->filled('vehicle_id') && $filterVehicleId !== 'all') {
+            $candidateVehicles = $candidateVehicles->where('id', $filterVehicleId);
+        }
+
+        // Rank candidate vehicles by total emissions in the trend range
+        $rankedVehicles = $candidateVehicles->map(function ($vehicle) use ($trendTrackings) {
+            $vehicleTrackings = $trendTrackings->where('vehicle_id', $vehicle->id);
+            $totalEmission = $vehicleTrackings->sum('co2') + $vehicleTrackings->sum('ch4') + $vehicleTrackings->sum('n2o');
+            return [
+                'vehicle' => $vehicle,
+                'total_emission' => $totalEmission,
+            ];
+        })->sortByDesc('total_emission');
+
+        $limit = intval($request->query('limit', self::TREND_VEHICLES_LIMIT));
+        $topVehicles = $rankedVehicles->take($limit)->pluck('vehicle');
+
+        // Build stacked trend values for each gas
+        $co2Trend = [];
+        $ch4Trend = [];
+        $n2oTrend = [];
+
+        foreach ($trendPeriods as $p) {
+            $pStart = $p['start'];
+            $pEnd = $p['end'];
+            $label = $p['label'];
+
+            $pTrackings = $trendTrackings->filter(function ($t) use ($pStart, $pEnd) {
+                return $t->created_at >= $pStart && $t->created_at <= $pEnd;
+            });
+
+            $co2Breakdown = [];
+            $co2PeriodTotal = 0;
+            $ch4Breakdown = [];
+            $ch4PeriodTotal = 0;
+            $n2oBreakdown = [];
+            $n2oPeriodTotal = 0;
+
+            foreach ($topVehicles as $vehicle) {
+                $vTrackings = $pTrackings->where('vehicle_id', $vehicle->id);
+
+                $vCo2Val = $vTrackings->sum('co2');
+                $co2Breakdown[] = [
+                    'vehicle_name' => $vehicle->vehicle_name,
+                    'fuel_type' => $vehicle->fuel_type,
+                    'value' => round($vCo2Val, 4),
+                ];
+                $co2PeriodTotal += $vCo2Val;
+
+                $vCh4Val = $vTrackings->sum('ch4');
+                $ch4Breakdown[] = [
+                    'vehicle_name' => $vehicle->vehicle_name,
+                    'fuel_type' => $vehicle->fuel_type,
+                    'value' => round($vCh4Val, 4),
+                ];
+                $ch4PeriodTotal += $vCh4Val;
+
+                $vN2oVal = $vTrackings->sum('n2o');
+                $n2oBreakdown[] = [
+                    'vehicle_name' => $vehicle->vehicle_name,
+                    'fuel_type' => $vehicle->fuel_type,
+                    'value' => round($vN2oVal, 4),
+                ];
+                $n2oPeriodTotal += $vN2oVal;
+            }
+
+            $co2Trend[] = [
+                'label' => $label,
+                'total' => round($co2PeriodTotal, 4),
+                'breakdown' => $co2Breakdown,
+            ];
+            $ch4Trend[] = [
+                'label' => $label,
+                'total' => round($ch4PeriodTotal, 4),
+                'breakdown' => $ch4Breakdown,
+            ];
+            $n2oTrend[] = [
+                'label' => $label,
+                'total' => round($n2oPeriodTotal, 4),
+                'breakdown' => $n2oBreakdown,
+            ];
+        }
+
+        return response()->json([
+            'summary' => [
+                'bensin' => [
+                    'fuel_name' => 'Bensin',
+                    'rata_rata_harian' => round($bensinTotalAvg, 4),
+                    'co2' => round($bensinCo2Avg, 4),
+                    'ch4' => round($bensinCh4Avg, 4),
+                    'n2o' => round($bensinN2oAvg, 4),
+                ],
+                'diesel' => [
+                    'fuel_name' => 'Diesel',
+                    'rata_rata_harian' => round($dieselTotalAvg, 4),
+                    'co2' => round($dieselCo2Avg, 4),
+                    'ch4' => round($dieselCh4Avg, 4),
+                    'n2o' => round($dieselN2oAvg, 4),
+                ],
+            ],
+            'vehicles' => $vehiclesData,
+            'trend' => [
+                'period' => $period,
+                'vehicle_filter' => $filterVehicleId ?? 'all',
+                'co2' => $co2Trend,
+                'ch4' => $ch4Trend,
+                'n2o' => $n2oTrend,
+            ],
+        ]);
     }
 }

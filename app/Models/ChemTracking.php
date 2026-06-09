@@ -9,10 +9,6 @@ class ChemTracking extends Model
     protected $fillable = [
         'user_id',
         'vehicle_id',
-        'fuel_type',
-        'year',
-        'engine_capacity',
-        'fuel_consumption',
         'distance',
         'duration',
         'co2',
