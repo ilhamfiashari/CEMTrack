@@ -74,7 +74,7 @@ class ChemTrackingController extends Controller
             // duration format is HH:MM:SS
             $durationParts = explode(':', $item->duration);
             $seconds = ($durationParts[0] * 3600) + ($durationParts[1] * 60) + $durationParts[2];
-            
+
             $startTime = Carbon::parse($item->created_at);
             $endTime = $startTime->copy()->addSeconds($seconds);
 
@@ -141,7 +141,7 @@ class ChemTrackingController extends Controller
         $trackings = $query->whereBetween('created_at', [$start, $end])->with('vehicle')->get();
         $totalCo2 = $trackings->sum('co2');
         $avgCo2PerDay = $subPeriods > 0 ? $totalCo2 / $subPeriods : 0;
-        
+
         // Active vehicles count (unique vehicle types)
         $activeVehiclesCount = $trackings->unique('vehicle_id')->count();
 
@@ -165,7 +165,7 @@ class ChemTrackingController extends Controller
     {
         $totalSeconds = 0;
         $totalDistance = 0;
-        
+
         // Emissions by fuel type
         $co2Bensin = 0;
         $co2Diesel = 0;
@@ -239,7 +239,7 @@ class ChemTrackingController extends Controller
         for ($i = 3; $i >= 0; $i--) {
             $currentDate = $date->copy();
             $label = '';
-            
+
             if ($period === 'monthly') {
                 $pStart = $currentDate->subMonths($i)->startOfMonth();
                 $pEnd = $pStart->copy()->endOfMonth();
@@ -253,7 +253,7 @@ class ChemTrackingController extends Controller
             $val = $user->chemTrackings()
                 ->whereBetween('created_at', [$pStart, $pEnd])
                 ->sum('co2');
-            
+
             $trend[] = [
                 'label' => $label,
                 'value' => $val
@@ -287,6 +287,15 @@ class ChemTrackingController extends Controller
     public function dailyRecap(Request $request)
     {
         $user = $request->user();
+
+        // Get vehicle filter parameter
+        $filterVehicleId = $request->query('vehicleId');
+        if (empty($filterVehicleId)) {
+            $filterVehicleId = $request->query('vehicle_id');
+        }
+        if (empty($filterVehicleId)) {
+            $filterVehicleId = 'all';
+        }
 
         // 1. Calculate overall user active tracking days
         $uniqueDays = $user->chemTrackings()
@@ -322,7 +331,11 @@ class ChemTrackingController extends Controller
         $dieselTotalAvg = $dieselCo2Avg + $dieselCh4Avg + $dieselN2oAvg;
 
         // 4. Get active vehicles list with their daily averages
-        $vehicles = $user->vehicles()->where('status', 'aktif')->latest()->get();
+        $vehiclesQuery = $user->vehicles()->where('status', 'aktif');
+        if ($filterVehicleId !== 'all') {
+            $vehiclesQuery = $vehiclesQuery->where('id', $filterVehicleId);
+        }
+        $vehicles = $vehiclesQuery->latest()->get();
         $vehiclesData = $vehicles->map(function ($vehicle) use ($allTrackings, $totalDays) {
             $vehicleTrackings = $allTrackings->where('vehicle_id', $vehicle->id);
             $vCo2Sum = $vehicleTrackings->sum('co2');
@@ -424,8 +437,7 @@ class ChemTrackingController extends Controller
         $candidateVehicles = $userVehicles->concat($otherTrackedVehicles)->unique('id');
 
         // Apply vehicle filter if specified
-        $filterVehicleId = $request->query('vehicle_id');
-        if ($request->filled('vehicle_id') && $filterVehicleId !== 'all') {
+        if ($filterVehicleId !== 'all') {
             $candidateVehicles = $candidateVehicles->where('id', $filterVehicleId);
         }
 
