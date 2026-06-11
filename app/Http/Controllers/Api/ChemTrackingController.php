@@ -547,4 +547,197 @@ class ChemTrackingController extends Controller
             ],
         ]);
     }
+
+    /**
+     * Mengambil rangkuman statistik dan history emisi khusus untuk satu kendaraan (Agregat).
+     * Mendukung filter tipe periode grafik: daily, weekly, monthly, yearly
+     */
+    public function getVehicleHistorySummary(Request $request)
+    {
+        // 1. Validasi Input Parameter dari Mobile
+        $request->validate([
+            'vehicle_id' => 'required|exists:vehicles,id',
+            'period'     => 'nullable|in:daily,weekly,monthly,yearly',
+            'start_date' => 'nullable|date',
+            'end_date'   => 'nullable|date|after_or_equal:start_date',
+        ]);
+
+        $userId = $request->user()->id;
+        $vehicleId = $request->input('vehicle_id');
+        $periodType = $request->input('period', 'weekly'); // Default ke weekly jika mobile tidak mengirimkan opsi
+
+        // 2. Logika Otomatis Menentukan Range Tanggal Default jika tidak dikirim dari Mobile
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $startDate = Carbon::parse($request->input('start_date'))->startOfDay();
+            $endDate = Carbon::parse($request->input('end_date'))->endOfDay();
+        } else {
+            // Jika kosong, pasang range default ideal sesuai jenis periodenya agar grafik tidak kosong
+            $endDate = Carbon::now()->endOfDay();
+            if ($periodType === 'weekly') {
+                $startDate = Carbon::now()->subWeeks(4)->startOfWeek(); // Ambil data 4 minggu terakhir
+            } elseif ($periodType === 'monthly') {
+                $startDate = Carbon::now()->subMonths(6)->startOfMonth(); // Ambil data 6 bulan terakhir
+            } elseif ($periodType === 'yearly') {
+                $startDate = Carbon::now()->subYears(3)->startOfYear(); // Ambil data 3 tahun terakhir
+            } else {
+                $startDate = Carbon::now()->subDays(7)->startOfDay(); // Default daily: 7 hari terakhir
+            }
+        }
+
+        // 3. Verifikasi Kepemilikan Kendaraan
+        $vehicle = \App\Models\Vehicle::where('id', $vehicleId)
+            ->where('user_id', $userId)
+            ->first();
+
+        if (!$vehicle) {
+            return response()->json(['message' => 'Kendaraan tidak ditemukan atau bukan milik Anda.'], 404);
+        }
+
+        // 4. Ambil Ringkasan Akumulasi Total (All-Time Stats untuk Banner Atas UI)
+        $allTimeStats = $request->user()->chemTrackings()
+            ->where('vehicle_id', $vehicleId)
+            ->selectRaw('
+                SUM(distance) as total_distance,
+                SUM(co2) as total_co2,
+                SUM(ch4) as total_ch4,
+                SUM(n2o) as total_n2o
+            ')->first();
+
+        // Ambil data durasi untuk dikonversi ke total Menit secara manual
+        $trackingsDuration = $request->user()->chemTrackings()
+            ->where('vehicle_id', $vehicleId)
+            ->pluck('duration');
+
+        $totalMinutes = 0;
+        foreach ($trackingsDuration as $duration) {
+            if ($duration) {
+                $parts = explode(':', $duration);
+                if (count($parts) === 3) {
+                    $totalMinutes += ($parts[0] * 60) + $parts[1] + ($parts[2] / 60);
+                }
+            }
+        }
+
+        // Cari kondisi lalu lintas dominan (Modus)
+        $mostFrequentTraffic = $request->user()->chemTrackings()
+            ->where('vehicle_id', $vehicleId)
+            ->select('traffic_condition', \DB::raw('COUNT(*) as count'))
+            ->groupBy('traffic_condition')
+            ->orderByDesc('count')
+            ->first();
+
+        // 5. Query Agregasi Chart Berdasarkan Tipe Periode (`GROUP BY` Database) dengan Limit 4 Tiang
+        $query = $request->user()->chemTrackings()
+            ->where('vehicle_id', $vehicleId)
+            ->whereBetween('created_at', [$startDate, $endDate]);
+
+        if ($periodType === 'weekly') {
+            $trendData = $query->selectRaw('
+                YEAR(created_at) as year,
+                WEEK(created_at) as period_index,
+                MIN(created_at) as start_of_period,
+                SUM(co2) as co2, SUM(ch4) as ch4, SUM(n2o) as n2o
+            ')->groupBy('year', 'period_index')
+                ->orderBy('year', 'asc')
+                ->orderBy('period_index', 'asc')
+                ->take(4)->get(); // Limit 4 tiang minggu
+        } elseif ($periodType === 'monthly') {
+            $trendData = $query->selectRaw('
+                YEAR(created_at) as year,
+                MONTH(created_at) as period_index,
+                MIN(created_at) as start_of_period,
+                SUM(co2) as co2, SUM(ch4) as ch4, SUM(n2o) as n2o
+            ')->groupBy('year', 'period_index')
+                ->orderBy('year', 'asc')
+                ->orderBy('period_index', 'asc')
+                ->take(4)->get(); // Limit 4 tiang bulan
+        } elseif ($periodType === 'yearly') {
+            $trendData = $query->selectRaw('
+                YEAR(created_at) as period_index,
+                MIN(created_at) as start_of_period,
+                SUM(co2) as co2, SUM(ch4) as ch4, SUM(n2o) as n2o
+            ')->groupBy('period_index')
+                ->orderBy('period_index', 'asc')
+                ->take(4)->get(); // Limit 4 tiang tahun
+        } else {
+            $trendData = $query->selectRaw('
+                DATE(created_at) as period_index,
+                MIN(created_at) as start_of_period,
+                SUM(co2) as co2, SUM(ch4) as ch4, SUM(n2o) as n2o
+            ')->groupBy('period_index')
+                ->orderBy('period_index', 'asc')
+                ->take(4)->get(); // Limit 4 tiang hari
+        }
+
+        // Format data hasil group untuk disuplai ke pilar bertingkat Flutter
+        $graphData = [];
+        foreach ($trendData as $index => $item) {
+            $carbonDate = Carbon::parse($item->start_of_period);
+
+            if ($periodType === 'weekly') {
+                $label = 'Minggu ' . ($index + 1);
+            } elseif ($periodType === 'monthly') {
+                $label = $carbonDate->format('M Y');
+            } elseif ($periodType === 'yearly') {
+                $label = $carbonDate->format('Y');
+            } else {
+                $label = $carbonDate->format('d M');
+            }
+
+            // Gabungan 3 gas dimasukkan ke array breakdown (Urutan: CO2 paling bawah, CH4 tengah, N2O atas)
+            $graphData[] = [
+                'label'     => $label,
+                'total'     => round($item->co2 + $item->ch4 + $item->n2o, 4),
+                'breakdown' => [
+                    round($item->co2, 4),
+                    round($item->ch4, 4),
+                    round($item->n2o, 4),
+                ]
+            ];
+        }
+
+        // Penentuan Threshold Status Banner Indikator Utama
+        $co2Sum = $allTimeStats->total_co2 ?? 0;
+        $status = 'Sangat Baik';
+        $statusColor = '#2ECC71';
+        if ($co2Sum > 5000 && $co2Sum <= 15000) {
+            $status = 'Sedang';
+            $statusColor = '#F1C40F';
+        } elseif ($co2Sum > 15000) {
+            $status = 'Kurang Baik';
+            $statusColor = '#E74C3C';
+        }
+
+        return response()->json([
+            'message' => 'Vehicle history summary retrieved successfully',
+            'vehicle' => [
+                'id'              => $vehicle->id,
+                'name'            => $vehicle->vehicle_name,
+                'plate_number'    => $vehicle->plate_number ?? '-',
+                'fuel_type'       => $vehicle->fuel_type,
+                'year'            => $vehicle->year,
+                'engine_capacity' => $vehicle->engine_capacity,
+                'photo'           => $vehicle->photo,
+            ],
+            'summary' => [
+                'total_distance_km'      => round($allTimeStats->total_distance ?? 0, 2),
+                'total_duration_minutes' => round($totalMinutes),
+                'dominant_traffic'       => $mostFrequentTraffic ? $mostFrequentTraffic->traffic_condition : 'Tidak ada data',
+                'emissions' => [
+                    'co2' => [
+                        'value'        => round($co2Sum, 4),
+                        'unit'         => 'g',
+                        'status'       => $status,
+                        'status_color' => $statusColor
+                    ],
+                    'ch4' => ['value' => round($allTimeStats->total_ch4 ?? 0, 4), 'unit' => 'g'],
+                    'n2o' => ['value' => round($allTimeStats->total_n2o ?? 0, 4), 'unit' => 'g'],
+                ]
+            ],
+            'trend_chart' => [
+                'filtered_period' => strtoupper($periodType) . " (" . $startDate->format('d M Y') . " - " . $endDate->format('d M Y') . ")",
+                'data'            => $graphData
+            ]
+        ], 200);
+    }
 }
