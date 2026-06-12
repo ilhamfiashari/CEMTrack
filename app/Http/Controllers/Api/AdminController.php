@@ -207,31 +207,88 @@ class AdminController extends Controller
             ]
         ];
 
-        // Looping persis 3 interval ke belakang untuk setiap format
         if ($period === 'yearly') {
-            for ($i = 2; $i >= 0; $i--) {
-                $yearStart = $date->copy()->subYears($i)->startOfYear();
-                $yearEnd = $date->copy()->subYears($i)->endOfYear();
-                
-                $chartData['labels'][] = $yearStart->format('Y'); // Hasil: "2024", "2025", "2026"
-                $this->appendPeriodStatsEloquent($yearStart, $yearEnd, $chartData, $getBensinQuery, $getDieselQuery);
+
+            $currentYear = $date->year;
+
+            $startYear = max($currentYear - 2, $currentYear - 2);
+            $endYear = $startYear + 2;
+
+            for ($year = $startYear; $year <= $endYear; $year++) {
+
+                $yearStart = $date->copy()->year($year)->startOfYear();
+                $yearEnd = $date->copy()->year($year)->endOfYear();
+
+                $chartData['labels'][] = $year;
+
+                $this->appendPeriodStatsEloquent(
+                    $yearStart,
+                    $yearEnd,
+                    $chartData,
+                    $getBensinQuery,
+                    $getDieselQuery
+                );
             }
+
         } elseif ($period === 'monthly') {
-            for ($i = 2; $i >= 0; $i--) {
-                $monthStart = $date->copy()->subMonths($i)->startOfMonth();
-                $monthEnd = $date->copy()->subMonths($i)->endOfMonth();
-                
-                $chartData['labels'][] = $monthStart->translatedFormat('F Y'); // Hasil: "April 2026", "Mei 2026", "Juni 2026"
-                $this->appendPeriodStatsEloquent($monthStart, $monthEnd, $chartData, $getBensinQuery, $getDieselQuery);
+
+            $currentMonth = $date->month;
+
+            if ($currentMonth <= 3) {
+                $startMonth = 1;
+                $endMonth = 3;
+            } else {
+                $startMonth = $currentMonth - 2;
+                $endMonth = $currentMonth;
             }
+
+            for ($month = $startMonth; $month <= $endMonth; $month++) {
+
+                $monthStart = $date->copy()->month($month)->startOfMonth();
+                $monthEnd = $monthStart->copy()->endOfMonth();
+
+                $chartData['labels'][] = $monthStart->translatedFormat('F Y');
+
+                $this->appendPeriodStatsEloquent(
+                    $monthStart,
+                    $monthEnd,
+                    $chartData,
+                    $getBensinQuery,
+                    $getDieselQuery
+                );
+            }
+
         } else {
-            // weekly (default)
-            for ($i = 2; $i >= 0; $i--) {
-                $weekStart = $date->copy()->subWeeks($i)->startOfWeek();
-                $weekEnd = $date->copy()->subWeeks($i)->endOfWeek();
-                
-                $chartData['labels'][] = "Minggu " . $weekStart->weekOfMonth; // Hasil: "Minggu 1", "Minggu 2", "Minggu 3"
-                $this->appendPeriodStatsEloquent($weekStart, $weekEnd, $chartData, $getBensinQuery, $getDieselQuery);
+
+            // weekly
+            $currentWeek = $date->weekOfMonth;
+
+            if ($currentWeek <= 3) {
+                $startWeek = 1;
+                $endWeek = 3;
+            } else {
+                $startWeek = $currentWeek - 2;
+                $endWeek = $currentWeek;
+            }
+
+            for ($week = $startWeek; $week <= $endWeek; $week++) {
+
+                $weekStart = $date->copy()
+                    ->startOfMonth()
+                    ->startOfWeek()
+                    ->addWeeks($week - 1);
+
+                $weekEnd = $weekStart->copy()->endOfWeek();
+
+                $chartData['labels'][] = "Minggu {$week}";
+
+                $this->appendPeriodStatsEloquent(
+                    $weekStart,
+                    $weekEnd,
+                    $chartData,
+                    $getBensinQuery,
+                    $getDieselQuery
+                );
             }
         }
 
