@@ -488,6 +488,25 @@ class AdminController extends Controller
         ]);
     }
 
+    function delete(Request $request)
+    {
+        $user = User::find($request->id);
+
+        if($user) {
+            $user->delete();
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak dapat menemukan user.'
+            ], 403);
+        }
+        
+        return response()->json([
+            'success' => true,
+            'message' => 'User berhasil dihapus',
+        ]);
+    }
+
     function getTrendDataForHistory($period, $date, $vehicleId = null)
     {
         $trend = [];
