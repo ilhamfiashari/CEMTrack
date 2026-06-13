@@ -145,8 +145,8 @@ class AdminController extends Controller
             return [
                 'name' => $v->vehicle_name,
                 'photo' => $v->photo,
-                'total_emission_kg' => (float) round($totalRaw / 1000, 2),
-                'co2e_avg_kg' => (float) round($avgRaw / 1000, 2),
+                'total_emission_kg' => (float) round($totalRaw , 2),
+                'co2e_avg_kg' => (float) round($avgRaw , 2),
             ];
         })->sortByDesc('total_emission_kg')->take(5)->values();
 
@@ -159,34 +159,34 @@ class AdminController extends Controller
         return response()->json([
             'summary_cards' => [
                 'total_user' => $totalUsers,
-                'avg_co2_kg' => (float) round($avgCo2 / 1000, 2),
-                'avg_ch4_kg' => (float) round($avgCh4 / 1000, 2),
-                'avg_n2o_kg' => (float) round($avgN2o / 1000, 2),
+                'avg_co2_kg' => (float) round($avgCo2 , 2),
+                'avg_ch4_kg' => (float) round($avgCh4 , 2),
+                'avg_n2o_kg' => (float) round($avgN2o , 2),
                 'avg_distance_km' => (float) round($avgDistance, 2),
                 'total_trips' => $totalTrips,
                 'avg_eco_score_pct' => (float) round($ecoScore, 2)
             ],
             'total_emissions_kg' => [
                 'co2' => [
-                    'total' => (float) round($totalCo2 / 1000, 2),
-                    'diesel' => (float) round($co2Diesel / 1000, 2),
-                    'bensin' => (float) round($co2Bensin / 1000, 2)
+                    'total' => (float) round($totalCo2 , 2),
+                    'diesel' => (float) round($co2Diesel , 2),
+                    'bensin' => (float) round($co2Bensin , 2)
                 ],
                 'ch4' => [
-                    'total' => (float) round($totalCh4 / 1000, 2),
-                    'diesel' => (float) round($ch4Diesel / 1000, 2),
-                    'bensin' => (float) round($ch4Bensin / 1000, 2)
+                    'total' => (float) round($totalCh4 , 2),
+                    'diesel' => (float) round($ch4Diesel , 2),
+                    'bensin' => (float) round($ch4Bensin , 2)
                 ],
                 'n2o' => [
-                    'total' => (float) round($totalN2o / 1000, 2),
-                    'diesel' => (float) round($n2oDiesel / 1000, 2),
-                    'bensin' => (float) round($n2oBensin / 1000, 2)
+                    'total' => (float) round($totalN2o , 2),
+                    'diesel' => (float) round($n2oDiesel , 2),
+                    'bensin' => (float) round($n2oBensin , 2)
                 ]
             ],
             'distribution_per_gas_kg' => [
-                'co2' => (double) $this->formatNumber($totalCo2 / 1000),
-                'ch4' => (double) $this->formatNumber($totalCh4 / 1000),
-                'n2o' => (double) $this->formatNumber($totalN2o / 1000)
+                'co2' => (double) $this->formatNumber($totalCo2 ),
+                'ch4' => (double) $this->formatNumber($totalCh4 ),
+                'n2o' => (double) $this->formatNumber($totalN2o )
             ],
             'emissions_chart' => $chartData,
             'top_vehicles' => $topVehicles
@@ -219,7 +219,7 @@ class AdminController extends Controller
                 $yearStart = $date->copy()->year($year)->startOfYear();
                 $yearEnd = $date->copy()->year($year)->endOfYear();
 
-                $chartData['labels'][] = $year;
+                $chartData['labels'][] = (string) $year;
 
                 $this->appendPeriodStatsEloquent(
                     $yearStart,
@@ -300,13 +300,13 @@ class AdminController extends Controller
      */
     private function appendPeriodStatsEloquent($start, $end, &$chartData, $getBensinQuery, $getDieselQuery)
     {
-        $co2Bensin = ($getBensinQuery($start, $end)->sum('co2') ?? 0) / 1000;
-        $ch4Bensin = ($getBensinQuery($start, $end)->sum('ch4') ?? 0) / 1000;
-        $n2oBensin = ($getBensinQuery($start, $end)->sum('n2o') ?? 0) / 1000;
+        $co2Bensin = ($getBensinQuery($start, $end)->sum('co2') ?? 0) ;
+        $ch4Bensin = ($getBensinQuery($start, $end)->sum('ch4') ?? 0) ;
+        $n2oBensin = ($getBensinQuery($start, $end)->sum('n2o') ?? 0) ;
 
-        $co2Diesel = ($getDieselQuery($start, $end)->sum('co2') ?? 0) / 1000;
-        $ch4Diesel = ($getDieselQuery($start, $end)->sum('ch4') ?? 0) / 1000;
-        $n2oDiesel = ($getDieselQuery($start, $end)->sum('n2o') ?? 0) / 1000;
+        $co2Diesel = ($getDieselQuery($start, $end)->sum('co2') ?? 0) ;
+        $ch4Diesel = ($getDieselQuery($start, $end)->sum('ch4') ?? 0) ;
+        $n2oDiesel = ($getDieselQuery($start, $end)->sum('n2o') ?? 0) ;
 
         $chartData['datasets']['co2']['diesel'][] = (float) round($co2Diesel, 2);
         $chartData['datasets']['co2']['bensin'][] = (float) round($co2Bensin, 2);
@@ -320,281 +320,175 @@ class AdminController extends Controller
 
     public function users(Request $request)
     {
-        $period = $request->query('period', '7days');
-        $vehicleId = $request->query('vehicle_id');
-        $perPage = $request->query('per_page', 10);
-
-        [$start, $end] = $this->getPeriodRange($period);
-
+        // Karena filter dan pencarian di-handle penuh oleh mobile,
+        // kita ambil semua data user dengan role 'user' beserta data trackings-nya.
         $users = User::where('role', 'user')
-            ->with(['chemTrackings' => function ($query) use ($start, $end, $vehicleId) {
-                $query->whereBetween('created_at', [$start, $end])
-                    ->with('vehicle');
-                if ($vehicleId) {
-                    $query->where('vehicle_id', $vehicleId);
-                }
-            }])
-            ->paginate($perPage);
+            ->with(['chemTrackings.vehicle'])
+            ->get();
 
-        $data = collect($users->items())->map(function ($user) {
-            $totalCo2 = $user->chemTrackings->sum('co2');
-            $totalDistance = $user->chemTrackings->sum('distance');
+        // Hitung Summary Cards
+        $totalUser = $users->count();
+        // Asumsi ada kolom 'is_active' bertipe boolean (default true)
+        $userAktif = $users->where('is_active', true)->count(); 
+        $userNonaktif = $users->where('is_active', false)->count();
 
-            $totalE = $user->chemTrackings->sum(function($t) {
+        // Mapping data untuk List User
+        $data = $users->map(function ($user) {
+            $trackings = $user->chemTrackings;
+
+            // Kalkulasi Emisi & Metrik
+            $totalCo2 = $trackings->sum('co2');
+            $totalCh4 = $trackings->sum('ch4');
+            $totalN2o = $trackings->sum('n2o');
+            $totalDistance = $trackings->sum('distance');
+            
+            $totalPerjalanan = $trackings->count();
+            // Menghitung jumlah kendaraan unik yang pernah digunakan oleh user
+            $totalKendaraan = $trackings->pluck('vehicle_id')->unique()->count();
+
+            // Kalkulasi Eco Score
+            $totalE = $trackings->sum(function($t) {
                 return ($t->ch4 * 27.2) + ($t->n2o * 273) + ($t->co2 * 0.1);
             });
-            $totalBaseline = $user->chemTrackings->sum(function($t) {
-                $isDiesel = str_contains(strtolower($t->vehicle?->fuel_type ?? ''), 'solar');
+            $totalBaseline = $trackings->sum(function($t) {
+                $fuelType = strtolower($t->vehicle?->fuel_type ?? '');
+                $isDiesel = str_contains($fuelType, 'solar') || str_contains($fuelType, 'diesel');
                 return $t->distance * ($isDiesel ? 5.83 : 2.11);
             });
 
             return [
+                'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'total_co2_kg' => $this->formatNumber($totalCo2 / 1000),
-                'total_distance_km' => $this->formatNumber($totalDistance),
-                'eco_score' => $this->formatNumber($this->calculateEcoScore($totalE, $totalBaseline))
+                'is_active' => (bool) $user->is_active,
+                'stats' => [
+                    'co2_kg' => round($totalCo2, 1),
+                    'ch4_kg' => round($totalCh4, 1),
+                    'n2o_kg' => round($totalN2o, 1),
+                    'distance_km' => round($totalDistance, 1),
+                    'eco_score_pct' => round($this->calculateEcoScore($totalE, $totalBaseline), 1),
+                    'vehicle_count' => $totalKendaraan,
+                    'trip_count' => $totalPerjalanan
+                ]
             ];
         });
 
         return response()->json([
-            'data' => $data,
-            'pagination' => [
-                'current_page' => $users->currentPage(),
-                'per_page' => $users->perPage(),
-                'total' => $users->total(),
-                'last_page' => $users->lastPage()
+            'summary' => [
+                'total_user' => $totalUser,
+                'active_user' => $userAktif,
+                'inactive_user' => $userNonaktif,
+            ],
+            'data' => $data
+        ]);
+    }
+
+    /**
+     * Fungsi untuk update status (Aktif / Nonaktif) User
+     */
+    public function updateUserStatus(Request $request, $id)
+    {
+        $request->validate([
+            'is_active' => 'required|boolean'
+        ]);
+
+        $user = User::findOrFail($id);
+
+        // Opsional: Proteksi agar tidak bisa mengubah status admin
+        if ($user->role === 'admin') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak dapat mengubah status administrator.'
+            ], 403);
+        }
+
+        $user->is_active = $request->is_active;
+        $user->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Status user berhasil diperbarui.',
+            'data' => [
+                'id' => $user->id,
+                'is_active' => (bool) $user->is_active
             ]
         ]);
     }
 
     public function searchUsers(Request $request)
     {
+        // Hanya menerima filter 'q' (pencarian nama/email) dari mobile
         $queryStr = $request->query('q');
-        $period = $request->query('period', '7days');
-        $vehicleId = $request->query('vehicle_id');
 
-        [$start, $end] = $this->getPeriodRange($period);
-
+        // Mengambil data user berdasarkan role dan pencarian
         $users = User::where('role', 'user')
             ->where(function ($q) use ($queryStr) {
-                $q->where('name', 'LIKE', "%$queryStr%")
-                  ->orWhere('email', 'LIKE', "%$queryStr%");
-            })
-            ->with(['chemTrackings' => function ($query) use ($start, $end, $vehicleId) {
-                $query->whereBetween('created_at', [$start, $end])
-                    ->with('vehicle');
-                if ($vehicleId) {
-                    $query->where('vehicle_id', $vehicleId);
+                if (!empty($queryStr)) {
+                    $q->where('name', 'LIKE', "%$queryStr%")
+                      ->orWhere('email', 'LIKE', "%$queryStr%");
                 }
-            }])
-            ->limit(20)
+            })
+            // Mengambil semua data tracking beserta kendaraannya tanpa filter tanggal
+            ->with(['chemTrackings.vehicle'])
             ->get();
 
-        $data = $users->map(function ($user) {
-            $totalCo2 = $user->chemTrackings->sum('co2');
-            $totalDistance = $user->chemTrackings->sum('distance');
+        // Hitung Summary Cards dari hasil pencarian
+        $totalUser = $users->count();
+        $userAktif = $users->where('is_active', true)->count();
+        $userNonaktif = $users->where('is_active', false)->count();
 
-            $totalE = $user->chemTrackings->sum(function($t) {
+        // Mapping data list user agar formatnya sama dengan response dari fungsi users()
+        $data = $users->map(function ($user) {
+            $trackings = $user->chemTrackings;
+
+            // Kalkulasi Emisi & Metrik
+            $totalCo2 = $trackings->sum('co2');
+            $totalCh4 = $trackings->sum('ch4');
+            $totalN2o = $trackings->sum('n2o');
+            $totalDistance = $trackings->sum('distance');
+            
+            $totalPerjalanan = $trackings->count();
+            $totalKendaraan = $trackings->pluck('vehicle_id')->unique()->count();
+
+            // Kalkulasi Eco Score
+            $totalE = $trackings->sum(function($t) {
                 return ($t->ch4 * 27.2) + ($t->n2o * 273) + ($t->co2 * 0.1);
             });
-            $totalBaseline = $user->chemTrackings->sum(function($t) {
-                $isDiesel = str_contains(strtolower($t->vehicle?->fuel_type ?? ''), 'solar');
+            $totalBaseline = $trackings->sum(function($t) {
+                $fuelType = strtolower($t->vehicle?->fuel_type ?? '');
+                $isDiesel = str_contains($fuelType, 'solar') || str_contains($fuelType, 'diesel');
                 return $t->distance * ($isDiesel ? 5.83 : 2.11);
             });
 
             return [
+                'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'total_co2_kg' => $this->formatNumber($totalCo2 / 1000),
-                'total_distance_km' => $this->formatNumber($totalDistance),
-                'eco_score' => $this->formatNumber($this->calculateEcoScore($totalE, $totalBaseline))
+                'is_active' => (bool) $user->is_active,
+                'stats' => [
+                    'co2_kg' => round($totalCo2, 1),
+                    'ch4_kg' => round($totalCh4, 1),
+                    'n2o_kg' => round($totalN2o, 1),
+                    'distance_km' => round($totalDistance, 1),
+                    'eco_score_pct' => round($this->calculateEcoScore($totalE, $totalBaseline), 1),
+                    'vehicle_count' => $totalKendaraan,
+                    'trip_count' => $totalPerjalanan
+                ]
             ];
         });
 
-        return response()->json(['data' => $data]);
-    }
-
-    private function getSummary()
-    {
-        $totalUsers = User::where('role', 'user')->count();
-        $activeUsers = ChemTracking::distinct('user_id')->count('user_id');
-        $totalEmissions = ChemTracking::sum('co2');
-
-        return [
-            'total_users' => $this->formatNumber($totalUsers),
-            'active_users' => $activeUsers,
-            'total_emissions' => $this->formatNumber($totalEmissions / 1000)
-        ];
-    }
-
-    private function getStats($start, $end, $prevStart, $prevEnd, $vehicleId)
-    {
-        // Current Stats
-        $currQuery = ChemTracking::query()
-            ->join('vehicles', 'chemTrackings.vehicle_id', '=', 'vehicles.id')
-            ->whereBetween('chemTrackings.created_at', [$start, $end]);
-        if ($vehicleId) $currQuery->where('chemTrackings.vehicle_id', $vehicleId);
-
-        $currStats = (clone $currQuery)->select(
-            DB::raw('SUM(chemTrackings.co2) as total_co2'),
-            DB::raw('COUNT(DISTINCT chemTrackings.user_id) as user_count'),
-            DB::raw('AVG(chemTrackings.distance) as avg_distance'),
-            DB::raw('SUM((COALESCE(chemTrackings.ch4, 0) * 27.2) + (COALESCE(chemTrackings.n2o, 0) * 273) + (COALESCE(chemTrackings.co2, 0) * 0.1)) as total_e'),
-            DB::raw('SUM(CASE WHEN LOWER(vehicles.fuel_type) LIKE "%solar%" THEN chemTrackings.distance * 5.83 ELSE chemTrackings.distance * 2.11 END) as total_baseline')
-        )->first();
-        
-        $currAvgEmission = ($currStats && $currStats->user_count > 0) ? ($currStats->total_co2 / $currStats->user_count) : 0;
-        $currNewUsers = User::where('role', 'user')->whereBetween('created_at', [$start, $end])->count();
-        $currAvgDistance = $currStats->avg_distance ?? 0;
-        $currEcoScore = $this->calculateEcoScore($currStats->total_e ?? 0, $currStats->total_baseline ?? 0);
-
-        // Previous Stats
-        $prevQuery = ChemTracking::query()
-            ->join('vehicles', 'chemTrackings.vehicle_id', '=', 'vehicles.id')
-            ->whereBetween('chemTrackings.created_at', [$prevStart, $prevEnd]);
-        if ($vehicleId) $prevQuery->where('chemTrackings.vehicle_id', $vehicleId);
-
-        $prevStats = (clone $prevQuery)->select(
-            DB::raw('SUM(chemTrackings.co2) as total_co2'),
-            DB::raw('COUNT(DISTINCT chemTrackings.user_id) as user_count'),
-            DB::raw('AVG(chemTrackings.distance) as avg_distance'),
-            DB::raw('SUM((COALESCE(chemTrackings.ch4, 0) * 27.2) + (COALESCE(chemTrackings.n2o, 0) * 273) + (COALESCE(chemTrackings.co2, 0) * 0.1)) as total_e'),
-            DB::raw('SUM(CASE WHEN LOWER(vehicles.fuel_type) LIKE "%solar%" THEN chemTrackings.distance * 5.83 ELSE chemTrackings.distance * 2.11 END) as total_baseline')
-        )->first();
-        
-        $prevAvgEmission = ($prevStats && $prevStats->user_count > 0) ? ($prevStats->total_co2 / $prevStats->user_count) : 0;
-        $prevNewUsers = User::where('role', 'user')->whereBetween('created_at', [$prevStart, $prevEnd])->count();
-        $prevAvgDistance = $prevStats->avg_distance ?? 0;
-        $prevEcoScore = $this->calculateEcoScore($prevStats->total_e ?? 0, $prevStats->total_baseline ?? 0);
-
-        return [
-            'avg_emission' => [
-                'value' => $this->formatNumber($currAvgEmission / 1000),
-                'change' => $this->calculateChange($currAvgEmission, $prevAvgEmission)
+        // Mengembalikan format JSON yang sama persis dengan UserManagementResponse model
+        return response()->json([
+            'summary' => [
+                'total_user' => $totalUser,
+                'active_user' => $userAktif,
+                'inactive_user' => $userNonaktif,
             ],
-            'new_users' => [
-                'value' => (string) $currNewUsers,
-                'change' => $this->calculateChange($currNewUsers, $prevNewUsers)
-            ],
-            'avg_distance' => [
-                'value' => $this->formatNumber($currAvgDistance),
-                'change' => $this->calculateChange($currAvgDistance, $prevAvgDistance)
-            ],
-            'eco_score' => [
-                'value' => $this->formatNumber($currEcoScore),
-                'change' => $this->calculateChange($currEcoScore, $prevEcoScore, true)
-            ]
-        ];
+            'data' => $data
+        ]);
     }
 
-    private function getDistribution($start, $end, $vehicleId, $periodDays)
-    {
-        $query = ChemTracking::whereBetween('created_at', [$start, $end]);
-        if ($vehicleId) $query->where('vehicle_id', $vehicleId);
-
-        $userEmissions = (clone $query)
-            ->select('user_id', DB::raw('SUM(co2) as total_co2'))
-            ->groupBy('user_id')
-            ->get();
-
-        $totalTrackingUsers = $userEmissions->count();
-        $highEmissionCount = $userEmissions->where('total_co2', '>', self::HIGH_EMISSION_THRESHOLD)->count();
-        $ecoUsersCount = $userEmissions->where('total_co2', '<', self::HIGH_EMISSION_THRESHOLD)->count();
-
-        $highEmissionPct = $totalTrackingUsers > 0 ? ($highEmissionCount / $totalTrackingUsers * 100) : 0;
-        
-        $totalTrips = (clone $query)->count();
-        $tripsPerDay = $periodDays > 0 ? ($totalTrips / $periodDays) : 0;
-
-        // Churn calculation
-        $totalEverTracked = ChemTracking::distinct('user_id')->count('user_id');
-        $churnDate = Carbon::now()->subDays(self::CHURN_DAYS);
-        
-        $activeRecentlyCount = ChemTracking::where('created_at', '>=', $churnDate)
-            ->distinct('user_id')
-            ->count('user_id');
-            
-        $churnedCount = $totalEverTracked - $activeRecentlyCount;
-        $churnRate = $totalEverTracked > 0 ? ($churnedCount / $totalEverTracked * 100) : 0;
-
-        return [
-            'high_emission_users_pct' => $this->formatNumber($highEmissionPct),
-            'trips_per_day' => $this->formatNumber($tripsPerDay),
-            'eco_users_count' => $ecoUsersCount,
-            'churn_rate' => $this->formatNumber($churnRate)
-        ];
-    }
-
-    private function getAggregatedHistoryData($period, $date, $vehicleId = null)
-    {
-        $query = ChemTracking::query();
-        if ($vehicleId) {
-            $query->where('vehicle_id', $vehicleId);
-        }
-
-        $subPeriods = 0;
-        $start = null;
-        $end = null;
-
-        switch ($period) {
-            case '7days':
-                $dayOfMonth = $date->day;
-                $monthStart = $date->copy()->startOfMonth();
-                if ($dayOfMonth <= 7) {
-                    $start = $monthStart;
-                    $end = $start->copy()->addDays(6)->endOfDay();
-                    $subPeriods = 7;
-                } elseif ($dayOfMonth <= 14) {
-                    $start = $monthStart->copy()->addDays(7);
-                    $end = $start->copy()->addDays(6)->endOfDay();
-                    $subPeriods = 7;
-                } elseif ($dayOfMonth <= 21) {
-                    $start = $monthStart->copy()->addDays(14);
-                    $end = $start->copy()->addDays(6)->endOfDay();
-                    $subPeriods = 7;
-                } else {
-                    $start = $monthStart->copy()->addDays(21);
-                    $end = $monthStart->copy()->endOfMonth();
-                    $subPeriods = $start->diffInDays($end) + 1;
-                }
-                break;
-            case 'monthly':
-                $start = $date->copy()->startOfMonth();
-                $end = $date->copy()->endOfMonth();
-                $subPeriods = $date->daysInMonth;
-                break;
-            case 'yearly':
-                $start = $date->copy()->startOfYear();
-                $end = $date->copy()->endOfYear();
-                $subPeriods = 365;
-                break;
-            default:
-                // Default 7 days
-                $start = $date->copy()->subDays(6)->startOfDay();
-                $end = $date->copy()->endOfDay();
-                $subPeriods = 7;
-        }
-
-        $trackings = $query->whereBetween('created_at', [$start, $end])->with('vehicle')->get();
-        $totalCo2 = $trackings->sum('co2');
-        $avgCo2PerDay = $subPeriods > 0 ? $totalCo2 / $subPeriods : 0;
-        
-        $activeVehiclesCount = $trackings->unique('vehicle_id')->count();
-        $trendData = $this->getTrendDataForHistory($period, $date, $vehicleId);
-        $emissionsPerVehicle = $this->getEmissionsPerVehicle($trackings, $totalCo2);
-
-        return [
-            'period' => $period,
-            'total_co2' => $totalCo2,
-            'avg_co2_per_day' => round($avgCo2PerDay, 4),
-            'active_vehicles' => $activeVehiclesCount,
-            'trend_emisi_co2' => $trendData,
-            'emisi_per_kendaraan' => $emissionsPerVehicle
-        ];
-    }
-
-    private function getTrendDataForHistory($period, $date, $vehicleId = null)
+    function getTrendDataForHistory($period, $date, $vehicleId = null)
     {
         $trend = [];
         $baseQuery = ChemTracking::query();
@@ -758,7 +652,7 @@ class AdminController extends Controller
     {
         $value = (float) $value;
         if ($value >= 1000) {
-            return number_format($value / 1000, 1, '.', '') . 'K';
+            return number_format($value , 1, '.', '') . 'K';
         }
         return number_format($value, 1, '.', '');
     }

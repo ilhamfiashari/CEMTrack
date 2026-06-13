@@ -35,6 +35,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/dashboard', [\App\Http\Controllers\Api\AdminController::class, 'dashboard']);
         Route::get('/users', [\App\Http\Controllers\Api\AdminController::class, 'users']);
         Route::get('/users/search', [\App\Http\Controllers\Api\AdminController::class, 'searchUsers']);
+        Route::patch('/users/{id}/status', [\App\Http\Controllers\Api\AdminController::class, 'updateUserStatus']);
+
         Route::get('/vehicles', [VehicleController::class, 'adminIndex']);
         Route::get('/vehicles/{vehicle}', [VehicleController::class, 'adminShow']);
         Route::put('/vehicles/{vehicle}', [VehicleController::class, 'adminUpdate']);
