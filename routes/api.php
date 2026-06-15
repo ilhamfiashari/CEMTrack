@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AdminVehicleController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChemTrackingController;
+use App\Http\Controllers\Api\PredictionController;
 use App\Http\Controllers\Api\VehicleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -46,5 +47,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/vehicles', [AdminVehicleController::class, 'getVehicles']);
         Route::patch('/vehicles/{id}/status', [AdminVehicleController::class, 'updateVehicle']);
         Route::delete('/vehicles/{id}', [AdminVehicleController::class, 'deleteVehicle']);
+
+        Route::get('/ai-report/raw', [PredictionController::class, 'getRawPredictionData']);
     });
 });
