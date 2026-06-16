@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AboutController;
 use App\Http\Controllers\Api\AdminVehicleController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChemTrackingController;
@@ -49,5 +50,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/vehicles/{id}', [AdminVehicleController::class, 'deleteVehicle']);
 
         Route::get('/ai-report/raw', [PredictionController::class, 'getRawPredictionData']);
+
+        Route::get('/about', [AboutController::class, 'index']);
+        Route::post('/about', [AboutController::class, 'store']);
     });
 });
