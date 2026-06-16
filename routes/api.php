@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AdminVehicleController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChemTrackingController;
 use App\Http\Controllers\Api\PredictionController;
+use App\Http\Controllers\Api\QuestionController;
 use App\Http\Controllers\Api\VehicleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -53,5 +54,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/about', [AboutController::class, 'index']);
         Route::post('/about', [AboutController::class, 'store']);
+
+        Route::get('/question', [QuestionController::class, 'index']);
+        Route::post('/question', [QuestionController::class, 'store']);
+        Route::post('/question/edit-position', [QuestionController::class, 'editPosition']);
     });
 });

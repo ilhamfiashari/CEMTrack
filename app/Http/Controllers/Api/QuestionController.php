@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Question;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class QuestionController extends Controller
+{
+    function index()
+    {
+        return Question::orderBy('position', 'ASC')->get();    
+    }
+
+    function store(Request $request)
+    {
+        $request->validate([
+            'title' => 'required',
+            'description' => 'required'
+        ]);
+
+        $question = Question::create([
+            'title' => $request->title,
+            'description' => $request->description,
+            'position' => $request->position
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Success save question',
+            'data' => $question
+        ]);
+    }
+
+    function editPosition(Request $request)
+    {
+           $request->validate([
+            'positions' => 'required|array'
+        ]);
+
+        DB::transaction(function () use ($request) {
+          foreach ($request->positions as $index => $id) {
+                Question::where('id', $id)->update([
+                    'position' => $index + 1
+                ]);
+            }  
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Success update question',
+        ]); 
+    }
+}
