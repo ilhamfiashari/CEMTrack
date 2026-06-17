@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\ChemTracking;
 use App\Models\Vehicle;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 
 class PredictionController extends Controller
 {
@@ -16,12 +17,10 @@ class PredictionController extends Controller
     public function getRawPredictionData(Request $request)
     {
         $request->validate([
-            'period' => 'required|string|in:weekly,monthly,yearly',
-            'vehicle_id' => 'nullable|integer'
+            'period' => 'required|string|in:weekly,monthly,yearly'
         ]);
 
         $period = $request->query('period');
-        $vehicleId = $request->query('vehicle_id');
 
         // 1. Tentukan StartTime dan EndTime berdasarkan period
         $endTime = Carbon::now();
@@ -35,129 +34,235 @@ class PredictionController extends Controller
         // 2. Hitung Interval dalam detik untuk 24 Bin
         $intervalInSeconds = $endTime->diffInSeconds($startTime) / 24;
 
-        // 3. Query Min/Max Database untuk Normalisasi Global (Sekali Query agar optimal)
+        // 3. Query Min/Max Database untuk Normalisasi Global
         $bounds = $this->getDatabaseBounds();
 
-        // 4. Ambil semua data pada rentang waktu sekaligus (Mencegah N+1 Query dalam loop)
-        $query = ChemTracking::with('vehicle')
-            ->whereBetween('created_at', [$startTime, $endTime]);
+        // 4. Ambil semua data pada rentang waktu
+        $allTrackings = ChemTracking::with('vehicle')
+            ->whereBetween('created_at', [$startTime, $endTime])
+            ->get();
 
-        if (!empty($vehicleId)) {
-            $query->where('vehicle_id', $vehicleId);
-        }
+        // 5. Pisahkan Bensin dan Diesel
+        $trackingsBensin = $allTrackings->filter(function ($t) {
+            $type = strtolower($t->vehicle->fuel_type ?? 'bensin');
+            return !str_contains($type, 'solar') && !str_contains($type, 'diesel');
+        });
 
-        $allTrackings = $query->get();
+        $trackingsDiesel = $allTrackings->filter(function ($t) {
+            $type = strtolower($t->vehicle->fuel_type ?? 'bensin');
+            return str_contains($type, 'solar') || str_contains($type, 'diesel');
+        });
 
-        // 5. Algoritma Pembagian Waktu (Binning 24 Timesteps)
-        $data = [];
-        for ($i = 0; $i < 24; $i++) {
-            $binStart = $startTime->copy()->addSeconds($i * $intervalInSeconds);
-            $binEnd = $startTime->copy()->addSeconds(($i + 1) * $intervalInSeconds);
+        // 6. Proses Binning
+        $dataBensin = $this->createBins($trackingsBensin, $startTime, $intervalInSeconds, $bounds, 0.0);
+        $dataDiesel = $this->createBins($trackingsDiesel, $startTime, $intervalInSeconds, $bounds, 1.0);
 
-            // Filter data yang masuk ke dalam Bin waktu ini
-            $binItems = $allTrackings->filter(function ($t) use ($binStart, $binEnd) {
-                return $t->created_at >= $binStart && $t->created_at < $binEnd;
-            });
-
-            // Jika Kosong -> Zero Padding Object
-            if ($binItems->isEmpty()) {
-                $data[] = $this->generateZeroPad();
-                continue;
-            }
-
-            // Jika Ada Data -> Lakukan Kalkulasi SUM, AVG, dan Normalisasi
-            $data[] = $this->processBin($binItems, $bounds);
-        }
-
+        // 7. Siapkan Respons
         return response()->json([
             'status' => 'success',
-            'data' => $data
+            'data_bensin' => $dataBensin,
+            'data_diesel' => $dataDiesel,
+            'scalers' => [
+                'co2_max' => (float) $bounds['max_co2'],
+                'co2_min' => (float) $bounds['min_co2'],
+                'ch4_max' => (float) $bounds['max_ch4'],
+                'ch4_min' => (float) $bounds['min_ch4'],
+                'n2o_max' => (float) $bounds['max_n2o'],
+                'n2o_min' => (float) $bounds['min_n2o'],
+            ],
+            'recommendations' => [
+                [
+                    "title" => "Optimasi Rute Kendaraan Diesel",
+                    "description" => "Terdapat peningkatan emisi pada armada diesel. Hindari rute kemacetan.",
+                    "priority" => "Sedang"
+                ],
+                [
+                    "title" => "Perawatan Berkala Mesin Bensin",
+                    "description" => "Lakukan pengecekan berkala untuk kendaraan bensin yang memiliki efisiensi bahan bakar rendah.",
+                    "priority" => "Tinggi"
+                ]
+            ],
+            'xai_bensin' => [
+                [ "feature" => "Jarak Tempuh (Km)", "impact" => 0.45 ],
+                [ "feature" => "Kondisi Lalu Lintas", "impact" => 0.25 ],
+                [ "feature" => "Durasi Perjalanan", "impact" => 0.20 ]
+            ],
+            'xai_diesel' => [
+                [ "feature" => "Kapasitas Mesin", "impact" => 0.50 ],
+                [ "feature" => "Beban Muatan", "impact" => 0.30 ],
+                [ "feature" => "Jarak Tempuh (Km)", "impact" => 0.15 ]
+            ]
         ]);
     }
 
     /**
-     * Helper: Memproses sekumpulan data dalam satu Bin Waktu
+     * Memproses trackings menjadi 24 bin (termasuk lag & rolling features)
      */
-    private function processBin($binItems, $bounds)
+    private function createBins(Collection $trackings, Carbon $startTime, $intervalInSeconds, $bounds, float $bbm_enc)
     {
+        $binsData = [];
+        $rawAverages = []; // Menyimpan rata-rata mentah untuk lag/rolling (co2, ch4, n2o)
+
+        // Pass 1: Hitung F1-F11 dan simpan rata-rata mentah emisi
+        for ($i = 0; $i < 24; $i++) {
+            $binStart = $startTime->copy()->addSeconds($i * $intervalInSeconds);
+            $binEnd = $startTime->copy()->addSeconds(($i + 1) * $intervalInSeconds);
+
+            $binItems = $trackings->filter(function ($t) use ($binStart, $binEnd) {
+                return $t->created_at >= $binStart && $t->created_at < $binEnd;
+            });
+
+            // Hitung rata-rata mentah emisi untuk bin ini
+            $rawCo2 = $binItems->isEmpty() ? 0 : $binItems->avg('co2');
+            $rawCh4 = $binItems->isEmpty() ? 0 : $binItems->avg('ch4');
+            $rawN2o = $binItems->isEmpty() ? 0 : $binItems->avg('n2o');
+
+            $rawAverages[] = [
+                'co2' => $rawCo2,
+                'ch4' => $rawCh4,
+                'n2o' => $rawN2o,
+            ];
+
+            $binsData[] = $this->processBinBase($binItems, $binStart, $bounds, $bbm_enc);
+        }
+
+        // Pass 2: Terapkan Lag & Rolling (F12-F23)
+        return $this->applyLagAndRolling($binsData, $rawAverages, $bounds);
+    }
+
+    /**
+     * Helper: Menghitung F1-F11 untuk satu bin
+     */
+    private function processBinBase($binItems, Carbon $binStart, $bounds, float $bbm_enc)
+    {
+        // Fitur Waktu (F2-F6) - Tetap dihitung meskipun bin kosong
+        $f2 = $binStart->hour / 23.0; // 0-23
+        $f3 = $binStart->day / 31.0; // 1-31 -> dipetakan menjadi proporsi
+        $f4 = $binStart->month / 12.0; // 1-12
+        $f5 = $binStart->weekOfYear / 52.0; // 1-52
+        $f6 = 1.0; // hari_ke sesuai instruksi
+
+        if ($binItems->isEmpty()) {
+            return [
+                "f1" => 0.0, "f2" => round($f2, 4), "f3" => round($f3, 4), 
+                "f4" => round($f4, 4), "f5" => round($f5, 4), "f6" => round($f6, 4),
+                "f7" => 0.0, "f8" => 0.0, "f9" => 0.0, "f10" => 0.0, "f11" => $bbm_enc,
+            ];
+        }
+
         // F1: Distance (SUM per bin -> Normalize)
         $sumDistance = $binItems->sum('distance');
         $f1 = $this->minMaxScale($sumDistance, $bounds['min_dist'], $bounds['max_dist']);
 
-        // F2: Duration (Convert HH:mm:ss -> Seconds -> SUM -> Normalize)
-        $sumDurationSeconds = $binItems->sum(function ($t) {
-            return $this->timeToSeconds($t->duration);
-        });
-        $f2 = $this->minMaxScale($sumDurationSeconds, $bounds['min_dur'], $bounds['max_dur']);
-
-        // F3: Fuel Type (Bensin=0.0, Diesel=1.0) -> Average
-        $avgF3 = $binItems->avg(function ($t) {
-            $type = strtolower($t->vehicle->fuel_type ?? 'bensin');
-            return (str_contains($type, 'solar') || str_contains($type, 'diesel')) ? 1.0 : 0.0;
-        });
-
-        // F4: Year (Normalize Range 2000 - 2030) -> Average
-        $avgF4 = $binItems->avg(function ($t) {
-            return max(0.0, min(1.0, (($t->vehicle->year ?? 2000) - 2000) / 30));
-        });
-
-        // F5: Engine Capacity -> Normalize -> Average
-        $avgF5 = $binItems->avg(function ($t) use ($bounds) {
-            return $this->minMaxScale($t->vehicle->engine_capacity ?? 0, $bounds['min_cap'], $bounds['max_cap']);
-        });
-
-        // F6: Fuel Consumption -> Normalize -> Average
-        $avgF6 = $binItems->avg(function ($t) use ($bounds) {
-            return $this->minMaxScale($t->vehicle->fuel_consumption ?? 0, $bounds['min_cons'], $bounds['max_cons']);
-        });
-
-        // F7: Traffic Condition -> Map -> Average
+        // F7: Engine Capacity Encoded (<1000=0, 1000-1500=1, >1500=2 -> dipetakan 0-1 jadi /2) -> Average
         $avgF7 = $binItems->avg(function ($t) {
-            $traffic = strtolower($t->traffic_condition ?? 'lancar');
-            if ($traffic === 'macet') return 1.0;
-            if ($traffic === 'padat') return 0.5;
-            return 0.0; // lancar
+            $cc = $t->vehicle->engine_capacity ?? 0;
+            if ($cc > 1500) return 1.0; // 2/2
+            if ($cc >= 1000) return 0.5; // 1/2
+            return 0.0; // 0/2
         });
 
-        // F8, F9, F10: Emissions -> Average -> Normalize
-        $avgCo2 = $binItems->avg('co2');
-        $avgCh4 = $binItems->avg('ch4');
-        $avgN2o = $binItems->avg('n2o');
-        
-        $f8 = $this->minMaxScale($avgCo2, $bounds['min_co2'], $bounds['max_co2']);
-        $f9 = $this->minMaxScale($avgCh4, $bounds['min_ch4'], $bounds['max_ch4']);
-        $f10 = $this->minMaxScale($avgN2o, $bounds['min_n2o'], $bounds['max_n2o']);
-
-        // F11: Fuel Variant -> Encode -> Average
-        $avgF11 = $binItems->avg(function ($t) {
-            $variantMap = [
-                'pertalite' => 0.2, 'pertamax' => 0.4, 'pertamax turbo' => 0.6,
-                'biosolar' => 0.8, 'dexlite' => 1.0
-            ];
-            return $variantMap[strtolower($t->vehicle->fuel_variant ?? '')] ?? 0.1;
+        // F8: Year Encoded (<2010=0, 2010-2015=1, >2015=2 -> dipetakan 0-1 jadi /2) -> Average
+        $avgF8 = $binItems->avg(function ($t) {
+            $year = $t->vehicle->year ?? 0;
+            if ($year > 2015) return 1.0; // 2/2
+            if ($year >= 2010) return 0.5; // 1/2
+            return 0.0; // 0/2
         });
 
         return [
             "f1" => round($f1, 4),
             "f2" => round($f2, 4),
-            "f3" => round($avgF3, 4),
-            "f4" => round($avgF4, 4),
-            "f5" => round($avgF5, 4),
-            "f6" => round($avgF6, 4),
+            "f3" => round($f3, 4),
+            "f4" => round($f4, 4),
+            "f5" => round($f5, 4),
+            "f6" => round($f6, 4),
             "f7" => round($avgF7, 4),
-            "f8" => round($f8, 4),
-            "f9" => round($f9, 4),
-            "f10" => round($f10, 4),
-            "f11" => round($avgF11, 4),
-            "f12" => 0.0, "f13" => 0.0, "f14" => 0.0, "f15" => 0.0,
-            "f16" => 0.0, "f17" => 0.0, "f18" => 0.0, "f19" => 0.0,
-            "f20" => 0.0, "f21" => 0.0, "f22" => 0.0, "f23" => 0.0,
+            "f8" => round($avgF8, 4),
+            "f9" => 0.0,  // kategori_enc (Hardcoded)
+            "f10" => 0.0, // euro_enc (Hardcoded)
+            "f11" => $bbm_enc,
         ];
     }
 
     /**
+     * Helper: Menghitung Lag & Rolling (F12-F23) berdasarkan rata-rata mentah emisi
+     */
+    private function applyLagAndRolling(array $binsData, array $rawAverages, $bounds)
+    {
+        $result = [];
+
+        for ($i = 0; $i < 24; $i++) {
+            // Helper untuk mengambil history
+            $getHistory = function($key, $offset) use ($rawAverages, $i) {
+                $idx = $i - $offset;
+                if ($idx < 0) return 0.0;
+                return $rawAverages[$idx][$key];
+            };
+
+            // Helper untuk mengambil rata-rata rolling
+            $getRolling = function($key, $window) use ($rawAverages, $i) {
+                $sum = 0;
+                $count = 0;
+                for ($w = 0; $w < $window; $w++) {
+                    $idx = $i - $w;
+                    if ($idx >= 0) {
+                        $sum += $rawAverages[$idx][$key];
+                        $count++;
+                    }
+                }
+                return $count > 0 ? ($sum / $count) : 0.0;
+            };
+
+            // Lag 1
+            $rawCo2Lag1 = $getHistory('co2', 1);
+            $rawCh4Lag1 = $getHistory('ch4', 1);
+            $rawN2oLag1 = $getHistory('n2o', 1);
+
+            // Lag 24 (Fallback ke Lag 1 karena kita hanya mengambil 24 bin data)
+            $rawCo2Lag24 = $getHistory('co2', 24) ?: $rawCo2Lag1;
+            $rawCh4Lag24 = $getHistory('ch4', 24) ?: $rawCh4Lag1;
+            $rawN2oLag24 = $getHistory('n2o', 24) ?: $rawN2oLag1;
+
+            // Rolling 3 (Current + 2 previous)
+            $rawCo2Roll3 = $getRolling('co2', 3);
+            $rawCh4Roll3 = $getRolling('ch4', 3);
+            $rawN2oRoll3 = $getRolling('n2o', 3);
+
+            // Rolling 7 (Current + 6 previous)
+            $rawCo2Roll7 = $getRolling('co2', 7);
+            $rawCh4Roll7 = $getRolling('ch4', 7);
+            $rawN2oRoll7 = $getRolling('n2o', 7);
+
+            // Scale semua fitur
+            $item = $binsData[$i];
+            
+            // F12-F15: CO2
+            $item["f12"] = round($this->minMaxScale($rawCo2Lag1, $bounds['min_co2'], $bounds['max_co2']), 4);
+            $item["f13"] = round($this->minMaxScale($rawCo2Lag24, $bounds['min_co2'], $bounds['max_co2']), 4);
+            $item["f14"] = round($this->minMaxScale($rawCo2Roll3, $bounds['min_co2'], $bounds['max_co2']), 4);
+            $item["f15"] = round($this->minMaxScale($rawCo2Roll7, $bounds['min_co2'], $bounds['max_co2']), 4);
+
+            // F16-F19: CH4
+            $item["f16"] = round($this->minMaxScale($rawCh4Lag1, $bounds['min_ch4'], $bounds['max_ch4']), 4);
+            $item["f17"] = round($this->minMaxScale($rawCh4Lag24, $bounds['min_ch4'], $bounds['max_ch4']), 4);
+            $item["f18"] = round($this->minMaxScale($rawCh4Roll3, $bounds['min_ch4'], $bounds['max_ch4']), 4);
+            $item["f19"] = round($this->minMaxScale($rawCh4Roll7, $bounds['min_ch4'], $bounds['max_ch4']), 4);
+
+            // F20-F23: N2O
+            $item["f20"] = round($this->minMaxScale($rawN2oLag1, $bounds['min_n2o'], $bounds['max_n2o']), 4);
+            $item["f21"] = round($this->minMaxScale($rawN2oLag24, $bounds['min_n2o'], $bounds['max_n2o']), 4);
+            $item["f22"] = round($this->minMaxScale($rawN2oRoll3, $bounds['min_n2o'], $bounds['max_n2o']), 4);
+            $item["f23"] = round($this->minMaxScale($rawN2oRoll7, $bounds['min_n2o'], $bounds['max_n2o']), 4);
+
+            $result[] = $item;
+        }
+
+        return $result;
+    }
+
+    /**
      * Helper: Menghitung nilai Min dan Max dari database 
-     * Sebagai acuan skala global (Requirement #4)
      */
     private function getDatabaseBounds()
     {
@@ -168,59 +273,15 @@ class PredictionController extends Controller
             MIN(n2o) as min_n2o, MAX(n2o) as max_n2o
         ')->first();
 
-        $vehicleBounds = Vehicle::selectRaw('
-            MIN(engine_capacity) as min_cap, MAX(engine_capacity) as max_cap,
-            MIN(fuel_consumption) as min_cons, MAX(fuel_consumption) as max_cons
-        ')->first();
-
         return [
             'min_dist' => $trackingBounds->min_dist ?? 0,
             'max_dist' => $trackingBounds->max_dist ?? 500,
-            // Asumsi durasi maksimum dalam satu bin waktu penuh adalah 86400 detik (24 jam)
-            'min_dur'  => 0, 
-            'max_dur'  => 86400, 
             'min_co2'  => $trackingBounds->min_co2 ?? 0,
             'max_co2'  => $trackingBounds->max_co2 ?? 100,
             'min_ch4'  => $trackingBounds->min_ch4 ?? 0,
             'max_ch4'  => $trackingBounds->max_ch4 ?? 10,
             'min_n2o'  => $trackingBounds->min_n2o ?? 0,
             'max_n2o'  => $trackingBounds->max_n2o ?? 10,
-            'min_cap'  => $vehicleBounds->min_cap ?? 1000,
-            'max_cap'  => $vehicleBounds->max_cap ?? 5000,
-            'min_cons' => $vehicleBounds->min_cons ?? 0,
-            'max_cons' => $vehicleBounds->max_cons ?? 30,
-        ];
-    }
-
-    /**
-     * Helper: Konversi format HH:mm:ss ke total detik
-     */
-    private function timeToSeconds($timeStr)
-    {
-        if (empty($timeStr)) return 0;
-        
-        $parts = explode(':', $timeStr);
-        if (count($parts) === 3) { // HH:mm:ss
-            return ($parts[0] * 3600) + ($parts[1] * 60) + $parts[2];
-        } elseif (count($parts) === 2) { // mm:ss
-            return ($parts[0] * 60) + $parts[1];
-        }
-        
-        return (float) $timeStr; // Jika sudah dalam format numerik
-    }
-
-    /**
-     * Helper: Template Zero Padding untuk Bin Kosong
-     */
-    private function generateZeroPad()
-    {
-        return [
-            "f1" => 0.0, "f2" => 0.0, "f3" => 0.0, "f4" => 0.0,
-            "f5" => 0.0, "f6" => 0.0, "f7" => 0.0, "f8" => 0.0,
-            "f9" => 0.0, "f10" => 0.0, "f11" => 0.0, "f12" => 0.0,
-            "f13" => 0.0, "f14" => 0.0, "f15" => 0.0, "f16" => 0.0,
-            "f17" => 0.0, "f18" => 0.0, "f19" => 0.0, "f20" => 0.0,
-            "f21" => 0.0, "f22" => 0.0, "f23" => 0.0
         ];
     }
 
