@@ -11,7 +11,11 @@ class QuestionController extends Controller
 {
     function index()
     {
-        return Question::orderBy('position', 'ASC')->get();    
+        return [
+            'success' => true,
+            'message' => 'Sukses mengambil data',
+            'data' => Question::orderBy('position', 'ASC')->get()
+        ];    
     }
 
     function store(Request $request)

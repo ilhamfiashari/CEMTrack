@@ -34,6 +34,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/vehicles', [VehicleController::class, 'store']);
     Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show']);
 
+    Route::get('/about', [AboutController::class, 'index']);
+
+    Route::get('/question', [QuestionController::class, 'index']);
+    
     // Admin routes
     Route::middleware('admin')->prefix('admin')->group(function () {
         Route::get('/dashboard', [\App\Http\Controllers\Api\AdminController::class, 'dashboard']);
@@ -52,10 +56,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/ai-report/raw', [PredictionController::class, 'getRawPredictionData']);
 
-        Route::get('/about', [AboutController::class, 'index']);
         Route::post('/about', [AboutController::class, 'store']);
 
-        Route::get('/question', [QuestionController::class, 'index']);
         Route::post('/question', [QuestionController::class, 'store']);
         Route::post('/question/edit-position', [QuestionController::class, 'editPosition']);
     });
