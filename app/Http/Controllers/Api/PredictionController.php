@@ -25,10 +25,10 @@ class PredictionController extends Controller
         // 1. Tentukan StartTime dan EndTime berdasarkan period
         $endTime = Carbon::now();
         $startTime = match($period) {
-            'weekly' => Carbon::now()->subDays(7),
-            'monthly' => Carbon::now()->subDays(30),
-            'yearly' => Carbon::now()->subDays(365),
-            default => Carbon::now()->subDays(7),
+            'weekly' => Carbon::now()->subDays(3)->startOfDay(),
+            'monthly' => Carbon::now()->subMonths(2)->startOfMonth(),
+            'yearly' => Carbon::now()->subYears(2)->startOfYear(),
+            default => Carbon::now()->subDays(3)->startOfDay(),
         };
 
         // 2. Hitung Interval dalam detik untuk 24 Bin
