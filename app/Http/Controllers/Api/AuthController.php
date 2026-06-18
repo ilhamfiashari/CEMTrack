@@ -10,8 +10,11 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\DB;
 use App\Mail\ResetPasswordMail;
+use App\Mail\PasswordOtpMail;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 class AuthController extends Controller
 {
@@ -143,29 +146,107 @@ class AuthController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
+            return response()->json(['errors' => 'Akun tidak ditemukan'], 422);
         }
 
         $user = User::where('email', $request->email)->first();
-        
-        // Enkripsi ID user dan tambahkan timestamp untuk keamanan
-        $encryptedData = Crypt::encrypt([
-            'user_id' => $user->id,
-            'expires' => Carbon::now()->addMinutes(60)->timestamp
+
+        // Generate numeric 6-digit OTP
+        $otp = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        // Store hashed OTP with expiry (15 minutes)
+        DB::table('password_otps')->insert([
+            'email' => $user->email,
+            'otp_hash' => Hash::make($otp),
+            'expires_at' => Carbon::now()->addMinutes(15),
+            'verified' => false,
+            'used' => false,
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
         ]);
 
-        // Generate signed URL agar tidak bisa dimanipulasi
-        $resetUrl = URL::temporarySignedRoute(
-            'password.reset',
-            now()->addMinutes(60),
-            ['token' => $encryptedData]
-        );
-
-        Mail::to($user->email)->send(new ResetPasswordMail($resetUrl, $user->name));
+        // Send OTP email
+        Mail::to($user->email)->send(new PasswordOtpMail($otp, $user->name, 15));
 
         return response()->json([
-            'message' => '/forgot-password.'
+            'message' => 'OTP terkirim ke email jika terdaftar.'
         ]);
+    }
+
+    public function verifyOtp(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email|exists:users,email',
+            'otp' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $record = DB::table('password_otps')
+            ->where('email', $request->email)
+            ->where('used', false)
+            ->orderByDesc('created_at')
+            ->first();
+
+        if (!$record) {
+            return response()->json(['message' => 'OTP tidak ditemukan. Silakan minta ulang.'], 422);
+        }
+
+        if (Carbon::now()->gt(Carbon::parse($record->expires_at))) {
+            return response()->json(['message' => 'OTP sudah kadaluarsa.'], 422);
+        }
+
+        if (!Hash::check($request->otp, $record->otp_hash)) {
+            return response()->json(['message' => 'OTP salah.'], 422);
+        }
+
+        DB::table('password_otps')->where('id', $record->id)->update(['verified' => true, 'updated_at' => Carbon::now()]);
+
+        return response()->json(['message' => 'OTP terverifikasi. Anda dapat mengganti password sekarang.']);
+    }
+
+    public function resetPasswordWithOtp(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email|exists:users,email',
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*[\d\W]).+$/'
+            ],
+        ], [
+            'password.regex' => 'Password harus memiliki huruf besar, huruf kecil, dan angka atau simbol.'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        // Ensure there exists a verified, unused OTP for this email
+        $record = DB::table('password_otps')
+            ->where('email', $request->email)
+            ->where('used', false)
+            ->where('verified', true)
+            ->orderByDesc('created_at')
+            ->first();
+
+        if (!$record) {
+            return response()->json(['message' => 'Tidak ada OTP terverifikasi. Silakan verifikasi OTP terlebih dahulu.'], 422);
+        }
+
+        $user = User::where('email', $request->email)->first();
+        if (!$user) {
+            return response()->json(['message' => 'User tidak ditemukan.'], 422);
+        }
+
+        $user->update(['password' => Hash::make($request->password)]);
+
+        DB::table('password_otps')->where('id', $record->id)->update(['used' => true, 'updated_at' => Carbon::now()]);
+
+        return response()->json(['message' => 'Password berhasil diperbarui. Silakan login dengan password baru.']);
     }
 
     public function showResetForm(Request $request, $token)
@@ -212,5 +293,28 @@ class AuthController extends Controller
         } catch (\Exception $e) {
             return back()->withErrors(['token' => 'Link reset tidak valid.']);
         }
+    }
+
+    function changeProfile(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string',
+            'photo' => 'file'
+        ]);
+
+        $updatedUser = ['name' => $request->name];
+
+        if($request->hasFile('photo')) {
+            $path = $request->file('photo')->store('users', 'public');
+            $updatedUser['photo'] = Storage::url($path);
+        }
+
+        $user = $request->user();
+        $user->update($updatedUser);
+
+        return response()->json([
+            'message' => 'user updated successfully.',
+            'data' => $user->fresh(),
+        ]);
     }
 }

@@ -9,35 +9,30 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    public function up(): void
-    {
-        Schema::create('chem_trackings', function (Blueprint $table) {
-            $table->id();
+        public function up(): void
+        {
+            Schema::create('chem_trackings', function (Blueprint $table) {
+                $table->id();
 
-            $table->foreignId('user_id')
-                ->constrained('users')
-                ->onDelete('cascade');
+                $table->foreignId('user_id')
+                    ->constrained('users')
+                    ->onDelete('cascade');
 
-            $table->foreignId('vehicle_id')
-                ->constrained('vehicles')
-                ->onDelete('cascade')
-                ->onUpdate('cascade');
+                $table->foreignId('vehicle_id')
+                    ->constrained('vehicles')
+                    ->onDelete('cascade')
+                    ->onUpdate('cascade');
 
-            $table->string('fuel_type')
-                ->default('Bensin');
-            $table->integer('year');
-            $table->integer('engine_capacity');
-            $table->integer('fuel_consumption');
-            $table->double('distance')->nullable();
-            $table->string('duration')->nullable();
-            $table->double('co2')->nullable();
-            $table->double('ch4')->nullable();
-            $table->double('n2o')->nullable();
-            $table->string('traffic_condition')->nullable();
+                $table->double('distance')->nullable();
+                $table->string('duration')->nullable();
+                $table->double('co2')->nullable();
+                $table->double('ch4')->nullable();
+                $table->double('n2o')->nullable();
+                $table->string('traffic_condition')->nullable();
 
-            $table->timestamps();
-        });
-    }
+                $table->timestamps();
+            });
+        }
 
     /**
      * Reverse the migrations.

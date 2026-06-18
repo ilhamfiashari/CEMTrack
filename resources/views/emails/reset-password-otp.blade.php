@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f7f9fc; color: #111827; }
+        .card { max-width: 600px; margin: 30px auto; background: #ffffff; padding: 24px; border-radius: 12px; box-shadow: 0 6px 18px rgba(15,23,42,0.06); }
+        .brand { color: #4f46e5; font-weight: 700; font-size: 20px; }
+        .otp { display: inline-block; padding: 10px 16px; background: #f3f4f6; border-radius: 8px; font-weight: 700; letter-spacing: 4px; font-size: 22px; }
+        .muted { color: #6b7280; }
+        .footer { margin-top: 18px; font-size: 12px; color: #9ca3af; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="brand">ChemTrack</div>
+        <p>Halo, {{ $name }}.</p>
+        <p class="muted">Kami menerima permintaan untuk mereset password akun Anda. Gunakan kode OTP di bawah ini untuk melanjutkan. Kode berlaku selama {{ $minutes }} menit.</p>
+        <div style="text-align:center; margin:18px 0;">
+            <span class="otp">{{ $otp }}</span>
+        </div>
+        <p class="muted">Jangan bagikan kode ini kepada siapapun. Jika Anda tidak meminta reset password, abaikan email ini.</p>
+        <div class="footer">&copy; {{ date('Y') }} ChemTrack</div>
+    </div>
+</body>
+</html>

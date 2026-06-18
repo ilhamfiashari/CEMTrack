@@ -1,7 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\AboutController;
+use App\Http\Controllers\Api\AdminVehicleController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChemTrackingController;
+use App\Http\Controllers\Api\PredictionController;
+use App\Http\Controllers\Api\QuestionController;
+use App\Http\Controllers\Api\VehicleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -9,6 +14,8 @@ use Illuminate\Support\Facades\Route;
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+Route::post('/verify-otp', [AuthController::class, 'verifyOtp']);
+Route::post('/reset-password-otp', [AuthController::class, 'resetPasswordWithOtp']);
 
 // Protected routes
 Route::middleware('auth:sanctum')->group(function () {
@@ -16,14 +23,42 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
+    Route::post('/user', [AuthController::class, 'changeProfile']);
 
     Route::post('/chem-track', [ChemTrackingController::class, 'store']);
     Route::get('/history', [ChemTrackingController::class, 'history']);
+    Route::get('/daily-recap', [ChemTrackingController::class, 'dailyRecap']);
+    Route::post('/vehicle-history-summary', [ChemTrackingController::class, 'getVehicleHistorySummary']);
 
+    Route::get('/vehicles', [VehicleController::class, 'index']);
+    Route::post('/vehicles', [VehicleController::class, 'store']);
+    Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show']);
+
+    Route::get('/about', [AboutController::class, 'index']);
+
+    Route::get('/question', [QuestionController::class, 'index']);
+    
     // Admin routes
     Route::middleware('admin')->prefix('admin')->group(function () {
         Route::get('/dashboard', [\App\Http\Controllers\Api\AdminController::class, 'dashboard']);
         Route::get('/users', [\App\Http\Controllers\Api\AdminController::class, 'users']);
         Route::get('/users/search', [\App\Http\Controllers\Api\AdminController::class, 'searchUsers']);
+        Route::delete('/users', [\App\Http\Controllers\Api\AdminController::class, 'delete']);
+        Route::patch('/users/{id}/status', [\App\Http\Controllers\Api\AdminController::class, 'updateUserStatus']);
+
+        // Route::get('/vehicles', [VehicleController::class, 'adminIndex']);
+        // Route::get('/vehicles/{vehicle}', [VehicleController::class, 'adminShow']);
+        // Route::put('/vehicles/{vehicle}', [VehicleController::class, 'adminUpdate']);
+
+        Route::get('/vehicles', [AdminVehicleController::class, 'getVehicles']);
+        Route::patch('/vehicles/{id}/status', [AdminVehicleController::class, 'updateVehicle']);
+        Route::delete('/vehicles/{id}', [AdminVehicleController::class, 'deleteVehicle']);
+
+        Route::get('/ai-report/raw', [PredictionController::class, 'getRawPredictionData']);
+
+        Route::post('/about', [AboutController::class, 'store']);
+
+        Route::post('/question', [QuestionController::class, 'store']);
+        Route::post('/question/edit-position', [QuestionController::class, 'editPosition']);
     });
 });

@@ -1,0 +1,463 @@
+{
+  "info": {
+    "name": "Chem Tack Full API Collection (with Responses)",
+    "description": "Collection lengkap untuk API Laravel Chem Tack, termasuk contoh request body dan response sample.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "YOUR_SANCTUM_TOKEN_HERE",
+      "type": "secret"
+    }
+  ],
+  "item": [
+    {
+      "name": "Public - Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"User Test\",\n  \"user_name\": \"user_test\",\n  \"email\": \"user@test.com\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{base_url}}/api/register"
+      },
+      "response": [
+        {
+          "name": "201 Created",
+          "originalRequest": { "method": "POST", "header": [], "body": { "mode": "raw", "raw": "{\n  \"name\": \"User Test\",\n  \"user_name\": \"user_test\",\n  \"email\": \"user@test.com\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}" }, "url": { "raw": "{{base_url}}/api/register" } },
+          "status": "Created",
+          "code": 201,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"message\": \"Registrasi behasil! Silahkan login.\",\n  \"access_token\": \"1|sample_token_here\",\n  \"token_type\": \"Bearer\",\n  \"user\": {\n    \"id\": 1,\n    \"name\": \"User Test\",\n    \"user_name\": \"user_test\",\n    \"email\": \"user@test.com\",\n    \"role\": \"user\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Public - Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"edi.mulyadi3432@gmail.com\",\n  \"password\": \"admin101\"\n}"
+        },
+        "url": "{{base_url}}/api/login"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"access_token\": \"22|sample_token_here\",\n  \"token_type\": \"Bearer\",\n  \"user\": {\n    \"id\": 1,\n    \"name\": \"Admin\",\n    \"user_name\": \"admin\",\n    \"email\": \"edi.mulyadi3432@gmail.com\",\n    \"role\": \"admin\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Public - Forgot Password",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"edi.mulyadi3432@gmail.com\"\n}"
+        },
+        "url": "{{base_url}}/api/forgot-password"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"message\": \"OTP terkirim ke email jika terdaftar.\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Public - Verify OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"edi.mulyadi3432@gmail.com\",\n  \"otp\": \"123456\"\n}"
+        },
+        "url": "{{base_url}}/api/verify-otp"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"message\": \"OTP terverifikasi. Anda dapat mengganti password sekarang.\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Public - Reset Password with OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"edi.mulyadi3432@gmail.com\",\n  \"password\": \"NewStrong123!\",\n  \"password_confirmation\": \"NewStrong123!\"\n}"
+        },
+        "url": "{{base_url}}/api/reset-password-otp"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"message\": \"Password berhasil diperbarui. Silakan login dengan password baru.\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Protected - Logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/logout"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"message\": \"Logged out successfully\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Protected - Me",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/user"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"id\": 1,\n  \"name\": \"Admin\",\n  \"user_name\": \"admin\",\n  \"email\": \"edi.mulyadi3432@gmail.com\",\n  \"role\": \"admin\",\n  \"created_at\": \"2026-04-20T22:10:25.000000Z\",\n  \"updated_at\": \"2026-04-20T22:10:25.000000Z\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Tracking - Save Tracking Data",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicle_id\": 5,\n  \"distance\": 25.5,\n  \"duration\": \"01:30:00\",\n  \"co2\": 120.5,\n  \"ch4\": 1.2,\n  \"n2o\": 0.8,\n  \"traffic_condition\": \"padat\"\n}"
+        },
+        "url": "{{base_url}}/api/chem-track"
+      },
+      "response": [
+        {
+          "name": "201 Created",
+          "status": "Created",
+          "code": 201,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"message\": \"Tracking data saved successfully\",\n  \"data\": {\n    \"id\": 26,\n    \"user_id\": 1,\n    \"vehicle_id\": 5,\n    \"distance\": 25.5,\n    \"duration\": \"01:30:00\",\n    \"co2\": 120.5,\n    \"ch4\": 1.2,\n    \"n2o\": 0.8,\n    \"traffic_condition\": \"padat\",\n    \"created_at\": \"2026-06-03T04:36:20.000000Z\",\n    \"updated_at\": \"2026-06-03T04:36:20.000000Z\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Tracking - History",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/history?period=daily&date=2026-06-03"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"period\": \"daily\",\n  \"date\": \"2026-06-03\",\n  \"totals\": {\n    \"total_distance\": 25.5,\n    \"total_time\": \"01:30:00\",\n    \"total_co2\": 120.5,\n    \"total_ch4\": 1.2,\n    \"total_n2o\": 0.8\n  },\n  \"history_list\": [\n    {\n      \"waktu_mulai\": \"2026-06-03 04:36:20\",\n      \"waktu_berakhir\": \"2026-06-03 06:06:20\",\n      \"duration\": \"01:30:00\",\n      \"traffic_condition\": \"padat\",\n      \"distance\": 25.5,\n      \"total_co2\": 120.5\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "Vehicle - List",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/vehicles"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"message\": \"Vehicle list fetched successfully.\",\n  \"data\": [\n    {\n      \"id\": 5,\n      \"user_id\": 1,\n      \"vehicle_name\": \"Avanza Test\",\n      \"fuel_type\": \"Bensin\",\n      \"year\": 2020,\n      \"engine_capacity\": 1500,\n      \"fuel_consumption\": 18,\n      \"fuel_variant\": \"RON 95\",\n      \"status\": \"aktif\",\n      \"plate_number\": \"B 1234 ABC\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "Vehicle - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "vehicle_name", "value": "Avanza", "type": "text" },
+            { "key": "fuel_type", "value": "Bensin", "type": "text" },
+            { "key": "year", "value": "2020", "type": "text" },
+            { "key": "engine_capacity", "value": "1500", "type": "text" },
+            { "key": "fuel_consumption", "value": "18", "type": "text" },
+            { "key": "fuel_variant", "value": "RON 95", "type": "text" },
+            { "key": "status", "value": "aktif", "type": "text" },
+            { "key": "plate_number", "value": "B 1234 ABC", "type": "text" },
+            { "key": "photo", "type": "file", "src": [] }
+          ]
+        },
+        "url": "{{base_url}}/api/vehicles"
+      },
+      "response": [
+        {
+          "name": "201 Created",
+          "status": "Created",
+          "code": 201,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"message\": \"Vehicle added successfully.\",\n  \"data\": {\n    \"id\": 5,\n    \"user_id\": 1,\n    \"vehicle_name\": \"Avanza Test\",\n    \"fuel_type\": \"Bensin\",\n    \"year\": 2020,\n    \"engine_capacity\": 1500,\n    \"fuel_consumption\": 18,\n    \"fuel_variant\": \"RON 95\",\n    \"status\": \"aktif\",\n    \"plate_number\": \"B 1234 ABC\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Vehicle - Detail (ID)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/vehicles/5"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"message\": \"Vehicle detail fetched successfully.\",\n  \"data\": {\n    \"id\": 5,\n    \"user_id\": 1,\n    \"vehicle_name\": \"Avanza Test Updated\",\n    \"photo\": null,\n    \"fuel_type\": \"Bensin\",\n    \"year\": 2020,\n    \"engine_capacity\": 1500,\n    \"fuel_consumption\": 18,\n    \"fuel_variant\": \"RON 95\",\n    \"status\": \"tidak aktif\",\n    \"plate_number\": \"B 1234 ABC\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Admin - Dashboard",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/admin/dashboard"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"summary\": {\n    \"total_users\": \"2.0\",\n    \"active_users\": 3,\n    \"total_emissions\": \"0.2\"\n  },\n  \"stats\": {\n    \"avg_emission\": {\n      \"value\": \"0.1\",\n      \"change\": \"+100.0\"\n    },\n    \"new_users\": {\n      \"value\": \"0\",\n      \"change\": \"0.0\"\n    },\n    \"avg_distance\": {\n      \"value\": \"25.5\",\n      \"change\": \"+100.0\"\n    },\n    \"eco_score\": {\n      \"value\": \"0.0\",\n      \"change\": \"-100.0\"\n    }\n  },\n  \"distribution\": {\n    \"high_emission_users_pct\": \"0.0\",\n    \"trips_per_day\": \"0.1\",\n    \"eco_users_count\": 1,\n    \"churn_rate\": \"0.0\"\n  },\n  \"history\": {\n    \"period\": \"7days\",\n    \"total_co2\": 120.5,\n    \"avg_co2_per_day\": 17.2143,\n    \"active_vehicles\": 1,\n    \"trend_emisi_co2\": [\n      {\n        \"label\": \"Minggu 1\",\n        \"value\": 120.5\n      }\n    ],\n    \"emisi_per_kendaraan\": [\n      {\n        \"nama_kendaraan\": \"Avanza Test\",\n        \"jarak\": 25.5,\n        \"total_perjalanan\": 1,\n        \"total_co2\": 120.5,\n        \"persentase\": \"100%\"\n      }\n    ]\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Admin - Users",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/admin/users"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"name\": \"Test User 2\",\n      \"email\": \"test2@user.com\",\n      \"total_co2_kg\": \"0.0\",\n      \"total_distance_km\": \"0.0\",\n      \"eco_score\": \"100.0\"\n    }\n  ],\n  \"pagination\": {\n    \"current_page\": 1,\n    \"per_page\": 10,\n    \"total\": 2,\n    \"last_page\": 1\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Admin - Search Users",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/admin/users/search?q=admin"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"data\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "Admin - Vehicle List",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/admin/vehicles"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"message\": \"Vehicle list fetched successfully.\",\n  \"data\": [\n    {\n      \"id\": 5,\n      \"user_id\": 1,\n      \"vehicle_name\": \"Avanza Test\",\n      \"fuel_type\": \"Bensin\",\n      \"year\": 2020,\n      \"engine_capacity\": 1500,\n      \"fuel_consumption\": 18,\n      \"fuel_variant\": \"RON 95\",\n      \"status\": \"aktif\",\n      \"plate_number\": \"B 1234 ABC\",\n      \"user\": {\n        \"id\": 1,\n        \"name\": \"Admin\",\n        \"email\": \"edi.mulyadi3432@gmail.com\"\n      }\n    }\n  ],\n  \"pagination\": {\n    \"current_page\": 1,\n    \"per_page\": 10,\n    \"total\": 5,\n    \"last_page\": 1\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Admin - Vehicle Detail (ID)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/admin/vehicles/5"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"message\": \"Vehicle detail fetched successfully.\",\n  \"data\": {\n    \"id\": 5,\n    \"user_id\": 1,\n    \"vehicle_name\": \"Avanza Test\",\n    \"photo\": null,\n    \"fuel_type\": \"Bensin\",\n    \"year\": 2020,\n    \"engine_capacity\": 1500,\n    \"fuel_consumption\": 18,\n    \"fuel_variant\": \"RON 95\",\n    \"status\": \"aktif\",\n    \"plate_number\": \"B 1234 ABC\",\n    \"user\": {\n      \"id\": 1,\n      \"name\": \"Admin\",\n      \"email\": \"edi.mulyadi3432@gmail.com\"\n    }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Admin - Update Vehicle (ID)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicle_name\": \"Avanza Baru\",\n  \"fuel_type\": \"Bensin\",\n  \"year\": 2021,\n  \"engine_capacity\": 1600,\n  \"fuel_consumption\": 20,\n  \"fuel_variant\": \"RON 95\",\n  \"status\": \"aktif\",\n  \"plate_number\": \"B 9999 XYZ\"\n}"
+        },
+        "url": "{{base_url}}/api/admin/vehicles/5"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            { "key": "Content-Type", "value": "application/json" }
+          ],
+          "body": "{\n  \"message\": \"Vehicle updated successfully.\",\n  \"data\": {\n    \"id\": 5,\n    \"user_id\": 1,\n    \"vehicle_name\": \"Avanza Test Updated\",\n    \"photo\": null,\n    \"fuel_type\": \"Bensin\",\n    \"year\": 2021,\n    \"engine_capacity\": 1600,\n    \"fuel_consumption\": 20,\n    \"fuel_variant\": \"RON 95\",\n    \"status\": \"tidak aktif\",\n    \"plate_number\": \"B 9999 XYZ\"\n  }\n}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,281 @@
+{
+  "info": {
+    "name": "Chem Tack Full API Collection",
+    "description": "Collection lengkap untuk semua endpoint API Laravel Chem Tack, termasuk contoh body untuk request POST/PUT.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "YOUR_SANCTUM_TOKEN_HERE",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Public - Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"User Test\",\n  \"email\": \"user@test.com\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{base_url}}/api/register"
+      }
+    },
+    {
+      "name": "Public - Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"user@test.com\",\n  \"password\": \"password123\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{base_url}}/api/login"
+      }
+    },
+    {
+      "name": "Public - Forgot Password",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"user@test.com\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{base_url}}/api/forgot-password"
+      }
+    },
+    {
+      "name": "Public - Verify OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"user@test.com\",\n  \"otp\": \"123456\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{base_url}}/api/verify-otp"
+      }
+    },
+    {
+      "name": "Public - Reset Password with OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"user@test.com\",\n  \"otp\": \"123456\",\n  \"password\": \"newpassword123\",\n  \"password_confirmation\": \"newpassword123\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{base_url}}/api/reset-password-otp"
+      }
+    },
+    {
+      "name": "Protected - Logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/logout"
+      }
+    },
+    {
+      "name": "Protected - Me",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/user"
+      }
+    },
+    {
+      "name": "Tracking - Save Tracking Data",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicle_id\": 1,\n  \"distance\": 25.5,\n  \"duration\": \"01:30:00\",\n  \"co2\": 120.5,\n  \"ch4\": 1.2,\n  \"n2o\": 0.8,\n  \"traffic_condition\": \"padat\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{base_url}}/api/chem-track"
+      }
+    },
+    {
+      "name": "Tracking - History",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/history?period=daily&date=2026-06-03",
+          "query": [
+            { "key": "period", "value": "daily" },
+            { "key": "date", "value": "2026-06-03" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Vehicle - List",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/vehicles"
+      }
+    },
+    {
+      "name": "Vehicle - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "vehicle_name", "value": "Avanza", "type": "text" },
+            { "key": "fuel_type", "value": "Bensin", "type": "text" },
+            { "key": "year", "value": "2020", "type": "text" },
+            { "key": "engine_capacity", "value": "1500", "type": "text" },
+            { "key": "fuel_consumption", "value": "18", "type": "text" },
+            { "key": "fuel_variant", "value": "RON 95", "type": "text" },
+            { "key": "status", "value": "aktif", "type": "text" },
+            { "key": "plate_number", "value": "B 1234 ABC", "type": "text" },
+            { "key": "photo", "type": "file", "src": [] }
+          ]
+        },
+        "url": "{{base_url}}/api/vehicles"
+      }
+    },
+    {
+      "name": "Vehicle - Detail (ID)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/vehicles/1"
+      }
+    },
+    {
+      "name": "Admin - Dashboard",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/admin/dashboard"
+      }
+    },
+    {
+      "name": "Admin - Users",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/admin/users"
+      }
+    },
+    {
+      "name": "Admin - Search Users",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/admin/users/search?q=admin",
+          "query": [
+            { "key": "q", "value": "admin" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Admin - Vehicle List",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/admin/vehicles"
+      }
+    },
+    {
+      "name": "Admin - Vehicle Detail (ID)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/admin/vehicles/1"
+      }
+    },
+    {
+      "name": "Admin - Update Vehicle (ID)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicle_name\": \"Avanza Baru\",\n  \"fuel_type\": \"Bensin\",\n  \"year\": 2021,\n  \"engine_capacity\": 1600,\n  \"fuel_consumption\": 20,\n  \"fuel_variant\": \"RON 95\",\n  \"status\": \"aktif\",\n  \"plate_number\": \"B 9999 XYZ\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{base_url}}/api/admin/vehicles/1"
+      }
+    }
+  ]
+}
