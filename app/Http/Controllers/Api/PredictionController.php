@@ -83,14 +83,14 @@ class PredictionController extends Controller
                 ]
             ],
             'xai_bensin' => [
-                [ "feature" => "Historis Emisi", "impact" => 0.73 ],
-                [ "feature" => "Tahun Kendaraan", "impact" => 0.14 ],
-                [ "feature" => "Waktu Pencatatan", "impact" => 0.13 ]
+                [ "feature" => "Jarak Tempuh (f1)", "impact" => 0.45 ],
+                [ "feature" => "Kapasitas Mesin (f7)", "impact" => 0.25 ],
+                [ "feature" => "Tahun Kendaraan (f8)", "impact" => 0.20 ]
             ],
             'xai_diesel' => [
-                [ "feature" => "Historis Emisi", "impact" => 0.50 ],
-                [ "feature" => "Standar Euro", "impact" => 0.30 ],
-                [ "feature" => "Waktu Pencatatan", "impact" => 0.20 ]
+                [ "feature" => "Jarak Tempuh (f1)", "impact" => 0.50 ],
+                [ "feature" => "Kapasitas Mesin (f7)", "impact" => 0.30 ],
+                [ "feature" => "Waktu Berangkat (f2)", "impact" => 0.15 ]
             ]
         ]);
     }
