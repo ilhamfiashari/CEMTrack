@@ -343,8 +343,7 @@ class AdminController extends Controller
             $totalDistance = $trackings->sum('distance');
             
             $totalPerjalanan = $trackings->count();
-            // Menghitung jumlah kendaraan unik yang pernah digunakan oleh user
-            $totalKendaraan = $trackings->pluck('vehicle_id')->unique()->count();
+            $totalKendaraan = $user->vehicles()->count();
 
             // Kalkulasi Eco Score
             $totalE = $trackings->sum(function($t) {
@@ -360,6 +359,7 @@ class AdminController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'photo' => $user->photo,
                 'is_active' => (bool) $user->is_active,
                 'stats' => [
                     'co2_kg' => round($totalCo2, 1),

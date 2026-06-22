@@ -51,7 +51,9 @@ Route::middleware('auth:sanctum')->group(function () {
         // Route::put('/vehicles/{vehicle}', [VehicleController::class, 'adminUpdate']);
 
         Route::get('/vehicles', [AdminVehicleController::class, 'getVehicles']);
-        Route::patch('/vehicles/{id}/status', [AdminVehicleController::class, 'updateVehicle']);
+        Route::get('/vehicles/{id}', [AdminVehicleController::class, 'getVehicle']);
+        Route::post('/vehicles/{vehicle}', [AdminVehicleController::class, 'updateVehicle']);
+        Route::patch('/vehicles/{id}/status', [AdminVehicleController::class, 'updateVehicleStatus']);
         Route::delete('/vehicles/{id}', [AdminVehicleController::class, 'deleteVehicle']);
 
         Route::get('/ai-report/raw', [PredictionController::class, 'getRawPredictionData']);

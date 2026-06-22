@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use App\Models\Vehicle;
+use Illuminate\Support\Facades\Storage;
 
 class AdminVehicleController extends Controller
 {
@@ -16,10 +18,60 @@ class AdminVehicleController extends Controller
         return $this->generateVehicleResponse($request);
     }
 
+    function getVehicle($id)
+    {
+        return response()->json([
+            'success' => true,
+            'message' => 'Berhasil mengambil data',
+            'data' => Vehicle::find($id)
+        ]);
+    }
+
+    function updateVehicle(Request $request, Vehicle $vehicle)
+    {
+        $validator = Validator::make($request->all(), [
+            'vehicle_name' => 'required|string|max:255',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'fuel_type' => 'required|in:Bensin,Solar',
+            'year' => 'required|integer|min:1900|max:' . (date('Y') + 1),
+            'engine_capacity' => 'required|integer|min:1',
+            'status' => 'required|in:aktif,tidak aktif',
+            'plate_number' => 'required|string|max:20',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $data = $request->only([
+            'vehicle_name',
+            'fuel_type',
+            'year',
+            'engine_capacity',
+            'fuel_consumption',
+            'fuel_variant',
+            'status',
+            'plate_number',
+        ]);
+
+        if ($request->hasFile('photo')) {
+            $path = $request->file('photo')->store('vehicles', 'public');
+            $data['photo'] = Storage::url($path);
+        }
+        
+        $vehicle->update($data);
+
+        return response()->json([
+            'message' => 'Vehicle updated successfully.',
+            'data' => $vehicle->fresh(),
+            'data 2' => $data
+        ]);    
+    }
+
     /**
      * Memperbarui status kendaraan (Aktif / Nonaktif)
      */
-    public function updateVehicle(Request $request, $id)
+    public function updateVehicleStatus(Request $request, $id)
     {
 
         $vehicle = Vehicle::findOrFail($id);
