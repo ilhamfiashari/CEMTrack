@@ -64,7 +64,6 @@ class AdminVehicleController extends Controller
         return response()->json([
             'message' => 'Vehicle updated successfully.',
             'data' => $vehicle->fresh(),
-            'data 2' => $data
         ]);    
     }
 

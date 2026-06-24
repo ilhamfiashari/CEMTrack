@@ -31,8 +31,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/vehicle-history-summary', [ChemTrackingController::class, 'getVehicleHistorySummary']);
 
     Route::get('/vehicles', [VehicleController::class, 'index']);
-    Route::post('/vehicles', [VehicleController::class, 'store']);
     Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show']);
+    Route::post('/vehicles', [VehicleController::class, 'store']);
+    Route::post('/vehicles/{vehicle}', [VehicleController::class, 'edit']);
+    Route::delete('/vehicles/{id}', [VehicleController::class, 'delete']);
 
     Route::get('/about', [AboutController::class, 'index']);
 

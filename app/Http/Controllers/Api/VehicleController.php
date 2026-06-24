@@ -75,6 +75,7 @@ class VehicleController extends Controller
         }
 
         return response()->json([
+            'success' => true,
             'message' => 'Vehicle detail fetched successfully.',
             'data' => $vehicle->load('user'),
         ]);
@@ -106,18 +107,16 @@ class VehicleController extends Controller
         ]);
     }
 
-    public function adminUpdate(Request $request, Vehicle $vehicle)
+    function edit(Request $request, Vehicle $vehicle)
     {
         $validator = Validator::make($request->all(), [
-            'vehicle_name' => 'sometimes|required|string|max:255',
+            'vehicle_name' => 'required|string|max:255',
             'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'fuel_type' => 'sometimes|required|in:Bensin,Solar',
-            'year' => 'sometimes|required|integer|min:1900|max:' . (date('Y') + 1),
-            'engine_capacity' => 'sometimes|required|integer|min:1',
-            'fuel_consumption' => 'sometimes|required|integer|min:1',
-            'fuel_variant' => 'sometimes|required|string|in:RON 90,RON 92,RON 95,RON 98,RON 100,CN 48,CN 51,CN 53',
-            'status' => 'sometimes|required|in:aktif,tidak aktif',
-            'plate_number' => 'sometimes|required|string|max:20',
+            'fuel_type' => 'required|in:Bensin,Solar',
+            'year' => 'required|integer|min:1900|max:' . (date('Y') + 1),
+            'engine_capacity' => 'required|integer|min:1',
+            'status' => 'required|in:aktif,tidak aktif',
+            'plate_number' => 'required|string|max:20',
         ]);
 
         if ($validator->fails()) {
@@ -139,12 +138,22 @@ class VehicleController extends Controller
             $path = $request->file('photo')->store('vehicles', 'public');
             $data['photo'] = Storage::url($path);
         }
-
+        
         $vehicle->update($data);
 
         return response()->json([
             'message' => 'Vehicle updated successfully.',
             'data' => $vehicle->fresh(),
-        ]);
+        ]);    
+    }
+
+    public function delete($id)
+    {
+        $vehicle = Vehicle::findOrFail($id);
+        $vehicle->delete();
+
+        return response()->json([
+            'message' => 'Vehicle updated successfully.'
+        ]);    
     }
 }
