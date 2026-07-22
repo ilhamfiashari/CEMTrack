@@ -15,7 +15,7 @@ class VehicleController extends Controller
         $vehicles = $request->user()
             ->vehicles()
             ->latest()
-            ->where('status', 'aktif')
+            // ->where('status', 'aktif')
             ->get();
 
         return response()->json([
