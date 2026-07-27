@@ -63,7 +63,9 @@ class AuthController extends Controller
                 return response()->json(['errors' => $validator->errors()], 422);
             }
 
-            $user = User::where('email', $request->email)->first();
+            $user = User::where('email', $request->email)
+                ->where('is_active', 1)
+                ->first();
 
             if (!$user || !$user->password || !Hash::check($request->password, $user->password)) {
                 return response()->json([
