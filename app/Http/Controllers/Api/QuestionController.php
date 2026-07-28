@@ -57,4 +57,37 @@ class QuestionController extends Controller
             'message' => 'Success update question',
         ]); 
     }
+    
+    function editQuestion(Request $request)
+    {
+        $request->validate([
+            'id' => 'required',
+            'title' => 'required',
+            'description' => 'required'
+        ]);
+
+        Question::find($request->id)->update([
+            'title' => $request->title,
+            'description' => $request->description
+        ]);
+        
+        return response()->json([
+            'success' => true,
+            'message' => 'Success update question',
+        ]); 
+    }
+   
+    function deleteQuestion(Request $request)
+    {
+        $request->validate([
+            'id' => 'required'
+        ]);
+
+        Question::find($request->id)->delete();
+        
+        return response()->json([
+            'success' => true,
+            'message' => 'Success delete question',
+        ]); 
+    }
 }

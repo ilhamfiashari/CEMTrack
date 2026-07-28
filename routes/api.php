@@ -39,6 +39,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/about', [AboutController::class, 'index']);
 
     Route::get('/question', [QuestionController::class, 'index']);
+    Route::post('/question', [QuestionController::class, 'editQuestion']);
+    Route::delete('/question', [QuestionController::class, 'deleteQuestion']);
     
     // Admin routes
     Route::middleware('admin')->prefix('admin')->group(function () {
