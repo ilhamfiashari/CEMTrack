@@ -163,6 +163,34 @@ class AdminController extends Controller
 
 
         // ========================================================================
+        // 3B. TOP USER (ALL TIME / TANPA FILTER)
+        // ========================================================================
+        $topUsers = User::where('role', 'user')
+            ->withSum('chemTrackings', 'co2')
+            ->withSum('chemTrackings', 'ch4')
+            ->withSum('chemTrackings', 'n2o')
+            ->get()
+            ->map(function ($u) {
+                $co2 = (float) round($u->chem_trackings_sum_co2 ?? 0, 2);
+                $ch4 = (float) round($u->chem_trackings_sum_ch4 ?? 0, 2);
+                $n2o = (float) round($u->chem_trackings_sum_n2o ?? 0, 2);
+                $totalRaw = $co2 + $ch4 + $n2o;
+
+                return [
+                    'name' => $u->name,
+                    'photo' => $u->photo,
+                    'total_emission_kg' => (float) round($totalRaw, 2),
+                    'co2_kg' => $co2,
+                    'ch4_kg' => $ch4,
+                    'n2o_kg' => $n2o,
+                ];
+            })
+            // Sama seperti top_vehicles: tidak dibatasi 5 di sini supaya
+            // mobile bisa hitung ulang top-5 sesuai gas yang dipilih.
+            ->sortByDesc('total_emission_kg')->values();
+
+
+        // ========================================================================
         // 4. DATA GRAFIK (TERKENA FILTER PERIOD)
         // ========================================================================
         $chartData = $this->getChartDataEloquent($period, $date, $getBensinQuery, $getDieselQuery);
@@ -200,7 +228,8 @@ class AdminController extends Controller
                 'n2o' => (double) $this->formatNumber($totalN2o )
             ],
             'emissions_chart' => $chartData,
-            'top_vehicles' => $topVehicles
+            'top_vehicles' => $topVehicles,
+            'top_users' => $topUsers
         ]);
     }
 
