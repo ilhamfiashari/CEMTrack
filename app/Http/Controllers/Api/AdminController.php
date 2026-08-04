@@ -135,10 +135,11 @@ class AdminController extends Controller
         }
 
         $topVehicles = $vehiclesQuery->get()->map(function($v) {
-            $totalRaw = ($v->chem_trackings_sum_co2 ?? 0) + 
-                        ($v->chem_trackings_sum_ch4 ?? 0) + 
-                        ($v->chem_trackings_sum_n2o ?? 0);
-            
+            $co2 = (float) round($v->chem_trackings_sum_co2 ?? 0, 2);
+            $ch4 = (float) round($v->chem_trackings_sum_ch4 ?? 0, 2);
+            $n2o = (float) round($v->chem_trackings_sum_n2o ?? 0, 2);
+            $totalRaw = $co2 + $ch4 + $n2o;
+
             $tripCount = $v->chem_trackings_count ?? 0;
             $avgRaw = $tripCount > 0 ? ($totalRaw / $tripCount) : 0;
 
@@ -147,8 +148,18 @@ class AdminController extends Controller
                 'photo' => $v->photo,
                 'total_emission_kg' => (float) round($totalRaw , 2),
                 'co2e_avg_kg' => (float) round($avgRaw , 2),
+                // Per-gas breakdown, supaya mobile bisa menampilkan top
+                // kendaraan berdasarkan gas yang dipilih (CO2/CH4/N2O),
+                // bukan cuma total gabungan.
+                'co2_kg' => $co2,
+                'ch4_kg' => $ch4,
+                'n2o_kg' => $n2o,
             ];
-        })->sortByDesc('total_emission_kg')->take(5)->values();
+        })
+            // Tidak dibatasi ->take(5) lagi di sini: rangking top-5 berbeda
+            // untuk tiap gas, jadi seleksi top-5 dilakukan di sisi mobile
+            // sesuai gas yang sedang dipilih admin.
+            ->sortByDesc('total_emission_kg')->values();
 
 
         // ========================================================================

@@ -11,6 +11,19 @@ use Illuminate\Support\Facades\Storage;
 class AdminVehicleController extends Controller
 {
     /**
+     * Daftar kolom yang boleh dipakai untuk sorting di manajemen kendaraan,
+     * beserta label tampilan (notasi kimia yang benar untuk nama gas).
+     */
+    private const SORTABLE_FIELDS = [
+        'distance'       => ['label' => 'Jarak Tempuh', 'path' => 'metrics.distance_km'],
+        'total_emission' => ['label' => 'Total Emisi', 'path' => 'metrics.total_emission_kg'],
+        'fuel_type'      => ['label' => 'Bensin / Solar', 'path' => 'fuel_type'],
+        'co2'            => ['label' => 'CO₂', 'path' => 'metrics.co2_kg'],
+        'ch4'            => ['label' => 'CH₄', 'path' => 'metrics.ch4_kg'],
+        'n2o'            => ['label' => 'N₂O', 'path' => 'metrics.n2o_kg'],
+    ];
+
+    /**
      * Mengambil daftar kendaraan dengan filter nama/plat dan status
      */
     public function getVehicles(Request $request)
@@ -182,7 +195,19 @@ class AdminVehicleController extends Controller
         });
 
         // Hitung Total Jarak Keseluruhan untuk Summary Card
+        // (dihitung sebelum sorting, supaya tidak terpengaruh urutan data)
         $totalDistanceKm = $data->sum('metrics.distance_km');
+
+        // Filter Sorting (jarak tempuh, total emisi, bensin/solar, CO2, CH4, N2O)
+        $sortBy = $request->query('sort_by');
+        $sortOrder = strtolower($request->query('sort_order', 'desc')) === 'asc' ? 'asc' : 'desc';
+
+        if ($sortBy && isset(self::SORTABLE_FIELDS[$sortBy])) {
+            $path = self::SORTABLE_FIELDS[$sortBy]['path'];
+            $data = $sortOrder === 'asc'
+                ? $data->sortBy($path)
+                : $data->sortByDesc($path);
+        }
 
         return response()->json([
             'summary' => [
@@ -190,6 +215,13 @@ class AdminVehicleController extends Controller
                 'active_vehicles' => $activeVehicles,
                 'inactive_vehicles' => $inactiveVehicles,
                 'total_distance_km' => round($totalDistanceKm, 0), // Dibulatkan tanpa desimal sesuai desain
+            ],
+            'sort' => [
+                'applied' => $sortBy && isset(self::SORTABLE_FIELDS[$sortBy]) ? $sortBy : null,
+                'order' => $sortOrder,
+                'options' => collect(self::SORTABLE_FIELDS)->map(function ($field, $key) {
+                    return ['key' => $key, 'label' => $field['label']];
+                })->values(),
             ],
             'data' => $data->values() // values() untuk memastikan array json yang dikembalikan reset index
         ]);
