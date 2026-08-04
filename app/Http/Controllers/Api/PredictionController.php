@@ -82,15 +82,39 @@ class PredictionController extends Controller
                     "priority" => "Tinggi"
                 ]
             ],
+            // Sumber: analisis KernelSHAP pada model N-BEATS di notebook training
+            // (FW_REVISI_[10_4]_(BENSIN)/(DIESEL)_EMISSION_PREDICTION.ipynb, sel
+            // "XAI - SHAP"). Tiap gas (CO2/CH4/N2O) punya driver dominan yang
+            // berbeda, jadi 1 slot di sini = fitur ber-|SHAP value| tertinggi
+            // untuk gas tsb (bukan rata-rata gabungan), diberi nomor fitur (fN)
+            // sesuai urutan F1-F23 di createBins()/applyLagAndRolling().
             'xai_bensin' => [
-                [ "feature" => "Jarak Tempuh (f1)", "impact" => 0.45 ],
-                [ "feature" => "Kapasitas Mesin (f7)", "impact" => 0.25 ],
-                [ "feature" => "Tahun Kendaraan (f8)", "impact" => 0.20 ]
+                // CO2: tahun_range_enc_t1, mean|SHAP|=0.0154 (f8)
+                [ "feature" => "Tahun Kendaraan (f8) - CO2", "impact" => 0.20 ],
+                // CH4: ch4_emisi_lag24_t3, mean|SHAP|=0.0488 (f17) - dominan,
+                // pola autoregresif kuat (emisi 24 jam lalu paling prediktif)
+                [ "feature" => "Riwayat CH4 24 Jam Lalu (f17)", "impact" => 0.62 ],
+                // N2O: ch4_emisi_roll7_t12, mean|SHAP|=0.0147 (f19) - korelasi
+                // silang, tren CH4 mingguan memengaruhi prediksi N2O
+                [ "feature" => "Tren CH4 Mingguan (f19) - N2O", "impact" => 0.18 ],
             ],
+            // Catatan diesel: SHAP untuk driver #1 CO2 & N2O bernilai jauh di
+            // atas fitur lain (indikasi ill-conditioned KernelSHAP akibat
+            // multikolinearitas tinggi), sehingga tidak ada angka mean|SHAP|
+            // presisi di notebook untuk keduanya - impact di sini estimasi
+            // relatif (dominan > CH4), bukan skala mean|SHAP| langsung seperti
+            // bensin. CH4 diesel memakai nilai asli dari notebook (0.0115).
             'xai_diesel' => [
-                [ "feature" => "Jarak Tempuh (f1)", "impact" => 0.50 ],
-                [ "feature" => "Kapasitas Mesin (f7)", "impact" => 0.30 ],
-                [ "feature" => "Waktu Berangkat (f2)", "impact" => 0.15 ]
+                // CO2: co_emisi_roll7_t0 (f15) - dominan/ekstrem, tidak stabil
+                [ "feature" => "Tren CO2 Mingguan (f15)", "impact" => 0.45 ],
+                // N2O: euro_enc_t0 (f10) - dominan/ekstrem, tidak stabil.
+                // NB: f10 (euro_enc) saat ini di-hardcode 0.0 di processBinBase()
+                // karena data standar Euro kendaraan belum tersedia - jadi
+                // meski SHAP bilang ini driver utama N2O diesel, backend belum
+                // benar-benar menghitungnya dari data real.
+                [ "feature" => "Standar Euro Kendaraan (f10) - N2O", "impact" => 0.35 ],
+                // CH4: n2o_emisi_roll7_t14, mean|SHAP|=0.0115 (f23)
+                [ "feature" => "Tren N2O Mingguan (f23) - CH4", "impact" => 0.20 ],
             ]
         ]);
     }
