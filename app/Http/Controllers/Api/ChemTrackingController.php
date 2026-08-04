@@ -330,8 +330,11 @@ class ChemTrackingController extends Controller
         $dieselN2oAvg = $dieselTrackings->sum('n2o') / $totalDays;
         $dieselTotalAvg = $dieselCo2Avg + $dieselCh4Avg + $dieselN2oAvg;
 
-        // 4. Get active vehicles list with their daily averages
-        $vehiclesQuery = $user->vehicles()->where('status', 'aktif');
+        // 4. Get vehicles list (semua status) with their daily averages.
+        // Kendaraan non-aktif tetap ditampilkan di halaman rekap emisi;
+        // pembatasan "hanya aktif" khusus untuk alur mulai tracking baru,
+        // yang sudah ditegakkan di sisi mobile (vehicle picker).
+        $vehiclesQuery = $user->vehicles();
         if ($filterVehicleId !== 'all') {
             $vehiclesQuery = $vehiclesQuery->where('id', $filterVehicleId);
         }

@@ -109,6 +109,18 @@ class AdminVehicleController extends Controller
         $queryStr = $request->query('q');
         $statusFilter = $request->query('status');
 
+        // Summary card selalu dihitung dari keseluruhan data kendaraan,
+        // supaya tidak berubah-ubah mengikuti filter status/pencarian yang
+        // sedang aktif pada daftar di bawahnya.
+        $allVehicles = Vehicle::all();
+        $totalVehicles = $allVehicles->count();
+        // "Aktif" hanya untuk status persis 'aktif'; selain itu (termasuk
+        // variasi string lama seperti 'nonaktif' / 'tidak aktif') dianggap
+        // non-aktif, karena beberapa alur penulisan status vehicle memakai
+        // string yang berbeda-beda untuk kondisi non-aktif.
+        $activeVehicles = $allVehicles->where('status', 'aktif')->count();
+        $inactiveVehicles = $totalVehicles - $activeVehicles;
+
         // Mengambil data kendaraan beserta relasi user (pemilik) dan chemTrackings (untuk metrik)
         $query = Vehicle::with(['user', 'chemTrackings']);
 
@@ -122,16 +134,18 @@ class AdminVehicleController extends Controller
         // Filter Status
         // Mengabaikan filter jika valuenya kosong atau "Semua Status" dari mobile
         if (!empty($statusFilter) && strtolower($statusFilter) !== 'semua status') {
-            $query->where('status', strtolower($statusFilter));
+            if (strtolower($statusFilter) === 'aktif') {
+                $query->where('status', 'aktif');
+            } else {
+                // Cocokkan semua variasi string non-aktif ('nonaktif',
+                // 'tidak aktif', dsb) dengan menganggap "bukan aktif" =
+                // non-aktif, bukan exact-match ke satu string tertentu.
+                $query->where('status', '!=', 'aktif');
+            }
         }
 
         $vehicles = $query->get();
 
-        // Hitung Summary Cards (Berdasarkan hasil query saat ini)
-        $totalVehicles = $vehicles->count();
-        $activeVehicles = $vehicles->where('status', 'aktif')->count();
-        $inactiveVehicles = $vehicles->where('status', 'nonaktif')->count();
-        
         // Mapping Data untuk List Item
         $data = $vehicles->map(function ($v) {
             $trackings = $v->chemTrackings;
