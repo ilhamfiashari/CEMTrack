@@ -24,11 +24,13 @@ Route::middleware('auth:sanctum')->group(function () {
         return $request->user();
     });
     Route::post('/user', [AuthController::class, 'changeProfile']);
+    Route::post('/update-password', [AuthController::class, 'updatePassword']);
 
     Route::post('/chem-track', [ChemTrackingController::class, 'store']);
     Route::get('/history', [ChemTrackingController::class, 'history']);
     Route::get('/daily-recap', [ChemTrackingController::class, 'dailyRecap']);
     Route::post('/vehicle-history-summary', [ChemTrackingController::class, 'getVehicleHistorySummary']);
+    Route::get('/vehicle-history-detail', [ChemTrackingController::class, 'getVehicleHistoryDetail']);
 
     Route::get('/vehicles', [VehicleController::class, 'index']);
     Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show']);
@@ -49,6 +51,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/users/search', [\App\Http\Controllers\Api\AdminController::class, 'searchUsers']);
         Route::delete('/users', [\App\Http\Controllers\Api\AdminController::class, 'delete']);
         Route::patch('/users/{id}/status', [\App\Http\Controllers\Api\AdminController::class, 'updateUserStatus']);
+        // Promosi/demosi role user<->admin - hanya superadmin.
+        Route::middleware('superadmin')->patch('/users/{id}/role', [\App\Http\Controllers\Api\AdminController::class, 'updateUserRole']);
 
         // Route::get('/vehicles', [VehicleController::class, 'adminIndex']);
         // Route::get('/vehicles/{vehicle}', [VehicleController::class, 'adminShow']);

@@ -68,8 +68,20 @@ class VehicleController extends Controller
         ], 201);
     }
 
-    public function show(Request $request, Vehicle $vehicle)
+    public function show(Request $request, $id)
     {
+        // Dicari manual (bukan route-model binding) supaya bisa mengembalikan
+        // pesan 404 yang jelas alih-alih pesan generik bawaan Laravel saat ID
+        // tidak ditemukan.
+        $vehicle = Vehicle::find($id);
+
+        if (!$vehicle) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kendaraan dengan ID tersebut tidak ditemukan.'
+            ], 404);
+        }
+
         if ($vehicle->user_id !== $request->user()->id) {
             return response()->json(['message' => 'Forbidden.'], 403);
         }
@@ -107,8 +119,24 @@ class VehicleController extends Controller
         ]);
     }
 
-    function edit(Request $request, Vehicle $vehicle)
+    function edit(Request $request, $vehicle)
     {
+        $vehicleModel = Vehicle::find($vehicle);
+
+        if (!$vehicleModel) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kendaraan dengan ID tersebut tidak ditemukan.'
+            ], 404);
+        }
+
+        if ($vehicleModel->user_id !== $request->user()->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki akses untuk mengubah kendaraan ini.'
+            ], 403);
+        }
+
         $validator = Validator::make($request->all(), [
             'vehicle_name' => 'required|string|max:255',
             'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
@@ -138,22 +166,38 @@ class VehicleController extends Controller
             $path = $request->file('photo')->store('vehicles', 'public');
             $data['photo'] = Storage::url($path);
         }
-        
-        $vehicle->update($data);
+
+        $vehicleModel->update($data);
 
         return response()->json([
             'message' => 'Vehicle updated successfully.',
-            'data' => $vehicle->fresh(),
-        ]);    
+            'data' => $vehicleModel->fresh(),
+        ]);
     }
 
-    public function delete($id)
+    public function delete(Request $request, $id)
     {
-        $vehicle = Vehicle::findOrFail($id);
+        $vehicle = Vehicle::find($id);
+
+        if (!$vehicle) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kendaraan dengan ID tersebut tidak ditemukan.'
+            ], 404);
+        }
+
+        if ($vehicle->user_id !== $request->user()->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki akses untuk menghapus kendaraan ini.'
+            ], 403);
+        }
+
         $vehicle->delete();
 
         return response()->json([
-            'message' => 'Vehicle updated successfully.'
-        ]);    
+            'success' => true,
+            'message' => 'Vehicle deleted successfully.'
+        ]);
     }
 }

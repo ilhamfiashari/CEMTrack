@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Chem Tack Full API Collection",
-    "description": "Koleksi lengkap seluruh endpoint API Laravel Chem Tack (User, Pelacakan, Kendaraan, dan Dashboard Admin).",
+    "description": "Koleksi lengkap seluruh endpoint API Laravel Chem Tack (User, Pelacakan, Kendaraan, FAQ, dan Dashboard Admin/Superadmin). Diperbarui mengikuti routes/api.php terbaru.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -33,7 +33,8 @@
               "raw": "{\n  \"name\": \"User Test\",\n  \"user_name\": \"user_test\",\n  \"email\": \"user@test.com\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": "{{base_url}}/api/register"
+            "url": "{{base_url}}/api/register",
+            "description": "Role selalu 'user', kecuali email terdaftar di daftar tetap User::SUPERADMIN_EMAILS (maka otomatis 'superadmin')."
           }
         },
         {
@@ -46,10 +47,28 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"user@test.com\",\n  \"password\": \"password123\"\n}",
+              "raw": "{\n  \"auth_type\": \"normal\",\n  \"email\": \"user@test.com\",\n  \"password\": \"password123\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": "{{base_url}}/api/login"
+            "url": "{{base_url}}/api/login",
+            "description": "Response menyertakan 'role' (user/admin/superadmin) pada objek user - dipakai client untuk routing ke UI admin atau user. Akun dengan is_active=false ditolak login."
+          }
+        },
+        {
+          "name": "Login (Social - Google/Facebook)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"auth_type\": \"social_media\",\n  \"email\": \"user@gmail.com\",\n  \"name\": \"User Google\",\n  \"user_name\": \"user_google\",\n  \"provider\": \"google\",\n  \"provider_id\": \"1234567890\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/login",
+            "description": "Jika email sudah terdaftar dengan password (bukan akun sosial), request ditolak 422 dan diminta login manual."
           }
         },
         {
@@ -97,7 +116,8 @@
               "raw": "{\n  \"email\": \"user@test.com\",\n  \"password\": \"NewPassword123!\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": "{{base_url}}/api/reset-password-otp"
+            "url": "{{base_url}}/api/reset-password-otp",
+            "description": "Alur lupa password (tanpa login) - butuh OTP yang sudah diverifikasi lebih dulu. Berbeda dari 'Update Password' yang butuh login + password lama."
           }
         },
         {
@@ -142,7 +162,26 @@
                 { "key": "photo", "type": "file", "src": [] }
               ]
             },
-            "url": "{{base_url}}/api/user"
+            "url": "{{base_url}}/api/user",
+            "description": "photo divalidasi: nullable|image|mimes:jpg,jpeg,png,webp|max:2048 (2MB)."
+          }
+        },
+        {
+          "name": "Update Password (Authenticated)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"password123\",\n  \"new_password\": \"NewPassword123!\",\n  \"new_password_confirmation\": \"NewPassword123!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/update-password",
+            "description": "Ganti password untuk user yang sedang login. Butuh current_password yang benar (dicek via Hash::check) - berbeda dari alur OTP forgot-password. Dipakai oleh menu 'Ubah Password' di Profile (user/admin/superadmin)."
           }
         }
       ]
@@ -164,7 +203,8 @@
               "raw": "{\n  \"vehicle_id\": 1,\n  \"distance\": 15.5,\n  \"duration\": \"00:45:00\",\n  \"co2\": 32.45,\n  \"ch4\": 0.12,\n  \"n2o\": 0.05,\n  \"traffic_condition\": \"lancar\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": "{{base_url}}/api/chem-track"
+            "url": "{{base_url}}/api/chem-track",
+            "description": "distance, co2, ch4, n2o divalidasi numeric|min:0|max:100000 (menolak nilai negatif dan overflow ekstrem)."
           }
         },
         {
@@ -193,12 +233,13 @@
               { "key": "Authorization", "value": "Bearer {{token}}" }
             ],
             "url": {
-              "raw": "{{base_url}}/api/daily-recap?period=weekly&vehicle_id=all",
+              "raw": "{{base_url}}/api/daily-recap?period=weekly&vehicleId=all",
               "query": [
                 { "key": "period", "value": "weekly" },
-                { "key": "vehicle_id", "value": "all" }
+                { "key": "vehicleId", "value": "all" }
               ]
-            }
+            },
+            "description": "Menampilkan SEMUA kendaraan milik user termasuk yang berstatus nonaktif (tidak difilter status) - kendaraan nonaktif tetap ditampilkan di riwayat, hanya tidak bisa dipilih untuk mulai tracking baru."
           }
         },
         {
@@ -215,7 +256,30 @@
               "raw": "{\n  \"vehicle_id\": 1,\n  \"period\": \"weekly\",\n  \"start_date\": \"2026-06-01\",\n  \"end_date\": \"2026-06-29\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": "{{base_url}}/api/vehicle-history-summary"
+            "url": "{{base_url}}/api/vehicle-history-summary",
+            "description": "Ringkasan agregat (total emisi, grafik tren max 4 titik) untuk satu kendaraan. Menolak akses (404) jika vehicle_id bukan milik user."
+          }
+        },
+        {
+          "name": "Get Vehicle History Detail (Paginated Trip Table)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/vehicle-history-detail?vehicle_id=1&page=1&per_page=10&search=&start_date=&end_date=",
+              "query": [
+                { "key": "vehicle_id", "value": "1" },
+                { "key": "page", "value": "1" },
+                { "key": "per_page", "value": "10" },
+                { "key": "search", "value": "", "description": "cocok dengan tanggal, mis. 2026-08" },
+                { "key": "start_date", "value": "", "description": "YYYY-MM-DD" },
+                { "key": "end_date", "value": "", "description": "YYYY-MM-DD" }
+              ]
+            },
+            "description": "Tabel riwayat perjalanan per tanggal (satu baris = gabungan seluruh trip di hari itu) untuk layar 'Riwayat Perjalanan' di detail kendaraan. Mendukung pencarian tanggal & filter rentang tanggal, response memakai format pagination {data, pagination:{current_page,per_page,total,last_page}}."
           }
         }
       ]
@@ -265,7 +329,8 @@
               { "key": "Accept", "value": "application/json" },
               { "key": "Authorization", "value": "Bearer {{token}}" }
             ],
-            "url": "{{base_url}}/api/vehicles/1"
+            "url": "{{base_url}}/api/vehicles/1",
+            "description": "404 dengan pesan jelas jika ID tidak ditemukan; 403 jika kendaraan bukan milik user yang login."
           }
         },
         {
@@ -288,7 +353,8 @@
                 { "key": "photo", "type": "file", "src": [] }
               ]
             },
-            "url": "{{base_url}}/api/vehicles/1"
+            "url": "{{base_url}}/api/vehicles/1",
+            "description": "404 jika ID tidak ditemukan; 403 'Anda tidak memiliki akses untuk mengubah kendaraan ini.' jika kendaraan bukan milik user yang login (ownership check)."
           }
         },
         {
@@ -299,13 +365,14 @@
               { "key": "Accept", "value": "application/json" },
               { "key": "Authorization", "value": "Bearer {{token}}" }
             ],
-            "url": "{{base_url}}/api/vehicles/1"
+            "url": "{{base_url}}/api/vehicles/1",
+            "description": "404 jika ID tidak ditemukan; 403 'Anda tidak memiliki akses untuk menghapus kendaraan ini.' jika kendaraan bukan milik user yang login (ownership check)."
           }
         }
       ]
     },
     {
-      "name": "General Info",
+      "name": "FAQ & Info",
       "item": [
         {
           "name": "Get About App Info",
@@ -328,6 +395,42 @@
             ],
             "url": "{{base_url}}/api/question"
           }
+        },
+        {
+          "name": "Edit FAQ (Question)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"title\": \"Apa itu ChemTack? (updated)\",\n  \"description\": \"ChemTack adalah aplikasi pelacak emisi kimia kendaraan yang sudah diperbarui.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/question",
+            "description": "PENTING: endpoint ini ada di grup auth umum (bukan /admin), method POST dengan body berisi id - dipakai admin untuk mengedit FAQ yang sudah ada (beda dari 'Save FAQ' di folder Admin Content & Config yang membuat FAQ baru)."
+          }
+        },
+        {
+          "name": "Delete FAQ (Question)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/question",
+            "description": "PENTING: endpoint ini ada di grup auth umum (bukan /admin), method DELETE dengan body berisi id."
+          }
         }
       ]
     },
@@ -347,7 +450,8 @@
               "query": [
                 { "key": "period", "value": "weekly" }
               ]
-            }
+            },
+            "description": "Termasuk top_vehicles dan top_users (dengan breakdown co2_kg/ch4_kg/n2o_kg per entitas) untuk widget 'Top Kendaraan' & 'Top User' yang bisa diurutkan per gas di sisi mobile."
           }
         },
         {
@@ -363,7 +467,8 @@
               "query": [
                 { "key": "period", "value": "weekly" }
               ]
-            }
+            },
+            "description": "Termasuk xai_bensin/xai_diesel (feature importance dari analisis SHAP notebook training) untuk panel 'Faktor Paling Berpengaruh (XAI)'."
           }
         }
       ]
@@ -379,7 +484,8 @@
               { "key": "Accept", "value": "application/json" },
               { "key": "Authorization", "value": "Bearer {{token}}" }
             ],
-            "url": "{{base_url}}/api/admin/users"
+            "url": "{{base_url}}/api/admin/users",
+            "description": "Scope tergantung role token yang dipakai: caller role 'admin' hanya melihat role='user'; caller role 'superadmin' melihat role='user' DAN 'admin'. Akun superadmin sendiri tidak pernah muncul di list manapun. Setiap item menyertakan field 'role'."
           }
         },
         {
@@ -395,7 +501,8 @@
               "query": [
                 { "key": "q", "value": "Budi" }
               ]
-            }
+            },
+            "description": "Scope role sama seperti 'List Users' (mengikuti role caller)."
           }
         },
         {
@@ -412,7 +519,26 @@
               "raw": "{\n  \"is_active\": true\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": "{{base_url}}/api/admin/users/1/status"
+            "url": "{{base_url}}/api/admin/users/1/status",
+            "description": "404 jika ID tidak ditemukan. 403 jika target superadmin (tidak bisa diubah siapapun). 403 jika caller role 'admin' mencoba mengubah target yang bukan role 'user' (admin hanya boleh atur user biasa)."
+          }
+        },
+        {
+          "name": "Update User Role - Promote/Demote (Superadmin Only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"admin\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/admin/users/1/role",
+            "description": "Hanya bisa diakses token dengan role 'superadmin' (dijaga middleware 'superadmin' - selain-nya dapat 403 Forbidden dari middleware sebelum request sampai ke controller). role hanya boleh 'user' atau 'admin' (tidak bisa menjadikan siapapun 'superadmin' lewat endpoint ini). 404 jika ID tidak ditemukan, 403 jika target adalah superadmin."
           }
         },
         {
@@ -429,7 +555,8 @@
               "raw": "{\n  \"id\": 2\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": "{{base_url}}/api/admin/users"
+            "url": "{{base_url}}/api/admin/users",
+            "description": "404 jika ID tidak ditemukan. 403 jika target superadmin, jika target = diri sendiri, atau jika caller role 'admin' mencoba menghapus target yang bukan role 'user'."
           }
         }
       ]
@@ -445,7 +572,13 @@
               { "key": "Accept", "value": "application/json" },
               { "key": "Authorization", "value": "Bearer {{token}}" }
             ],
-            "url": "{{base_url}}/api/admin/vehicles"
+            "url": {
+              "raw": "{{base_url}}/api/admin/vehicles?q=&status=",
+              "query": [
+                { "key": "q", "value": "", "description": "cari nama kendaraan" },
+                { "key": "status", "value": "", "description": "aktif / nonaktif" }
+              ]
+            }
           }
         },
         {
@@ -456,7 +589,8 @@
               { "key": "Accept", "value": "application/json" },
               { "key": "Authorization", "value": "Bearer {{token}}" }
             ],
-            "url": "{{base_url}}/api/admin/vehicles/1"
+            "url": "{{base_url}}/api/admin/vehicles/1",
+            "description": "404 dengan pesan jelas jika ID tidak ditemukan."
           }
         },
         {
@@ -496,7 +630,8 @@
               "raw": "{\n  \"is_active\": true\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": "{{base_url}}/api/admin/vehicles/1/status"
+            "url": "{{base_url}}/api/admin/vehicles/1/status",
+            "description": "is_active sekarang WAJIB (required|boolean) - request kosong akan ditolak 422, sebelumnya body kosong diam-diam diproses sebagai 'nonaktif'. 404 jika ID kendaraan tidak ditemukan."
           }
         },
         {
@@ -507,7 +642,8 @@
               { "key": "Accept", "value": "application/json" },
               { "key": "Authorization", "value": "Bearer {{token}}" }
             ],
-            "url": "{{base_url}}/api/admin/vehicles/1"
+            "url": "{{base_url}}/api/admin/vehicles/1",
+            "description": "404 dengan pesan jelas jika ID tidak ditemukan."
           }
         }
       ]
@@ -533,7 +669,7 @@
           }
         },
         {
-          "name": "Save FAQ (Question)",
+          "name": "Save FAQ (Create New Question)",
           "request": {
             "method": "POST",
             "header": [
@@ -546,7 +682,8 @@
               "raw": "{\n  \"title\": \"Apa itu ChemTack?\",\n  \"description\": \"ChemTack adalah aplikasi pelacak emisi kimia kendaraan.\",\n  \"position\": 1\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": "{{base_url}}/api/admin/question"
+            "url": "{{base_url}}/api/admin/question",
+            "description": "Membuat FAQ baru. Untuk edit/hapus FAQ yang sudah ada, lihat folder 'FAQ & Info' (POST/DELETE /api/question, bukan /api/admin/question)."
           }
         },
         {
@@ -563,7 +700,8 @@
               "raw": "{\n  \"positions\": [2, 1, 3]\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": "{{base_url}}/api/admin/question/edit-position"
+            "url": "{{base_url}}/api/admin/question/edit-position",
+            "description": "positions adalah array ID FAQ dalam urutan tampilan baru (index 0 = position 1, dst)."
           }
         }
       ]

@@ -360,9 +360,13 @@ class AdminController extends Controller
 
     public function users(Request $request)
     {
-        // Karena filter dan pencarian di-handle penuh oleh mobile,
-        // kita ambil semua data user dengan role 'user' beserta data trackings-nya.
-        $users = User::where('role', 'user')
+        // Superadmin melihat user & admin; admin biasa hanya melihat user.
+        // Akun superadmin sendiri tidak pernah ditampilkan di list manapun.
+        $visibleRoles = $request->user()->role === 'superadmin'
+            ? ['user', 'admin']
+            : ['user'];
+
+        $users = User::whereIn('role', $visibleRoles)
             ->with(['chemTrackings.vehicle'])
             ->get();
 
@@ -400,6 +404,7 @@ class AdminController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'photo' => $user->photo,
+                'role' => $user->role,
                 'is_active' => (bool) $user->is_active,
                 'stats' => [
                     'co2_kg' => round($totalCo2, 1),
@@ -432,26 +437,85 @@ class AdminController extends Controller
             'is_active' => 'required|boolean'
         ]);
 
-        $user = User::findOrFail($id);
+        $caller = $request->user();
+        $target = User::find($id);
 
-        // Opsional: Proteksi agar tidak bisa mengubah status admin
-        if ($user->role === 'admin') {
+        if (!$target) {
             return response()->json([
                 'success' => false,
-                'message' => 'Tidak dapat mengubah status administrator.'
+                'message' => 'User dengan ID tersebut tidak ditemukan.'
+            ], 404);
+        }
+
+        // Superadmin tidak pernah bisa diubah statusnya lewat endpoint ini.
+        if ($target->role === 'superadmin') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak dapat mengubah status superadmin.'
             ], 403);
         }
 
-        $user->is_active = $request->is_active;
-        $user->save();
+        // Admin biasa hanya boleh mengubah status user, bukan sesama admin.
+        if ($caller->role === 'admin' && $target->role !== 'user') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Admin hanya dapat mengubah status user.'
+            ], 403);
+        }
+
+        $target->is_active = $request->is_active;
+        $target->save();
 
         return response()->json([
             'success' => true,
-            'message' => 'Status user berhasil diperbarui.',
+            'message' => 'Status berhasil diperbarui.',
             'data' => [
-                'id' => $user->id,
-                'is_active' => (bool) $user->is_active
+                'id' => $target->id,
+                'is_active' => (bool) $target->is_active
             ]
+        ]);
+    }
+
+    /**
+     * Promosi user menjadi admin, atau demosi admin kembali menjadi user.
+     * Hanya superadmin yang bisa mengakses (dijaga middleware 'superadmin'
+     * di routes/api.php), ditambah pengecekan target di sini sebagai
+     * pertahanan berlapis.
+     */
+    public function updateUserRole(Request $request, $id)
+    {
+        $request->validate([
+            'role' => 'required|in:user,admin',
+        ]);
+
+        $target = User::find($id);
+
+        if (!$target) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User dengan ID tersebut tidak ditemukan.'
+            ], 404);
+        }
+
+        if ($target->role === 'superadmin') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak dapat mengubah role superadmin.'
+            ], 403);
+        }
+
+        $target->role = $request->role;
+        $target->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => $request->role === 'admin'
+                ? 'User berhasil dijadikan admin.'
+                : 'Admin berhasil dijadikan user biasa.',
+            'data' => [
+                'id' => $target->id,
+                'role' => $target->role,
+            ],
         ]);
     }
 
@@ -460,8 +524,13 @@ class AdminController extends Controller
         // Hanya menerima filter 'q' (pencarian nama/email) dari mobile
         $queryStr = $request->query('q');
 
+        // Superadmin melihat user & admin; admin biasa hanya melihat user.
+        $visibleRoles = $request->user()->role === 'superadmin'
+            ? ['user', 'admin']
+            : ['user'];
+
         // Mengambil data user berdasarkan role dan pencarian
-        $users = User::where('role', 'user')
+        $users = User::whereIn('role', $visibleRoles)
             ->where(function ($q) use ($queryStr) {
                 if (!empty($queryStr)) {
                     $q->where('name', 'LIKE', "%$queryStr%")
@@ -504,6 +573,8 @@ class AdminController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'photo' => $user->photo,
+                'role' => $user->role,
                 'is_active' => (bool) $user->is_active,
                 'stats' => [
                     'co2_kg' => round($totalCo2, 1),
@@ -530,17 +601,40 @@ class AdminController extends Controller
 
     function delete(Request $request)
     {
-        $user = User::find($request->id);
+        $caller = $request->user();
+        $target = User::find($request->id);
 
-        if($user) {
-            $user->delete();
-        } else {
+        if (!$target) {
             return response()->json([
                 'success' => false,
                 'message' => 'Tidak dapat menemukan user.'
+            ], 404);
+        }
+
+        if ($target->role === 'superadmin') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak dapat menghapus akun superadmin.'
             ], 403);
         }
-        
+
+        if ($target->id === $caller->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak dapat menghapus akun sendiri.'
+            ], 403);
+        }
+
+        // Admin biasa hanya boleh menghapus akun user, bukan sesama admin.
+        if ($caller->role === 'admin' && $target->role !== 'user') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Admin hanya dapat menghapus akun user.'
+            ], 403);
+        }
+
+        $target->delete();
+
         return response()->json([
             'success' => true,
             'message' => 'User berhasil dihapus',

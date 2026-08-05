@@ -11,10 +11,17 @@ class ChemTracking extends Model
         'vehicle_id',
         'distance',
         'duration',
+        'start_time',
+        'end_time',
         'co2',
         'ch4',
         'n2o',
         'traffic_condition',
+    ];
+
+    protected $casts = [
+        'start_time' => 'datetime',
+        'end_time' => 'datetime',
     ];
 
     public function user()

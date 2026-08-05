@@ -36,7 +36,7 @@ class AuthController extends Controller
             'user_name' => $request->user_name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => 'user',
+            'role' => in_array($request->email, User::SUPERADMIN_EMAILS) ? 'superadmin' : 'user',
         ]);
 
         $token = $user->createToken('auth_token')->plainTextToken;
@@ -118,7 +118,7 @@ class AuthController extends Controller
                     'password' => null,
                     'provider' => $request->provider,
                     'provider_id' => $request->provider_id,
-                    'role' => 'user',
+                    'role' => in_array($request->email, User::SUPERADMIN_EMAILS) ? 'superadmin' : 'user',
                 ]);
             }
         }
@@ -317,6 +317,51 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'user updated successfully.',
             'data' => $user->fresh(),
+        ]);
+    }
+
+    /**
+     * Ubah password untuk user yang sedang login (butuh password lama),
+     * berbeda dari resetPasswordWithOtp() yang dipakai untuk alur lupa
+     * password (tanpa login, berbasis OTP).
+     */
+    function updatePassword(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'current_password' => 'required|string',
+            'new_password' => [
+                'required',
+                'string',
+                'min:8',
+                'confirmed',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*[\d\W]).+$/'
+            ],
+        ], [
+            'new_password.regex' => 'Password baru harus memiliki huruf besar, huruf kecil, dan angka atau simbol.'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $user = $request->user();
+
+        if (!$user->password || !Hash::check($request->current_password, $user->password)) {
+            return response()->json([
+                'message' => 'Password lama salah.'
+            ], 422);
+        }
+
+        if (Hash::check($request->new_password, $user->password)) {
+            return response()->json([
+                'message' => 'Password baru tidak boleh sama dengan password lama.'
+            ], 422);
+        }
+
+        $user->update(['password' => Hash::make($request->new_password)]);
+
+        return response()->json([
+            'message' => 'Password berhasil diperbarui.'
         ]);
     }
 }

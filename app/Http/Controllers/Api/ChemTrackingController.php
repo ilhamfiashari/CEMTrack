@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Vehicle;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class ChemTrackingController extends Controller
@@ -16,11 +17,13 @@ class ChemTrackingController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'vehicle_id' => 'required|exists:vehicles,id',
-            'distance' => 'required|numeric',
+            'distance' => 'required|numeric|min:0|max:100000',
             'duration' => 'required|string', // HH:MM:SS
-            'co2' => 'required|numeric',
-            'ch4' => 'required|numeric',
-            'n2o' => 'required|numeric',
+            'start_time' => 'nullable|date',
+            'end_time' => 'nullable|date|after_or_equal:start_time',
+            'co2' => 'required|numeric|min:0|max:100000',
+            'ch4' => 'required|numeric|min:0|max:100000',
+            'n2o' => 'required|numeric|min:0|max:100000',
             'traffic_condition' => 'required|string',
         ]);
 
@@ -352,6 +355,7 @@ class ChemTrackingController extends Controller
                 'photo' => $vehicle->photo,
                 'fuel_type' => $vehicle->fuel_type,
                 'plate_number' => $vehicle->plate_number,
+                'status' => $vehicle->status,
                 'rata_rata_harian' => round($vDailyAvg, 4),
                 'co2_harian' => round($vCo2Sum / $totalDays, 4),
                 'ch4_harian' => round($vCh4Sum / $totalDays, 4),
@@ -741,6 +745,93 @@ class ChemTrackingController extends Controller
                 'filtered_period' => strtoupper($periodType) . " (" . $startDate->format('d M Y') . " - " . $endDate->format('d M Y') . ")",
                 'data'            => $graphData
             ]
+        ], 200);
+    }
+
+    /**
+     * Riwayat perjalanan kendaraan (tabel berpaginasi), dipakai layar detail
+     * "Riwayat Perjalanan" - satu baris per trip individual (bukan gabungan
+     * per hari), menyertakan jam mulai/selesai serta rincian CO2/CH4/N2O.
+     * Mendukung pencarian tanggal & filter rentang tanggal. Trip lama yang
+     * belum punya start_time/end_time (kolom nullable) fallback ke
+     * created_at untuk keperluan tanggal, pengurutan, dan pencarian.
+     */
+    public function getVehicleHistoryDetail(Request $request)
+    {
+        $request->validate([
+            'vehicle_id' => 'required|exists:vehicles,id',
+            'search'     => 'nullable|string|max:50',
+            'start_date' => 'nullable|date',
+            'end_date'   => 'nullable|date|after_or_equal:start_date',
+            'per_page'   => 'nullable|integer|min:1|max:100',
+        ]);
+
+        $userId = $request->user()->id;
+        $vehicleId = $request->input('vehicle_id');
+
+        $vehicle = \App\Models\Vehicle::where('id', $vehicleId)
+            ->where('user_id', $userId)
+            ->first();
+
+        if (!$vehicle) {
+            return response()->json(['message' => 'Kendaraan tidak ditemukan atau bukan milik Anda.'], 404);
+        }
+
+        // Tanggal efektif trip: pakai start_time jika ada, kalau tidak
+        // fallback ke created_at (data lama sebelum kolom ini ditambahkan).
+        $effectiveDate = DB::raw('COALESCE(start_time, created_at)');
+
+        $query = $request->user()->chemTrackings()
+            ->where('vehicle_id', $vehicleId);
+
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $query->whereBetween($effectiveDate, [
+                Carbon::parse($request->input('start_date'))->startOfDay(),
+                Carbon::parse($request->input('end_date'))->endOfDay(),
+            ]);
+        }
+
+        if ($request->filled('search')) {
+            $query->whereRaw('DATE(COALESCE(start_time, created_at)) LIKE ?', ['%' . $request->input('search') . '%']);
+        }
+
+        $perPage = $request->input('per_page', 10);
+
+        $paginated = $query
+            ->orderByRaw('COALESCE(start_time, created_at) DESC')
+            ->paginate($perPage);
+
+        $data = collect($paginated->items())->map(function ($trip) {
+            $timestamp = $trip->start_time ?? $trip->created_at;
+            $totalEmission = ($trip->co2 ?? 0) + ($trip->ch4 ?? 0) + ($trip->n2o ?? 0);
+
+            return [
+                'id'             => $trip->id,
+                'date'           => $timestamp->format('Y-m-d'),
+                'date_label'     => $timestamp->format('d M Y'),
+                'start_time'     => optional($trip->start_time)->format('H:i'),
+                'end_time'       => optional($trip->end_time)->format('H:i'),
+                // Fallback untuk trip lama yang belum punya start_time/end_time
+                // (dicatat sebelum kolom ini ada) - tetap tampilkan jam dari
+                // created_at supaya baris riwayat tidak pernah tanpa info waktu.
+                'recorded_time'  => $trip->created_at->format('H:i'),
+                'distance_km'    => round($trip->distance ?? 0, 2),
+                'co2'            => round($trip->co2 ?? 0, 4),
+                'ch4'            => round($trip->ch4 ?? 0, 4),
+                'n2o'            => round($trip->n2o ?? 0, 4),
+                'total_emission' => round($totalEmission, 4),
+            ];
+        });
+
+        return response()->json([
+            'message' => 'Vehicle trip history retrieved successfully',
+            'data' => $data,
+            'pagination' => [
+                'current_page' => $paginated->currentPage(),
+                'per_page'     => $paginated->perPage(),
+                'total'        => $paginated->total(),
+                'last_page'    => $paginated->lastPage(),
+            ],
         ], 200);
     }
 }

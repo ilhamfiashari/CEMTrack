@@ -33,10 +33,19 @@ class AdminVehicleController extends Controller
 
     function getVehicle($id)
     {
+        $vehicle = Vehicle::find($id);
+
+        if (!$vehicle) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kendaraan dengan ID tersebut tidak ditemukan.'
+            ], 404);
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Berhasil mengambil data',
-            'data' => Vehicle::find($id)
+            'data' => $vehicle
         ]);
     }
 
@@ -85,9 +94,19 @@ class AdminVehicleController extends Controller
      */
     public function updateVehicleStatus(Request $request, $id)
     {
+        $request->validate([
+            'is_active' => 'required|boolean'
+        ]);
 
-        $vehicle = Vehicle::findOrFail($id);
-        
+        $vehicle = Vehicle::find($id);
+
+        if (!$vehicle) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kendaraan dengan ID tersebut tidak ditemukan.'
+            ], 404);
+        }
+
         // Memastikan status tersimpan dalam huruf kecil sesuai default migration ('aktif' / 'nonaktif')
         if($request->is_active) {
             $vehicle->status = strtolower('aktif');
@@ -106,7 +125,15 @@ class AdminVehicleController extends Controller
      */
     public function deleteVehicle(Request $request, $id)
     {
-        $vehicle = Vehicle::findOrFail($id);
+        $vehicle = Vehicle::find($id);
+
+        if (!$vehicle) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kendaraan dengan ID tersebut tidak ditemukan.'
+            ], 404);
+        }
+
         $vehicle->delete();
 
         // Mengembalikan response list terbaru setelah data dihapus

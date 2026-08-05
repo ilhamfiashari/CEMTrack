@@ -17,6 +17,15 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
+    // Akun tetap yang selalu menjadi superadmin. Elevasi ke superadmin hanya
+    // lewat daftar ini (migration + saat registrasi) - tidak ada endpoint
+    // runtime untuk menjadikan akun lain superadmin, demi keamanan.
+    const SUPERADMIN_EMAILS = [
+        'firman.ashari@if.itera.ac.id',
+        'ilhamfirman39@gmail.com',
+        'ilhamfirman23@gmail.com',
+    ];
+
     /**
      * Get the attributes that should be cast.
      *
