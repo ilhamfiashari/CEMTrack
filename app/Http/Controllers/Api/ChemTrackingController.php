@@ -21,6 +21,7 @@ class ChemTrackingController extends Controller
             'duration' => 'required|string', // HH:MM:SS
             'start_time' => 'nullable|date',
             'end_time' => 'nullable|date|after_or_equal:start_time',
+            'avg_speed' => 'nullable|numeric|min:0|max:300',
             'co2' => 'required|numeric|min:0|max:100000',
             'ch4' => 'required|numeric|min:0|max:100000',
             'n2o' => 'required|numeric|min:0|max:100000',
@@ -725,6 +726,7 @@ class ChemTrackingController extends Controller
                 'year'            => $vehicle->year,
                 'engine_capacity' => $vehicle->engine_capacity,
                 'photo'           => $vehicle->photo,
+                'status'          => $vehicle->status,
             ],
             'summary' => [
                 'total_distance_km'      => round($allTimeStats->total_distance ?? 0, 2),
@@ -816,6 +818,8 @@ class ChemTrackingController extends Controller
                 // created_at supaya baris riwayat tidak pernah tanpa info waktu.
                 'recorded_time'  => $trip->created_at->format('H:i'),
                 'distance_km'    => round($trip->distance ?? 0, 2),
+                'avg_speed'      => round($trip->avg_speed ?? 0, 1),
+                'traffic_condition' => $trip->traffic_condition ?? 'Tidak ada data',
                 'co2'            => round($trip->co2 ?? 0, 4),
                 'ch4'            => round($trip->ch4 ?? 0, 4),
                 'n2o'            => round($trip->n2o ?? 0, 4),

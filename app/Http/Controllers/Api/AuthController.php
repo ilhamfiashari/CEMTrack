@@ -13,11 +13,17 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\DB;
 use App\Mail\ResetPasswordMail;
 use App\Mail\PasswordOtpMail;
+use App\Mail\VerifyEmailMail;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 class AuthController extends Controller
 {
+    /**
+     * Masa berlaku link verifikasi email, dalam jam.
+     */
+    const EMAIL_VERIFICATION_TTL_HOURS = 24;
+
     public function register(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -39,14 +45,114 @@ class AuthController extends Controller
             'role' => in_array($request->email, User::SUPERADMIN_EMAILS) ? 'superadmin' : 'user',
         ]);
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $this->sendVerificationEmail($user);
+
+        // Tidak ada access_token yang diterbitkan di sini - akun baru harus
+        // memverifikasi email dulu (klik link yang dikirim) sebelum bisa
+        // login. Ini memastikan email yang didaftarkan benar milik
+        // pengguna, bukan cuma sekadar aktif dipakai langsung.
+        return response()->json([
+            'message' => 'Registrasi berhasil! Kami sudah mengirim link verifikasi ke email Anda. Silakan cek email dan verifikasi akun sebelum login.',
+            'email' => $user->email,
+        ], 201);
+    }
+
+    private function sendVerificationEmail(User $user)
+    {
+        $token = Crypt::encrypt([
+            'user_id' => $user->id,
+            'expires' => Carbon::now()->addHours(self::EMAIL_VERIFICATION_TTL_HOURS)->timestamp,
+        ]);
+
+        // urlencode wajib - token base64 dari Crypt::encrypt() bisa
+        // mengandung '/' yang akan merusak routing kalau ditaruh mentah
+        // di path URL (dianggap pemisah segmen tambahan oleh Laravel).
+        $verifyUrl = url('/verify-email/' . urlencode($token));
+
+        Mail::to($user->email)->send(new VerifyEmailMail($verifyUrl, $user->name));
+    }
+
+    /**
+     * Dibuka lewat link di email verifikasi (web, bukan API) - menandai
+     * email pengguna terverifikasi lalu menampilkan halaman konfirmasi
+     * yang mengarahkan mereka kembali ke aplikasi untuk login.
+     */
+    public function verifyEmail(Request $request, $token)
+    {
+        try {
+            $data = Crypt::decrypt($token);
+
+            if (Carbon::now()->timestamp > $data['expires']) {
+                return view('auth.verify-email-result', [
+                    'success' => false,
+                    'message' => 'Link verifikasi sudah kadaluarsa. Silakan minta link verifikasi baru lewat aplikasi.',
+                ]);
+            }
+
+            $user = User::find($data['user_id']);
+            if (!$user) {
+                return view('auth.verify-email-result', [
+                    'success' => false,
+                    'message' => 'Akun tidak ditemukan.',
+                ]);
+            }
+
+            if (!$user->email_verified_at) {
+                // Set langsung ke atribut (bukan lewat update() mass-assign)
+                // karena email_verified_at sengaja TIDAK dimasukkan ke daftar
+                // Fillable User - ini operasi sistem, bukan input pengguna.
+                $user->email_verified_at = Carbon::now();
+                $user->save();
+            }
+
+            return view('auth.verify-email-result', [
+                'success' => true,
+                'message' => 'Email ' . $user->email . ' telah berhasil diverifikasi.',
+                // Diarahkan kembali ke halaman login web app setelah verifikasi,
+                // supaya pengguna tidak perlu pindah tab/cari sendiri.
+                'loginUrl' => 'https://cemtrack.id/#/login',
+            ]);
+        } catch (\Exception $e) {
+            return view('auth.verify-email-result', [
+                'success' => false,
+                'message' => 'Link verifikasi tidak valid.',
+            ]);
+        }
+    }
+
+    /**
+     * Kirim ulang email verifikasi - dipakai kalau email pertama hilang/
+     * kadaluarsa. Hanya berlaku untuk akun manual yang belum terverifikasi.
+     */
+    public function resendVerification(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email|exists:users,email',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $user = User::where('email', $request->email)->first();
+
+        if (!$user->password) {
+            return response()->json([
+                'message' => 'Akun ini menggunakan login sosial dan tidak memerlukan verifikasi email.',
+            ], 422);
+        }
+
+        if ($user->email_verified_at) {
+            return response()->json([
+                'message' => 'Email ini sudah terverifikasi. Silakan login.',
+            ], 422);
+        }
+
+        $this->sendVerificationEmail($user);
 
         return response()->json([
-            'message' => 'Registrasi behasil! Silahkan login.',
-            'access_token' => $token,
-            'token_type' => 'Bearer',
-            'user' => $user
-        ], 201);
+            'message' => 'Link verifikasi baru telah dikirim ke email Anda.',
+        ]);
     }
 
     public function login(Request $request)
@@ -71,6 +177,16 @@ class AuthController extends Controller
                 return response()->json([
                     'message' => 'Email atau password salah'
                 ], 401);
+            }
+
+            // Akun manual (bukan social login) wajib verifikasi email dulu
+            // sebelum bisa login - memastikan email yang didaftarkan benar
+            // milik pengguna.
+            if (!$user->email_verified_at) {
+                return response()->json([
+                    'message' => 'Email Anda belum diverifikasi. Silakan cek email Anda dan klik link verifikasi, atau minta link baru.',
+                    'email_verified' => false,
+                ], 403);
             }
         } else {
             // Social Login (Google/Facebook)
@@ -124,6 +240,13 @@ class AuthController extends Controller
         }
 
         $token = $user->createToken('auth_token')->plainTextToken;
+
+        \App\Models\LoginLog::create([
+            'user_id' => $user->id,
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'logged_in_at' => Carbon::now(),
+        ]);
 
         return response()->json([
             'access_token' => $token,

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 // Public routes
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/resend-verification', [AuthController::class, 'resendVerification']);
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('/verify-otp', [AuthController::class, 'verifyOtp']);
 Route::post('/reset-password-otp', [AuthController::class, 'resetPasswordWithOtp']);
@@ -51,6 +52,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/users/search', [\App\Http\Controllers\Api\AdminController::class, 'searchUsers']);
         Route::delete('/users', [\App\Http\Controllers\Api\AdminController::class, 'delete']);
         Route::patch('/users/{id}/status', [\App\Http\Controllers\Api\AdminController::class, 'updateUserStatus']);
+        Route::get('/users/{id}/login-logs', [\App\Http\Controllers\Api\AdminController::class, 'userLoginLogs']);
         // Promosi/demosi role user<->admin - hanya superadmin.
         Route::middleware('superadmin')->patch('/users/{id}/role', [\App\Http\Controllers\Api\AdminController::class, 'updateUserRole']);
 

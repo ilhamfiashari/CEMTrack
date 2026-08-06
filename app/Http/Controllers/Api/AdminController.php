@@ -519,6 +519,68 @@ class AdminController extends Controller
         ]);
     }
 
+    /**
+     * Riwayat login (kapan & dari mana) untuk satu user - dipakai tombol
+     * "Lihat" di manajemen user admin. Mengikuti aturan visibilitas yang
+     * sama dengan endpoint users() lainnya: superadmin bisa lihat log user
+     * & admin, admin biasa hanya bisa lihat log user (bukan sesama admin
+     * atau superadmin).
+     */
+    public function userLoginLogs(Request $request, $id)
+    {
+        $caller = $request->user();
+        $target = User::find($id);
+
+        if (!$target) {
+            return response()->json([
+                'message' => 'User dengan ID tersebut tidak ditemukan.'
+            ], 404);
+        }
+
+        if ($target->role === 'superadmin') {
+            return response()->json([
+                'message' => 'Tidak dapat melihat riwayat login superadmin.'
+            ], 403);
+        }
+
+        if ($caller->role === 'admin' && $target->role !== 'user') {
+            return response()->json([
+                'message' => 'Admin hanya dapat melihat riwayat login user.'
+            ], 403);
+        }
+
+        $perPage = $request->input('per_page', 10);
+
+        $paginated = \App\Models\LoginLog::where('user_id', $target->id)
+            ->orderByDesc('logged_in_at')
+            ->paginate($perPage);
+
+        $data = collect($paginated->items())->map(function ($log) {
+            return [
+                'id' => $log->id,
+                'ip_address' => $log->ip_address,
+                'user_agent' => $log->user_agent,
+                'logged_in_at' => $log->logged_in_at->toIso8601String(),
+                'logged_in_at_label' => $log->logged_in_at->format('d M Y, H:i'),
+            ];
+        });
+
+        return response()->json([
+            'user' => [
+                'id' => $target->id,
+                'name' => $target->name,
+                'email' => $target->email,
+            ],
+            'data' => $data,
+            'pagination' => [
+                'current_page' => $paginated->currentPage(),
+                'per_page' => $paginated->perPage(),
+                'total' => $paginated->total(),
+                'last_page' => $paginated->lastPage(),
+            ],
+        ]);
+    }
+
     public function searchUsers(Request $request)
     {
         // Hanya menerima filter 'q' (pencarian nama/email) dari mobile

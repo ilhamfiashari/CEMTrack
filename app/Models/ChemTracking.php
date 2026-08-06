@@ -13,6 +13,7 @@ class ChemTracking extends Model
         'duration',
         'start_time',
         'end_time',
+        'avg_speed',
         'co2',
         'ch4',
         'n2o',
