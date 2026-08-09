@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Vehicle;
+use App\Services\GeocodingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +13,10 @@ use Illuminate\Support\Facades\Validator;
 class ChemTrackingController extends Controller
 {
     const TREND_VEHICLES_LIMIT = 3;
+
+    public function __construct(private GeocodingService $geocodingService)
+    {
+    }
 
     public function store(Request $request)
     {
@@ -26,6 +31,10 @@ class ChemTrackingController extends Controller
             'ch4' => 'required|numeric|min:0|max:100000',
             'n2o' => 'required|numeric|min:0|max:100000',
             'traffic_condition' => 'required|string',
+            'start_lat' => 'nullable|numeric|between:-90,90',
+            'start_lng' => 'nullable|numeric|between:-180,180',
+            'end_lat' => 'nullable|numeric|between:-90,90',
+            'end_lng' => 'nullable|numeric|between:-180,180',
         ]);
 
         if ($validator->fails()) {
@@ -40,7 +49,25 @@ class ChemTrackingController extends Controller
             return response()->json(['message' => 'Vehicle not found for this user.'], 404);
         }
 
-        $tracking = $request->user()->chemTrackings()->create($request->all());
+        $data = $request->all();
+
+        // Nama titik lokasi diturunkan dari lat/lng lewat reverse geocoding,
+        // bukan dikirim langsung oleh mobile, supaya penamaannya konsisten.
+        if ($request->filled('start_lat') && $request->filled('start_lng')) {
+            $data['start_location_name'] = $this->geocodingService->reverseGeocode(
+                (float) $request->start_lat,
+                (float) $request->start_lng
+            );
+        }
+
+        if ($request->filled('end_lat') && $request->filled('end_lng')) {
+            $data['end_location_name'] = $this->geocodingService->reverseGeocode(
+                (float) $request->end_lat,
+                (float) $request->end_lng
+            );
+        }
+
+        $tracking = $request->user()->chemTrackings()->create($data);
 
         return response()->json([
             'message' => 'Tracking data saved successfully',
@@ -89,6 +116,8 @@ class ChemTrackingController extends Controller
                 'traffic_condition' => $item->traffic_condition,
                 'distance' => $item->distance,
                 'total_co2' => $item->co2,
+                'start_location_name' => $item->start_location_name,
+                'end_location_name' => $item->end_location_name,
             ];
         });
 
@@ -824,6 +853,8 @@ class ChemTrackingController extends Controller
                 'ch4'            => round($trip->ch4 ?? 0, 4),
                 'n2o'            => round($trip->n2o ?? 0, 4),
                 'total_emission' => round($totalEmission, 4),
+                'start_location_name' => $trip->start_location_name,
+                'end_location_name'   => $trip->end_location_name,
             ];
         });
 

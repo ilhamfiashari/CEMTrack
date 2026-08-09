@@ -18,6 +18,12 @@ class ChemTracking extends Model
         'ch4',
         'n2o',
         'traffic_condition',
+        'start_lat',
+        'start_lng',
+        'end_lat',
+        'end_lng',
+        'start_location_name',
+        'end_location_name',
     ];
 
     protected $casts = [
