@@ -4,6 +4,9 @@ use App\Http\Controllers\Api\AboutController;
 use App\Http\Controllers\Api\AdminVehicleController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChemTrackingController;
+use App\Http\Controllers\Api\EmissionInsightController;
+use App\Http\Controllers\Api\GeocodingController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PredictionController;
 use App\Http\Controllers\Api\QuestionController;
 use App\Http\Controllers\Api\VehicleController;
@@ -32,6 +35,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/daily-recap', [ChemTrackingController::class, 'dailyRecap']);
     Route::post('/vehicle-history-summary', [ChemTrackingController::class, 'getVehicleHistorySummary']);
     Route::get('/vehicle-history-detail', [ChemTrackingController::class, 'getVehicleHistoryDetail']);
+    Route::get('/geocode/reverse', [GeocodingController::class, 'reverse']);
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead']);
 
     Route::get('/vehicles', [VehicleController::class, 'index']);
     Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show']);
@@ -40,6 +47,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/vehicles/{id}', [VehicleController::class, 'delete']);
 
     Route::get('/about', [AboutController::class, 'index']);
+    Route::get('/emission-insight', [EmissionInsightController::class, 'index']);
 
     Route::get('/question', [QuestionController::class, 'index']);
     Route::post('/question', [QuestionController::class, 'editQuestion']);
@@ -53,6 +61,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/users', [\App\Http\Controllers\Api\AdminController::class, 'delete']);
         Route::patch('/users/{id}/status', [\App\Http\Controllers\Api\AdminController::class, 'updateUserStatus']);
         Route::get('/users/{id}/login-logs', [\App\Http\Controllers\Api\AdminController::class, 'userLoginLogs']);
+        Route::get('/users/{id}/trips', [\App\Http\Controllers\Api\AdminController::class, 'userTrips']);
         // Promosi/demosi role user<->admin - hanya superadmin.
         Route::middleware('superadmin')->patch('/users/{id}/role', [\App\Http\Controllers\Api\AdminController::class, 'updateUserRole']);
 
@@ -62,6 +71,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/vehicles', [AdminVehicleController::class, 'getVehicles']);
         Route::get('/vehicles/{id}', [AdminVehicleController::class, 'getVehicle']);
+        Route::get('/vehicles/{id}/trips', [AdminVehicleController::class, 'getVehicleTrips']);
         Route::post('/vehicles/{vehicle}', [AdminVehicleController::class, 'updateVehicle']);
         Route::patch('/vehicles/{id}/status', [AdminVehicleController::class, 'updateVehicleStatus']);
         Route::delete('/vehicles/{id}', [AdminVehicleController::class, 'deleteVehicle']);
@@ -69,6 +79,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/ai-report/raw', [PredictionController::class, 'getRawPredictionData']);
 
         Route::post('/about', [AboutController::class, 'store']);
+        Route::post('/emission-insight', [EmissionInsightController::class, 'store']);
 
         Route::post('/question', [QuestionController::class, 'store']);
         Route::post('/question/edit-position', [QuestionController::class, 'editPosition']);
