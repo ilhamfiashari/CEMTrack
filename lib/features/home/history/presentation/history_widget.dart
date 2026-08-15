@@ -1,0 +1,147 @@
+import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_bloc.dart';
+import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_event.dart';
+import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_state.dart';
+
+import 'package:smart_emission_tracker/imports.dart';
+import 'widgets/emission_chart_section.dart';
+import 'widgets/emission_summary_card.dart';
+import 'widgets/insight_card.dart';
+import 'widgets/recent_trips_section.dart';
+import 'widgets/vehicle_list_section.dart';
+import 'widgets/weekly_stats_grid.dart';
+
+class HistoryWidget extends StatefulWidget {
+  const HistoryWidget({super.key});
+
+  @override
+  State<HistoryWidget> createState() => _HistoryWidgetState();
+}
+
+class _HistoryWidgetState extends State<HistoryWidget> {
+  @override
+  void initState() {
+    context.read<HistoryBloc>().add(const HistoryEvent.fetchRecap());
+
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF0A369D),
+        elevation: 0,
+        title: const Text(
+          'Rekap Emisi Kendaraan',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: BlocConsumer<HistoryBloc, HistoryState>(
+        listener: (context, state) {
+          if (state.errorMessage != null) {
+            CommonUtils.showSnackbar(
+              context: context,
+              content: state.errorMessage!,
+              bgColor: colorDanger,
+            );
+          }
+
+          if (state.isDeleteSuccess) {
+            CommonUtils.showSnackbar(
+              context: context,
+              content: 'Kendaraan berhasil di hapus',
+            );
+
+            context.read<HistoryBloc>().add(
+                  const HistoryEvent.fetchRecap(),
+                );
+          }
+        },
+        builder: (context, state) {
+          return RefreshIndicator(
+            onRefresh: () async {
+              context.read<HistoryBloc>().add(const HistoryEvent.fetchRecap());
+            },
+            child: SingleChildScrollView(
+              child: Skeletonizer(
+                enabled: state.isLoading,
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      EmissionSummaryCard(
+                        isDiesel: false,
+                        title: 'Bensin',
+                        totalEmission: state
+                                .recap?.summary.bensin.rataRataHarian
+                                .toString() ??
+                            '',
+                        co2: state.recap?.summary.bensin.co2.toString() ?? '',
+                        ch4: state.recap?.summary.bensin.ch4.toString() ?? '',
+                        n2o: state.recap?.summary.bensin.n2o.toString() ?? '',
+                        iconColor: Colors.green,
+                        textColor: Colors.green.shade700,
+                      ),
+                      const SizedBox(height: 12),
+                      EmissionSummaryCard(
+                        isDiesel: true,
+                        title: 'Diesel',
+                        totalEmission: state
+                                .recap?.summary.diesel.rataRataHarian
+                                .toString() ??
+                            '',
+                        co2: state.recap?.summary.diesel.co2.toString() ?? '',
+                        ch4: state.recap?.summary.diesel.ch4.toString() ?? '',
+                        n2o: state.recap?.summary.diesel.n2o.toString() ?? '',
+                        iconColor: Colors.deepPurple,
+                        textColor: Colors.deepPurple.shade700,
+                      ),
+                      const SizedBox(height: 24),
+                      WeeklyStatsGrid(stats: state.recap?.weeklyStats),
+                      const SizedBox(height: 24),
+                      const VehicleListSection(),
+                      const SizedBox(height: 24),
+                      InsightCard(insight: state.recap?.insight),
+                      const SizedBox(height: 24),
+                      const EmissionChartSection(),
+                      const SizedBox(height: 24),
+                      RecentTripsSection(trips: state.recap?.recentTrips ?? []),
+                      const SizedBox(height: 16),
+
+                      // Footer Disclaimer
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.info_outline,
+                              size: 16, color: Colors.grey.shade600),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Nilai emisi merupakan rata-rata per hari berdasarkan perjalanan Anda.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

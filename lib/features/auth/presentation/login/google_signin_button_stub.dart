@@ -1,0 +1,7 @@
+import 'package:flutter/widgets.dart';
+
+/// Stub untuk platform non-web (Android/iOS) - tidak pernah benar-benar
+/// dipanggil karena UI hanya memanggil ini saat `kIsWeb == true`, tapi
+/// tetap harus ada agar import kondisional bisa dikompilasi di semua
+/// platform.
+Widget buildGoogleSignInWebButton() => const SizedBox.shrink();

@@ -1,0 +1,182 @@
+import 'dart:convert';
+
+import 'package:fpdart/fpdart.dart';
+import '../../../../core/error/failures.dart';
+import '../../../../core/utils/common_utils.dart';
+import '../../../../core/constants/common_constants.dart';
+import '../../domain/entities/user_entity.dart';
+import '../../domain/repositories/auth_repository.dart';
+import '../datasources/auth_remote_datasource.dart';
+import '../models/auth_response_model.dart';
+
+class AuthRepositoryImpl implements AuthRepository {
+  final AuthRemoteDataSource remoteDataSource;
+
+  AuthRepositoryImpl(this.remoteDataSource);
+
+  @override
+  Future<Either<Failure, UserEntity>> login({
+    required String email,
+    String? password,
+    required String authType,
+    String? provider,
+    String? providerId,
+    String? name,
+    String? userName,
+  }) async {
+    try {
+      final response = await remoteDataSource.login(
+        email: email,
+        password: password,
+        authType: authType,
+        provider: provider,
+        providerId: providerId,
+        name: name,
+        userName: userName,
+      );
+
+      final authResponseModel = AuthResponseModel.fromJson(response);
+
+      if (!authResponseModel.user.isActive) {
+        return Left(
+          ServerFailure('Akun Anda tidak aktif. Silakan hubungi admin.'),
+        );
+      }
+
+      await CommonUtils.writeToSecureStorage(
+        key: CommonConstants.token,
+        value: authResponseModel.accessToken,
+      );
+
+      if (authResponseModel.user.role != null) {
+        await CommonUtils.writeToSecureStorage(
+          key: CommonConstants.role,
+          value: authResponseModel.user.role!,
+        );
+      }
+
+      await CommonUtils.writeToSecureStorage(
+        key: CommonConstants.userData,
+        value: jsonEncode(authResponseModel.user.toJson()),
+      );
+
+      return Right(authResponseModel.user.toEntity());
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> register({
+    required String name,
+    required String userName,
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final response = await remoteDataSource.register(
+        name: name,
+        userName: userName,
+        email: email,
+        password: password,
+      );
+
+      // Backend tidak lagi mengembalikan access_token/user di sini - akun
+      // baru harus verifikasi email dulu lewat link yang dikirim sebelum
+      // bisa login, jadi tidak ada apa pun yang perlu disimpan ke secure
+      // storage di titik ini.
+      final message = response is Map<String, dynamic>
+          ? response['message'] as String? ?? 'Registrasi berhasil.'
+          : 'Registrasi berhasil.';
+
+      return Right(message);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> resendVerificationEmail({
+    required String email,
+  }) async {
+    try {
+      final response =
+          await remoteDataSource.resendVerificationEmail(email: email);
+      final message = response is Map<String, dynamic>
+          ? response['message'] as String? ?? 'Link verifikasi telah dikirim.'
+          : 'Link verifikasi telah dikirim.';
+      return Right(message);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, Unit>> logout() async {
+    try {
+      await remoteDataSource.logout();
+      await CommonUtils.clearSecureStorage();
+      return const Right(unit);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> changePassword({
+    required String email,
+    required String password,
+    required String confirmPassword,
+  }) async {
+    try {
+      await remoteDataSource.changePassword(
+        email: email,
+        password: password,
+        confirmPassword: confirmPassword,
+      );
+      return const Right('Success');
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> updatePassword({
+    required String currentPassword,
+    required String newPassword,
+    required String confirmPassword,
+  }) async {
+    try {
+      await remoteDataSource.updatePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+        confirmPassword: confirmPassword,
+      );
+      return const Right('Success');
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> requestOtp({required String email}) async {
+    try {
+      await remoteDataSource.requestOtp(email: email);
+      return const Right('Success');
+    } catch (e) {
+      final message = e.toString().replaceFirst('Exception: ', '');
+      return Left(ServerFailure(message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> submitOtp(
+      {required String email, required String otp}) async {
+    try {
+      await remoteDataSource.submitOtp(email: email, otp: otp);
+      return const Right('Success');
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+}

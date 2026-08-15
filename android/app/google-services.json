@@ -1,0 +1,62 @@
+{
+  "project_info": {
+    "project_number": "417808207068",
+    "project_id": "chem-track-cd8f0",
+    "storage_bucket": "chem-track-cd8f0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:417808207068:android:110ea3b28b7bb54d33f819",
+        "android_client_info": {
+          "package_name": "com.example.smart_emission_tracker"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "417808207068-i2j8hncfkpk46kr76auabll9arr0ag8k.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.smart_emission_tracker",
+            "certificate_hash": "db5f29eb2b661862cc2b4087bae80af5fb92ff59"
+          }
+        },
+        {
+          "client_id": "417808207068-qcm6rv9ilopkvplivpj8p64hj73r9d4d.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.smart_emission_tracker",
+            "certificate_hash": "81f4e15fffb46ae3c44f4b7a7bca53d294445fde"
+          }
+        },
+        {
+          "client_id": "417808207068-9jtpmah2s1bsfvpf8fb6t9dq0cd2t52p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACADHiSQB23RmumfeqO201qCaB6w04brc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "417808207068-9jtpmah2s1bsfvpf8fb6t9dq0cd2t52p.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "417808207068-u5458ou0lmkt2tm23soq4ej88mmtnen6.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.smartEmissionTracker"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

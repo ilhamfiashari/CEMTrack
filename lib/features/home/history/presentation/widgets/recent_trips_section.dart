@@ -1,0 +1,211 @@
+import '../../../../../imports.dart';
+import '../../domain/entities/history_recap_entity.dart';
+
+/// Bagian "Riwayat Perjalanan" - 5 perjalanan terbaru pengguna (lintas
+/// kendaraan) beserta nilai emisi CO2e per trip, dihitung backend di
+/// ChemTrackingController::dailyRecap(). Ditampilkan paling bawah di layar
+/// Rekap Emisi, setelah grafik tren.
+class RecentTripsSection extends StatelessWidget {
+  final List<RecentTripEntity> trips;
+
+  const RecentTripsSection({super.key, required this.trips});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.history_rounded, size: 20, color: kPrimaryColor),
+            const SizedBox(width: 8),
+            Text(
+              'Riwayat Perjalanan',
+              style: styleTextBlack(weight: FontWeight.w700, fontSize: 15),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (trips.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey.shade200),
+            ),
+            child: Text(
+              'Belum ada perjalanan yang tercatat.',
+              style: styleTextGrey(fontSize: 12),
+            ),
+          )
+        else
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey.shade200),
+            ),
+            child: Column(
+              children: [
+                for (var i = 0; i < trips.length; i++) ...[
+                  if (i > 0) Divider(height: 1, color: Colors.grey.shade200),
+                  _RecentTripTile(trip: trips[i]),
+                ],
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _RecentTripTile extends StatelessWidget {
+  final RecentTripEntity trip;
+
+  const _RecentTripTile({required this.trip});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _RouteDots(),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              trip.startLocationName ?? '-',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: styleTextBlack(
+                                  weight: FontWeight.w600, fontSize: 13),
+                            ),
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 4),
+                            child: Icon(Icons.arrow_forward,
+                                size: 12, color: Colors.grey),
+                          ),
+                          Flexible(
+                            child: Text(
+                              trip.endLocationName ?? '-',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: styleTextBlack(
+                                  weight: FontWeight.w600, fontSize: 13),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      trip.dateLabel,
+                      style: styleTextGrey(fontSize: 10),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${trip.distanceKm.toStringAsFixed(1)} km  •  ${trip.durationMinutes} menit',
+                  style: styleTextGrey(fontSize: 11),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    _GasValue(
+                        label: 'CO₂',
+                        color: colorSuccess,
+                        valueGram: trip.co2Gram),
+                    const SizedBox(width: 10),
+                    _GasValue(
+                        label: 'CH₄',
+                        color: kSecondaryColor,
+                        valueGram: trip.ch4Gram),
+                    const SizedBox(width: 10),
+                    _GasValue(
+                        label: 'N₂O',
+                        color: colorWarning,
+                        valueGram: trip.n2oGram),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GasValue extends StatelessWidget {
+  final String label;
+  final Color color;
+  final double valueGram;
+
+  const _GasValue(
+      {required this.label, required this.color, required this.valueGram});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '$label ',
+            style: TextStyle(
+                fontSize: 10, fontWeight: FontWeight.w700, color: color),
+          ),
+          TextSpan(
+            text: '${valueGram.toStringAsFixed(1)}g',
+            style: TextStyle(fontSize: 10, color: Colors.grey.shade600),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RouteDots extends StatelessWidget {
+  const _RouteDots();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 3),
+      child: Column(
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: colorSuccess, width: 1.5),
+            ),
+          ),
+          Container(width: 1.5, height: 20, color: Colors.grey.shade300),
+          Container(
+            width: 8,
+            height: 8,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: colorDanger,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
