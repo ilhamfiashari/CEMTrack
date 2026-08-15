@@ -25,7 +25,8 @@ class AdminController extends Controller
         $vehicleId = $request->query('vehicle_id');
         $date = Carbon::now();
 
-        // 2. Tentukan Start & End khusus untuk Summary Cards
+        // 2. Tentukan Start & End khusus untuk Summary Cards & Grafik
+        // (rentang 3x lipat, dipakai grafik supaya ada beberapa titik data)
         if ($period === 'yearly') {
             $start = $date->copy()->subYears(2)->startOfYear();
             $end = $date->copy()->endOfYear();
@@ -37,6 +38,22 @@ class AdminController extends Controller
             $start = $date->copy()->subWeeks(2)->startOfWeek();
             $end = $date->copy()->endOfWeek();
         }
+
+        // 2B. Rentang periode SAAT INI vs SEBELUMNYA (panjang sama) khusus
+        // untuk tren "naik/turun dibanding periode lalu" di Summary Cards.
+        // Pakai getPeriodRange() supaya "weekly" benar-benar berarti 7 hari
+        // terakhir (bukan 3 minggu seperti $start/$end di atas).
+        [$trendStart, $trendEnd, $trendPrevStart, $trendPrevEnd] = $this->getPeriodRange($period);
+        $trendCompareLabel = match ($period) {
+            'monthly' => 'dibanding bulan lalu',
+            'yearly' => 'dibanding tahun lalu',
+            default => 'dibanding 7 hari lalu',
+        };
+        $trendPeriodLabel = match ($period) {
+            'monthly' => 'bulan ini',
+            'yearly' => 'tahun ini',
+            default => 'minggu ini',
+        };
 
         // ========================================================================
         // HELPER QUERY ELOQUENT (Bisa menerima parameter tanggal opsional)
@@ -81,6 +98,7 @@ class AdminController extends Controller
         // ========================================================================
         $totalTrips = $getAllQuery($start, $end)->count();
         $totalUsers = User::where('role', 'user')->count();
+        $totalVehicles = Vehicle::count();
         $avgDistance = $getAllQuery($start, $end)->avg('distance') ?? 0;
         
         $avgCo2 = ($getAllQuery($start, $end)->avg('co2') ?? 0);
@@ -104,6 +122,49 @@ class AdminController extends Controller
         
         $totalBaselineFiltered = ($distanceBensinFiltered * 2.11) + ($distanceDieselFiltered * 5.83);
         $ecoScore = $this->calculateEcoScore($totalEFiltered, $totalBaselineFiltered);
+
+        // ========================================================================
+        // 1B. TREN SUMMARY CARDS (periode 7hari/bulan/tahun TERKINI vs SEBELUMNYA)
+        // ========================================================================
+        $calcEcoScoreForRange = function ($rangeStart, $rangeEnd) use ($getBensinQuery, $getDieselQuery) {
+            $ch4B = $getBensinQuery($rangeStart, $rangeEnd)->sum('ch4') ?? 0;
+            $n2oB = $getBensinQuery($rangeStart, $rangeEnd)->sum('n2o') ?? 0;
+            $co2B = $getBensinQuery($rangeStart, $rangeEnd)->sum('co2') ?? 0;
+            $ch4D = $getDieselQuery($rangeStart, $rangeEnd)->sum('ch4') ?? 0;
+            $n2oD = $getDieselQuery($rangeStart, $rangeEnd)->sum('n2o') ?? 0;
+            $co2D = $getDieselQuery($rangeStart, $rangeEnd)->sum('co2') ?? 0;
+
+            $totalE = ($ch4B * 27.2) + ($n2oB * 273) + ($co2B * 0.1)
+                    + ($ch4D * 27.2) + ($n2oD * 273) + ($co2D * 0.1);
+
+            $distB = $getBensinQuery($rangeStart, $rangeEnd)->sum('distance') ?? 0;
+            $distD = $getDieselQuery($rangeStart, $rangeEnd)->sum('distance') ?? 0;
+            $totalBaseline = ($distB * 2.11) + ($distD * 5.83);
+
+            return $this->calculateEcoScore($totalE, $totalBaseline);
+        };
+
+        $totalTripsTrend = $getAllQuery($trendStart, $trendEnd)->count();
+        $totalTripsTrendPrev = $getAllQuery($trendPrevStart, $trendPrevEnd)->count();
+
+        $newUsersTrend = User::where('role', 'user')->whereBetween('created_at', [$trendStart, $trendEnd])->count();
+        $newVehiclesTrend = Vehicle::whereBetween('created_at', [$trendStart, $trendEnd])->count();
+
+        $totalDistanceTrend = $getAllQuery($trendStart, $trendEnd)->sum('distance') ?? 0;
+        $totalDistanceTrendPrev = $getAllQuery($trendPrevStart, $trendPrevEnd)->sum('distance') ?? 0;
+
+        $avgCo2Trend = $getAllQuery($trendStart, $trendEnd)->avg('co2') ?? 0;
+        $avgCh4Trend = $getAllQuery($trendStart, $trendEnd)->avg('ch4') ?? 0;
+        $avgN2oTrend = $getAllQuery($trendStart, $trendEnd)->avg('n2o') ?? 0;
+        $totalCo2eTrend = $avgCo2Trend + $avgCh4Trend + $avgN2oTrend;
+
+        $avgCo2TrendPrev = $getAllQuery($trendPrevStart, $trendPrevEnd)->avg('co2') ?? 0;
+        $avgCh4TrendPrev = $getAllQuery($trendPrevStart, $trendPrevEnd)->avg('ch4') ?? 0;
+        $avgN2oTrendPrev = $getAllQuery($trendPrevStart, $trendPrevEnd)->avg('n2o') ?? 0;
+        $totalCo2eTrendPrev = $avgCo2TrendPrev + $avgCh4TrendPrev + $avgN2oTrendPrev;
+
+        $ecoScoreTrend = $calcEcoScoreForRange($trendStart, $trendEnd);
+        $ecoScoreTrendPrev = $calcEcoScoreForRange($trendPrevStart, $trendPrevEnd);
 
 
         // ========================================================================
@@ -203,7 +264,57 @@ class AdminController extends Controller
                 'avg_n2o_kg' => (float) round($avgN2o , 2),
                 'avg_distance_km' => (float) round($avgDistance, 2),
                 'total_trips' => $totalTrips,
-                'avg_eco_score_pct' => (float) round($ecoScore, 2)
+                'avg_eco_score_pct' => (float) round($ecoScore, 2),
+                'total_distance_km' => (float) round($totalDistanceTrend, 2),
+                'total_co2e_kg' => (float) round($totalCo2eTrend, 4),
+                'total_vehicle' => $totalVehicles
+            ],
+            'summary_trends' => [
+                'total_user' => [
+                    'change' => (float) $newUsersTrend,
+                    'is_direct_diff' => true,
+                    'label' => $trendPeriodLabel
+                ],
+                'total_vehicle' => [
+                    'change' => (float) $newVehiclesTrend,
+                    'is_direct_diff' => true,
+                    'label' => $trendPeriodLabel
+                ],
+                'total_trips' => [
+                    'change' => $this->calculateChange($totalTripsTrend, $totalTripsTrendPrev, true),
+                    'is_direct_diff' => true,
+                    'label' => $trendPeriodLabel
+                ],
+                'total_distance_km' => [
+                    'change' => $this->calculateChange($totalDistanceTrend, $totalDistanceTrendPrev, true),
+                    'is_direct_diff' => true,
+                    'label' => $trendCompareLabel
+                ],
+                'avg_eco_score_pct' => [
+                    'change' => $this->calculateChange($ecoScoreTrend, $ecoScoreTrendPrev, true),
+                    'is_direct_diff' => true,
+                    'label' => $trendCompareLabel
+                ],
+                'avg_co2_kg' => [
+                    'change' => $this->calculateChange($avgCo2Trend, $avgCo2TrendPrev),
+                    'is_direct_diff' => false,
+                    'label' => $trendCompareLabel
+                ],
+                'avg_ch4_kg' => [
+                    'change' => $this->calculateChange($avgCh4Trend, $avgCh4TrendPrev),
+                    'is_direct_diff' => false,
+                    'label' => $trendCompareLabel
+                ],
+                'avg_n2o_kg' => [
+                    'change' => $this->calculateChange($avgN2oTrend, $avgN2oTrendPrev),
+                    'is_direct_diff' => false,
+                    'label' => $trendCompareLabel
+                ],
+                'total_co2e_kg' => [
+                    'change' => $this->calculateChange($totalCo2eTrend, $totalCo2eTrendPrev),
+                    'is_direct_diff' => false,
+                    'label' => $trendCompareLabel
+                ]
             ],
             'total_emissions_kg' => [
                 'co2' => [
@@ -581,6 +692,60 @@ class AdminController extends Controller
         ]);
     }
 
+    /**
+     * Riwayat perjalanan (per-trip) satu user, dipakai untuk detail emisi
+     * yang muncul saat baris user di-expand pada halaman admin. Hanya
+     * berlaku untuk user biasa - detail ini tidak relevan/tidak diizinkan
+     * untuk baris admin maupun superadmin.
+     */
+    public function userTrips(Request $request, $id)
+    {
+        $caller = $request->user();
+        $target = User::find($id);
+
+        if (! $target) {
+            return response()->json([
+                'message' => 'User dengan ID tersebut tidak ditemukan.',
+            ], 404);
+        }
+
+        if ($target->role !== 'user') {
+            return response()->json([
+                'message' => 'Detail emisi hanya tersedia untuk user biasa.',
+            ], 403);
+        }
+
+        if ($caller->role === 'admin' && $target->role !== 'user') {
+            return response()->json([
+                'message' => 'Admin hanya dapat melihat detail emisi user.',
+            ], 403);
+        }
+
+        $trackings = $target->chemTrackings()
+            ->with('vehicle')
+            ->latest('created_at')
+            ->limit(200)
+            ->get();
+
+        $data = $trackings->map(function ($t) {
+            return [
+                'id' => $t->id,
+                'date' => optional($t->created_at)->toDateString(),
+                'start_location_name' => $t->start_location_name,
+                'end_location_name' => $t->end_location_name,
+                'vehicle_name' => $t->vehicle?->vehicle_name,
+                'distance_km' => round($t->distance, 1),
+                'co2_g' => round($t->co2, 2),
+                'ch4_g' => round($t->ch4, 2),
+                'n2o_g' => round($t->n2o, 2),
+            ];
+        });
+
+        return response()->json([
+            'data' => $data,
+        ]);
+    }
+
     public function searchUsers(Request $request)
     {
         // Hanya menerima filter 'q' (pencarian nama/email) dari mobile
@@ -843,18 +1008,14 @@ class AdminController extends Controller
     private function calculateChange($current, $previous, $isDirectDiff = false)
     {
         if ($isDirectDiff) {
-            $diff = round($current - $previous, 1);
-            if ($diff == 0) return '0.0';
-            return ($diff > 0 ? '+' : '') . number_format($diff, 1, '.', '');
+            return round($current - $previous, 2);
         }
 
         if ($previous == 0) {
-            return $current > 0 ? '+100.0' : '0.0';
+            return $current > 0 ? 100.0 : 0.0;
         }
 
-        $change = round((($current - $previous) / $previous) * 100, 1);
-        if ($change == 0) return '0.0';
-        return ($change > 0 ? '+' : '') . number_format($change, 1, '.', '');
+        return round((($current - $previous) / $previous) * 100, 2);
     }
 
     private function calculateEcoScore($totalE, $totalBaseline)

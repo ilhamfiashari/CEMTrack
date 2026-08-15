@@ -121,6 +121,43 @@ class AdminVehicleController extends Controller
     }
 
     /**
+     * Riwayat perjalanan (per-trip) satu kendaraan, dipakai untuk detail
+     * emisi yang muncul saat baris kendaraan di-expand pada halaman admin.
+     */
+    public function getVehicleTrips(Request $request, $id)
+    {
+        $vehicle = Vehicle::find($id);
+
+        if (!$vehicle) {
+            return response()->json([
+                'message' => 'Kendaraan dengan ID tersebut tidak ditemukan.'
+            ], 404);
+        }
+
+        $trackings = $vehicle->chemTrackings()
+            ->latest('created_at')
+            ->limit(200)
+            ->get();
+
+        $data = $trackings->map(function ($t) {
+            return [
+                'id' => $t->id,
+                'date' => optional($t->created_at)->toDateString(),
+                'start_location_name' => $t->start_location_name,
+                'end_location_name' => $t->end_location_name,
+                'distance_km' => round($t->distance, 1),
+                'co2_g' => round($t->co2, 2),
+                'ch4_g' => round($t->ch4, 2),
+                'n2o_g' => round($t->n2o, 2),
+            ];
+        });
+
+        return response()->json([
+            'data' => $data,
+        ]);
+    }
+
+    /**
      * Menghapus kendaraan
      */
     public function deleteVehicle(Request $request, $id)
