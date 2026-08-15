@@ -1,0 +1,26 @@
+/// Kunci konstanta bersama yang digunakan di helper penyimpanan dan jaringan.
+///
+/// Menyimpan nilai ini secara terpusat mengurangi risiko penggunaan kunci tidak konsisten.
+class CommonConstants {
+  /// Kunci untuk menyimpan token autentikasi aplikasi.
+  static const token = 'token';
+
+  /// Kunci untuk menyimpan apakah aplikasi sudah pernah dibuka sebelumnya.
+  static const isInit = 'isInit';
+
+  /// Kunci untuk menyimpan data profil pengguna yang diserialisasi.
+  static const userData = 'userData';
+
+  /// Kunci untuk menyimpan identifier unik pengguna.
+  static const userId = 'userId';
+
+  /// Kunci untuk menyimpan role pengguna.
+  static const role = 'role';
+
+  /// Kunci untuk menyimpan email pengguna.
+  static const email = 'email';
+
+  /// Client ID Google untuk autentikasi server (diperlukan untuk Android).
+  /// Dapatkan dari Firebase Console -> Authentication -> Google -> Web SDK configuration.
+  static const googleServerClientId = '417808207068-9jtpmah2s1bsfvpf8fb6t9dq0cd2t52p.apps.googleusercontent.com';
+}

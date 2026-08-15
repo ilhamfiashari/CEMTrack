@@ -1,0 +1,276 @@
+import 'package:smart_emission_tracker/features/admin/about/data/datasources/about_remote_data_source.dart';
+import 'package:smart_emission_tracker/features/admin/about/data/repositories/about_repository_impl.dart';
+import 'package:smart_emission_tracker/features/admin/about/domain/repositories/about_repository.dart';
+import 'package:smart_emission_tracker/features/admin/about/presentation/bloc/about_bloc.dart';
+import 'package:smart_emission_tracker/features/admin/edit_vehicle/presentation/bloc/edit_vehicle_bloc.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/data/datasources/admin_remote_data_source.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/data/repositories/admin_repository_impl.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/repositories/admin_repository.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/usecases/change_status_vehicles_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/usecases/delete_users_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/usecases/delete_vehicle_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/usecases/get_admin_dashboard_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/usecases/get_admin_users_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/usecases/get_admin_vehicless_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/usecases/get_ai_report_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/usecases/get_user_login_logs_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/usecases/get_user_trips_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/usecases/get_vehicle_trips_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/usecases/search_admin_users_usecase.dart';
+import 'package:smart_emission_tracker/features/add_vehicle/presentation/bloc/add_vehicle_bloc.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_bloc.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/user_login_logs_bloc.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/bloc/admin_profile_bloc.dart';
+import 'package:smart_emission_tracker/features/admin/question/presentation/bloc/question_bloc.dart';
+import 'package:smart_emission_tracker/features/auth/data/datasources/auth_remote_datasource.dart';
+import 'package:smart_emission_tracker/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:smart_emission_tracker/features/auth/domain/repositories/auth_repository.dart';
+import 'package:smart_emission_tracker/features/auth/domain/usecases/change_password_usecase.dart';
+import 'package:smart_emission_tracker/features/auth/domain/usecases/update_password_usecase.dart';
+import 'package:smart_emission_tracker/features/auth/domain/usecases/login_usecase.dart';
+import 'package:smart_emission_tracker/features/auth/domain/usecases/logout_usecase.dart';
+import 'package:smart_emission_tracker/features/auth/domain/usecases/register_usecase.dart';
+import 'package:smart_emission_tracker/features/auth/domain/usecases/request_otp_usecase.dart';
+import 'package:smart_emission_tracker/features/auth/domain/usecases/resend_verification_usecase.dart';
+import 'package:smart_emission_tracker/features/auth/domain/usecases/submit_otp_usecase.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:smart_emission_tracker/features/faq/presentation/bloc/question_bloc.dart';
+import 'package:smart_emission_tracker/features/home/data/datasources/emission_insight_remote_datasource.dart';
+import 'package:smart_emission_tracker/features/home/data/datasources/history_remote_datasource.dart';
+import 'package:smart_emission_tracker/features/home/data/datasources/notification_remote_datasource.dart';
+import 'package:smart_emission_tracker/features/home/data/datasources/tracking_remote_datasource.dart';
+import 'package:smart_emission_tracker/features/home/data/repositories/emission_insight_repository_impl.dart';
+import 'package:smart_emission_tracker/features/home/data/repositories/history_repository_impl.dart';
+import 'package:smart_emission_tracker/features/home/data/repositories/notification_repository_impl.dart';
+import 'package:smart_emission_tracker/features/home/data/repositories/tracking_repository_impl.dart';
+import 'package:smart_emission_tracker/features/home/dashboard/domain/repositories/tracking_repository.dart';
+import 'package:smart_emission_tracker/features/home/dashboard/domain/usecases/reverse_geocode_usecase.dart';
+import 'package:smart_emission_tracker/features/home/dashboard/domain/usecases/store_tracking_usecase.dart';
+import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc/dashboard_bloc.dart';
+import 'package:smart_emission_tracker/features/home/history/domain/repositories/history_repository.dart';
+import 'package:smart_emission_tracker/features/home/history/domain/usecases/get_history_usecase.dart';
+import 'package:smart_emission_tracker/features/home/history/domain/usecases/get_recap_usecase.dart';
+import 'package:smart_emission_tracker/features/home/notification/domain/repositories/notification_repository.dart';
+import 'package:smart_emission_tracker/features/home/notification/domain/usecases/get_notifications_usecase.dart';
+import 'package:smart_emission_tracker/features/home/notification/domain/usecases/get_unread_notification_count_usecase.dart';
+import 'package:smart_emission_tracker/features/home/notification/domain/usecases/mark_notification_read_usecase.dart';
+import 'package:smart_emission_tracker/features/emission_insight/domain/repositories/emission_insight_repository.dart';
+import 'package:smart_emission_tracker/features/emission_insight/domain/usecases/get_emission_insight_usecase.dart';
+import 'package:smart_emission_tracker/features/emission_insight/domain/usecases/update_emission_insight_usecase.dart';
+
+import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_bloc.dart';
+import 'package:smart_emission_tracker/features/home/profile/domain/usecases/get_about_usecase.dart';
+import 'package:smart_emission_tracker/shared/data/datasource/profile_remote_datasource.dart';
+import 'package:smart_emission_tracker/shared/data/repository/profile_repository_impl.dart';
+import 'package:smart_emission_tracker/shared/domain/repository/profile_repository.dart';
+import 'package:smart_emission_tracker/features/home/profile/presentation/bloc/profile_bloc.dart';
+import 'package:smart_emission_tracker/features/splash/bloc/splash_bloc.dart';
+import 'package:smart_emission_tracker/features/vehicle_history/data/remote_datasource/vehicle_history_remote_datasource.dart';
+import 'package:smart_emission_tracker/features/vehicle_history/data/repositories/vehicle_history_repository_impl.dart';
+import 'package:smart_emission_tracker/features/vehicle_history/domain/usecases/fetch_vehicle_history.dart';
+import 'package:smart_emission_tracker/features/vehicle_history/domain/usecases/fetch_vehicle_history_detail.dart';
+import 'package:smart_emission_tracker/features/vehicle_history/presentation/bloc/vehicle_history_bloc.dart';
+import 'package:smart_emission_tracker/features/vehicle_history/presentation/bloc/vehicle_trip_history_bloc.dart';
+import 'package:smart_emission_tracker/features/weekly_report/presentation/bloc/weekly_bloc.dart';
+
+import 'features/admin/home_admin/domain/usecases/change_status_users_usecase.dart';
+import 'features/admin/home_admin/domain/usecases/change_user_role_usecase.dart';
+import 'features/home/history/domain/usecases/delete_vehicle_usecase.dart';
+import 'shared/data/datasource/question_remote_data_source.dart';
+import 'shared/data/repository/question_repository_impl.dart';
+import 'shared/domain/repository/question_repository.dart';
+import 'shared/domain/usecase/update_profile_usecase.dart';
+import 'features/vehicle_history/domain/repositories/vehicle_history_repository.dart';
+import 'imports.dart';
+
+final sl = GetIt.instance;
+
+Future init() async {
+  // Core
+  sl.registerSingleton(DioClient());
+
+  // Data Sources
+  sl.registerLazySingleton<AuthRemoteDataSource>(
+    () => AuthRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<TrackingRemoteDataSource>(
+    () => TrackingRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<HistoryRemoteDataSource>(
+    () => HistoryRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<AdminRemoteDataSource>(
+    () => AdminRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<ProfileRemoteDataSource>(
+    () => ProfileRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton(
+    () => VehicleHistoryRemoteDatasource(client: sl()),
+  );
+  sl.registerLazySingleton<AboutRemoteDataSource>(
+    () => AboutRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<QuestionRemoteDataSource>(
+    () => QuestionRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<NotificationRemoteDataSource>(
+    () => NotificationRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<EmissionInsightRemoteDataSource>(
+    () => EmissionInsightRemoteDataSourceImpl(sl()),
+  );
+
+  // Repositories
+  sl.registerLazySingleton<AuthRepository>(
+    () => AuthRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton<TrackingRepository>(
+    () => TrackingRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton<HistoryRepository>(
+    () => HistoryRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton<AdminRepository>(
+    () => AdminRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton<ProfileRepository>(
+      () => ProfileRepositoryImpl(sl()));
+  sl.registerLazySingleton<VehicleHistoryRepository>(
+    () => VehicleHistoryRepositoryImpl(remoteDatasource: sl()),
+  );
+  sl.registerLazySingleton<AboutRepository>(
+    () => AboutRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton<QuestionRepository>(
+    () => QuestionRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton<NotificationRepository>(
+    () => NotificationRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton<EmissionInsightRepository>(
+    () => EmissionInsightRepositoryImpl(sl()),
+  );
+
+  // Use Cases
+  sl.registerLazySingleton(() => LoginUseCase(sl()));
+  sl.registerLazySingleton(() => RequestOtpUsecase(repository: sl()));
+  sl.registerLazySingleton(() => SubmitOtpUsecase(repository: sl()));
+  sl.registerLazySingleton(() => ChangePasswordUsecase(repository: sl()));
+  sl.registerLazySingleton(() => UpdatePasswordUsecase(repository: sl()));
+  sl.registerLazySingleton(() => RegisterUseCase(sl()));
+  sl.registerLazySingleton(() => ResendVerificationUsecase(repository: sl()));
+  sl.registerLazySingleton(() => LogoutUseCase(sl()));
+  sl.registerLazySingleton(() => StoreTrackingUseCase(sl()));
+  sl.registerLazySingleton(() => ReverseGeocodeUseCase(sl()));
+  sl.registerLazySingleton(() => GetHistoryUseCase(sl()));
+  sl.registerLazySingleton(() => GetAdminDashboardUseCase(sl()));
+  sl.registerLazySingleton(() => GetAdminUsersUseCase(sl()));
+  sl.registerLazySingleton(() => SearchAdminUsersUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateProfileUsecase(sl()));
+  sl.registerLazySingleton(() => GetAboutUsecase(repository: sl()));
+  sl.registerLazySingleton(() => GetRecapUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteVehicleUseCase(sl()));
+  sl.registerLazySingleton(() => FetchVehicleHistoryUsecase(repository: sl()));
+  sl.registerLazySingleton(
+      () => FetchVehicleHistoryDetailUsecase(repository: sl()));
+  sl.registerLazySingleton(() => ChangeStatusUsersUseCase(sl()));
+  sl.registerLazySingleton(() => ChangeUserRoleUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteUsersUseCase(sl()));
+  sl.registerLazySingleton(() => GetAdminVehiclesUseCase(sl()));
+  sl.registerLazySingleton(() => ChangeStatusVehicleUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteAdminVehicleUseCase(sl()));
+  sl.registerLazySingleton(() => GetAiReportUseCase(sl()));
+  sl.registerLazySingleton(() => GetUserLoginLogsUseCase(sl()));
+  sl.registerLazySingleton(() => GetUserTripsUseCase(sl()));
+  sl.registerLazySingleton(() => GetVehicleTripsUseCase(sl()));
+  sl.registerLazySingleton(() => GetNotificationsUseCase(sl()));
+  sl.registerLazySingleton(() => GetUnreadNotificationCountUseCase(sl()));
+  sl.registerLazySingleton(() => MarkNotificationReadUseCase(sl()));
+  sl.registerLazySingleton(() => GetEmissionInsightUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateEmissionInsightUseCase(sl()));
+
+  // BLoCs
+  sl.registerFactory(
+    () => SplashBloc(),
+  );
+
+  sl.registerFactory(
+    () => AuthBloc(
+        loginUseCase: sl(),
+        registerUseCase: sl(),
+        logoutUseCase: sl(),
+        changePasswordUsecase: sl(),
+        updatePasswordUsecase: sl(),
+        requestOtpUsecase: sl(),
+        submitOtpUsecase: sl(),
+        resendVerificationUsecase: sl()),
+  );
+
+  sl.registerFactory(
+    () => DashboardBloc(
+      storeTrackingUseCase: sl(),
+    ),
+  );
+
+  sl.registerFactory(
+    () => HistoryBloc(
+        getHistoryUseCase: sl(),
+        getRecapUseCase: sl(),
+        deleteVehicleUseCase: sl()),
+  );
+
+  sl.registerFactory(
+    () => WeeklyBloc(
+      getHistoryUseCase: sl(),
+    ),
+  );
+
+  sl.registerFactory(() => AddVehicleBloc());
+
+  sl.registerFactory(
+    () => ProfileBloc(updateProfileUsecase: sl(), getAboutUsecase: sl()),
+  );
+
+  sl.registerFactory(
+    () => VehicleHistoryBloc(fetchVehicleHistoryUsecase: sl()),
+  );
+  sl.registerFactory(
+    () => VehicleTripHistoryBloc(fetchVehicleHistoryDetailUsecase: sl()),
+  );
+  sl.registerFactory(() => FaqBloc(sl()));
+
+  sl.registerFactory(
+    () => UserLoginLogsBloc(getUserLoginLogsUseCase: sl()),
+  );
+
+  sl.registerFactory(
+    () => HomeAdminBloc(
+        getAdminDashboardUseCase: sl(),
+        getAdminUsersUseCase: sl(),
+        searchAdminUsersUseCase: sl(),
+        changeStatusUsersUseCase: sl(),
+        changeUserRoleUseCase: sl(),
+        deleteUsersUseCase: sl(),
+        changeStatusVehicleUseCase: sl(),
+        getAdminVehiclesUseCase: sl(),
+        deleteVehicleUseCase: sl(),
+        getAiReportUseCase: sl()),
+  );
+
+  sl.registerFactory(
+    () => AdminProfileBloc(updateProfileUsecase: sl()),
+  );
+
+  sl.registerFactory(
+    () => AboutBloc(sl()),
+  );
+
+  sl.registerFactory(
+    () => QuestionBloc(sl()),
+  );
+
+  sl.registerFactory(
+    () => EditVehicleBloc(),
+  );
+}

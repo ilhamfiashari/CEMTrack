@@ -1,0 +1,89 @@
+import '../../imports.dart';
+
+/// Utilitas pembantu untuk informasi perangkat, secure storage, dan umpan balik UI.
+class CommonUtils {
+  /// Ukuran maksimal file gambar yang diizinkan (5MB).
+  static const int maxImageSizeBytes = 5 * 1024 * 1024;
+
+  /// Mengecek apakah ukuran file (dalam byte) tidak melebihi batas maksimal.
+  static bool isFileSizeValid(
+    int sizeInBytes, {
+    int maxSizeInBytes = maxImageSizeBytes,
+  }) {
+    return sizeInBytes <= maxSizeInBytes;
+  }
+
+  /// Mengembalikan nama perangkat yang dapat dibaca oleh manusia.
+  static Future<String?> getDeviceName() async {
+    DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+
+    // Platform.isAndroid/isIOS sendiri throw di web (dart:io tidak
+    // didukung) - harus dicek kIsWeb dulu sebelum menyentuh Platform.
+    if (kIsWeb) {
+      WebBrowserInfo webBrowserInfo = await deviceInfo.webBrowserInfo;
+      return webBrowserInfo.userAgent;
+    } else if (Platform.isAndroid) {
+      AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+      return androidInfo.model;
+    } else if (Platform.isIOS) {
+      IosDeviceInfo iosInfo = await deviceInfo.iosInfo;
+      return iosInfo.utsname.machine;
+    } else {
+      WebBrowserInfo webBrowserInfo = await deviceInfo.webBrowserInfo;
+      return webBrowserInfo.userAgent;
+    }
+  }
+
+  /// Mengembalikan identifier perangkat yang sesuai dengan platform saat ini.
+  static Future<String> getDeviceId() async {
+    DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+
+    if (kIsWeb) {
+      WebBrowserInfo webBrowserInfo = await deviceInfo.webBrowserInfo;
+      return webBrowserInfo.userAgent ?? '';
+    } else if (Platform.isAndroid) {
+      AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+      return androidInfo.id;
+    } else if (Platform.isIOS) {
+      IosDeviceInfo iosInfo = await deviceInfo.iosInfo;
+      return iosInfo.utsname.nodename;
+    } else {
+      WebBrowserInfo webBrowserInfo = await deviceInfo.webBrowserInfo;
+      return webBrowserInfo.userAgent ?? '';
+    }
+  }
+
+  /// Menyimpan nilai string secara aman di perangkat.
+  static Future writeToSecureStorage({
+    required String key,
+    required String value,
+  }) async {
+    const storage = FlutterSecureStorage();
+    await storage.write(key: key, value: value);
+  }
+
+  /// Membaca nilai string dari secure storage berdasarkan kunci.
+  static Future<String> readFromSecureStorage({required String key}) async {
+    const storage = FlutterSecureStorage();
+    return await storage.read(key: key) ?? '';
+  }
+
+  /// Menghapus semua nilai yang tersimpan di secure storage.
+  static Future clearSecureStorage() async {
+    const storage = FlutterSecureStorage();
+    return await storage.deleteAll();
+  }
+
+  /// Menampilkan pesan singkat menggunakan scaffold messenger.
+  static void showSnackbar(
+      {required BuildContext context,
+      required String content,
+      Color? bgColor}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: bgColor ?? colorSuccess,
+        content: Text(content, style: styleTextWhite()),
+      ),
+    );
+  }
+}

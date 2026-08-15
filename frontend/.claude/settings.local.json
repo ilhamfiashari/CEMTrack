@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/ilhamfirmanashari/.pub-cache/hosted/pub.dev/flutter_osm_plugin-1.4.3/lib/**)",
+      "Bash(ls \"/Users/ilhamfirmanashari/Documents/Project/CEM TRACK/chem_track_be/database/migrations\" | tail -3)",
+      "Read(//Users/ilhamfirmanashari/Documents/Project/CEM TRACK/chem_track_be/database/migrations/**)"
+    ]
+  }
+}

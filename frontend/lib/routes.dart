@@ -1,0 +1,306 @@
+import 'package:smart_emission_tracker/features/add_vehicle/presentation/add_vehicle_screen.dart';
+import 'package:smart_emission_tracker/features/add_vehicle/presentation/bloc/add_vehicle_bloc.dart';
+import 'package:smart_emission_tracker/features/admin/about/presentation/bloc/about_bloc.dart';
+import 'package:smart_emission_tracker/features/admin/edit_vehicle/presentation/bloc/edit_vehicle_bloc.dart';
+import 'package:smart_emission_tracker/features/admin/edit_vehicle/presentation/edit_vehicle_screen.dart';
+import 'package:smart_emission_tracker/features/admin/emission_insight/presentation/emission_insight_screen.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_bloc.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/presentation/home_admin_screen.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/bloc/admin_profile_bloc.dart';
+import 'package:smart_emission_tracker/features/admin/question/presentation/bloc/question_bloc.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/forgot_password/forgot_password_screen.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/input_otp/input_otp_screen.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/login/login_screen.dart';
+import 'package:smart_emission_tracker/features/choose_vehicle/choose_vehicle_screen.dart';
+import 'package:smart_emission_tracker/features/faq/presentation/faq_screen.dart';
+import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc/dashboard_bloc.dart';
+import 'package:smart_emission_tracker/features/input_vehicle_data/input_vehicle_data_screen.dart';
+import 'package:smart_emission_tracker/features/splash/bloc/splash_bloc.dart';
+import 'package:smart_emission_tracker/features/splash/splash_screen.dart';
+import 'package:smart_emission_tracker/features/vehicle_history/presentation/bloc/vehicle_history_bloc.dart';
+import 'package:smart_emission_tracker/features/vehicle_history/presentation/bloc/vehicle_trip_history_bloc.dart';
+import 'package:smart_emission_tracker/features/vehicle_history/presentation/vehicle_history_summary_screen.dart';
+import 'package:smart_emission_tracker/features/weekly_report/presentation/bloc/weekly_bloc.dart';
+import 'package:smart_emission_tracker/shared/data/model/question_model.dart';
+
+import 'features/admin/about/presentation/about_screen.dart';
+import 'features/admin/question/presentation/add/add_question_screen.dart';
+import 'features/admin/question/questions_screen.dart';
+import 'features/auth/presentation/change_password/change_password_screen.dart';
+import 'features/auth/presentation/update_password/update_password_screen.dart';
+import 'features/auth/presentation/register/register_screen.dart';
+import 'features/faq/presentation/bloc/question_bloc.dart';
+import 'features/home/home_screen.dart';
+import 'features/landing/landing_screen.dart';
+import 'features/not_found/not_found_screen.dart';
+import 'features/weekly_report/presentation/weekly_report_screen.dart';
+import 'imports.dart';
+
+/// Kunci navigasi yang digunakan oleh router utama.
+///
+/// Memungkinkan aksi navigasi dari kode non-widget, misalnya dari handler
+/// respons jaringan atau helper global.
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+
+/// Rute bernama yang digunakan di seluruh aplikasi.
+///
+/// Menyatukan path rute membantu menjaga konsistensi navigasi dan mempermudah pembaruan.
+class Routes {
+  static const splash = '/';
+  static const landing = '/landing';
+  static const login = '/login';
+  static const forgotPassword = '/forgot-password';
+  static const changePassword = '/change-password';
+  static const updatePassword = '/update-password';
+  static const inputOtp = '/input-otp';
+  static const register = '/register';
+  static const home = '/home';
+  static const weeklyReport = '/weekly-report';
+  static const chooseVehicle = '/choose-vehicle';
+  static const inputVehicleData = '/input-vehicle-data';
+  static const addVehicle = '/add-vehicle';
+  static const vehicleHistory = '/vehicle-history';
+  static const userQuestions = '/user-question';
+
+  static const adminHome = '/admin/home';
+  static const about = '/admin/about';
+  static const questions = '/admin/questions';
+  static const addQuestions = '/admin/questions/add';
+  static const editQuestions = '/admin/questions/edit';
+  static const editVehicle = '/admin/edit-vehicle';
+  static const emissionInsight = '/admin/emission-insight';
+}
+
+/// Konfigurasi router untuk seluruh aplikasi.
+///
+/// Memetakan path rute ke widget layar dan memasang BLoC yang diperlukan.
+final routes = GoRouter(
+    navigatorKey: rootNavigatorKey,
+    errorBuilder: (context, state) => const NotFoundScreen(),
+    routes: [
+      GoRoute(
+        path: Routes.splash,
+        builder: (context, state) {
+          return BlocProvider(
+            create: (context) => sl<SplashBloc>(),
+            child: const SplashScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.landing,
+        builder: (context, state) {
+          return const LandingScreen();
+        },
+      ),
+      GoRoute(
+        path: Routes.login,
+        builder: (context, state) {
+          return BlocProvider(
+            create: (context) => sl<AuthBloc>(),
+            child: const LoginScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.forgotPassword,
+        builder: (context, state) {
+          return BlocProvider(
+            create: (context) => sl<AuthBloc>(),
+            child: const ForgotPasswordScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.inputOtp,
+        builder: (context, state) {
+          final email = state.extra as String;
+
+          return BlocProvider(
+            create: (context) => sl<AuthBloc>(),
+            child: InputOtpScreen(email: email),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.changePassword,
+        builder: (context, state) {
+          final email = state.extra as String;
+
+          return BlocProvider(
+            create: (context) => sl<AuthBloc>(),
+            child: ChangePasswordScreen(email: email),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.updatePassword,
+        builder: (context, state) {
+          return BlocProvider(
+            create: (context) => sl<AuthBloc>(),
+            child: const UpdatePasswordScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.register,
+        builder: (context, state) {
+          return BlocProvider(
+            create: (context) => sl<AuthBloc>(),
+            child: const RegisterScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.home,
+        builder: (context, state) {
+          return BlocProvider(
+            create: (context) => sl<AuthBloc>(),
+            child: HomeScreen(initialIndex: state.extra as int? ?? 0),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.weeklyReport,
+        builder: (context, state) {
+          return BlocProvider(
+            create: (context) => sl<WeeklyBloc>(),
+            child: const WeeklyReportScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.chooseVehicle,
+        builder: (context, state) {
+          return const ChooseVehicleScreen();
+        },
+      ),
+      GoRoute(
+        path: Routes.inputVehicleData,
+        builder: (context, state) {
+          final extra = state.extra as Map;
+
+          return BlocProvider.value(
+            value: extra['bloc'] as DashboardBloc,
+            child: InputVehicleDataScreen(
+              selectedVehicle: extra['selectedVehicle']?.toString() ?? '',
+              selectedVehicleId: extra['selectedVehicleId'] as int? ?? 0,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.addVehicle,
+        builder: (context, state) {
+          return BlocProvider(
+            create: (context) => sl<AddVehicleBloc>(),
+            child: AddVehicleScreen(
+              vehicleId: state.extra as int?,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.vehicleHistory,
+        builder: (context, state) {
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider<AddVehicleBloc>(
+                create: (context) => sl(),
+              ),
+              BlocProvider<VehicleHistoryBloc>(
+                create: (context) => sl(),
+              ),
+              BlocProvider<VehicleTripHistoryBloc>(
+                create: (context) => sl(),
+              )
+            ],
+            child: VehicleHistorySummaryScreen(
+              vehicleId: state.extra.toString(),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.userQuestions,
+        builder: (context, state) {
+          return BlocProvider<FaqBloc>(
+            create: (context) => sl(),
+            child: const FaqScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.adminHome,
+        builder: (context, state) {
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider<HomeAdminBloc>(
+                create: (context) => sl(),
+              ),
+              BlocProvider<AuthBloc>(
+                create: (context) => sl(),
+              ),
+              BlocProvider<AdminProfileBloc>(
+                create: (context) => sl(),
+              ),
+            ],
+            child: HomeAdminScreen(initialIndex: state.extra as int? ?? 0),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.about,
+        builder: (context, state) {
+          return BlocProvider<AboutBloc>(
+            create: (context) => sl(),
+            child: const AboutScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.questions,
+        builder: (context, state) {
+          return BlocProvider<QuestionBloc>(
+            create: (context) => sl(),
+            child: const QuestionScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.addQuestions,
+        builder: (context, state) {
+          return BlocProvider<QuestionBloc>(
+            create: (context) => sl(),
+            child: const AddQuestionScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.editQuestions,
+        builder: (context, state) {
+          return BlocProvider<QuestionBloc>(
+            create: (context) => sl(),
+            child: AddQuestionScreen(question: state.extra as QuestionData?),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.editVehicle,
+        builder: (context, state) {
+          return BlocProvider<EditVehicleBloc>(
+            create: (context) => sl(),
+            child: EditVehicleScreen(
+              vehicleId: state.extra as int,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.emissionInsight,
+        builder: (context, state) {
+          return const EmissionInsightScreen();
+        },
+      ),
+    ]);

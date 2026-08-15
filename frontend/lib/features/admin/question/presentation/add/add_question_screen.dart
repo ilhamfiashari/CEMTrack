@@ -1,0 +1,319 @@
+import 'package:smart_emission_tracker/features/admin/question/presentation/bloc/question_event.dart';
+import 'package:smart_emission_tracker/shared/data/model/question_model.dart';
+
+import '../../../../../imports.dart';
+import '../bloc/question_bloc.dart';
+import '../bloc/question_state.dart';
+
+class AddQuestionScreen extends StatefulWidget {
+  final QuestionData? question;
+
+  const AddQuestionScreen({super.key, this.question});
+
+  @override
+  State<AddQuestionScreen> createState() => _AddQuestionScreenState();
+}
+
+class _AddQuestionScreenState extends State<AddQuestionScreen> {
+  final _key = GlobalKey<FormState>();
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _descController = TextEditingController();
+
+  bool get _isEditMode => widget.question != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final question = widget.question;
+    if (question != null) {
+      _titleController.text = question.title;
+      _descController.text = question.description;
+    }
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        centerTitle: false,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Color(0xFF1E232C)),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: Text(
+          _isEditMode ? 'Edit FAQ' : 'Tambah FAQ Baru',
+          style: const TextStyle(
+            color: Color(0xFF1E232C),
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: 4,
+        selectedItemColor: kPrimaryColor,
+        unselectedItemColor: Colors.grey,
+        type: BottomNavigationBarType.fixed,
+        selectedFontSize: 10,
+        unselectedFontSize: 10,
+        iconSize: 22,
+        onTap: (index) {
+          if (index == 4) {
+            // Sudah di alur Profile (layar ini dibuka dari situ) - cukup
+            // kembali ke layar Profile, tidak perlu buat instance baru.
+            context.pop();
+            return;
+          }
+          context.go(Routes.adminHome, extra: index);
+        },
+        items: const [
+          BottomNavigationBarItem(
+              icon: Icon(Icons.grid_view), label: 'Dashboard'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.person_outline), label: 'User'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.directions_car_outlined), label: 'Kendaraan'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.assignment_outlined), label: 'Laporan'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.account_circle_outlined), label: 'Profile'),
+        ],
+      ),
+      body: SafeArea(
+        child: Form(
+          key: _key,
+          child: BlocConsumer<QuestionBloc, QuestionState>(
+            listener: (context, state) {
+              if (state.errorMessage != null) {
+                CommonUtils.showSnackbar(
+                    context: context,
+                    content: state.errorMessage!,
+                    bgColor: colorDanger);
+              }
+
+              if (state.isQuestionAdded || state.isQuestionEdited) {
+                context.pop(true);
+              }
+            },
+            builder: (context, state) {
+              return Skeletonizer(
+                enabled: state.isLoading,
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20.0, vertical: 16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildInfoBanner(),
+                            const SizedBox(height: 32),
+                            _buildTextField(
+                              label: 'Pertanyaan (Title)',
+                              controller: _titleController,
+                              maxLength: 100,
+                              hintText:
+                                  'Contoh: Bagaimana cara mereset password?',
+                            ),
+                            const SizedBox(height: 16),
+                            _buildTextField(
+                              label: 'Jawaban (Description)',
+                              controller: _descController,
+                              maxLength: 500,
+                              maxLines: 5,
+                              hintText:
+                                  'Tuliskan jawaban atau deskripsi lengkap di sini...',
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    // Tombol Simpan di bagian paling bawah
+                    Padding(
+                      padding: const EdgeInsets.all(20.0),
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            if (!(_key.currentState?.validate() ?? false)) {
+                              return;
+                            }
+
+                            final question = widget.question;
+                            if (question != null) {
+                              context.read<QuestionBloc>().add(
+                                    QuestionEvent.editQuestion(
+                                      id: question.id,
+                                      title: _titleController.text,
+                                      description: _descController.text,
+                                    ),
+                                  );
+                            } else {
+                              context.read<QuestionBloc>().add(
+                                    QuestionEvent.addQuestion(
+                                      title: _titleController.text,
+                                      description: _descController.text,
+                                    ),
+                                  );
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor:
+                                const Color(0xFF4C35F5), // Warna ungu kebiruan
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: Text(
+                            _isEditMode ? 'Simpan Perubahan' : 'Simpan FAQ',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoBanner() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF6F6FF), // Background ungu muda
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.post_add_rounded, // Icon tambah dokumen/data
+              color: Color(0xFF4C35F5),
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _isEditMode ? 'Edit FAQ' : 'Buat FAQ Baru',
+                  style: const TextStyle(
+                    color: Color(0xFF1E232C),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _isEditMode
+                      ? 'Ubah pertanyaan dan jawaban\nsesuai kebutuhan.'
+                      : 'Masukkan pertanyaan dan jawaban\nuntuk membantu pengguna Anda.',
+                  style: const TextStyle(
+                    color: Color(0xFF8391A1),
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTextField({
+    required String label,
+    required TextEditingController controller,
+    required int maxLength,
+    int maxLines = 1,
+    String? hintText,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            color: Color(0xFF1E232C),
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: controller,
+          maxLength: maxLength,
+          maxLines: maxLines,
+          style: const TextStyle(
+            color: Color(0xFF1E232C),
+            fontSize: 14,
+          ),
+          decoration: InputDecoration(
+            hintText: hintText,
+            hintStyle: const TextStyle(
+              color: Color(0xFF8391A1),
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+            ),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            counterStyle: const TextStyle(
+              color: Color(0xFF8391A1),
+              fontSize: 12,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFFE8ECF4)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFFE8ECF4)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFF4C35F5)),
+            ),
+          ),
+          validator: (value) {
+            if (value == null || value.isEmpty) {
+              return 'Field harus diisi';
+            }
+
+            return null;
+          },
+        ),
+      ],
+    );
+  }
+}

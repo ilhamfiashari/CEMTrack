@@ -1,0 +1,230 @@
+import 'package:smart_emission_tracker/core/usecases/usecase.dart';
+import 'package:smart_emission_tracker/features/home/notification/domain/entities/notification_entity.dart';
+import 'package:smart_emission_tracker/features/home/notification/domain/usecases/get_notifications_usecase.dart';
+import 'package:smart_emission_tracker/features/home/notification/domain/usecases/mark_notification_read_usecase.dart';
+import 'package:smart_emission_tracker/imports.dart';
+
+/// Daftar notifikasi hasil pengukuran emisi (kapan mulai, kapan selesai,
+/// berapa km yang ditempuh) - setiap sesi tracking yang berhasil disimpan
+/// otomatis muncul di sini, terbaru di paling atas.
+class NotificationScreen extends StatefulWidget {
+  const NotificationScreen({super.key});
+
+  @override
+  State<NotificationScreen> createState() => _NotificationScreenState();
+}
+
+class _NotificationScreenState extends State<NotificationScreen> {
+  bool _isLoading = true;
+  String? _errorMessage;
+  List<NotificationEntity> _notifications = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    final result = await sl<GetNotificationsUseCase>().call(NoParams());
+    if (!mounted) return;
+
+    result.fold(
+      (failure) => setState(() {
+        _isLoading = false;
+        _errorMessage = failure.message;
+      }),
+      (notifications) => setState(() {
+        _isLoading = false;
+        _notifications = notifications;
+      }),
+    );
+  }
+
+  /// Menandai satu notifikasi sebagai sudah dibaca - dot merah langsung
+  /// dihilangkan secara optimis di UI, baru diikuti permintaan ke backend
+  /// di belakang layar. Notifikasi yang sudah dibaca tidak perlu diproses
+  /// ulang (idempotent di backend, tapi dicegah di sini juga supaya tidak
+  /// ada request percuma tiap kali kartunya ditekan lagi).
+  Future<void> _markRead(NotificationEntity item, int index) async {
+    if (item.isRead) return;
+
+    setState(() {
+      _notifications[index] = item.copyWith(isRead: true);
+    });
+
+    await sl<MarkNotificationReadUseCase>().call(item.id);
+  }
+
+  String _describe(NotificationEntity item) {
+    final start = item.startLocationName ?? 'lokasi awal tidak diketahui';
+    final end = item.endLocationName ?? 'lokasi akhir belum tercatat';
+    final distance = item.distance.toStringAsFixed(1);
+    final startClock = item.startTime != null
+        ? DateFormat('HH:mm').format(item.startTime!)
+        : '--:--';
+    final endClock = item.endTime != null
+        ? DateFormat('HH:mm').format(item.endTime!)
+        : '--:--';
+
+    return 'Perjalanan dari $start ke $end sejauh $distance km berhasil '
+        'direkam. Berlangsung pukul $startClock - $endClock.';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(
+        backgroundColor: colorWhite,
+        elevation: 0,
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, color: colorBlack),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: Text(
+          'Notifikasi',
+          style: styleTextBlack(weight: FontWeight.w700, fontSize: 20),
+        ),
+      ),
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: _buildBody(),
+      ),
+    );
+  }
+
+  Widget _buildBody() {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_errorMessage != null) {
+      return ListView(
+        children: [
+          const SizedBox(height: 120),
+          Icon(Icons.error_outline, size: 48, color: Colors.grey.shade400),
+          const SizedBox(height: 12),
+          Center(
+            child: Text(_errorMessage!, style: styleTextGrey(fontSize: 13)),
+          ),
+        ],
+      );
+    }
+
+    if (_notifications.isEmpty) {
+      return ListView(
+        children: [
+          const SizedBox(height: 120),
+          Icon(Icons.notifications_none_rounded,
+              size: 48, color: Colors.grey.shade400),
+          const SizedBox(height: 12),
+          Center(
+            child: Text(
+              'Belum ada notifikasi pengukuran emisi.',
+              style: styleTextGrey(fontSize: 13),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: _notifications.length,
+      itemBuilder: (context, index) {
+        final item = _notifications[index];
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => _markRead(item, index),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: colorWhite,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withAlpha(10),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: kSecondaryColor.withAlpha(30),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.directions_car_filled_rounded,
+                      color: kSecondaryColor,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Pengukuran Emisi Selesai',
+                                style: styleTextBlack(
+                                  weight: FontWeight.w600,
+                                  fontSize: 15,
+                                ),
+                              ),
+                            ),
+                            if (!item.isRead)
+                              Container(
+                                width: 8,
+                                height: 8,
+                                margin: const EdgeInsets.only(left: 8, top: 4),
+                                decoration: const BoxDecoration(
+                                  color: colorDanger,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          _describe(item),
+                          style: styleTextGrey(fontSize: 13),
+                        ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                            DateFormat('d MMMM yyyy, HH:mm').format(
+                              item.createdAt,
+                            ),
+                            style: styleTextGrey(fontSize: 11),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
