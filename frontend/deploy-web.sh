@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build Flutter web (release) lalu kirim & pasang ke VPS menggantikan
-# /var/www/cemtrack_web. Jalankan dari folder frontend/ ini.
+# /var/www/CEMTrack/frontend/build/web. Jalankan dari folder frontend/ ini.
 #
 # Pakai:
 #   ./deploy-web.sh
@@ -17,7 +17,7 @@ flutter build web --release
 
 echo "==> Mengirim build ke VPS dan memasangnya..."
 COPYFILE_DISABLE=1 tar --exclude='.DS_Store' --exclude='._*' -czf - -C build/web . \
-  | ssh "$VPS_HOST" "bash /var/www/CEMTrack/deploy-frontend-apply.sh"
+  | ssh "$VPS_HOST" "bash /var/www/CEMTrack/frontend/deploy-frontend-apply.sh"
 
 echo "==> Verifikasi..."
 curl -sk -o /dev/null -w 'https://cemtrack.id/ -> %{http_code}\n' "https://cemtrack.id/"
