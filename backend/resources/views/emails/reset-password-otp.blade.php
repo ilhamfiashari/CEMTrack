@@ -6,7 +6,8 @@
     <style>
         body { font-family: 'Inter', sans-serif; background: #f7f9fc; color: #111827; }
         .card { max-width: 600px; margin: 30px auto; background: #ffffff; padding: 24px; border-radius: 12px; box-shadow: 0 6px 18px rgba(15,23,42,0.06); }
-        .brand { color: #4f46e5; font-weight: 700; font-size: 20px; }
+        .logo { display: block; margin: 0 auto 14px; width: 80px; height: auto; }
+        .brand { color: #4f46e5; font-weight: 700; font-size: 20px; text-align: center; }
         .otp { display: inline-block; padding: 10px 16px; background: #f3f4f6; border-radius: 8px; font-weight: 700; letter-spacing: 4px; font-size: 22px; }
         .muted { color: #6b7280; }
         .footer { margin-top: 18px; font-size: 12px; color: #9ca3af; }
@@ -14,14 +15,15 @@
 </head>
 <body>
     <div class="card">
-        <div class="brand">ChemTrack</div>
+        <img src="https://cemtrack.id/storage/branding/cemtrack-logo.png" alt="CEMTrack App" class="logo">
+        <div class="brand">CEMTrack App</div>
         <p>Halo, {{ $name }}.</p>
         <p class="muted">Kami menerima permintaan untuk mereset password akun Anda. Gunakan kode OTP di bawah ini untuk melanjutkan. Kode berlaku selama {{ $minutes }} menit.</p>
         <div style="text-align:center; margin:18px 0;">
             <span class="otp">{{ $otp }}</span>
         </div>
         <p class="muted">Jangan bagikan kode ini kepada siapapun. Jika Anda tidak meminta reset password, abaikan email ini.</p>
-        <div class="footer">&copy; {{ date('Y') }} ChemTrack</div>
+        <div class="footer">&copy; {{ date('Y') }} CEMTrack App</div>
     </div>
 </body>
 </html>

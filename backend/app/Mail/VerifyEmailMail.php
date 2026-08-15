@@ -30,7 +30,7 @@ class VerifyEmailMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Verifikasi Email CEMTrack',
+            subject: 'Verifikasi Email CEMTrack App',
         );
     }
 
