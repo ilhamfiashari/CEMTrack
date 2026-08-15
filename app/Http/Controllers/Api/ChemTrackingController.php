@@ -557,6 +557,116 @@ class ChemTrackingController extends Controller
             ];
         }
 
+        // 6. Statistik minggu ini vs minggu lalu, untuk 4 kartu ringkasan
+        // (Total Emisi, Total Perjalanan, Total Jarak, Rata-rata Emisi/km).
+        // Perbandingan pakai kalender minggu penuh (Senin-Minggu), bukan
+        // rolling 7-hari, supaya konsisten dengan pola getPeriodRange() di
+        // AdminController.
+        $weekStart = Carbon::now()->startOfWeek();
+        $weekEnd = Carbon::now()->endOfWeek();
+        $prevWeekStart = $weekStart->copy()->subWeek();
+        $prevWeekEnd = $weekEnd->copy()->subWeek();
+
+        $currentWeekTrackings = $user->chemTrackings()
+            ->whereBetween('created_at', [$weekStart, $weekEnd])
+            ->get();
+        $previousWeekTrackings = $user->chemTrackings()
+            ->whereBetween('created_at', [$prevWeekStart, $prevWeekEnd])
+            ->get();
+
+        $currentTotalEmission = $this->calculateTotalEmissionGram($currentWeekTrackings);
+        $previousTotalEmission = $this->calculateTotalEmissionGram($previousWeekTrackings);
+
+        $currentTrips = $currentWeekTrackings->count();
+        $previousTrips = $previousWeekTrackings->count();
+
+        $currentDistance = (float) $currentWeekTrackings->sum('distance');
+        $previousDistance = (float) $previousWeekTrackings->sum('distance');
+
+        // g/km: emisi (gram) dibagi jarak (km)
+        $currentAvgPerKm = $currentDistance > 0 ? ($currentTotalEmission / $currentDistance) : 0;
+        $previousAvgPerKm = $previousDistance > 0 ? ($previousTotalEmission / $previousDistance) : 0;
+
+        $weeklyStats = [
+            'total_emission' => [
+                'value' => round($currentTotalEmission, 2),
+                'change_pct' => $this->percentChange($currentTotalEmission, $previousTotalEmission),
+                // Breakdown per gas (gram) - "value" di atas adalah gabungan
+                // CO2e (GWP-weighted), sedangkan ini nilai mentah tiap gas.
+                'co2' => round($currentWeekTrackings->sum('co2'), 2),
+                'ch4' => round($currentWeekTrackings->sum('ch4'), 2),
+                'n2o' => round($currentWeekTrackings->sum('n2o'), 2),
+            ],
+            'total_trips' => [
+                'value' => $currentTrips,
+                'change_pct' => $this->percentChange($currentTrips, $previousTrips),
+            ],
+            'total_distance' => [
+                'value' => round($currentDistance, 1),
+                'change_pct' => $this->percentChange($currentDistance, $previousDistance),
+            ],
+            'avg_emission_per_km' => [
+                'value' => round($currentAvgPerKm, 1),
+                'change_pct' => $this->percentChange($currentAvgPerKm, $previousAvgPerKm),
+            ],
+        ];
+
+        // 7. Insight minggu ini: perubahan CO2 & perjalanan dengan emisi
+        // tertinggi minggu ini (kalau ada datanya).
+        $co2ChangePct = $this->percentChange(
+            $currentWeekTrackings->sum('co2'),
+            $previousWeekTrackings->sum('co2')
+        );
+
+        $peakTrip = $currentWeekTrackings->sortByDesc(function ($t) {
+            return $t->co2 + $t->ch4 + $t->n2o;
+        })->first();
+
+        $insight = [
+            'co2_change_pct' => $co2ChangePct,
+            'peak_trip' => $peakTrip ? [
+                'day_name' => $peakTrip->created_at->locale('id')->translatedFormat('l'),
+                'time_of_day' => $this->timeOfDayLabel($peakTrip->created_at->hour),
+                'time' => $peakTrip->created_at->format('H.i'),
+            ] : null,
+        ];
+
+        // 8. Riwayat 5 perjalanan dengan emisi terbesar (lintas kendaraan),
+        // lengkap dengan nama lokasi awal/akhir dan nilai emisi CO2e per
+        // trip - dipakai di bagian bawah layar Rekap Emisi. Diurutkan dari
+        // emisi terbesar, kalau seri dipakai jarak terjauh sebagai
+        // tie-breaker. Emisi per trip dihitung sekali di awal (bukan di
+        // dalam comparator) supaya sortnya tetap O(n log n), bukan lebih.
+        $emissionGramByTrip = $allTrackings->mapWithKeys(function ($trip) {
+            return [$trip->id => $this->calculateTotalEmissionGram(collect([$trip]))];
+        });
+
+        $recentTrips = $allTrackings
+            ->sort(function ($a, $b) use ($emissionGramByTrip) {
+                $emissionCompare = $emissionGramByTrip[$b->id] <=> $emissionGramByTrip[$a->id];
+                if ($emissionCompare !== 0) {
+                    return $emissionCompare;
+                }
+
+                return ($b->distance ?? 0) <=> ($a->distance ?? 0);
+            })
+            ->values()
+            ->take(5)
+            ->map(function ($trip) use ($emissionGramByTrip) {
+                return [
+                    'id' => $trip->id,
+                    'start_location_name' => $trip->start_location_name,
+                    'end_location_name' => $trip->end_location_name,
+                    'distance_km' => round($trip->distance ?? 0, 1),
+                    'duration_minutes' => $this->parseDurationToMinutes($trip->duration),
+                    'date_label' => $trip->created_at->locale('id')->translatedFormat('d M Y, H:i'),
+                    'total_emission_gram' => round($emissionGramByTrip[$trip->id], 2),
+                    'co2_gram' => round($trip->co2 ?? 0, 2),
+                    'ch4_gram' => round($trip->ch4 ?? 0, 2),
+                    'n2o_gram' => round($trip->n2o ?? 0, 2),
+                ];
+            });
+
         return response()->json([
             'summary' => [
                 'bensin' => [
@@ -574,6 +684,9 @@ class ChemTrackingController extends Controller
                     'n2o' => round($dieselN2oAvg, 4),
                 ],
             ],
+            'weekly_stats' => $weeklyStats,
+            'insight' => $insight,
+            'recent_trips' => $recentTrips,
             'vehicles' => $vehiclesData,
             'trend' => [
                 'period' => $period,
@@ -583,6 +696,70 @@ class ChemTrackingController extends Controller
                 'n2o' => $n2oTrend,
             ],
         ]);
+    }
+
+    /**
+     * Total emisi gabungan 3 gas (CO2, CH4, N2O) dalam CO2e (gram), pakai
+     * formula GWP yang sama dengan yang sudah dipakai di
+     * AdminController::dashboard() dan kalkulasi live di sisi mobile
+     * (dashboard_bloc.dart) - CH4 x27.2, N2O x273, CO2 x0.1 - supaya
+     * angkanya konsisten di seluruh aplikasi. Kolom co2/ch4/n2o sendiri
+     * disimpan dalam gram (faktor emisi sumbernya gram/km), dan hasil
+     * gabungannya tetap dalam gram supaya konsisten dengan satuan "g/hari"
+     * / "g/km" yang dipakai di seluruh aplikasi (bukan kg).
+     */
+    private function calculateTotalEmissionGram($trackings)
+    {
+        return ($trackings->sum('co2') * 0.1)
+            + ($trackings->sum('ch4') * 27.2)
+            + ($trackings->sum('n2o') * 273);
+    }
+
+    /**
+     * Parse durasi trip berformat "HH:MM:SS" (lihat validasi di store())
+     * menjadi total menit, dibulatkan ke bawah.
+     */
+    private function parseDurationToMinutes($duration)
+    {
+        if (empty($duration)) {
+            return 0;
+        }
+
+        $parts = explode(':', $duration);
+        if (count($parts) < 2) {
+            return 0;
+        }
+
+        return ((int) $parts[0] * 60) + (int) $parts[1];
+    }
+
+    /**
+     * Persentase perubahan current vs previous. Kalau previous 0, dianggap
+     * naik 100% jika current > 0 (menghindari pembagian dengan nol), sama
+     * seperti pola calculateChange() di AdminController.
+     */
+    private function percentChange($current, $previous)
+    {
+        if ($previous == 0) {
+            return $current > 0 ? 100.0 : 0.0;
+        }
+
+        return round((($current - $previous) / $previous) * 100, 1);
+    }
+
+    private function timeOfDayLabel($hour)
+    {
+        if ($hour >= 4 && $hour < 11) {
+            return 'pagi';
+        }
+        if ($hour >= 11 && $hour < 15) {
+            return 'siang';
+        }
+        if ($hour >= 15 && $hour < 19) {
+            return 'sore';
+        }
+
+        return 'malam';
     }
 
     /**
