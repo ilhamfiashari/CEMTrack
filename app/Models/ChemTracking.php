@@ -24,11 +24,13 @@ class ChemTracking extends Model
         'end_lng',
         'start_location_name',
         'end_location_name',
+        'read_at',
     ];
 
     protected $casts = [
         'start_time' => 'datetime',
         'end_time' => 'datetime',
+        'read_at' => 'datetime',
     ];
 
     public function user()
