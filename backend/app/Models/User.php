@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Models;
+
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+
+#[Fillable(['name', 'email', 'password', 'user_name', 'role', 'provider', 'provider_id', 'photo'])]
+#[Hidden(['password', 'remember_token'])]
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasApiTokens, HasFactory, Notifiable;
+
+    // Akun tetap yang selalu menjadi superadmin. Elevasi ke superadmin hanya
+    // lewat daftar ini (migration + saat registrasi) - tidak ada endpoint
+    // runtime untuk menjadikan akun lain superadmin, demi keamanan.
+    const SUPERADMIN_EMAILS = [
+        'firman.ashari@if.itera.ac.id',
+        'ilhamfirman39@gmail.com',
+        'ilhamfirman23@gmail.com',
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
+
+    public function chemTrackings()
+    {
+        return $this->hasMany(ChemTracking::class);
+    }
+
+    public function vehicles()
+    {
+        return $this->hasMany(Vehicle::class);
+    }
+}

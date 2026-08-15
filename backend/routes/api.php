@@ -1,0 +1,87 @@
+<?php
+
+use App\Http\Controllers\Api\AboutController;
+use App\Http\Controllers\Api\AdminVehicleController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ChemTrackingController;
+use App\Http\Controllers\Api\EmissionInsightController;
+use App\Http\Controllers\Api\GeocodingController;
+use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\PredictionController;
+use App\Http\Controllers\Api\QuestionController;
+use App\Http\Controllers\Api\VehicleController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+// Public routes
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/resend-verification', [AuthController::class, 'resendVerification']);
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+Route::post('/verify-otp', [AuthController::class, 'verifyOtp']);
+Route::post('/reset-password-otp', [AuthController::class, 'resetPasswordWithOtp']);
+
+// Protected routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/user', function (Request $request) {
+        return $request->user();
+    });
+    Route::post('/user', [AuthController::class, 'changeProfile']);
+    Route::post('/update-password', [AuthController::class, 'updatePassword']);
+
+    Route::post('/chem-track', [ChemTrackingController::class, 'store']);
+    Route::get('/history', [ChemTrackingController::class, 'history']);
+    Route::get('/daily-recap', [ChemTrackingController::class, 'dailyRecap']);
+    Route::post('/vehicle-history-summary', [ChemTrackingController::class, 'getVehicleHistorySummary']);
+    Route::get('/vehicle-history-detail', [ChemTrackingController::class, 'getVehicleHistoryDetail']);
+    Route::get('/geocode/reverse', [GeocodingController::class, 'reverse']);
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead']);
+
+    Route::get('/vehicles', [VehicleController::class, 'index']);
+    Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show']);
+    Route::post('/vehicles', [VehicleController::class, 'store']);
+    Route::post('/vehicles/{vehicle}', [VehicleController::class, 'edit']);
+    Route::delete('/vehicles/{id}', [VehicleController::class, 'delete']);
+
+    Route::get('/about', [AboutController::class, 'index']);
+    Route::get('/emission-insight', [EmissionInsightController::class, 'index']);
+
+    Route::get('/question', [QuestionController::class, 'index']);
+    Route::post('/question', [QuestionController::class, 'editQuestion']);
+    Route::delete('/question', [QuestionController::class, 'deleteQuestion']);
+    
+    // Admin routes
+    Route::middleware('admin')->prefix('admin')->group(function () {
+        Route::get('/dashboard', [\App\Http\Controllers\Api\AdminController::class, 'dashboard']);
+        Route::get('/users', [\App\Http\Controllers\Api\AdminController::class, 'users']);
+        Route::get('/users/search', [\App\Http\Controllers\Api\AdminController::class, 'searchUsers']);
+        Route::delete('/users', [\App\Http\Controllers\Api\AdminController::class, 'delete']);
+        Route::patch('/users/{id}/status', [\App\Http\Controllers\Api\AdminController::class, 'updateUserStatus']);
+        Route::get('/users/{id}/login-logs', [\App\Http\Controllers\Api\AdminController::class, 'userLoginLogs']);
+        Route::get('/users/{id}/trips', [\App\Http\Controllers\Api\AdminController::class, 'userTrips']);
+        // Promosi/demosi role user<->admin - hanya superadmin.
+        Route::middleware('superadmin')->patch('/users/{id}/role', [\App\Http\Controllers\Api\AdminController::class, 'updateUserRole']);
+
+        // Route::get('/vehicles', [VehicleController::class, 'adminIndex']);
+        // Route::get('/vehicles/{vehicle}', [VehicleController::class, 'adminShow']);
+        // Route::put('/vehicles/{vehicle}', [VehicleController::class, 'adminUpdate']);
+
+        Route::get('/vehicles', [AdminVehicleController::class, 'getVehicles']);
+        Route::get('/vehicles/{id}', [AdminVehicleController::class, 'getVehicle']);
+        Route::get('/vehicles/{id}/trips', [AdminVehicleController::class, 'getVehicleTrips']);
+        Route::post('/vehicles/{vehicle}', [AdminVehicleController::class, 'updateVehicle']);
+        Route::patch('/vehicles/{id}/status', [AdminVehicleController::class, 'updateVehicleStatus']);
+        Route::delete('/vehicles/{id}', [AdminVehicleController::class, 'deleteVehicle']);
+
+        Route::get('/ai-report/raw', [PredictionController::class, 'getRawPredictionData']);
+
+        Route::post('/about', [AboutController::class, 'store']);
+        Route::post('/emission-insight', [EmissionInsightController::class, 'store']);
+
+        Route::post('/question', [QuestionController::class, 'store']);
+        Route::post('/question/edit-position', [QuestionController::class, 'editPosition']);
+    });
+});
