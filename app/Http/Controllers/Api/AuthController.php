@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use App\Mail\ResetPasswordMail;
 use App\Mail\PasswordOtpMail;
 use App\Mail\VerifyEmailMail;
@@ -45,14 +46,32 @@ class AuthController extends Controller
             'role' => in_array($request->email, User::SUPERADMIN_EMAILS) ? 'superadmin' : 'user',
         ]);
 
-        $this->sendVerificationEmail($user);
+        // Pengiriman email verifikasi sengaja tidak boleh menggagalkan
+        // registrasi - akun sudah terlanjur dibuat di atas, dan pengguna
+        // masih bisa minta link verifikasi baru lewat endpoint
+        // resend-verification kalau pengiriman awal ini gagal (mis. SMTP
+        // sedang bermasalah). Tanpa try/catch ini, kegagalan SMTP membuat
+        // seluruh proses pendaftaran crash (500) padahal akunnya sendiri
+        // sudah berhasil tersimpan.
+        $emailSent = true;
+        try {
+            $this->sendVerificationEmail($user);
+        } catch (\Throwable $e) {
+            $emailSent = false;
+            Log::warning('Failed to send verification email on register', [
+                'email' => $user->email,
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         // Tidak ada access_token yang diterbitkan di sini - akun baru harus
         // memverifikasi email dulu (klik link yang dikirim) sebelum bisa
         // login. Ini memastikan email yang didaftarkan benar milik
         // pengguna, bukan cuma sekadar aktif dipakai langsung.
         return response()->json([
-            'message' => 'Registrasi berhasil! Kami sudah mengirim link verifikasi ke email Anda. Silakan cek email dan verifikasi akun sebelum login.',
+            'message' => $emailSent
+                ? 'Registrasi berhasil! Kami sudah mengirim link verifikasi ke email Anda. Silakan cek email dan verifikasi akun sebelum login.'
+                : 'Registrasi berhasil, tapi kami gagal mengirim email verifikasi saat ini. Silakan minta link verifikasi baru lewat menu "Kirim ulang verifikasi".',
             'email' => $user->email,
         ], 201);
     }
@@ -148,7 +167,18 @@ class AuthController extends Controller
             ], 422);
         }
 
-        $this->sendVerificationEmail($user);
+        try {
+            $this->sendVerificationEmail($user);
+        } catch (\Throwable $e) {
+            Log::warning('Failed to send verification email on resend', [
+                'email' => $user->email,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'message' => 'Gagal mengirim email verifikasi saat ini. Silakan coba lagi beberapa saat lagi.',
+            ], 503);
+        }
 
         return response()->json([
             'message' => 'Link verifikasi baru telah dikirim ke email Anda.',
@@ -271,7 +301,7 @@ class AuthController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->json(['errors' => 'Akun tidak ditemukan'], 422);
+            return response()->json(['message' => 'Akun tidak ditemukan'], 422);
         }
 
         $user = User::where('email', $request->email)->first();
@@ -291,7 +321,18 @@ class AuthController extends Controller
         ]);
 
         // Send OTP email
-        Mail::to($user->email)->send(new PasswordOtpMail($otp, $user->name, 15));
+        try {
+            Mail::to($user->email)->send(new PasswordOtpMail($otp, $user->name, 15));
+        } catch (\Throwable $e) {
+            Log::warning('Failed to send password OTP email', [
+                'email' => $user->email,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'message' => 'Gagal mengirim OTP saat ini. Silakan coba lagi beberapa saat lagi.',
+            ], 503);
+        }
 
         return response()->json([
             'message' => 'OTP terkirim ke email jika terdaftar.'
