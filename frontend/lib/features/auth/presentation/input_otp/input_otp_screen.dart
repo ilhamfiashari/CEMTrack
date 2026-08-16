@@ -47,8 +47,8 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
               padding: const EdgeInsets.only(top: 56, left: 24, right: 24),
               child: Column(
                 children: [
-                  Center(
-                    child: const AppLogo(width: 144),
+                  const Center(
+                    child: AppLogo(width: 144),
                   ),
                   const SizedBox(height: 24),
                   Text(
