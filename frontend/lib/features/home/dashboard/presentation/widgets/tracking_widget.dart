@@ -149,30 +149,14 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                 ),
               ]),
               const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Emisi Hari Ini',
-                    style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16,
-                        color: ThemeCubit.isDarkActive
-                            ? Colors.white
-                            : const Color(0xFF1E232C)),
-                  ),
-                  GestureDetector(
-                    onTap: widget.onHistoryTap,
-                    child: Row(
-                      children: [
-                        Text('Lihat Detail',
-                            style: styleTextPrimary(weight: FontWeight.w600)),
-                        const Icon(Icons.chevron_right,
-                            size: 18, color: kPrimaryColor),
-                      ],
-                    ),
-                  ),
-                ],
+              Text(
+                'Emisi Hari Ini',
+                style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                    color: ThemeCubit.isDarkActive
+                        ? Colors.white
+                        : const Color(0xFF1E232C)),
               ),
               const SizedBox(height: 12),
               Row(
@@ -604,7 +588,6 @@ class _TrackingWidgetState extends State<TrackingWidget> {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, color: kPrimaryColor),
         ],
       ),
     );
