@@ -5,6 +5,8 @@ import 'package:smart_emission_tracker/features/admin/home_admin/presentation/wi
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/bloc/admin_profile_state.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
+import 'package:smart_emission_tracker/shared/presentation/widgets/theme_mode_bottom_sheet.dart';
+
 import '../../../../../../auth/data/models/user_model.dart';
 import '../../../../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../../../../auth/presentation/bloc/auth_event.dart';
@@ -33,6 +35,15 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
 
   @override
   Widget build(BuildContext context) {
+    // Judul, nama, badge, dan email di banner ini sengaja diwarnai manual
+    // (bukan lewat styleTextBlack() yang selalu hitam) karena banner-nya
+    // sendiri cuma tint tipis dari kPrimaryColor - di mode gelap tint
+    // setipis itu di atas Scaffold gelap jadi nyaris hitam juga, bikin
+    // teks hitam di atasnya tidak kebaca sama sekali.
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1A1A24);
+    final bannerColor = kPrimaryColor.withAlpha(isDark ? 45 : 15);
+
     return Padding(
       padding: const EdgeInsets.all(24),
       child: BlocConsumer<AdminProfileBloc, AdminProfileState>(
@@ -45,7 +56,8 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
           children: [
             Text(
               'Profile Admin',
-              style: styleTextBlack(weight: FontWeight.bold, fontSize: 18),
+              style: TextStyle(
+                  fontWeight: FontWeight.bold, fontSize: 18, color: textColor),
             ),
             Align(
               alignment: Alignment.topLeft,
@@ -63,7 +75,7 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                color: kPrimaryColor.withAlpha(15),
+                color: bannerColor,
               ),
               child: Column(
                 children: [
@@ -76,8 +88,7 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
                           borderRadius: BorderRadiusGeometry.circular(99),
                           child: profileState.userData?.imageUrl != null
                               ? WidgetNetworkImage(
-                                  imageUrl: '${NetworkConsts.baseUrlStorage}'
-                                      '${profileState.userData!.imageUrl!}',
+                                  imageUrl: profileState.userData!.imageUrl,
                                   width: 80,
                                   height: 80,
                                 )
@@ -104,7 +115,8 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
                                       spreadRadius: 2,
                                     )
                                   ]),
-                              child: const Icon(Icons.edit, size: 16),
+                              child: const Icon(Icons.edit,
+                                  size: 16, color: Colors.black87),
                             ),
                           ),
                         )
@@ -114,8 +126,10 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
                   const SizedBox(height: 16),
                   Text(
                     profileState.userData?.name ?? '',
-                    style:
-                        styleTextBlack(fontSize: 16, weight: FontWeight.bold),
+                    style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: textColor),
                   ),
                   Container(
                     padding:
@@ -123,16 +137,16 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
                     margin: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
-                      color: kPrimaryColor.withAlpha(15),
+                      color: kPrimaryColor.withAlpha(isDark ? 45 : 15),
                     ),
                     child: Text(
                       'Admin',
-                      style: styleTextBlack(fontSize: 12),
+                      style: TextStyle(fontSize: 12, color: textColor),
                     ),
                   ),
                   Text(
                     profileState.userData?.email ?? '',
-                    style: styleTextBlack(),
+                    style: TextStyle(color: textColor),
                   )
                 ],
               ),
@@ -149,7 +163,8 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
                     ),
                     title: Text(
                       'Edit Nama Lengkap',
-                      style: styleTextBlack(weight: FontWeight.bold),
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, color: textColor),
                     ),
                     subtitle: Text(
                       'Ubah Nama Lengkap Anda',
@@ -168,7 +183,8 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
                     ),
                     title: Text(
                       'Ubah Password',
-                      style: styleTextBlack(weight: FontWeight.bold),
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, color: textColor),
                     ),
                     subtitle: Text(
                       'Ganti password akun Anda',
@@ -196,7 +212,8 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
                     ),
                     title: Text(
                       'Edit Tentang Aplikasi',
-                      style: styleTextBlack(weight: FontWeight.bold),
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, color: textColor),
                     ),
                     subtitle: Text(
                       'Informasi seputar aplikasi',
@@ -217,7 +234,8 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
                     ),
                     title: Text(
                       'Edit Bantuan & FAQ',
-                      style: styleTextBlack(weight: FontWeight.bold),
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, color: textColor),
                     ),
                     subtitle: Text(
                       'Pusat bantuan dan pertanyaan umum',
@@ -238,10 +256,31 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
                     ),
                     title: Text(
                       'Kelola Insight Pengukuran Emisi',
-                      style: styleTextBlack(weight: FontWeight.bold),
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, color: textColor),
                     ),
                     subtitle: Text(
                       'Teks "Tahukah Anda?" di halaman user',
+                      style: styleTextGrey(fontSize: 12),
+                    ),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios,
+                      size: 20,
+                    ),
+                  ),
+                  ListTile(
+                    onTap: () => ThemeModeBottomSheet.show(context),
+                    leading: const ProfileItemLeading(
+                      icon: Icons.dark_mode_outlined,
+                      color: kPrimaryColor,
+                    ),
+                    title: Text(
+                      'Mode Tampilan',
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, color: textColor),
+                    ),
+                    subtitle: Text(
+                      'Terang, gelap, atau ikuti sistem',
                       style: styleTextGrey(fontSize: 12),
                     ),
                     trailing: const Icon(
@@ -285,7 +324,7 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
                     const SizedBox(height: 4),
                     Text(
                       'Keluar dari akun Anda',
-                      style: styleTextBlack(fontSize: 12),
+                      style: TextStyle(fontSize: 12, color: textColor),
                     )
                   ],
                 ),
@@ -310,7 +349,8 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor:
+            ThemeCubit.isDarkActive ? const Color(0xFF14162A) : Colors.white,
         child: BlocProvider.value(
           value: context.read<AdminProfileBloc>(),
           child: EditProfileWidget(

@@ -62,9 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: Size.zero,
-        child: AppBar(
-          backgroundColor: colorWhite,
-        ),
+        child: AppBar(),
       ),
       body: IndexedStack(
         index: _index,
@@ -91,7 +89,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       bottomNavigationBar: BottomNavigationBar(
           currentIndex: _index,
-          backgroundColor: colorWhite,
           selectedItemColor: kPrimaryColor,
           unselectedItemColor: Colors.grey,
           onTap: _onTabChanged,

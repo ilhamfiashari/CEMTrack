@@ -116,7 +116,7 @@ class _UsersWidgetState extends State<UsersWidget> {
                   children: [
                     const SizedBox(height: 24),
                     // --- Header Section ---
-                    const Text(
+                    Text(
                       'Manajemen User',
                       style: TextStyle(
                           fontSize: 24,
@@ -128,7 +128,7 @@ class _UsersWidgetState extends State<UsersWidget> {
                       _isSuperAdminViewer
                           ? 'Kelola semua akun admin & user aplikasi'
                           : 'Kelola semua pengguna aplikasi',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 14, color: UserColors.textSecondary),
                     ),
                     const SizedBox(height: 24),
@@ -141,19 +141,19 @@ class _UsersWidgetState extends State<UsersWidget> {
                             height: 48,
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: UserColors.cardBg,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: Colors.grey.shade300),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.search,
+                                Icon(Icons.search,
                                     color: UserColors.textSecondary),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: TextField(
                                     controller: _searchQuery,
-                                    decoration: const InputDecoration(
+                                    decoration: InputDecoration(
                                       hintText: 'Cari user...',
                                       hintStyle: TextStyle(
                                           color: UserColors.textSecondary,
@@ -179,7 +179,7 @@ class _UsersWidgetState extends State<UsersWidget> {
                             height: 48,
                             width: 48,
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: UserColors.cardBg,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: Colors.grey.shade300),
                             ),
@@ -198,14 +198,16 @@ class _UsersWidgetState extends State<UsersWidget> {
                         children: [
                           Text(
                             'Status ',
-                            style: styleTextBlack(weight: FontWeight.bold),
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: UserColors.textPrimary),
                           ),
                           Container(
                             height: 48,
                             margin: const EdgeInsets.only(left: 16),
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: UserColors.cardBg,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: Colors.grey.shade300),
                             ),
@@ -213,14 +215,14 @@ class _UsersWidgetState extends State<UsersWidget> {
                               child: DropdownButton<String>(
                                 value: selectedFilter,
                                 isExpanded: false,
-                                icon: const Icon(Icons.keyboard_arrow_down,
+                                icon: Icon(Icons.keyboard_arrow_down,
                                     color: UserColors.textSecondary),
                                 items: ['Semua Status', 'Aktif', 'Nonaktif']
                                     .map((String value) {
                                   return DropdownMenuItem<String>(
                                     value: value,
                                     child: Text(value,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                             fontSize: 13,
                                             color: UserColors.textPrimary)),
                                   );
@@ -239,7 +241,9 @@ class _UsersWidgetState extends State<UsersWidget> {
                             const SizedBox(width: 16),
                             Text(
                               'Role ',
-                              style: styleTextBlack(weight: FontWeight.bold),
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: UserColors.textPrimary),
                             ),
                             Container(
                               height: 48,
@@ -247,7 +251,7 @@ class _UsersWidgetState extends State<UsersWidget> {
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 12),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: UserColors.cardBg,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(color: Colors.grey.shade300),
                               ),
@@ -255,14 +259,14 @@ class _UsersWidgetState extends State<UsersWidget> {
                                 child: DropdownButton<String>(
                                   value: selectedRoleFilter,
                                   isExpanded: false,
-                                  icon: const Icon(Icons.keyboard_arrow_down,
+                                  icon: Icon(Icons.keyboard_arrow_down,
                                       color: UserColors.textSecondary),
                                   items: ['Semua Role', 'Admin', 'User']
                                       .map((String value) {
                                     return DropdownMenuItem<String>(
                                       value: value,
                                       child: Text(value,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                               fontSize: 13,
                                               color: UserColors.textPrimary)),
                                     );
@@ -281,14 +285,16 @@ class _UsersWidgetState extends State<UsersWidget> {
                           const SizedBox(width: 16),
                           Text(
                             'Urutkan ',
-                            style: styleTextBlack(weight: FontWeight.bold),
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: UserColors.textPrimary),
                           ),
                           Container(
                             height: 48,
                             margin: const EdgeInsets.only(left: 16),
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: UserColors.cardBg,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: Colors.grey.shade300),
                             ),
@@ -296,13 +302,13 @@ class _UsersWidgetState extends State<UsersWidget> {
                               child: DropdownButton<String>(
                                 value: selectedSort,
                                 isExpanded: false,
-                                icon: const Icon(Icons.keyboard_arrow_down,
+                                icon: Icon(Icons.keyboard_arrow_down,
                                     color: UserColors.textSecondary),
                                 items: _sortOptions.map((String value) {
                                   return DropdownMenuItem<String>(
                                     value: value,
                                     child: Text(value,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                             fontSize: 13,
                                             color: UserColors.textPrimary)),
                                   );

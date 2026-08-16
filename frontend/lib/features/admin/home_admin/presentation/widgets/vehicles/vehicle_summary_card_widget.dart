@@ -2,6 +2,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../users/user_colors.dart';
+
 class VehicleSummaryCardWidget extends StatelessWidget {
   final String value;
   final String title;
@@ -22,7 +24,7 @@ class VehicleSummaryCardWidget extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: UserColors.cardBg,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Colors.grey.shade200),
         ),
@@ -39,10 +41,10 @@ class VehicleSummaryCardWidget extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF6B7280),
+                color: UserColors.textSecondary,
               ),
               textAlign: TextAlign.center,
             ),

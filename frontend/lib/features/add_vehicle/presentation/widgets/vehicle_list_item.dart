@@ -21,13 +21,16 @@ class _VehicleListItemState extends State<VehicleListItem> {
   @override
   Widget build(BuildContext context) {
     final vehicle = widget.vehicle;
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade200),
+        border:
+            Border.all(color: isDark ? Colors.white12 : Colors.grey.shade200),
         borderRadius: BorderRadius.circular(16),
-        color: Colors.white,
+        color: isDark ? const Color(0xFF1B1D33) : Colors.white,
       ),
       child: RadioGroup(
         groupValue: widget.selectedVehicleId,
@@ -46,9 +49,7 @@ class _VehicleListItemState extends State<VehicleListItem> {
                 child: ClipRRect(
                   borderRadius: BorderRadiusGeometry.circular(12),
                   child: WidgetNetworkImage(
-                      width: 64,
-                      imageUrl: '${NetworkConsts.baseUrlStorage}'
-                          '${widget.vehicle.photo}'),
+                      width: 64, imageUrl: widget.vehicle.photo),
                 ),
               ),
               const SizedBox(width: 8),
@@ -61,7 +62,8 @@ class _VehicleListItemState extends State<VehicleListItem> {
                         Text(
                           vehicle.plateNumber,
                           maxLines: 1,
-                          style: styleTextBlack(weight: FontWeight.bold),
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, color: textColor),
                         ),
                         const SizedBox(width: 8),
                         Container(
@@ -97,18 +99,19 @@ class _VehicleListItemState extends State<VehicleListItem> {
               Container(
                 width: 1,
                 height: 68,
-                color: Colors.grey.shade300,
+                color: isDark ? Colors.white24 : Colors.grey.shade300,
                 margin: const EdgeInsets.symmetric(horizontal: 16),
               ),
               Column(
                 children: [
                   Text(
                     'CC',
-                    style: styleTextBlack(),
+                    style: TextStyle(color: textColor),
                   ),
                   Text(
                     vehicle.engineCapacity.toString(),
-                    style: styleTextBlack(weight: FontWeight.bold),
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold, color: textColor),
                   ),
                   const SizedBox(height: 8),
                   Container(

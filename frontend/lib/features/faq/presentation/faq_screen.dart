@@ -53,32 +53,31 @@ class _FaqScreenState extends State<FaqScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
         automaticallyImplyLeading: false,
-        title: const Text(
+        title: Text(
           'Bantuan & FAQ',
           style: TextStyle(
-            color: Color(0xFF1E232C),
+            color: textColor,
             fontSize: 18,
             fontWeight: FontWeight.w700,
           ),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.close_rounded,
-                color: Color(0xFF1E232C), size: 24),
+            icon: Icon(Icons.close_rounded, color: textColor, size: 24),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ],
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: 2,
-        backgroundColor: colorWhite,
         selectedItemColor: kPrimaryColor,
         unselectedItemColor: Colors.grey,
         onTap: (index) {
@@ -108,21 +107,28 @@ class _FaqScreenState extends State<FaqScreen> {
                   const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
               child: Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF7F8F9),
+                  color: isDark
+                      ? const Color(0xFF1B1D33)
+                      : const Color(0xFFF7F8F9),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE8ECF4)),
+                  border: Border.all(
+                      color: isDark ? Colors.white24 : const Color(0xFFE8ECF4)),
                 ),
                 child: TextField(
                   controller: _searchController,
-                  decoration: const InputDecoration(
+                  style: TextStyle(color: textColor),
+                  decoration: InputDecoration(
                     hintText: 'Cari pertanyaan...',
-                    hintStyle:
-                        TextStyle(color: Color(0xFF9CA3AF), fontSize: 14),
+                    hintStyle: TextStyle(
+                        color:
+                            isDark ? Colors.white60 : const Color(0xFF9CA3AF),
+                        fontSize: 14),
                     border: InputBorder.none,
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    suffixIcon:
-                        Icon(Icons.search_rounded, color: Color(0xFF8391A1)),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 14),
+                    suffixIcon: Icon(Icons.search_rounded,
+                        color:
+                            isDark ? Colors.white60 : const Color(0xFF8391A1)),
                   ),
                 ),
               ),
@@ -157,10 +163,10 @@ class _FaqScreenState extends State<FaqScreen> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 20.0, vertical: 16.0),
                     children: [
-                      const Text(
+                      Text(
                         'Pertanyaan Umum',
                         style: TextStyle(
-                          color: Color(0xFF1E232C),
+                          color: textColor,
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),
@@ -168,13 +174,16 @@ class _FaqScreenState extends State<FaqScreen> {
                       const SizedBox(height: 16),
 
                       if (filteredList.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 32.0),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 32.0),
                           child: Center(
                             child: Text(
                               'Pertanyaan tidak ditemukan.',
                               style: TextStyle(
-                                  color: Color(0xFF8391A1), fontSize: 14),
+                                  color: isDark
+                                      ? Colors.white60
+                                      : const Color(0xFF8391A1),
+                                  fontSize: 14),
                             ),
                           ),
                         )
@@ -199,6 +208,10 @@ class _FaqScreenState extends State<FaqScreen> {
 
   /// Widget Item Accordion / ExpansionTile dengan kustomisasi border radius & garis divider hilang
   Widget _buildFaqAccordionItem(QuestionData faq) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+    final greyColor = isDark ? Colors.white60 : const Color(0xFF6B7280);
+
     return Theme(
       data: Theme.of(context).copyWith(
         dividerColor: Colors
@@ -207,29 +220,31 @@ class _FaqScreenState extends State<FaqScreen> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isDark ? const Color(0xFF1B1D33) : Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFF3F4F6), width: 1.5),
+          border: Border.all(
+              color: isDark ? Colors.white12 : const Color(0xFFF3F4F6),
+              width: 1.5),
         ),
         child: ExpansionTile(
           title: Text(
             faq.title,
-            style: const TextStyle(
-              color: Color(0xFF1E232C),
+            style: TextStyle(
+              color: textColor,
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
           ),
-          iconColor: const Color(0xFF1E232C),
-          collapsedIconColor: const Color(0xFF1E232C),
+          iconColor: textColor,
+          collapsedIconColor: textColor,
           childrenPadding:
               const EdgeInsets.only(left: 16, right: 16, bottom: 16),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               faq.description,
-              style: const TextStyle(
-                color: Color(0xFF6B7280),
+              style: TextStyle(
+                color: greyColor,
                 fontSize: 13,
                 height: 1.5,
               ),

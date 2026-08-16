@@ -37,6 +37,9 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+
     return BlocBuilder<HistoryBloc, HistoryState>(
       builder: (context, state) {
         _setDropdownVehicles(state: state);
@@ -48,7 +51,7 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: isDark ? const Color(0xFF14162A) : Colors.white,
             borderRadius: BorderRadius.circular(12),
           ),
           child: state.isLoading && state.vehicles == null
@@ -73,10 +76,12 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
                                 color: Colors.white, size: 16),
                           ),
                           const SizedBox(width: 8),
-                          const Text(
+                          Text(
                             'Tren Emisi',
                             style: TextStyle(
-                                fontSize: 14, fontWeight: FontWeight.bold),
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: textColor),
                           ),
                           const Spacer(),
                           _buildDropdownFilter(
@@ -208,19 +213,24 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
     required List<Map<String, dynamic>> values,
     required bool isPeriod,
   }) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.grey.shade100,
+        color: isDark ? const Color(0xFF1B1D33) : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: Colors.grey.shade300),
+        border:
+            Border.all(color: isDark ? Colors.white24 : Colors.grey.shade300),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton(
           value: selectedValue,
           padding: EdgeInsets.zero,
           isDense: true,
-          style: styleTextBlack(fontSize: 12),
+          dropdownColor: isDark ? const Color(0xFF14162A) : null,
+          style: TextStyle(fontSize: 12, color: textColor),
           items: values
               .map(
                 (e) => DropdownMenuItem<String>(
@@ -257,7 +267,11 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 4),
-        Text(label, style: const TextStyle(fontSize: 8, color: Colors.black45)),
+        Text(label,
+            style: TextStyle(
+                fontSize: 8,
+                color:
+                    ThemeCubit.isDarkActive ? Colors.white60 : Colors.black45)),
       ],
     );
   }
@@ -265,8 +279,12 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
   Widget _buildChartGroupTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(
-          fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0A369D)),
+      style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: ThemeCubit.isDarkActive
+              ? const Color(0xFF7C9BFF)
+              : const Color(0xFF0A369D)),
     );
   }
 
@@ -280,14 +298,19 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
     const double chartHeight =
         150.0; // Hanya digunakan sebagai acuan tinggi maksimum batang
 
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+    final greyColor = isDark ? Colors.white60 : Colors.grey.shade600;
+    final borderColor = isDark ? Colors.white24 : Colors.grey.shade300;
+
     // 1. PENGAMAN JIKA DATA KOSONG
     if (weeksData.isEmpty) {
-      return const SizedBox(
+      return SizedBox(
         height: chartHeight,
         child: Center(
           child: Text(
             'Tidak ada data emisi',
-            style: TextStyle(fontSize: 12, color: Colors.grey),
+            style: TextStyle(fontSize: 12, color: greyColor),
           ),
         ),
       );
@@ -336,7 +359,7 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
               children: intervals
                   .map((val) => Text(
                         val,
-                        style: const TextStyle(fontSize: 9, color: Colors.grey),
+                        style: TextStyle(fontSize: 9, color: greyColor),
                       ))
                   .toList(),
             ),
@@ -352,7 +375,7 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
                 padding: const EdgeInsets.only(bottom: 2),
                 decoration: BoxDecoration(
                   border: Border(
-                    bottom: BorderSide(color: Colors.grey.shade300, width: 1),
+                    bottom: BorderSide(color: borderColor, width: 1),
                   ),
                 ),
                 child: Row(
@@ -379,10 +402,10 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
                           // Nilai Total di Atas Batang
                           Text(
                             totalLabel,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 9,
                               fontWeight: FontWeight.bold,
-                              color: Colors.black87,
+                              color: textColor,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -442,8 +465,7 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
                         child: Center(
                           child: Text(
                             e,
-                            style: TextStyle(
-                                fontSize: 9, color: Colors.grey.shade600),
+                            style: TextStyle(fontSize: 9, color: greyColor),
                           ),
                         ),
                       ),
@@ -474,10 +496,14 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
     required List<dynamic> values,
     required List<String> vehicleNames,
   }) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final greyColor = isDark ? Colors.white60 : Colors.black54;
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF5F7FB),
+        color: isDark ? const Color(0xFF1B1D33) : const Color(0xFFF5F7FB),
         borderRadius: BorderRadius.circular(10),
         border:
             Border.all(color: const Color(0xFF3B14B7).withValues(alpha: .2)),
@@ -487,10 +513,10 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
         children: [
           Text(
             periodLabel,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: Colors.black87,
+              color: textColor,
             ),
           ),
           const SizedBox(height: 8),
@@ -520,17 +546,16 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style:
-                          const TextStyle(fontSize: 11, color: Colors.black54),
+                      style: TextStyle(fontSize: 11, color: greyColor),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Text(
                     '${_formatGramValue(value)} g',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: Colors.black87,
+                      color: textColor,
                     ),
                   ),
                 ],

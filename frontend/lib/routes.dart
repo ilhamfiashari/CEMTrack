@@ -43,6 +43,31 @@ import 'imports.dart';
 /// respons jaringan atau helper global.
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
+/// Membungkus widget layar dengan subscription reaktif ke [ThemeCubit].
+///
+/// Halaman yang sudah ter-push lewat GoRouter hidup di dalam Navigator milik
+/// Router - ini jadi semacam batas rebuild tersendiri: perubahan ThemeCubit
+/// di root (lihat BlocBuilder<ThemeCubit, ThemeMode> di main.dart) TIDAK
+/// otomatis menembus batas itu untuk memicu build() ulang pada halaman yang
+/// sudah aktif, walaupun properti seperti Scaffold.backgroundColor tetap
+/// ikut berubah (karena itu baca Theme.of(context), sebuah dependency
+/// InheritedWidget terpisah yang memang menembus batas Navigator). Akibatnya
+/// banyak Text/Container di halaman yang sudah terbuka yang memakai
+/// ThemeCubit.isDarkActive (getter statis, bukan reactive) tetap
+/// menampilkan warna tema LAMA sampai ada rebuild lokal lain (mis. ganti
+/// tab) atau reload manual browser.
+///
+/// Dengan membungkus widget layar di sini, setiap layar punya listener
+/// ThemeCubit sendiri yang menembus batas Navigator tadi (BlocBuilder pakai
+/// mekanisme InheritedWidget yang sama seperti Theme.of(context)), sehingga
+/// begitu ThemeCubit berubah, build() layar ini (dan seluruh subtree di
+/// bawahnya) langsung dipanggil ulang - tanpa perlu ganti tab atau reload.
+Widget _themed(Widget Function() builder) {
+  return BlocBuilder<ThemeCubit, ThemeMode>(
+    builder: (context, _) => builder(),
+  );
+}
+
 /// Rute bernama yang digunakan di seluruh aplikasi.
 ///
 /// Menyatukan path rute membantu menjaga konsistensi navigasi dan mempermudah pembaruan.
@@ -84,14 +109,14 @@ final routes = GoRouter(
         builder: (context, state) {
           return BlocProvider(
             create: (context) => sl<SplashBloc>(),
-            child: const SplashScreen(),
+            child: _themed(() => const SplashScreen()),
           );
         },
       ),
       GoRoute(
         path: Routes.landing,
         builder: (context, state) {
-          return const LandingScreen();
+          return _themed(() => const LandingScreen());
         },
       ),
       GoRoute(
@@ -99,7 +124,7 @@ final routes = GoRouter(
         builder: (context, state) {
           return BlocProvider(
             create: (context) => sl<AuthBloc>(),
-            child: const LoginScreen(),
+            child: _themed(() => const LoginScreen()),
           );
         },
       ),
@@ -108,7 +133,7 @@ final routes = GoRouter(
         builder: (context, state) {
           return BlocProvider(
             create: (context) => sl<AuthBloc>(),
-            child: const ForgotPasswordScreen(),
+            child: _themed(() => const ForgotPasswordScreen()),
           );
         },
       ),
@@ -119,7 +144,7 @@ final routes = GoRouter(
 
           return BlocProvider(
             create: (context) => sl<AuthBloc>(),
-            child: InputOtpScreen(email: email),
+            child: _themed(() => InputOtpScreen(email: email)),
           );
         },
       ),
@@ -130,7 +155,7 @@ final routes = GoRouter(
 
           return BlocProvider(
             create: (context) => sl<AuthBloc>(),
-            child: ChangePasswordScreen(email: email),
+            child: _themed(() => ChangePasswordScreen(email: email)),
           );
         },
       ),
@@ -139,7 +164,7 @@ final routes = GoRouter(
         builder: (context, state) {
           return BlocProvider(
             create: (context) => sl<AuthBloc>(),
-            child: const UpdatePasswordScreen(),
+            child: _themed(() => const UpdatePasswordScreen()),
           );
         },
       ),
@@ -148,7 +173,7 @@ final routes = GoRouter(
         builder: (context, state) {
           return BlocProvider(
             create: (context) => sl<AuthBloc>(),
-            child: const RegisterScreen(),
+            child: _themed(() => const RegisterScreen()),
           );
         },
       ),
@@ -157,7 +182,8 @@ final routes = GoRouter(
         builder: (context, state) {
           return BlocProvider(
             create: (context) => sl<AuthBloc>(),
-            child: HomeScreen(initialIndex: state.extra as int? ?? 0),
+            child: _themed(
+                () => HomeScreen(initialIndex: state.extra as int? ?? 0)),
           );
         },
       ),
@@ -166,14 +192,14 @@ final routes = GoRouter(
         builder: (context, state) {
           return BlocProvider(
             create: (context) => sl<WeeklyBloc>(),
-            child: const WeeklyReportScreen(),
+            child: _themed(() => const WeeklyReportScreen()),
           );
         },
       ),
       GoRoute(
         path: Routes.chooseVehicle,
         builder: (context, state) {
-          return const ChooseVehicleScreen();
+          return _themed(() => const ChooseVehicleScreen());
         },
       ),
       GoRoute(
@@ -183,10 +209,10 @@ final routes = GoRouter(
 
           return BlocProvider.value(
             value: extra['bloc'] as DashboardBloc,
-            child: InputVehicleDataScreen(
-              selectedVehicle: extra['selectedVehicle']?.toString() ?? '',
-              selectedVehicleId: extra['selectedVehicleId'] as int? ?? 0,
-            ),
+            child: _themed(() => InputVehicleDataScreen(
+                  selectedVehicle: extra['selectedVehicle']?.toString() ?? '',
+                  selectedVehicleId: extra['selectedVehicleId'] as int? ?? 0,
+                )),
           );
         },
       ),
@@ -195,9 +221,9 @@ final routes = GoRouter(
         builder: (context, state) {
           return BlocProvider(
             create: (context) => sl<AddVehicleBloc>(),
-            child: AddVehicleScreen(
-              vehicleId: state.extra as int?,
-            ),
+            child: _themed(() => AddVehicleScreen(
+                  vehicleId: state.extra as int?,
+                )),
           );
         },
       ),
@@ -216,9 +242,9 @@ final routes = GoRouter(
                 create: (context) => sl(),
               )
             ],
-            child: VehicleHistorySummaryScreen(
-              vehicleId: state.extra.toString(),
-            ),
+            child: _themed(() => VehicleHistorySummaryScreen(
+                  vehicleId: state.extra.toString(),
+                )),
           );
         },
       ),
@@ -227,7 +253,7 @@ final routes = GoRouter(
         builder: (context, state) {
           return BlocProvider<FaqBloc>(
             create: (context) => sl(),
-            child: const FaqScreen(),
+            child: _themed(() => const FaqScreen()),
           );
         },
       ),
@@ -246,7 +272,8 @@ final routes = GoRouter(
                 create: (context) => sl(),
               ),
             ],
-            child: HomeAdminScreen(initialIndex: state.extra as int? ?? 0),
+            child: _themed(
+                () => HomeAdminScreen(initialIndex: state.extra as int? ?? 0)),
           );
         },
       ),
@@ -255,7 +282,7 @@ final routes = GoRouter(
         builder: (context, state) {
           return BlocProvider<AboutBloc>(
             create: (context) => sl(),
-            child: const AboutScreen(),
+            child: _themed(() => const AboutScreen()),
           );
         },
       ),
@@ -264,7 +291,7 @@ final routes = GoRouter(
         builder: (context, state) {
           return BlocProvider<QuestionBloc>(
             create: (context) => sl(),
-            child: const QuestionScreen(),
+            child: _themed(() => const QuestionScreen()),
           );
         },
       ),
@@ -273,7 +300,7 @@ final routes = GoRouter(
         builder: (context, state) {
           return BlocProvider<QuestionBloc>(
             create: (context) => sl(),
-            child: const AddQuestionScreen(),
+            child: _themed(() => const AddQuestionScreen()),
           );
         },
       ),
@@ -282,7 +309,8 @@ final routes = GoRouter(
         builder: (context, state) {
           return BlocProvider<QuestionBloc>(
             create: (context) => sl(),
-            child: AddQuestionScreen(question: state.extra as QuestionData?),
+            child: _themed(() =>
+                AddQuestionScreen(question: state.extra as QuestionData?)),
           );
         },
       ),
@@ -291,16 +319,16 @@ final routes = GoRouter(
         builder: (context, state) {
           return BlocProvider<EditVehicleBloc>(
             create: (context) => sl(),
-            child: EditVehicleScreen(
-              vehicleId: state.extra as int,
-            ),
+            child: _themed(() => EditVehicleScreen(
+                  vehicleId: state.extra as int,
+                )),
           );
         },
       ),
       GoRoute(
         path: Routes.emissionInsight,
         builder: (context, state) {
-          return const EmissionInsightScreen();
+          return _themed(() => const EmissionInsightScreen());
         },
       ),
     ]);

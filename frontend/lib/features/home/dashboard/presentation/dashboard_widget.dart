@@ -603,32 +603,41 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                         if (!_isLocationAcquired)
                           Positioned.fill(
                             child: IgnorePointer(
-                              child: Container(
-                                color: Colors.grey.shade100,
-                                child: Center(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const SizedBox(
-                                        width: 28,
-                                        height: 28,
-                                        child: CircularProgressIndicator(
-                                            strokeWidth: 2.5),
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Text(
-                                        'Menunggu lokasi GPS...',
-                                        style: styleTextBlack(fontSize: 12),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        'Pastikan izin lokasi sudah diaktifkan',
-                                        style: styleTextGrey(fontSize: 11),
-                                      ),
-                                    ],
+                              child: Builder(builder: (context) {
+                                final isDark = ThemeCubit.isDarkActive;
+                                final textColor = isDark
+                                    ? Colors.white
+                                    : const Color(0xFF1E232C);
+                                return Container(
+                                  color: isDark
+                                      ? const Color(0xFF14162A)
+                                      : Colors.grey.shade100,
+                                  child: Center(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const SizedBox(
+                                          width: 28,
+                                          height: 28,
+                                          child: CircularProgressIndicator(
+                                              strokeWidth: 2.5),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          'Menunggu lokasi GPS...',
+                                          style: TextStyle(
+                                              fontSize: 12, color: textColor),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          'Pastikan izin lokasi sudah diaktifkan',
+                                          style: styleTextGrey(fontSize: 11),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ),
+                                );
+                              }),
                             ),
                           ),
                         // Di web, peta dirender lewat <iframe> (platform

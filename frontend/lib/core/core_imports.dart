@@ -1,5 +1,6 @@
 export 'colors.dart';
 export 'theme.dart';
+export 'theme/theme_cubit.dart';
 export 'images.dart';
 export 'icons.dart';
 export 'style_text.dart';

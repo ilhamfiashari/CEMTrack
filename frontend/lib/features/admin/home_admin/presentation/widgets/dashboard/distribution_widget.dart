@@ -44,6 +44,8 @@ class _DistributionAndTopVehiclesSectionState
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -51,12 +53,16 @@ class _DistributionAndTopVehiclesSectionState
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-              color: Colors.white, borderRadius: BorderRadius.circular(16)),
+              color: DashboardColors.cardBackground,
+              borderRadius: BorderRadius.circular(16)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Distribusi Emisi per Gas',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              Text('Distribusi Emisi per Gas',
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: DashboardColors.textPrimary)),
               const SizedBox(height: 20),
               SizedBox(
                 height: 150,
@@ -114,7 +120,8 @@ class _DistributionAndTopVehiclesSectionState
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-              color: Colors.white, borderRadius: BorderRadius.circular(16)),
+              color: DashboardColors.cardBackground,
+              borderRadius: BorderRadius.circular(16)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -125,8 +132,10 @@ class _DistributionAndTopVehiclesSectionState
                     child: Text(
                       'Top Kendaraan Berdasarkan '
                       '${_rankGasLabels[_selectedRankGas]} (Kg)',
-                      style: const TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 16),
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          color: DashboardColors.textPrimary),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -134,20 +143,28 @@ class _DistributionAndTopVehiclesSectionState
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
+                      color: isDark
+                          ? const Color(0xFF14162A)
+                          : Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.grey.shade300),
+                      border: Border.all(
+                          color:
+                              isDark ? Colors.white24 : Colors.grey.shade300),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: _selectedRankGas,
                         isDense: true,
-                        icon: const Icon(Icons.keyboard_arrow_down, size: 18),
+                        dropdownColor: isDark ? const Color(0xFF14162A) : null,
+                        icon: Icon(Icons.keyboard_arrow_down,
+                            size: 18, color: DashboardColors.textPrimary),
                         items: _rankGasLabels.entries
                             .map((entry) => DropdownMenuItem<String>(
                                   value: entry.key,
                                   child: Text(entry.value,
-                                      style: const TextStyle(fontSize: 12)),
+                                      style: TextStyle(
+                                          fontSize: 12,
+                                          color: DashboardColors.textPrimary)),
                                 ))
                             .toList(),
                         onChanged: (value) {
@@ -246,7 +263,7 @@ class _DistributionAndTopVehiclesSectionState
             child: WidgetNetworkImage(
               width: 56,
               height: 56,
-              imageUrl: '${NetworkConsts.baseUrlStorage}' '${vehicle.photo}',
+              imageUrl: vehicle.photo,
             ),
           ),
           const SizedBox(width: 12),

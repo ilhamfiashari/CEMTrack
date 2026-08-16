@@ -16,18 +16,24 @@ class VehicleHeaderSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF111827);
+    final greyColor = isDark ? Colors.white60 : const Color(0xFF6B7280);
+
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF14162A) : Colors.white,
         borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.04),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -37,7 +43,7 @@ class VehicleHeaderSection extends StatelessWidget {
             child: WidgetNetworkImage(
               width: 70,
               height: 50,
-              imageUrl: '${NetworkConsts.baseUrlStorage}' '${vehicle.photo}',
+              imageUrl: vehicle.photo,
             ),
           ),
           const SizedBox(width: 14),
@@ -51,10 +57,10 @@ class VehicleHeaderSection extends StatelessWidget {
                       vehicle.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF111827),
+                        color: textColor,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -75,9 +81,9 @@ class VehicleHeaderSection extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   '${vehicle.year} · ' '${vehicle.engineCapacity}cc',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
-                    color: Color(0xFF6B7280),
+                    color: greyColor,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

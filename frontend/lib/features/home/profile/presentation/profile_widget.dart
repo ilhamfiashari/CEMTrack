@@ -11,6 +11,8 @@ import 'package:smart_emission_tracker/features/home/profile/presentation/widget
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_item_leading.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
+import 'package:smart_emission_tracker/shared/presentation/widgets/theme_mode_bottom_sheet.dart';
+
 import 'bloc/profile_state.dart';
 import 'widgets/about_dialog_widget.dart';
 
@@ -38,6 +40,14 @@ class _ProfileWidgetState extends State<ProfileWidget> {
 
   @override
   Widget build(BuildContext context) {
+    // Judul, nama, dan email di banner ini sengaja diwarnai manual (bukan
+    // lewat styleTextBlack() yang selalu hitam) karena banner-nya sendiri
+    // cuma tint tipis dari kPrimaryColor - di mode gelap tint setipis itu
+    // di atas Scaffold gelap jadi nyaris hitam juga, bikin teks hitam di
+    // atasnya tidak kebaca sama sekali.
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1A1A24);
+
     return Padding(
       padding: const EdgeInsets.all(24),
       child: BlocListener<AuthBloc, AuthState>(
@@ -65,7 +75,10 @@ class _ProfileWidgetState extends State<ProfileWidget> {
             children: [
               Text(
                 'Profile',
-                style: styleTextBlack(weight: FontWeight.bold, fontSize: 18),
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                    color: textColor),
               ),
               Align(
                 alignment: Alignment.topLeft,
@@ -86,11 +99,17 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                     gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [
-                          kPrimaryColor.withAlpha(50),
-                          kPrimaryColor.withAlpha(25),
-                          kPrimaryColor.withAlpha(15),
-                        ])),
+                        colors: isDark
+                            ? [
+                                kPrimaryColor.withAlpha(90),
+                                kPrimaryColor.withAlpha(65),
+                                kPrimaryColor.withAlpha(45),
+                              ]
+                            : [
+                                kPrimaryColor.withAlpha(50),
+                                kPrimaryColor.withAlpha(25),
+                                kPrimaryColor.withAlpha(15),
+                              ])),
                 child: Column(
                   children: [
                     SizedBox(
@@ -102,8 +121,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                             borderRadius: BorderRadiusGeometry.circular(99),
                             child: profileState.userData?.imageUrl != null
                                 ? WidgetNetworkImage(
-                                    imageUrl: '${NetworkConsts.baseUrlStorage}'
-                                        '${profileState.userData!.imageUrl!}',
+                                    imageUrl: profileState.userData!.imageUrl,
                                     width: 80,
                                     height: 80,
                                   )
@@ -130,7 +148,8 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                         spreadRadius: 2,
                                       )
                                     ]),
-                                child: const Icon(Icons.edit, size: 16),
+                                child: const Icon(Icons.edit,
+                                    size: 16, color: Colors.black87),
                               ),
                             ),
                           )
@@ -143,8 +162,10 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       children: [
                         Text(
                           profileState.userData?.name ?? '',
-                          style: styleTextBlack(
-                              fontSize: 16, weight: FontWeight.bold),
+                          style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: textColor),
                         ),
                         const SizedBox(width: 12),
                         InkWell(
@@ -157,7 +178,8 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                               shape: BoxShape.circle,
                               color: colorWhite,
                             ),
-                            child: const Icon(Icons.edit, size: 16),
+                            child: const Icon(Icons.edit,
+                                size: 16, color: Colors.black87),
                           ),
                         ),
                       ],
@@ -165,7 +187,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                     const SizedBox(height: 12),
                     Text(
                       profileState.userData?.email ?? '',
-                      style: styleTextBlack(),
+                      style: TextStyle(color: textColor),
                     )
                   ],
                 ),
@@ -182,7 +204,8 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       ),
                       title: Text(
                         'Tambah Kendaraan',
-                        style: styleTextBlack(weight: FontWeight.bold),
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, color: textColor),
                       ),
                       subtitle: Text(
                         'Daftarkan kendaraan baru',
@@ -201,7 +224,8 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       ),
                       title: Text(
                         'Ubah Password',
-                        style: styleTextBlack(weight: FontWeight.bold),
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, color: textColor),
                       ),
                       subtitle: Text(
                         'Ganti password akun Anda',
@@ -225,7 +249,8 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                   ),
                   title: Text(
                     'Cek Histori Emisi Kendaraan',
-                    style: styleTextBlack(weight: FontWeight.bold),
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold, color: textColor),
                   ),
                   subtitle: Text(
                     'Lihat riwayat emisi dari setiap perjalanan',
@@ -251,7 +276,8 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       ),
                       title: Text(
                         'Tentang Aplikasi',
-                        style: styleTextBlack(weight: FontWeight.bold),
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, color: textColor),
                       ),
                       subtitle: Text(
                         'Informasi seputar aplikasi',
@@ -272,10 +298,31 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       ),
                       title: Text(
                         'Bantuan & FAQ',
-                        style: styleTextBlack(weight: FontWeight.bold),
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, color: textColor),
                       ),
                       subtitle: Text(
                         'Pusat bantuan dan pertanyaan umum',
+                        style: styleTextGrey(fontSize: 12),
+                      ),
+                      trailing: const Icon(
+                        Icons.arrow_forward_ios,
+                        size: 20,
+                      ),
+                    ),
+                    ListTile(
+                      onTap: () => ThemeModeBottomSheet.show(context),
+                      leading: const ProfileItemLeading(
+                        icon: Icons.dark_mode_outlined,
+                        color: kPrimaryColor,
+                      ),
+                      title: Text(
+                        'Mode Tampilan',
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, color: textColor),
+                      ),
+                      subtitle: Text(
+                        'Terang, gelap, atau ikuti sistem',
                         style: styleTextGrey(fontSize: 12),
                       ),
                       trailing: const Icon(
@@ -319,7 +366,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       const SizedBox(height: 4),
                       Text(
                         'Keluar dari akun Anda',
-                        style: styleTextBlack(fontSize: 12),
+                        style: TextStyle(fontSize: 12, color: textColor),
                       )
                     ],
                   ),
@@ -345,7 +392,8 @@ class _ProfileWidgetState extends State<ProfileWidget> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor:
+            ThemeCubit.isDarkActive ? const Color(0xFF14162A) : Colors.white,
         child: BlocProvider.value(
           value: context.read<ProfileBloc>(),
           child: EditProfileWidget(

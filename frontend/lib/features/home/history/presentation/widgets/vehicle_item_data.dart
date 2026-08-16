@@ -19,19 +19,25 @@ class HistoryVehicle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final greyColor = isDark ? Colors.white60 : Colors.grey.shade500;
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF14162A) : Colors.white,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            spreadRadius: 1,
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.02),
+                  spreadRadius: 1,
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: Row(
         children: [
@@ -58,7 +64,7 @@ class HistoryVehicle extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadiusGeometry.circular(8),
             child: WidgetNetworkImage(
-              imageUrl: '${NetworkConsts.baseUrlStorage}' '${entity.photo}',
+              imageUrl: entity.photo,
               width: 70,
               height: 50,
             ),
@@ -70,10 +76,10 @@ class HistoryVehicle extends StatelessWidget {
               children: [
                 Text(
                   entity.vehicleName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: Colors.black87,
+                    color: textColor,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -124,7 +130,7 @@ class HistoryVehicle extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   'Rata-rata Harian',
-                  style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
+                  style: TextStyle(fontSize: 10, color: greyColor),
                 ),
                 Row(
                   textBaseline: TextBaseline.alphabetic,
@@ -143,8 +149,7 @@ class HistoryVehicle extends StatelessWidget {
                     const SizedBox(width: 2),
                     Text(
                       'g/hari',
-                      style:
-                          TextStyle(fontSize: 10, color: Colors.grey.shade600),
+                      style: TextStyle(fontSize: 10, color: greyColor),
                     ),
                   ],
                 ),

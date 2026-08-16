@@ -33,8 +33,8 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
 
   @override
   Widget build(BuildContext context) {
-    const Color textPrimary = Color(0xFF1A1A24);
-    const Color textSecondary = Color(0xFF6B7280);
+    final Color textPrimary = UserColors.textPrimary;
+    final Color textSecondary = UserColors.textSecondary;
     const Color activeGreen = Color(0xFF00B050);
     const Color inactiveRed = Color(0xFFFF3B30);
 
@@ -42,7 +42,7 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: UserColors.cardBg,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.grey.shade200),
       ),
@@ -56,8 +56,7 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
                 child: WidgetNetworkImage(
                   width: 56,
                   height: 56,
-                  imageUrl:
-                      '${NetworkConsts.baseUrlStorage}' '${vehicle.photo}',
+                  imageUrl: vehicle.photo,
                 ),
               ),
               const SizedBox(width: 12),
@@ -72,7 +71,7 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
                           Flexible(
                             child: Text(
                               vehicle.plateNumber,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
                                   color: textPrimary),
@@ -87,7 +86,7 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
                             color: textSecondary,
                           ),
                           const SizedBox(width: 8),
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'Pemilik',
                               style: TextStyle(
@@ -103,15 +102,15 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
                           Expanded(
                             child: Text(
                               vehicle.vehicleName,
-                              style: const TextStyle(
-                                  color: textSecondary, fontSize: 13),
+                              style:
+                                  TextStyle(color: textSecondary, fontSize: 13),
                             ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               vehicle.ownerName,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10,
                                 color: textPrimary,
                               ),
@@ -284,21 +283,30 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
           children: [
             Text(
               '$label ',
-              style: styleTextBlack(fontSize: 12, weight: FontWeight.bold)
-                  .copyWith(
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
                 color: valueColor,
               ),
             ),
             Text(
               metric,
-              style: styleTextBlack(fontSize: 12, weight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: UserColors.textPrimary,
+              ),
             ),
           ],
         ),
         const SizedBox(height: 4),
         Text(
           value,
-          style: styleTextBlack(weight: FontWeight.bold, fontSize: 14),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+            color: UserColors.textPrimary,
+          ),
         ),
       ],
     );

@@ -66,7 +66,16 @@ class _LandingScreenState extends State<LandingScreen> {
                 ),
               ),
               const SizedBox(height: 56),
-              SmoothPageIndicator(controller: _controller, count: 3),
+              SmoothPageIndicator(
+                controller: _controller,
+                count: 3,
+                effect: ExpandingDotsEffect(
+                  dotColor: ThemeCubit.isDarkActive
+                      ? Colors.white24
+                      : Colors.grey.shade300,
+                  activeDotColor: kPrimaryColor,
+                ),
+              ),
               Visibility(
                 visible: _page == 2,
                 child: Padding(

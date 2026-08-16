@@ -37,6 +37,15 @@ void main() async {
   ]);
 
   await init();
+
+  // Resolve preferensi mode tampilan dari secure storage SEBELUM runApp(),
+  // supaya build pertama seluruh widget tree (termasuk yang pakai
+  // styleTextBlack()/styleTextGrey() yang tidak reaktif terhadap
+  // Theme.of(context)) langsung dapat warna yang benar - lihat komentar di
+  // ThemeCubit untuk kenapa ini penting.
+  final initialThemeMode = await ThemeCubit.loadInitial();
+  sl.registerSingleton<ThemeCubit>(ThemeCubit(initialThemeMode));
+
   runApp(const MyApp());
 }
 
@@ -53,17 +62,26 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'CEMTrack',
-      theme: appTheme(isDark: false),
-      routerConfig: routes,
-      debugShowCheckedModeBanner: false,
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ],
-      supportedLocales: const [Locale('id', 'ID')],
+    return BlocProvider<ThemeCubit>.value(
+      value: sl<ThemeCubit>(),
+      child: BlocBuilder<ThemeCubit, ThemeMode>(
+        builder: (context, themeMode) {
+          return MaterialApp.router(
+            title: 'CEMTrack',
+            theme: appTheme(isDark: false),
+            darkTheme: appTheme(isDark: true),
+            themeMode: themeMode,
+            routerConfig: routes,
+            debugShowCheckedModeBanner: false,
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+            ],
+            supportedLocales: const [Locale('id', 'ID')],
+          );
+        },
+      ),
     );
   }
 }

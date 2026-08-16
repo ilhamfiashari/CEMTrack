@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
 import '../../domain/entities/vehicle_history_summary_entity.dart';
 
 class EmissionDetailSection extends StatelessWidget {
@@ -19,44 +20,50 @@ class EmissionDetailSection extends StatelessWidget {
     final ch4Percent = total == 0 ? 0.0 : emissions.ch4.value / total;
 
     final n2oPercent = total == 0 ? 0.0 : emissions.n2o.value / total;
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1F2937);
+    final greyColor = isDark ? Colors.white60 : const Color(0xFF6B7280);
 
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF14162A) : Colors.white,
         borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            // ignore: deprecated_member_use
-            color: Colors.black.withOpacity(.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  // ignore: deprecated_member_use
+                  color: Colors.black.withOpacity(.04),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.pie_chart_outline_rounded, size: 18, color: Color(0xFF2336D6)),
-              SizedBox(width: 8),
+              const Icon(Icons.pie_chart_outline_rounded,
+                  size: 18, color: Color(0xFF2336D6)),
+              const SizedBox(width: 8),
               Text(
                 'Rincian Emisi',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF1F2937),
+                  color: textColor,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Rata-rata harian berdasarkan periode yang dipilih',
             style: TextStyle(
               fontSize: 12,
-              color: Color(0xFF6B7280),
+              color: greyColor,
             ),
           ),
           const SizedBox(height: 20),
@@ -94,6 +101,10 @@ class EmissionDetailSection extends StatelessWidget {
     required double percentage,
     required Color color,
   }) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF374151);
+    final valueColor = isDark ? Colors.white : const Color(0xFF111827);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -102,19 +113,19 @@ class EmissionDetailSection extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF374151),
+                  color: textColor,
                 ),
               ),
             ),
             Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF111827),
+                color: valueColor,
               ),
             ),
           ],
@@ -125,7 +136,7 @@ class EmissionDetailSection extends StatelessWidget {
           child: LinearProgressIndicator(
             minHeight: 10,
             value: percentage.clamp(0, 1),
-            backgroundColor: const Color(0xFFE5E7EB),
+            backgroundColor: isDark ? Colors.white12 : const Color(0xFFE5E7EB),
             valueColor: AlwaysStoppedAnimation(color),
           ),
         ),

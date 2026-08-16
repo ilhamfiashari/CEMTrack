@@ -16,6 +16,10 @@ class LandingItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+    final greyColor = isDark ? Colors.white60 : Colors.grey;
+
     return Column(
       children: [
         Row(
@@ -33,7 +37,7 @@ class LandingItemWidget extends StatelessWidget {
         ),
         Text(
           'Carbon Emission Tracking',
-          style: styleTextBlack(),
+          style: TextStyle(color: greyColor),
         ),
         Expanded(
           child: Padding(
@@ -50,7 +54,10 @@ class LandingItemWidget extends StatelessWidget {
             textAlign: TextAlign.center,
             text: TextSpan(
                 text: title,
-                style: styleTextBlack(weight: FontWeight.bold, fontSize: 20),
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 20,
+                    color: textColor),
                 children: [
                   TextSpan(
                     text: ' $primaryTitle',
@@ -66,7 +73,7 @@ class LandingItemWidget extends StatelessWidget {
           child: Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: styleTextBlack(),
+            style: TextStyle(color: greyColor),
           ),
         )
       ],

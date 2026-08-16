@@ -160,10 +160,18 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                                                   tooltipPadding:
                                                       EdgeInsets.zero,
                                                   tooltipMargin: 8,
-                                                  getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                                                  getTooltipItem: (group,
+                                                      groupIndex,
+                                                      rod,
+                                                      rodIndex) {
                                                     return BarTooltipItem(
-                                                      rod.toY.toInt().toString(),
-                                                      styleTextBlack(fontSize: 10, weight: FontWeight.w600),
+                                                      rod.toY
+                                                          .toInt()
+                                                          .toString(),
+                                                      styleTextBlack(
+                                                          fontSize: 10,
+                                                          weight:
+                                                              FontWeight.w600),
                                                     );
                                                   },
                                                 ),
@@ -284,8 +292,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                                             final vehicle = state.history!
                                                 .emisiPerKendaraan![index];
                                             return VehicleWidget(
-                                              percentage:
-                                                  vehicle.persentase,
+                                              percentage: vehicle.persentase,
                                               icon: vehicle.namaKendaraan ==
                                                       'Motor'
                                                   ? Icons.motorcycle_outlined

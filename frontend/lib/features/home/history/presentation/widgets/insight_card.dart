@@ -13,10 +13,12 @@ class InsightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFEEF2FF),
+        color: isDark ? const Color(0xFF1E1B33) : const Color(0xFFEEF2FF),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -71,7 +73,10 @@ class InsightCard extends StatelessWidget {
   TextSpan _buildInsightText() {
     final highlightStyle =
         styleTextPrimary(weight: FontWeight.w700, fontSize: 13);
-    final normalStyle = styleTextBlack(fontSize: 13);
+    final normalStyle = TextStyle(
+        fontSize: 13,
+        color:
+            ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1E232C));
 
     if (insight == null) {
       return TextSpan(

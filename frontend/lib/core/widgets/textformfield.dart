@@ -48,7 +48,11 @@ class WidgetTextformfield extends StatelessWidget {
       obscureText: obscrureText,
       readOnly: readOnly,
       maxLines: maxLines,
-      style: textStyle,
+      // fillColor selalu putih (lihat bawah, tidak ada caller yang mengisi
+      // bgColor) terlepas dari tema aktif - kalau style dibiarkan null di
+      // dark mode, teks yang diketik ikut memakai warna teks tema (putih)
+      // dan jadi tidak kelihatan di atas fill putih ini.
+      style: textStyle ?? const TextStyle(color: Colors.black87),
       decoration: InputDecoration(
         filled: true,
         fillColor: bgColor ?? colorWhite,

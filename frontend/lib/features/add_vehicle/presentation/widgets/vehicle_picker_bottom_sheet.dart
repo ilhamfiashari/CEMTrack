@@ -53,12 +53,16 @@ class _VehiclePickerBottomSheetState extends State<VehiclePickerBottomSheet> {
           maxChildSize: 0.9,
           expand: false,
           builder: (scrollContext, scrollController) {
+            final isDark = ThemeCubit.isDarkActive;
+            final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+
             return SafeArea(
               child: Container(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF14162A) : Colors.white,
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(24)),
                 ),
                 child: Column(
                   children: [
@@ -66,16 +70,17 @@ class _VehiclePickerBottomSheetState extends State<VehiclePickerBottomSheet> {
                       width: 40,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade300,
+                        color: isDark ? Colors.white24 : Colors.grey.shade300,
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
                     const SizedBox(height: 12),
                     Text(
                       'Pilih Kendaraan',
-                      style: styleTextBlack(
+                      style: TextStyle(
                         fontSize: 18,
-                        weight: FontWeight.bold,
+                        fontWeight: FontWeight.bold,
+                        color: textColor,
                       ),
                     ),
                     const SizedBox(height: 4),

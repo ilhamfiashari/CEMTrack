@@ -88,6 +88,9 @@ final sl = GetIt.instance;
 Future init() async {
   // Core
   sl.registerSingleton(DioClient());
+  // ThemeCubit sengaja TIDAK didaftarkan di sini - state awalnya harus
+  // sudah di-resolve dari secure storage sebelum runApp() (lihat main.dart)
+  // supaya build pertama semua widget langsung dapat warna yang benar.
 
   // Data Sources
   sl.registerLazySingleton<AuthRemoteDataSource>(

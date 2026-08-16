@@ -211,12 +211,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: Size.zero,
-        child: AppBar(
-          backgroundColor: colorWhite,
-        ),
+        child: AppBar(),
       ),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
@@ -263,14 +264,16 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 24),
                   Text(
                     'Selamat Datang Kembali',
-                    style:
-                        styleTextBlack(weight: FontWeight.bold, fontSize: 18),
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                        color: textColor),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'Masuk ke akun Anda untuk melanjutkan',
-                    style: styleTextBlack(),
+                    style: TextStyle(color: textColor),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
@@ -279,9 +282,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: _usernameCtr,
                     hint: 'Masukan email anda',
                     keyboardType: TextInputType.emailAddress,
-                    trailing: const Icon(
+                    labelStyle: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: textColor),
+                    textStyle: TextStyle(color: textColor),
+                    trailing: Icon(
                       Icons.email_outlined,
                       size: 16,
+                      color: textColor,
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
@@ -306,6 +315,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: _passwordCtr,
                     hint: 'Masukan password anda',
                     obscure: !_showPassword,
+                    labelStyle: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: textColor),
+                    textStyle: TextStyle(color: textColor),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'field ini harus diisi';
@@ -322,7 +336,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       },
                       child: Icon(
                         _showPassword ? Icons.visibility_off : Icons.visibility,
-                        color: colorBlack,
+                        color: textColor,
                         size: 16,
                       ),
                     ),
@@ -357,7 +371,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           Expanded(
                             child: Text(
                               'Email belum diverifikasi',
-                              style: styleTextBlack(fontSize: 12),
+                              style: TextStyle(fontSize: 12, color: textColor),
                             ),
                           ),
                           TextButton(
@@ -413,22 +427,24 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Container(
                           height: 1,
                           width: double.infinity,
-                          color: Colors.black12,
+                          color: isDark ? Colors.white24 : Colors.black12,
                         ),
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
                           'atau masuk dengan',
-                          style: styleTextBlack(
-                              fontSize: 10, weight: FontWeight.w600),
+                          style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: textColor),
                         ),
                       ),
                       Expanded(
                         child: Container(
                           height: 1,
                           width: double.infinity,
-                          color: Colors.black12,
+                          color: isDark ? Colors.white24 : Colors.black12,
                         ),
                       ),
                     ],
@@ -459,9 +475,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             const SizedBox(width: 16),
                             Text(
                               'Google',
-                              style: styleTextBlack(
-                                weight: FontWeight.bold,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
                                 fontSize: 12,
+                                color: textColor,
                               ),
                             ),
                           ],
@@ -474,7 +491,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       Text(
                         'Belum punya akun? ',
-                        style: styleTextBlack(fontSize: 12),
+                        style: TextStyle(fontSize: 12, color: textColor),
                       ),
                       InkWell(
                         onTap: () {

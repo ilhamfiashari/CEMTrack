@@ -108,9 +108,9 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
 
   @override
   Widget build(BuildContext context) {
-    const Color bgScaffold = Color(0xFFF8F9FB);
-    const Color textPrimary = Color(0xFF1A1A24);
-    const Color textSecondary = Color(0xFF6B7280);
+    final Color bgScaffold = UserColors.background;
+    final Color textPrimary = UserColors.textPrimary;
+    final Color textSecondary = UserColors.textSecondary;
     const Color bluePrimary = Color(0xFF3B41E3);
     const Color activeGreen = Color(0xFF00B050);
     const Color inactiveRed = Color(0xFFFF3B30);
@@ -133,13 +133,13 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                 child: ListView(
                   children: [
                     const SizedBox(height: 24),
-                    const Text('Manajemen Kendaraan',
+                    Text('Manajemen Kendaraan',
                         style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
                             color: textPrimary)),
                     const SizedBox(height: 4),
-                    const Text('Kelola semua kendaraan yang terdaftar',
+                    Text('Kelola semua kendaraan yang terdaftar',
                         style: TextStyle(fontSize: 14, color: textSecondary)),
                     const SizedBox(height: 24),
 
@@ -152,18 +152,18 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                             height: 48,
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: UserColors.cardBg,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: Colors.grey.shade300),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.search, color: textSecondary),
+                                Icon(Icons.search, color: textSecondary),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: TextField(
                                     controller: _controller,
-                                    decoration: const InputDecoration(
+                                    decoration: InputDecoration(
                                       hintText: 'Cari kendaraan...',
                                       hintStyle: TextStyle(
                                           color: textSecondary, fontSize: 14),
@@ -184,7 +184,7 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                             height: 48,
                             width: 48,
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: UserColors.cardBg,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: Colors.grey.shade300),
                             ),
@@ -205,13 +205,15 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                         children: [
                           Text(
                             'Status ',
-                            style: styleTextBlack(weight: FontWeight.bold),
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: UserColors.textPrimary),
                           ),
                           Container(
                             height: 48,
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: UserColors.cardBg,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: Colors.grey.shade300),
                             ),
@@ -219,14 +221,14 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                               child: DropdownButton<String>(
                                 value: selectedFilter,
                                 isExpanded: false,
-                                icon: const Icon(Icons.keyboard_arrow_down,
+                                icon: Icon(Icons.keyboard_arrow_down,
                                     color: textSecondary),
                                 items: ['Semua Status', 'Aktif', 'Nonaktif']
                                     .map((String value) {
                                   return DropdownMenuItem<String>(
                                     value: value,
                                     child: Text(value,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                             fontSize: 13, color: textPrimary)),
                                   );
                                 }).toList(),
@@ -247,13 +249,15 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                           const SizedBox(width: 16),
                           Text(
                             'BBM ',
-                            style: styleTextBlack(weight: FontWeight.bold),
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: UserColors.textPrimary),
                           ),
                           Container(
                             height: 48,
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: UserColors.cardBg,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: Colors.grey.shade300),
                             ),
@@ -261,13 +265,13 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                               child: DropdownButton<String>(
                                 value: selectedFuelFilter,
                                 isExpanded: false,
-                                icon: const Icon(Icons.keyboard_arrow_down,
+                                icon: Icon(Icons.keyboard_arrow_down,
                                     color: textSecondary),
                                 items: _fuelFilterOptions.map((String value) {
                                   return DropdownMenuItem<String>(
                                     value: value,
                                     child: Text(value,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                             fontSize: 13, color: textPrimary)),
                                   );
                                 }).toList(),
@@ -284,13 +288,15 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                           const SizedBox(width: 16),
                           Text(
                             'Urutkan ',
-                            style: styleTextBlack(weight: FontWeight.bold),
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: UserColors.textPrimary),
                           ),
                           Container(
                             height: 48,
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: UserColors.cardBg,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: Colors.grey.shade300),
                             ),
@@ -298,13 +304,13 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                               child: DropdownButton<String>(
                                 value: selectedSort,
                                 isExpanded: false,
-                                icon: const Icon(Icons.keyboard_arrow_down,
+                                icon: Icon(Icons.keyboard_arrow_down,
                                     color: textSecondary),
                                 items: _sortOptions.map((String value) {
                                   return DropdownMenuItem<String>(
                                     value: value,
                                     child: Text(value,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                             fontSize: 13, color: textPrimary)),
                                   );
                                 }).toList(),

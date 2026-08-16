@@ -55,8 +55,8 @@ class SummaryCardWidget extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             title,
-            style: const TextStyle(
-                fontSize: 12, color: DashboardColors.textSecondary),
+            style:
+                TextStyle(fontSize: 12, color: DashboardColors.textSecondary),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -66,7 +66,7 @@ class SummaryCardWidget extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
                 color: DashboardColors.textPrimary,

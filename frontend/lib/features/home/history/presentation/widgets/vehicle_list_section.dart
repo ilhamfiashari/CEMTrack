@@ -21,6 +21,10 @@ class _VehicleListSectionState extends State<VehicleListSection> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final greyColor = isDark ? Colors.white60 : Colors.grey.shade500;
+
     return BlocBuilder<HistoryBloc, HistoryState>(
       builder: (context, state) {
         final vehicles = state.recap?.vehicles ?? [];
@@ -38,10 +42,10 @@ class _VehicleListSectionState extends State<VehicleListSection> {
                     const SizedBox(width: 8),
                     Text(
                       'Kendaraan Anda (${vehicles.length})',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: textColor,
                       ),
                     ),
                   ],
@@ -63,7 +67,7 @@ class _VehicleListSectionState extends State<VehicleListSection> {
               'emisi, namun tidak bisa dipilih untuk memulai tracking baru.',
               style: TextStyle(
                 fontSize: 11,
-                color: Colors.grey.shade500,
+                color: greyColor,
               ),
             ),
             const SizedBox(height: 12),
@@ -110,6 +114,9 @@ class _CompactVehicleCard extends StatelessWidget {
     final accentColor = isBensin ? colorSuccess : kPrimaryColor;
 
     final hasPhoto = entity.photo != null && entity.photo!.isNotEmpty;
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final greyColor = isDark ? Colors.white60 : Colors.grey.shade600;
 
     return GestureDetector(
       onTap: () => context.push(Routes.vehicleHistory, extra: entity.id),
@@ -117,12 +124,12 @@ class _CompactVehicleCard extends StatelessWidget {
         width: 140,
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isDark ? const Color(0xFF14162A) : Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: entity.isActive
                 ? accentColor.withAlpha(120)
-                : Colors.grey.shade200,
+                : (isDark ? Colors.white12 : Colors.grey.shade200),
           ),
         ),
         child: Column(
@@ -132,8 +139,7 @@ class _CompactVehicleCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               child: hasPhoto
                   ? WidgetNetworkImage(
-                      imageUrl:
-                          '${NetworkConsts.baseUrlStorage}${entity.photo}',
+                      imageUrl: entity.photo,
                       width: double.infinity,
                       height: 56,
                     )
@@ -173,16 +179,14 @@ class _CompactVehicleCard extends StatelessWidget {
               entity.plateNumber ?? '-',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87),
+              style: TextStyle(
+                  fontSize: 12, fontWeight: FontWeight.bold, color: textColor),
             ),
             Text(
               entity.vehicleName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 10, color: Colors.grey.shade600),
+              style: TextStyle(fontSize: 10, color: greyColor),
             ),
             const SizedBox(height: 6),
             Container(

@@ -30,6 +30,9 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final textColor =
+        ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1A1A24);
+
     return BlocConsumer<ProfileBloc, ProfileState>(listener: (context, state) {
       if (state.isprofileUpdated) {
         context.pop();
@@ -50,22 +53,24 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                 Center(
                   child: Text(
                     'Edit Profil',
-                    style:
-                        styleTextBlack(weight: FontWeight.bold, fontSize: 16),
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: textColor),
                   ),
                 ),
                 Align(
                   alignment: Alignment.topRight,
                   child: InkWell(
                     onTap: () => context.pop(),
-                    child: const Icon(Icons.close),
+                    child: Icon(Icons.close, color: textColor),
                   ),
                 )
               ],
             ),
             Text(
               'Foto Profil',
-              style: styleTextBlack(weight: FontWeight.bold),
+              style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
             ),
             const SizedBox(height: 8),
             Center(
@@ -101,8 +106,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                                   borderRadius:
                                       BorderRadiusGeometry.circular(99),
                                   child: WidgetNetworkImage(
-                                    imageUrl: '${NetworkConsts.baseUrlStorage}'
-                                        '${widget.user.imageUrl}',
+                                    imageUrl: widget.user.imageUrl,
                                     width: 80,
                                     height: 80,
                                   ),
@@ -134,7 +138,8 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                                   spreadRadius: 2,
                                 )
                               ]),
-                          child: const Icon(Icons.edit, size: 16),
+                          child: const Icon(Icons.edit,
+                              size: 16, color: Colors.black87),
                         ),
                       ),
                     ],
@@ -145,7 +150,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
             const SizedBox(height: 16),
             Text(
               'Nama Lengkap',
-              style: styleTextBlack(weight: FontWeight.bold),
+              style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
             ),
             const SizedBox(height: 8),
             WidgetTextformfield(

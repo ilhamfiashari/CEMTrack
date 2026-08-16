@@ -90,12 +90,12 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
       decoration: BoxDecoration(
         color: UserColors.background,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: UserColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Detail Emisi Pengguna',
             style: TextStyle(
                 fontWeight: FontWeight.bold,
@@ -166,7 +166,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
             },
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Riwayat Emisi Perjalanan',
             style: TextStyle(
                 fontWeight: FontWeight.bold,
@@ -187,7 +187,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
       decoration: BoxDecoration(
         color: UserColors.cardBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: UserColors.border),
       ),
       child: Row(
         children: [
@@ -206,7 +206,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 12, color: UserColors.textSecondary)),
                 const SizedBox(height: 2),
                 Text(
@@ -235,7 +235,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
       decoration: BoxDecoration(
         color: UserColors.cardBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: UserColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,7 +262,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
                       child: LinearProgressIndicator(
                         value: pct / 100,
                         minHeight: 10,
-                        backgroundColor: Colors.grey.shade200,
+                        backgroundColor: UserColors.border,
                         color: color,
                       ),
                     ),
@@ -317,7 +317,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
       decoration: BoxDecoration(
         color: UserColors.cardBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: UserColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -347,7 +347,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(label,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 13, color: UserColors.textSecondary)),
                   ),
                   Text(value,
@@ -381,8 +381,8 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
     }
 
     if (_trips.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
         child: Text('Belum ada riwayat perjalanan.',
             style: TextStyle(color: UserColors.textSecondary, fontSize: 12)),
       );
@@ -423,7 +423,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
                 decoration: BoxDecoration(
                   color: UserColors.cardBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.grey.shade200),
+                  border: Border.all(color: UserColors.border),
                 ),
                 child: Text(
                   'Tidak ada perjalanan yang cocok dengan pencarian/filter.',
@@ -447,7 +447,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
                 decoration: BoxDecoration(
                   color: UserColors.cardBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.grey.shade200),
+                  border: Border.all(color: UserColors.border),
                 ),
                 // Tabel kustom (bukan DataTable) supaya setiap kolom
                 // benar-benar meregang mengisi lebar penuh kartu via
@@ -494,16 +494,16 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
         hintText: 'Cari rute atau kendaraan...',
         hintStyle: const TextStyle(fontSize: 13),
         prefixIcon:
-            const Icon(Icons.search, size: 18, color: UserColors.textSecondary),
+            Icon(Icons.search, size: 18, color: UserColors.textSecondary),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderSide: BorderSide(color: UserColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderSide: BorderSide(color: UserColors.border),
         ),
       ),
     );
@@ -514,7 +514,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
       width: isNarrow ? double.infinity : null,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey.shade300),
+        border: Border.all(color: UserColors.border),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String?>(
@@ -522,7 +522,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
           isDense: true,
           isExpanded: isNarrow,
           icon: const Icon(Icons.keyboard_arrow_down, size: 18),
-          style: const TextStyle(fontSize: 13, color: UserColors.textPrimary),
+          style: TextStyle(fontSize: 13, color: UserColors.textPrimary),
           hint: const Text('Semua Kendaraan', style: TextStyle(fontSize: 13)),
           items: [
             const DropdownMenuItem<String?>(
@@ -573,7 +573,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
       decoration: BoxDecoration(
         color: UserColors.cardBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: UserColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -582,7 +582,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(trip.date ?? '-',
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: UserColors.textSecondary)),
@@ -591,7 +591,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
                     textAlign: TextAlign.right,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: UserColors.textPrimary)),
@@ -600,8 +600,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
           ),
           const SizedBox(height: 6),
           Text(trip.route,
-              style:
-                  const TextStyle(fontSize: 13, color: UserColors.textPrimary),
+              style: TextStyle(fontSize: 13, color: UserColors.textPrimary),
               maxLines: 2,
               overflow: TextOverflow.ellipsis),
           const SizedBox(height: 12),
@@ -664,8 +663,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label,
-              style: const TextStyle(
-                  fontSize: 10, color: UserColors.textSecondary)),
+              style: TextStyle(fontSize: 10, color: UserColors.textSecondary)),
           const SizedBox(height: 2),
           Text(value,
               style: TextStyle(
@@ -679,10 +677,10 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
+        color: UserColors.background,
+        border: Border(bottom: BorderSide(color: UserColors.border)),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Expanded(flex: 2, child: Text('Tanggal', style: _headerStyle)),
           Expanded(flex: 3, child: Text('Rute', style: _headerStyle)),
@@ -716,8 +714,8 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: isEven ? Colors.grey.shade50 : UserColors.cardBg,
-        border: Border(bottom: BorderSide(color: Colors.grey.shade100)),
+        color: isEven ? UserColors.background : UserColors.cardBg,
+        border: Border(bottom: BorderSide(color: UserColors.border)),
       ),
       child: Row(
         children: [
@@ -833,18 +831,17 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
           ? BoxDecoration(
               color: UserColors.cardBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: UserColors.border),
             )
           : BoxDecoration(
-              border: Border(top: BorderSide(color: Colors.grey.shade200)),
+              border: Border(top: BorderSide(color: UserColors.border)),
             ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             'Halaman ${currentPage + 1} dari $totalPages',
-            style:
-                const TextStyle(fontSize: 12, color: UserColors.textSecondary),
+            style: TextStyle(fontSize: 12, color: UserColors.textSecondary),
           ),
           Row(
             children: [
@@ -872,6 +869,6 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
   }
 }
 
-const _headerStyle = TextStyle(
+final _headerStyle = TextStyle(
     fontSize: 12, fontWeight: FontWeight.bold, color: UserColors.textPrimary);
-const _cellStyle = TextStyle(fontSize: 12, color: UserColors.textPrimary);
+final _cellStyle = TextStyle(fontSize: 12, color: UserColors.textPrimary);

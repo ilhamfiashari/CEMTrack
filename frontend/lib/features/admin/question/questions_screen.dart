@@ -27,20 +27,21 @@ class _QuestionScreenState extends State<QuestionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFC),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFAFAFC),
         elevation: 0,
         centerTitle: false,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF1E232C)),
+          icon: Icon(Icons.arrow_back, color: textColor),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
+        title: Text(
           'Edit Bantuan & FAQ',
           style: TextStyle(
-            color: Color(0xFF1E232C),
+            color: textColor,
             fontSize: 18,
             fontWeight: FontWeight.w700,
           ),
@@ -114,10 +115,10 @@ class _QuestionScreenState extends State<QuestionScreen> {
                       children: [
                         _buildHeaderBanner(),
                         const SizedBox(height: 24),
-                        const Text(
+                        Text(
                           'Daftar FAQ',
                           style: TextStyle(
-                            color: Color(0xFF1E232C),
+                            color: textColor,
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
                           ),
@@ -213,10 +214,13 @@ class _QuestionScreenState extends State<QuestionScreen> {
   }
 
   Widget _buildHeaderBanner() {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF6F6FF),
+        color: isDark ? const Color(0xFF1E1B33) : const Color(0xFFF6F6FF),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -224,8 +228,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
         children: [
           Container(
             padding: const EdgeInsets.all(8),
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF14162A) : Colors.white,
               shape: BoxShape.circle,
             ),
             child: Container(
@@ -242,23 +246,23 @@ class _QuestionScreenState extends State<QuestionScreen> {
             ),
           ),
           const SizedBox(width: 16),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Kelola pertanyaan & jawaban',
                   style: TextStyle(
-                    color: Color(0xFF1E232C),
+                    color: textColor,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   'Tambah, ubah, atau hapus FAQ yang\nsering ditanyakan pengguna.',
                   style: TextStyle(
-                    color: Color(0xFF8391A1),
+                    color: isDark ? Colors.white60 : const Color(0xFF8391A1),
                     fontSize: 12,
                     height: 1.4,
                   ),
@@ -276,6 +280,10 @@ class _QuestionScreenState extends State<QuestionScreen> {
     required int index,
     required QuestionData faq,
   }) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+    final greyColor = isDark ? Colors.white60 : const Color(0xFF8391A1);
+
     return Dismissible(
       key: key,
       direction: DismissDirection.endToStart,
@@ -338,28 +346,30 @@ class _QuestionScreenState extends State<QuestionScreen> {
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: isDark ? const Color(0xFF14162A) : Colors.white,
             borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.02),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.02),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ReorderableDragStartListener(
                 index: index,
-                child: const Padding(
-                  padding: EdgeInsets.only(top: 2.0),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2.0),
                   child: MouseRegion(
                     cursor: SystemMouseCursors.grab,
                     child: Icon(
                       Icons.format_list_bulleted_rounded,
-                      color: Color(0xFFC7C9D9),
+                      color: greyColor,
                       size: 20,
                     ),
                   ),
@@ -372,8 +382,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
                   children: [
                     Text(
                       faq.title,
-                      style: const TextStyle(
-                        color: Color(0xFF1E232C),
+                      style: TextStyle(
+                        color: textColor,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
@@ -381,8 +391,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
                     const SizedBox(height: 6),
                     Text(
                       faq.description,
-                      style: const TextStyle(
-                        color: Color(0xFF8391A1),
+                      style: TextStyle(
+                        color: greyColor,
                         fontSize: 12,
                         height: 1.4,
                       ),
@@ -391,11 +401,11 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              const Padding(
-                padding: EdgeInsets.only(top: 8.0),
+              Padding(
+                padding: const EdgeInsets.only(top: 8.0),
                 child: Icon(
                   Icons.chevron_right_rounded,
-                  color: Color(0xFF8391A1),
+                  color: greyColor,
                   size: 20,
                 ),
               ),

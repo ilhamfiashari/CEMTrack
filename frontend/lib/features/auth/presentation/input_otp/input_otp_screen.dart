@@ -22,12 +22,13 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textColor =
+        ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1E232C);
+
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: Size.zero,
-        child: AppBar(
-          backgroundColor: colorWhite,
-        ),
+        child: AppBar(),
       ),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
@@ -55,14 +56,16 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
                   const SizedBox(height: 24),
                   Text(
                     'Masukan Kode OTP',
-                    style:
-                        styleTextBlack(weight: FontWeight.bold, fontSize: 18),
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                        color: textColor),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'Kami telah mengirimkan kode OTP ke email anda',
-                    style: styleTextBlack(),
+                    style: TextStyle(color: textColor),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),

@@ -7,12 +7,17 @@ class HistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+
     return Card(
-      color: colorWhite,
-      shadowColor: Colors.black12,
-      elevation: 6,
+      color: isDark ? const Color(0xFF14162A) : colorWhite,
+      shadowColor: isDark ? Colors.transparent : Colors.black12,
+      elevation: isDark ? 0 : 6,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadiusGeometry.circular(8),
+        side: isDark
+            ? BorderSide(color: Colors.white.withAlpha(20))
+            : BorderSide.none,
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),

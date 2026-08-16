@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
 import '../../domain/entities/vehicle_history_summary_entity.dart';
 
 class EmissionAggregateCards extends StatelessWidget {
@@ -15,33 +16,38 @@ class EmissionAggregateCards extends StatelessWidget {
   Widget build(BuildContext context) {
     final totalEmission =
         emissions.co2.value + emissions.ch4.value + emissions.n2o.value;
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1F2937);
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF14162A) : Colors.white,
         borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withOpacity(.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.summarize_outlined, size: 18, color: Color(0xFF2336D6)),
-              SizedBox(width: 8),
+              const Icon(Icons.summarize_outlined,
+                  size: 18, color: Color(0xFF2336D6)),
+              const SizedBox(width: 8),
               Text(
                 'Ringkasan Rata-rata Harian',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF1F2937),
+                  color: textColor,
                 ),
               ),
             ],
@@ -92,11 +98,17 @@ class EmissionAggregateCards extends StatelessWidget {
     required Color color,
     required IconData icon,
   }) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF374151);
+    final valueColor = isDark ? Colors.white : const Color(0xFF111827);
+    final greyColor = isDark ? Colors.white60 : const Color(0xFF9CA3AF);
+
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          border: Border.all(color: Colors.black12, width: 1),
+          border: Border.all(
+              color: isDark ? Colors.white12 : Colors.black12, width: 1),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Column(
@@ -114,27 +126,27 @@ class EmissionAggregateCards extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF374151),
+                color: textColor,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF111827),
+                color: valueColor,
               ),
             ),
             const SizedBox(height: 2),
             Text(
               unit,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
-                color: Color(0xFF9CA3AF),
+                color: greyColor,
               ),
             ),
           ],

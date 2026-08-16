@@ -80,12 +80,12 @@ class _VehicleEmissionDetailWidgetState
       decoration: BoxDecoration(
         color: UserColors.background,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: UserColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Detail Emisi Kendaraan',
             style: TextStyle(
                 fontWeight: FontWeight.bold,
@@ -156,7 +156,7 @@ class _VehicleEmissionDetailWidgetState
             },
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Riwayat Emisi Perjalanan',
             style: TextStyle(
                 fontWeight: FontWeight.bold,
@@ -177,7 +177,7 @@ class _VehicleEmissionDetailWidgetState
       decoration: BoxDecoration(
         color: UserColors.cardBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: UserColors.border),
       ),
       child: Row(
         children: [
@@ -196,7 +196,7 @@ class _VehicleEmissionDetailWidgetState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 12, color: UserColors.textSecondary)),
                 const SizedBox(height: 2),
                 Text(
@@ -225,7 +225,7 @@ class _VehicleEmissionDetailWidgetState
       decoration: BoxDecoration(
         color: UserColors.cardBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: UserColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -252,7 +252,7 @@ class _VehicleEmissionDetailWidgetState
                       child: LinearProgressIndicator(
                         value: pct / 100,
                         minHeight: 10,
-                        backgroundColor: Colors.grey.shade200,
+                        backgroundColor: UserColors.border,
                         color: color,
                       ),
                     ),
@@ -310,7 +310,7 @@ class _VehicleEmissionDetailWidgetState
       decoration: BoxDecoration(
         color: UserColors.cardBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: UserColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -336,7 +336,7 @@ class _VehicleEmissionDetailWidgetState
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(label,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 13, color: UserColors.textSecondary)),
                   ),
                   Text(value,
@@ -370,8 +370,8 @@ class _VehicleEmissionDetailWidgetState
     }
 
     if (_trips.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
         child: Text('Belum ada riwayat perjalanan.',
             style: TextStyle(color: UserColors.textSecondary, fontSize: 12)),
       );
@@ -408,7 +408,7 @@ class _VehicleEmissionDetailWidgetState
                 decoration: BoxDecoration(
                   color: UserColors.cardBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.grey.shade200),
+                  border: Border.all(color: UserColors.border),
                 ),
                 child: Text(
                   'Tidak ada perjalanan yang cocok dengan pencarian.',
@@ -432,7 +432,7 @@ class _VehicleEmissionDetailWidgetState
                 decoration: BoxDecoration(
                   color: UserColors.cardBg,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.grey.shade200),
+                  border: Border.all(color: UserColors.border),
                 ),
                 child: Column(
                   children: [
@@ -467,16 +467,16 @@ class _VehicleEmissionDetailWidgetState
         hintText: 'Cari rute...',
         hintStyle: const TextStyle(fontSize: 13),
         prefixIcon:
-            const Icon(Icons.search, size: 18, color: UserColors.textSecondary),
+            Icon(Icons.search, size: 18, color: UserColors.textSecondary),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderSide: BorderSide(color: UserColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderSide: BorderSide(color: UserColors.border),
         ),
       ),
     );
@@ -489,20 +489,19 @@ class _VehicleEmissionDetailWidgetState
       decoration: BoxDecoration(
         color: UserColors.cardBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: UserColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(trip.date ?? '-',
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: UserColors.textSecondary)),
           const SizedBox(height: 6),
           Text(trip.route,
-              style:
-                  const TextStyle(fontSize: 13, color: UserColors.textPrimary),
+              style: TextStyle(fontSize: 13, color: UserColors.textPrimary),
               maxLines: 2,
               overflow: TextOverflow.ellipsis),
           const SizedBox(height: 12),
@@ -565,8 +564,7 @@ class _VehicleEmissionDetailWidgetState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label,
-              style: const TextStyle(
-                  fontSize: 10, color: UserColors.textSecondary)),
+              style: TextStyle(fontSize: 10, color: UserColors.textSecondary)),
           const SizedBox(height: 2),
           Text(value,
               style: TextStyle(
@@ -580,10 +578,10 @@ class _VehicleEmissionDetailWidgetState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
+        color: UserColors.background,
+        border: Border(bottom: BorderSide(color: UserColors.border)),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Expanded(flex: 2, child: Text('Tanggal', style: _headerStyle)),
           Expanded(flex: 4, child: Text('Rute', style: _headerStyle)),
@@ -616,8 +614,8 @@ class _VehicleEmissionDetailWidgetState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: isEven ? Colors.grey.shade50 : UserColors.cardBg,
-        border: Border(bottom: BorderSide(color: Colors.grey.shade100)),
+        color: isEven ? UserColors.background : UserColors.cardBg,
+        border: Border(bottom: BorderSide(color: UserColors.border)),
       ),
       child: Row(
         children: [
@@ -726,18 +724,17 @@ class _VehicleEmissionDetailWidgetState
           ? BoxDecoration(
               color: UserColors.cardBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: UserColors.border),
             )
           : BoxDecoration(
-              border: Border(top: BorderSide(color: Colors.grey.shade200)),
+              border: Border(top: BorderSide(color: UserColors.border)),
             ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             'Halaman ${currentPage + 1} dari $totalPages',
-            style:
-                const TextStyle(fontSize: 12, color: UserColors.textSecondary),
+            style: TextStyle(fontSize: 12, color: UserColors.textSecondary),
           ),
           Row(
             children: [
@@ -765,6 +762,6 @@ class _VehicleEmissionDetailWidgetState
   }
 }
 
-const _headerStyle = TextStyle(
+final _headerStyle = TextStyle(
     fontSize: 12, fontWeight: FontWeight.bold, color: UserColors.textPrimary);
-const _cellStyle = TextStyle(fontSize: 12, color: UserColors.textPrimary);
+final _cellStyle = TextStyle(fontSize: 12, color: UserColors.textPrimary);

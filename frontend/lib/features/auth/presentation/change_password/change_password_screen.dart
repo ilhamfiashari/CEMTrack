@@ -31,12 +31,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textColor =
+        ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1E232C);
+
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: Size.zero,
-        child: AppBar(
-          backgroundColor: colorWhite,
-        ),
+        child: AppBar(),
       ),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
@@ -72,14 +73,16 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     const SizedBox(height: 24),
                     Text(
                       'Atur Ulang Password',
-                      style:
-                          styleTextBlack(weight: FontWeight.bold, fontSize: 18),
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          color: textColor),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'Buat password baru yang kuat dan mudah anda ingat',
-                      style: styleTextBlack(),
+                      style: TextStyle(color: textColor),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 32),
@@ -102,6 +105,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       controller: _passwordCtr,
                       hint: 'Masukan password baru',
                       obscure: !_showPassword,
+                      labelStyle: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: textColor),
+                      textStyle: TextStyle(color: textColor),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'field ini harus diisi';
@@ -133,7 +141,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           _showPassword
                               ? Icons.visibility_off
                               : Icons.visibility,
-                          color: colorBlack,
+                          color: textColor,
                           size: 16,
                         ),
                       ),
@@ -207,6 +215,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       controller: _confirmPasswordCtr,
                       hint: 'Konfirmasi password baru',
                       obscure: !_showConfirmPassword,
+                      labelStyle: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: textColor),
+                      textStyle: TextStyle(color: textColor),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'field ini harus diisi';
@@ -225,7 +238,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           _showConfirmPassword
                               ? Icons.visibility_off
                               : Icons.visibility,
-                          color: colorBlack,
+                          color: textColor,
                           size: 16,
                         ),
                       ),

@@ -19,12 +19,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textColor =
+        ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1E232C);
+
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: Size.zero,
-        child: AppBar(
-          backgroundColor: colorWhite,
-        ),
+        child: AppBar(),
       ),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
@@ -56,14 +57,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       const SizedBox(height: 24),
                       Text(
                         'Lupa Password',
-                        style: styleTextBlack(
-                            weight: FontWeight.bold, fontSize: 18),
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                            color: textColor),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'Tenang, Kami siap membantu anda mengatur ulang password',
-                        style: styleTextBlack(),
+                        style: TextStyle(color: textColor),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 32),
@@ -83,13 +86,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       const SizedBox(height: 16),
                       Text(
                         'Masukan Email Anda',
-                        style: styleTextBlack(
-                            weight: FontWeight.bold, fontSize: 16),
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            color: textColor),
                       ),
                       Text(
                         'Kami akan mengirimkan kode OTP untuk mengatur ulang password ke email Anda',
                         textAlign: TextAlign.center,
-                        style: styleTextBlack(),
+                        style: TextStyle(color: textColor),
                       ),
                       const SizedBox(height: 32),
                       LabeledTextformfield(
@@ -97,9 +102,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         controller: _emailCtr,
                         hint: 'Masukan email anda',
                         keyboardType: TextInputType.emailAddress,
-                        trailing: const Icon(
+                        labelStyle: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: textColor),
+                        textStyle: TextStyle(color: textColor),
+                        trailing: Icon(
                           Icons.email_outlined,
                           size: 16,
+                          color: textColor,
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {

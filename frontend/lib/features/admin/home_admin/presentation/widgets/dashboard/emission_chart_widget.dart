@@ -27,7 +27,7 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
         return Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: DashboardColors.cardBackground,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: Colors.grey.shade200),
           ),
@@ -92,7 +92,7 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
               const SizedBox(height: 32),
 
               // Label (Kg)
-              const Text(
+              Text(
                 '(Kg)',
                 style: TextStyle(
                     fontSize: 12,
@@ -267,7 +267,7 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
                   padding: const EdgeInsets.only(top: 8.0),
                   child: Text(
                     chartData.labels[value.toInt()],
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: DashboardColors.textSecondary,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
@@ -285,7 +285,7 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
               getTitlesWidget: (double value, TitleMeta meta) {
                 return Text(
                   _formatAxisValue(value, interval),
-                  style: const TextStyle(
+                  style: TextStyle(
                       color: DashboardColors.textSecondary, fontSize: 10),
                 );
               },

@@ -92,7 +92,7 @@ class DioClient {
       throw Exception(e.toString());
     }
   }
-  
+
   /// Mengirim permintaan PATCH dengan konten body JSON.
   ///
   /// Menggunakan token bearer yang tersimpan untuk autentikasi dan mengembalikan data respons.
@@ -110,7 +110,10 @@ class DioClient {
         headers: {HttpHeaders.authorizationHeader: 'Bearer $token'},
       );
 
-      final response = await _dio.patch(endpoint, data: body, options: options,
+      final response = await _dio.patch(
+        endpoint,
+        data: body,
+        options: options,
         cancelToken: cancelToken,
       );
       return response.data;

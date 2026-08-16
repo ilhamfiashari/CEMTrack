@@ -12,10 +12,13 @@ class HeaderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      color: colorWhite,
+      color: isDark ? colorBlackSolid : colorWhite,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -25,12 +28,15 @@ class HeaderWidget extends StatelessWidget {
               children: [
                 Text(
                   'Pengukuran Emisi',
-                  style: styleTextBlack(weight: FontWeight.w600, fontSize: 20),
+                  style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 20,
+                      color: textColor),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Siap untuk memulai perjalanan',
-                  style: styleTextBlack(),
+                  style: TextStyle(color: textColor),
                 ),
               ],
             ),
@@ -43,20 +49,22 @@ class HeaderWidget extends StatelessWidget {
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: const BoxDecoration(
-                    color: colorWhite,
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF14162A) : colorWhite,
                     shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black12,
-                        blurRadius: 6,
-                        spreadRadius: 1,
-                      ),
-                    ],
+                    boxShadow: isDark
+                        ? null
+                        : const [
+                            BoxShadow(
+                              color: Colors.black12,
+                              blurRadius: 6,
+                              spreadRadius: 1,
+                            ),
+                          ],
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.notifications_none_rounded,
-                    color: colorBlack,
+                    color: textColor,
                   ),
                 ),
                 if (unreadNotificationCount > 0)

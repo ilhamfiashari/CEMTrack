@@ -12,8 +12,11 @@ class ConfirmationDialogWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1A1A24);
+
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? const Color(0xFF14162A) : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadiusGeometry.circular(16),
       ),
@@ -37,12 +40,13 @@ class ConfirmationDialogWidget extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'Perhatian!',
-              style: styleTextBlack(weight: FontWeight.bold, fontSize: 18),
+              style: TextStyle(
+                  fontWeight: FontWeight.bold, fontSize: 18, color: textColor),
             ),
             const SizedBox(height: 8),
             Text(
               content,
-              style: styleTextBlack(),
+              style: TextStyle(color: textColor),
             ),
             const SizedBox(height: 32),
             WidgetElevatedButton(

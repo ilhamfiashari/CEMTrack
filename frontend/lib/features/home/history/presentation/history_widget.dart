@@ -27,8 +27,10 @@ class _HistoryWidgetState extends State<HistoryWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: isDark ? colorBlackSolid : const Color(0xFFF8FAFC),
       appBar: AppBar(
         backgroundColor: const Color(0xFF0A369D),
         elevation: 0,
@@ -120,14 +122,19 @@ class _HistoryWidgetState extends State<HistoryWidget> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Icon(Icons.info_outline,
-                              size: 16, color: Colors.grey.shade600),
+                              size: 16,
+                              color: isDark
+                                  ? Colors.grey.shade400
+                                  : Colors.grey.shade600),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'Nilai emisi merupakan rata-rata per hari berdasarkan perjalanan Anda.',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey.shade600,
+                                color: isDark
+                                    ? Colors.grey.shade400
+                                    : Colors.grey.shade600,
                               ),
                             ),
                           ),

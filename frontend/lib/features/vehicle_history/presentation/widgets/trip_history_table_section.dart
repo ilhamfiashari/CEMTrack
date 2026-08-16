@@ -62,6 +62,12 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final greyColor = isDark ? Colors.white60 : Colors.grey.shade500;
+    final fieldBg = isDark ? const Color(0xFF1B1D33) : const Color(0xFFF5F7FB);
+    final fieldBorder = isDark ? Colors.white24 : Colors.grey.shade200;
+
     return BlocBuilder<VehicleTripHistoryBloc, VehicleTripHistoryState>(
       builder: (context, state) {
         final hasFilter = state.search.isNotEmpty ||
@@ -72,15 +78,17 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: isDark ? const Color(0xFF14162A) : Colors.white,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.03),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.03),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,13 +105,13 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                         color: kPrimaryColor, size: 18),
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Riwayat Perjalanan',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: textColor,
                       ),
                     ),
                   ),
@@ -112,7 +120,7 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
               const SizedBox(height: 4),
               Text(
                 'Jam mulai/selesai, jarak, dan emisi CO2/CH4/N2O per perjalanan',
-                style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                style: TextStyle(fontSize: 11, color: greyColor),
               ),
               const SizedBox(height: 12),
 
@@ -124,25 +132,24 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                       height: 40,
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF5F7FB),
+                        color: fieldBg,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.grey.shade200),
+                        border: Border.all(color: fieldBorder),
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.search,
-                              size: 18, color: Colors.grey.shade500),
+                          Icon(Icons.search, size: 18, color: greyColor),
                           const SizedBox(width: 8),
                           Expanded(
                             child: TextField(
                               controller: _searchCtrl,
-                              style: const TextStyle(fontSize: 12),
+                              style: TextStyle(fontSize: 12, color: textColor),
                               decoration: InputDecoration(
                                 isCollapsed: true,
                                 border: InputBorder.none,
                                 hintText: 'Cari tanggal (mis. 2026-08)',
-                                hintStyle: TextStyle(
-                                    fontSize: 12, color: Colors.grey.shade400),
+                                hintStyle:
+                                    TextStyle(fontSize: 12, color: greyColor),
                               ),
                               onSubmitted: (value) {
                                 context.read<VehicleTripHistoryBloc>().add(
@@ -168,20 +175,19 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                       decoration: BoxDecoration(
                         color: state.startDate != null
                             ? kPrimaryColor.withAlpha(25)
-                            : const Color(0xFFF5F7FB),
+                            : fieldBg,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: state.startDate != null
                               ? kPrimaryColor
-                              : Colors.grey.shade200,
+                              : fieldBorder,
                         ),
                       ),
                       child: Icon(
                         Icons.date_range_outlined,
                         size: 18,
-                        color: state.startDate != null
-                            ? kPrimaryColor
-                            : Colors.grey.shade500,
+                        color:
+                            state.startDate != null ? kPrimaryColor : greyColor,
                       ),
                     ),
                   ),
@@ -198,8 +204,7 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                           '${DateFormat('d MMM yyyy').format(state.startDate!)}'
                           ' - '
                           '${DateFormat('d MMM yyyy').format(state.endDate!)}',
-                          style: TextStyle(
-                              fontSize: 11, color: Colors.grey.shade600),
+                          style: TextStyle(fontSize: 11, color: greyColor),
                         ),
                       )
                     else
@@ -246,6 +251,15 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
   static const Color _n2oColor = Color(0xFF673AB7);
 
   Widget _buildTable(VehicleTripHistoryState state) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final greyColor = isDark ? Colors.white60 : Colors.grey.shade500;
+    final grey600 = isDark ? Colors.white60 : Colors.grey.shade600;
+    final grey700 = isDark ? Colors.white70 : Colors.grey.shade700;
+    final rowAltColor =
+        isDark ? const Color(0xFF1B1D33) : const Color(0xFFF8F9FB);
+    final rowBorder = isDark ? Colors.white12 : Colors.grey.shade100;
+
     return Stack(
       children: [
         Column(
@@ -254,7 +268,7 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: kPrimaryColor.withAlpha(15),
+                color: kPrimaryColor.withAlpha(isDark ? 30 : 15),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -277,7 +291,7 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                 child: Center(
                   child: Text(
                     'Tidak ada data perjalanan pada rentang ini.',
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+                    style: TextStyle(fontSize: 12, color: greyColor),
                   ),
                 ),
               )
@@ -292,10 +306,11 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   decoration: BoxDecoration(
-                    color:
-                        index.isEven ? Colors.white : const Color(0xFFF8F9FB),
+                    color: index.isEven
+                        ? (isDark ? const Color(0xFF14162A) : Colors.white)
+                        : rowAltColor,
                     border: Border(
-                      bottom: BorderSide(color: Colors.grey.shade100),
+                      bottom: BorderSide(color: rowBorder),
                     ),
                   ),
                   child: Column(
@@ -311,10 +326,10 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                               children: [
                                 Text(
                                   trip.dateLabel,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.black87,
+                                    color: textColor,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -322,9 +337,8 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                                   hasTimeRange
                                       ? '${trip.startTime} - ${trip.endTime}'
                                       : 'Dicatat ${trip.recordedTime}',
-                                  style: TextStyle(
-                                      fontSize: 11,
-                                      color: Colors.grey.shade500),
+                                  style:
+                                      TextStyle(fontSize: 11, color: greyColor),
                                 ),
                               ],
                             ),
@@ -334,24 +348,25 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                             child: Text(
                               trip.distanceKm.toStringAsFixed(2),
                               textAlign: TextAlign.right,
-                              style: TextStyle(
-                                  fontSize: 12, color: Colors.grey.shade700),
+                              style: TextStyle(fontSize: 12, color: grey700),
                             ),
                           ),
                         ],
                       ),
-                      if (trip.startLocationName != null || trip.endLocationName != null) ...[
+                      if (trip.startLocationName != null ||
+                          trip.endLocationName != null) ...[
                         const SizedBox(height: 6),
                         Row(
                           children: [
-                            Icon(Icons.route_outlined, size: 12, color: Colors.grey.shade500),
+                            Icon(Icons.route_outlined,
+                                size: 12, color: greyColor),
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(
                                 '${trip.startLocationName ?? '-'} → ${trip.endLocationName ?? '-'}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                                style: TextStyle(fontSize: 11, color: grey600),
                               ),
                             ),
                           ],
@@ -370,13 +385,11 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          Icon(Icons.speed_rounded,
-                              size: 13, color: Colors.grey.shade500),
+                          Icon(Icons.speed_rounded, size: 13, color: greyColor),
                           const SizedBox(width: 3),
                           Text(
                             '${trip.avgSpeedKmh.toStringAsFixed(1)} km/j',
-                            style: TextStyle(
-                                fontSize: 11, color: Colors.grey.shade600),
+                            style: TextStyle(fontSize: 11, color: grey600),
                           ),
                           const SizedBox(width: 8),
                           _trafficBadge(trip.trafficCondition),
@@ -391,7 +404,8 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
         if (state.isLoading)
           Positioned.fill(
             child: Container(
-              color: Colors.white.withValues(alpha: 0.6),
+              color:
+                  (isDark ? Colors.black : Colors.white).withValues(alpha: 0.6),
               child: const Center(
                 child: SizedBox(
                   width: 22,
@@ -469,7 +483,11 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
       children: [
         Text(
           '${page.total} data - Halaman ${page.currentPage}/${page.lastPage}',
-          style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+          style: TextStyle(
+              fontSize: 11,
+              color: ThemeCubit.isDarkActive
+                  ? Colors.white60
+                  : Colors.grey.shade500),
         ),
         Row(
           children: [
@@ -505,6 +523,8 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
     required bool enabled,
     required VoidCallback onTap,
   }) {
+    final isDark = ThemeCubit.isDarkActive;
+
     return InkWell(
       onTap: enabled ? onTap : null,
       borderRadius: BorderRadius.circular(8),
@@ -512,11 +532,16 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
         width: 28,
         height: 28,
         decoration: BoxDecoration(
-          color: enabled ? kPrimaryColor : Colors.grey.shade100,
+          color: enabled
+              ? kPrimaryColor
+              : (isDark ? const Color(0xFF1B1D33) : Colors.grey.shade100),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Icon(icon,
-            size: 18, color: enabled ? Colors.white : Colors.grey.shade400),
+            size: 18,
+            color: enabled
+                ? Colors.white
+                : (isDark ? Colors.white24 : Colors.grey.shade400)),
       ),
     );
   }

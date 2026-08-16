@@ -24,10 +24,10 @@ class HeaderSection extends StatelessWidget {
             final greeting = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Selamat datang,',
+                Text('Selamat datang,',
                     style: TextStyle(
                         fontSize: 16, color: DashboardColors.textPrimary)),
-                const Text('Admin',
+                Text('Admin',
                     style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
@@ -35,7 +35,7 @@ class HeaderSection extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   'Pantau analisis emisi dan aktivitas pengguna',
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 14, color: DashboardColors.textSecondary),
                   maxLines: isMobile ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
@@ -76,7 +76,7 @@ class HeaderSection extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: DashboardColors.cardBackground,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Colors.grey.shade300),
       ),
@@ -86,14 +86,14 @@ class HeaderSection extends StatelessWidget {
           padding: EdgeInsets.zero,
           isDense: true,
           icon: const Icon(Icons.keyboard_arrow_down, size: 18),
-          style: styleTextBlack(fontSize: 13),
+          style: TextStyle(fontSize: 13, color: DashboardColors.textPrimary),
           items: _periods
               .map((e) => DropdownMenuItem<String>(
                     value: e['value'],
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.calendar_today_outlined,
+                        Icon(Icons.calendar_today_outlined,
                             size: 14, color: DashboardColors.textSecondary),
                         const SizedBox(width: 6),
                         Text(e['name']!),

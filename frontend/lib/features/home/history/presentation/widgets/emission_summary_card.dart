@@ -26,13 +26,18 @@ class EmissionSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final greyColor = isDark ? Colors.white60 : Colors.grey.shade500;
+    final valueColor = isDark ? Colors.white : Colors.black;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF14162A) : Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        border:
+            Border.all(color: isDark ? Colors.white12 : Colors.grey.shade200),
       ),
       child: Row(
         children: [
@@ -60,7 +65,7 @@ class EmissionSummaryCard extends StatelessWidget {
                 ),
                 Text(
                   'Rata-rata Harian',
-                  style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
+                  style: TextStyle(fontSize: 10, color: greyColor),
                 ),
                 Row(
                   textBaseline: TextBaseline.alphabetic,
@@ -68,17 +73,16 @@ class EmissionSummaryCard extends StatelessWidget {
                   children: [
                     Text(
                       totalEmission,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black,
+                        color: valueColor,
                       ),
                     ),
                     const SizedBox(width: 2),
                     Text(
                       'g/hari',
-                      style:
-                          TextStyle(fontSize: 10, color: Colors.grey.shade600),
+                      style: TextStyle(fontSize: 10, color: greyColor),
                     ),
                   ],
                 ),
@@ -102,12 +106,16 @@ class EmissionSummaryCard extends StatelessWidget {
   }
 
   Widget _buildGasMetric(String formula, String value, Color valueColor) {
+    final isDark = ThemeCubit.isDarkActive;
+
     return Column(
       children: [
         Text(
           formula,
-          style: const TextStyle(
-              fontSize: 10, fontWeight: FontWeight.w600, color: Colors.black87),
+          style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: isDark ? Colors.white70 : Colors.black87),
         ),
         const SizedBox(height: 2),
         Text(
@@ -117,7 +125,9 @@ class EmissionSummaryCard extends StatelessWidget {
         ),
         Text(
           'g/hari',
-          style: TextStyle(fontSize: 8, color: Colors.grey.shade500),
+          style: TextStyle(
+              fontSize: 8,
+              color: isDark ? Colors.white60 : Colors.grey.shade500),
         ),
       ],
     );

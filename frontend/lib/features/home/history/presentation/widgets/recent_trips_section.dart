@@ -12,6 +12,11 @@ class RecentTripsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+    final cardColor = isDark ? const Color(0xFF14162A) : Colors.white;
+    final borderColor = isDark ? Colors.white12 : Colors.grey.shade200;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -21,7 +26,8 @@ class RecentTripsSection extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               'Riwayat Perjalanan',
-              style: styleTextBlack(weight: FontWeight.w700, fontSize: 15),
+              style: TextStyle(
+                  fontWeight: FontWeight.w700, fontSize: 15, color: textColor),
             ),
           ],
         ),
@@ -31,9 +37,9 @@ class RecentTripsSection extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: borderColor),
             ),
             child: Text(
               'Belum ada perjalanan yang tercatat.',
@@ -43,14 +49,14 @@ class RecentTripsSection extends StatelessWidget {
         else
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: borderColor),
             ),
             child: Column(
               children: [
                 for (var i = 0; i < trips.length; i++) ...[
-                  if (i > 0) Divider(height: 1, color: Colors.grey.shade200),
+                  if (i > 0) Divider(height: 1, color: borderColor),
                   _RecentTripTile(trip: trips[i]),
                 ],
               ],
@@ -89,8 +95,12 @@ class _RecentTripTile extends StatelessWidget {
                               trip.startLocationName ?? '-',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: styleTextBlack(
-                                  weight: FontWeight.w600, fontSize: 13),
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                  color: ThemeCubit.isDarkActive
+                                      ? Colors.white
+                                      : const Color(0xFF1E232C)),
                             ),
                           ),
                           const Padding(
@@ -103,8 +113,12 @@ class _RecentTripTile extends StatelessWidget {
                               trip.endLocationName ?? '-',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: styleTextBlack(
-                                  weight: FontWeight.w600, fontSize: 13),
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                  color: ThemeCubit.isDarkActive
+                                      ? Colors.white
+                                      : const Color(0xFF1E232C)),
                             ),
                           ),
                         ],
@@ -170,7 +184,11 @@ class _GasValue extends StatelessWidget {
           ),
           TextSpan(
             text: '${valueGram.toStringAsFixed(1)}g',
-            style: TextStyle(fontSize: 10, color: Colors.grey.shade600),
+            style: TextStyle(
+                fontSize: 10,
+                color: ThemeCubit.isDarkActive
+                    ? Colors.white60
+                    : Colors.grey.shade600),
           ),
         ],
       ),
@@ -195,7 +213,12 @@ class _RouteDots extends StatelessWidget {
               border: Border.all(color: colorSuccess, width: 1.5),
             ),
           ),
-          Container(width: 1.5, height: 20, color: Colors.grey.shade300),
+          Container(
+              width: 1.5,
+              height: 20,
+              color: ThemeCubit.isDarkActive
+                  ? Colors.white24
+                  : Colors.grey.shade300),
           Container(
             width: 8,
             height: 8,

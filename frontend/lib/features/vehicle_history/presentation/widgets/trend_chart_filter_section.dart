@@ -51,6 +51,11 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+    final borderColor = isDark ? Colors.white24 : Colors.black12;
+    final surfaceColor = isDark ? const Color(0xFF14162A) : Colors.white;
+
     return BlocBuilder<VehicleHistoryBloc, VehicleHistoryState>(
       builder: (context, state) {
         return Stack(
@@ -61,9 +66,9 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
                   children: [
                     Container(
                       decoration: BoxDecoration(
-                        border: Border.all(width: 1, color: Colors.black12),
+                        border: Border.all(width: 1, color: borderColor),
                         borderRadius: BorderRadius.circular(8),
-                        color: Colors.white,
+                        color: surfaceColor,
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -93,13 +98,14 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            border: Border.all(width: 1, color: Colors.black12),
+                            border: Border.all(width: 1, color: borderColor),
                             borderRadius: BorderRadius.circular(8),
-                            color: Colors.white,
+                            color: surfaceColor,
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.date_range_outlined, size: 14),
+                              Icon(Icons.date_range_outlined,
+                                  size: 14, color: textColor),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
@@ -108,7 +114,8 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
                                       ? '${UtilsDate.formatFromDate(date: _customStartDate!, pattern: 'dd/MM/yy')} - '
                                           '${UtilsDate.formatFromDate(date: _customEndDate!, pattern: 'dd/MM/yy')}'
                                       : _defaultRangeLabel(),
-                                  style: styleTextBlack(fontSize: 12),
+                                  style:
+                                      TextStyle(fontSize: 12, color: textColor),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -125,15 +132,17 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
                   padding:
                       const EdgeInsets.only(left: 16, right: 16, bottom: 16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: surfaceColor,
                     borderRadius: BorderRadius.circular(8),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(.04),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                    boxShadow: isDark
+                        ? null
+                        : [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(.04),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -188,7 +197,11 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: selected ? Colors.white : const Color(0xFF6B7280),
+            color: selected
+                ? Colors.white
+                : (ThemeCubit.isDarkActive
+                    ? Colors.white60
+                    : const Color(0xFF6B7280)),
           ),
         ),
       ),
@@ -202,11 +215,14 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
         const Icon(Icons.trending_up_rounded,
             size: 18, color: Color(0xFF2336D6)),
         const SizedBox(width: 8),
-        const Text(
+        Text(
           'Tren Emisi',
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
+            color: ThemeCubit.isDarkActive
+                ? Colors.white
+                : const Color(0xFF1E232C),
           ),
         ),
         const Spacer(),
@@ -245,9 +261,11 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
         const SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
-            color: Color(0xFF6B7280),
+            color: ThemeCubit.isDarkActive
+                ? Colors.white60
+                : const Color(0xFF6B7280),
           ),
         ),
       ],
@@ -258,15 +276,19 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
     const chartHeight = 180.0;
 
     final data = widget.trendChart.data;
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+    final greyColor = isDark ? Colors.white60 : Colors.grey;
+    final borderColor = isDark ? Colors.white24 : Colors.grey.shade300;
 
     if (data.isEmpty) {
-      return const SizedBox(
+      return SizedBox(
         height: chartHeight,
         child: Center(
           child: Text(
             'Belum ada data emisi',
             style: TextStyle(
-              color: Colors.grey,
+              color: greyColor,
             ),
           ),
         ),
@@ -308,9 +330,9 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
                 .map(
                   (e) => Text(
                     _formatValue(e),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
-                      color: Colors.grey,
+                      color: greyColor,
                     ),
                   ),
                 )
@@ -325,7 +347,7 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
-                      color: Colors.grey.shade300,
+                      color: borderColor,
                     ),
                   ),
                 ),
@@ -348,9 +370,10 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
                         children: [
                           Text(
                             _formatValue(item.total),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
+                              color: textColor,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -411,11 +434,9 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
                         child: Text(
                           e.label,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10,
-                            color: Color(
-                              0xFF6B7280,
-                            ),
+                            color: greyColor,
                           ),
                         ),
                       ),
@@ -435,11 +456,14 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
 
   Widget _buildTouchedDetail(TrendChartItemEntity item) {
     const gasLabels = ['CO₂', 'CH₄', 'N₂O'];
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF111827);
+    final greyColor = isDark ? Colors.white60 : const Color(0xFF6B7280);
 
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF5F7FB),
+        color: isDark ? const Color(0xFF1B1D33) : const Color(0xFFF5F7FB),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: const Color(0xFF2336D6).withOpacity(.2)),
       ),
@@ -448,10 +472,10 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
         children: [
           Text(
             item.label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF111827),
+              color: textColor,
             ),
           ),
           const SizedBox(height: 8),
@@ -475,16 +499,15 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
                   const SizedBox(width: 6),
                   Text(
                     label,
-                    style:
-                        const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                    style: TextStyle(fontSize: 11, color: greyColor),
                   ),
                   const Spacer(),
                   Text(
                     '${_formatValue(item.breakdown[index])} g',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF111827),
+                      color: textColor,
                     ),
                   ),
                 ],

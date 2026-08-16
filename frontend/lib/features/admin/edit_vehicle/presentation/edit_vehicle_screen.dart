@@ -250,9 +250,8 @@ class _EditVehicleScreenState extends State<EditVehicleScreen> {
                                                           aspectRatio: 1,
                                                           child:
                                                               WidgetNetworkImage(
-                                                            imageUrl:
-                                                                '${NetworkConsts.baseUrlStorage}'
-                                                                '${state.vehicls!.photo!}',
+                                                            imageUrl: state
+                                                                .vehicls!.photo,
                                                           ),
                                                         ),
                                                       )

@@ -13,7 +13,7 @@ class TotalEmissionsSection extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: DashboardColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(

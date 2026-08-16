@@ -47,11 +47,11 @@ class _VehicleHistorySummaryScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FB),
+      backgroundColor:
+          ThemeCubit.isDarkActive ? colorBlackSolid : const Color(0xFFF5F7FB),
       appBar: PreferredSize(preferredSize: Size.zero, child: AppBar()),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: 1,
-        backgroundColor: colorWhite,
         selectedItemColor: kPrimaryColor,
         unselectedItemColor: Colors.grey,
         onTap: (index) {
@@ -64,9 +64,12 @@ class _VehicleHistorySummaryScreenState
           context.go(Routes.home, extra: index);
         },
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.history_outlined), label: 'Riwayat'),
-          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Profile'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.home_outlined), label: 'Home'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.history_outlined), label: 'Riwayat'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.person_outline), label: 'Profile'),
         ],
       ),
       body: BlocConsumer<VehicleHistoryBloc, VehicleHistoryState>(
@@ -173,7 +176,9 @@ class _VehicleHistorySummaryScreenState
                             width: double.infinity,
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: Colors.red.shade50,
+                              color: ThemeCubit.isDarkActive
+                                  ? colorDanger.withAlpha(35)
+                                  : Colors.red.shade50,
                               borderRadius: BorderRadius.circular(
                                 12,
                               ),
@@ -181,7 +186,9 @@ class _VehicleHistorySummaryScreenState
                             child: Text(
                               state.errorMessage!,
                               style: TextStyle(
-                                color: Colors.red.shade700,
+                                color: ThemeCubit.isDarkActive
+                                    ? Colors.red.shade200
+                                    : Colors.red.shade700,
                                 fontSize: 12,
                               ),
                             ),

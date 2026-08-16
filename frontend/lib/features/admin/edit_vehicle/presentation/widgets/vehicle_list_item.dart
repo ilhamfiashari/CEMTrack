@@ -46,9 +46,7 @@ class _VehicleListItemState extends State<VehicleListItem> {
                 child: ClipRRect(
                   borderRadius: BorderRadiusGeometry.circular(12),
                   child: WidgetNetworkImage(
-                      width: 64,
-                      imageUrl: '${NetworkConsts.baseUrlStorage}'
-                          '${widget.vehicle.photo}'),
+                      width: 64, imageUrl: widget.vehicle.photo),
                 ),
               ),
               const SizedBox(width: 8),

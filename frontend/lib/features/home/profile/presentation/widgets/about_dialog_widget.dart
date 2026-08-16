@@ -32,11 +32,15 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+    final greyColor = isDark ? Colors.white60 : const Color(0xFF4B5563);
+
     return Dialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? const Color(0xFF14162A) : Colors.white,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: ConstrainedBox(
         constraints:
@@ -60,14 +64,14 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                           Stack(
                             alignment: Alignment.center,
                             children: [
-                              const Align(
+                              Align(
                                 alignment: Alignment.center,
                                 child: Text(
                                   'Tentang Aplikasi',
                                   style: TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF1E232C),
+                                    color: textColor,
                                   ),
                                 ),
                               ),
@@ -75,9 +79,9 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                                 alignment: Alignment.centerRight,
                                 child: GestureDetector(
                                   onTap: () => Navigator.of(context).pop(),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.close_rounded,
-                                    color: Color(0xFF1E232C),
+                                    color: textColor,
                                     size: 24,
                                   ),
                                 ),
@@ -116,14 +120,19 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 6),
                             decoration: BoxDecoration(
-                              color:
-                                  const Color(0xFFF4F2FF), // Ungu sangat pudar
+                              color: isDark
+                                  ? kPrimaryColor.withAlpha(35)
+                                  : const Color(
+                                      0xFFF4F2FF), // Ungu sangat pudar
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
                               'Versi ' '${state.aboutApp?.version}',
-                              style: const TextStyle(
-                                color: Color(0xFF4C35F5), // Warna ungu teks
+                              style: TextStyle(
+                                color: isDark
+                                    ? kPrimaryColor.withAlpha(220)
+                                    : const Color(
+                                        0xFF4C35F5), // Warna ungu teks
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -135,9 +144,9 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                           Text(
                             '${state.aboutApp?.description}',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
-                              color: Color(0xFF4B5563),
+                              color: greyColor,
                               height: 1.5,
                             ),
                           ),
@@ -147,48 +156,62 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                           _buildFeatureItem(
                             icon: Icons.bar_chart_rounded,
                             iconColor: const Color(0xFF22C55E), // Hijau
-                            iconBgColor: const Color(0xFFDCFCE7),
+                            iconBgColor: isDark
+                                ? const Color(0xFF22C55E).withAlpha(35)
+                                : const Color(0xFFDCFCE7),
                             title: 'Pantau Emisi Kendaraan',
                             description:
                                 'Lihat rata-rata emisi harian, mingguan,\nbulanan, dan tahunan.',
+                            isDark: isDark,
                           ),
                           const SizedBox(height: 12),
                           _buildFeatureItem(
                             icon: Icons.local_gas_station_rounded,
                             iconColor: const Color(0xFF3B82F6), // Biru
-                            iconBgColor: const Color(0xFFDBEAFE),
+                            iconBgColor: isDark
+                                ? const Color(0xFF3B82F6).withAlpha(35)
+                                : const Color(0xFFDBEAFE),
                             title: 'Perbandingan Bahan Bakar',
                             description:
                                 'Bandingkan emisi antara Bensin dan\nSolar (Diesel).',
+                            isDark: isDark,
                           ),
                           const SizedBox(height: 12),
                           _buildFeatureItem(
                             icon: Icons.history_rounded,
                             iconColor: const Color(0xFF4C35F5), // Ungu
-                            iconBgColor: const Color(0xFFF4F2FF),
+                            iconBgColor: isDark
+                                ? kPrimaryColor.withAlpha(35)
+                                : const Color(0xFFF4F2FF),
                             title: 'Histori Perjalanan',
                             description:
                                 'Cek riwayat emisi dari setiap perjalanan\nAnda.',
+                            isDark: isDark,
                           ),
                           const SizedBox(height: 12),
                           _buildFeatureItem(
                             icon: Icons.shield_rounded,
                             iconColor: const Color(0xFFF59E0B), // Oranye
-                            iconBgColor: const Color(0xFFFEF3C7),
+                            iconBgColor: isDark
+                                ? const Color(0xFFF59E0B).withAlpha(35)
+                                : const Color(0xFFFEF3C7),
                             title: 'Data Akurat',
                             description:
                                 'Perhitungan emisi berdasarkan faktor\nemisi resmi dan terpercaya.',
+                            isDark: isDark,
                           ),
                           const SizedBox(height: 24),
 
                           // Footer / Copyright
                           Text(
-                            '© ${DateFormat('yyyyy').format(DateTime.now())} '
+                            '© ${DateFormat('yyyy').format(DateTime.now())} '
                             '${state.aboutApp?.appName}'
                             '. Semua hak dilindungi.',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
-                              color: Color(0xFF9CA3AF),
+                              color: isDark
+                                  ? Colors.white38
+                                  : const Color(0xFF9CA3AF),
                             ),
                           ),
                         ],
@@ -208,13 +231,19 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
     required Color iconBgColor,
     required String title,
     required String description,
+    required bool isDark,
   }) {
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+    final greyColor = isDark ? Colors.white60 : const Color(0xFF6B7280);
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF1B1D33) : Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFF3F4F6), width: 1.5),
+        border: Border.all(
+            color: isDark ? Colors.white12 : const Color(0xFFF3F4F6),
+            width: 1.5),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,18 +267,18 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1E232C),
+                    color: textColor,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   description,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF6B7280),
+                    color: greyColor,
                     height: 1.4,
                   ),
                 ),

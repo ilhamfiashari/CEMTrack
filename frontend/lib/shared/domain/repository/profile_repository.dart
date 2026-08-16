@@ -9,6 +9,6 @@ abstract class ProfileRepository {
     required String name,
     String? photoPath,
   });
-  
+
   Future<Either<Failure, AboutAppData>> getAbout();
 }

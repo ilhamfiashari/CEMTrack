@@ -1,0 +1,144 @@
+import '../../../imports.dart';
+
+/// Bottom sheet pemilih mode tampilan (Terang / Gelap / Ikuti Sistem),
+/// dipakai bersama oleh Profile user maupun Profile admin.
+class ThemeModeBottomSheet extends StatelessWidget {
+  const ThemeModeBottomSheet({super.key});
+
+  static Future<void> show(BuildContext context) {
+    return showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => const ThemeModeBottomSheet(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ThemeCubit, ThemeMode>(
+      builder: (context, currentMode) {
+        final isDark = ThemeCubit.isDarkActive;
+        final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+        final greyColor = isDark ? Colors.white60 : Colors.grey;
+
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Mode Tampilan',
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: textColor),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Pilih tampilan aplikasi sesuai preferensi Anda',
+                  style: TextStyle(fontSize: 12, color: greyColor),
+                ),
+                const SizedBox(height: 16),
+                _buildOption(
+                  context: context,
+                  icon: Icons.light_mode_outlined,
+                  label: 'Terang',
+                  description: 'Selalu gunakan tampilan terang',
+                  mode: ThemeMode.light,
+                  currentMode: currentMode,
+                ),
+                _buildOption(
+                  context: context,
+                  icon: Icons.dark_mode_outlined,
+                  label: 'Gelap',
+                  description: 'Selalu gunakan tampilan gelap',
+                  mode: ThemeMode.dark,
+                  currentMode: currentMode,
+                ),
+                _buildOption(
+                  context: context,
+                  icon: Icons.brightness_auto_outlined,
+                  label: 'Ikuti Sistem',
+                  description: 'Menyesuaikan pengaturan perangkat Anda',
+                  mode: ThemeMode.system,
+                  currentMode: currentMode,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildOption({
+    required BuildContext context,
+    required IconData icon,
+    required String label,
+    required String description,
+    required ThemeMode mode,
+    required ThemeMode currentMode,
+  }) {
+    final selected = mode == currentMode;
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+    final greyColor = isDark ? Colors.white60 : Colors.grey;
+    final unselectedBorder = isDark ? Colors.white24 : Colors.grey.shade200;
+    final unselectedIcon = isDark ? Colors.white60 : Colors.grey.shade600;
+    final unselectedRadio = isDark ? Colors.white38 : Colors.grey.shade400;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () {
+        context.read<ThemeCubit>().changeTheme(mode);
+        context.pop();
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: selected
+              ? kPrimaryColor.withAlpha(isDark ? 30 : 15)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? kPrimaryColor : unselectedBorder,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: selected ? kPrimaryColor : unselectedIcon),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold, color: textColor),
+                  ),
+                  Text(
+                    description,
+                    style: TextStyle(fontSize: 12, color: greyColor),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              selected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_off_outlined,
+              color: selected ? kPrimaryColor : unselectedRadio,
+              size: 20,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

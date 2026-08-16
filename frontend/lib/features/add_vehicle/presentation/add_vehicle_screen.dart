@@ -63,6 +63,10 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+    final borderColor = isDark ? Colors.white24 : Colors.grey.shade300;
+
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: Size.zero,
@@ -138,9 +142,9 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                     Container(
                       margin: const EdgeInsets.only(top: 96),
                       padding: const EdgeInsets.all(12),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.only(
+                      decoration: BoxDecoration(
+                        color: isDark ? colorBlackSolid : Colors.white,
+                        borderRadius: const BorderRadius.only(
                           topLeft: Radius.circular(16),
                           topRight: Radius.circular(16),
                         ),
@@ -251,9 +255,8 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                                     child: AspectRatio(
                                                       aspectRatio: 1,
                                                       child: WidgetNetworkImage(
-                                                        imageUrl:
-                                                            '${NetworkConsts.baseUrlStorage}'
-                                                            '${state.vehicle!.photo!}',
+                                                        imageUrl: state
+                                                            .vehicle!.photo,
                                                       ),
                                                     ),
                                                   )
@@ -271,7 +274,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                               subtitle: 'Nama Kendaraan Anda',
                               children: TextFormField(
                                 controller: _nameCtr,
-                                style: styleTextBlack(),
+                                style: TextStyle(color: textColor),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
                                     return 'field ini harus diisi';
@@ -310,13 +313,15 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                           border: Border.all(
                                             color: _selectedFuel == e
                                                 ? kSecondaryColor
-                                                : Colors.grey.shade300,
+                                                : borderColor,
                                           ),
                                           borderRadius:
                                               BorderRadius.circular(16),
                                           color: _selectedFuel == e
                                               ? kSecondaryColor.withAlpha(25)
-                                              : Colors.white,
+                                              : (isDark
+                                                  ? const Color(0xFF14162A)
+                                                  : Colors.white),
                                         ),
                                         child: RadioGroup(
                                           groupValue: _selectedFuel,
@@ -333,7 +338,8 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                                 : 'Bensin',
                                             title: Text(
                                               e,
-                                              style: styleTextBlack(),
+                                              style:
+                                                  TextStyle(color: textColor),
                                             ),
                                           ),
                                         ),
@@ -357,10 +363,12 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                 ),
                                 decoration: BoxDecoration(
                                   border: Border.all(
-                                    color: Colors.grey.shade300,
+                                    color: borderColor,
                                   ),
                                   borderRadius: BorderRadius.circular(16),
-                                  color: Colors.white,
+                                  color: isDark
+                                      ? const Color(0xFF14162A)
+                                      : Colors.white,
                                 ),
                                 child: Row(
                                   children: [
@@ -374,6 +382,9 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                       child: DropdownButtonHideUnderline(
                                         child: DropdownButton(
                                           value: _selectedYear,
+                                          dropdownColor: isDark
+                                              ? const Color(0xFF14162A)
+                                              : null,
                                           hint: Text(
                                             'Pilih Tahun Pembuatan',
                                             style: styleTextGrey(),
@@ -390,7 +401,8 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                                   value: year,
                                                   child: Text(
                                                     year,
-                                                    style: styleTextBlack(),
+                                                    style: TextStyle(
+                                                        color: textColor),
                                                   ),
                                                 );
                                               },
@@ -416,7 +428,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                               children: TextFormField(
                                 controller: _ccCtr,
                                 keyboardType: TextInputType.number,
-                                style: styleTextBlack(),
+                                style: TextStyle(color: textColor),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
                                     return 'field ini harus diisi';
@@ -461,13 +473,15 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                           border: Border.all(
                                             color: _selectedActive == e
                                                 ? kSecondaryColor
-                                                : Colors.grey.shade300,
+                                                : borderColor,
                                           ),
                                           borderRadius:
                                               BorderRadius.circular(16),
                                           color: _selectedActive == e
                                               ? kSecondaryColor.withAlpha(25)
-                                              : Colors.white,
+                                              : (isDark
+                                                  ? const Color(0xFF14162A)
+                                                  : Colors.white),
                                         ),
                                         child: RadioGroup(
                                           groupValue: _selectedActive,
@@ -482,14 +496,16 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                             value: e,
                                             title: Text(
                                               e,
-                                              style: styleTextBlack(),
+                                              style:
+                                                  TextStyle(color: textColor),
                                             ),
                                             subtitle: Text(
                                               e == 'Aktif'
                                                   ? 'Digunakan'
                                                   : 'Tidak digunakan',
-                                              style:
-                                                  styleTextBlack(fontSize: 10),
+                                              style: TextStyle(
+                                                  fontSize: 10,
+                                                  color: textColor),
                                             ),
                                           ),
                                         ),
@@ -554,7 +570,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                   ),
                                   TextFormField(
                                     controller: _platCtr,
-                                    style: styleTextBlack(),
+                                    style: TextStyle(color: textColor),
                                     validator: (value) {
                                       if (value == null ||
                                           value.trim().isEmpty) {
@@ -608,10 +624,10 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                             Container(
                               padding: const EdgeInsetsGeometry.all(16),
                               decoration: BoxDecoration(
-                                color: colorWhite,
+                                color: isDark ? colorBlackSolid : colorWhite,
                                 border: Border.symmetric(
-                                  horizontal: BorderSide(
-                                      color: Colors.grey.shade300, width: 1),
+                                  horizontal:
+                                      BorderSide(color: borderColor, width: 1),
                                 ),
                               ),
                               child: ElevatedButtonWidget(

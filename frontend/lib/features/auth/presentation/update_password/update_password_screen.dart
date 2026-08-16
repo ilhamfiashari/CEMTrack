@@ -53,20 +53,21 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1A1A24);
+
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF1E232C)),
+          icon: Icon(Icons.arrow_back, color: textColor),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
+        title: Text(
           'Ubah Password',
           style: TextStyle(
-            color: Color(0xFF1E232C),
+            color: textColor,
             fontSize: 18,
             fontWeight: FontWeight.w700,
           ),
@@ -114,14 +115,16 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
                     const SizedBox(height: 16),
                     Text(
                       'Ubah Password',
-                      style:
-                          styleTextBlack(weight: FontWeight.bold, fontSize: 18),
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          color: textColor),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'Masukan password lama dan password baru anda',
-                      style: styleTextBlack(),
+                      style: TextStyle(color: textColor),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 32),
@@ -130,6 +133,11 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
                       controller: _oldPasswordCtr,
                       hint: 'Masukan password lama',
                       obscure: !_showOldPassword,
+                      labelStyle: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: textColor),
+                      textStyle: TextStyle(color: textColor),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'field ini harus diisi';
@@ -144,7 +152,7 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
                           _showOldPassword
                               ? Icons.visibility_off
                               : Icons.visibility,
-                          color: colorBlack,
+                          color: textColor,
                           size: 16,
                         ),
                       ),
@@ -155,6 +163,11 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
                       controller: _passwordCtr,
                       hint: 'Masukan password baru',
                       obscure: !_showPassword,
+                      labelStyle: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: textColor),
+                      textStyle: TextStyle(color: textColor),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'field ini harus diisi';
@@ -191,7 +204,7 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
                           _showPassword
                               ? Icons.visibility_off
                               : Icons.visibility,
-                          color: colorBlack,
+                          color: textColor,
                           size: 16,
                         ),
                       ),
@@ -256,6 +269,11 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
                       controller: _confirmPasswordCtr,
                       hint: 'Konfirmasi password baru',
                       obscure: !_showConfirmPassword,
+                      labelStyle: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: textColor),
+                      textStyle: TextStyle(color: textColor),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'field ini harus diisi';
@@ -273,7 +291,7 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
                           _showConfirmPassword
                               ? Icons.visibility_off
                               : Icons.visibility,
-                          color: colorBlack,
+                          color: textColor,
                           size: 16,
                         ),
                       ),
@@ -347,7 +365,6 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
 
     return BottomNavigationBar(
       currentIndex: 2,
-      backgroundColor: colorWhite,
       selectedItemColor: kPrimaryColor,
       unselectedItemColor: Colors.grey,
       onTap: (index) {

@@ -12,7 +12,8 @@ abstract class AboutData with _$AboutData {
     required String description,
   }) = _AboutData;
 
-  factory AboutData.fromJson(Map<String, dynamic> json) => _$AboutDataFromJson(json);
+  factory AboutData.fromJson(Map<String, dynamic> json) =>
+      _$AboutDataFromJson(json);
 }
 
 @freezed
@@ -23,5 +24,6 @@ abstract class AboutResponse with _$AboutResponse {
     AboutData? data,
   }) = _AboutResponse;
 
-  factory AboutResponse.fromJson(Map<String, dynamic> json) => _$AboutResponseFromJson(json);
+  factory AboutResponse.fromJson(Map<String, dynamic> json) =>
+      _$AboutResponseFromJson(json);
 }

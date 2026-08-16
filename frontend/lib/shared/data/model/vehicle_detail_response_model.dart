@@ -5,13 +5,13 @@ part 'vehicle_detail_response_model.g.dart';
 
 @freezed
 abstract class VehicleDetailResponseModel with _$VehicleDetailResponseModel {
-  const factory VehicleDetailResponseModel({
-    required bool success,
-    required String message,
-    required VehicleDetailData? data
-  }) = _VehicleDetailResponseModel;
+  const factory VehicleDetailResponseModel(
+      {required bool success,
+      required String message,
+      required VehicleDetailData? data}) = _VehicleDetailResponseModel;
 
-  factory VehicleDetailResponseModel.fromJson(Map<String, dynamic> json) => _$VehicleDetailResponseModelFromJson(json);
+  factory VehicleDetailResponseModel.fromJson(Map<String, dynamic> json) =>
+      _$VehicleDetailResponseModelFromJson(json);
 }
 
 @freezed
@@ -28,5 +28,6 @@ abstract class VehicleDetailData with _$VehicleDetailData {
     required String? photo,
   }) = _VehicleDetailData;
 
-  factory VehicleDetailData.fromJson(Map<String, dynamic> json) => _$VehicleDetailDataFromJson(json);
+  factory VehicleDetailData.fromJson(Map<String, dynamic> json) =>
+      _$VehicleDetailDataFromJson(json);
 }

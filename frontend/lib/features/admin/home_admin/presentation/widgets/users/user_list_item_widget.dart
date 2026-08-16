@@ -64,7 +64,7 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
                 child: WidgetNetworkImage(
                   width: 48,
                   height: 48,
-                  imageUrl: '${NetworkConsts.baseUrlStorage}' '${user.photo}',
+                  imageUrl: user.photo,
                 ),
               ),
               const SizedBox(width: 12),
@@ -98,7 +98,7 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
                       const SizedBox(height: 2),
                       Text(
                         user.email,
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: UserColors.textSecondary, fontSize: 12),
                       ),
                       const SizedBox(height: 6),
@@ -309,7 +309,7 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
         const SizedBox(height: 6),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: UserColors.textSecondary,
             fontSize: 9,
             fontWeight: FontWeight.w500,

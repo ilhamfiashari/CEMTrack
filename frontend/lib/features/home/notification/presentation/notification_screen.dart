@@ -78,19 +78,22 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: isDark ? colorBlackSolid : const Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: colorWhite,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: colorBlack),
+          icon: Icon(Icons.arrow_back_ios_new, color: textColor),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           'Notifikasi',
-          style: styleTextBlack(weight: FontWeight.w700, fontSize: 20),
+          style: TextStyle(
+              fontWeight: FontWeight.w700, fontSize: 20, color: textColor),
         ),
       ),
       body: RefreshIndicator(
@@ -140,6 +143,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
       itemCount: _notifications.length,
       itemBuilder: (context, index) {
         final item = _notifications[index];
+        final isDark = ThemeCubit.isDarkActive;
+
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: InkWell(
@@ -148,15 +153,17 @@ class _NotificationScreenState extends State<NotificationScreen> {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: colorWhite,
+                color: isDark ? const Color(0xFF14162A) : colorWhite,
                 borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withAlpha(10),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                boxShadow: isDark
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withAlpha(10),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -183,9 +190,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
                             Expanded(
                               child: Text(
                                 'Pengukuran Emisi Selesai',
-                                style: styleTextBlack(
-                                  weight: FontWeight.w600,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
                                   fontSize: 15,
+                                  color: isDark
+                                      ? Colors.white
+                                      : const Color(0xFF1E232C),
                                 ),
                               ),
                             ),

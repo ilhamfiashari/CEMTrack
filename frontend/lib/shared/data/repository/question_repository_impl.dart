@@ -54,7 +54,8 @@ class QuestionRepositoryImpl implements QuestionRepository {
     required String description,
   }) async {
     try {
-      await _remote.editQuestion(id: id, title: title, description: description);
+      await _remote.editQuestion(
+          id: id, title: title, description: description);
       return const Right(true);
     } catch (e) {
       return Left(ServerFailure(e.toString()));

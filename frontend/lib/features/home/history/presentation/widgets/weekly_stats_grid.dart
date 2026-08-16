@@ -97,12 +97,17 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+    final greyColor = isDark ? Colors.white60 : Colors.grey.shade600;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF14162A) : Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        border:
+            Border.all(color: isDark ? Colors.white12 : Colors.grey.shade200),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,18 +122,18 @@ class _StatCard extends StatelessWidget {
             child: Icon(icon, size: 18, color: iconColor),
           ),
           const SizedBox(height: 10),
-          Text(label,
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+          Text(label, style: TextStyle(fontSize: 12, color: greyColor)),
           const SizedBox(height: 2),
           Text(
             value,
-            style: styleTextBlack(weight: FontWeight.bold, fontSize: 16),
+            style: TextStyle(
+                fontWeight: FontWeight.bold, fontSize: 16, color: textColor),
           ),
           if (breakdown != null) ...[
             const SizedBox(height: 2),
             Text(
               breakdown!,
-              style: TextStyle(fontSize: 9, color: Colors.grey.shade500),
+              style: TextStyle(fontSize: 9, color: greyColor),
             ),
           ],
           if (metric != null) ...[

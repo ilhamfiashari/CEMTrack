@@ -7,6 +7,7 @@ class LabeledTextformfield extends StatelessWidget {
   final Widget? trailing;
   final bool? obscure;
   final TextStyle? textStyle;
+  final TextStyle? labelStyle;
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
   final Function(String)? onChange;
@@ -19,6 +20,7 @@ class LabeledTextformfield extends StatelessWidget {
       this.trailing,
       this.obscure,
       this.textStyle,
+      this.labelStyle,
       this.keyboardType,
       this.validator,
       this.onChange});
@@ -30,7 +32,8 @@ class LabeledTextformfield extends StatelessWidget {
       children: [
         Text(
           label,
-          style: styleTextBlack(fontSize: 12, weight: FontWeight.w600),
+          style: labelStyle ??
+              styleTextBlack(fontSize: 12, weight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
         TextFormField(

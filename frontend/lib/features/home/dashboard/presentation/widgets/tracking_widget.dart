@@ -91,7 +91,7 @@ class _TrackingWidgetState extends State<TrackingWidget> {
         final trackingData = state.trackingEntity;
 
         return Container(
-          color: Colors.white,
+          color: ThemeCubit.isDarkActive ? colorBlackSolid : Colors.white,
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -154,8 +154,12 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                 children: [
                   Text(
                     'Emisi Hari Ini',
-                    style:
-                        styleTextBlack(weight: FontWeight.w600, fontSize: 16),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
+                        color: ThemeCubit.isDarkActive
+                            ? Colors.white
+                            : const Color(0xFF1E232C)),
                   ),
                   GestureDetector(
                     onTap: widget.onHistoryTap,
@@ -254,10 +258,13 @@ class _TrackingWidgetState extends State<TrackingWidget> {
   }
 
   Widget _buildBorderedRow(List<Widget> children) {
+    final isDark = ThemeCubit.isDarkActive;
+    final borderColor = isDark ? Colors.white24 : Colors.grey.shade300;
+
     final withDividers = <Widget>[];
     for (var i = 0; i < children.length; i++) {
       if (i > 0) {
-        withDividers.add(Container(width: 1, color: Colors.grey.shade300));
+        withDividers.add(Container(width: 1, color: borderColor));
       }
       withDividers.add(Expanded(child: children[i]));
     }
@@ -265,7 +272,7 @@ class _TrackingWidgetState extends State<TrackingWidget> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade300),
+        border: Border.all(color: borderColor),
         borderRadius: BorderRadius.circular(16),
       ),
       // IntrinsicHeight + stretch supaya divider vertikal selalu mengikuti
@@ -318,7 +325,12 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                   value,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: styleTextBlack(weight: FontWeight.w700, fontSize: 15),
+                  style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      color: ThemeCubit.isDarkActive
+                          ? Colors.white
+                          : const Color(0xFF1E232C)),
                 ),
                 Text(subtitle, style: styleTextGrey(fontSize: 12)),
               ],
@@ -333,7 +345,10 @@ class _TrackingWidgetState extends State<TrackingWidget> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade300),
+        border: Border.all(
+            color: ThemeCubit.isDarkActive
+                ? Colors.white24
+                : Colors.grey.shade300),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -411,7 +426,12 @@ class _TrackingWidgetState extends State<TrackingWidget> {
         ),
         const SizedBox(height: 6),
         Text(value,
-            style: styleTextBlack(weight: FontWeight.bold, fontSize: 18)),
+            style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: ThemeCubit.isDarkActive
+                    ? Colors.white
+                    : const Color(0xFF1E232C))),
         Text(label,
             style: styleTextGrey(fontSize: 12), textAlign: TextAlign.center),
         Text(unit, style: styleTextGrey(fontSize: 10)),
@@ -440,7 +460,10 @@ class _TrackingWidgetState extends State<TrackingWidget> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade300),
+        border: Border.all(
+            color: ThemeCubit.isDarkActive
+                ? Colors.white24
+                : Colors.grey.shade300),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -466,6 +489,9 @@ class _TrackingWidgetState extends State<TrackingWidget> {
 
   Widget _buildStatusBanner() {
     final gpsReady = widget.isReadyToTrack;
+    final isDark = ThemeCubit.isDarkActive;
+    final idleGrey = isDark ? Colors.grey.shade400 : Colors.grey.shade700;
+
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
       decoration: BoxDecoration(
@@ -492,7 +518,7 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
-                          color: gpsReady ? colorSuccess : Colors.grey.shade700,
+                          color: gpsReady ? colorSuccess : idleGrey,
                         ),
                       ),
                       Text(
@@ -505,7 +531,10 @@ class _TrackingWidgetState extends State<TrackingWidget> {
               ],
             ),
           ),
-          Container(width: 1, height: 32, color: Colors.grey.shade300),
+          Container(
+              width: 1,
+              height: 32,
+              color: isDark ? Colors.white24 : Colors.grey.shade300),
           const SizedBox(width: 12),
           Expanded(
             child: Row(
@@ -525,8 +554,7 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
-                          color:
-                              gpsReady ? kPrimaryColor : Colors.grey.shade700,
+                          color: gpsReady ? kPrimaryColor : idleGrey,
                         ),
                       ),
                       Text('Siap memantau emisi',

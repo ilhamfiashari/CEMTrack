@@ -17,10 +17,14 @@ class CommonConstants {
   /// Kunci untuk menyimpan role pengguna.
   static const role = 'role';
 
+  /// Kunci untuk menyimpan preferensi mode tampilan (dark/light/system).
+  static const themeMode = 'themeMode';
+
   /// Kunci untuk menyimpan email pengguna.
   static const email = 'email';
 
   /// Client ID Google untuk autentikasi server (diperlukan untuk Android).
   /// Dapatkan dari Firebase Console -> Authentication -> Google -> Web SDK configuration.
-  static const googleServerClientId = '417808207068-9jtpmah2s1bsfvpf8fb6t9dq0cd2t52p.apps.googleusercontent.com';
+  static const googleServerClientId =
+      '417808207068-9jtpmah2s1bsfvpf8fb6t9dq0cd2t52p.apps.googleusercontent.com';
 }

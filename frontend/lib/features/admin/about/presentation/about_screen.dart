@@ -40,20 +40,21 @@ class _AboutScreenState extends State<AboutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF1E232C)),
+          icon: Icon(Icons.arrow_back, color: textColor),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
+        title: Text(
           'Edit Tentang Aplikasi',
           style: TextStyle(
-            color: Color(0xFF1E232C),
+            color: textColor,
             fontSize: 18,
             fontWeight: FontWeight.w700,
           ),
@@ -203,10 +204,13 @@ class _AboutScreenState extends State<AboutScreen> {
   }
 
   Widget _buildInfoBanner() {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF6F6FF), // Background ungu sangat muda
+        color: isDark ? const Color(0xFF1E1B33) : const Color(0xFFF6F6FF),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -214,8 +218,8 @@ class _AboutScreenState extends State<AboutScreen> {
         children: [
           Container(
             padding: const EdgeInsets.all(12),
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF14162A) : Colors.white,
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -225,23 +229,23 @@ class _AboutScreenState extends State<AboutScreen> {
             ),
           ),
           const SizedBox(width: 16),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Informasi seputar aplikasi',
                   style: TextStyle(
-                    color: Color(0xFF1E232C),
+                    color: textColor,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   'Informasi ini akan ditampilkan\ndi halaman tentang aplikasi.',
                   style: TextStyle(
-                    color: Color(0xFF8391A1),
+                    color: isDark ? Colors.white60 : const Color(0xFF8391A1),
                     fontSize: 12,
                     height: 1.4,
                   ),
@@ -260,13 +264,18 @@ class _AboutScreenState extends State<AboutScreen> {
     required int maxLength,
     int maxLines = 1,
   }) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+    final greyColor = isDark ? Colors.white60 : const Color(0xFF8391A1);
+    final borderColor = isDark ? Colors.white24 : const Color(0xFFE8ECF4);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: Color(0xFF1E232C),
+          style: TextStyle(
+            color: textColor,
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -276,24 +285,24 @@ class _AboutScreenState extends State<AboutScreen> {
           controller: controller,
           maxLength: maxLength,
           maxLines: maxLines,
-          style: const TextStyle(
-            color: Color(0xFF1E232C),
+          style: TextStyle(
+            color: textColor,
             fontSize: 14,
           ),
           decoration: InputDecoration(
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            counterStyle: const TextStyle(
-              color: Color(0xFF8391A1),
+            counterStyle: TextStyle(
+              color: greyColor,
               fontSize: 12,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFE8ECF4)),
+              borderSide: BorderSide(color: borderColor),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFE8ECF4)),
+              borderSide: BorderSide(color: borderColor),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),

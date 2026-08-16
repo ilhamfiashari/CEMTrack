@@ -16,12 +16,19 @@ class SectionWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+    final greyColor = isDark ? Colors.white60 : Colors.grey;
+
     return Card(
-      color: colorWhite,
-      shadowColor: Colors.black12,
-      elevation: 6,
+      color: isDark ? const Color(0xFF14162A) : colorWhite,
+      shadowColor: isDark ? Colors.transparent : Colors.black12,
+      elevation: isDark ? 0 : 6,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadiusGeometry.circular(8),
+        side: isDark
+            ? BorderSide(color: Colors.white.withAlpha(20))
+            : BorderSide.none,
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -45,12 +52,14 @@ class SectionWidget extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: styleTextBlack(
-                              weight: FontWeight.bold, fontSize: 16),
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: textColor),
                         ),
                         Text(
                           subtitle,
-                          style: styleTextGrey(fontSize: 10),
+                          style: TextStyle(fontSize: 10, color: greyColor),
                         ),
                       ]),
                 ),

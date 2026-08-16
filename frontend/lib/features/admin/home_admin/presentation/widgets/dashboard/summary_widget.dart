@@ -85,7 +85,7 @@ class SummarySection extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 20),
-                const Text(
+                Text(
                   'Ringkasan Emisi',
                   style: TextStyle(
                     fontSize: 16,

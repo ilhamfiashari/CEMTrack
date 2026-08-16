@@ -28,12 +28,14 @@ class _LoginScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+    final greyColor = isDark ? Colors.white60 : Colors.grey.shade600;
+
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: Size.zero,
-        child: AppBar(
-          backgroundColor: colorWhite,
-        ),
+        child: AppBar(),
       ),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
@@ -141,19 +143,21 @@ class _LoginScreenState extends State<RegisterScreen> {
                   Container(
                     padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
                     margin: EdgeInsets.only(top: headerHeight - 24),
-                    decoration: const BoxDecoration(
-                      color: colorWhite,
-                      borderRadius: BorderRadius.only(
+                    decoration: BoxDecoration(
+                      color: isDark ? colorBlackSolid : colorWhite,
+                      borderRadius: const BorderRadius.only(
                         topLeft: Radius.circular(28),
                         topRight: Radius.circular(28),
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color.fromRGBO(0, 0, 0, .06),
-                          blurRadius: 20,
-                          offset: Offset(0, -4),
-                        ),
-                      ],
+                      boxShadow: isDark
+                          ? null
+                          : const [
+                              BoxShadow(
+                                color: Color.fromRGBO(0, 0, 0, .06),
+                                blurRadius: 20,
+                                offset: Offset(0, -4),
+                              ),
+                            ],
                     ),
                     child: Form(
                       key: _formKey,
@@ -165,22 +169,25 @@ class _LoginScreenState extends State<RegisterScreen> {
                               height: 4,
                               margin: const EdgeInsets.only(bottom: 16),
                               decoration: BoxDecoration(
-                                color: Colors.grey.shade300,
+                                color: isDark
+                                    ? Colors.white24
+                                    : Colors.grey.shade300,
                                 borderRadius: BorderRadius.circular(2),
                               ),
                             ),
                           ),
                           Text(
                             'Selamat Datang',
-                            style: styleTextBlack(
-                                weight: FontWeight.bold, fontSize: 20),
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 20,
+                                color: textColor),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 4),
                           Text(
                             'Isi data dibawah untuk registrasi',
-                            style: styleTextBlack()
-                                .copyWith(color: Colors.grey.shade600),
+                            style: TextStyle(color: greyColor),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 28),
@@ -189,6 +196,11 @@ class _LoginScreenState extends State<RegisterScreen> {
                             controller: _nameCtr,
                             hint: 'Masukan nama lengkap anda',
                             keyboardType: TextInputType.name,
+                            labelStyle: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: textColor),
+                            textStyle: TextStyle(color: textColor),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
                                 return 'field ini harus diisi';
@@ -202,6 +214,11 @@ class _LoginScreenState extends State<RegisterScreen> {
                             controller: _emailCtr,
                             hint: 'Masukan email anda',
                             keyboardType: TextInputType.emailAddress,
+                            labelStyle: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: textColor),
+                            textStyle: TextStyle(color: textColor),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
                                 return 'field ini harus diisi';
@@ -220,6 +237,11 @@ class _LoginScreenState extends State<RegisterScreen> {
                             controller: _usernameCtr,
                             hint: 'Masukan username anda',
                             keyboardType: TextInputType.text,
+                            labelStyle: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: textColor),
+                            textStyle: TextStyle(color: textColor),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
                                 return 'field ini harus diisi';
@@ -233,6 +255,11 @@ class _LoginScreenState extends State<RegisterScreen> {
                             controller: _passwordCtr,
                             hint: 'Masukan password anda',
                             obscure: _showPassword,
+                            labelStyle: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: textColor),
+                            textStyle: TextStyle(color: textColor),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
                                 return 'field ini harus diisi';
@@ -251,7 +278,7 @@ class _LoginScreenState extends State<RegisterScreen> {
                                 _showPassword
                                     ? Icons.visibility_off
                                     : Icons.visibility,
-                                color: colorBlack,
+                                color: textColor,
                                 size: 16,
                               ),
                             ),
@@ -262,6 +289,11 @@ class _LoginScreenState extends State<RegisterScreen> {
                             controller: _confirmPasswordCtr,
                             hint: 'Masukan password anda',
                             obscure: _showConfirmPassword,
+                            labelStyle: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: textColor),
+                            textStyle: TextStyle(color: textColor),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
                                 return 'field ini harus diisi';
@@ -280,7 +312,7 @@ class _LoginScreenState extends State<RegisterScreen> {
                                 _showConfirmPassword
                                     ? Icons.visibility_off
                                     : Icons.visibility,
-                                color: colorBlack,
+                                color: textColor,
                                 size: 16,
                               ),
                             ),
