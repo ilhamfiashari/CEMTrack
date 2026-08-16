@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../domain/models/ai_report_model.dart';
+import '../report_colors.dart';
 
 class ReportSummaryGridWidget extends StatelessWidget {
   final AiReportModel data;
@@ -7,6 +8,11 @@ class ReportSummaryGridWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cardBg = ReportColors.cardBg;
+    final cardBorder = ReportColors.border;
+    final textPrimary = ReportColors.textPrimary;
+    final textSecondary = ReportColors.textSecondary;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
       child: GridView.count(
@@ -24,7 +30,12 @@ class ReportSummaryGridWidget extends StatelessWidget {
             titleColor: const Color(0xFF10B981),
             icon: Icons.cloud_outlined,
             iconColor: const Color(0xFF10B981),
-            iconBg: const Color(0xFFECFDF5),
+            iconBg: ReportColors.iconBg(
+                const Color(0xFF10B981), const Color(0xFFECFDF5)),
+            cardBg: cardBg,
+            cardBorder: cardBorder,
+            textPrimary: textPrimary,
+            textSecondary: textSecondary,
           ),
           _buildSummaryCard(
             title: "Prediksi CH₄",
@@ -33,7 +44,12 @@ class ReportSummaryGridWidget extends StatelessWidget {
             titleColor: const Color(0xFF3B82F6),
             icon: Icons.cloud_outlined,
             iconColor: const Color(0xFF3B82F6),
-            iconBg: const Color(0xFFEFF6FF),
+            iconBg: ReportColors.iconBg(
+                const Color(0xFF3B82F6), const Color(0xFFEFF6FF)),
+            cardBg: cardBg,
+            cardBorder: cardBorder,
+            textPrimary: textPrimary,
+            textSecondary: textSecondary,
           ),
           _buildSummaryCard(
             title: "Prediksi N₂O",
@@ -42,16 +58,26 @@ class ReportSummaryGridWidget extends StatelessWidget {
             titleColor: const Color(0xFF6366F1),
             icon: Icons.cloud_outlined,
             iconColor: const Color(0xFF6366F1),
-            iconBg: const Color(0xFFEEF2FF),
+            iconBg: ReportColors.iconBg(
+                const Color(0xFF6366F1), const Color(0xFFEEF2FF)),
+            cardBg: cardBg,
+            cardBorder: cardBorder,
+            textPrimary: textPrimary,
+            textSecondary: textSecondary,
           ),
           _buildSummaryCard(
             title: "Total Emisi Prediksi",
             value: data.totalPrediction.toStringAsFixed(2),
             percentage: "0%",
-            titleColor: const Color(0xFF1E2661),
+            titleColor: textPrimary,
             icon: Icons.pie_chart_outline,
             iconColor: const Color(0xFF4F46E5),
-            iconBg: const Color(0xFFEEF2FF),
+            iconBg: ReportColors.iconBg(
+                const Color(0xFF4F46E5), const Color(0xFFEEF2FF)),
+            cardBg: cardBg,
+            cardBorder: cardBorder,
+            textPrimary: textPrimary,
+            textSecondary: textSecondary,
           ),
         ],
       ),
@@ -66,13 +92,17 @@ class ReportSummaryGridWidget extends StatelessWidget {
     required IconData icon,
     required Color iconColor,
     required Color iconBg,
+    required Color cardBg,
+    required Color cardBorder,
+    required Color textPrimary,
+    required Color textSecondary,
   }) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,16 +137,16 @@ class ReportSummaryGridWidget extends StatelessWidget {
                         children: [
                           TextSpan(
                             text: value,
-                            style: const TextStyle(
-                              color: Color(0xFF1E2661),
+                            style: TextStyle(
+                              color: textPrimary,
                               fontSize: 15,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
-                          const TextSpan(
+                          TextSpan(
                             text: " Kg",
                             style: TextStyle(
-                              color: Color(0xFF5A607F),
+                              color: textSecondary,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
@@ -138,10 +168,10 @@ class ReportSummaryGridWidget extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const Text(
+                    Text(
                       "vs periode sebelumnya",
                       style: TextStyle(
-                        color: Color(0xFF94A3B8),
+                        color: textSecondary,
                         fontSize: 8,
                       ),
                     ),

@@ -68,10 +68,18 @@ class CommonUtils {
     return await storage.read(key: key) ?? '';
   }
 
-  /// Menghapus semua nilai yang tersimpan di secure storage.
+  /// Menghapus semua nilai yang tersimpan di secure storage (dipanggil saat
+  /// logout), kecuali preferensi mode tampilan - itu preferensi perangkat,
+  /// bukan data akun, jadi harus tetap tersimpan walau user logout.
   static Future clearSecureStorage() async {
     const storage = FlutterSecureStorage();
-    return await storage.deleteAll();
+    final themeMode = await storage.read(key: CommonConstants.themeMode);
+
+    await storage.deleteAll();
+
+    if (themeMode != null) {
+      await storage.write(key: CommonConstants.themeMode, value: themeMode);
+    }
   }
 
   /// Menampilkan pesan singkat menggunakan scaffold messenger.

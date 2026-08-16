@@ -44,7 +44,7 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
       decoration: BoxDecoration(
         color: UserColors.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: UserColors.border),
       ),
       child: Column(
         children: [
@@ -156,7 +156,7 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
             ],
           ),
           const SizedBox(height: 16),
-          const Divider(height: 1, color: Color(0xFFEEEEEE)),
+          Divider(height: 1, color: UserColors.border),
           const SizedBox(height: 16),
 
           // Row Bawah (Metrik Kendaraan)
@@ -271,7 +271,7 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
       width: 1,
       height: 24,
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      color: Colors.grey.shade300,
+      color: UserColors.border,
     );
   }
 

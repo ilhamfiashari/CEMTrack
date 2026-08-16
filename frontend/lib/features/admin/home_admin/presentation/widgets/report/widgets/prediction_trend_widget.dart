@@ -15,13 +15,23 @@ class PredictionTrendWidget extends StatefulWidget {
 class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final cardColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final cardBorder = isDark ? Colors.white12 : const Color(0xFFE2E8F0);
+    final textPrimary = isDark ? Colors.white : const Color(0xFF1E2661);
+    final textSecondary =
+        isDark ? Colors.grey.shade400 : const Color(0xFF94A3B8);
+    final chipBg = isDark ? Colors.white10 : const Color(0xFFF1F5F9);
+    final gridLine = isDark ? Colors.white12 : const Color(0xFFF1F5F9);
+    final legendLabel = isDark ? Colors.grey.shade400 : const Color(0xFF5A607F);
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardColor,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -30,15 +40,14 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
             children: [
               Text(
                 "Tren Prediksi Emisi (${_getPeriodTitle(context.read<HomeAdminBloc>().state.selectedPeriod)})",
-                style: const TextStyle(
-                  color: Color(0xFF1E2661),
+                style: TextStyle(
+                  color: textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.info_outline,
-                  size: 16, color: Color(0xFF94A3B8)),
+              Icon(Icons.info_outline, size: 16, color: textSecondary),
             ],
           ),
           const SizedBox(height: 16),
@@ -46,28 +55,28 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
+              color: chipBg,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               children: [
-                _buildModelTab("LSTM"),
-                _buildModelTab("N-BEATS"),
+                _buildModelTab("LSTM", textSecondary),
+                _buildModelTab("N-BEATS", textSecondary),
               ],
             ),
           ),
           const SizedBox(height: 20),
-          _buildLegends(),
+          _buildLegends(legendLabel),
           const SizedBox(height: 24),
           Stack(
             children: [
-              const Positioned(
+              Positioned(
                 top: 0,
                 left: 0,
                 child: Text(
                   "(Kg)",
                   style: TextStyle(
-                    color: Color(0xFF5A607F),
+                    color: legendLabel,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -81,8 +90,8 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
                     gridData: FlGridData(
                       show: true,
                       drawVerticalLine: false,
-                      getDrawingHorizontalLine: (value) => const FlLine(
-                        color: Color(0xFFF1F5F9),
+                      getDrawingHorizontalLine: (value) => FlLine(
+                        color: gridLine,
                         strokeWidth: 1,
                       ),
                     ),
@@ -97,8 +106,8 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
                           reservedSize: 30,
                           getTitlesWidget: (value, meta) => Text(
                             value.toInt().toString(),
-                            style: const TextStyle(
-                              color: Color(0xFF94A3B8),
+                            style: TextStyle(
+                              color: textSecondary,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
@@ -159,8 +168,8 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
                               padding: const EdgeInsets.only(top: 12),
                               child: Text(
                                 label,
-                                style: const TextStyle(
-                                  color: Color(0xFF1E2661),
+                                style: TextStyle(
+                                  color: textPrimary,
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -244,7 +253,7 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
     );
   }
 
-  Widget _buildModelTab(String title) {
+  Widget _buildModelTab(String title, Color inactiveColor) {
     final state = context.watch<HomeAdminBloc>().state;
     bool isSelected = state.selectedModelType == title;
     return Expanded(
@@ -264,7 +273,7 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
             title,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: isSelected ? Colors.white : const Color(0xFF64748B),
+              color: isSelected ? Colors.white : inactiveColor,
               fontWeight: FontWeight.bold,
               fontSize: 13,
             ),
@@ -274,24 +283,29 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
     );
   }
 
-  Widget _buildLegends() {
+  Widget _buildLegends(Color labelColor) {
     final state = context.read<HomeAdminBloc>().state;
     return Wrap(
       spacing: 12,
       runSpacing: 10,
       children: [
-        _legendItem("Aktual", const Color(0xFF1E2661), isDashed: false),
-        _legendItem(
-            "Prediksi ${state.selectedModelType}", const Color(0xFF1E2661),
+        _legendItem("Aktual", const Color(0xFF1E2661), labelColor,
+            isDashed: false),
+        _legendItem("Prediksi ${state.selectedModelType}",
+            const Color(0xFF1E2661), labelColor,
             isDashed: true),
-        _legendItem("CO₂", const Color(0xFF10B981), isDashed: false),
-        _legendItem("CH₄", const Color(0xFF3B82F6), isDashed: false),
-        _legendItem("N₂O", const Color(0xFF6366F1), isDashed: false),
+        _legendItem("CO₂", const Color(0xFF10B981), labelColor,
+            isDashed: false),
+        _legendItem("CH₄", const Color(0xFF3B82F6), labelColor,
+            isDashed: false),
+        _legendItem("N₂O", const Color(0xFF6366F1), labelColor,
+            isDashed: false),
       ],
     );
   }
 
-  Widget _legendItem(String label, Color color, {required bool isDashed}) {
+  Widget _legendItem(String label, Color color, Color labelColor,
+      {required bool isDashed}) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -316,8 +330,8 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
         const SizedBox(width: 6),
         Text(
           label,
-          style: const TextStyle(
-            color: Color(0xFF5A607F),
+          style: TextStyle(
+            color: labelColor,
             fontSize: 10,
             fontWeight: FontWeight.bold,
           ),

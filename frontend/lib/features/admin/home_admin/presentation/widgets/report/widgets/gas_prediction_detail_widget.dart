@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../domain/models/ai_report_model.dart';
+import '../report_colors.dart';
 
 class GasPredictionDetailWidget extends StatelessWidget {
   final AiReportModel data;
@@ -7,6 +8,10 @@ class GasPredictionDetailWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textPrimary = ReportColors.textPrimary;
+    final textSecondary = ReportColors.textSecondary;
+    final dividerColor = ReportColors.divider;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: Column(
@@ -17,25 +22,34 @@ class GasPredictionDetailWidget extends StatelessWidget {
             percentage: "0%",
             icon: Icons.cloud_outlined,
             color: const Color(0xFF10B981),
-            iconBg: const Color(0xFFECFDF5),
+            iconBg: ReportColors.iconBg(
+                const Color(0xFF10B981), const Color(0xFFECFDF5)),
+            textPrimary: textPrimary,
+            textSecondary: textSecondary,
           ),
-          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          Divider(height: 1, color: dividerColor),
           _buildGasItem(
             title: "CH₄ (Metana)",
             value: data.ch4Prediction.toStringAsFixed(2),
             percentage: "0%",
             icon: Icons.cloud_outlined,
             color: const Color(0xFF3B82F6),
-            iconBg: const Color(0xFFEFF6FF),
+            iconBg: ReportColors.iconBg(
+                const Color(0xFF3B82F6), const Color(0xFFEFF6FF)),
+            textPrimary: textPrimary,
+            textSecondary: textSecondary,
           ),
-          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          Divider(height: 1, color: dividerColor),
           _buildGasItem(
             title: "N₂O (Dinitrogen Oksida)",
             value: data.n2oPrediction.toStringAsFixed(2),
             percentage: "0%",
             icon: Icons.cloud_outlined,
             color: const Color(0xFF6366F1),
-            iconBg: const Color(0xFFEEF2FF),
+            iconBg: ReportColors.iconBg(
+                const Color(0xFF6366F1), const Color(0xFFEEF2FF)),
+            textPrimary: textPrimary,
+            textSecondary: textSecondary,
           ),
         ],
       ),
@@ -49,6 +63,8 @@ class GasPredictionDetailWidget extends StatelessWidget {
     required IconData icon,
     required Color color,
     required Color iconBg,
+    required Color textPrimary,
+    required Color textSecondary,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16.0),
@@ -69,8 +85,8 @@ class GasPredictionDetailWidget extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: Color(0xFF5A607F),
+                  style: TextStyle(
+                    color: textSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -81,16 +97,16 @@ class GasPredictionDetailWidget extends StatelessWidget {
                     children: [
                       TextSpan(
                         text: value,
-                        style: const TextStyle(
-                          color: Color(0xFF1E2661),
+                        style: TextStyle(
+                          color: textPrimary,
                           fontSize: 20,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
-                      const TextSpan(
+                      TextSpan(
                         text: " Kg",
                         style: TextStyle(
-                          color: Color(0xFF5A607F),
+                          color: textSecondary,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -111,10 +127,10 @@ class GasPredictionDetailWidget extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const Text(
+                    Text(
                       "vs periode sebelumnya",
                       style: TextStyle(
-                        color: Color(0xFF94A3B8),
+                        color: textSecondary,
                         fontSize: 12,
                       ),
                     ),
@@ -123,7 +139,7 @@ class GasPredictionDetailWidget extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, color: Color(0xFF94A3B8), size: 20),
+          Icon(Icons.chevron_right, color: textSecondary, size: 20),
         ],
       ),
     );

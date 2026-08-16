@@ -3,6 +3,7 @@ import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bl
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_state.dart';
 import '../../../../../../imports.dart';
 import '../../../domain/models/ai_report_model.dart';
+import '../../dashboard_colors.dart';
 import 'widgets/report_header_widget.dart';
 import 'widgets/report_summary_grid_widget.dart';
 import 'widgets/report_filter_widget.dart';
@@ -27,7 +28,7 @@ class _AdminReportWidgetState extends State<AdminReportWidget> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FB),
+      backgroundColor: DashboardColors.background,
       body: SafeArea(
         child: BlocBuilder<HomeAdminBloc, HomeAdminState>(
           builder: (context, state) {

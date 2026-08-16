@@ -3,6 +3,7 @@ import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bl
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_state.dart';
 
 import '../../../../../../../imports.dart';
+import '../report_colors.dart';
 
 class ReportFilterWidget extends StatelessWidget {
   const ReportFilterWidget({super.key});
@@ -11,21 +12,26 @@ class ReportFilterWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<HomeAdminBloc, HomeAdminState>(
       builder: (context, state) {
+        final cardBg = ReportColors.cardBg;
+        final cardBorder = ReportColors.border;
+        final textPrimary = ReportColors.textPrimary;
+        final textSecondary = ReportColors.textSecondary;
+
         return Container(
           margin: const EdgeInsets.symmetric(horizontal: 20),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(color: cardBorder),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 "Pilih Periode Prediksi",
                 style: TextStyle(
-                  color: Color(0xFF1E2661),
+                  color: textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),
@@ -34,9 +40,9 @@ class ReportFilterWidget extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cardBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(color: cardBorder),
                 ),
                 child: Row(
                   children: [
@@ -46,6 +52,7 @@ class ReportFilterWidget extends StatelessWidget {
                       "weekly",
                       state.selectedPeriod == "weekly",
                       state,
+                      textSecondary,
                     ),
                     _buildTab(
                       context,
@@ -53,6 +60,7 @@ class ReportFilterWidget extends StatelessWidget {
                       "monthly",
                       state.selectedPeriod == "monthly",
                       state,
+                      textSecondary,
                     ),
                     _buildTab(
                       context,
@@ -60,6 +68,7 @@ class ReportFilterWidget extends StatelessWidget {
                       "yearly",
                       state.selectedPeriod == "yearly",
                       state,
+                      textSecondary,
                     ),
                   ],
                 ),
@@ -69,26 +78,26 @@ class ReportFilterWidget extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cardBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(color: cardBorder),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.calendar_today_outlined,
-                        size: 18, color: Color(0xFF1E2661)),
+                    Icon(Icons.calendar_today_outlined,
+                        size: 18, color: textPrimary),
                     const SizedBox(width: 8),
                     Text(
                       _getDropdownText(state.selectedPeriod),
-                      style: const TextStyle(
-                        color: Color(0xFF1E2661),
+                      style: TextStyle(
+                        color: textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     const Spacer(),
-                    const Icon(Icons.keyboard_arrow_down,
-                        size: 20, color: Color(0xFF1E2661)),
+                    Icon(Icons.keyboard_arrow_down,
+                        size: 20, color: textPrimary),
                   ],
                 ),
               ),
@@ -118,6 +127,7 @@ class ReportFilterWidget extends StatelessWidget {
     String value,
     bool isSelected,
     HomeAdminState state,
+    Color inactiveColor,
   ) {
     return Expanded(
       child: GestureDetector(
@@ -140,7 +150,7 @@ class ReportFilterWidget extends StatelessWidget {
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: isSelected ? Colors.white : const Color(0xFF5A607F),
+              color: isSelected ? Colors.white : inactiveColor,
               fontWeight: FontWeight.bold,
               fontSize: 13,
             ),

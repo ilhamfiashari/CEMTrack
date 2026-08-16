@@ -29,7 +29,7 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
           decoration: BoxDecoration(
             color: DashboardColors.cardBackground,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.grey.shade200),
+            border: Border.all(color: DashboardColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,7 +237,10 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
             }
           },
           touchTooltipData: BarTouchTooltipData(
-            getTooltipColor: (group) => DashboardColors.textPrimary,
+            // Sengaja fixed gelap (bukan DashboardColors.textPrimary, yang
+            // jadi putih di mode gelap) karena teks tooltip di bawah selalu
+            // putih - kalau background ikut jadi putih, teksnya hilang.
+            getTooltipColor: (group) => Colors.black87,
             tooltipPadding:
                 const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             tooltipMargin: 8,
@@ -302,7 +305,7 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
           horizontalInterval: interval,
           getDrawingHorizontalLine: (value) {
             return FlLine(
-              color: Colors.grey.shade200,
+              color: DashboardColors.gridLine,
               strokeWidth: 1,
             );
           },

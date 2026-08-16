@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../domain/models/ai_report_model.dart';
+import '../report_colors.dart';
 
 class FuelPredictionDetailWidget extends StatefulWidget {
   final AiReportModel data;
@@ -16,6 +17,13 @@ class _FuelPredictionDetailWidgetState
 
   @override
   Widget build(BuildContext context) {
+    final cardBg = ReportColors.cardBg;
+    final cardBorder = ReportColors.border;
+    final textPrimary = ReportColors.textPrimary;
+    final textSecondary = ReportColors.textSecondary;
+    final trackBg = ReportColors.chipBg;
+    final dividerColor = ReportColors.divider;
+
     // Menghitung persentase dinamis berdasarkan data model
     double bensinPred = 0.0;
     double dieselPred = 0.0;
@@ -44,15 +52,15 @@ class _FuelPredictionDetailWidgetState
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(color: cardBorder),
             ),
             child: Row(
               children: [
-                _buildGasTab("CO₂"),
-                _buildGasTab("CH₄"),
-                _buildGasTab("N₂O"),
+                _buildGasTab("CO₂", textSecondary),
+                _buildGasTab("CH₄", textSecondary),
+                _buildGasTab("N₂O", textSecondary),
               ],
             ),
           ),
@@ -62,16 +70,17 @@ class _FuelPredictionDetailWidgetState
             children: [
               Text(
                 "$selectedGas (Kg)",
-                style: const TextStyle(
-                  color: Color(0xFF1E2661),
+                style: TextStyle(
+                  color: textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               Container(
                 padding: const EdgeInsets.all(6),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFECFDF5),
+                decoration: BoxDecoration(
+                  color: ReportColors.iconBg(
+                      const Color(0xFF10B981), const Color(0xFFECFDF5)),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.directions_car_filled,
@@ -80,13 +89,13 @@ class _FuelPredictionDetailWidgetState
             ],
           ),
           const SizedBox(height: 16),
-          _buildFuelBar(
-              "Bensin", bensinPred, bensinFactor, const Color(0xFF10B981)),
+          _buildFuelBar("Bensin", bensinPred, bensinFactor,
+              const Color(0xFF10B981), textPrimary, trackBg),
           const SizedBox(height: 16),
-          _buildFuelBar(
-              "Diesel", dieselPred, dieselFactor, const Color(0xFF10B981)),
+          _buildFuelBar("Diesel", dieselPred, dieselFactor,
+              const Color(0xFF10B981), textPrimary, trackBg),
           const SizedBox(height: 24),
-          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          Divider(height: 1, color: dividerColor),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -114,7 +123,7 @@ class _FuelPredictionDetailWidgetState
     );
   }
 
-  Widget _buildGasTab(String title) {
+  Widget _buildGasTab(String title, Color inactiveColor) {
     bool isSelected = selectedGas == title;
     return Expanded(
       child: GestureDetector(
@@ -129,7 +138,7 @@ class _FuelPredictionDetailWidgetState
             title,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: isSelected ? Colors.white : const Color(0xFF5A607F),
+              color: isSelected ? Colors.white : inactiveColor,
               fontWeight: FontWeight.bold,
               fontSize: 13,
             ),
@@ -139,15 +148,16 @@ class _FuelPredictionDetailWidgetState
     );
   }
 
-  Widget _buildFuelBar(String label, double value, double factor, Color color) {
+  Widget _buildFuelBar(String label, double value, double factor,
+      Color color, Color textPrimary, Color trackBg) {
     return Row(
       children: [
         SizedBox(
           width: 60,
           child: Text(
             label,
-            style: const TextStyle(
-              color: Color(0xFF1E2661),
+            style: TextStyle(
+              color: textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.bold,
             ),
@@ -160,7 +170,7 @@ class _FuelPredictionDetailWidgetState
             child: LinearProgressIndicator(
               value: factor,
               minHeight: 8,
-              backgroundColor: const Color(0xFFF1F5F9),
+              backgroundColor: trackBg,
               valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
           ),
@@ -168,8 +178,8 @@ class _FuelPredictionDetailWidgetState
         const SizedBox(width: 12),
         Text(
           "${value.toStringAsFixed(2)} Kg (${(factor * 100).toInt()}%)",
-          style: const TextStyle(
-            color: Color(0xFF1E2661),
+          style: TextStyle(
+            color: textPrimary,
             fontSize: 12,
             fontWeight: FontWeight.bold,
           ),

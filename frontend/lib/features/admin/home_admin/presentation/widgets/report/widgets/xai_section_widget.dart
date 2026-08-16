@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../domain/models/ai_report_model.dart';
+import '../report_colors.dart';
 
 class XaiSectionWidget extends StatelessWidget {
   final List<XaiFeatureModel> xaiBensin;
@@ -26,10 +27,15 @@ class XaiSectionWidget extends StatelessWidget {
 
   Widget _buildXaiCard(
       String title, List<XaiFeatureModel> features, Color color) {
+    final cardBg = ReportColors.cardBg;
+    final textPrimary = ReportColors.textPrimary;
+    final textSecondary = ReportColors.textSecondary;
+    final trackBg = ReportColors.chipBg;
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFFFF),
+        color: cardBg,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -44,28 +50,30 @@ class XaiSectionWidget extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: Color(0xFF1A1A24),
+            style: TextStyle(
+              color: textPrimary,
               fontWeight: FontWeight.bold,
               fontSize: 16,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             "Analisis fitur yang paling berpengaruh terhadap hasil prediksi emisi.",
             style: TextStyle(
-              color: Color(0xFF94A3B8),
+              color: textSecondary,
               fontSize: 12,
             ),
           ),
           const SizedBox(height: 24),
-          ...features.map((f) => _buildFeatureBar(f, color)),
+          ...features
+              .map((f) => _buildFeatureBar(f, color, textSecondary, trackBg)),
         ],
       ),
     );
   }
 
-  Widget _buildFeatureBar(XaiFeatureModel feature, Color color) {
+  Widget _buildFeatureBar(
+      XaiFeatureModel feature, Color color, Color labelColor, Color trackBg) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Column(
@@ -78,8 +86,8 @@ class XaiSectionWidget extends StatelessWidget {
                 child: Text(
                   feature.feature,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFF475569),
+                  style: TextStyle(
+                    color: labelColor,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -103,7 +111,7 @@ class XaiSectionWidget extends StatelessWidget {
                 height: 8,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
+                  color: trackBg,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
 import '../../../../domain/models/ai_report_model.dart';
 
 class PredictionSectionWidget extends StatelessWidget {
@@ -9,10 +10,20 @@ class PredictionSectionWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final cardColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final textPrimary = isDark ? Colors.white : const Color(0xFF1A1A24);
+    final textSecondary =
+        isDark ? Colors.grey.shade400 : const Color(0xFF64748B);
+    final chipBg = isDark ? Colors.white10 : const Color(0xFFF1F5F9);
+    final gridLine = isDark ? Colors.white12 : const Color(0xFFF1F5F9);
+    final summaryCardBg = isDark ? Colors.white.withAlpha(15) : const Color(0xFFF8F9FB);
+    final summaryCardBorder = isDark ? Colors.white12 : const Color(0xFFF1F5F9);
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFFFF),
+        color: cardColor,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
@@ -28,10 +39,10 @@ class PredictionSectionWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 "Prediksi Emisi 30 Hari",
                 style: TextStyle(
-                  color: Color(0xFF1A1A24),
+                  color: textPrimary,
                   fontWeight: FontWeight.w800,
                   fontSize: 18,
                 ),
@@ -40,13 +51,13 @@ class PredictionSectionWidget extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
+                  color: chipBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Text(
+                child: Text(
                   "Kg CO2",
                   style: TextStyle(
-                      color: Color(0xFF64748B),
+                      color: textSecondary,
                       fontSize: 10,
                       fontWeight: FontWeight.bold),
                 ),
@@ -59,8 +70,11 @@ class PredictionSectionWidget extends StatelessWidget {
               _buildSummaryCard(
                 "Total Prediksi",
                 data.totalPrediction.toStringAsFixed(1),
-                const Color(0xFF1A1A24),
+                textPrimary,
                 Icons.auto_awesome,
+                summaryCardBg,
+                summaryCardBorder,
+                textSecondary,
               ),
               const SizedBox(width: 12),
               _buildSummaryCard(
@@ -68,6 +82,9 @@ class PredictionSectionWidget extends StatelessWidget {
                 data.dieselPrediction.toStringAsFixed(1),
                 const Color(0xFF00B050),
                 Icons.local_gas_station_rounded,
+                summaryCardBg,
+                summaryCardBorder,
+                textSecondary,
               ),
               const SizedBox(width: 12),
               _buildSummaryCard(
@@ -75,6 +92,9 @@ class PredictionSectionWidget extends StatelessWidget {
                 data.bensinPrediction.toStringAsFixed(1),
                 const Color(0xFF2D74FF),
                 Icons.directions_car_filled_rounded,
+                summaryCardBg,
+                summaryCardBorder,
+                textSecondary,
               ),
             ],
           ),
@@ -86,8 +106,8 @@ class PredictionSectionWidget extends StatelessWidget {
                 gridData: FlGridData(
                   show: true,
                   drawVerticalLine: false,
-                  getDrawingHorizontalLine: (value) => const FlLine(
-                    color: Color(0xFFF1F5F9),
+                  getDrawingHorizontalLine: (value) => FlLine(
+                    color: gridLine,
                     strokeWidth: 1,
                   ),
                 ),
@@ -102,8 +122,8 @@ class PredictionSectionWidget extends StatelessWidget {
                       reservedSize: 35,
                       getTitlesWidget: (value, meta) => Text(
                         value.toInt().toString(),
-                        style: const TextStyle(
-                            color: Color(0xFF94A3B8),
+                        style: TextStyle(
+                            color: textSecondary,
                             fontSize: 10,
                             fontWeight: FontWeight.bold),
                       ),
@@ -118,8 +138,8 @@ class PredictionSectionWidget extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 12),
                         child: Text(
                           "H-${value.toInt() + 1}",
-                          style: const TextStyle(
-                              color: Color(0xFF94A3B8),
+                          style: TextStyle(
+                              color: textSecondary,
                               fontSize: 10,
                               fontWeight: FontWeight.bold),
                         ),
@@ -139,9 +159,9 @@ class PredictionSectionWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildLegend(const Color(0xFF00B050), "Diesel"),
+              _buildLegend(const Color(0xFF00B050), "Diesel", textSecondary),
               const SizedBox(width: 24),
-              _buildLegend(const Color(0xFF2D74FF), "Bensin"),
+              _buildLegend(const Color(0xFF2D74FF), "Bensin", textSecondary),
             ],
           ),
         ],
@@ -173,15 +193,15 @@ class PredictionSectionWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildSummaryCard(
-      String title, String value, Color color, IconData icon) {
+  Widget _buildSummaryCard(String title, String value, Color color,
+      IconData icon, Color cardBg, Color cardBorder, Color labelColor) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8F9FB),
+          color: cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFF1F5F9)),
+          border: Border.all(color: cardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -195,8 +215,8 @@ class PredictionSectionWidget extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               title,
-              style: const TextStyle(
-                  color: Color(0xFF64748B),
+              style: TextStyle(
+                  color: labelColor,
                   fontSize: 10,
                   fontWeight: FontWeight.bold),
             ),
@@ -212,7 +232,7 @@ class PredictionSectionWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildLegend(Color color, String label) {
+  Widget _buildLegend(Color color, String label, Color labelColor) {
     return Row(
       children: [
         Container(
@@ -224,10 +244,8 @@ class PredictionSectionWidget extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           label,
-          style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF475569)),
+          style: TextStyle(
+              fontSize: 12, fontWeight: FontWeight.bold, color: labelColor),
         ),
       ],
     );

@@ -19,6 +19,14 @@ class DashboardColors {
   static Color get textSecondary =>
       ThemeCubit.isDarkActive ? Colors.grey.shade400 : const Color(0xFF6B7280);
 
+  // Garis pembatas kartu & grid chart - dulu hardcoded Colors.grey.shade200
+  // di banyak tempat, jadi nyaris tak kelihatan (garis abu terang di atas
+  // kartu gelap) sekaligus tidak nyambung dengan kartu gelap di sekitarnya.
+  static Color get border =>
+      ThemeCubit.isDarkActive ? Colors.white24 : Colors.grey.shade200;
+  static Color get gridLine =>
+      ThemeCubit.isDarkActive ? Colors.white12 : Colors.grey.shade200;
+
   // Warna aksen ikon/badge - kontrasnya sudah aman terhadap ikon putih di
   // atasnya baik di mode terang maupun gelap, jadi sengaja TETAP const.
   static const Color co2Green = Color(0xFF00B050);

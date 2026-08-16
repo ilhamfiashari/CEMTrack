@@ -51,7 +51,7 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
       decoration: BoxDecoration(
         color: UserColors.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: UserColors.border),
       ),
       child: Column(
         children: [
@@ -289,7 +289,7 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
       width: 1,
       height: 24,
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      color: Colors.grey.shade300,
+      color: UserColors.border,
     );
   }
 

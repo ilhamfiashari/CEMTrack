@@ -26,7 +26,7 @@ class VehicleSummaryCardWidget extends StatelessWidget {
         decoration: BoxDecoration(
           color: UserColors.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(color: UserColors.border),
         ),
         child: Column(
           children: [

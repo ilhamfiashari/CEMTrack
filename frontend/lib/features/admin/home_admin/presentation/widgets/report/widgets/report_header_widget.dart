@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import '../report_colors.dart';
 
 class ReportHeaderWidget extends StatelessWidget {
   const ReportHeaderWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.fromLTRB(20, 24, 20, 16),
+    final textPrimary = ReportColors.textPrimary;
+    final textSecondary = ReportColors.textSecondary;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -17,17 +21,17 @@ class ReportHeaderWidget extends StatelessWidget {
               Text(
                 "Laporan Prediksi Emisi",
                 style: TextStyle(
-                  color: Color(0xFF1E2661),
+                  color: textPrimary,
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                   letterSpacing: -0.5,
                 ),
               ),
-              SizedBox(height: 4),
+              const SizedBox(height: 4),
               Text(
                 "Analisis AI berbasis LSTM, N-BEATS & XAI",
                 style: TextStyle(
-                  color: Color(0xFF5A607F),
+                  color: textSecondary,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),

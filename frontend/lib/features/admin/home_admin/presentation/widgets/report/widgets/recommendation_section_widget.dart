@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../domain/models/ai_report_model.dart';
+import '../report_colors.dart';
 
 class RecommendationSectionWidget extends StatelessWidget {
   final List<RecommendationModel> recommendations;
@@ -11,12 +12,12 @@ class RecommendationSectionWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(left: 4, bottom: 20, top: 8),
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 20, top: 8),
           child: Text(
             "Rekomendasi Aksi AI",
             style: TextStyle(
-              color: Color(0xFF1A1A24),
+              color: ReportColors.textPrimary,
               fontWeight: FontWeight.w800,
               fontSize: 18,
             ),
@@ -31,13 +32,17 @@ class RecommendationSectionWidget extends StatelessWidget {
     bool isHigh = rec.priority == "Tinggi";
     Color priorityColor =
         isHigh ? const Color(0xFFEF4444) : const Color(0xFFF59E0B);
-    Color priorityBg =
-        isHigh ? const Color(0xFFFEF2F2) : const Color(0xFFFFFBEB);
+    Color priorityBg = ReportColors.iconBg(
+        priorityColor,
+        isHigh ? const Color(0xFFFEF2F2) : const Color(0xFFFFFBEB));
+    final cardBg = ReportColors.cardBg;
+    final textPrimary = ReportColors.textPrimary;
+    final textSecondary = ReportColors.textSecondary;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFFFF),
+        color: cardBg,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -78,15 +83,15 @@ class RecommendationSectionWidget extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Icon(Icons.arrow_forward_ios_rounded,
-                      size: 14, color: Color(0xFFCBD5E1)),
+                  Icon(Icons.arrow_forward_ios_rounded,
+                      size: 14, color: textSecondary),
                 ],
               ),
               const SizedBox(height: 16),
               Text(
                 rec.title,
-                style: const TextStyle(
-                  color: Color(0xFF1A1A24),
+                style: TextStyle(
+                  color: textPrimary,
                   fontWeight: FontWeight.w800,
                   fontSize: 16,
                 ),
@@ -94,8 +99,8 @@ class RecommendationSectionWidget extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 rec.description,
-                style: const TextStyle(
-                  color: Color(0xFF64748B),
+                style: TextStyle(
+                  color: textSecondary,
                   fontSize: 13,
                   height: 1.6,
                   fontWeight: FontWeight.w500,
@@ -115,8 +120,9 @@ class RecommendationSectionWidget extends StatelessWidget {
                   const SizedBox(width: 6),
                   Container(
                     padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFF0F5FF),
+                    decoration: BoxDecoration(
+                      color: ReportColors.iconBg(
+                          const Color(0xFF2D74FF), const Color(0xFFF0F5FF)),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(Icons.chevron_right_rounded,

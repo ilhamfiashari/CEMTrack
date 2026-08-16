@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../domain/models/ai_report_model.dart';
+import '../report_colors.dart';
 
 class XaiPredictionDetailWidget extends StatefulWidget {
   final AiReportModel data;
@@ -13,13 +14,16 @@ class XaiPredictionDetailWidget extends StatefulWidget {
 class _XaiPredictionDetailWidgetState extends State<XaiPredictionDetailWidget> {
   @override
   Widget build(BuildContext context) {
+    final textPrimary = ReportColors.textPrimary;
+    final trackBg = ReportColors.chipBg;
+
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Segmented Control (Tabs)
-          /* 
+          /*
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
@@ -41,10 +45,10 @@ class _XaiPredictionDetailWidgetState extends State<XaiPredictionDetailWidget> {
           */
 
           // --- Section Kendaraan Bensin ---
-          const Text(
+          Text(
             "Tipe BBM: Bensin",
             style: TextStyle(
-              color: Color(0xFF1E2661),
+              color: textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.bold,
             ),
@@ -52,17 +56,17 @@ class _XaiPredictionDetailWidgetState extends State<XaiPredictionDetailWidget> {
           const SizedBox(height: 16),
           ...widget.data.xaiBensin.map((f) => Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: _buildFactorRow(
-                    f.feature, f.impact, const Color(0xFF10B981)),
+                child: _buildFactorRow(f.feature, f.impact,
+                    const Color(0xFF10B981), textPrimary, trackBg),
               )),
 
           const SizedBox(height: 32),
 
           // --- Section Kendaraan Diesel ---
-          const Text(
+          Text(
             "Tipe BBM: Diesel",
             style: TextStyle(
-              color: Color(0xFF1E2661),
+              color: textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.bold,
             ),
@@ -70,8 +74,8 @@ class _XaiPredictionDetailWidgetState extends State<XaiPredictionDetailWidget> {
           const SizedBox(height: 16),
           ...widget.data.xaiDiesel.map((f) => Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: _buildFactorRow(
-                    f.feature, f.impact, const Color(0xFF10B981)),
+                child: _buildFactorRow(f.feature, f.impact,
+                    const Color(0xFF10B981), textPrimary, trackBg),
               )),
 
           const SizedBox(height: 24),
@@ -80,7 +84,8 @@ class _XaiPredictionDetailWidgetState extends State<XaiPredictionDetailWidget> {
           Container(
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8F9FB),
+              color: ReportColors.iconBg(
+                  const Color(0xFF4F46E5), const Color(0xFFF8F9FB)),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Row(
@@ -104,15 +109,16 @@ class _XaiPredictionDetailWidgetState extends State<XaiPredictionDetailWidget> {
     );
   }
 
-  Widget _buildFactorRow(String label, double value, Color color) {
+  Widget _buildFactorRow(String label, double value, Color color,
+      Color textPrimary, Color trackBg) {
     return Row(
       children: [
         Expanded(
           flex: 4,
           child: Text(
             label,
-            style: const TextStyle(
-              color: Color(0xFF1E2661),
+            style: TextStyle(
+              color: textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.bold,
             ),
@@ -129,7 +135,7 @@ class _XaiPredictionDetailWidgetState extends State<XaiPredictionDetailWidget> {
                   child: LinearProgressIndicator(
                     value: value,
                     minHeight: 8,
-                    backgroundColor: const Color(0xFFF1F5F9),
+                    backgroundColor: trackBg,
                     valueColor: AlwaysStoppedAnimation<Color>(color),
                   ),
                 ),
@@ -140,8 +146,8 @@ class _XaiPredictionDetailWidgetState extends State<XaiPredictionDetailWidget> {
                 child: Text(
                   "${(value * 100).toInt()}%",
                   textAlign: TextAlign.right,
-                  style: const TextStyle(
-                    color: Color(0xFF1E2661),
+                  style: TextStyle(
+                    color: textPrimary,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),

@@ -78,7 +78,7 @@ class HeaderSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: DashboardColors.cardBackground,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey.shade300),
+        border: Border.all(color: DashboardColors.border),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(

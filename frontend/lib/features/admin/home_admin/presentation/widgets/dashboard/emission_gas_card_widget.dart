@@ -27,7 +27,7 @@ class EmissionGasCardWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: DashboardColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: DashboardColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

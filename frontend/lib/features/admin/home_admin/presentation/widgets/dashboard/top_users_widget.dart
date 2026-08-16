@@ -114,10 +114,11 @@ class _TopUsersSectionState extends State<TopUsersSection> {
 
     if (top5.isEmpty) {
       return [
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
           child: Text('Belum ada data user.',
-              style: TextStyle(color: Colors.grey, fontSize: 12)),
+              style: TextStyle(
+                  color: DashboardColors.textSecondary, fontSize: 12)),
         ),
       ];
     }
@@ -151,7 +152,8 @@ class _TopUsersSectionState extends State<TopUsersSection> {
                     style: const TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 12)),
                 Text(gasLabel,
-                    style: const TextStyle(color: Colors.grey, fontSize: 10)),
+                    style: TextStyle(
+                        color: DashboardColors.textSecondary, fontSize: 10)),
               ],
             ),
           ),
@@ -159,7 +161,7 @@ class _TopUsersSectionState extends State<TopUsersSection> {
             flex: 3,
             child: LinearProgressIndicator(
               value: scale > 0 ? value / scale : 0,
-              backgroundColor: Colors.grey.shade200,
+              backgroundColor: DashboardColors.gridLine,
               color: DashboardColors.co2Green,
               minHeight: 6,
               borderRadius: BorderRadius.circular(4),

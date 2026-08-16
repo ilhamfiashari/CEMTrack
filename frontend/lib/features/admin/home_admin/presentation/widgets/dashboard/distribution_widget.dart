@@ -276,7 +276,8 @@ class _DistributionAndTopVehiclesSectionState
                     style: const TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 12)),
                 Text(gasLabel,
-                    style: const TextStyle(color: Colors.grey, fontSize: 10)),
+                    style: TextStyle(
+                        color: DashboardColors.textSecondary, fontSize: 10)),
               ],
             ),
           ),
@@ -284,7 +285,7 @@ class _DistributionAndTopVehiclesSectionState
             flex: 3,
             child: LinearProgressIndicator(
               value: scale > 0 ? value / scale : 0,
-              backgroundColor: Colors.grey.shade200,
+              backgroundColor: DashboardColors.gridLine,
               color: DashboardColors.n2oPurple,
               minHeight: 6,
               borderRadius: BorderRadius.circular(4),

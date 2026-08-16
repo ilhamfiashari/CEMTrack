@@ -12,8 +12,36 @@ import '../../imports.dart';
 /// warna hasil tebakan awal (ThemeMode.system) lalu tidak pernah refresh
 /// lagi walau preferensi gelap sudah ke-load - teksnya jadi gelap-di-atas-
 /// gelap dan tidak kebaca.
-class ThemeCubit extends Cubit<ThemeMode> {
-  ThemeCubit(super.initial);
+class ThemeCubit extends Cubit<ThemeMode> with WidgetsBindingObserver {
+  ThemeCubit(super.initial) {
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  Future<void> close() {
+    WidgetsBinding.instance.removeObserver(this);
+    return super.close();
+  }
+
+  /// Saat mode aktif "ikuti sistem" dan brightness OS berubah (mis. jadwal
+  /// dark mode otomatis di HP menyala), layar yang sudah terbuka perlu tahu
+  /// supaya langsung ganti tampilan tanpa perlu reload manual. Cubit.emit
+  /// no-op kalau state baru == state sebelumnya (di sini [ThemeMode.system]
+  /// adalah instance enum yang sama persis, jadi listener tidak akan
+  /// di-notify walau resolusinya - gelap/terang - sudah berubah). Makanya
+  /// dipantulkan lewat mode lawannya dulu supaya emit berikutnya dianggap
+  /// perubahan asli oleh listener; keduanya jalan sinkron dalam frame yang
+  /// sama jadi tidak sempat ke-render sebagai flicker.
+  @override
+  void didChangePlatformBrightness() {
+    if (state != ThemeMode.system) return;
+
+    final isDark = WidgetsBinding
+            .instance.platformDispatcher.platformBrightness ==
+        Brightness.dark;
+    emit(isDark ? ThemeMode.light : ThemeMode.dark);
+    emit(ThemeMode.system);
+  }
 
   static Future<ThemeMode> loadInitial() async {
     final saved = await CommonUtils.readFromSecureStorage(

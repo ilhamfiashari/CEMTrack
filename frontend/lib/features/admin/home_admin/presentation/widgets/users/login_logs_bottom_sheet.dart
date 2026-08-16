@@ -44,7 +44,7 @@ class LoginLogsBottomSheet extends StatelessWidget {
                       width: 40,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade300,
+                        color: UserColors.border,
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
@@ -90,7 +90,8 @@ class LoginLogsBottomSheet extends StatelessWidget {
                             child: Text(
                               'Belum ada riwayat login.',
                               style: TextStyle(
-                                  fontSize: 13, color: Colors.grey.shade500),
+                                  fontSize: 13,
+                                  color: UserColors.textSecondary),
                             ),
                           );
                         }
@@ -104,7 +105,7 @@ class LoginLogsBottomSheet extends StatelessWidget {
                                 controller: scrollController,
                                 itemCount: page.items.length,
                                 separatorBuilder: (_, __) => Divider(
-                                    height: 1, color: Colors.grey.shade200),
+                                    height: 1, color: UserColors.border),
                                 itemBuilder: (_, index) {
                                   final log = page.items[index];
                                   return Padding(
@@ -144,7 +145,8 @@ class LoginLogsBottomSheet extends StatelessWidget {
                                                 log.ipAddress ?? '-',
                                                 style: TextStyle(
                                                   fontSize: 11,
-                                                  color: Colors.grey.shade500,
+                                                  color:
+                                                      UserColors.textSecondary,
                                                 ),
                                               ),
                                             ],
@@ -176,7 +178,7 @@ class LoginLogsBottomSheet extends StatelessWidget {
                                     'Halaman ${page.currentPage}/${page.lastPage}',
                                     style: TextStyle(
                                         fontSize: 12,
-                                        color: Colors.grey.shade600),
+                                        color: UserColors.textSecondary),
                                   ),
                                   IconButton(
                                     onPressed: page.currentPage < page.lastPage

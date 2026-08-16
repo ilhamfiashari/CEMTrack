@@ -36,7 +36,7 @@ class SummaryCardWidget extends StatelessWidget {
         color: DashboardColors.cardBackground,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: highlighted ? DashboardColors.co2Green : Colors.grey.shade200,
+          color: highlighted ? DashboardColors.co2Green : DashboardColors.border,
           width: highlighted ? 1.5 : 1,
         ),
       ),
