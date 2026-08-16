@@ -90,28 +90,9 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                           ),
                           const SizedBox(height: 24),
 
-                          Image.asset(
-                            'assets/images/in_app_logo.webp',
+                          const AppLogo(
                             height: 120,
                             fit: BoxFit.contain,
-                            errorBuilder: (context, error, stackTrace) {
-                              // Fallback jika gambar belum ada
-                              return Container(
-                                height: 120,
-                                width: 120,
-                                decoration: BoxDecoration(
-                                  color: Colors.grey[200],
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Center(
-                                  child: Text(
-                                    'Logo\nCEMTrack',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(color: Colors.grey),
-                                  ),
-                                ),
-                              );
-                            },
                           ),
                           const SizedBox(height: 16),
 

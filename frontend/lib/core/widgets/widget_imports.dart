@@ -1,3 +1,4 @@
+export './app_logo.dart';
 export './cached_image_network.dart';
 export './elevated_button.dart';
 export './frame_circle_widget.dart';

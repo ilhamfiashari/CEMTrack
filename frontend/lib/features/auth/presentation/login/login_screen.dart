@@ -256,10 +256,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 padding: const EdgeInsets.only(top: 56, left: 24, right: 24),
                 children: [
                   Center(
-                    child: Image.asset(
-                      'assets/images/in_app_logo.webp',
-                      width: 144,
-                    ),
+                    child: const AppLogo(width: 144),
                   ),
                   const SizedBox(height: 24),
                   Text(

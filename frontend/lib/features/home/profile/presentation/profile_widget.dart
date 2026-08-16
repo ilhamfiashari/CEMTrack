@@ -125,10 +125,10 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                     width: 80,
                                     height: 80,
                                   )
-                                : Image.asset(
-                                    imageLogo,
+                                : const AppLogo(
                                     width: 80,
                                     height: 80,
+                                    fit: BoxFit.cover,
                                   ),
                           ),
                           Align(

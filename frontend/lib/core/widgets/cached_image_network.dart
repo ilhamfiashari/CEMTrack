@@ -23,8 +23,7 @@ class WidgetNetworkImage extends StatelessWidget {
     // CachedNetworkImage, jadi error network yang seharusnya tidak perlu
     // terjadi sama sekali untuk kasus "memang belum ada foto").
     if (resolvedUrl == null) {
-      return Image.asset(imageLogo,
-          width: width, height: height, fit: BoxFit.cover);
+      return AppLogo(width: width, height: height, fit: BoxFit.cover);
     }
 
     return CachedNetworkImage(
@@ -35,12 +34,11 @@ class WidgetNetworkImage extends StatelessWidget {
       errorListener: (value) {
         debugPrint('ERROR LOADING IMAGE: $value');
       },
-      errorWidget: (context, url, error) => Image.asset(imageLogo,
-          width: width, height: height, fit: BoxFit.cover),
+      errorWidget: (context, url, error) =>
+          AppLogo(width: width, height: height, fit: BoxFit.cover),
       placeholder: (context, url) => Skeletonizer(
         enabled: true,
-        child: Image.asset(imageLogo,
-            width: width, height: height, fit: BoxFit.cover),
+        child: AppLogo(width: width, height: height, fit: BoxFit.cover),
       ),
     );
   }

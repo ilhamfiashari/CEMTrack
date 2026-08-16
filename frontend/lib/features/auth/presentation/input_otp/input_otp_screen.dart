@@ -48,10 +48,7 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
               child: Column(
                 children: [
                   Center(
-                    child: Image.asset(
-                      'assets/images/in_app_logo.webp',
-                      width: 144,
-                    ),
+                    child: const AppLogo(width: 144),
                   ),
                   const SizedBox(height: 24),
                   Text(

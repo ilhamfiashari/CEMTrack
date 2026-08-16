@@ -38,10 +38,8 @@ class SplashScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Image.asset(
-                  icLogo,
+                AppLogo(
                   width: 120,
-                  filterQuality: FilterQuality.high,
                   cacheWidth:
                       (120 * MediaQuery.of(context).devicePixelRatio).round(),
                 ),
