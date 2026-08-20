@@ -410,6 +410,16 @@ class AuthController extends Controller
 
         $user->update(['password' => Hash::make($request->password)]);
 
+        // Reset password lewat OTP email sudah cukup membuktikan kepemilikan
+        // email - kalau akun ini belum pernah verifikasi (mis. link
+        // verifikasi awal kadaluarsa/belum sempat diklik), tandai
+        // terverifikasi di sini juga supaya tidak diblokir saat login
+        // setelah reset password sukses.
+        if (!$user->email_verified_at) {
+            $user->email_verified_at = Carbon::now();
+            $user->save();
+        }
+
         DB::table('password_otps')->where('id', $record->id)->update(['used' => true, 'updated_at' => Carbon::now()]);
 
         return response()->json(['message' => 'Password berhasil diperbarui. Silakan login dengan password baru.']);
@@ -453,6 +463,14 @@ class AuthController extends Controller
             $user->update([
                 'password' => Hash::make($request->password)
             ]);
+
+            // Sama seperti resetPasswordWithOtp() - reset password lewat link
+            // email sudah membuktikan kepemilikan email, jadi tandai
+            // terverifikasi juga kalau belum, biar tidak diblokir saat login.
+            if (!$user->email_verified_at) {
+                $user->email_verified_at = Carbon::now();
+                $user->save();
+            }
 
             return back()->with('status', 'Password berhasil diperbarui! Silakan login kembali melalui aplikasi.');
 
