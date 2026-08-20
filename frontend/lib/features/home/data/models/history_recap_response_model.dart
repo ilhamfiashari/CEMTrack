@@ -251,6 +251,18 @@ abstract class TrendRecapModel with _$TrendRecapModel {
     required List<TrendItemModel> co2,
     required List<TrendItemModel> ch4,
     required List<TrendItemModel> n2o,
+    // Default ke list kosong (bukan required) - field ini baru ditambah
+    // belakangan, jadi kalau backend yang diakses belum di-deploy dengan
+    // perubahan ini, response-nya belum punya key ini sama sekali. Tanpa
+    // default, parsing JSON bakal crash total (termasuk co2/ch4/n2o yang
+    // sudah lama ada) gara-gara satu field baru yang belum sinkron.
+    @Default(<TrendItemModel>[]) List<TrendItemModel> distance,
+    @Default(<TrendItemModel>[])
+    @JsonKey(name: 'avg_speed')
+    List<TrendItemModel> avgSpeed,
+    @Default(<TrendItemModel>[])
+    @JsonKey(name: 'efficiency_score')
+    List<TrendItemModel> efficiencyScore,
   }) = _TrendRecapModel;
 
   const TrendRecapModel._();
@@ -272,6 +284,21 @@ abstract class TrendRecapModel with _$TrendRecapModel {
             )
             .toList(),
         n2o: n2o
+            .map(
+              (e) => e.toEntity(),
+            )
+            .toList(),
+        distance: distance
+            .map(
+              (e) => e.toEntity(),
+            )
+            .toList(),
+        avgSpeed: avgSpeed
+            .map(
+              (e) => e.toEntity(),
+            )
+            .toList(),
+        efficiencyScore: efficiencyScore
             .map(
               (e) => e.toEntity(),
             )

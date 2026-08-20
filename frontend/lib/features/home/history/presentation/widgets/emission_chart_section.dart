@@ -176,6 +176,79 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
                           )
                         ],
                       ),
+                      const SizedBox(height: 24),
+
+                      // 4. Chart untuk Jarak (km) - stacked per kendaraan
+                      _buildChartGroupTitle('Jarak (km)'),
+                      const SizedBox(height: 12),
+                      _buildCustomStackedChart(
+                        chartId: 'distance',
+                        vehicleNames: vehicleNames,
+                        unit: 'km',
+                        label: (state.trends?.co2 ?? [])
+                            .map(
+                              (e) => e.label,
+                            )
+                            .toList(),
+                        weeksData: [
+                          ...(state.trends?.distance ?? []).map(
+                            (e) => _getTrendValue(data: e),
+                          )
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+
+                      // 5. Chart untuk Kecepatan rata-rata (km/jam) - stacked
+                      // per kendaraan. Catatan: setiap segmen adalah
+                      // kecepatan rata-rata kendaraan tsb di periode itu,
+                      // jadi tinggi total batang = jumlah kecepatan
+                      // rata-rata semua kendaraan (bukan kecepatan
+                      // gabungan) - dipertahankan sengaja supaya bentuk
+                      // grafiknya konsisten dengan chart lain di section
+                      // ini (stacked bar per kendaraan).
+                      _buildChartGroupTitle('Kecepatan Rata-rata (km/jam)'),
+                      const SizedBox(height: 12),
+                      _buildCustomStackedChart(
+                        chartId: 'avg_speed',
+                        vehicleNames: vehicleNames,
+                        unit: 'km/jam',
+                        label: (state.trends?.co2 ?? [])
+                            .map(
+                              (e) => e.label,
+                            )
+                            .toList(),
+                        weeksData: [
+                          ...(state.trends?.avgSpeed ?? []).map(
+                            (e) => _getTrendValue(data: e),
+                          )
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+
+                      // 6. Chart untuk Efisiensi Kendaraan (skor 1-5) -
+                      // stacked per kendaraan. Skor dihitung backend dari
+                      // g CO2e/km, diadaptasi dari band label CO2 UE/UK
+                      // VCA (Directive 1999/94/EC): band A (<100 g/km) =
+                      // skor 5 (paling efisien) s.d. band G (>225 g/km) =
+                      // skor 1. Skor 0 berarti belum ada data jarak di
+                      // periode tsb, bukan efisiensi buruk.
+                      _buildChartGroupTitle('Efisiensi Kendaraan (skor 1-5)'),
+                      const SizedBox(height: 12),
+                      _buildCustomStackedChart(
+                        chartId: 'efficiency_score',
+                        vehicleNames: vehicleNames,
+                        unit: '',
+                        label: (state.trends?.co2 ?? [])
+                            .map(
+                              (e) => e.label,
+                            )
+                            .toList(),
+                        weeksData: [
+                          ...(state.trends?.efficiencyScore ?? []).map(
+                            (e) => _getTrendValue(data: e),
+                          )
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -187,7 +260,7 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
   /// Menampilkan lebih banyak angka desimal untuk nilai yang sangat kecil
   /// (emisi biasanya dalam skala 0,0x-0,0xxx gram), supaya tidak semuanya
   /// terbulatkan menjadi "0.0" seperti sebelumnya.
-  String _formatGramValue(double value) {
+  String _formatValue(double value) {
     if (value == 0) return '0.0';
     if (value >= 100) return value.toStringAsFixed(0);
     if (value >= 1) return value.toStringAsFixed(1);
@@ -294,6 +367,7 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
     required List<String> vehicleNames,
     required List<List<dynamic>> weeksData,
     required List<String> label,
+    String unit = 'g',
   }) {
     const double chartHeight =
         150.0; // Hanya digunakan sebagai acuan tinggi maksimum batang
@@ -342,7 +416,7 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
     // 3. GENERATE LABEL INTERVAL SUMBU Y SEGERA SECARA OTOMATIS
     final List<double> numericIntervals = [maxY, maxY * 0.66, maxY * 0.33, 0.0];
     final List<String> intervals =
-        numericIntervals.map(_formatGramValue).toList();
+        numericIntervals.map(_formatValue).toList();
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -442,7 +516,9 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
 
                                 return _buildSegment(
                                   segmentHeight,
-                                  '${_formatGramValue(element)} g',
+                                  unit.isEmpty
+                                      ? _formatValue(element)
+                                      : '${_formatValue(element)} $unit',
                                   segmentColor,
                                 );
                               }).reversed.toList(),
@@ -482,6 +558,7 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
                           weeksData[_touchedIndexByChart[chartId]!].length - 1)
                       .toList(),
                   vehicleNames: vehicleNames,
+                  unit: unit,
                 ),
               ],
             ],
@@ -495,6 +572,7 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
     required String periodLabel,
     required List<dynamic> values,
     required List<String> vehicleNames,
+    String unit = 'g',
   }) {
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : Colors.black87;
@@ -551,7 +629,9 @@ class _EmissionChartSectionState extends State<EmissionChartSection> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    '${_formatGramValue(value)} g',
+                    unit.isEmpty
+                        ? _formatValue(value)
+                        : '${_formatValue(value)} $unit',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,

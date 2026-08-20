@@ -495,6 +495,13 @@ class ChemTrackingController extends Controller
         $co2Trend = [];
         $ch4Trend = [];
         $n2oTrend = [];
+        // Tren tambahan: jarak, kecepatan rata-rata, dan skor efisiensi -
+        // sama-sama di-stack per kendaraan (topVehicles) seperti co2/ch4/n2o
+        // di atas, supaya chart-nya konsisten satu sama lain (termasuk
+        // warna & urutan kendaraan per segmen).
+        $distanceTrend = [];
+        $avgSpeedTrend = [];
+        $efficiencyTrend = [];
 
         foreach ($trendPeriods as $p) {
             $pStart = $p['start'];
@@ -511,6 +518,12 @@ class ChemTrackingController extends Controller
             $ch4PeriodTotal = 0;
             $n2oBreakdown = [];
             $n2oPeriodTotal = 0;
+            $distanceBreakdown = [];
+            $distancePeriodTotal = 0;
+            $avgSpeedBreakdown = [];
+            $avgSpeedPeriodTotal = 0;
+            $efficiencyBreakdown = [];
+            $efficiencyPeriodTotal = 0;
 
             foreach ($topVehicles as $vehicle) {
                 $vTrackings = $pTrackings->where('vehicle_id', $vehicle->id);
@@ -538,6 +551,34 @@ class ChemTrackingController extends Controller
                     'value' => round($vN2oVal, 4),
                 ];
                 $n2oPeriodTotal += $vN2oVal;
+
+                $vDistanceVal = (float) $vTrackings->sum('distance');
+                $distanceBreakdown[] = [
+                    'vehicle_name' => $vehicle->vehicle_name,
+                    'fuel_type' => $vehicle->fuel_type,
+                    'value' => round($vDistanceVal, 1),
+                ];
+                $distancePeriodTotal += $vDistanceVal;
+
+                $vAvgSpeedVal = $vTrackings->pluck('avg_speed')
+                    ->filter(fn ($v) => $v !== null)
+                    ->avg() ?? 0;
+                $avgSpeedBreakdown[] = [
+                    'vehicle_name' => $vehicle->vehicle_name,
+                    'fuel_type' => $vehicle->fuel_type,
+                    'value' => round($vAvgSpeedVal, 1),
+                ];
+                $avgSpeedPeriodTotal += $vAvgSpeedVal;
+
+                $vEmissionGram = $this->calculateTotalEmissionGram($vTrackings);
+                $vGramPerKm = $vDistanceVal > 0 ? ($vEmissionGram / $vDistanceVal) : null;
+                $vEfficiencyScore = $this->efficiencyScoreFromGramPerKm($vGramPerKm);
+                $efficiencyBreakdown[] = [
+                    'vehicle_name' => $vehicle->vehicle_name,
+                    'fuel_type' => $vehicle->fuel_type,
+                    'value' => $vEfficiencyScore,
+                ];
+                $efficiencyPeriodTotal += $vEfficiencyScore;
             }
 
             $co2Trend[] = [
@@ -554,6 +595,21 @@ class ChemTrackingController extends Controller
                 'label' => $label,
                 'total' => round($n2oPeriodTotal, 4),
                 'breakdown' => $n2oBreakdown,
+            ];
+            $distanceTrend[] = [
+                'label' => $label,
+                'total' => round($distancePeriodTotal, 1),
+                'breakdown' => $distanceBreakdown,
+            ];
+            $avgSpeedTrend[] = [
+                'label' => $label,
+                'total' => round($avgSpeedPeriodTotal, 1),
+                'breakdown' => $avgSpeedBreakdown,
+            ];
+            $efficiencyTrend[] = [
+                'label' => $label,
+                'total' => $efficiencyPeriodTotal,
+                'breakdown' => $efficiencyBreakdown,
             ];
         }
 
@@ -694,6 +750,9 @@ class ChemTrackingController extends Controller
                 'co2' => $co2Trend,
                 'ch4' => $ch4Trend,
                 'n2o' => $n2oTrend,
+                'distance' => $distanceTrend,
+                'avg_speed' => $avgSpeedTrend,
+                'efficiency_score' => $efficiencyTrend,
             ],
         ]);
     }
@@ -713,6 +772,37 @@ class ChemTrackingController extends Controller
         return ($trackings->sum('co2') * 0.1)
             + ($trackings->sum('ch4') * 27.2)
             + ($trackings->sum('n2o') * 273);
+    }
+
+    /**
+     * Skor efisiensi kendaraan (1 = rendah, 5 = tinggi), diadaptasi dari
+     * skema label CO2 kendaraan Uni Eropa/UK VCA (Directive 1999/94/EC),
+     * yang membagi emisi jadi 7 band (A <100 g/km s.d. G >225 g/km) -
+     * dipadatkan jadi 5 level di sini dan diterapkan ke g CO2e/km (bukan
+     * cuma CO2 tailpipe murni) supaya konsisten dengan metrik
+     * avg_emission_per_km yang sudah dipakai di weekly_stats. Null (tidak
+     * ada jarak tempuh di periode ini) dilaporkan sebagai skor 0, bukan
+     * salah satu dari 1-5, supaya frontend bisa membedakan "belum ada
+     * data" dari "efisiensi buruk".
+     */
+    private function efficiencyScoreFromGramPerKm(?float $gramPerKm): int
+    {
+        if ($gramPerKm === null) {
+            return 0;
+        }
+        if ($gramPerKm <= 100) {
+            return 5;
+        }
+        if ($gramPerKm <= 120) {
+            return 4;
+        }
+        if ($gramPerKm <= 165) {
+            return 3;
+        }
+        if ($gramPerKm <= 225) {
+            return 2;
+        }
+        return 1;
     }
 
     /**

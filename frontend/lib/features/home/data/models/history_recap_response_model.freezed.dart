@@ -4460,7 +4460,17 @@ mixin _$TrendRecapModel {
   String get vehicleFilter;
   List<TrendItemModel> get co2;
   List<TrendItemModel> get ch4;
-  List<TrendItemModel> get n2o;
+  List<TrendItemModel>
+      get n2o; // Default ke list kosong (bukan required) - field ini baru ditambah
+// belakangan, jadi kalau backend yang diakses belum di-deploy dengan
+// perubahan ini, response-nya belum punya key ini sama sekali. Tanpa
+// default, parsing JSON bakal crash total (termasuk co2/ch4/n2o yang
+// sudah lama ada) gara-gara satu field baru yang belum sinkron.
+  List<TrendItemModel> get distance;
+  @JsonKey(name: 'avg_speed')
+  List<TrendItemModel> get avgSpeed;
+  @JsonKey(name: 'efficiency_score')
+  List<TrendItemModel> get efficiencyScore;
 
   /// Create a copy of TrendRecapModel
   /// with the given fields replaced by the non-null parameter values.
@@ -4483,7 +4493,11 @@ mixin _$TrendRecapModel {
                 other.vehicleFilter == vehicleFilter) &&
             const DeepCollectionEquality().equals(other.co2, co2) &&
             const DeepCollectionEquality().equals(other.ch4, ch4) &&
-            const DeepCollectionEquality().equals(other.n2o, n2o));
+            const DeepCollectionEquality().equals(other.n2o, n2o) &&
+            const DeepCollectionEquality().equals(other.distance, distance) &&
+            const DeepCollectionEquality().equals(other.avgSpeed, avgSpeed) &&
+            const DeepCollectionEquality()
+                .equals(other.efficiencyScore, efficiencyScore));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4494,11 +4508,14 @@ mixin _$TrendRecapModel {
       vehicleFilter,
       const DeepCollectionEquality().hash(co2),
       const DeepCollectionEquality().hash(ch4),
-      const DeepCollectionEquality().hash(n2o));
+      const DeepCollectionEquality().hash(n2o),
+      const DeepCollectionEquality().hash(distance),
+      const DeepCollectionEquality().hash(avgSpeed),
+      const DeepCollectionEquality().hash(efficiencyScore));
 
   @override
   String toString() {
-    return 'TrendRecapModel(period: $period, vehicleFilter: $vehicleFilter, co2: $co2, ch4: $ch4, n2o: $n2o)';
+    return 'TrendRecapModel(period: $period, vehicleFilter: $vehicleFilter, co2: $co2, ch4: $ch4, n2o: $n2o, distance: $distance, avgSpeed: $avgSpeed, efficiencyScore: $efficiencyScore)';
   }
 }
 
@@ -4513,7 +4530,10 @@ abstract mixin class $TrendRecapModelCopyWith<$Res> {
       @JsonKey(name: 'vehicle_filter') String vehicleFilter,
       List<TrendItemModel> co2,
       List<TrendItemModel> ch4,
-      List<TrendItemModel> n2o});
+      List<TrendItemModel> n2o,
+      List<TrendItemModel> distance,
+      @JsonKey(name: 'avg_speed') List<TrendItemModel> avgSpeed,
+      @JsonKey(name: 'efficiency_score') List<TrendItemModel> efficiencyScore});
 }
 
 /// @nodoc
@@ -4534,6 +4554,9 @@ class _$TrendRecapModelCopyWithImpl<$Res>
     Object? co2 = null,
     Object? ch4 = null,
     Object? n2o = null,
+    Object? distance = null,
+    Object? avgSpeed = null,
+    Object? efficiencyScore = null,
   }) {
     return _then(_self.copyWith(
       period: null == period
@@ -4555,6 +4578,18 @@ class _$TrendRecapModelCopyWithImpl<$Res>
       n2o: null == n2o
           ? _self.n2o
           : n2o // ignore: cast_nullable_to_non_nullable
+              as List<TrendItemModel>,
+      distance: null == distance
+          ? _self.distance
+          : distance // ignore: cast_nullable_to_non_nullable
+              as List<TrendItemModel>,
+      avgSpeed: null == avgSpeed
+          ? _self.avgSpeed
+          : avgSpeed // ignore: cast_nullable_to_non_nullable
+              as List<TrendItemModel>,
+      efficiencyScore: null == efficiencyScore
+          ? _self.efficiencyScore
+          : efficiencyScore // ignore: cast_nullable_to_non_nullable
               as List<TrendItemModel>,
     ));
   }
@@ -4658,15 +4693,19 @@ extension TrendRecapModelPatterns on TrendRecapModel {
             @JsonKey(name: 'vehicle_filter') String vehicleFilter,
             List<TrendItemModel> co2,
             List<TrendItemModel> ch4,
-            List<TrendItemModel> n2o)?
+            List<TrendItemModel> n2o,
+            List<TrendItemModel> distance,
+            @JsonKey(name: 'avg_speed') List<TrendItemModel> avgSpeed,
+            @JsonKey(name: 'efficiency_score')
+            List<TrendItemModel> efficiencyScore)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _TrendRecapModel() when $default != null:
-        return $default(
-            _that.period, _that.vehicleFilter, _that.co2, _that.ch4, _that.n2o);
+        return $default(_that.period, _that.vehicleFilter, _that.co2, _that.ch4,
+            _that.n2o, _that.distance, _that.avgSpeed, _that.efficiencyScore);
       case _:
         return orElse();
     }
@@ -4692,14 +4731,18 @@ extension TrendRecapModelPatterns on TrendRecapModel {
             @JsonKey(name: 'vehicle_filter') String vehicleFilter,
             List<TrendItemModel> co2,
             List<TrendItemModel> ch4,
-            List<TrendItemModel> n2o)
+            List<TrendItemModel> n2o,
+            List<TrendItemModel> distance,
+            @JsonKey(name: 'avg_speed') List<TrendItemModel> avgSpeed,
+            @JsonKey(name: 'efficiency_score')
+            List<TrendItemModel> efficiencyScore)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _TrendRecapModel():
-        return $default(
-            _that.period, _that.vehicleFilter, _that.co2, _that.ch4, _that.n2o);
+        return $default(_that.period, _that.vehicleFilter, _that.co2, _that.ch4,
+            _that.n2o, _that.distance, _that.avgSpeed, _that.efficiencyScore);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -4724,14 +4767,18 @@ extension TrendRecapModelPatterns on TrendRecapModel {
             @JsonKey(name: 'vehicle_filter') String vehicleFilter,
             List<TrendItemModel> co2,
             List<TrendItemModel> ch4,
-            List<TrendItemModel> n2o)?
+            List<TrendItemModel> n2o,
+            List<TrendItemModel> distance,
+            @JsonKey(name: 'avg_speed') List<TrendItemModel> avgSpeed,
+            @JsonKey(name: 'efficiency_score')
+            List<TrendItemModel> efficiencyScore)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _TrendRecapModel() when $default != null:
-        return $default(
-            _that.period, _that.vehicleFilter, _that.co2, _that.ch4, _that.n2o);
+        return $default(_that.period, _that.vehicleFilter, _that.co2, _that.ch4,
+            _that.n2o, _that.distance, _that.avgSpeed, _that.efficiencyScore);
       case _:
         return null;
     }
@@ -4746,10 +4793,18 @@ class _TrendRecapModel extends TrendRecapModel {
       @JsonKey(name: 'vehicle_filter') required this.vehicleFilter,
       required final List<TrendItemModel> co2,
       required final List<TrendItemModel> ch4,
-      required final List<TrendItemModel> n2o})
+      required final List<TrendItemModel> n2o,
+      final List<TrendItemModel> distance = const <TrendItemModel>[],
+      @JsonKey(name: 'avg_speed')
+      final List<TrendItemModel> avgSpeed = const <TrendItemModel>[],
+      @JsonKey(name: 'efficiency_score')
+      final List<TrendItemModel> efficiencyScore = const <TrendItemModel>[]})
       : _co2 = co2,
         _ch4 = ch4,
         _n2o = n2o,
+        _distance = distance,
+        _avgSpeed = avgSpeed,
+        _efficiencyScore = efficiencyScore,
         super._();
   factory _TrendRecapModel.fromJson(Map<String, dynamic> json) =>
       _$TrendRecapModelFromJson(json);
@@ -4783,6 +4838,43 @@ class _TrendRecapModel extends TrendRecapModel {
     return EqualUnmodifiableListView(_n2o);
   }
 
+// Default ke list kosong (bukan required) - field ini baru ditambah
+// belakangan, jadi kalau backend yang diakses belum di-deploy dengan
+// perubahan ini, response-nya belum punya key ini sama sekali. Tanpa
+// default, parsing JSON bakal crash total (termasuk co2/ch4/n2o yang
+// sudah lama ada) gara-gara satu field baru yang belum sinkron.
+  final List<TrendItemModel> _distance;
+// Default ke list kosong (bukan required) - field ini baru ditambah
+// belakangan, jadi kalau backend yang diakses belum di-deploy dengan
+// perubahan ini, response-nya belum punya key ini sama sekali. Tanpa
+// default, parsing JSON bakal crash total (termasuk co2/ch4/n2o yang
+// sudah lama ada) gara-gara satu field baru yang belum sinkron.
+  @override
+  @JsonKey()
+  List<TrendItemModel> get distance {
+    if (_distance is EqualUnmodifiableListView) return _distance;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_distance);
+  }
+
+  final List<TrendItemModel> _avgSpeed;
+  @override
+  @JsonKey(name: 'avg_speed')
+  List<TrendItemModel> get avgSpeed {
+    if (_avgSpeed is EqualUnmodifiableListView) return _avgSpeed;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_avgSpeed);
+  }
+
+  final List<TrendItemModel> _efficiencyScore;
+  @override
+  @JsonKey(name: 'efficiency_score')
+  List<TrendItemModel> get efficiencyScore {
+    if (_efficiencyScore is EqualUnmodifiableListView) return _efficiencyScore;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_efficiencyScore);
+  }
+
   /// Create a copy of TrendRecapModel
   /// with the given fields replaced by the non-null parameter values.
   @override
@@ -4808,7 +4900,11 @@ class _TrendRecapModel extends TrendRecapModel {
                 other.vehicleFilter == vehicleFilter) &&
             const DeepCollectionEquality().equals(other._co2, _co2) &&
             const DeepCollectionEquality().equals(other._ch4, _ch4) &&
-            const DeepCollectionEquality().equals(other._n2o, _n2o));
+            const DeepCollectionEquality().equals(other._n2o, _n2o) &&
+            const DeepCollectionEquality().equals(other._distance, _distance) &&
+            const DeepCollectionEquality().equals(other._avgSpeed, _avgSpeed) &&
+            const DeepCollectionEquality()
+                .equals(other._efficiencyScore, _efficiencyScore));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4819,11 +4915,14 @@ class _TrendRecapModel extends TrendRecapModel {
       vehicleFilter,
       const DeepCollectionEquality().hash(_co2),
       const DeepCollectionEquality().hash(_ch4),
-      const DeepCollectionEquality().hash(_n2o));
+      const DeepCollectionEquality().hash(_n2o),
+      const DeepCollectionEquality().hash(_distance),
+      const DeepCollectionEquality().hash(_avgSpeed),
+      const DeepCollectionEquality().hash(_efficiencyScore));
 
   @override
   String toString() {
-    return 'TrendRecapModel(period: $period, vehicleFilter: $vehicleFilter, co2: $co2, ch4: $ch4, n2o: $n2o)';
+    return 'TrendRecapModel(period: $period, vehicleFilter: $vehicleFilter, co2: $co2, ch4: $ch4, n2o: $n2o, distance: $distance, avgSpeed: $avgSpeed, efficiencyScore: $efficiencyScore)';
   }
 }
 
@@ -4840,7 +4939,10 @@ abstract mixin class _$TrendRecapModelCopyWith<$Res>
       @JsonKey(name: 'vehicle_filter') String vehicleFilter,
       List<TrendItemModel> co2,
       List<TrendItemModel> ch4,
-      List<TrendItemModel> n2o});
+      List<TrendItemModel> n2o,
+      List<TrendItemModel> distance,
+      @JsonKey(name: 'avg_speed') List<TrendItemModel> avgSpeed,
+      @JsonKey(name: 'efficiency_score') List<TrendItemModel> efficiencyScore});
 }
 
 /// @nodoc
@@ -4861,6 +4963,9 @@ class __$TrendRecapModelCopyWithImpl<$Res>
     Object? co2 = null,
     Object? ch4 = null,
     Object? n2o = null,
+    Object? distance = null,
+    Object? avgSpeed = null,
+    Object? efficiencyScore = null,
   }) {
     return _then(_TrendRecapModel(
       period: null == period
@@ -4882,6 +4987,18 @@ class __$TrendRecapModelCopyWithImpl<$Res>
       n2o: null == n2o
           ? _self._n2o
           : n2o // ignore: cast_nullable_to_non_nullable
+              as List<TrendItemModel>,
+      distance: null == distance
+          ? _self._distance
+          : distance // ignore: cast_nullable_to_non_nullable
+              as List<TrendItemModel>,
+      avgSpeed: null == avgSpeed
+          ? _self._avgSpeed
+          : avgSpeed // ignore: cast_nullable_to_non_nullable
+              as List<TrendItemModel>,
+      efficiencyScore: null == efficiencyScore
+          ? _self._efficiencyScore
+          : efficiencyScore // ignore: cast_nullable_to_non_nullable
               as List<TrendItemModel>,
     ));
   }

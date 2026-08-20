@@ -244,7 +244,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     BlocBuilder<AuthBloc, AuthState>(
                       builder: (context, state) {
                         return WidgetElevatedButton(
-                          label: 'Kirim kode OTP',
+                          label: 'Simpan Password',
                           isLoading: state.isLoading,
                           onPressed: _capsCharacterValid &&
                                   _characterValid &&

@@ -218,6 +218,18 @@ _TrendRecapModel _$TrendRecapModelFromJson(Map<String, dynamic> json) =>
       n2o: (json['n2o'] as List<dynamic>)
           .map((e) => TrendItemModel.fromJson(e as Map<String, dynamic>))
           .toList(),
+      distance: (json['distance'] as List<dynamic>?)
+              ?.map((e) => TrendItemModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <TrendItemModel>[],
+      avgSpeed: (json['avg_speed'] as List<dynamic>?)
+              ?.map((e) => TrendItemModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <TrendItemModel>[],
+      efficiencyScore: (json['efficiency_score'] as List<dynamic>?)
+              ?.map((e) => TrendItemModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <TrendItemModel>[],
     );
 
 Map<String, dynamic> _$TrendRecapModelToJson(_TrendRecapModel instance) =>
@@ -227,6 +239,9 @@ Map<String, dynamic> _$TrendRecapModelToJson(_TrendRecapModel instance) =>
       'co2': instance.co2,
       'ch4': instance.ch4,
       'n2o': instance.n2o,
+      'distance': instance.distance,
+      'avg_speed': instance.avgSpeed,
+      'efficiency_score': instance.efficiencyScore,
     };
 
 _TrendItemModel _$TrendItemModelFromJson(Map<String, dynamic> json) =>

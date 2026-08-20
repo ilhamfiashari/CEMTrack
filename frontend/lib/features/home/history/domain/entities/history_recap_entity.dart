@@ -150,6 +150,9 @@ class TrendRecapEntity {
   final List<TrendItemEntity> co2;
   final List<TrendItemEntity> ch4;
   final List<TrendItemEntity> n2o;
+  final List<TrendItemEntity> distance;
+  final List<TrendItemEntity> avgSpeed;
+  final List<TrendItemEntity> efficiencyScore;
 
   const TrendRecapEntity({
     required this.period,
@@ -157,6 +160,9 @@ class TrendRecapEntity {
     required this.co2,
     required this.ch4,
     required this.n2o,
+    required this.distance,
+    required this.avgSpeed,
+    required this.efficiencyScore,
   });
 }
 
