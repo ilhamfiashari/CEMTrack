@@ -13,13 +13,23 @@ use App\Http\Controllers\Api\VehicleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Public routes
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/resend-verification', [AuthController::class, 'resendVerification']);
-Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
-Route::post('/verify-otp', [AuthController::class, 'verifyOtp']);
-Route::post('/reset-password-otp', [AuthController::class, 'resetPasswordWithOtp']);
+// Public routes - throttle per IP (trustProxies sudah dikonfigurasi di
+// bootstrap/app.php supaya $request->ip() terbaca IP klien asli, bukan
+// loopback nginx, jadi limit ini beneran per-pengguna bukan digabung satu
+// bucket). Batasnya sengaja longgar (masih cukup buat typo password/OTP
+// wajar) - cuma buat cegah brute force otomatis, bukan menghalangi user asli.
+Route::post('/register', [AuthController::class, 'register'])
+    ->middleware('throttle:5,1');
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:5,1');
+Route::post('/resend-verification', [AuthController::class, 'resendVerification'])
+    ->middleware('throttle:3,1');
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])
+    ->middleware('throttle:3,1');
+Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])
+    ->middleware('throttle:10,1');
+Route::post('/reset-password-otp', [AuthController::class, 'resetPasswordWithOtp'])
+    ->middleware('throttle:5,1');
 
 // Protected routes
 Route::middleware('auth:sanctum')->group(function () {

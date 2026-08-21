@@ -17,12 +17,15 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
+        // 'role' bukan fillable (lihat komentar di User.php) - di-set lewat
+        // assignment atribut langsung setelah create.
+        $admin = User::factory()->create([
             'name' => 'Admin',
             'user_name' => 'admin',
             'email' => 'edi.mulyadi3432@gmail.com',
             'password' => 'admin101',
-            'role' => 'admin',
         ]);
+        $admin->role = 'admin';
+        $admin->save();
     }
 }

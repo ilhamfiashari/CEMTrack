@@ -43,8 +43,12 @@ class AuthController extends Controller
             'user_name' => $request->user_name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => in_array($request->email, User::SUPERADMIN_EMAILS) ? 'superadmin' : 'user',
         ]);
+
+        // 'role' bukan fillable (lihat komentar di User.php) - di-set lewat
+        // assignment atribut langsung, bukan mass-assignment.
+        $user->role = in_array($request->email, User::SUPERADMIN_EMAILS) ? 'superadmin' : 'user';
+        $user->save();
 
         // Pengiriman email verifikasi sengaja tidak boleh menggagalkan
         // registrasi - akun sudah terlanjur dibuat di atas, dan pengguna
@@ -264,8 +268,12 @@ class AuthController extends Controller
                     'password' => null,
                     'provider' => $request->provider,
                     'provider_id' => $request->provider_id,
-                    'role' => in_array($request->email, User::SUPERADMIN_EMAILS) ? 'superadmin' : 'user',
                 ]);
+
+                // 'role' bukan fillable (lihat komentar di User.php) -
+                // di-set lewat assignment atribut langsung.
+                $user->role = in_array($request->email, User::SUPERADMIN_EMAILS) ? 'superadmin' : 'user';
+                $user->save();
             }
         }
 

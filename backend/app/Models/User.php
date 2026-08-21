@@ -10,7 +10,14 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'user_name', 'role', 'provider', 'provider_id', 'photo'])]
+// 'role' sengaja TIDAK termasuk fillable - kalau nanti ada endpoint yang
+// ceroboh mass-assign dari $request->all() ke User::create()/update(),
+// field ini tidak akan pernah bisa dipalsukan client jadi 'admin'/
+// 'superadmin' lewat situ. Satu-satunya jalur legit mengubah role adalah
+// assignment atribut langsung ($user->role = ...; $user->save();) - lihat
+// AuthController::register()/login() (social) dan
+// AdminController::updateUserRole().
+#[Fillable(['name', 'email', 'password', 'user_name', 'provider', 'provider_id', 'photo'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
