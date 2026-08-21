@@ -66,28 +66,46 @@ class QuestionController extends Controller
             'description' => 'required'
         ]);
 
-        Question::find($request->id)->update([
+        $question = Question::find($request->id);
+
+        if (! $question) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pertanyaan tidak ditemukan.'
+            ], 404);
+        }
+
+        $question->update([
             'title' => $request->title,
             'description' => $request->description
         ]);
-        
+
         return response()->json([
             'success' => true,
             'message' => 'Success update question',
-        ]); 
+        ]);
     }
-   
+
     function deleteQuestion(Request $request)
     {
         $request->validate([
             'id' => 'required'
         ]);
 
-        Question::find($request->id)->delete();
-        
+        $question = Question::find($request->id);
+
+        if (! $question) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pertanyaan tidak ditemukan.'
+            ], 404);
+        }
+
+        $question->delete();
+
         return response()->json([
             'success' => true,
             'message' => 'Success delete question',
-        ]); 
+        ]);
     }
 }

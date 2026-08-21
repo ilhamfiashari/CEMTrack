@@ -46,7 +46,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/daily-recap', [ChemTrackingController::class, 'dailyRecap']);
     Route::post('/vehicle-history-summary', [ChemTrackingController::class, 'getVehicleHistorySummary']);
     Route::get('/vehicle-history-detail', [ChemTrackingController::class, 'getVehicleHistoryDetail']);
-    Route::get('/geocode/reverse', [GeocodingController::class, 'reverse']);
+    // GeocodingService (Nominatim/OSM, layanan gratis) mensyaratkan maks
+    // 1 request/detik dari seluruh aplikasi - throttle di sini jaga-jaga
+    // supaya satu user yang spam endpoint ini tidak bikin IP server
+    // ke-ban dari Nominatim (yang juga dipakai ChemTrackingController::
+    // store() buat reverse-geocode titik awal/akhir trip).
+    Route::get('/geocode/reverse', [GeocodingController::class, 'reverse'])
+        ->middleware('throttle:20,1');
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead']);
@@ -61,8 +67,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/emission-insight', [EmissionInsightController::class, 'index']);
 
     Route::get('/question', [QuestionController::class, 'index']);
-    Route::post('/question', [QuestionController::class, 'editQuestion']);
-    Route::delete('/question', [QuestionController::class, 'deleteQuestion']);
+    // editQuestion/deleteQuestion sengaja TETAP di path '/question' (bukan
+    // dipindah ke prefix /admin) supaya tidak perlu ubah endpoint yang
+    // sudah dipanggil frontend (lihat question_remote_data_source.dart) -
+    // middleware 'admin' saja yang ditambahkan di sini. Sebelumnya kedua
+    // route ini TIDAK dijaga middleware admin sama sekali, jadi user biasa
+    // (bukan admin) bisa edit/hapus konten FAQ siapa saja.
+    Route::post('/question', [QuestionController::class, 'editQuestion'])
+        ->middleware('admin');
+    Route::delete('/question', [QuestionController::class, 'deleteQuestion'])
+        ->middleware('admin');
     
     // Admin routes
     Route::middleware('admin')->prefix('admin')->group(function () {
