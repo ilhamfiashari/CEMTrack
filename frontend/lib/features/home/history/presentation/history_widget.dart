@@ -6,6 +6,7 @@ import 'package:smart_emission_tracker/imports.dart';
 import 'widgets/eco_speed_stat_tiles.dart';
 import 'widgets/emission_summary_card.dart';
 import 'widgets/insight_card.dart';
+import 'widgets/insight_detail_dialog.dart';
 import 'widgets/recent_trips_section.dart';
 import 'widgets/travel_stats_section.dart';
 import 'widgets/vehicle_list_section.dart';
@@ -113,7 +114,14 @@ class _HistoryWidgetState extends State<HistoryWidget> {
                       const SizedBox(height: 24),
                       const VehicleListSection(),
                       const SizedBox(height: 24),
-                      InsightCard(insight: state.recap?.insight),
+                      InsightCard(
+                        insight: state.recap?.insight,
+                        onDetailTap: () => InsightDetailDialog.show(
+                          context,
+                          insight: state.recap?.insight,
+                          weeklyStats: state.recap?.weeklyStats,
+                        ),
+                      ),
                       const SizedBox(height: 24),
                       const TravelStatsSection(),
                       const SizedBox(height: 24),
