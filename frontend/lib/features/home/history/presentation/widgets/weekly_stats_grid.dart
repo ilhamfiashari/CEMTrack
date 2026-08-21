@@ -13,65 +13,75 @@ class WeeklyStatsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: _StatCard(
-                icon: Icons.cloud_outlined,
-                iconColor: kPrimaryColor,
-                label: 'Total Emisi',
-                value: stats == null
-                    ? '-'
-                    : '${stats!.totalEmission.value.toStringAsFixed(1)} g CO₂e',
-                metric: stats?.totalEmission,
-                breakdown: stats == null
-                    ? null
-                    : 'CO₂ ${stats!.totalEmissionCo2Gram.toStringAsFixed(1)}g  '
-                        'CH₄ ${stats!.totalEmissionCh4Gram.toStringAsFixed(1)}g  '
-                        'N₂O ${stats!.totalEmissionN2oGram.toStringAsFixed(1)}g',
+        // IntrinsicHeight + stretch supaya "Total Emisi" (4 baris - ada
+        // baris breakdown CO2/CH4/N2O tambahan) dan "Total Perjalanan" (3
+        // baris) tingginya tetap sama, bukan Total Perjalanan jadi lebih
+        // pendek gara-gara kontennya lebih sedikit.
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _StatCard(
+                  icon: Icons.cloud_outlined,
+                  iconColor: kPrimaryColor,
+                  label: 'Total Emisi',
+                  value: stats == null
+                      ? '-'
+                      : '${stats!.totalEmission.value.toStringAsFixed(1)} g CO₂e',
+                  metric: stats?.totalEmission,
+                  breakdown: stats == null
+                      ? null
+                      : 'CO₂ ${stats!.totalEmissionCo2Gram.toStringAsFixed(1)}g  '
+                          'CH₄ ${stats!.totalEmissionCh4Gram.toStringAsFixed(1)}g  '
+                          'N₂O ${stats!.totalEmissionN2oGram.toStringAsFixed(1)}g',
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _StatCard(
-                icon: Icons.directions_car_filled_rounded,
-                iconColor: kPrimaryColor,
-                label: 'Total Perjalanan',
-                value: stats == null
-                    ? '-'
-                    : '${stats!.totalTrips.value.toInt()} perjalanan',
-                metric: stats?.totalTrips,
+              const SizedBox(width: 12),
+              Expanded(
+                child: _StatCard(
+                  icon: Icons.directions_car_filled_rounded,
+                  iconColor: kPrimaryColor,
+                  label: 'Total Perjalanan',
+                  value: stats == null
+                      ? '-'
+                      : '${stats!.totalTrips.value.toInt()} perjalanan',
+                  metric: stats?.totalTrips,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _StatCard(
-                icon: Icons.location_on_outlined,
-                iconColor: kPrimaryColor,
-                label: 'Total Jarak',
-                value: stats == null
-                    ? '-'
-                    : '${stats!.totalDistance.value.toStringAsFixed(0)} km',
-                metric: stats?.totalDistance,
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _StatCard(
+                  icon: Icons.location_on_outlined,
+                  iconColor: kPrimaryColor,
+                  label: 'Total Jarak',
+                  value: stats == null
+                      ? '-'
+                      : '${stats!.totalDistance.value.toStringAsFixed(0)} km',
+                  metric: stats?.totalDistance,
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _StatCard(
-                icon: Icons.speed_rounded,
-                iconColor: kPrimaryColor,
-                label: 'Rata-rata Emisi/km',
-                value: stats == null
-                    ? '-'
-                    : '${stats!.avgEmissionPerKm.value.toStringAsFixed(1)} g/km',
-                metric: stats?.avgEmissionPerKm,
+              const SizedBox(width: 12),
+              Expanded(
+                child: _StatCard(
+                  icon: Icons.speed_rounded,
+                  iconColor: kPrimaryColor,
+                  label: 'Rata-rata Emisi/km',
+                  value: stats == null
+                      ? '-'
+                      : '${stats!.avgEmissionPerKm.value.toStringAsFixed(1)} g/km',
+                  metric: stats?.avgEmissionPerKm,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );
