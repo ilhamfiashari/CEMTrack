@@ -113,10 +113,16 @@ class ChemTrackingController extends Controller
             'end_location_name' => $tracking->end_location_name,
             'start_time' => $tracking->start_time?->toIso8601String(),
             'end_time' => $tracking->end_time?->toIso8601String(),
-            'start_lat' => $tracking->start_lat,
-            'start_lng' => $tracking->start_lng,
-            'end_lat' => $tracking->end_lat,
-            'end_lng' => $tracking->end_lng,
+            // Kolom start_lat/start_lng/end_lat/end_lng didefinisikan
+            // decimal() di migration - tanpa cast eksplisit ini, Eloquent
+            // mengembalikannya sebagai string ("-6.2050000"), bukan angka,
+            // sehingga json_encode() juga menuliskannya sebagai string di
+            // response. Cast manual ke float di sini supaya JSON-nya benar
+            // berupa number (model fromJson di Flutter expect double).
+            'start_lat' => $tracking->start_lat !== null ? (float) $tracking->start_lat : null,
+            'start_lng' => $tracking->start_lng !== null ? (float) $tracking->start_lng : null,
+            'end_lat' => $tracking->end_lat !== null ? (float) $tracking->end_lat : null,
+            'end_lng' => $tracking->end_lng !== null ? (float) $tracking->end_lng : null,
             'distance_km' => round($tracking->distance ?? 0, 2),
             'duration_minutes' => $durationMinutes,
             'avg_speed_kmh' => round($avgSpeedKmh, 1),
