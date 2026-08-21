@@ -37,6 +37,10 @@ mixin _$ChemTrackRequestModel {
   double? get endLat;
   @JsonKey(name: 'end_lng')
   double? get endLng;
+  @JsonKey(name: 'max_speed')
+  double? get maxSpeed;
+  @JsonKey(name: 'route_points')
+  List<Map<String, double>>? get routePoints;
 
   /// Create a copy of ChemTrackRequestModel
   /// with the given fields replaced by the non-null parameter values.
@@ -75,7 +79,11 @@ mixin _$ChemTrackRequestModel {
             (identical(other.startLng, startLng) ||
                 other.startLng == startLng) &&
             (identical(other.endLat, endLat) || other.endLat == endLat) &&
-            (identical(other.endLng, endLng) || other.endLng == endLng));
+            (identical(other.endLng, endLng) || other.endLng == endLng) &&
+            (identical(other.maxSpeed, maxSpeed) ||
+                other.maxSpeed == maxSpeed) &&
+            const DeepCollectionEquality()
+                .equals(other.routePoints, routePoints));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -95,11 +103,13 @@ mixin _$ChemTrackRequestModel {
       startLat,
       startLng,
       endLat,
-      endLng);
+      endLng,
+      maxSpeed,
+      const DeepCollectionEquality().hash(routePoints));
 
   @override
   String toString() {
-    return 'ChemTrackRequestModel(vehicleId: $vehicleId, distance: $distance, duration: $duration, startTime: $startTime, endTime: $endTime, avgSpeed: $avgSpeed, co2: $co2, ch4: $ch4, n2o: $n2o, trafficCondition: $trafficCondition, startLat: $startLat, startLng: $startLng, endLat: $endLat, endLng: $endLng)';
+    return 'ChemTrackRequestModel(vehicleId: $vehicleId, distance: $distance, duration: $duration, startTime: $startTime, endTime: $endTime, avgSpeed: $avgSpeed, co2: $co2, ch4: $ch4, n2o: $n2o, trafficCondition: $trafficCondition, startLat: $startLat, startLng: $startLng, endLat: $endLat, endLng: $endLng, maxSpeed: $maxSpeed, routePoints: $routePoints)';
   }
 }
 
@@ -123,7 +133,9 @@ abstract mixin class $ChemTrackRequestModelCopyWith<$Res> {
       @JsonKey(name: 'start_lat') double? startLat,
       @JsonKey(name: 'start_lng') double? startLng,
       @JsonKey(name: 'end_lat') double? endLat,
-      @JsonKey(name: 'end_lng') double? endLng});
+      @JsonKey(name: 'end_lng') double? endLng,
+      @JsonKey(name: 'max_speed') double? maxSpeed,
+      @JsonKey(name: 'route_points') List<Map<String, double>>? routePoints});
 }
 
 /// @nodoc
@@ -153,6 +165,8 @@ class _$ChemTrackRequestModelCopyWithImpl<$Res>
     Object? startLng = freezed,
     Object? endLat = freezed,
     Object? endLng = freezed,
+    Object? maxSpeed = freezed,
+    Object? routePoints = freezed,
   }) {
     return _then(_self.copyWith(
       vehicleId: null == vehicleId
@@ -211,6 +225,14 @@ class _$ChemTrackRequestModelCopyWithImpl<$Res>
           ? _self.endLng
           : endLng // ignore: cast_nullable_to_non_nullable
               as double?,
+      maxSpeed: freezed == maxSpeed
+          ? _self.maxSpeed
+          : maxSpeed // ignore: cast_nullable_to_non_nullable
+              as double?,
+      routePoints: freezed == routePoints
+          ? _self.routePoints
+          : routePoints // ignore: cast_nullable_to_non_nullable
+              as List<Map<String, double>>?,
     ));
   }
 }
@@ -322,7 +344,10 @@ extension ChemTrackRequestModelPatterns on ChemTrackRequestModel {
             @JsonKey(name: 'start_lat') double? startLat,
             @JsonKey(name: 'start_lng') double? startLng,
             @JsonKey(name: 'end_lat') double? endLat,
-            @JsonKey(name: 'end_lng') double? endLng)?
+            @JsonKey(name: 'end_lng') double? endLng,
+            @JsonKey(name: 'max_speed') double? maxSpeed,
+            @JsonKey(name: 'route_points')
+            List<Map<String, double>>? routePoints)?
         $default, {
     required TResult orElse(),
   }) {
@@ -343,7 +368,9 @@ extension ChemTrackRequestModelPatterns on ChemTrackRequestModel {
             _that.startLat,
             _that.startLng,
             _that.endLat,
-            _that.endLng);
+            _that.endLng,
+            _that.maxSpeed,
+            _that.routePoints);
       case _:
         return orElse();
     }
@@ -378,7 +405,10 @@ extension ChemTrackRequestModelPatterns on ChemTrackRequestModel {
             @JsonKey(name: 'start_lat') double? startLat,
             @JsonKey(name: 'start_lng') double? startLng,
             @JsonKey(name: 'end_lat') double? endLat,
-            @JsonKey(name: 'end_lng') double? endLng)
+            @JsonKey(name: 'end_lng') double? endLng,
+            @JsonKey(name: 'max_speed') double? maxSpeed,
+            @JsonKey(name: 'route_points')
+            List<Map<String, double>>? routePoints)
         $default,
   ) {
     final _that = this;
@@ -398,7 +428,9 @@ extension ChemTrackRequestModelPatterns on ChemTrackRequestModel {
             _that.startLat,
             _that.startLng,
             _that.endLat,
-            _that.endLng);
+            _that.endLng,
+            _that.maxSpeed,
+            _that.routePoints);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -432,7 +464,10 @@ extension ChemTrackRequestModelPatterns on ChemTrackRequestModel {
             @JsonKey(name: 'start_lat') double? startLat,
             @JsonKey(name: 'start_lng') double? startLng,
             @JsonKey(name: 'end_lat') double? endLat,
-            @JsonKey(name: 'end_lng') double? endLng)?
+            @JsonKey(name: 'end_lng') double? endLng,
+            @JsonKey(name: 'max_speed') double? maxSpeed,
+            @JsonKey(name: 'route_points')
+            List<Map<String, double>>? routePoints)?
         $default,
   ) {
     final _that = this;
@@ -452,7 +487,9 @@ extension ChemTrackRequestModelPatterns on ChemTrackRequestModel {
             _that.startLat,
             _that.startLng,
             _that.endLat,
-            _that.endLng);
+            _that.endLng,
+            _that.maxSpeed,
+            _that.routePoints);
       case _:
         return null;
     }
@@ -476,7 +513,11 @@ class _ChemTrackRequestModel implements ChemTrackRequestModel {
       @JsonKey(name: 'start_lat') this.startLat,
       @JsonKey(name: 'start_lng') this.startLng,
       @JsonKey(name: 'end_lat') this.endLat,
-      @JsonKey(name: 'end_lng') this.endLng});
+      @JsonKey(name: 'end_lng') this.endLng,
+      @JsonKey(name: 'max_speed') this.maxSpeed,
+      @JsonKey(name: 'route_points')
+      final List<Map<String, double>>? routePoints})
+      : _routePoints = routePoints;
   factory _ChemTrackRequestModel.fromJson(Map<String, dynamic> json) =>
       _$ChemTrackRequestModelFromJson(json);
 
@@ -517,6 +558,19 @@ class _ChemTrackRequestModel implements ChemTrackRequestModel {
   @override
   @JsonKey(name: 'end_lng')
   final double? endLng;
+  @override
+  @JsonKey(name: 'max_speed')
+  final double? maxSpeed;
+  final List<Map<String, double>>? _routePoints;
+  @override
+  @JsonKey(name: 'route_points')
+  List<Map<String, double>>? get routePoints {
+    final value = _routePoints;
+    if (value == null) return null;
+    if (_routePoints is EqualUnmodifiableListView) return _routePoints;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
 
   /// Create a copy of ChemTrackRequestModel
   /// with the given fields replaced by the non-null parameter values.
@@ -560,7 +614,11 @@ class _ChemTrackRequestModel implements ChemTrackRequestModel {
             (identical(other.startLng, startLng) ||
                 other.startLng == startLng) &&
             (identical(other.endLat, endLat) || other.endLat == endLat) &&
-            (identical(other.endLng, endLng) || other.endLng == endLng));
+            (identical(other.endLng, endLng) || other.endLng == endLng) &&
+            (identical(other.maxSpeed, maxSpeed) ||
+                other.maxSpeed == maxSpeed) &&
+            const DeepCollectionEquality()
+                .equals(other._routePoints, _routePoints));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -580,11 +638,13 @@ class _ChemTrackRequestModel implements ChemTrackRequestModel {
       startLat,
       startLng,
       endLat,
-      endLng);
+      endLng,
+      maxSpeed,
+      const DeepCollectionEquality().hash(_routePoints));
 
   @override
   String toString() {
-    return 'ChemTrackRequestModel(vehicleId: $vehicleId, distance: $distance, duration: $duration, startTime: $startTime, endTime: $endTime, avgSpeed: $avgSpeed, co2: $co2, ch4: $ch4, n2o: $n2o, trafficCondition: $trafficCondition, startLat: $startLat, startLng: $startLng, endLat: $endLat, endLng: $endLng)';
+    return 'ChemTrackRequestModel(vehicleId: $vehicleId, distance: $distance, duration: $duration, startTime: $startTime, endTime: $endTime, avgSpeed: $avgSpeed, co2: $co2, ch4: $ch4, n2o: $n2o, trafficCondition: $trafficCondition, startLat: $startLat, startLng: $startLng, endLat: $endLat, endLng: $endLng, maxSpeed: $maxSpeed, routePoints: $routePoints)';
   }
 }
 
@@ -610,7 +670,9 @@ abstract mixin class _$ChemTrackRequestModelCopyWith<$Res>
       @JsonKey(name: 'start_lat') double? startLat,
       @JsonKey(name: 'start_lng') double? startLng,
       @JsonKey(name: 'end_lat') double? endLat,
-      @JsonKey(name: 'end_lng') double? endLng});
+      @JsonKey(name: 'end_lng') double? endLng,
+      @JsonKey(name: 'max_speed') double? maxSpeed,
+      @JsonKey(name: 'route_points') List<Map<String, double>>? routePoints});
 }
 
 /// @nodoc
@@ -640,6 +702,8 @@ class __$ChemTrackRequestModelCopyWithImpl<$Res>
     Object? startLng = freezed,
     Object? endLat = freezed,
     Object? endLng = freezed,
+    Object? maxSpeed = freezed,
+    Object? routePoints = freezed,
   }) {
     return _then(_ChemTrackRequestModel(
       vehicleId: null == vehicleId
@@ -698,6 +762,14 @@ class __$ChemTrackRequestModelCopyWithImpl<$Res>
           ? _self.endLng
           : endLng // ignore: cast_nullable_to_non_nullable
               as double?,
+      maxSpeed: freezed == maxSpeed
+          ? _self.maxSpeed
+          : maxSpeed // ignore: cast_nullable_to_non_nullable
+              as double?,
+      routePoints: freezed == routePoints
+          ? _self._routePoints
+          : routePoints // ignore: cast_nullable_to_non_nullable
+              as List<Map<String, double>>?,
     ));
   }
 }

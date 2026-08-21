@@ -1,0 +1,343 @@
+import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_event.dart';
+
+import '../../../../../imports.dart';
+import '../../domain/entities/history_recap_entity.dart';
+import '../bloc/history_bloc.dart';
+import '../bloc/history_state.dart';
+import 'stacked_vehicle_bar_chart.dart';
+
+/// Section "Statistik Perjalanan" di tab Riwayat - jarak, kecepatan
+/// rata-rata, emisi (CO2/CH4/N2O), dan efisiensi kendaraan, dinavigasi
+/// lewat tab pill (Ringkasan/Jarak/Kecepatan/Emisi). Semua chart tetap
+/// digambar dengan [StackedVehicleBarChart] (stacked per kendaraan).
+class TravelStatsSection extends StatefulWidget {
+  const TravelStatsSection({super.key});
+
+  @override
+  State<TravelStatsSection> createState() => _TravelStatsSectionState();
+}
+
+enum _StatTab { ringkasan, jarak, kecepatan, emisi }
+
+class _TravelStatsSectionState extends State<TravelStatsSection> {
+  final _periods = <Map<String, dynamic>>[
+    {'value': 'weekly', 'name': 'Mingguan'},
+    {'value': 'monthly', 'name': 'Bulanan'},
+    {'value': 'yearly', 'name': 'Tahunan'},
+  ];
+
+  String _selectedPeriod = 'weekly';
+  _StatTab _selectedTab = _StatTab.ringkasan;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+
+    return BlocBuilder<HistoryBloc, HistoryState>(
+      builder: (context, state) {
+        final vehicleNames = (state.trends?.co2.first.breakdown ?? [])
+            .map((e) => '${e.vehicleName} (${e.fuelType})')
+            .toList();
+        final periodLabels =
+            (state.trends?.co2 ?? []).map((e) => e.label).toList();
+
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF14162A) : Colors.white,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF3B14B7),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: const Icon(Icons.bar_chart,
+                        color: Colors.white, size: 16),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Statistik Perjalanan',
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: textColor),
+                  ),
+                  const Spacer(),
+                  _buildPeriodDropdown(),
+                ],
+              ),
+              const SizedBox(height: 16),
+              _buildTabPills(),
+              const SizedBox(height: 20),
+              // Legend warna kendaraan - satu legend berlaku untuk semua
+              // chart di bawahnya, karena urutan & warna kendaraan per
+              // chart selalu sama (mengikuti urutan breakdown dari
+              // backend). Ditaruh di sini (atas, sebelum chart pertama)
+              // biar arti warnanya jelas sebelum lihat grafiknya.
+              if (vehicleNames.isNotEmpty) ...[
+                _buildLegend(vehicleNames),
+                const SizedBox(height: 20),
+              ],
+              if (_selectedTab == _StatTab.ringkasan ||
+                  _selectedTab == _StatTab.jarak) ...[
+                _buildChartGroupTitle('Jarak (km)'),
+                const SizedBox(height: 12),
+                StackedVehicleBarChart(
+                  chartId: 'travel_distance',
+                  vehicleNames: vehicleNames,
+                  unit: 'km',
+                  label: periodLabels,
+                  weeksData: [
+                    ...(state.trends?.distance ?? []).map(
+                      (e) => _getTrendValue(data: e),
+                    )
+                  ],
+                ),
+                const SizedBox(height: 24),
+              ],
+              if (_selectedTab == _StatTab.ringkasan ||
+                  _selectedTab == _StatTab.kecepatan) ...[
+                _buildChartGroupTitle('Kecepatan Rata-rata (km/jam)'),
+                const SizedBox(height: 12),
+                StackedVehicleBarChart(
+                  chartId: 'travel_speed',
+                  vehicleNames: vehicleNames,
+                  unit: 'km/jam',
+                  label: periodLabels,
+                  weeksData: [
+                    ...(state.trends?.avgSpeed ?? []).map(
+                      (e) => _getTrendValue(data: e),
+                    )
+                  ],
+                ),
+                const SizedBox(height: 24),
+              ],
+              if (_selectedTab == _StatTab.ringkasan ||
+                  _selectedTab == _StatTab.emisi) ...[
+                _buildChartGroupTitle('CO₂ (g)'),
+                const SizedBox(height: 12),
+                StackedVehicleBarChart(
+                  chartId: 'travel_co2',
+                  vehicleNames: vehicleNames,
+                  label: periodLabels,
+                  weeksData: [
+                    ...(state.trends?.co2 ?? []).map(
+                      (e) => _getTrendValue(data: e),
+                    )
+                  ],
+                ),
+                const SizedBox(height: 24),
+                _buildChartGroupTitle('CH₄ (g)'),
+                const SizedBox(height: 12),
+                StackedVehicleBarChart(
+                  chartId: 'travel_ch4',
+                  vehicleNames: vehicleNames,
+                  label: periodLabels,
+                  weeksData: [
+                    ...(state.trends?.ch4 ?? []).map(
+                      (e) => _getTrendValue(data: e),
+                    )
+                  ],
+                ),
+                const SizedBox(height: 24),
+                _buildChartGroupTitle('N₂O (g)'),
+                const SizedBox(height: 12),
+                StackedVehicleBarChart(
+                  chartId: 'travel_n2o',
+                  vehicleNames: vehicleNames,
+                  label: periodLabels,
+                  weeksData: [
+                    ...(state.trends?.n2o ?? []).map(
+                      (e) => _getTrendValue(data: e),
+                    )
+                  ],
+                ),
+                const SizedBox(height: 24),
+              ],
+              if (_selectedTab == _StatTab.ringkasan) ...[
+                // Efisiensi Kendaraan (skor 1-5) - stacked per kendaraan.
+                // Skor dihitung backend dari g CO2e/km, diadaptasi dari
+                // band label CO2 UE/UK VCA (Directive 1999/94/EC): band A
+                // (<100 g/km) = skor 5 (paling efisien) s.d. band G
+                // (>225 g/km) = skor 1. Skor 0 berarti belum ada data
+                // jarak di periode tsb, bukan efisiensi buruk. Versi
+                // ringkasnya (rata-rata) ada di tile "Skor Eco Rata-rata"
+                // - lihat EcoSpeedStatTiles di atas VehicleListSection.
+                _buildChartGroupTitle('Efisiensi Kendaraan (skor 1-5)'),
+                const SizedBox(height: 12),
+                StackedVehicleBarChart(
+                  chartId: 'travel_efficiency_score',
+                  vehicleNames: vehicleNames,
+                  unit: '',
+                  label: periodLabels,
+                  weeksData: [
+                    ...(state.trends?.efficiencyScore ?? []).map(
+                      (e) => _getTrendValue(data: e),
+                    )
+                  ],
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  List<double> _getTrendValue({required TrendItemEntity data}) {
+    final values = <double>[];
+
+    for (var element in data.breakdown) {
+      values.add(element.value);
+    }
+
+    values.add(data.total);
+
+    return values;
+  }
+
+  Widget _buildPeriodDropdown() {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1B1D33) : Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(6),
+        border:
+            Border.all(color: isDark ? Colors.white24 : Colors.grey.shade300),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton(
+          value: _selectedPeriod,
+          padding: EdgeInsets.zero,
+          isDense: true,
+          dropdownColor: isDark ? const Color(0xFF14162A) : null,
+          style: TextStyle(fontSize: 12, color: textColor),
+          items: _periods
+              .map(
+                (e) => DropdownMenuItem<String>(
+                    value: e['value'], child: Text(e['name'])),
+              )
+              .toList(),
+          onChanged: (value) {
+            if (value == null) return;
+
+            setState(() => _selectedPeriod = value);
+
+            context.read<HistoryBloc>().add(
+                  HistoryEvent.filterTrend(
+                      period: _selectedPeriod, vehicleId: 'all'),
+                );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTabPills() {
+    final isDark = ThemeCubit.isDarkActive;
+    final greyColor = isDark ? Colors.white60 : Colors.grey.shade600;
+
+    const tabs = {
+      _StatTab.ringkasan: 'Ringkasan',
+      _StatTab.jarak: 'Jarak',
+      _StatTab.kecepatan: 'Kecepatan',
+      _StatTab.emisi: 'Emisi',
+    };
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1B1D33) : Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: tabs.entries.map((entry) {
+          final isSelected = _selectedTab == entry.key;
+
+          return Expanded(
+            child: GestureDetector(
+              onTap: () => setState(() => _selectedTab = entry.key),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(
+                  color: isSelected ? const Color(0xFF3B14B7) : null,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  entry.value,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: isSelected ? Colors.white : greyColor,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  /// Legend warna -> kendaraan, size besar biar jelas dibaca (bukan versi
+  /// mini 8px yang sebelumnya dipakai).
+  Widget _buildLegend(List<String> vehicleNames) {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+
+    return Wrap(
+      spacing: 16,
+      runSpacing: 8,
+      children: List.generate(vehicleNames.length, (index) {
+        final color = index < StackedVehicleBarChart.defaultPalette.length
+            ? StackedVehicleBarChart.defaultPalette[index]
+            : Colors.grey;
+
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 12,
+              height: 12,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              vehicleNames[index],
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: textColor,
+              ),
+            ),
+          ],
+        );
+      }),
+    );
+  }
+
+  Widget _buildChartGroupTitle(String title) {
+    return Text(
+      title,
+      style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: ThemeCubit.isDarkActive
+              ? const Color(0xFF7C9BFF)
+              : const Color(0xFF0A369D)),
+    );
+  }
+
+}

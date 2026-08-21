@@ -27,6 +27,7 @@ class ChemTrackingController extends Controller
             'start_time' => 'nullable|date',
             'end_time' => 'nullable|date|after_or_equal:start_time',
             'avg_speed' => 'nullable|numeric|min:0|max:300',
+            'max_speed' => 'nullable|numeric|min:0|max:300',
             'co2' => 'required|numeric|min:0|max:100000',
             'ch4' => 'required|numeric|min:0|max:100000',
             'n2o' => 'required|numeric|min:0|max:100000',
@@ -35,6 +36,13 @@ class ChemTrackingController extends Controller
             'start_lng' => 'nullable|numeric|between:-180,180',
             'end_lat' => 'nullable|numeric|between:-90,90',
             'end_lng' => 'nullable|numeric|between:-180,180',
+            // Jejak GPS penuh sepanjang trip - dibatasi 2000 titik (lebih
+            // dari cukup untuk trip berjam-jam dengan sampel tiap
+            // beberapa detik) supaya payload-nya tidak bisa disalahgunakan
+            // jadi arbitrarily besar.
+            'route_points' => 'nullable|array|max:2000',
+            'route_points.*.lat' => 'required_with:route_points|numeric|between:-90,90',
+            'route_points.*.lng' => 'required_with:route_points|numeric|between:-180,180',
         ]);
 
         if ($validator->fails()) {
@@ -73,6 +81,50 @@ class ChemTrackingController extends Controller
             'message' => 'Tracking data saved successfully',
             'data' => $tracking
         ], 201);
+    }
+
+    /**
+     * Detail satu perjalanan - dipakai layar "Rute Perjalanan" yang dibuka
+     * dari tap item di "Riwayat Perjalanan". Dibatasi ke trip milik user
+     * yang sedang login sendiri (bukan lookup ID polos) supaya user lain
+     * tidak bisa intip rute GPS orang lain cuma dengan menebak ID.
+     */
+    public function showDetail(Request $request, $id)
+    {
+        $tracking = $request->user()->chemTrackings()->find($id);
+
+        if (! $tracking) {
+            return response()->json(['message' => 'Perjalanan tidak ditemukan.'], 404);
+        }
+
+        $durationMinutes = $this->parseDurationToMinutes($tracking->duration);
+        $durationHours = $durationMinutes > 0 ? $durationMinutes / 60 : 0;
+
+        // Rata-rata kecepatan trip dihitung ulang dari distance/duration di
+        // sini - bukan reuse kolom avg_speed, yang sengaja cuma rata-rata
+        // 15 detik terakhir sebelum tracking dihentikan (mirip speedometer,
+        // lihat _sendUpdateToBloc() di dashboard_widget.dart), jadi tidak
+        // representatif sebagai rata-rata SELURUH perjalanan.
+        $avgSpeedKmh = $durationHours > 0 ? ($tracking->distance / $durationHours) : 0;
+
+        return response()->json([
+            'id' => $tracking->id,
+            'start_location_name' => $tracking->start_location_name,
+            'end_location_name' => $tracking->end_location_name,
+            'start_time' => $tracking->start_time?->toIso8601String(),
+            'end_time' => $tracking->end_time?->toIso8601String(),
+            'start_lat' => $tracking->start_lat,
+            'start_lng' => $tracking->start_lng,
+            'end_lat' => $tracking->end_lat,
+            'end_lng' => $tracking->end_lng,
+            'distance_km' => round($tracking->distance ?? 0, 2),
+            'duration_minutes' => $durationMinutes,
+            'avg_speed_kmh' => round($avgSpeedKmh, 1),
+            'max_speed_kmh' => round($tracking->max_speed ?? 0, 1),
+            // Kosong (bukan null) untuk trip lama sebelum kolom ini ada,
+            // supaya frontend tinggal cek .isEmpty tanpa null-check terpisah.
+            'route_points' => $tracking->route_points ?? [],
+        ]);
     }
 
     public function history(Request $request)

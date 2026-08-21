@@ -31,6 +31,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/update-password', [AuthController::class, 'updatePassword']);
 
     Route::post('/chem-track', [ChemTrackingController::class, 'store']);
+    Route::get('/chem-track/{id}', [ChemTrackingController::class, 'showDetail']);
     Route::get('/history', [ChemTrackingController::class, 'history']);
     Route::get('/daily-recap', [ChemTrackingController::class, 'dailyRecap']);
     Route::post('/vehicle-history-summary', [ChemTrackingController::class, 'getVehicleHistorySummary']);

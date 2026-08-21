@@ -57,7 +57,11 @@ class RecentTripsSection extends StatelessWidget {
               children: [
                 for (var i = 0; i < trips.length; i++) ...[
                   if (i > 0) Divider(height: 1, color: borderColor),
-                  _RecentTripTile(trip: trips[i]),
+                  InkWell(
+                    onTap: () =>
+                        context.push(Routes.tripDetail, extra: trips[i].id),
+                    child: _RecentTripTile(trip: trips[i]),
+                  ),
                 ],
               ],
             ),

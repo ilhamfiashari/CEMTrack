@@ -39,6 +39,12 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   final List<MapEntry<DateTime, double>> _speedSamples = [];
   static const Duration _speedWindow = Duration(seconds: 15);
 
+  // Kecepatan tertinggi (km/jam) sepanjang trip - tidak seperti
+  // _speedSamples (jendela bergulir 15 detik), ini akumulasi sejak trip
+  // dimulai sampai berhenti, dikirim ke backend sebagai max_speed untuk
+  // ditampilkan di layar detail rute.
+  double _maxSpeedKmh = 0.0;
+
   String _currentStatus = 'idle';
 
   StreamSubscription<Position>? _positionStream;
@@ -276,6 +282,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     _endLocationName = null;
     _speedSamples.clear();
     _routePoints.clear();
+    _maxSpeedKmh = 0.0;
     unawaited(_mapController.clearAllRoads());
 
     // Titik & lokasi awal LANGSUNG diambil dari posisi GPS yang sudah
@@ -335,6 +342,11 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       // 2. Simpan kecepatan (m/s) beserta waktunya untuk rata-rata bergulir
       if (position.speed > 0) {
         _speedSamples.add(MapEntry(DateTime.now(), position.speed));
+
+        final speedKmh = position.speed * 3.6;
+        if (speedKmh > _maxSpeedKmh) {
+          _maxSpeedKmh = speedKmh;
+        }
       }
 
       _lastPosition = position;
@@ -490,6 +502,12 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       endLng: isStop ? _lastPosition?.longitude : null,
       startLocationName: _startLocationName,
       endLocationName: isStop ? _endLocationName : null,
+      maxSpeed: isStop ? _maxSpeedKmh : null,
+      routePoints: isStop
+          ? _routePoints
+              .map((p) => {'lat': p.latitude, 'lng': p.longitude})
+              .toList()
+          : null,
     );
 
     context.read<DashboardBloc>().add(

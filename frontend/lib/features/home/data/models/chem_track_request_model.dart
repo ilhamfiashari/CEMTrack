@@ -22,6 +22,8 @@ abstract class ChemTrackRequestModel with _$ChemTrackRequestModel {
     @JsonKey(name: 'start_lng') double? startLng,
     @JsonKey(name: 'end_lat') double? endLat,
     @JsonKey(name: 'end_lng') double? endLng,
+    @JsonKey(name: 'max_speed') double? maxSpeed,
+    @JsonKey(name: 'route_points') List<Map<String, double>>? routePoints,
   }) = _ChemTrackRequestModel;
 
   factory ChemTrackRequestModel.fromJson(Map<String, dynamic> json) =>
@@ -43,5 +45,7 @@ abstract class ChemTrackRequestModel with _$ChemTrackRequestModel {
         startLng: entity.startLng,
         endLat: entity.endLat,
         endLng: entity.endLng,
+        maxSpeed: entity.maxSpeed,
+        routePoints: entity.routePoints,
       );
 }

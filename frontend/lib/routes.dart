@@ -18,6 +18,8 @@ import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc
 import 'package:smart_emission_tracker/features/input_vehicle_data/input_vehicle_data_screen.dart';
 import 'package:smart_emission_tracker/features/splash/bloc/splash_bloc.dart';
 import 'package:smart_emission_tracker/features/splash/splash_screen.dart';
+import 'package:smart_emission_tracker/features/trip_detail/presentation/cubit/trip_detail_cubit.dart';
+import 'package:smart_emission_tracker/features/trip_detail/presentation/trip_detail_screen.dart';
 import 'package:smart_emission_tracker/features/vehicle_history/presentation/bloc/vehicle_history_bloc.dart';
 import 'package:smart_emission_tracker/features/vehicle_history/presentation/bloc/vehicle_trip_history_bloc.dart';
 import 'package:smart_emission_tracker/features/vehicle_history/presentation/vehicle_history_summary_screen.dart';
@@ -86,6 +88,7 @@ class Routes {
   static const inputVehicleData = '/input-vehicle-data';
   static const addVehicle = '/add-vehicle';
   static const vehicleHistory = '/vehicle-history';
+  static const tripDetail = '/trip-detail';
   static const userQuestions = '/user-question';
 
   static const adminHome = '/admin/home';
@@ -245,6 +248,16 @@ final routes = GoRouter(
             child: _themed(() => VehicleHistorySummaryScreen(
                   vehicleId: state.extra.toString(),
                 )),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.tripDetail,
+        builder: (context, state) {
+          return BlocProvider(
+            create: (context) => sl<TripDetailCubit>(),
+            child: _themed(
+                () => TripDetailScreen(tripId: state.extra as int)),
           );
         },
       ),

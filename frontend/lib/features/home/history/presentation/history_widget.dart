@@ -3,10 +3,11 @@ import 'package:smart_emission_tracker/features/home/history/presentation/bloc/h
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_state.dart';
 
 import 'package:smart_emission_tracker/imports.dart';
-import 'widgets/emission_chart_section.dart';
+import 'widgets/eco_speed_stat_tiles.dart';
 import 'widgets/emission_summary_card.dart';
 import 'widgets/insight_card.dart';
 import 'widgets/recent_trips_section.dart';
+import 'widgets/travel_stats_section.dart';
 import 'widgets/vehicle_list_section.dart';
 import 'widgets/weekly_stats_grid.dart';
 
@@ -108,11 +109,13 @@ class _HistoryWidgetState extends State<HistoryWidget> {
                       const SizedBox(height: 24),
                       WeeklyStatsGrid(stats: state.recap?.weeklyStats),
                       const SizedBox(height: 24),
+                      const EcoSpeedStatTiles(),
+                      const SizedBox(height: 24),
                       const VehicleListSection(),
                       const SizedBox(height: 24),
                       InsightCard(insight: state.recap?.insight),
                       const SizedBox(height: 24),
-                      const EmissionChartSection(),
+                      const TravelStatsSection(),
                       const SizedBox(height: 24),
                       RecentTripsSection(trips: state.recap?.recentTrips ?? []),
                       const SizedBox(height: 16),

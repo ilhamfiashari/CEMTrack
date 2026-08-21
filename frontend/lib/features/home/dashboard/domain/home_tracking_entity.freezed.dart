@@ -31,6 +31,12 @@ mixin _$HomeTrackingEntity {
   double? get endLng;
   String? get startLocationName;
   String? get endLocationName;
+  double?
+      get maxSpeed; // Jejak GPS penuh sepanjang trip (dari _routePoints), dipakai layar
+// detail rute - cuma diisi saat isStop:true (bukan tiap update
+// per-detik selama tracking berjalan, supaya payload live update tetap
+// ringan).
+  List<Map<String, double>>? get routePoints;
 
   /// Create a copy of HomeTrackingEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -70,33 +76,40 @@ mixin _$HomeTrackingEntity {
             (identical(other.startLocationName, startLocationName) ||
                 other.startLocationName == startLocationName) &&
             (identical(other.endLocationName, endLocationName) ||
-                other.endLocationName == endLocationName));
+                other.endLocationName == endLocationName) &&
+            (identical(other.maxSpeed, maxSpeed) ||
+                other.maxSpeed == maxSpeed) &&
+            const DeepCollectionEquality()
+                .equals(other.routePoints, routePoints));
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      distance,
-      duration,
-      startTime,
-      endTime,
-      co2,
-      n2o,
-      nmvoc,
-      eTotal,
-      speed,
-      vehicleId,
-      trafficCondition,
-      startLat,
-      startLng,
-      endLat,
-      endLng,
-      startLocationName,
-      endLocationName);
+  int get hashCode => Object.hashAll([
+        runtimeType,
+        distance,
+        duration,
+        startTime,
+        endTime,
+        co2,
+        n2o,
+        nmvoc,
+        eTotal,
+        speed,
+        vehicleId,
+        trafficCondition,
+        startLat,
+        startLng,
+        endLat,
+        endLng,
+        startLocationName,
+        endLocationName,
+        maxSpeed,
+        const DeepCollectionEquality().hash(routePoints)
+      ]);
 
   @override
   String toString() {
-    return 'HomeTrackingEntity(distance: $distance, duration: $duration, startTime: $startTime, endTime: $endTime, co2: $co2, n2o: $n2o, nmvoc: $nmvoc, eTotal: $eTotal, speed: $speed, vehicleId: $vehicleId, trafficCondition: $trafficCondition, startLat: $startLat, startLng: $startLng, endLat: $endLat, endLng: $endLng, startLocationName: $startLocationName, endLocationName: $endLocationName)';
+    return 'HomeTrackingEntity(distance: $distance, duration: $duration, startTime: $startTime, endTime: $endTime, co2: $co2, n2o: $n2o, nmvoc: $nmvoc, eTotal: $eTotal, speed: $speed, vehicleId: $vehicleId, trafficCondition: $trafficCondition, startLat: $startLat, startLng: $startLng, endLat: $endLat, endLng: $endLng, startLocationName: $startLocationName, endLocationName: $endLocationName, maxSpeed: $maxSpeed, routePoints: $routePoints)';
   }
 }
 
@@ -123,7 +136,9 @@ abstract mixin class $HomeTrackingEntityCopyWith<$Res> {
       double? endLat,
       double? endLng,
       String? startLocationName,
-      String? endLocationName});
+      String? endLocationName,
+      double? maxSpeed,
+      List<Map<String, double>>? routePoints});
 }
 
 /// @nodoc
@@ -156,6 +171,8 @@ class _$HomeTrackingEntityCopyWithImpl<$Res>
     Object? endLng = freezed,
     Object? startLocationName = freezed,
     Object? endLocationName = freezed,
+    Object? maxSpeed = freezed,
+    Object? routePoints = freezed,
   }) {
     return _then(_self.copyWith(
       distance: freezed == distance
@@ -226,6 +243,14 @@ class _$HomeTrackingEntityCopyWithImpl<$Res>
           ? _self.endLocationName
           : endLocationName // ignore: cast_nullable_to_non_nullable
               as String?,
+      maxSpeed: freezed == maxSpeed
+          ? _self.maxSpeed
+          : maxSpeed // ignore: cast_nullable_to_non_nullable
+              as double?,
+      routePoints: freezed == routePoints
+          ? _self.routePoints
+          : routePoints // ignore: cast_nullable_to_non_nullable
+              as List<Map<String, double>>?,
     ));
   }
 }
@@ -340,7 +365,9 @@ extension HomeTrackingEntityPatterns on HomeTrackingEntity {
             double? endLat,
             double? endLng,
             String? startLocationName,
-            String? endLocationName)?
+            String? endLocationName,
+            double? maxSpeed,
+            List<Map<String, double>>? routePoints)?
         $default, {
     required TResult orElse(),
   }) {
@@ -364,7 +391,9 @@ extension HomeTrackingEntityPatterns on HomeTrackingEntity {
             _that.endLat,
             _that.endLng,
             _that.startLocationName,
-            _that.endLocationName);
+            _that.endLocationName,
+            _that.maxSpeed,
+            _that.routePoints);
       case _:
         return orElse();
     }
@@ -402,7 +431,9 @@ extension HomeTrackingEntityPatterns on HomeTrackingEntity {
             double? endLat,
             double? endLng,
             String? startLocationName,
-            String? endLocationName)
+            String? endLocationName,
+            double? maxSpeed,
+            List<Map<String, double>>? routePoints)
         $default,
   ) {
     final _that = this;
@@ -425,7 +456,9 @@ extension HomeTrackingEntityPatterns on HomeTrackingEntity {
             _that.endLat,
             _that.endLng,
             _that.startLocationName,
-            _that.endLocationName);
+            _that.endLocationName,
+            _that.maxSpeed,
+            _that.routePoints);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -462,7 +495,9 @@ extension HomeTrackingEntityPatterns on HomeTrackingEntity {
             double? endLat,
             double? endLng,
             String? startLocationName,
-            String? endLocationName)?
+            String? endLocationName,
+            double? maxSpeed,
+            List<Map<String, double>>? routePoints)?
         $default,
   ) {
     final _that = this;
@@ -485,7 +520,9 @@ extension HomeTrackingEntityPatterns on HomeTrackingEntity {
             _that.endLat,
             _that.endLng,
             _that.startLocationName,
-            _that.endLocationName);
+            _that.endLocationName,
+            _that.maxSpeed,
+            _that.routePoints);
       case _:
         return null;
     }
@@ -512,8 +549,11 @@ class _HomeTrackingEntity extends HomeTrackingEntity {
       this.endLat,
       this.endLng,
       this.startLocationName,
-      this.endLocationName})
-      : super._();
+      this.endLocationName,
+      this.maxSpeed,
+      final List<Map<String, double>>? routePoints})
+      : _routePoints = routePoints,
+        super._();
 
   @override
   final double? distance;
@@ -549,6 +589,25 @@ class _HomeTrackingEntity extends HomeTrackingEntity {
   final String? startLocationName;
   @override
   final String? endLocationName;
+  @override
+  final double? maxSpeed;
+// Jejak GPS penuh sepanjang trip (dari _routePoints), dipakai layar
+// detail rute - cuma diisi saat isStop:true (bukan tiap update
+// per-detik selama tracking berjalan, supaya payload live update tetap
+// ringan).
+  final List<Map<String, double>>? _routePoints;
+// Jejak GPS penuh sepanjang trip (dari _routePoints), dipakai layar
+// detail rute - cuma diisi saat isStop:true (bukan tiap update
+// per-detik selama tracking berjalan, supaya payload live update tetap
+// ringan).
+  @override
+  List<Map<String, double>>? get routePoints {
+    final value = _routePoints;
+    if (value == null) return null;
+    if (_routePoints is EqualUnmodifiableListView) return _routePoints;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
 
   /// Create a copy of HomeTrackingEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -588,33 +647,40 @@ class _HomeTrackingEntity extends HomeTrackingEntity {
             (identical(other.startLocationName, startLocationName) ||
                 other.startLocationName == startLocationName) &&
             (identical(other.endLocationName, endLocationName) ||
-                other.endLocationName == endLocationName));
+                other.endLocationName == endLocationName) &&
+            (identical(other.maxSpeed, maxSpeed) ||
+                other.maxSpeed == maxSpeed) &&
+            const DeepCollectionEquality()
+                .equals(other._routePoints, _routePoints));
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      distance,
-      duration,
-      startTime,
-      endTime,
-      co2,
-      n2o,
-      nmvoc,
-      eTotal,
-      speed,
-      vehicleId,
-      trafficCondition,
-      startLat,
-      startLng,
-      endLat,
-      endLng,
-      startLocationName,
-      endLocationName);
+  int get hashCode => Object.hashAll([
+        runtimeType,
+        distance,
+        duration,
+        startTime,
+        endTime,
+        co2,
+        n2o,
+        nmvoc,
+        eTotal,
+        speed,
+        vehicleId,
+        trafficCondition,
+        startLat,
+        startLng,
+        endLat,
+        endLng,
+        startLocationName,
+        endLocationName,
+        maxSpeed,
+        const DeepCollectionEquality().hash(_routePoints)
+      ]);
 
   @override
   String toString() {
-    return 'HomeTrackingEntity(distance: $distance, duration: $duration, startTime: $startTime, endTime: $endTime, co2: $co2, n2o: $n2o, nmvoc: $nmvoc, eTotal: $eTotal, speed: $speed, vehicleId: $vehicleId, trafficCondition: $trafficCondition, startLat: $startLat, startLng: $startLng, endLat: $endLat, endLng: $endLng, startLocationName: $startLocationName, endLocationName: $endLocationName)';
+    return 'HomeTrackingEntity(distance: $distance, duration: $duration, startTime: $startTime, endTime: $endTime, co2: $co2, n2o: $n2o, nmvoc: $nmvoc, eTotal: $eTotal, speed: $speed, vehicleId: $vehicleId, trafficCondition: $trafficCondition, startLat: $startLat, startLng: $startLng, endLat: $endLat, endLng: $endLng, startLocationName: $startLocationName, endLocationName: $endLocationName, maxSpeed: $maxSpeed, routePoints: $routePoints)';
   }
 }
 
@@ -643,7 +709,9 @@ abstract mixin class _$HomeTrackingEntityCopyWith<$Res>
       double? endLat,
       double? endLng,
       String? startLocationName,
-      String? endLocationName});
+      String? endLocationName,
+      double? maxSpeed,
+      List<Map<String, double>>? routePoints});
 }
 
 /// @nodoc
@@ -676,6 +744,8 @@ class __$HomeTrackingEntityCopyWithImpl<$Res>
     Object? endLng = freezed,
     Object? startLocationName = freezed,
     Object? endLocationName = freezed,
+    Object? maxSpeed = freezed,
+    Object? routePoints = freezed,
   }) {
     return _then(_HomeTrackingEntity(
       distance: freezed == distance
@@ -746,6 +816,14 @@ class __$HomeTrackingEntityCopyWithImpl<$Res>
           ? _self.endLocationName
           : endLocationName // ignore: cast_nullable_to_non_nullable
               as String?,
+      maxSpeed: freezed == maxSpeed
+          ? _self.maxSpeed
+          : maxSpeed // ignore: cast_nullable_to_non_nullable
+              as double?,
+      routePoints: freezed == routePoints
+          ? _self._routePoints
+          : routePoints // ignore: cast_nullable_to_non_nullable
+              as List<Map<String, double>>?,
     ));
   }
 }

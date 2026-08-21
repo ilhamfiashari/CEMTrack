@@ -24,5 +24,11 @@ abstract class HomeTrackingEntity with _$HomeTrackingEntity {
     double? endLng,
     String? startLocationName,
     String? endLocationName,
+    double? maxSpeed,
+    // Jejak GPS penuh sepanjang trip (dari _routePoints), dipakai layar
+    // detail rute - cuma diisi saat isStop:true (bukan tiap update
+    // per-detik selama tracking berjalan, supaya payload live update tetap
+    // ringan).
+    List<Map<String, double>>? routePoints,
   }) = _HomeTrackingEntity;
 }

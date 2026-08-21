@@ -25,12 +25,15 @@ class ChemTracking extends Model
         'start_location_name',
         'end_location_name',
         'read_at',
+        'route_points',
+        'max_speed',
     ];
 
     protected $casts = [
         'start_time' => 'datetime',
         'end_time' => 'datetime',
         'read_at' => 'datetime',
+        'route_points' => 'array',
     ];
 
     public function user()
