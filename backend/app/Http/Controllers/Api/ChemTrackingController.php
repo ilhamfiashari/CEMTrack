@@ -701,6 +701,25 @@ class ChemTrackingController extends Controller
         $currentAvgPerKm = $currentDistance > 0 ? ($currentTotalEmission / $currentDistance) : 0;
         $previousAvgPerKm = $previousDistance > 0 ? ($previousTotalEmission / $previousDistance) : 0;
 
+        // Rata-rata kecepatan minggu ini vs minggu lalu (rata-rata polos
+        // avg_speed antar-trip dalam minggu itu) - dipakai tile "Rata-rata
+        // Kecepatan" di section Statistik Perjalanan.
+        $currentAvgSpeed = $currentWeekTrackings->pluck('avg_speed')
+            ->filter(fn ($v) => $v !== null)->avg() ?? 0;
+        $previousAvgSpeed = $previousWeekTrackings->pluck('avg_speed')
+            ->filter(fn ($v) => $v !== null)->avg() ?? 0;
+
+        // Skor efisiensi minggu ini vs minggu lalu - satu skor per minggu
+        // dari agregat g CO2e/km minggu itu (sama seperti avg_emission_per_km
+        // di atas), bukan rata-rata skor per-trip, supaya konsisten dengan
+        // cara avg_emission_per_km dihitung.
+        $currentEfficiencyScore = $this->efficiencyScoreFromGramPerKm(
+            $currentDistance > 0 ? $currentAvgPerKm : null
+        );
+        $previousEfficiencyScore = $this->efficiencyScoreFromGramPerKm(
+            $previousDistance > 0 ? $previousAvgPerKm : null
+        );
+
         $weeklyStats = [
             'total_emission' => [
                 'value' => round($currentTotalEmission, 2),
@@ -722,6 +741,14 @@ class ChemTrackingController extends Controller
             'avg_emission_per_km' => [
                 'value' => round($currentAvgPerKm, 1),
                 'change_pct' => $this->percentChange($currentAvgPerKm, $previousAvgPerKm),
+            ],
+            'avg_speed' => [
+                'value' => round($currentAvgSpeed, 1),
+                'change_pct' => $this->percentChange($currentAvgSpeed, $previousAvgSpeed),
+            ],
+            'efficiency_score' => [
+                'value' => $currentEfficiencyScore,
+                'change_pct' => $this->percentChange($currentEfficiencyScore, $previousEfficiencyScore),
             ],
         ];
 

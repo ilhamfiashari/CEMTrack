@@ -61,6 +61,13 @@ _WeeklyStatsModel _$WeeklyStatsModelFromJson(Map<String, dynamic> json) =>
           json['total_distance'] as Map<String, dynamic>),
       avgEmissionPerKm: StatMetricModel.fromJson(
           json['avg_emission_per_km'] as Map<String, dynamic>),
+      avgSpeed: json['avg_speed'] == null
+          ? const StatMetricModel(value: 0, changePct: 0)
+          : StatMetricModel.fromJson(json['avg_speed'] as Map<String, dynamic>),
+      efficiencyScore: json['efficiency_score'] == null
+          ? const StatMetricModel(value: 0, changePct: 0)
+          : StatMetricModel.fromJson(
+              json['efficiency_score'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$WeeklyStatsModelToJson(_WeeklyStatsModel instance) =>
@@ -69,6 +76,8 @@ Map<String, dynamic> _$WeeklyStatsModelToJson(_WeeklyStatsModel instance) =>
       'total_trips': instance.totalTrips,
       'total_distance': instance.totalDistance,
       'avg_emission_per_km': instance.avgEmissionPerKm,
+      'avg_speed': instance.avgSpeed,
+      'efficiency_score': instance.efficiencyScore,
     };
 
 _TotalEmissionMetricModel _$TotalEmissionMetricModelFromJson(

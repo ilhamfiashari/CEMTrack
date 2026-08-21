@@ -1,12 +1,15 @@
 import '../../../../../imports.dart';
+import '../../domain/entities/history_recap_entity.dart';
 import '../bloc/history_bloc.dart';
 import '../bloc/history_state.dart';
 
-/// Dua tile ringkas: kecepatan rata-rata dan skor eco rata-rata - dipisah
+/// Dua tile ringkas: kecepatan rata-rata dan skor eco rata-rata minggu ini
+/// (vs minggu lalu, dihitung backend di ChemTrackingController::dailyRecap()
+/// - sama seperti 4 kartu di WeeklyStatsGrid tepat di atasnya) - dipisah
 /// dari [TravelStatsSection] (bukan bagian tab-nya) supaya tetap terlihat
 /// di layar tanpa perlu buka tab "Ringkasan" dulu. "Total Jarak" dan
-/// "Total Emisi" sengaja tidak diulang di sini karena sudah ada di grid
-/// ringkasan (WeeklyStatsGrid) tepat di atasnya.
+/// "Total Emisi" sengaja tidak diulang di sini karena sudah ada di
+/// WeeklyStatsGrid.
 class EcoSpeedStatTiles extends StatelessWidget {
   const EcoSpeedStatTiles({super.key});
 
@@ -14,31 +17,7 @@ class EcoSpeedStatTiles extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<HistoryBloc, HistoryState>(
       builder: (context, state) {
-        final trends = state.trends;
-
-        // Belum ada di weekly_stats (yang sudah dihitung sekali oleh
-        // backend untuk minggu berjalan) - dihitung di sini secara
-        // sederhana dari seluruh titik data trend yang sedang ditampilkan
-        // (mengikuti filter periode aktif di TravelStatsSection), bukan
-        // cuma minggu ini. Ini pendekatan aproksimasi (rata-rata polos
-        // antar titik data), bukan rata-rata berbobot jarak/waktu tempuh.
-        final speedValues = (trends?.avgSpeed ?? [])
-            .expand((item) => item.breakdown)
-            .map((b) => b.value)
-            .where((v) => v > 0)
-            .toList();
-        final avgSpeed = speedValues.isEmpty
-            ? 0.0
-            : speedValues.reduce((a, b) => a + b) / speedValues.length;
-
-        final scoreValues = (trends?.efficiencyScore ?? [])
-            .expand((item) => item.breakdown)
-            .map((b) => b.value)
-            .where((v) => v > 0)
-            .toList();
-        final avgScore = scoreValues.isEmpty
-            ? 0.0
-            : scoreValues.reduce((a, b) => a + b) / scoreValues.length;
+        final stats = state.recap?.weeklyStats;
 
         // IntrinsicHeight + stretch supaya kedua card tingginya sama
         // persis (defaultnya card kanan lebih pendek karena isinya cuma
@@ -52,11 +31,16 @@ class EcoSpeedStatTiles extends StatelessWidget {
                   icon: Icons.speed,
                   iconColor: const Color(0xFF3B14B7),
                   label: 'Rata-rata Kecepatan',
-                  value: '${avgSpeed.toStringAsFixed(1)} km/jam',
+                  value: stats == null
+                      ? '-'
+                      : '${stats.avgSpeed.value.toStringAsFixed(1)} km/jam',
+                  metric: stats?.avgSpeed,
                 ),
               ),
               const SizedBox(width: 12),
-              Expanded(child: _ecoScoreTile(avgScore)),
+              Expanded(
+                child: _ecoScoreTile(stats?.efficiencyScore),
+              ),
             ],
           ),
         );
@@ -66,13 +50,15 @@ class EcoSpeedStatTiles extends StatelessWidget {
 
   /// Gaya card sengaja disamakan persis dengan `_StatCard` di
   /// [WeeklyStatsGrid] (weekly_stats_grid.dart) - badge ikon 36x36, border,
-  /// padding 14 - supaya kedua baris tile ini terlihat sebagai satu grid
-  /// yang seragam, bukan dua desain berbeda yang ditumpuk.
+  /// padding 14, baris arrow+persentase - supaya kedua baris tile ini
+  /// terlihat sebagai satu grid yang seragam, bukan dua desain berbeda
+  /// yang ditumpuk.
   Widget _statTile({
     required IconData icon,
     required Color iconColor,
     required String label,
     required String value,
+    StatMetricEntity? metric,
   }) {
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
@@ -106,8 +92,37 @@ class EcoSpeedStatTiles extends StatelessWidget {
             style: TextStyle(
                 fontWeight: FontWeight.bold, fontSize: 16, color: textColor),
           ),
+          if (metric != null) ...[
+            const SizedBox(height: 4),
+            _changeRow(metric),
+          ],
         ],
       ),
+    );
+  }
+
+  Widget _changeRow(StatMetricEntity metric) {
+    return Row(
+      children: [
+        Icon(
+          metric.isIncrease
+              ? Icons.arrow_upward_rounded
+              : Icons.arrow_downward_rounded,
+          size: 12,
+          color: metric.isIncrease ? colorDanger : colorSuccess,
+        ),
+        const SizedBox(width: 2),
+        Expanded(
+          child: Text(
+            '${metric.changePct.abs().toStringAsFixed(1)}% dari minggu lalu',
+            style: TextStyle(
+              fontSize: 10,
+              color: metric.isIncrease ? colorDanger : colorSuccess,
+            ),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 
@@ -132,10 +147,11 @@ class EcoSpeedStatTiles extends StatelessWidget {
     }
   }
 
-  Widget _ecoScoreTile(double avgScore) {
+  Widget _ecoScoreTile(StatMetricEntity? metric) {
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
     final greyColor = isDark ? Colors.white60 : Colors.grey.shade600;
+    final avgScore = metric?.value ?? 0;
     final scoreColor = avgScore >= 4
         ? colorSuccess
         : avgScore >= 3
@@ -150,7 +166,8 @@ class EcoSpeedStatTiles extends StatelessWidget {
         border:
             Border.all(color: isDark ? Colors.white12 : Colors.grey.shade200),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
             width: 36,
@@ -175,24 +192,19 @@ class EcoSpeedStatTiles extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Skor Eco Rata-rata',
-                    style: TextStyle(fontSize: 11, color: greyColor)),
-                const SizedBox(height: 2),
-                Text(
-                  _scoreLabel(avgScore),
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      color: scoreColor),
-                ),
-              ],
-            ),
+          const SizedBox(height: 10),
+          Text('Skor Eco Rata-rata',
+              style: TextStyle(fontSize: 12, color: greyColor)),
+          const SizedBox(height: 2),
+          Text(
+            _scoreLabel(avgScore),
+            style: TextStyle(
+                fontWeight: FontWeight.bold, fontSize: 16, color: scoreColor),
           ),
+          if (metric != null) ...[
+            const SizedBox(height: 4),
+            _changeRow(metric),
+          ],
         ],
       ),
     );

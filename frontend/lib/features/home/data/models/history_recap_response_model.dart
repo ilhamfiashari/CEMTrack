@@ -63,6 +63,15 @@ abstract class WeeklyStatsModel with _$WeeklyStatsModel {
     @JsonKey(name: 'total_distance') required StatMetricModel totalDistance,
     @JsonKey(name: 'avg_emission_per_km')
     required StatMetricModel avgEmissionPerKm,
+    // Default (bukan required) - field ini baru ditambah belakangan, jadi
+    // kalau backend yang diakses belum di-deploy dengan perubahan ini,
+    // response-nya belum punya key ini sama sekali.
+    @JsonKey(name: 'avg_speed')
+    @Default(StatMetricModel(value: 0, changePct: 0))
+    StatMetricModel avgSpeed,
+    @JsonKey(name: 'efficiency_score')
+    @Default(StatMetricModel(value: 0, changePct: 0))
+    StatMetricModel efficiencyScore,
   }) = _WeeklyStatsModel;
 
   factory WeeklyStatsModel.fromJson(Map<String, dynamic> json) =>
@@ -76,6 +85,8 @@ abstract class WeeklyStatsModel with _$WeeklyStatsModel {
         totalTrips: totalTrips.toEntity(),
         totalDistance: totalDistance.toEntity(),
         avgEmissionPerKm: avgEmissionPerKm.toEntity(),
+        avgSpeed: avgSpeed.toEntity(),
+        efficiencyScore: efficiencyScore.toEntity(),
       );
 }
 

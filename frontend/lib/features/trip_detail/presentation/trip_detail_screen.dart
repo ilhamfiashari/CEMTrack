@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_osm_plugin/flutter_osm_plugin.dart';
 
 import '../../../imports.dart';
@@ -27,6 +29,17 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
   MapController? _mapController;
   bool _routeDrawn = false;
 
+  // Plugin peta (flutter_osm_plugin) yang dipakai di sini punya history
+  // crash di web (lihat komentar _drawRoute) - kalau onMapIsReady tidak
+  // pernah terpanggil dalam waktu wajar, area peta diganti fallback statis
+  // supaya info jarak/durasi/kecepatan di panel bawah TETAP kepakai
+  // (tidak ikut ngeblank cuma gara-gara petanya gagal), bukan biarkan
+  // seluruh layar nyangkut nunggu widget peta yang sudah rusak.
+  bool _mapReady = false;
+  bool _mapFailed = false;
+  bool _mapInitAttempted = false;
+  Timer? _mapReadyTimeout;
+
   @override
   void initState() {
     super.initState();
@@ -35,6 +48,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
 
   @override
   void dispose() {
+    _mapReadyTimeout?.cancel();
     _mapController?.dispose();
     super.dispose();
   }
@@ -92,17 +106,35 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
       backgroundColor: isDark ? colorBlackSolid : const Color(0xFFF8FAFC),
       body: BlocConsumer<TripDetailCubit, TripDetailState>(
         listener: (context, state) {
-          if (state.detail != null && _mapController == null) {
-            final detail = state.detail!;
-            final initLat = detail.startLat ?? detail.endLat ?? -2.5;
-            final initLng = detail.startLng ?? detail.endLng ?? 118.0;
+          if (state.detail == null || _mapInitAttempted) return;
+          _mapInitAttempted = true;
 
-            setState(() {
-              _mapController = MapController.withPosition(
-                initPosition: GeoPoint(latitude: initLat, longitude: initLng),
-              );
-            });
+          // flutter_osm_plugin (lewat flutter_osm_web) pernah kejadian
+          // merusak render seluruh halaman di web (bukan cuma area
+          // petanya) - lihat komentar _MapFailedFallback. Daripada
+          // beresiko itu terjadi lagi, di web MapController sengaja TIDAK
+          // dibuat sama sekali, langsung fallback statis. Di Android/iOS
+          // (bukan web) peta tetap dicoba seperti biasa.
+          if (kIsWeb) {
+            setState(() => _mapFailed = true);
+            return;
           }
+
+          final detail = state.detail!;
+          final initLat = detail.startLat ?? detail.endLat ?? -2.5;
+          final initLng = detail.startLng ?? detail.endLng ?? 118.0;
+
+          setState(() {
+            _mapController = MapController.withPosition(
+              initPosition: GeoPoint(latitude: initLat, longitude: initLng),
+            );
+          });
+
+          _mapReadyTimeout = Timer(const Duration(seconds: 6), () {
+            if (mounted && !_mapReady) {
+              setState(() => _mapFailed = true);
+            }
+          });
         },
         builder: (context, state) {
           if (state.isLoading && state.detail == null) {
@@ -123,24 +155,31 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
           }
 
           final detail = state.detail;
-          if (detail == null || _mapController == null) {
+          if (detail == null || (!_mapFailed && _mapController == null)) {
             return const SizedBox.shrink();
           }
 
           return Stack(
             children: [
               Positioned.fill(
-                child: OSMFlutter(
-                  controller: _mapController!,
-                  osmOption: const OSMOption(
-                    zoomOption: ZoomOption(initZoom: 15, minZoomLevel: 4),
-                  ),
-                  onMapIsReady: (isReady) {
-                    if (isReady) _drawRoute(detail);
-                  },
-                ),
+                child: _mapFailed || _mapController == null
+                    ? const _MapFailedFallback()
+                    : OSMFlutter(
+                        controller: _mapController!,
+                        osmOption: const OSMOption(
+                          zoomOption: ZoomOption(initZoom: 15, minZoomLevel: 4),
+                        ),
+                        onMapIsReady: (isReady) {
+                          if (!isReady) return;
+                          _mapReadyTimeout?.cancel();
+                          if (mounted && !_mapReady) {
+                            setState(() => _mapReady = true);
+                          }
+                          _drawRoute(detail);
+                        },
+                      ),
               ),
-              if (!detail.hasRoute)
+              if (!_mapFailed && !detail.hasRoute)
                 const Positioned(
                   top: 100,
                   left: 24,
@@ -234,6 +273,41 @@ class _CircleIconButton extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(10),
           child: Icon(icon, color: Colors.white, size: 20),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tampil kalau widget peta (flutter_osm_plugin) tidak selesai inisialisasi
+/// dalam waktu wajar - plugin ini punya riwayat crash di web (lihat
+/// komentar di _TripDetailScreenState). Info jarak/durasi/kecepatan di
+/// panel bawah tetap ditampilkan seperti biasa di luar widget ini.
+class _MapFailedFallback extends StatelessWidget {
+  const _MapFailedFallback();
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+
+    return Container(
+      color: isDark ? const Color(0xFF14162A) : Colors.grey.shade200,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.map_outlined,
+                size: 40,
+                color: isDark ? Colors.white38 : Colors.grey.shade500),
+            const SizedBox(height: 8),
+            Text(
+              kIsWeb
+                  ? 'Peta belum didukung di versi web'
+                  : 'Peta gagal dimuat',
+              style: TextStyle(
+                  color: isDark ? Colors.white60 : Colors.grey.shade600),
+            ),
+          ],
         ),
       ),
     );

@@ -918,7 +918,14 @@ mixin _$WeeklyStatsModel {
   @JsonKey(name: 'total_distance')
   StatMetricModel get totalDistance;
   @JsonKey(name: 'avg_emission_per_km')
-  StatMetricModel get avgEmissionPerKm;
+  StatMetricModel
+      get avgEmissionPerKm; // Default (bukan required) - field ini baru ditambah belakangan, jadi
+// kalau backend yang diakses belum di-deploy dengan perubahan ini,
+// response-nya belum punya key ini sama sekali.
+  @JsonKey(name: 'avg_speed')
+  StatMetricModel get avgSpeed;
+  @JsonKey(name: 'efficiency_score')
+  StatMetricModel get efficiencyScore;
 
   /// Create a copy of WeeklyStatsModel
   /// with the given fields replaced by the non-null parameter values.
@@ -943,17 +950,21 @@ mixin _$WeeklyStatsModel {
             (identical(other.totalDistance, totalDistance) ||
                 other.totalDistance == totalDistance) &&
             (identical(other.avgEmissionPerKm, avgEmissionPerKm) ||
-                other.avgEmissionPerKm == avgEmissionPerKm));
+                other.avgEmissionPerKm == avgEmissionPerKm) &&
+            (identical(other.avgSpeed, avgSpeed) ||
+                other.avgSpeed == avgSpeed) &&
+            (identical(other.efficiencyScore, efficiencyScore) ||
+                other.efficiencyScore == efficiencyScore));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, totalEmission, totalTrips, totalDistance, avgEmissionPerKm);
+  int get hashCode => Object.hash(runtimeType, totalEmission, totalTrips,
+      totalDistance, avgEmissionPerKm, avgSpeed, efficiencyScore);
 
   @override
   String toString() {
-    return 'WeeklyStatsModel(totalEmission: $totalEmission, totalTrips: $totalTrips, totalDistance: $totalDistance, avgEmissionPerKm: $avgEmissionPerKm)';
+    return 'WeeklyStatsModel(totalEmission: $totalEmission, totalTrips: $totalTrips, totalDistance: $totalDistance, avgEmissionPerKm: $avgEmissionPerKm, avgSpeed: $avgSpeed, efficiencyScore: $efficiencyScore)';
   }
 }
 
@@ -967,12 +978,16 @@ abstract mixin class $WeeklyStatsModelCopyWith<$Res> {
       {@JsonKey(name: 'total_emission') TotalEmissionMetricModel totalEmission,
       @JsonKey(name: 'total_trips') StatMetricModel totalTrips,
       @JsonKey(name: 'total_distance') StatMetricModel totalDistance,
-      @JsonKey(name: 'avg_emission_per_km') StatMetricModel avgEmissionPerKm});
+      @JsonKey(name: 'avg_emission_per_km') StatMetricModel avgEmissionPerKm,
+      @JsonKey(name: 'avg_speed') StatMetricModel avgSpeed,
+      @JsonKey(name: 'efficiency_score') StatMetricModel efficiencyScore});
 
   $TotalEmissionMetricModelCopyWith<$Res> get totalEmission;
   $StatMetricModelCopyWith<$Res> get totalTrips;
   $StatMetricModelCopyWith<$Res> get totalDistance;
   $StatMetricModelCopyWith<$Res> get avgEmissionPerKm;
+  $StatMetricModelCopyWith<$Res> get avgSpeed;
+  $StatMetricModelCopyWith<$Res> get efficiencyScore;
 }
 
 /// @nodoc
@@ -992,6 +1007,8 @@ class _$WeeklyStatsModelCopyWithImpl<$Res>
     Object? totalTrips = null,
     Object? totalDistance = null,
     Object? avgEmissionPerKm = null,
+    Object? avgSpeed = null,
+    Object? efficiencyScore = null,
   }) {
     return _then(_self.copyWith(
       totalEmission: null == totalEmission
@@ -1009,6 +1026,14 @@ class _$WeeklyStatsModelCopyWithImpl<$Res>
       avgEmissionPerKm: null == avgEmissionPerKm
           ? _self.avgEmissionPerKm
           : avgEmissionPerKm // ignore: cast_nullable_to_non_nullable
+              as StatMetricModel,
+      avgSpeed: null == avgSpeed
+          ? _self.avgSpeed
+          : avgSpeed // ignore: cast_nullable_to_non_nullable
+              as StatMetricModel,
+      efficiencyScore: null == efficiencyScore
+          ? _self.efficiencyScore
+          : efficiencyScore // ignore: cast_nullable_to_non_nullable
               as StatMetricModel,
     ));
   }
@@ -1051,6 +1076,26 @@ class _$WeeklyStatsModelCopyWithImpl<$Res>
   $StatMetricModelCopyWith<$Res> get avgEmissionPerKm {
     return $StatMetricModelCopyWith<$Res>(_self.avgEmissionPerKm, (value) {
       return _then(_self.copyWith(avgEmissionPerKm: value));
+    });
+  }
+
+  /// Create a copy of WeeklyStatsModel
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $StatMetricModelCopyWith<$Res> get avgSpeed {
+    return $StatMetricModelCopyWith<$Res>(_self.avgSpeed, (value) {
+      return _then(_self.copyWith(avgSpeed: value));
+    });
+  }
+
+  /// Create a copy of WeeklyStatsModel
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $StatMetricModelCopyWith<$Res> get efficiencyScore {
+    return $StatMetricModelCopyWith<$Res>(_self.efficiencyScore, (value) {
+      return _then(_self.copyWith(efficiencyScore: value));
     });
   }
 }
@@ -1154,15 +1199,22 @@ extension WeeklyStatsModelPatterns on WeeklyStatsModel {
             @JsonKey(name: 'total_trips') StatMetricModel totalTrips,
             @JsonKey(name: 'total_distance') StatMetricModel totalDistance,
             @JsonKey(name: 'avg_emission_per_km')
-            StatMetricModel avgEmissionPerKm)?
+            StatMetricModel avgEmissionPerKm,
+            @JsonKey(name: 'avg_speed') StatMetricModel avgSpeed,
+            @JsonKey(name: 'efficiency_score') StatMetricModel efficiencyScore)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _WeeklyStatsModel() when $default != null:
-        return $default(_that.totalEmission, _that.totalTrips,
-            _that.totalDistance, _that.avgEmissionPerKm);
+        return $default(
+            _that.totalEmission,
+            _that.totalTrips,
+            _that.totalDistance,
+            _that.avgEmissionPerKm,
+            _that.avgSpeed,
+            _that.efficiencyScore);
       case _:
         return orElse();
     }
@@ -1189,14 +1241,21 @@ extension WeeklyStatsModelPatterns on WeeklyStatsModel {
             @JsonKey(name: 'total_trips') StatMetricModel totalTrips,
             @JsonKey(name: 'total_distance') StatMetricModel totalDistance,
             @JsonKey(name: 'avg_emission_per_km')
-            StatMetricModel avgEmissionPerKm)
+            StatMetricModel avgEmissionPerKm,
+            @JsonKey(name: 'avg_speed') StatMetricModel avgSpeed,
+            @JsonKey(name: 'efficiency_score') StatMetricModel efficiencyScore)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _WeeklyStatsModel():
-        return $default(_that.totalEmission, _that.totalTrips,
-            _that.totalDistance, _that.avgEmissionPerKm);
+        return $default(
+            _that.totalEmission,
+            _that.totalTrips,
+            _that.totalDistance,
+            _that.avgEmissionPerKm,
+            _that.avgSpeed,
+            _that.efficiencyScore);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -1222,14 +1281,21 @@ extension WeeklyStatsModelPatterns on WeeklyStatsModel {
             @JsonKey(name: 'total_trips') StatMetricModel totalTrips,
             @JsonKey(name: 'total_distance') StatMetricModel totalDistance,
             @JsonKey(name: 'avg_emission_per_km')
-            StatMetricModel avgEmissionPerKm)?
+            StatMetricModel avgEmissionPerKm,
+            @JsonKey(name: 'avg_speed') StatMetricModel avgSpeed,
+            @JsonKey(name: 'efficiency_score') StatMetricModel efficiencyScore)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _WeeklyStatsModel() when $default != null:
-        return $default(_that.totalEmission, _that.totalTrips,
-            _that.totalDistance, _that.avgEmissionPerKm);
+        return $default(
+            _that.totalEmission,
+            _that.totalTrips,
+            _that.totalDistance,
+            _that.avgEmissionPerKm,
+            _that.avgSpeed,
+            _that.efficiencyScore);
       case _:
         return null;
     }
@@ -1243,7 +1309,11 @@ class _WeeklyStatsModel extends WeeklyStatsModel {
       {@JsonKey(name: 'total_emission') required this.totalEmission,
       @JsonKey(name: 'total_trips') required this.totalTrips,
       @JsonKey(name: 'total_distance') required this.totalDistance,
-      @JsonKey(name: 'avg_emission_per_km') required this.avgEmissionPerKm})
+      @JsonKey(name: 'avg_emission_per_km') required this.avgEmissionPerKm,
+      @JsonKey(name: 'avg_speed')
+      this.avgSpeed = const StatMetricModel(value: 0, changePct: 0),
+      @JsonKey(name: 'efficiency_score')
+      this.efficiencyScore = const StatMetricModel(value: 0, changePct: 0)})
       : super._();
   factory _WeeklyStatsModel.fromJson(Map<String, dynamic> json) =>
       _$WeeklyStatsModelFromJson(json);
@@ -1260,6 +1330,15 @@ class _WeeklyStatsModel extends WeeklyStatsModel {
   @override
   @JsonKey(name: 'avg_emission_per_km')
   final StatMetricModel avgEmissionPerKm;
+// Default (bukan required) - field ini baru ditambah belakangan, jadi
+// kalau backend yang diakses belum di-deploy dengan perubahan ini,
+// response-nya belum punya key ini sama sekali.
+  @override
+  @JsonKey(name: 'avg_speed')
+  final StatMetricModel avgSpeed;
+  @override
+  @JsonKey(name: 'efficiency_score')
+  final StatMetricModel efficiencyScore;
 
   /// Create a copy of WeeklyStatsModel
   /// with the given fields replaced by the non-null parameter values.
@@ -1288,17 +1367,21 @@ class _WeeklyStatsModel extends WeeklyStatsModel {
             (identical(other.totalDistance, totalDistance) ||
                 other.totalDistance == totalDistance) &&
             (identical(other.avgEmissionPerKm, avgEmissionPerKm) ||
-                other.avgEmissionPerKm == avgEmissionPerKm));
+                other.avgEmissionPerKm == avgEmissionPerKm) &&
+            (identical(other.avgSpeed, avgSpeed) ||
+                other.avgSpeed == avgSpeed) &&
+            (identical(other.efficiencyScore, efficiencyScore) ||
+                other.efficiencyScore == efficiencyScore));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, totalEmission, totalTrips, totalDistance, avgEmissionPerKm);
+  int get hashCode => Object.hash(runtimeType, totalEmission, totalTrips,
+      totalDistance, avgEmissionPerKm, avgSpeed, efficiencyScore);
 
   @override
   String toString() {
-    return 'WeeklyStatsModel(totalEmission: $totalEmission, totalTrips: $totalTrips, totalDistance: $totalDistance, avgEmissionPerKm: $avgEmissionPerKm)';
+    return 'WeeklyStatsModel(totalEmission: $totalEmission, totalTrips: $totalTrips, totalDistance: $totalDistance, avgEmissionPerKm: $avgEmissionPerKm, avgSpeed: $avgSpeed, efficiencyScore: $efficiencyScore)';
   }
 }
 
@@ -1314,7 +1397,9 @@ abstract mixin class _$WeeklyStatsModelCopyWith<$Res>
       {@JsonKey(name: 'total_emission') TotalEmissionMetricModel totalEmission,
       @JsonKey(name: 'total_trips') StatMetricModel totalTrips,
       @JsonKey(name: 'total_distance') StatMetricModel totalDistance,
-      @JsonKey(name: 'avg_emission_per_km') StatMetricModel avgEmissionPerKm});
+      @JsonKey(name: 'avg_emission_per_km') StatMetricModel avgEmissionPerKm,
+      @JsonKey(name: 'avg_speed') StatMetricModel avgSpeed,
+      @JsonKey(name: 'efficiency_score') StatMetricModel efficiencyScore});
 
   @override
   $TotalEmissionMetricModelCopyWith<$Res> get totalEmission;
@@ -1324,6 +1409,10 @@ abstract mixin class _$WeeklyStatsModelCopyWith<$Res>
   $StatMetricModelCopyWith<$Res> get totalDistance;
   @override
   $StatMetricModelCopyWith<$Res> get avgEmissionPerKm;
+  @override
+  $StatMetricModelCopyWith<$Res> get avgSpeed;
+  @override
+  $StatMetricModelCopyWith<$Res> get efficiencyScore;
 }
 
 /// @nodoc
@@ -1343,6 +1432,8 @@ class __$WeeklyStatsModelCopyWithImpl<$Res>
     Object? totalTrips = null,
     Object? totalDistance = null,
     Object? avgEmissionPerKm = null,
+    Object? avgSpeed = null,
+    Object? efficiencyScore = null,
   }) {
     return _then(_WeeklyStatsModel(
       totalEmission: null == totalEmission
@@ -1360,6 +1451,14 @@ class __$WeeklyStatsModelCopyWithImpl<$Res>
       avgEmissionPerKm: null == avgEmissionPerKm
           ? _self.avgEmissionPerKm
           : avgEmissionPerKm // ignore: cast_nullable_to_non_nullable
+              as StatMetricModel,
+      avgSpeed: null == avgSpeed
+          ? _self.avgSpeed
+          : avgSpeed // ignore: cast_nullable_to_non_nullable
+              as StatMetricModel,
+      efficiencyScore: null == efficiencyScore
+          ? _self.efficiencyScore
+          : efficiencyScore // ignore: cast_nullable_to_non_nullable
               as StatMetricModel,
     ));
   }
@@ -1402,6 +1501,26 @@ class __$WeeklyStatsModelCopyWithImpl<$Res>
   $StatMetricModelCopyWith<$Res> get avgEmissionPerKm {
     return $StatMetricModelCopyWith<$Res>(_self.avgEmissionPerKm, (value) {
       return _then(_self.copyWith(avgEmissionPerKm: value));
+    });
+  }
+
+  /// Create a copy of WeeklyStatsModel
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $StatMetricModelCopyWith<$Res> get avgSpeed {
+    return $StatMetricModelCopyWith<$Res>(_self.avgSpeed, (value) {
+      return _then(_self.copyWith(avgSpeed: value));
+    });
+  }
+
+  /// Create a copy of WeeklyStatsModel
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $StatMetricModelCopyWith<$Res> get efficiencyScore {
+    return $StatMetricModelCopyWith<$Res>(_self.efficiencyScore, (value) {
+      return _then(_self.copyWith(efficiencyScore: value));
     });
   }
 }

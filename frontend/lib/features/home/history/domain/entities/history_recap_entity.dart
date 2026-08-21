@@ -59,6 +59,8 @@ class WeeklyStatsEntity {
   final StatMetricEntity totalTrips;
   final StatMetricEntity totalDistance;
   final StatMetricEntity avgEmissionPerKm;
+  final StatMetricEntity avgSpeed;
+  final StatMetricEntity efficiencyScore;
 
   const WeeklyStatsEntity({
     required this.totalEmission,
@@ -68,6 +70,8 @@ class WeeklyStatsEntity {
     required this.totalTrips,
     required this.totalDistance,
     required this.avgEmissionPerKm,
+    required this.avgSpeed,
+    required this.efficiencyScore,
   });
 }
 

@@ -71,11 +71,6 @@ import 'package:smart_emission_tracker/features/vehicle_history/domain/usecases/
 import 'package:smart_emission_tracker/features/vehicle_history/domain/usecases/fetch_vehicle_history_detail.dart';
 import 'package:smart_emission_tracker/features/vehicle_history/presentation/bloc/vehicle_history_bloc.dart';
 import 'package:smart_emission_tracker/features/vehicle_history/presentation/bloc/vehicle_trip_history_bloc.dart';
-import 'package:smart_emission_tracker/features/trip_detail/data/datasources/trip_detail_remote_datasource.dart';
-import 'package:smart_emission_tracker/features/trip_detail/data/repositories/trip_detail_repository_impl.dart';
-import 'package:smart_emission_tracker/features/trip_detail/domain/repositories/trip_detail_repository.dart';
-import 'package:smart_emission_tracker/features/trip_detail/domain/usecases/fetch_trip_detail_usecase.dart';
-import 'package:smart_emission_tracker/features/trip_detail/presentation/cubit/trip_detail_cubit.dart';
 import 'package:smart_emission_tracker/features/weekly_report/presentation/bloc/weekly_bloc.dart';
 
 import 'features/admin/home_admin/domain/usecases/change_status_users_usecase.dart';
@@ -116,9 +111,6 @@ Future init() async {
   sl.registerLazySingleton(
     () => VehicleHistoryRemoteDatasource(client: sl()),
   );
-  sl.registerLazySingleton(
-    () => TripDetailRemoteDatasource(client: sl()),
-  );
   sl.registerLazySingleton<AboutRemoteDataSource>(
     () => AboutRemoteDataSourceImpl(sl()),
   );
@@ -149,9 +141,6 @@ Future init() async {
       () => ProfileRepositoryImpl(sl()));
   sl.registerLazySingleton<VehicleHistoryRepository>(
     () => VehicleHistoryRepositoryImpl(remoteDatasource: sl()),
-  );
-  sl.registerLazySingleton<TripDetailRepository>(
-    () => TripDetailRepositoryImpl(remoteDatasource: sl()),
   );
   sl.registerLazySingleton<AboutRepository>(
     () => AboutRepositoryImpl(sl()),
@@ -186,7 +175,6 @@ Future init() async {
   sl.registerLazySingleton(() => GetRecapUseCase(sl()));
   sl.registerLazySingleton(() => DeleteVehicleUseCase(sl()));
   sl.registerLazySingleton(() => FetchVehicleHistoryUsecase(repository: sl()));
-  sl.registerLazySingleton(() => FetchTripDetailUsecase(repository: sl()));
   sl.registerLazySingleton(
       () => FetchVehicleHistoryDetailUsecase(repository: sl()));
   sl.registerLazySingleton(() => ChangeStatusUsersUseCase(sl()));
@@ -249,9 +237,6 @@ Future init() async {
 
   sl.registerFactory(
     () => VehicleHistoryBloc(fetchVehicleHistoryUsecase: sl()),
-  );
-  sl.registerFactory(
-    () => TripDetailCubit(fetchTripDetailUsecase: sl()),
   );
   sl.registerFactory(
     () => VehicleTripHistoryBloc(fetchVehicleHistoryDetailUsecase: sl()),
