@@ -75,7 +75,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           BlocProvider<HistoryBloc>.value(
             value: _historyBloc,
-            child: const HistoryWidget(),
+            // Sengaja bukan const - kalau const, instance widget-nya
+            // identical() di tiap rebuild HomeScreen, jadi Flutter skip
+            // build() subtree ini sama sekali dan perubahan tema (dark/
+            // light) tidak pernah sampai ke sini sampai hard refresh.
+            // ignore: prefer_const_constructors
+            child: HistoryWidget(),
           ),
           BlocProvider<ProfileBloc>(
             create: (context) => sl(),
