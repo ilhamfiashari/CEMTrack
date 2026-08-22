@@ -25,16 +25,53 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"User Test\",\n  \"user_name\": \"user_test\",\n  \"email\": \"user@test.com\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/register",
             "description": "Role selalu 'user', kecuali email terdaftar di daftar tetap User::SUPERADMIN_EMAILS (maka otomatis 'superadmin')."
+          }
+        },
+        {
+          "name": "Resend Verification Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@test.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/resend-verification",
+            "description": "Kirim ulang link verifikasi email - hanya berlaku untuk akun manual (bukan social login) yang belum terverifikasi. Rate limit: 3 request/menit."
           }
         },
         {
@@ -42,13 +79,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"auth_type\": \"normal\",\n  \"email\": \"user@test.com\",\n  \"password\": \"password123\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/login",
             "description": "Response menyertakan 'role' (user/admin/superadmin) pada objek user - dipakai client untuk routing ke UI admin atau user. Akun dengan is_active=false ditolak login."
@@ -59,13 +106,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"auth_type\": \"social_media\",\n  \"email\": \"user@gmail.com\",\n  \"name\": \"User Google\",\n  \"user_name\": \"user_google\",\n  \"provider\": \"google\",\n  \"provider_id\": \"1234567890\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/login",
             "description": "Jika email sudah terdaftar dengan password (bukan akun sosial), request ditolak 422 dan diminta login manual."
@@ -76,13 +133,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"user@test.com\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/forgot-password"
           }
@@ -92,13 +159,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"user@test.com\",\n  \"otp\": \"123456\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/verify-otp"
           }
@@ -108,13 +185,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"user@test.com\",\n  \"password\": \"NewPassword123!\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/reset-password-otp",
             "description": "Alur lupa password (tanpa login) - butuh OTP yang sudah diverifikasi lebih dulu. Berbeda dari 'Update Password' yang butuh login + password lama."
@@ -125,8 +212,14 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": "{{base_url}}/api/logout"
           }
@@ -141,8 +234,14 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": "{{base_url}}/api/user"
           }
@@ -152,14 +251,28 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "body": {
               "mode": "formdata",
               "formdata": [
-                { "key": "name", "value": "Nama Baru User", "type": "text" },
-                { "key": "photo", "type": "file", "src": [] }
+                {
+                  "key": "name",
+                  "value": "Nama Baru User",
+                  "type": "text"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": []
+                }
               ]
             },
             "url": "{{base_url}}/api/user",
@@ -171,14 +284,27 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"current_password\": \"password123\",\n  \"new_password\": \"NewPassword123!\",\n  \"new_password_confirmation\": \"NewPassword123!\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/update-password",
             "description": "Ganti password untuk user yang sedang login. Butuh current_password yang benar (dicek via Hash::check) - berbeda dari alur OTP forgot-password. Dipakai oleh menu 'Ubah Password' di Profile (user/admin/superadmin)."
@@ -194,17 +320,48 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"vehicle_id\": 1,\n  \"distance\": 15.5,\n  \"duration\": \"00:45:00\",\n  \"co2\": 32.45,\n  \"ch4\": 0.12,\n  \"n2o\": 0.05,\n  \"traffic_condition\": \"lancar\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "raw": "{\n  \"vehicle_id\": 1,\n  \"distance\": 15.5,\n  \"duration\": \"00:45:00\",\n  \"start_time\": \"2026-06-29 08:00:00\",\n  \"end_time\": \"2026-06-29 08:45:00\",\n  \"avg_speed\": 25.4,\n  \"max_speed\": 62.1,\n  \"co2\": 32.45,\n  \"ch4\": 0.12,\n  \"n2o\": 0.05,\n  \"traffic_condition\": \"lancar\",\n  \"start_lat\": -5.3599,\n  \"start_lng\": 105.3129,\n  \"end_lat\": -5.3971,\n  \"end_lng\": 105.2668,\n  \"route_points\": [\n    {\n      \"lat\": -5.3599,\n      \"lng\": 105.3129\n    },\n    {\n      \"lat\": -5.37,\n      \"lng\": 105.29\n    },\n    {\n      \"lat\": -5.3971,\n      \"lng\": 105.2668\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/chem-track",
-            "description": "distance, co2, ch4, n2o divalidasi numeric|min:0|max:100000 (menolak nilai negatif dan overflow ekstrem)."
+            "description": "distance, co2, ch4, n2o divalidasi numeric|min:0|max:100000 (menolak nilai negatif dan overflow ekstrem). Field opsional: start_time/end_time (date), avg_speed/max_speed (numeric, km/j), start_lat/start_lng/end_lat/end_lng (dipakai reverse-geocode nama lokasi otomatis di server), route_points (array titik GPS {lat,lng} sepanjang trip, maks 2000 titik - dipakai gambar preview rute statis di popup 'Rute Perjalanan')."
+          }
+        },
+        {
+          "name": "Get Trip Detail (Rute Perjalanan)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/chem-track/1",
+            "description": "Detail satu perjalanan (dipakai popup 'Rute Perjalanan' saat tap item di Riwayat Perjalanan) - lokasi awal/akhir, jarak, durasi, kecepatan rata-rata & maks, dan route_points penuh untuk digambar sebagai polyline. Dibatasi ke trip milik user yang login sendiri (404 kalau ID milik user lain)."
           }
         },
         {
@@ -212,14 +369,26 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": {
               "raw": "{{base_url}}/api/history?period=daily&date=2026-06-29",
               "query": [
-                { "key": "period", "value": "daily" },
-                { "key": "date", "value": "2026-06-29" }
+                {
+                  "key": "period",
+                  "value": "daily"
+                },
+                {
+                  "key": "date",
+                  "value": "2026-06-29"
+                }
               ]
             }
           }
@@ -229,14 +398,26 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": {
               "raw": "{{base_url}}/api/daily-recap?period=weekly&vehicleId=all",
               "query": [
-                { "key": "period", "value": "weekly" },
-                { "key": "vehicleId", "value": "all" }
+                {
+                  "key": "period",
+                  "value": "weekly"
+                },
+                {
+                  "key": "vehicleId",
+                  "value": "all"
+                }
               ]
             },
             "description": "Menampilkan SEMUA kendaraan milik user termasuk yang berstatus nonaktif (tidak difilter status) - kendaraan nonaktif tetap ditampilkan di riwayat, hanya tidak bisa dipilih untuk mulai tracking baru."
@@ -247,14 +428,27 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"vehicle_id\": 1,\n  \"period\": \"weekly\",\n  \"start_date\": \"2026-06-01\",\n  \"end_date\": \"2026-06-29\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/vehicle-history-summary",
             "description": "Ringkasan agregat (total emisi, grafik tren max 4 titik) untuk satu kendaraan. Menolak akses (404) jika vehicle_id bukan milik user."
@@ -265,21 +459,142 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": {
               "raw": "{{base_url}}/api/vehicle-history-detail?vehicle_id=1&page=1&per_page=10&search=&start_date=&end_date=",
               "query": [
-                { "key": "vehicle_id", "value": "1" },
-                { "key": "page", "value": "1" },
-                { "key": "per_page", "value": "10" },
-                { "key": "search", "value": "", "description": "cocok dengan tanggal, mis. 2026-08" },
-                { "key": "start_date", "value": "", "description": "YYYY-MM-DD" },
-                { "key": "end_date", "value": "", "description": "YYYY-MM-DD" }
+                {
+                  "key": "vehicle_id",
+                  "value": "1"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "cocok dengan tanggal, mis. 2026-08"
+                },
+                {
+                  "key": "start_date",
+                  "value": "",
+                  "description": "YYYY-MM-DD"
+                },
+                {
+                  "key": "end_date",
+                  "value": "",
+                  "description": "YYYY-MM-DD"
+                }
               ]
             },
             "description": "Tabel riwayat perjalanan per tanggal (satu baris = gabungan seluruh trip di hari itu) untuk layar 'Riwayat Perjalanan' di detail kendaraan. Mendukung pencarian tanggal & filter rentang tanggal, response memakai format pagination {data, pagination:{current_page,per_page,total,last_page}}."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifikasi",
+      "item": [
+        {
+          "name": "List Notifikasi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/notifications",
+            "description": "50 notifikasi terbaru milik user - saat ini bersumber dari riwayat pengukuran emisi (chem_trackings) miliknya sendiri."
+          }
+        },
+        {
+          "name": "Jumlah Notifikasi Belum Dibaca",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/notifications/unread-count",
+            "description": "Dipakai untuk badge angka di ikon lonceng tanpa perlu menarik seluruh daftar notifikasi."
+          }
+        },
+        {
+          "name": "Tandai Notifikasi Dibaca",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/notifications/1/read",
+            "description": "Idempotent - dipanggil ulang pada notifikasi yang sudah dibaca tidak mengubah apa pun."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Geocoding",
+      "item": [
+        {
+          "name": "Reverse Geocode Koordinat",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/geocode/reverse?lat=-5.3599&lng=105.3129",
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "-5.3599"
+                },
+                {
+                  "key": "lng",
+                  "value": "105.3129"
+                }
+              ]
+            },
+            "description": "Reverse-geocode satu titik koordinat jadi nama lokasi (mis. untuk layar tracking live) - dibatasi throttle 20 request/menit karena bergantung pada layanan Nominatim/OSM gratis (maks 1 request/detik dari seluruh aplikasi)."
           }
         }
       ]
@@ -292,8 +607,14 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": "{{base_url}}/api/vehicles"
           }
@@ -303,19 +624,53 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "body": {
               "mode": "formdata",
               "formdata": [
-                { "key": "vehicle_name", "value": "Avanza", "type": "text" },
-                { "key": "fuel_type", "value": "Bensin", "type": "text" },
-                { "key": "year", "value": "2020", "type": "text" },
-                { "key": "engine_capacity", "value": "1500", "type": "text" },
-                { "key": "status", "value": "aktif", "type": "text" },
-                { "key": "plate_number", "value": "B 1234 ABC", "type": "text" },
-                { "key": "photo", "type": "file", "src": [] }
+                {
+                  "key": "vehicle_name",
+                  "value": "Avanza",
+                  "type": "text"
+                },
+                {
+                  "key": "fuel_type",
+                  "value": "Bensin",
+                  "type": "text"
+                },
+                {
+                  "key": "year",
+                  "value": "2020",
+                  "type": "text"
+                },
+                {
+                  "key": "engine_capacity",
+                  "value": "1500",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "aktif",
+                  "type": "text"
+                },
+                {
+                  "key": "plate_number",
+                  "value": "B 1234 ABC",
+                  "type": "text"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": []
+                }
               ]
             },
             "url": "{{base_url}}/api/vehicles"
@@ -326,8 +681,14 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": "{{base_url}}/api/vehicles/1",
             "description": "404 dengan pesan jelas jika ID tidak ditemukan; 403 jika kendaraan bukan milik user yang login."
@@ -338,19 +699,53 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "body": {
               "mode": "formdata",
               "formdata": [
-                { "key": "vehicle_name", "value": "Avanza Edit", "type": "text" },
-                { "key": "fuel_type", "value": "Bensin", "type": "text" },
-                { "key": "year", "value": "2021", "type": "text" },
-                { "key": "engine_capacity", "value": "1600", "type": "text" },
-                { "key": "status", "value": "aktif", "type": "text" },
-                { "key": "plate_number", "value": "B 1234 XYZ", "type": "text" },
-                { "key": "photo", "type": "file", "src": [] }
+                {
+                  "key": "vehicle_name",
+                  "value": "Avanza Edit",
+                  "type": "text"
+                },
+                {
+                  "key": "fuel_type",
+                  "value": "Bensin",
+                  "type": "text"
+                },
+                {
+                  "key": "year",
+                  "value": "2021",
+                  "type": "text"
+                },
+                {
+                  "key": "engine_capacity",
+                  "value": "1600",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "aktif",
+                  "type": "text"
+                },
+                {
+                  "key": "plate_number",
+                  "value": "B 1234 XYZ",
+                  "type": "text"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": []
+                }
               ]
             },
             "url": "{{base_url}}/api/vehicles/1",
@@ -362,8 +757,14 @@
           "request": {
             "method": "DELETE",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": "{{base_url}}/api/vehicles/1",
             "description": "404 jika ID tidak ditemukan; 403 'Anda tidak memiliki akses untuk menghapus kendaraan ini.' jika kendaraan bukan milik user yang login (ownership check)."
@@ -379,10 +780,34 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": "{{base_url}}/api/about"
+          }
+        },
+        {
+          "name": "Get Emission Insight",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/emission-insight",
+            "description": "Teks insight yang ditampilkan di kartu 'Tahukah Anda?' pada halaman Pengukuran Emisi (Home) sisi pengguna."
           }
         },
         {
@@ -390,8 +815,14 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": "{{base_url}}/api/question"
           }
@@ -401,14 +832,27 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"id\": 1,\n  \"title\": \"Apa itu ChemTack? (updated)\",\n  \"description\": \"ChemTack adalah aplikasi pelacak emisi kimia kendaraan yang sudah diperbarui.\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/question",
             "description": "PENTING: endpoint ini ada di grup auth umum (bukan /admin), method POST dengan body berisi id - dipakai admin untuk mengedit FAQ yang sudah ada (beda dari 'Save FAQ' di folder Admin Content & Config yang membuat FAQ baru)."
@@ -419,14 +863,27 @@
           "request": {
             "method": "DELETE",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"id\": 1\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/question",
             "description": "PENTING: endpoint ini ada di grup auth umum (bukan /admin), method DELETE dengan body berisi id."
@@ -442,13 +899,28 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": {
-              "raw": "{{base_url}}/api/admin/dashboard?period=weekly",
+              "raw": "{{base_url}}/api/admin/dashboard?period=weekly&vehicle_id=",
               "query": [
-                { "key": "period", "value": "weekly" }
+                {
+                  "key": "period",
+                  "value": "weekly",
+                  "description": "weekly / monthly / yearly"
+                },
+                {
+                  "key": "vehicle_id",
+                  "value": "",
+                  "description": "opsional - filter dashboard ke satu kendaraan saja"
+                }
               ]
             },
             "description": "Termasuk top_vehicles dan top_users (dengan breakdown co2_kg/ch4_kg/n2o_kg per entitas) untuk widget 'Top Kendaraan' & 'Top User' yang bisa diurutkan per gas di sisi mobile."
@@ -459,13 +931,22 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": {
               "raw": "{{base_url}}/api/admin/ai-report/raw?period=weekly",
               "query": [
-                { "key": "period", "value": "weekly" }
+                {
+                  "key": "period",
+                  "value": "weekly"
+                }
               ]
             },
             "description": "Termasuk xai_bensin/xai_diesel (feature importance dari analisis SHAP notebook training) untuk panel 'Faktor Paling Berpengaruh (XAI)'."
@@ -481,8 +962,14 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": "{{base_url}}/api/admin/users",
             "description": "Scope tergantung role token yang dipakai: caller role 'admin' hanya melihat role='user'; caller role 'superadmin' melihat role='user' DAN 'admin'. Akun superadmin sendiri tidak pernah muncul di list manapun. Setiap item menyertakan field 'role'."
@@ -493,13 +980,22 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": {
               "raw": "{{base_url}}/api/admin/users/search?q=Budi",
               "query": [
-                { "key": "q", "value": "Budi" }
+                {
+                  "key": "q",
+                  "value": "Budi"
+                }
               ]
             },
             "description": "Scope role sama seperti 'List Users' (mengikuti role caller)."
@@ -510,17 +1006,74 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"is_active\": true\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/admin/users/1/status",
             "description": "404 jika ID tidak ditemukan. 403 jika target superadmin (tidak bisa diubah siapapun). 403 jika caller role 'admin' mencoba mengubah target yang bukan role 'user' (admin hanya boleh atur user biasa)."
+          }
+        },
+        {
+          "name": "Riwayat Login User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/users/1/login-logs?per_page=10",
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Riwayat login (kapan & dari IP/device mana) satu user - tombol 'Lihat' di manajemen user. Superadmin bisa lihat log user & admin; admin biasa hanya bisa lihat log user."
+          }
+        },
+        {
+          "name": "Riwayat Perjalanan User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/users/1/trips",
+            "description": "Riwayat perjalanan (per-trip, maks 200 terbaru) satu user - dipakai saat baris user di-expand pada halaman admin. Hanya berlaku untuk role 'user' (403 kalau target admin/superadmin)."
           }
         },
         {
@@ -528,14 +1081,27 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"role\": \"admin\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/admin/users/1/role",
             "description": "Hanya bisa diakses token dengan role 'superadmin' (dijaga middleware 'superadmin' - selain-nya dapat 403 Forbidden dari middleware sebelum request sampai ke controller). role hanya boleh 'user' atau 'admin' (tidak bisa menjadikan siapapun 'superadmin' lewat endpoint ini). 404 jika ID tidak ditemukan, 403 jika target adalah superadmin."
@@ -546,14 +1112,27 @@
           "request": {
             "method": "DELETE",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"id\": 2\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/admin/users",
             "description": "404 jika ID tidak ditemukan. 403 jika target superadmin, jika target = diri sendiri, atau jika caller role 'admin' mencoba menghapus target yang bukan role 'user'."
@@ -569,14 +1148,28 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": {
               "raw": "{{base_url}}/api/admin/vehicles?q=&status=",
               "query": [
-                { "key": "q", "value": "", "description": "cari nama kendaraan" },
-                { "key": "status", "value": "", "description": "aktif / nonaktif" }
+                {
+                  "key": "q",
+                  "value": "",
+                  "description": "cari nama kendaraan"
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "aktif / nonaktif"
+                }
               ]
             }
           }
@@ -586,11 +1179,35 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": "{{base_url}}/api/admin/vehicles/1",
             "description": "404 dengan pesan jelas jika ID tidak ditemukan."
+          }
+        },
+        {
+          "name": "Riwayat Perjalanan Kendaraan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/vehicles/1/trips",
+            "description": "Riwayat perjalanan (per-trip, maks 200 terbaru) satu kendaraan - dipakai saat baris kendaraan di-expand pada halaman admin."
           }
         },
         {
@@ -598,19 +1215,53 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "body": {
               "mode": "formdata",
               "formdata": [
-                { "key": "vehicle_name", "value": "Avanza Admin Edit", "type": "text" },
-                { "key": "fuel_type", "value": "Bensin", "type": "text" },
-                { "key": "year", "value": "2022", "type": "text" },
-                { "key": "engine_capacity", "value": "1500", "type": "text" },
-                { "key": "status", "value": "aktif", "type": "text" },
-                { "key": "plate_number", "value": "B 9999 XYZ", "type": "text" },
-                { "key": "photo", "type": "file", "src": [] }
+                {
+                  "key": "vehicle_name",
+                  "value": "Avanza Admin Edit",
+                  "type": "text"
+                },
+                {
+                  "key": "fuel_type",
+                  "value": "Bensin",
+                  "type": "text"
+                },
+                {
+                  "key": "year",
+                  "value": "2022",
+                  "type": "text"
+                },
+                {
+                  "key": "engine_capacity",
+                  "value": "1500",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "aktif",
+                  "type": "text"
+                },
+                {
+                  "key": "plate_number",
+                  "value": "B 9999 XYZ",
+                  "type": "text"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": []
+                }
               ]
             },
             "url": "{{base_url}}/api/admin/vehicles/1"
@@ -621,14 +1272,27 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"is_active\": true\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/admin/vehicles/1/status",
             "description": "is_active sekarang WAJIB (required|boolean) - request kosong akan ditolak 422, sebelumnya body kosong diam-diam diproses sebagai 'nonaktif'. 404 jika ID kendaraan tidak ditemukan."
@@ -639,8 +1303,14 @@
           "request": {
             "method": "DELETE",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": "{{base_url}}/api/admin/vehicles/1",
             "description": "404 dengan pesan jelas jika ID tidak ditemukan."
@@ -656,16 +1326,60 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"appName\": \"ChemTack App\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Aplikasi kalkulasi emisi karbon kimia.\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/admin/about"
+          }
+        },
+        {
+          "name": "Save Emission Insight Config",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Tahukah Anda?\",\n  \"description\": \"Kendaraan diesel menghasilkan lebih banyak N2O dibanding bensin untuk jarak yang sama.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/admin/emission-insight",
+            "description": "title maks 100 karakter, description maks 500 karakter."
           }
         },
         {
@@ -673,14 +1387,27 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Apa itu ChemTack?\",\n  \"description\": \"ChemTack adalah aplikasi pelacak emisi kimia kendaraan.\",\n  \"position\": 1\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/admin/question",
             "description": "Membuat FAQ baru. Untuk edit/hapus FAQ yang sudah ada, lihat folder 'FAQ & Info' (POST/DELETE /api/question, bukan /api/admin/question)."
@@ -691,14 +1418,27 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"positions\": [2, 1, 3]\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/api/admin/question/edit-position",
             "description": "positions adalah array ID FAQ dalam urutan tampilan baru (index 0 = position 1, dst)."
