@@ -89,51 +89,45 @@ class _RecentTripTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Lokasi asal & tujuan masing-masing dapat baris penuh
+                // (bukan berdampingan dalam satu baris sempit) supaya nama
+                // lokasi yang panjang bisa word-wrap dengan jelas, bukan
+                // langsung kepotong "...".
+                Text(
+                  trip.startLocationName ?? '-',
+                  style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                      color: ThemeCubit.isDarkActive
+                          ? Colors.white
+                          : const Color(0xFF1E232C)),
+                ),
+                const SizedBox(height: 2),
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 2, right: 4),
+                      child: Icon(Icons.arrow_downward,
+                          size: 12, color: Colors.grey),
+                    ),
                     Expanded(
-                      child: Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              trip.startLocationName ?? '-',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13,
-                                  color: ThemeCubit.isDarkActive
-                                      ? Colors.white
-                                      : const Color(0xFF1E232C)),
-                            ),
-                          ),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 4),
-                            child: Icon(Icons.arrow_forward,
-                                size: 12, color: Colors.grey),
-                          ),
-                          Flexible(
-                            child: Text(
-                              trip.endLocationName ?? '-',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13,
-                                  color: ThemeCubit.isDarkActive
-                                      ? Colors.white
-                                      : const Color(0xFF1E232C)),
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        trip.endLocationName ?? '-',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                            color: ThemeCubit.isDarkActive
+                                ? Colors.white
+                                : const Color(0xFF1E232C)),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      trip.dateLabel,
-                      style: styleTextGrey(fontSize: 10),
-                    ),
                   ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  trip.dateLabel,
+                  style: styleTextGrey(fontSize: 10),
                 ),
                 const SizedBox(height: 2),
                 Text(
