@@ -169,8 +169,7 @@ class _RoutePreviewImage extends StatelessWidget {
             RoutePointEntity(lat: startLat, lng: startLng),
             RoutePointEntity(lat: endLat, lng: endLng),
           ];
-    final pathCoords =
-        routePoints.map((p) => '${p.lng},${p.lat}').join(',');
+    final pathCoords = routePoints.map((p) => '${p.lng},${p.lat}').join(',');
 
     final bounds = _boundsOf(routePoints);
     final centerLat = (bounds.minLat + bounds.maxLat) / 2;
@@ -222,7 +221,8 @@ class _RoutePreviewImage extends StatelessWidget {
       if (p.lng < minLng) minLng = p.lng;
       if (p.lng > maxLng) maxLng = p.lng;
     }
-    return _Bounds(minLat: minLat, maxLat: maxLat, minLng: minLng, maxLng: maxLng);
+    return _Bounds(
+        minLat: minLat, maxLat: maxLat, minLng: minLng, maxLng: maxLng);
   }
 
   /// Hitung level zoom terbesar (paling "dekat") yang tetap memuat seluruh
@@ -305,8 +305,7 @@ class _RoutePreviewImage extends StatelessWidget {
                     'Preview peta tidak tersedia',
                     style: TextStyle(
                         fontSize: 11,
-                        color:
-                            isDark ? Colors.white38 : Colors.grey.shade500),
+                        color: isDark ? Colors.white38 : Colors.grey.shade500),
                   ),
                 ],
               ),
@@ -500,10 +499,7 @@ class _StatTile extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
                         color: textColor)),
-                Text(label,
-                    style: TextStyle(fontSize: 10, color: greyColor),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis),
+                Text(label, style: TextStyle(fontSize: 10, color: greyColor)),
               ],
             ),
           ),
