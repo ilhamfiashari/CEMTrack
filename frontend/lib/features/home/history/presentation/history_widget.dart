@@ -85,11 +85,17 @@ class _HistoryWidgetState extends State<HistoryWidget> {
                         title: 'Bensin',
                         totalEmission: state
                                 .recap?.summary.bensin.rataRataHarian
-                                .toString() ??
+                                .toStringAsFixed(1) ??
                             '',
-                        co2: state.recap?.summary.bensin.co2.toString() ?? '',
-                        ch4: state.recap?.summary.bensin.ch4.toString() ?? '',
-                        n2o: state.recap?.summary.bensin.n2o.toString() ?? '',
+                        co2: state.recap?.summary.bensin.co2
+                                .toStringAsFixed(1) ??
+                            '',
+                        ch4: state.recap?.summary.bensin.ch4
+                                .toStringAsFixed(1) ??
+                            '',
+                        n2o: state.recap?.summary.bensin.n2o
+                                .toStringAsFixed(1) ??
+                            '',
                         iconColor: Colors.green,
                         textColor: Colors.green.shade700,
                       ),
@@ -99,11 +105,17 @@ class _HistoryWidgetState extends State<HistoryWidget> {
                         title: 'Diesel',
                         totalEmission: state
                                 .recap?.summary.diesel.rataRataHarian
-                                .toString() ??
+                                .toStringAsFixed(1) ??
                             '',
-                        co2: state.recap?.summary.diesel.co2.toString() ?? '',
-                        ch4: state.recap?.summary.diesel.ch4.toString() ?? '',
-                        n2o: state.recap?.summary.diesel.n2o.toString() ?? '',
+                        co2: state.recap?.summary.diesel.co2
+                                .toStringAsFixed(1) ??
+                            '',
+                        ch4: state.recap?.summary.diesel.ch4
+                                .toStringAsFixed(1) ??
+                            '',
+                        n2o: state.recap?.summary.diesel.n2o
+                                .toStringAsFixed(1) ??
+                            '',
                         iconColor: Colors.deepPurple,
                         textColor: Colors.deepPurple.shade700,
                       ),

@@ -78,10 +78,14 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
                     children: [
                       Row(
                         children: [
-                          Text(
-                            user.name,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 14),
+                          Expanded(
+                            child: Text(
+                              user.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 14),
+                            ),
                           ),
                           if (_canExpand) ...[
                             const SizedBox(width: 6),
