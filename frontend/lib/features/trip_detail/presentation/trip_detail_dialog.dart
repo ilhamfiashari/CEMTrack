@@ -47,56 +47,76 @@ class _TripDetailDialogState extends State<TripDetailDialog> {
     return Dialog(
       backgroundColor: isDark ? const Color(0xFF14162A) : Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: BlocBuilder<TripDetailCubit, TripDetailState>(
-          builder: (context, state) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Rute Perjalanan',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
-                            color: textColor),
+      // Konten popup ini (gambar preview rute + timeline + stat grid +
+      // tombol) bisa lebih tinggi dari layar di HP yang lebih pendek -
+      // batasi tinggi popup ke sebagian layar, dan biarkan bagian body-nya
+      // (bukan header) yang scroll kalau kepanjangan, daripada overflow ke
+      // luar layar.
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: BlocBuilder<TripDetailCubit, TripDetailState>(
+            builder: (context, state) {
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Rute Perjalanan',
+                          style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                              color: textColor),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: Icon(Icons.close, color: greyColor, size: 20),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (state.isLoading && state.detail == null)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 24),
+                              child: Center(child: CircularProgressIndicator()),
+                            )
+                          else if (state.errorMessage != null &&
+                              state.detail == null)
+                            Text(
+                              state.errorMessage!,
+                              style: TextStyle(color: greyColor),
+                            )
+                          else if (state.detail != null) ...[
+                            _RoutePreviewImage(detail: state.detail!),
+                            const SizedBox(height: 16),
+                            _RouteTimeline(detail: state.detail!),
+                            const SizedBox(height: 16),
+                            _StatGrid(detail: state.detail!),
+                            const SizedBox(height: 16),
+                            _OpenInMapsButton(detail: state.detail!),
+                          ],
+                        ],
                       ),
                     ),
-                    IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Icon(Icons.close, color: greyColor, size: 20),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                if (state.isLoading && state.detail == null)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 24),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (state.errorMessage != null && state.detail == null)
-                  Text(
-                    state.errorMessage!,
-                    style: TextStyle(color: greyColor),
-                  )
-                else if (state.detail != null) ...[
-                  _RoutePreviewImage(detail: state.detail!),
-                  const SizedBox(height: 16),
-                  _RouteTimeline(detail: state.detail!),
-                  const SizedBox(height: 16),
-                  _StatGrid(detail: state.detail!),
-                  const SizedBox(height: 16),
-                  _OpenInMapsButton(detail: state.detail!),
+                  ),
                 ],
-              ],
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -133,7 +153,7 @@ class _RoutePreviewImage extends StatelessWidget {
     }
 
     const width = 500.0;
-    const height = 220.0;
+    const height = 160.0;
 
     final routePoints = detail.hasRoute
         ? _downsample(detail.routePoints, 40)
@@ -162,8 +182,8 @@ class _RoutePreviewImage extends StatelessWidget {
         '&center=lonlat:$centerLng,$centerLat'
         '&zoom=$zoom'
         '&geometry=polyline:$pathCoords;linecolor:$lineColor;linewidth:4'
-        '&marker=lonlat:$startLng,$startLat;color:$startColor;size:40'
-        '|lonlat:$endLng,$endLat;color:$endColor;size:40'
+        '&marker=lonlat:$startLng,$startLat;color:$startColor;size:32'
+        '|lonlat:$endLng,$endLat;color:$endColor;size:32'
         '&apiKey=${CommonConstants.geoapifyApiKey}';
   }
 
@@ -196,9 +216,11 @@ class _RoutePreviewImage extends StatelessWidget {
   /// nebak dari jarak lurus. Tanpa ini, rute yang membentang jauh gampang
   /// keluar frame (titik awal/akhir jadi tidak kelihatan sama sekali).
   int _zoomToFit(_Bounds b, {required double width, required double height}) {
-    // Faktor keamanan supaya titik awal/akhir tidak nempel persis di
-    // pinggir gambar.
-    const padding = 1.25;
+    // Faktor keamanan supaya titik awal/akhir tidak nempel/kepotong di
+    // pinggir gambar - marker sendiri (bukan cuma titik lat/lng-nya) punya
+    // ukuran visual (32px), jadi butuh margin lebih longgar dari sekadar
+    // bounding box titiknya.
+    const padding = 1.6;
 
     double latRad(double lat) => lat * math.pi / 180;
     double latFraction(double lat) {
@@ -212,7 +234,11 @@ class _RoutePreviewImage extends StatelessWidget {
 
     double zoomForFraction(double fraction, double targetPx) {
       if (fraction <= 0) return 20;
-      return math.log(targetPx / 256 / fraction) / math.ln2;
+      // Geoapify pakai asumsi ukuran tile 512px per level zoom (bukan 256px
+      // standar OSM/Leaflet) - dikonfirmasi lewat percobaan langsung
+      // (zoom hasil hitung dari basis 256px selalu 1 level kelewat dekat,
+      // markernya kepotong di pinggir frame).
+      return math.log(targetPx / 512 / fraction) / math.ln2;
     }
 
     final latZoom = zoomForFraction(latFractionDiff, height / padding);
@@ -231,7 +257,7 @@ class _RoutePreviewImage extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: AspectRatio(
-        aspectRatio: 500 / 220,
+        aspectRatio: 500 / 160,
         child: Image.network(
           url,
           fit: BoxFit.cover,
