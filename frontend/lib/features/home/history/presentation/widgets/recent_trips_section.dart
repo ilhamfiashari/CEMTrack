@@ -1,4 +1,5 @@
 import '../../../../../imports.dart';
+import '../../../../trip_detail/presentation/trip_detail_dialog.dart';
 import '../../domain/entities/history_recap_entity.dart';
 
 /// Bagian "Riwayat Perjalanan" - 5 perjalanan terbaru pengguna (lintas
@@ -58,8 +59,8 @@ class RecentTripsSection extends StatelessWidget {
                 for (var i = 0; i < trips.length; i++) ...[
                   if (i > 0) Divider(height: 1, color: borderColor),
                   InkWell(
-                    onTap: () =>
-                        context.push(Routes.tripDetail, extra: trips[i].id),
+                    onTap: () => TripDetailDialog.show(context,
+                        tripId: trips[i].id),
                     child: _RecentTripTile(trip: trips[i]),
                   ),
                 ],

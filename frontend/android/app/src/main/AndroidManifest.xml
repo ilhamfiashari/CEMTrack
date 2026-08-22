@@ -53,5 +53,13 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- Wajib di Android 11+ (API 30+) supaya url_launcher bisa buka
+             tautan https (tombol "Buka di Google Maps" di popup detail
+             trip) - tanpa ini launchUrl() bisa gagal karena package
+             visibility restriction. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
     </queries>
 </manifest>
