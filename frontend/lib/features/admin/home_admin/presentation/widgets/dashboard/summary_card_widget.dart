@@ -100,12 +100,17 @@ class SummaryCardWidget extends StatelessWidget {
     final String changeText =
         formatChange?.call(change) ?? _defaultFormatChange(change);
 
+    // mainAxisSize sengaja TIDAK diset ke min - Row(mainAxisSize: min) +
+    // Flexible adalah kombinasi bermasalah di Flutter: karena Row diminta
+    // sekecil mungkin, tidak ada "sisa ruang" yang dibagikan ke Flexible,
+    // jadi Text di dalamnya kepepet ke lebar hampir nol dan malah wrap
+    // per-huruf, bukan per-kata. Default (max) diperlukan supaya Row
+    // benar-benar mengklaim lebar kartu, baru sisanya diberikan ke Text.
     return Row(
-      mainAxisSize: MainAxisSize.min,
       children: [
         Icon(arrowIcon, size: 12, color: color),
         const SizedBox(width: 2),
-        Flexible(
+        Expanded(
           child: Text(
             '$changeText ${trend.label}',
             style: TextStyle(
