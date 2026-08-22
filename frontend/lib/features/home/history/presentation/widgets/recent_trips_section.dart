@@ -58,11 +58,7 @@ class RecentTripsSection extends StatelessWidget {
               children: [
                 for (var i = 0; i < trips.length; i++) ...[
                   if (i > 0) Divider(height: 1, color: borderColor),
-                  InkWell(
-                    onTap: () => TripDetailDialog.show(context,
-                        tripId: trips[i].id),
-                    child: _RecentTripTile(trip: trips[i]),
-                  ),
+                  _RecentTripTile(trip: trips[i]),
                 ],
               ],
             ),
@@ -152,6 +148,24 @@ class _RecentTripTile extends StatelessWidget {
                         label: 'N₂O',
                         color: colorWarning,
                         valueGram: trip.n2oGram),
+                    const Spacer(),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () =>
+                          TripDetailDialog.show(context, tripId: trip.id),
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: kPrimaryColor.withAlpha(25),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.visibility_outlined,
+                          size: 15,
+                          color: kPrimaryColor,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ],
