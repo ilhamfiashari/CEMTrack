@@ -140,7 +140,7 @@ class _RoutePreviewImage extends StatelessWidget {
   const _RoutePreviewImage({required this.detail});
 
   /// [pixelRatio] = MediaQuery.devicePixelRatio layar - gambar diminta
-  /// dalam resolusi fisik layar (bukan cuma ukuran logis 500x160), supaya
+  /// dalam resolusi fisik layar (bukan cuma ukuran logis 500x280), supaya
   /// tidak buram waktu di-stretch ke lebar dialog di layar HDPI/retina.
   /// zoom dihitung dari targetPx yang SUDAH dikali pixelRatio ini, jadi
   /// area geografis yang tampil tetap sama - cuma detail visualnya lebih
@@ -159,7 +159,7 @@ class _RoutePreviewImage extends StatelessWidget {
     }
 
     const baseWidth = 500.0;
-    const baseHeight = 160.0;
+    const baseHeight = 280.0;
     final width = baseWidth * pixelRatio;
     final height = baseHeight * pixelRatio;
 
@@ -186,13 +186,13 @@ class _RoutePreviewImage extends StatelessWidget {
 
     // linewidth & marker size juga dalam pixel FISIK gambar yang diminta -
     // ikut dikali pixelRatio, supaya ukuran visualnya di layar (setelah
-    // di-downscale balik ke ukuran logis 500x160) tetap konsisten,
+    // di-downscale balik ke ukuran logis 500x280) tetap konsisten,
     // bukan malah jadi setengah lebih kecil di layar HDPI.
     final lineWidth = (4 * pixelRatio).round();
     final markerSize = (32 * pixelRatio).round();
 
     return 'https://maps.geoapify.com/v1/staticmap'
-        '?style=positron'
+        '?style=osm-bright'
         '&width=${width.round()}&height=${height.round()}'
         '&center=lonlat:$centerLng,$centerLat'
         '&zoom=$zoom'
@@ -275,7 +275,7 @@ class _RoutePreviewImage extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: AspectRatio(
-        aspectRatio: 500 / 160,
+        aspectRatio: 500 / 280,
         child: Image.network(
           url,
           fit: BoxFit.cover,
