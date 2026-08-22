@@ -119,7 +119,6 @@ class EcoSpeedStatTiles extends StatelessWidget {
               fontSize: 10,
               color: metric.isIncrease ? colorDanger : colorSuccess,
             ),
-            overflow: TextOverflow.ellipsis,
           ),
         ),
       ],

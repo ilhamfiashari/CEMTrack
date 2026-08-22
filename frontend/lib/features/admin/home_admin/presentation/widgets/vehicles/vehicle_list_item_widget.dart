@@ -66,9 +66,15 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Plat nomor dulunya berbagi baris dengan label
+                      // "Pemilik" lewat Expanded, jadi kalau plat nomornya
+                      // agak panjang, lebar yang tersisa terlalu sempit dan
+                      // teksnya kepaksa wrap per-karakter ("B\n434\n3..."),
+                      // bukan word-wrap normal. Sekarang plat nomor dapat
+                      // baris sendiri penuh.
                       Row(
                         children: [
-                          Flexible(
+                          Expanded(
                             child: Text(
                               vehicle.plateNumber,
                               style: TextStyle(
@@ -85,40 +91,31 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
                             size: 18,
                             color: textSecondary,
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Pemilik',
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: textPrimary,
-                              ),
-                            ),
-                          ),
                         ],
                       ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              vehicle.vehicleName,
+                      const SizedBox(height: 2),
+                      Text(
+                        vehicle.vehicleName,
+                        style: TextStyle(color: textSecondary, fontSize: 13),
+                      ),
+                      const SizedBox(height: 2),
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'Pemilik: ',
                               style:
-                                  TextStyle(color: textSecondary, fontSize: 13),
+                                  TextStyle(fontSize: 10, color: textSecondary),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              vehicle.ownerName,
+                            TextSpan(
+                              text: vehicle.ownerName,
                               style: TextStyle(
-                                fontSize: 10,
-                                color: textPrimary,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  color: textPrimary),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ),

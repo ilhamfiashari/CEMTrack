@@ -36,7 +36,8 @@ class SummaryCardWidget extends StatelessWidget {
         color: DashboardColors.cardBackground,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: highlighted ? DashboardColors.co2Green : DashboardColors.border,
+          color:
+              highlighted ? DashboardColors.co2Green : DashboardColors.border,
           width: highlighted ? 1.5 : 1,
         ),
       ),
@@ -109,8 +110,7 @@ class SummaryCardWidget extends StatelessWidget {
             '$changeText ${trend.label}',
             style: TextStyle(
                 fontSize: 11, color: color, fontWeight: FontWeight.w600),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
           ),
         ),
       ],

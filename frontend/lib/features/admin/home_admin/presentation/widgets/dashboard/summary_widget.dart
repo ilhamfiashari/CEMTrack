@@ -34,11 +34,14 @@ class SummarySection extends StatelessWidget {
                   // punya cukup ruang di layar HP sungguhan yang sempit -
                   // sebelumnya teks trennya meluber sampai keluar kotak
                   // kartu karena tingginya kurang di lebar layar sekecil itu.
+                  // Dinaikkan ke 184 (dari 168) supaya baris tren yang
+                  // sekarang boleh wrap 2 baris (bukan dipotong ellipsis)
+                  // tetap muat.
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: crossAxisCount,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    mainAxisExtent: 168,
+                    mainAxisExtent: 184,
                   ),
                   children: [
                     SummaryCardWidget(
@@ -103,11 +106,14 @@ class SummarySection extends StatelessWidget {
                   // punya cukup ruang di layar HP sungguhan yang sempit -
                   // sebelumnya teks trennya meluber sampai keluar kotak
                   // kartu karena tingginya kurang di lebar layar sekecil itu.
+                  // Dinaikkan ke 184 (dari 168) supaya baris tren yang
+                  // sekarang boleh wrap 2 baris (bukan dipotong ellipsis)
+                  // tetap muat.
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: crossAxisCount,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    mainAxisExtent: 168,
+                    mainAxisExtent: 184,
                   ),
                   children: [
                     SummaryCardWidget(
