@@ -122,9 +122,16 @@ class _HistoryWidgetState extends State<HistoryWidget> {
                       const SizedBox(height: 24),
                       WeeklyStatsGrid(stats: state.recap?.weeklyStats),
                       const SizedBox(height: 24),
-                      const EcoSpeedStatTiles(),
+                      // Sengaja bukan const - lihat catatan di
+                      // home_screen.dart: const di sini bikin subtree ini
+                      // di-skip rebuild-nya oleh Flutter saat tema
+                      // dark/light berganti, walau HistoryWidget di
+                      // atasnya sudah rebuild.
+                      // ignore: prefer_const_constructors
+                      EcoSpeedStatTiles(),
                       const SizedBox(height: 24),
-                      const VehicleListSection(),
+                      // ignore: prefer_const_constructors
+                      VehicleListSection(),
                       const SizedBox(height: 24),
                       InsightCard(
                         insight: state.recap?.insight,
@@ -135,7 +142,8 @@ class _HistoryWidgetState extends State<HistoryWidget> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      const TravelStatsSection(),
+                      // ignore: prefer_const_constructors
+                      TravelStatsSection(),
                       const SizedBox(height: 24),
                       RecentTripsSection(trips: state.recap?.recentTrips ?? []),
                       const SizedBox(height: 16),
