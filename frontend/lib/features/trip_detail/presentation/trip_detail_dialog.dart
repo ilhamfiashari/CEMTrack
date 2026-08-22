@@ -139,7 +139,13 @@ class _RoutePreviewImage extends StatelessWidget {
 
   const _RoutePreviewImage({required this.detail});
 
-  String? get _staticMapUrl {
+  /// [pixelRatio] = MediaQuery.devicePixelRatio layar - gambar diminta
+  /// dalam resolusi fisik layar (bukan cuma ukuran logis 500x160), supaya
+  /// tidak buram waktu di-stretch ke lebar dialog di layar HDPI/retina.
+  /// zoom dihitung dari targetPx yang SUDAH dikali pixelRatio ini, jadi
+  /// area geografis yang tampil tetap sama - cuma detail visualnya lebih
+  /// tajam, bukan zoom-in ke area yang lebih sempit.
+  String? _staticMapUrl(double pixelRatio) {
     final startLat = detail.startLat;
     final startLng = detail.startLng;
     final endLat = detail.endLat;
@@ -152,8 +158,10 @@ class _RoutePreviewImage extends StatelessWidget {
       return null;
     }
 
-    const width = 500.0;
-    const height = 160.0;
+    const baseWidth = 500.0;
+    const baseHeight = 160.0;
+    final width = baseWidth * pixelRatio;
+    final height = baseHeight * pixelRatio;
 
     final routePoints = detail.hasRoute
         ? _downsample(detail.routePoints, 40)
@@ -176,14 +184,21 @@ class _RoutePreviewImage extends StatelessWidget {
     final startColor = Uri.encodeComponent('#dc2626');
     final endColor = Uri.encodeComponent('#16a34a');
 
+    // linewidth & marker size juga dalam pixel FISIK gambar yang diminta -
+    // ikut dikali pixelRatio, supaya ukuran visualnya di layar (setelah
+    // di-downscale balik ke ukuran logis 500x160) tetap konsisten,
+    // bukan malah jadi setengah lebih kecil di layar HDPI.
+    final lineWidth = (4 * pixelRatio).round();
+    final markerSize = (32 * pixelRatio).round();
+
     return 'https://maps.geoapify.com/v1/staticmap'
-        '?style=osm-bright'
-        '&width=${width.toInt()}&height=${height.toInt()}'
+        '?style=positron'
+        '&width=${width.round()}&height=${height.round()}'
         '&center=lonlat:$centerLng,$centerLat'
         '&zoom=$zoom'
-        '&geometry=polyline:$pathCoords;linecolor:$lineColor;linewidth:4'
-        '&marker=lonlat:$startLng,$startLat;color:$startColor;size:32'
-        '|lonlat:$endLng,$endLat;color:$endColor;size:32'
+        '&geometry=polyline:$pathCoords;linecolor:$lineColor;linewidth:$lineWidth'
+        '&marker=lonlat:$startLng,$startLat;color:$startColor;size:$markerSize'
+        '|lonlat:$endLng,$endLat;color:$endColor;size:$markerSize'
         '&apiKey=${CommonConstants.geoapifyApiKey}';
   }
 
@@ -250,7 +265,10 @@ class _RoutePreviewImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = ThemeCubit.isDarkActive;
-    final url = _staticMapUrl;
+    // Clamp ke 3x - lewat itu ukuran gambar makin besar tanpa tambahan
+    // ketajaman yang kelihatan bedanya, cuma bikin request lebih berat.
+    final pixelRatio = MediaQuery.of(context).devicePixelRatio.clamp(1.0, 3.0);
+    final url = _staticMapUrl(pixelRatio);
 
     if (url == null) return const SizedBox.shrink();
 
