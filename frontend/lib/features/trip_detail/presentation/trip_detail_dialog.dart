@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../imports.dart';
@@ -7,13 +9,15 @@ import 'cubit/trip_detail_state.dart';
 
 /// Popup "Rute Perjalanan" - dibuka dari tap item di "Riwayat Perjalanan"
 /// (tab Riwayat). Menampilkan ringkasan satu trip (alamat, jarak, durasi,
-/// kecepatan) plus tombol buka rute di app Google Maps eksternal.
+/// kecepatan), preview rute berupa GAMBAR STATIS, plus tombol buka rute
+/// interaktif di app Google Maps eksternal.
 ///
-/// Sengaja TIDAK menanam widget peta interaktif (flutter_osm_plugin) di
-/// sini - percobaan sebelumnya (baik versi layar penuh maupun ini)
-/// berujung blank/crash, baik di build web maupun APK Android asli.
-/// Menyerahkan render peta ke app Google Maps eksternal jauh lebih andal
-/// daripada terus coba benerin plugin yang bermasalah.
+/// Sengaja TIDAK menanam widget peta INTERAKTIF (flutter_osm_plugin) di
+/// sini - percobaan sebelumnya (baik versi layar penuh maupun ini) berujung
+/// blank/crash, baik di build web maupun APK Android asli. Preview-nya
+/// dirender sebagai gambar PNG statis (lewat staticmap.openstreetmap.de,
+/// layanan OSM gratis tanpa API key) - jauh lebih andal karena cuma
+/// Image.network biasa, bukan platform-view peta yang rewel.
 class TripDetailDialog extends StatefulWidget {
   final int tripId;
 
@@ -82,6 +86,8 @@ class _TripDetailDialogState extends State<TripDetailDialog> {
                     style: TextStyle(color: greyColor),
                   )
                 else if (state.detail != null) ...[
+                  _RoutePreviewImage(detail: state.detail!),
+                  const SizedBox(height: 16),
                   _RouteTimeline(detail: state.detail!),
                   const SizedBox(height: 16),
                   _StatGrid(detail: state.detail!),
@@ -91,6 +97,177 @@ class _TripDetailDialogState extends State<TripDetailDialog> {
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// Preview rute berupa gambar PNG statis dari Geoapify Static Maps API
+/// (free tier, 3.000 credit/hari - lihat CommonConstants.geoapifyApiKey).
+/// Menggambar polyline asli dari route_points (di-downsample kalau
+/// kepanjangan supaya URL-nya tidak melebihi batas 2083 karakter per
+/// overlay dari Geoapify), dengan fallback ke garis lurus start-end kalau
+/// trip lama belum punya route_points tersimpan.
+///
+/// Catatan: kalau API key habis kuota/API berubah, errorBuilder di bawah
+/// cuma nampilkan placeholder, tidak pernah crash popup-nya. Tombol "Buka
+/// di Google Maps" di bawah tetap jalan normal terlepas dari
+/// berhasil-tidaknya preview ini.
+class _RoutePreviewImage extends StatelessWidget {
+  final TripDetailEntity detail;
+
+  const _RoutePreviewImage({required this.detail});
+
+  String? get _staticMapUrl {
+    final startLat = detail.startLat;
+    final startLng = detail.startLng;
+    final endLat = detail.endLat;
+    final endLng = detail.endLng;
+
+    if (startLat == null ||
+        startLng == null ||
+        endLat == null ||
+        endLng == null) {
+      return null;
+    }
+
+    const width = 500.0;
+    const height = 220.0;
+
+    final routePoints = detail.hasRoute
+        ? _downsample(detail.routePoints, 40)
+        : [
+            RoutePointEntity(lat: startLat, lng: startLng),
+            RoutePointEntity(lat: endLat, lng: endLng),
+          ];
+    final pathCoords =
+        routePoints.map((p) => '${p.lng},${p.lat}').join(',');
+
+    final bounds = _boundsOf(routePoints);
+    final centerLat = (bounds.minLat + bounds.maxLat) / 2;
+    final centerLng = (bounds.minLng + bounds.maxLng) / 2;
+    final zoom = _zoomToFit(bounds, width: width, height: height);
+
+    // '#' pada warna hex wajib di-encode manual (bukan bagian yang aman
+    // dibiarkan mentah di query string), separator lain (';', ':', ',',
+    // '|') sengaja dibiarkan sesuai contoh resmi dokumentasi Geoapify.
+    final lineColor = Uri.encodeComponent('#2563eb');
+    final startColor = Uri.encodeComponent('#dc2626');
+    final endColor = Uri.encodeComponent('#16a34a');
+
+    return 'https://maps.geoapify.com/v1/staticmap'
+        '?style=osm-bright'
+        '&width=${width.toInt()}&height=${height.toInt()}'
+        '&center=lonlat:$centerLng,$centerLat'
+        '&zoom=$zoom'
+        '&geometry=polyline:$pathCoords;linecolor:$lineColor;linewidth:4'
+        '&marker=lonlat:$startLng,$startLat;color:$startColor;size:40'
+        '|lonlat:$endLng,$endLat;color:$endColor;size:40'
+        '&apiKey=${CommonConstants.geoapifyApiKey}';
+  }
+
+  List<RoutePointEntity> _downsample(
+      List<RoutePointEntity> points, int maxCount) {
+    if (points.length <= maxCount) return points;
+
+    final step = (points.length / maxCount).ceil();
+    return [
+      for (var i = 0; i < points.length; i += step) points[i],
+      points.last,
+    ];
+  }
+
+  _Bounds _boundsOf(List<RoutePointEntity> points) {
+    var minLat = points.first.lat, maxLat = points.first.lat;
+    var minLng = points.first.lng, maxLng = points.first.lng;
+    for (final p in points) {
+      if (p.lat < minLat) minLat = p.lat;
+      if (p.lat > maxLat) maxLat = p.lat;
+      if (p.lng < minLng) minLng = p.lng;
+      if (p.lng > maxLng) maxLng = p.lng;
+    }
+    return _Bounds(minLat: minLat, maxLat: maxLat, minLng: minLng, maxLng: maxLng);
+  }
+
+  /// Hitung level zoom terbesar (paling "dekat") yang tetap memuat seluruh
+  /// bounding box rute dalam frame gambar - pakai proyeksi Web Mercator
+  /// standar (sama seperti dipakai OSM/Google Maps/Mapbox), bukan sekadar
+  /// nebak dari jarak lurus. Tanpa ini, rute yang membentang jauh gampang
+  /// keluar frame (titik awal/akhir jadi tidak kelihatan sama sekali).
+  int _zoomToFit(_Bounds b, {required double width, required double height}) {
+    // Faktor keamanan supaya titik awal/akhir tidak nempel persis di
+    // pinggir gambar.
+    const padding = 1.25;
+
+    double latRad(double lat) => lat * math.pi / 180;
+    double latFraction(double lat) {
+      final sinLat = math.sin(latRad(lat));
+      return 0.5 - math.log((1 + sinLat) / (1 - sinLat)) / (4 * math.pi);
+    }
+
+    final latFractionDiff =
+        (latFraction(b.minLat) - latFraction(b.maxLat)).abs();
+    final lngFractionDiff = ((b.maxLng - b.minLng) / 360).abs();
+
+    double zoomForFraction(double fraction, double targetPx) {
+      if (fraction <= 0) return 20;
+      return math.log(targetPx / 256 / fraction) / math.ln2;
+    }
+
+    final latZoom = zoomForFraction(latFractionDiff, height / padding);
+    final lngZoom = zoomForFraction(lngFractionDiff, width / padding);
+
+    return math.min(latZoom, lngZoom).floor().clamp(1, 18);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = ThemeCubit.isDarkActive;
+    final url = _staticMapUrl;
+
+    if (url == null) return const SizedBox.shrink();
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: AspectRatio(
+        aspectRatio: 500 / 220,
+        child: Image.network(
+          url,
+          fit: BoxFit.cover,
+          loadingBuilder: (context, child, progress) {
+            if (progress == null) return child;
+            return Container(
+              color: isDark ? const Color(0xFF1B1D33) : Colors.grey.shade100,
+              child: const Center(
+                child: SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            );
+          },
+          errorBuilder: (context, error, stackTrace) => Container(
+            color: isDark ? const Color(0xFF1B1D33) : Colors.grey.shade100,
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.map_outlined,
+                      color: isDark ? Colors.white38 : Colors.grey.shade400),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Preview peta tidak tersedia',
+                    style: TextStyle(
+                        fontSize: 11,
+                        color:
+                            isDark ? Colors.white38 : Colors.grey.shade500),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -334,4 +511,18 @@ class _OpenInMapsButton extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Bounds {
+  final double minLat;
+  final double maxLat;
+  final double minLng;
+  final double maxLng;
+
+  const _Bounds({
+    required this.minLat,
+    required this.maxLat,
+    required this.minLng,
+    required this.maxLng,
+  });
 }

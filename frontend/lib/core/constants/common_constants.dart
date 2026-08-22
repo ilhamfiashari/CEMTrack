@@ -27,4 +27,11 @@ class CommonConstants {
   /// Dapatkan dari Firebase Console -> Authentication -> Google -> Web SDK configuration.
   static const googleServerClientId =
       '417808207068-9jtpmah2s1bsfvpf8fb6t9dq0cd2t52p.apps.googleusercontent.com';
+
+  /// API key Geoapify (free tier, 3.000 credit/hari) - dipakai buat render
+  /// gambar preview rute statis di popup "Rute Perjalanan". Ini token
+  /// publik yang memang didesain ikut ter-bundle di aplikasi client (mirip
+  /// googleServerClientId di atas) - kalau perlu diganti/di-revoke, generate
+  /// baru dari https://myprojects.geoapify.com/.
+  static const geoapifyApiKey = 'd8fdbf272c8e4ca5a484c1d0d4b0c904';
 }
