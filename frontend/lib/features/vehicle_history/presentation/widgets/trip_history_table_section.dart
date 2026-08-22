@@ -303,105 +303,118 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                 final hasTimeRange =
                     trip.startTime != null && trip.endTime != null;
 
-                return InkWell(
-                  onTap: () => TripDetailDialog.show(context, tripId: trip.id),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: index.isEven
-                          ? (isDark ? const Color(0xFF14162A) : Colors.white)
-                          : rowAltColor,
-                      border: Border(
-                        bottom: BorderSide(color: rowBorder),
-                      ),
+                return Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: index.isEven
+                        ? (isDark ? const Color(0xFF14162A) : Colors.white)
+                        : rowAltColor,
+                    border: Border(
+                      bottom: BorderSide(color: rowBorder),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              flex: 3,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    trip.dateLabel,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: textColor,
-                                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  trip.dateLabel,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: textColor,
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    hasTimeRange
-                                        ? '${trip.startTime} - ${trip.endTime}'
-                                        : 'Dicatat ${trip.recordedTime}',
-                                    style: TextStyle(
-                                        fontSize: 11, color: greyColor),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Expanded(
-                              flex: 2,
-                              child: Text(
-                                trip.distanceKm.toStringAsFixed(2),
-                                textAlign: TextAlign.right,
-                                style: TextStyle(fontSize: 12, color: grey700),
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (trip.startLocationName != null ||
-                            trip.endLocationName != null) ...[
-                          const SizedBox(height: 6),
-                          Row(
-                            children: [
-                              Icon(Icons.route_outlined,
-                                  size: 12, color: greyColor),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  '${trip.startLocationName ?? '-'} → ${trip.endLocationName ?? '-'}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style:
-                                      TextStyle(fontSize: 11, color: grey600),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 2),
+                                Text(
+                                  hasTimeRange
+                                      ? '${trip.startTime} - ${trip.endTime}'
+                                      : 'Dicatat ${trip.recordedTime}',
+                                  style:
+                                      TextStyle(fontSize: 11, color: greyColor),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Text(
+                              trip.distanceKm.toStringAsFixed(2),
+                              textAlign: TextAlign.right,
+                              style: TextStyle(fontSize: 12, color: grey700),
+                            ),
                           ),
                         ],
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            _gasBadge('CO₂', trip.co2, _co2Color),
-                            const SizedBox(width: 6),
-                            _gasBadge('CH₄', trip.ch4, _ch4Color),
-                            const SizedBox(width: 6),
-                            _gasBadge('N₂O', trip.n2o, _n2oColor),
-                          ],
-                        ),
+                      ),
+                      if (trip.startLocationName != null ||
+                          trip.endLocationName != null) ...[
                         const SizedBox(height: 6),
                         Row(
                           children: [
-                            Icon(Icons.speed_rounded,
-                                size: 13, color: greyColor),
-                            const SizedBox(width: 3),
-                            Text(
-                              '${trip.avgSpeedKmh.toStringAsFixed(1)} km/j',
-                              style: TextStyle(fontSize: 11, color: grey600),
+                            Icon(Icons.route_outlined,
+                                size: 12, color: greyColor),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                '${trip.startLocationName ?? '-'} → ${trip.endLocationName ?? '-'}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 11, color: grey600),
+                              ),
                             ),
-                            const SizedBox(width: 8),
-                            _trafficBadge(trip.trafficCondition),
                           ],
                         ),
                       ],
-                    ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          _gasBadge('CO₂', trip.co2, _co2Color),
+                          const SizedBox(width: 6),
+                          _gasBadge('CH₄', trip.ch4, _ch4Color),
+                          const SizedBox(width: 6),
+                          _gasBadge('N₂O', trip.n2o, _n2oColor),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(Icons.speed_rounded, size: 13, color: greyColor),
+                          const SizedBox(width: 3),
+                          Text(
+                            '${trip.avgSpeedKmh.toStringAsFixed(1)} km/j',
+                            style: TextStyle(fontSize: 11, color: grey600),
+                          ),
+                          const SizedBox(width: 8),
+                          _trafficBadge(trip.trafficCondition),
+                          const Spacer(),
+                          InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: () =>
+                                TripDetailDialog.show(context, tripId: trip.id),
+                            child: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: kPrimaryColor.withAlpha(25),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.visibility_outlined,
+                                size: 15,
+                                color: kPrimaryColor,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 );
               }),
