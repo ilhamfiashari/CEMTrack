@@ -571,18 +571,17 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Container(
                     // Sebelumnya cuma ClipRRect tanpa border eksplisit, jadi
-                    // sudut membulat map nyaris tidak terlihat batasnya di
-                    // atas background terang/gelap. Border eksplisit di sini,
-                    // radius ClipRRect di dalam sengaja sedikit lebih kecil
-                    // (16 - lebar border) supaya konten peta pas berhenti
-                    // tepat di tepi dalam garis border, bukan menumpuk di
-                    // atasnya.
+                    // sudut membulat map nyaris tidak terlihat batasnya.
+                    // Border hitam solid dipasang di sini (permintaan
+                    // langsung, bukan mengikuti dark/light seperti border
+                    // kartu lain), radius ClipRRect di dalam sengaja
+                    // sedikit lebih kecil (16 - lebar border) supaya konten
+                    // peta pas berhenti tepat di tepi dalam garis border,
+                    // bukan menumpuk di atasnya.
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: ThemeCubit.isDarkActive
-                            ? Colors.white24
-                            : Colors.grey.shade300,
+                        color: Colors.black,
                         width: 1.5,
                       ),
                     ),
