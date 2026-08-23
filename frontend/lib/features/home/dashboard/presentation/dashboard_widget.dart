@@ -569,161 +569,179 @@ class _DashboardWidgetState extends State<DashboardWidget> {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: ClipRRect(
-                    borderRadius: BorderRadiusGeometry.circular(16),
-                    child: Stack(
-                      children: [
-                        OSMFlutter(
-                          controller: _mapController,
-                          osmOption: OSMOption(
-                            userTrackingOption: const UserTrackingOption(
-                              enableTracking: true,
-                              unFollowUser: false,
-                            ),
-                            zoomOption: const ZoomOption(
-                              initZoom: 17,
-                              minZoomLevel: 8,
-                            ),
-                            userLocationMarker: UserLocationMaker(
-                              personMarker: const MarkerIcon(
-                                icon: Icon(
-                                  Icons.location_history,
-                                  color: kSecondaryColor,
-                                  size: 80,
-                                ),
+                  child: Container(
+                    // Sebelumnya cuma ClipRRect tanpa border eksplisit, jadi
+                    // sudut membulat map nyaris tidak terlihat batasnya di
+                    // atas background terang/gelap. Border eksplisit di sini,
+                    // radius ClipRRect di dalam sengaja sedikit lebih kecil
+                    // (16 - lebar border) supaya konten peta pas berhenti
+                    // tepat di tepi dalam garis border, bukan menumpuk di
+                    // atasnya.
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: ThemeCubit.isDarkActive
+                            ? Colors.white24
+                            : Colors.grey.shade300,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14.5),
+                      child: Stack(
+                        children: [
+                          OSMFlutter(
+                            controller: _mapController,
+                            osmOption: OSMOption(
+                              userTrackingOption: const UserTrackingOption(
+                                enableTracking: true,
+                                unFollowUser: false,
                               ),
-                              directionArrowMarker: const MarkerIcon(
-                                icon: Icon(
-                                  Icons.location_history,
-                                  color: kSecondaryColor,
-                                  size: 80,
-                                ),
+                              zoomOption: const ZoomOption(
+                                initZoom: 17,
+                                minZoomLevel: 8,
                               ),
-                            ),
-                            roadConfiguration: const RoadOption(
-                              roadColor: Colors.blueAccent,
-                            ),
-                          ),
-                          onMapIsReady: (isReady) {
-                            if (isReady && mounted) {
-                              setState(() {
-                                _isMapReady = true;
-                              });
-                            }
-                          },
-                        ),
-                        // Selama lokasi awal belum didapat, peta (platform
-                        // view di web) belum benar-benar terbentuk sehingga
-                        // area ini tetap abu-abu polos tanpa keterangan apa
-                        // pun kalau tidak diberi indikator eksplisit di sini.
-                        // Ditumpuk SETELAH OSMFlutter (bukan sebelum) supaya
-                        // benar-benar tergambar di atas, bukan tertutup.
-                        if (!_isLocationAcquired)
-                          Positioned.fill(
-                            child: IgnorePointer(
-                              child: Builder(builder: (context) {
-                                final isDark = ThemeCubit.isDarkActive;
-                                final textColor = isDark
-                                    ? Colors.white
-                                    : const Color(0xFF1E232C);
-                                return Container(
-                                  color: isDark
-                                      ? const Color(0xFF14162A)
-                                      : Colors.grey.shade100,
-                                  child: Center(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const SizedBox(
-                                          width: 28,
-                                          height: 28,
-                                          child: CircularProgressIndicator(
-                                              strokeWidth: 2.5),
-                                        ),
-                                        const SizedBox(height: 12),
-                                        Text(
-                                          'Menunggu lokasi GPS...',
-                                          style: TextStyle(
-                                              fontSize: 12, color: textColor),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          'Pastikan izin lokasi sudah diaktifkan',
-                                          style: styleTextGrey(fontSize: 11),
-                                        ),
-                                      ],
-                                    ),
+                              userLocationMarker: UserLocationMaker(
+                                personMarker: const MarkerIcon(
+                                  icon: Icon(
+                                    Icons.location_history,
+                                    color: kSecondaryColor,
+                                    size: 80,
                                   ),
-                                );
-                              }),
+                                ),
+                                directionArrowMarker: const MarkerIcon(
+                                  icon: Icon(
+                                    Icons.location_history,
+                                    color: kSecondaryColor,
+                                    size: 80,
+                                  ),
+                                ),
+                              ),
+                              roadConfiguration: const RoadOption(
+                                roadColor: Colors.blueAccent,
+                              ),
                             ),
+                            onMapIsReady: (isReady) {
+                              if (isReady && mounted) {
+                                setState(() {
+                                  _isMapReady = true;
+                                });
+                              }
+                            },
                           ),
-                        // Di web, peta dirender lewat <iframe> (platform
-                        // view) yang selalu "menang" menerima tap di browser
-                        // - tombol Flutter yang digambar di atasnya lewat
-                        // Stack/Positioned tidak akan pernah bisa disentuh
-                        // walau tampil visual di atas. Jadi tombol overlay
-                        // di sini HANYA dipasang di platform native (mobile);
-                        // versi web-nya dipindah ke row terpisah di bawah
-                        // peta (lihat kIsWeb check setelah map).
-                        if (!kIsWeb) ...[
-                          Align(
-                            alignment: Alignment.topRight,
-                            child: GestureDetector(
-                              onTap: _goToCurrentLocation,
-                              child: Container(
-                                padding: const EdgeInsetsGeometry.all(8),
-                                margin: const EdgeInsets.all(16),
-                                decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
+                          // Selama lokasi awal belum didapat, peta (platform
+                          // view di web) belum benar-benar terbentuk sehingga
+                          // area ini tetap abu-abu polos tanpa keterangan apa
+                          // pun kalau tidak diberi indikator eksplisit di sini.
+                          // Ditumpuk SETELAH OSMFlutter (bukan sebelum) supaya
+                          // benar-benar tergambar di atas, bukan tertutup.
+                          if (!_isLocationAcquired)
+                            Positioned.fill(
+                              child: IgnorePointer(
+                                child: Builder(builder: (context) {
+                                  final isDark = ThemeCubit.isDarkActive;
+                                  final textColor = isDark
+                                      ? Colors.white
+                                      : const Color(0xFF1E232C);
+                                  return Container(
+                                    color: isDark
+                                        ? const Color(0xFF14162A)
+                                        : Colors.grey.shade100,
+                                    child: Center(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const SizedBox(
+                                            width: 28,
+                                            height: 28,
+                                            child: CircularProgressIndicator(
+                                                strokeWidth: 2.5),
+                                          ),
+                                          const SizedBox(height: 12),
+                                          Text(
+                                            'Menunggu lokasi GPS...',
+                                            style: TextStyle(
+                                                fontSize: 12, color: textColor),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            'Pastikan izin lokasi sudah diaktifkan',
+                                            style: styleTextGrey(fontSize: 11),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              ),
+                            ),
+                          // Di web, peta dirender lewat <iframe> (platform
+                          // view) yang selalu "menang" menerima tap di browser
+                          // - tombol Flutter yang digambar di atasnya lewat
+                          // Stack/Positioned tidak akan pernah bisa disentuh
+                          // walau tampil visual di atas. Jadi tombol overlay
+                          // di sini HANYA dipasang di platform native (mobile);
+                          // versi web-nya dipindah ke row terpisah di bawah
+                          // peta (lihat kIsWeb check setelah map).
+                          if (!kIsWeb) ...[
+                            Align(
+                              alignment: Alignment.topRight,
+                              child: GestureDetector(
+                                onTap: _goToCurrentLocation,
+                                child: Container(
+                                  padding: const EdgeInsetsGeometry.all(8),
+                                  margin: const EdgeInsets.all(16),
+                                  decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: colorWhite,
+                                      boxShadow: [
+                                        BoxShadow(
+                                            color: Colors.black12,
+                                            blurRadius: 4,
+                                            spreadRadius: 2)
+                                      ]),
+                                  child: const Icon(
+                                    Icons.location_on_outlined,
+                                    color: kSecondaryColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              right: 16,
+                              bottom: 16,
+                              child: GestureDetector(
+                                onTap: _showRoute,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 10),
+                                  decoration: BoxDecoration(
                                     color: colorWhite,
-                                    boxShadow: [
+                                    borderRadius: BorderRadius.circular(30),
+                                    boxShadow: const [
                                       BoxShadow(
                                           color: Colors.black12,
                                           blurRadius: 4,
                                           spreadRadius: 2)
-                                    ]),
-                                child: const Icon(
-                                  Icons.location_on_outlined,
-                                  color: kSecondaryColor,
+                                    ],
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.alt_route,
+                                          size: 18, color: kPrimaryColor),
+                                      const SizedBox(width: 6),
+                                      Text('Lihat Rute',
+                                          style: styleTextPrimary(
+                                              weight: FontWeight.w600)),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          Positioned(
-                            right: 16,
-                            bottom: 16,
-                            child: GestureDetector(
-                              onTap: _showRoute,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: colorWhite,
-                                  borderRadius: BorderRadius.circular(30),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                        color: Colors.black12,
-                                        blurRadius: 4,
-                                        spreadRadius: 2)
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(Icons.alt_route,
-                                        size: 18, color: kPrimaryColor),
-                                    const SizedBox(width: 6),
-                                    Text('Lihat Rute',
-                                        style: styleTextPrimary(
-                                            weight: FontWeight.w600)),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
