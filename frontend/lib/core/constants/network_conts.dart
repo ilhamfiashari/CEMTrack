@@ -1,14 +1,10 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
-
 class NetworkConsts {
   // static const baseUrl = 'http://10.0.2.2:8000/api';
   // static const baseUrlStorage = 'http://10.0.2.2:8000';
-  // Web wajib pakai https (di-proxy lewat domain yang sama) karena browser
-  // memblokir request http:// dari halaman https:// (mixed content).
-  static const baseUrl =
-      kIsWeb ? 'https://cemtrack.id/api' : 'http://103.247.10.78/api';
-  static const baseUrlStorage =
-      kIsWeb ? 'https://cemtrack.id' : 'http://103.247.10.78';
+  // Semua platform memakai HTTPS agar token dan data perjalanan tidak
+  // dikirim melalui koneksi HTTP yang tidak terenkripsi.
+  static const baseUrl = 'https://cemtrack.id/api';
+  static const baseUrlStorage = 'https://cemtrack.id';
 
   static const connectionTimeout = Duration(minutes: 1);
   static const receiveTimeout = Duration(minutes: 1);

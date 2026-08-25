@@ -49,7 +49,7 @@ presentation/  bloc/cubit, screen, widgets
 ## Catatan Desain Penting
 
 - **Preview rute BUKAN peta interaktif.** Percobaan menanam `flutter_osm_plugin` gagal konsisten (blank/crash) baik di web maupun APK release Android. Solusinya: gambar PNG statis dari Geoapify (polyline + marker digambar server-side), plus tombol "Buka di Google Maps" untuk navigasi sungguhan. Kalau suatu saat ingin coba peta interaktif lagi, uji dulu secara menyeluruh di **release mode** APK asli (bukan cuma debug/web), karena masalahnya sebelumnya tidak muncul di semua target build.
-- **Base URL API berbeda per platform** (`lib/core/constants/network_conts.dart`): web memakai `https://cemtrack.id/api`, sedangkan Android native memakai `http://103.247.10.78/api` (IP server langsung, HTTP polos) — bukan salah ketik, ini kondisi yang sudah ada; perhatikan saat mengubah konfigurasi jaringan.
+- **Base URL API seluruh platform** (`lib/core/constants/network_conts.dart`) memakai `https://cemtrack.id/api` agar token dan data perjalanan selalu dikirim melalui HTTPS.
 - Field baru dari API yang sifatnya tambahan sebaiknya dideklarasikan `@Default([])`/nullable di model Freezed, bukan `required` — riwayat proyek ini pernah crash karena frontend sudah expect field baru sebelum backend selesai deploy.
 
 ## Setup Lokal
