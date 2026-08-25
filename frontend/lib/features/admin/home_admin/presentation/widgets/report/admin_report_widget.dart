@@ -40,40 +40,54 @@ class _AdminReportWidgetState extends State<AdminReportWidget> {
 
             return Skeletonizer(
               enabled: state.isLoadingAiReport,
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Bagian 1: Header (Judul & Export PDF)
-                    const ReportHeaderWidget(),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final isDesktop = constraints.maxWidth >= 1024;
 
-                    // Bagian 2: Grid Ringkasan Emisi (Data dinamis dari state)
-                    ReportSummaryGridWidget(
-                      data: state.aiReportData ?? AiReportModel.dummy(),
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isDesktop ? 28 : 0,
                     ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1440),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Bagian 1: Header (Judul & deskripsi)
+                            const ReportHeaderWidget(),
 
-                    const SizedBox(height: 16),
+                            // Bagian 2: Grid Ringkasan Emisi
+                            ReportSummaryGridWidget(
+                              data: state.aiReportData ?? AiReportModel.dummy(),
+                            ),
 
-                    // Bagian 3: Filter Periode & Tanggal
-                    const ReportFilterWidget(),
+                            SizedBox(height: isDesktop ? 24 : 16),
 
-                    const SizedBox(height: 16),
+                            // Bagian 3: Filter Periode & Tanggal
+                            const ReportFilterWidget(),
 
-                    // Bagian 4: Grafik Tren Prediksi (Data dinamis dari state)
-                    PredictionTrendWidget(
-                      data: state.aiReportData ?? AiReportModel.dummy(),
+                            SizedBox(height: isDesktop ? 24 : 16),
+
+                            // Bagian 4: Grafik Tren Prediksi
+                            PredictionTrendWidget(
+                              data: state.aiReportData ?? AiReportModel.dummy(),
+                            ),
+
+                            SizedBox(height: isDesktop ? 24 : 16),
+
+                            // Bagian 5: Menu Ekspansi Detail
+                            ReportExpansionListWidget(
+                              data: state.aiReportData ?? AiReportModel.dummy(),
+                            ),
+
+                            const SizedBox(height: 48),
+                          ],
+                        ),
+                      ),
                     ),
-
-                    const SizedBox(height: 16),
-
-                    // Bagian 5: Menu Ekspansi Detail
-                    ReportExpansionListWidget(
-                      data: state.aiReportData ?? AiReportModel.dummy(),
-                    ),
-
-                    const SizedBox(height: 40),
-                  ],
-                ),
+                  );
+                },
               ),
             );
           },

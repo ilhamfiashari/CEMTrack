@@ -17,94 +17,153 @@ class ReportFilterWidget extends StatelessWidget {
         final textPrimary = ReportColors.textPrimary;
         final textSecondary = ReportColors.textSecondary;
 
-        return Container(
-          margin: const EdgeInsets.symmetric(horizontal: 20),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: cardBorder),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "Pilih Periode Prediksi",
-                style: TextStyle(
-                  color: textPrimary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final isDesktop = constraints.maxWidth >= 900;
+            final title = Text(
+              "Pilih Periode Prediksi",
+              style: TextStyle(
+                color: textPrimary,
+                fontSize: isDesktop ? 16 : 14,
+                fontWeight: FontWeight.bold,
               ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: cardBg,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: cardBorder),
-                ),
-                child: Row(
-                  children: [
-                    _buildTab(
-                      context,
-                      "Minggu",
-                      "weekly",
-                      state.selectedPeriod == "weekly",
-                      state,
-                      textSecondary,
-                    ),
-                    _buildTab(
-                      context,
-                      "Bulan",
-                      "monthly",
-                      state.selectedPeriod == "monthly",
-                      state,
-                      textSecondary,
-                    ),
-                    _buildTab(
-                      context,
-                      "Tahun",
-                      "yearly",
-                      state.selectedPeriod == "yearly",
-                      state,
-                      textSecondary,
-                    ),
-                  ],
-                ),
+            );
+            final periodTabs = _buildPeriodTabs(
+              context,
+              state,
+              cardBg,
+              cardBorder,
+              textSecondary,
+              isDesktop,
+            );
+            final dateSelector = _buildDateSelector(
+              state,
+              cardBg,
+              cardBorder,
+              textPrimary,
+              isDesktop,
+            );
+
+            return Container(
+              margin: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.all(isDesktop ? 20 : 16),
+              decoration: BoxDecoration(
+                color: cardBg,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: cardBorder),
               ),
-              const SizedBox(height: 12),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  color: cardBg,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: cardBorder),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.calendar_today_outlined,
-                        size: 18, color: textPrimary),
-                    const SizedBox(width: 8),
-                    Text(
-                      _getDropdownText(state.selectedPeriod),
-                      style: TextStyle(
-                        color: textPrimary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
+              child: isDesktop
+                  ? Row(
+                      children: [
+                        Expanded(child: title),
+                        SizedBox(width: 380, child: periodTabs),
+                        const SizedBox(width: 16),
+                        SizedBox(width: 250, child: dateSelector),
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        title,
+                        const SizedBox(height: 12),
+                        periodTabs,
+                        const SizedBox(height: 12),
+                        dateSelector,
+                      ],
                     ),
-                    const Spacer(),
-                    Icon(Icons.keyboard_arrow_down,
-                        size: 20, color: textPrimary),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            );
+          },
         );
       },
+    );
+  }
+
+  Widget _buildPeriodTabs(
+    BuildContext context,
+    HomeAdminState state,
+    Color cardBg,
+    Color cardBorder,
+    Color textSecondary,
+    bool isDesktop,
+  ) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: cardBorder),
+      ),
+      child: Row(
+        children: [
+          _buildTab(
+            context,
+            "Minggu",
+            "weekly",
+            state.selectedPeriod == "weekly",
+            state,
+            textSecondary,
+            isDesktop,
+          ),
+          _buildTab(
+            context,
+            "Bulan",
+            "monthly",
+            state.selectedPeriod == "monthly",
+            state,
+            textSecondary,
+            isDesktop,
+          ),
+          _buildTab(
+            context,
+            "Tahun",
+            "yearly",
+            state.selectedPeriod == "yearly",
+            state,
+            textSecondary,
+            isDesktop,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDateSelector(
+    HomeAdminState state,
+    Color cardBg,
+    Color cardBorder,
+    Color textPrimary,
+    bool isDesktop,
+  ) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: isDesktop ? 16 : 12,
+        vertical: isDesktop ? 13 : 10,
+      ),
+      decoration: BoxDecoration(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: cardBorder),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.calendar_today_outlined,
+              size: isDesktop ? 20 : 18, color: textPrimary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              _getDropdownText(state.selectedPeriod),
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: textPrimary,
+                fontSize: isDesktop ? 14 : 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          Icon(Icons.keyboard_arrow_down,
+              size: isDesktop ? 22 : 20, color: textPrimary),
+        ],
+      ),
     );
   }
 
@@ -128,6 +187,7 @@ class ReportFilterWidget extends StatelessWidget {
     bool isSelected,
     HomeAdminState state,
     Color inactiveColor,
+    bool isDesktop,
   ) {
     return Expanded(
       child: GestureDetector(
@@ -141,7 +201,7 @@ class ReportFilterWidget extends StatelessWidget {
               HomeAdminEvent.fetchAiReport(modelType: state.selectedModelType));
         },
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: EdgeInsets.symmetric(vertical: isDesktop ? 11 : 8),
           decoration: BoxDecoration(
             color: isSelected ? const Color(0xFF4F46E5) : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
@@ -152,7 +212,7 @@ class ReportFilterWidget extends StatelessWidget {
             style: TextStyle(
               color: isSelected ? Colors.white : inactiveColor,
               fontWeight: FontWeight.bold,
-              fontSize: 13,
+              fontSize: isDesktop ? 14 : 13,
             ),
           ),
         ),

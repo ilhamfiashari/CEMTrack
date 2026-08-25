@@ -25,215 +25,229 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
     final gridLine = isDark ? Colors.white12 : const Color(0xFFF1F5F9);
     final legendLabel = isDark ? Colors.grey.shade400 : const Color(0xFF5A607F);
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: cardBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                "Tren Prediksi Emisi (${_getPeriodTitle(context.read<HomeAdminBloc>().state.selectedPeriod)})",
-                style: TextStyle(
-                  color: textPrimary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Icon(Icons.info_outline, size: 16, color: textSecondary),
-            ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isDesktop = constraints.maxWidth >= 1024;
+
+        return Container(
+          margin: const EdgeInsets.symmetric(horizontal: 20),
+          padding: EdgeInsets.all(isDesktop ? 28 : 20),
+          decoration: BoxDecoration(
+            color: cardColor,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: cardBorder),
           ),
-          const SizedBox(height: 16),
-          // Model Selector Toggle
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: chipBg,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                _buildModelTab("LSTM", textSecondary),
-                _buildModelTab("N-BEATS", textSecondary),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          _buildLegends(legendLabel),
-          const SizedBox(height: 24),
-          Stack(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Positioned(
-                top: 0,
-                left: 0,
-                child: Text(
-                  "(Kg)",
-                  style: TextStyle(
-                    color: legendLabel,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
+              Row(
+                children: [
+                  Text(
+                    "Tren Prediksi Emisi (${_getPeriodTitle(context.read<HomeAdminBloc>().state.selectedPeriod)})",
+                    style: TextStyle(
+                      color: textPrimary,
+                      fontSize: isDesktop ? 18 : 14,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  Icon(Icons.info_outline,
+                      size: isDesktop ? 19 : 16, color: textSecondary),
+                ],
               ),
-              Container(
-                height: 220,
-                padding: const EdgeInsets.only(top: 20),
-                child: LineChart(
-                  LineChartData(
-                    gridData: FlGridData(
-                      show: true,
-                      drawVerticalLine: false,
-                      getDrawingHorizontalLine: (value) => FlLine(
-                        color: gridLine,
-                        strokeWidth: 1,
-                      ),
-                    ),
-                    titlesData: FlTitlesData(
-                      rightTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false)),
-                      topTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false)),
-                      leftTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          reservedSize: 30,
-                          getTitlesWidget: (value, meta) => Text(
-                            value.toInt().toString(),
-                            style: TextStyle(
-                              color: textSecondary,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                      bottomTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          reservedSize: 30,
-                          interval: 1,
-                          getTitlesWidget: (value, meta) {
-                            final state = context.read<HomeAdminBloc>().state;
-                            final now = DateTime.now();
-                            final int index = value.toInt();
-
-                            String label = "";
-                            if (state.selectedPeriod == 'weekly') {
-                              if (index < 0 || index > 4) {
-                                return const SizedBox.shrink();
-                              }
-                              int daysOffset = index; // index 0 is today
-                              final date = now.add(Duration(days: daysOffset));
-                              label = "${date.day}/${date.month}";
-                            } else if (state.selectedPeriod == 'yearly') {
-                              if (index < 0 || index > 4) {
-                                return const SizedBox.shrink();
-                              }
-                              int yearOffset = index; // index 0 is this year
-                              label = "${now.year + yearOffset}";
-                            } else {
-                              if (index < 0 || index > 4) {
-                                return const SizedBox.shrink();
-                              }
-                              int monthOffset = index; // index 0 is this month
-                              int m = now.month + monthOffset;
-                              while (m > 12) {
-                                m -= 12;
-                              }
-                              const months = [
-                                "Jan",
-                                "Feb",
-                                "Mar",
-                                "Apr",
-                                "Mei",
-                                "Jun",
-                                "Jul",
-                                "Ags",
-                                "Sep",
-                                "Okt",
-                                "Nov",
-                                "Des"
-                              ];
-                              label = months[m - 1];
-                            }
-
-                            return Padding(
-                              padding: const EdgeInsets.only(top: 12),
-                              child: Text(
-                                label,
-                                style: TextStyle(
-                                  color: textPrimary,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    borderData: FlBorderData(show: false),
-                    lineBarsData: [
-                      _buildLine(
-                          widget.data.actualCo2Daily, const Color(0xFF10B981),
-                          isDashed: false),
-                      _buildLine(
-                          widget.data.actualCh4Daily, const Color(0xFF3B82F6),
-                          isDashed: false),
-                      _buildLine(
-                          widget.data.actualN2oDaily, const Color(0xFF6366F1),
-                          isDashed: false),
-                      _buildLine(
-                          widget.data.actualCo2Daily.isNotEmpty
-                              ? [
-                                  widget.data.actualCo2Daily.last,
-                                  ...widget.data.co2Daily
-                                ]
-                              : widget.data.co2Daily,
-                          const Color(0xFF10B981),
-                          isDashed: true,
-                          startX: widget.data.actualCo2Daily.isNotEmpty
-                              ? widget.data.actualCo2Daily.length - 1.0
-                              : 0.0),
-                      _buildLine(
-                          widget.data.actualCh4Daily.isNotEmpty
-                              ? [
-                                  widget.data.actualCh4Daily.last,
-                                  ...widget.data.ch4Daily
-                                ]
-                              : widget.data.ch4Daily,
-                          const Color(0xFF3B82F6),
-                          isDashed: true,
-                          startX: widget.data.actualCh4Daily.isNotEmpty
-                              ? widget.data.actualCh4Daily.length - 1.0
-                              : 0.0),
-                      _buildLine(
-                          widget.data.actualN2oDaily.isNotEmpty
-                              ? [
-                                  widget.data.actualN2oDaily.last,
-                                  ...widget.data.n2oDaily
-                                ]
-                              : widget.data.n2oDaily,
-                          const Color(0xFF6366F1),
-                          isDashed: true,
-                          startX: widget.data.actualN2oDaily.isNotEmpty
-                              ? widget.data.actualN2oDaily.length - 1.0
-                              : 0.0),
+              SizedBox(height: isDesktop ? 20 : 16),
+              // Model Selector Toggle
+              SizedBox(
+                width: isDesktop ? 420 : double.infinity,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: chipBg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      _buildModelTab("LSTM", textSecondary, isDesktop),
+                      _buildModelTab("N-BEATS", textSecondary, isDesktop),
                     ],
                   ),
                 ),
               ),
+              const SizedBox(height: 20),
+              _buildLegends(legendLabel, isDesktop),
+              const SizedBox(height: 24),
+              Stack(
+                children: [
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    child: Text(
+                      "(Kg)",
+                      style: TextStyle(
+                        color: legendLabel,
+                        fontSize: isDesktop ? 12 : 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    height: isDesktop ? 340 : 220,
+                    padding: const EdgeInsets.only(top: 20),
+                    child: LineChart(
+                      LineChartData(
+                        gridData: FlGridData(
+                          show: true,
+                          drawVerticalLine: false,
+                          getDrawingHorizontalLine: (value) => FlLine(
+                            color: gridLine,
+                            strokeWidth: 1,
+                          ),
+                        ),
+                        titlesData: FlTitlesData(
+                          rightTitles: const AxisTitles(
+                              sideTitles: SideTitles(showTitles: false)),
+                          topTitles: const AxisTitles(
+                              sideTitles: SideTitles(showTitles: false)),
+                          leftTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              reservedSize: 30,
+                              getTitlesWidget: (value, meta) => Text(
+                                value.toInt().toString(),
+                                style: TextStyle(
+                                  color: textSecondary,
+                                  fontSize: isDesktop ? 12 : 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                          bottomTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              reservedSize: 30,
+                              interval: 1,
+                              getTitlesWidget: (value, meta) {
+                                final state =
+                                    context.read<HomeAdminBloc>().state;
+                                final now = DateTime.now();
+                                final int index = value.toInt();
+
+                                String label = "";
+                                if (state.selectedPeriod == 'weekly') {
+                                  if (index < 0 || index > 4) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  int daysOffset = index; // index 0 is today
+                                  final date =
+                                      now.add(Duration(days: daysOffset));
+                                  label = "${date.day}/${date.month}";
+                                } else if (state.selectedPeriod == 'yearly') {
+                                  if (index < 0 || index > 4) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  int yearOffset =
+                                      index; // index 0 is this year
+                                  label = "${now.year + yearOffset}";
+                                } else {
+                                  if (index < 0 || index > 4) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  int monthOffset =
+                                      index; // index 0 is this month
+                                  int m = now.month + monthOffset;
+                                  while (m > 12) {
+                                    m -= 12;
+                                  }
+                                  const months = [
+                                    "Jan",
+                                    "Feb",
+                                    "Mar",
+                                    "Apr",
+                                    "Mei",
+                                    "Jun",
+                                    "Jul",
+                                    "Ags",
+                                    "Sep",
+                                    "Okt",
+                                    "Nov",
+                                    "Des"
+                                  ];
+                                  label = months[m - 1];
+                                }
+
+                                return Padding(
+                                  padding: const EdgeInsets.only(top: 12),
+                                  child: Text(
+                                    label,
+                                    style: TextStyle(
+                                      color: textPrimary,
+                                      fontSize: isDesktop ? 12 : 10,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                        borderData: FlBorderData(show: false),
+                        lineBarsData: [
+                          _buildLine(widget.data.actualCo2Daily,
+                              const Color(0xFF10B981),
+                              isDashed: false),
+                          _buildLine(widget.data.actualCh4Daily,
+                              const Color(0xFF3B82F6),
+                              isDashed: false),
+                          _buildLine(widget.data.actualN2oDaily,
+                              const Color(0xFF6366F1),
+                              isDashed: false),
+                          _buildLine(
+                              widget.data.actualCo2Daily.isNotEmpty
+                                  ? [
+                                      widget.data.actualCo2Daily.last,
+                                      ...widget.data.co2Daily
+                                    ]
+                                  : widget.data.co2Daily,
+                              const Color(0xFF10B981),
+                              isDashed: true,
+                              startX: widget.data.actualCo2Daily.isNotEmpty
+                                  ? widget.data.actualCo2Daily.length - 1.0
+                                  : 0.0),
+                          _buildLine(
+                              widget.data.actualCh4Daily.isNotEmpty
+                                  ? [
+                                      widget.data.actualCh4Daily.last,
+                                      ...widget.data.ch4Daily
+                                    ]
+                                  : widget.data.ch4Daily,
+                              const Color(0xFF3B82F6),
+                              isDashed: true,
+                              startX: widget.data.actualCh4Daily.isNotEmpty
+                                  ? widget.data.actualCh4Daily.length - 1.0
+                                  : 0.0),
+                          _buildLine(
+                              widget.data.actualN2oDaily.isNotEmpty
+                                  ? [
+                                      widget.data.actualN2oDaily.last,
+                                      ...widget.data.n2oDaily
+                                    ]
+                                  : widget.data.n2oDaily,
+                              const Color(0xFF6366F1),
+                              isDashed: true,
+                              startX: widget.data.actualN2oDaily.isNotEmpty
+                                  ? widget.data.actualN2oDaily.length - 1.0
+                                  : 0.0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -253,7 +267,7 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
     );
   }
 
-  Widget _buildModelTab(String title, Color inactiveColor) {
+  Widget _buildModelTab(String title, Color inactiveColor, bool isDesktop) {
     final state = context.watch<HomeAdminBloc>().state;
     bool isSelected = state.selectedModelType == title;
     return Expanded(
@@ -264,7 +278,7 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
               .add(HomeAdminEvent.fetchAiReport(modelType: title));
         },
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: EdgeInsets.symmetric(vertical: isDesktop ? 12 : 10),
           decoration: BoxDecoration(
             color: isSelected ? const Color(0xFF4F46E5) : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
@@ -275,7 +289,7 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
             style: TextStyle(
               color: isSelected ? Colors.white : inactiveColor,
               fontWeight: FontWeight.bold,
-              fontSize: 13,
+              fontSize: isDesktop ? 14 : 13,
             ),
           ),
         ),
@@ -283,28 +297,29 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
     );
   }
 
-  Widget _buildLegends(Color labelColor) {
+  Widget _buildLegends(Color labelColor, bool isDesktop) {
     final state = context.read<HomeAdminBloc>().state;
     return Wrap(
       spacing: 12,
       runSpacing: 10,
       children: [
-        _legendItem("Aktual", const Color(0xFF1E2661), labelColor,
+        _legendItem("Aktual", const Color(0xFF1E2661), labelColor, isDesktop,
             isDashed: false),
         _legendItem("Prediksi ${state.selectedModelType}",
-            const Color(0xFF1E2661), labelColor,
+            const Color(0xFF1E2661), labelColor, isDesktop,
             isDashed: true),
-        _legendItem("CO₂", const Color(0xFF10B981), labelColor,
+        _legendItem("CO₂", const Color(0xFF10B981), labelColor, isDesktop,
             isDashed: false),
-        _legendItem("CH₄", const Color(0xFF3B82F6), labelColor,
+        _legendItem("CH₄", const Color(0xFF3B82F6), labelColor, isDesktop,
             isDashed: false),
-        _legendItem("N₂O", const Color(0xFF6366F1), labelColor,
+        _legendItem("N₂O", const Color(0xFF6366F1), labelColor, isDesktop,
             isDashed: false),
       ],
     );
   }
 
-  Widget _legendItem(String label, Color color, Color labelColor,
+  Widget _legendItem(
+      String label, Color color, Color labelColor, bool isDesktop,
       {required bool isDashed}) {
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -332,7 +347,7 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
           label,
           style: TextStyle(
             color: labelColor,
-            fontSize: 10,
+            fontSize: isDesktop ? 12 : 10,
             fontWeight: FontWeight.bold,
           ),
         ),

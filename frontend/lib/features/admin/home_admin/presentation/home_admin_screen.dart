@@ -57,75 +57,230 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: DashboardColors.background,
-      appBar: PreferredSize(
-        preferredSize: Size.zero,
-        child: AppBar(),
-      ),
-      body: MultiBlocListener(
-        listeners: [
-          BlocListener<AuthBloc, AuthState>(
-            listener: (context, state) {
-              if (state.logoutSuccess) {
-                context.go(Routes.login);
-                CommonUtils.clearSecureStorage();
-              } else if (state.errorMessage != null) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(state.errorMessage!)),
-                );
-              }
-            },
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isDesktop = constraints.maxWidth >= 1024;
+        final useExtendedNavigation = constraints.maxWidth >= 1440;
+        final pageContent = _buildPageContent();
+
+        return Scaffold(
+          backgroundColor: DashboardColors.background,
+          appBar: PreferredSize(
+            preferredSize: Size.zero,
+            child: AppBar(),
           ),
-        ],
-        child: BlocConsumer<HomeAdminBloc, HomeAdminState>(
+          body: isDesktop
+              ? Row(
+                  children: [
+                    _buildDesktopNavigation(useExtendedNavigation),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1680),
+                          child: pageContent,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : pageContent,
+          bottomNavigationBar:
+              isDesktop ? null : _buildMobileBottomNavigation(),
+        );
+      },
+    );
+  }
+
+  Widget _buildPageContent() {
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<AuthBloc, AuthState>(
           listener: (context, state) {
-            if (state.errorMessage != null) {
-              CommonUtils.showSnackbar(
-                context: context,
-                content: state.errorMessage!,
-                bgColor: colorDanger,
+            if (state.logoutSuccess) {
+              context.go(Routes.login);
+              CommonUtils.clearSecureStorage();
+            } else if (state.errorMessage != null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(state.errorMessage!)),
               );
             }
           },
-          builder: (context, state) {
-            return RefreshIndicator(
-              onRefresh: () async => context
-                  .read<HomeAdminBloc>()
-                  .add(const HomeAdminEvent.getDashboardData()),
-              child: Skeletonizer(
-                enabled: state.isLoading,
-                child: _widgets[_currentIndex],
-              ),
-            );
-          },
         ),
+      ],
+      child: BlocConsumer<HomeAdminBloc, HomeAdminState>(
+        listener: (context, state) {
+          if (state.errorMessage != null) {
+            CommonUtils.showSnackbar(
+              context: context,
+              content: state.errorMessage!,
+              bgColor: colorDanger,
+            );
+          }
+        },
+        builder: (context, state) {
+          return RefreshIndicator(
+            onRefresh: () async => context
+                .read<HomeAdminBloc>()
+                .add(const HomeAdminEvent.getDashboardData()),
+            child: Skeletonizer(
+              enabled: state.isLoading,
+              child: _widgets[_currentIndex],
+            ),
+          );
+        },
       ),
-      bottomNavigationBar: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (value) {
-            _currentIndex = value;
+    );
+  }
 
-            setState(() {});
-          },
-          selectedItemColor: kPrimaryColor,
-          unselectedItemColor: Colors.grey,
-          type: BottomNavigationBarType.fixed,
-          selectedFontSize: 10,
-          unselectedFontSize: 10,
-          iconSize: 22,
-          items: const [
-            BottomNavigationBarItem(
-                icon: Icon(Icons.grid_view), label: 'Dashboard'),
-            BottomNavigationBarItem(
-                icon: Icon(Icons.person_outline), label: 'User'),
-            BottomNavigationBarItem(
-                icon: Icon(Icons.directions_car_outlined), label: 'Kendaraan'),
-            BottomNavigationBarItem(
-                icon: Icon(Icons.assignment_outlined), label: 'Laporan'),
-            BottomNavigationBarItem(
-                icon: Icon(Icons.account_circle_outlined), label: 'Profile'),
-          ]),
+  Widget _buildDesktopNavigation(bool extended) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: DashboardColors.cardBackground,
+        border: Border(right: BorderSide(color: DashboardColors.border)),
+      ),
+      child: NavigationRail(
+        extended: extended,
+        minWidth: 80,
+        minExtendedWidth: 248,
+        backgroundColor: DashboardColors.cardBackground,
+        selectedIndex: _currentIndex,
+        useIndicator: true,
+        indicatorColor: kPrimaryColor.withAlpha(24),
+        selectedIconTheme: const IconThemeData(
+          color: kPrimaryColor,
+          size: 25,
+        ),
+        unselectedIconTheme: IconThemeData(
+          color: DashboardColors.textSecondary,
+          size: 23,
+        ),
+        selectedLabelTextStyle: const TextStyle(
+          color: kPrimaryColor,
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+        ),
+        unselectedLabelTextStyle: TextStyle(
+          color: DashboardColors.textSecondary,
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+        ),
+        groupAlignment: -0.78,
+        leading: Padding(
+          padding: const EdgeInsets.only(top: 20, bottom: 28),
+          child: extended
+              ? SizedBox(
+                  width: 208,
+                  child: Row(
+                    children: [
+                      _buildBrandMark(),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'CEMTrack',
+                              style: TextStyle(
+                                color: DashboardColors.textPrimary,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.4,
+                              ),
+                            ),
+                            Text(
+                              'Admin Console',
+                              style: TextStyle(
+                                color: DashboardColors.textSecondary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : _buildBrandMark(),
+        ),
+        onDestinationSelected: (value) {
+          if (_currentIndex == value) return;
+          setState(() => _currentIndex = value);
+        },
+        destinations: const [
+          NavigationRailDestination(
+            icon: Icon(Icons.grid_view_outlined),
+            selectedIcon: Icon(Icons.grid_view_rounded),
+            label: Text('Dashboard'),
+          ),
+          NavigationRailDestination(
+            icon: Icon(Icons.people_outline_rounded),
+            selectedIcon: Icon(Icons.people_rounded),
+            label: Text('Manajemen User'),
+          ),
+          NavigationRailDestination(
+            icon: Icon(Icons.directions_car_outlined),
+            selectedIcon: Icon(Icons.directions_car_rounded),
+            label: Text('Kendaraan'),
+          ),
+          NavigationRailDestination(
+            icon: Icon(Icons.analytics_outlined),
+            selectedIcon: Icon(Icons.analytics_rounded),
+            label: Text('Laporan AI'),
+          ),
+          NavigationRailDestination(
+            icon: Icon(Icons.account_circle_outlined),
+            selectedIcon: Icon(Icons.account_circle_rounded),
+            label: Text('Profil'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBrandMark() {
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: kPrimaryColor,
+        borderRadius: BorderRadius.circular(13),
+        boxShadow: [
+          BoxShadow(
+            color: kPrimaryColor.withAlpha(36),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: const Icon(Icons.eco_rounded, color: Colors.white, size: 25),
+    );
+  }
+
+  Widget _buildMobileBottomNavigation() {
+    return BottomNavigationBar(
+      currentIndex: _currentIndex,
+      onTap: (value) => setState(() => _currentIndex = value),
+      selectedItemColor: kPrimaryColor,
+      unselectedItemColor: Colors.grey,
+      type: BottomNavigationBarType.fixed,
+      selectedFontSize: 10,
+      unselectedFontSize: 10,
+      iconSize: 22,
+      items: const [
+        BottomNavigationBarItem(
+            icon: Icon(Icons.grid_view), label: 'Dashboard'),
+        BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline), label: 'User'),
+        BottomNavigationBarItem(
+            icon: Icon(Icons.directions_car_outlined), label: 'Kendaraan'),
+        BottomNavigationBarItem(
+            icon: Icon(Icons.assignment_outlined), label: 'Laporan'),
+        BottomNavigationBarItem(
+            icon: Icon(Icons.account_circle_outlined), label: 'Profile'),
+      ],
     );
   }
 }

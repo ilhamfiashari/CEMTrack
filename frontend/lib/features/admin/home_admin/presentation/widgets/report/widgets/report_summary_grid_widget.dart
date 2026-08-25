@@ -13,74 +13,85 @@ class ReportSummaryGridWidget extends StatelessWidget {
     final textPrimary = ReportColors.textPrimary;
     final textSecondary = ReportColors.textSecondary;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: GridView.count(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 1.4,
-        children: [
-          _buildSummaryCard(
-            title: "Prediksi CO₂",
-            value: data.co2Prediction.toStringAsFixed(2),
-            percentage: "0%",
-            titleColor: const Color(0xFF10B981),
-            icon: Icons.cloud_outlined,
-            iconColor: const Color(0xFF10B981),
-            iconBg: ReportColors.iconBg(
-                const Color(0xFF10B981), const Color(0xFFECFDF5)),
-            cardBg: cardBg,
-            cardBorder: cardBorder,
-            textPrimary: textPrimary,
-            textSecondary: textSecondary,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isDesktop = constraints.maxWidth >= 1024;
+        final isCompact = constraints.maxWidth < 600;
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+          child: GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: isDesktop ? 4 : 2,
+            mainAxisSpacing: isDesktop ? 16 : 12,
+            crossAxisSpacing: isDesktop ? 16 : 12,
+            mainAxisExtent: isDesktop ? 176 : (isCompact ? 148 : 164),
+            children: [
+              _buildSummaryCard(
+                title: "Prediksi CO₂",
+                value: data.co2Prediction.toStringAsFixed(2),
+                percentage: "0%",
+                titleColor: const Color(0xFF10B981),
+                icon: Icons.cloud_outlined,
+                iconColor: const Color(0xFF10B981),
+                iconBg: ReportColors.iconBg(
+                    const Color(0xFF10B981), const Color(0xFFECFDF5)),
+                cardBg: cardBg,
+                cardBorder: cardBorder,
+                textPrimary: textPrimary,
+                textSecondary: textSecondary,
+                isDesktop: isDesktop,
+              ),
+              _buildSummaryCard(
+                title: "Prediksi CH₄",
+                value: data.ch4Prediction.toStringAsFixed(2),
+                percentage: "0%",
+                titleColor: const Color(0xFF3B82F6),
+                icon: Icons.cloud_outlined,
+                iconColor: const Color(0xFF3B82F6),
+                iconBg: ReportColors.iconBg(
+                    const Color(0xFF3B82F6), const Color(0xFFEFF6FF)),
+                cardBg: cardBg,
+                cardBorder: cardBorder,
+                textPrimary: textPrimary,
+                textSecondary: textSecondary,
+                isDesktop: isDesktop,
+              ),
+              _buildSummaryCard(
+                title: "Prediksi N₂O",
+                value: data.n2oPrediction.toStringAsFixed(2),
+                percentage: "0%",
+                titleColor: const Color(0xFF6366F1),
+                icon: Icons.cloud_outlined,
+                iconColor: const Color(0xFF6366F1),
+                iconBg: ReportColors.iconBg(
+                    const Color(0xFF6366F1), const Color(0xFFEEF2FF)),
+                cardBg: cardBg,
+                cardBorder: cardBorder,
+                textPrimary: textPrimary,
+                textSecondary: textSecondary,
+                isDesktop: isDesktop,
+              ),
+              _buildSummaryCard(
+                title: "Total Emisi Prediksi",
+                value: data.totalPrediction.toStringAsFixed(2),
+                percentage: "0%",
+                titleColor: textPrimary,
+                icon: Icons.pie_chart_outline,
+                iconColor: const Color(0xFF4F46E5),
+                iconBg: ReportColors.iconBg(
+                    const Color(0xFF4F46E5), const Color(0xFFEEF2FF)),
+                cardBg: cardBg,
+                cardBorder: cardBorder,
+                textPrimary: textPrimary,
+                textSecondary: textSecondary,
+                isDesktop: isDesktop,
+              ),
+            ],
           ),
-          _buildSummaryCard(
-            title: "Prediksi CH₄",
-            value: data.ch4Prediction.toStringAsFixed(2),
-            percentage: "0%",
-            titleColor: const Color(0xFF3B82F6),
-            icon: Icons.cloud_outlined,
-            iconColor: const Color(0xFF3B82F6),
-            iconBg: ReportColors.iconBg(
-                const Color(0xFF3B82F6), const Color(0xFFEFF6FF)),
-            cardBg: cardBg,
-            cardBorder: cardBorder,
-            textPrimary: textPrimary,
-            textSecondary: textSecondary,
-          ),
-          _buildSummaryCard(
-            title: "Prediksi N₂O",
-            value: data.n2oPrediction.toStringAsFixed(2),
-            percentage: "0%",
-            titleColor: const Color(0xFF6366F1),
-            icon: Icons.cloud_outlined,
-            iconColor: const Color(0xFF6366F1),
-            iconBg: ReportColors.iconBg(
-                const Color(0xFF6366F1), const Color(0xFFEEF2FF)),
-            cardBg: cardBg,
-            cardBorder: cardBorder,
-            textPrimary: textPrimary,
-            textSecondary: textSecondary,
-          ),
-          _buildSummaryCard(
-            title: "Total Emisi Prediksi",
-            value: data.totalPrediction.toStringAsFixed(2),
-            percentage: "0%",
-            titleColor: textPrimary,
-            icon: Icons.pie_chart_outline,
-            iconColor: const Color(0xFF4F46E5),
-            iconBg: ReportColors.iconBg(
-                const Color(0xFF4F46E5), const Color(0xFFEEF2FF)),
-            cardBg: cardBg,
-            cardBorder: cardBorder,
-            textPrimary: textPrimary,
-            textSecondary: textSecondary,
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -96,9 +107,10 @@ class ReportSummaryGridWidget extends StatelessWidget {
     required Color cardBorder,
     required Color textPrimary,
     required Color textSecondary,
+    required bool isDesktop,
   }) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(isDesktop ? 20 : 12),
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(16),
@@ -112,21 +124,21 @@ class ReportSummaryGridWidget extends StatelessWidget {
             title,
             style: TextStyle(
               color: titleColor,
-              fontSize: 12,
+              fontSize: isDesktop ? 15 : 12,
               fontWeight: FontWeight.bold,
             ),
           ),
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: EdgeInsets.all(isDesktop ? 11 : 8),
                 decoration: BoxDecoration(
                   color: iconBg,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: iconColor, size: 20),
+                child: Icon(icon, color: iconColor, size: isDesktop ? 25 : 20),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: isDesktop ? 12 : 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,7 +151,7 @@ class ReportSummaryGridWidget extends StatelessWidget {
                             text: value,
                             style: TextStyle(
                               color: textPrimary,
-                              fontSize: 15,
+                              fontSize: isDesktop ? 23 : 15,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
@@ -147,7 +159,7 @@ class ReportSummaryGridWidget extends StatelessWidget {
                             text: " Kg",
                             style: TextStyle(
                               color: textSecondary,
-                              fontSize: 10,
+                              fontSize: isDesktop ? 13 : 10,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -157,12 +169,12 @@ class ReportSummaryGridWidget extends StatelessWidget {
                     Row(
                       children: [
                         const Icon(Icons.arrow_upward,
-                            size: 10, color: Color(0xFF10B981)),
+                            size: 12, color: Color(0xFF10B981)),
                         Text(
                           " $percentage",
-                          style: const TextStyle(
-                            color: Color(0xFF10B981),
-                            fontSize: 10,
+                          style: TextStyle(
+                            color: const Color(0xFF10B981),
+                            fontSize: isDesktop ? 12 : 10,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -172,7 +184,7 @@ class ReportSummaryGridWidget extends StatelessWidget {
                       "vs periode sebelumnya",
                       style: TextStyle(
                         color: textSecondary,
-                        fontSize: 8,
+                        fontSize: isDesktop ? 11 : 8,
                       ),
                     ),
                   ],

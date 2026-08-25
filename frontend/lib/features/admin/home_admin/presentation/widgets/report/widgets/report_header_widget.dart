@@ -9,59 +9,42 @@ class ReportHeaderWidget extends StatelessWidget {
     final textPrimary = ReportColors.textPrimary;
     final textSecondary = ReportColors.textSecondary;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Column(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isDesktop = constraints.maxWidth >= 1024;
+
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            isDesktop ? 36 : 24,
+            20,
+            isDesktop ? 24 : 16,
+          ),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 "Laporan Prediksi Emisi",
                 style: TextStyle(
                   color: textPrimary,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: -0.5,
+                  fontSize: isDesktop ? 30 : 22,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.7,
                 ),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: isDesktop ? 8 : 4),
               Text(
                 "Analisis AI berbasis LSTM, N-BEATS & XAI",
                 style: TextStyle(
                   color: textSecondary,
-                  fontSize: 12,
+                  fontSize: isDesktop ? 16 : 12,
                   fontWeight: FontWeight.w500,
                 ),
               ),
             ],
           ),
-          // Container(
-          //   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          //   decoration: BoxDecoration(
-          //     color: const Color(0xFFFFFFFF),
-          //     borderRadius: BorderRadius.circular(12),
-          //     border: Border.all(color: const Color(0xFFE2E8F0)),
-          //   ),
-          //   child: const Row(
-          //     children: [
-          //       Icon(Icons.description_outlined, size: 18, color: Color(0xFF4F46E5)),
-          //       SizedBox(width: 8),
-          //       Text(
-          //         "Export PDF",
-          //         style: TextStyle(
-          //           color: Color(0xFF1A1A24),
-          //           fontSize: 12,
-          //           fontWeight: FontWeight.bold,
-          //         ),
-          //       ),
-          //     ],
-          //   ),
-          // ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
