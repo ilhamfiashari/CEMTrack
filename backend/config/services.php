@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'ai_inference' => [
+        // FastAPI hanya listen di loopback; endpoint publik tetap Laravel.
+        'url' => env('AI_INFERENCE_URL', 'http://127.0.0.1:8100'),
+        'token' => env('AI_INFERENCE_TOKEN'),
+    ],
+
 ];

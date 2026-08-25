@@ -102,6 +102,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/vehicles/{id}', [AdminVehicleController::class, 'deleteVehicle']);
 
         Route::get('/ai-report/raw', [PredictionController::class, 'getRawPredictionData']);
+        Route::get('/ai-report', [PredictionController::class, 'getPredictionData']);
 
         Route::post('/about', [AboutController::class, 'store']);
         Route::post('/emission-insight', [EmissionInsightController::class, 'store']);

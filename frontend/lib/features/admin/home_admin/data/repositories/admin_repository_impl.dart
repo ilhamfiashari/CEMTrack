@@ -260,18 +260,18 @@ class AdminRepositoryImpl implements AdminRepository {
   @override
   Future<Either<Failure, AiReportModel>> getAiReport(String modelType,
       {String? period}) async {
-    // Model LSTM di fitur ini butuh SELECT_TF_OPS (Flex delegate) untuk bisa
-    // jalan sama sekali - dan Flex TIDAK tersedia di web (baik dari
-    // flutter_litert maupun flutter_litert_flex, keduanya cuma stub kosong
-    // di web). Blokir di sini dengan pesan jelas, daripada biarkan error
-    // teknis mentah dari TFLite muncul ke pengguna.
-    if (kIsWeb) {
-      return Left(ServerFailure(
-        'Laporan AI (prediksi berbasis machine learning) belum tersedia di versi web, karena model prediksi memerlukan dukungan komputasi yang belum ada di browser. Silakan gunakan aplikasi mobile untuk fitur ini.',
-      ));
-    }
-
     try {
+      // Browser tidak memiliki Flex delegate untuk model LSTM TFLite. Di web
+      // inference dijalankan oleh FastAPI melalui endpoint Laravel; mobile
+      // tetap memakai model lokal agar perilakunya tidak berubah.
+      if (kIsWeb) {
+        final report = await _remoteDataSource.getAiReport(
+          modelType: modelType,
+          period: period,
+        );
+        return Right(AiReportModel.fromJson(report));
+      }
+
       final rawData = await _remoteDataSource.getAiReportRaw(period: period);
       final response = AiReportRawResponse.fromJson(rawData);
 

@@ -8,9 +8,111 @@ use App\Models\ChemTracking;
 use App\Models\Vehicle;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class PredictionController extends Controller
 {
+    /**
+     * Endpoint web/mobile server-side inference: GET /admin/ai-report
+     */
+    public function getPredictionData(Request $request)
+    {
+        $request->validate([
+            'period' => 'required|string|in:weekly,monthly,yearly',
+            'model_type' => 'required|string|in:LSTM,N-BEATS',
+        ]);
+
+        // Gunakan persis preprocessing yang dipakai endpoint raw/mobile agar
+        // hasil web dan mobile tetap memiliki input 24x23 yang sama.
+        $rawResponse = $this->getRawPredictionData($request);
+        $raw = $rawResponse->getData(true);
+        $features = range(1, 23);
+        $toMatrix = fn (array $timesteps) => array_map(
+            fn (array $step) => array_map(
+                fn (int $feature) => (float) $step['f'.$feature],
+                $features,
+            ),
+            $timesteps,
+        );
+
+        try {
+            $http = Http::acceptJson()->timeout(30);
+            $token = config('services.ai_inference.token');
+            if (is_string($token) && $token !== '') {
+                $http = $http->withHeaders(['X-Internal-Token' => $token]);
+            }
+
+            $inference = $http->post(
+                rtrim(config('services.ai_inference.url'), '/').'/predict',
+                [
+                    'model_type' => $request->query('model_type'),
+                    'data_bensin' => $toMatrix($raw['data_bensin']),
+                    'data_diesel' => $toMatrix($raw['data_diesel']),
+                    'scalers' => $raw['scalers'],
+                ],
+            )->throw()->json();
+
+            if (! is_array($inference)
+                || ! isset($inference['bensin'], $inference['diesel'])) {
+                throw new \RuntimeException('Invalid response from AI inference service.');
+            }
+
+            return response()->json($this->formatAiReport($inference, $raw));
+        } catch (\Throwable $exception) {
+            Log::error('AI inference service unavailable', [
+                'error' => $exception->getMessage(),
+            ]);
+
+            return response()->json([
+                'message' => 'Layanan prediksi AI sedang tidak tersedia. Silakan coba lagi beberapa saat lagi.',
+            ], 503);
+        }
+    }
+
+    private function formatAiReport(array $inference, array $raw): array
+    {
+        $bensin = $inference['bensin'];
+        $diesel = $inference['diesel'];
+        $sumFirstFour = fn (string $key) => array_map(
+            fn (int $index) => (float) $bensin[$key][$index] + (float) $diesel[$key][$index],
+            range(0, 3),
+        );
+        $lastCombined = fn (string $key) =>
+            (float) $bensin[$key][array_key_last($bensin[$key])]
+            + (float) $diesel[$key][array_key_last($diesel[$key])];
+
+        $co2 = (float) $bensin['co2'] + (float) $diesel['co2'];
+        $ch4 = (float) $bensin['ch4'] + (float) $diesel['ch4'];
+        $n2o = (float) $bensin['n2o'] + (float) $diesel['n2o'];
+
+        return [
+            'total_prediction' => $co2 + $ch4 + $n2o,
+            'co2_prediction' => $co2,
+            'ch4_prediction' => $ch4,
+            'n2o_prediction' => $n2o,
+            'bensin_prediction' => (float) $bensin['co2'] + (float) $bensin['ch4'] + (float) $bensin['n2o'],
+            'diesel_prediction' => (float) $diesel['co2'] + (float) $diesel['ch4'] + (float) $diesel['n2o'],
+            'bensin_co2_prediction' => (float) $bensin['co2'],
+            'bensin_ch4_prediction' => (float) $bensin['ch4'],
+            'bensin_n2o_prediction' => (float) $bensin['n2o'],
+            'diesel_co2_prediction' => (float) $diesel['co2'],
+            'diesel_ch4_prediction' => (float) $diesel['ch4'],
+            'diesel_n2o_prediction' => (float) $diesel['n2o'],
+            'bensin_daily' => array_map('floatval', $bensin['daily_totals']),
+            'diesel_daily' => array_map('floatval', $diesel['daily_totals']),
+            'co2_daily' => $sumFirstFour('co2_daily'),
+            'ch4_daily' => $sumFirstFour('ch4_daily'),
+            'n2o_daily' => $sumFirstFour('n2o_daily'),
+            'actual_co2_daily' => [$lastCombined('actual_co2_daily')],
+            'actual_ch4_daily' => [$lastCombined('actual_ch4_daily')],
+            'actual_n2o_daily' => [$lastCombined('actual_n2o_daily')],
+            'recommendations' => $raw['recommendations'],
+            'xai_bensin' => $raw['xai_bensin'],
+            'xai_diesel' => $raw['xai_diesel'],
+        ];
+    }
+
     /**
      * Endpoint: GET /admin/ai-report/raw
      */
