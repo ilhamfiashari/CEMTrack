@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\SuperAdminMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,9 +15,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // API tidak boleh diarahkan ke halaman login web. Nilai null membuat
+        // middleware auth melempar AuthenticationException yang kemudian
+        // dirender sebagai JSON 401 oleh aturan withExceptions di bawah.
+        $middleware->redirectGuestsTo(
+            fn (Request $request): ?string => $request->is('api/*') ? null : '/',
+        );
+
         $middleware->alias([
-            'admin' => \App\Http\Middleware\AdminMiddleware::class,
-            'superadmin' => \App\Http\Middleware\SuperAdminMiddleware::class,
+            'admin' => AdminMiddleware::class,
+            'superadmin' => SuperAdminMiddleware::class,
         ]);
 
         // Nginx cemtrack.id memproxy /api ke Laravel lewat loopback
@@ -32,5 +41,11 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Endpoint API harus selalu merespons JSON, termasuk ketika klien
+        // tidak mengirim header Accept. Tanpa aturan ini, middleware auth
+        // mencoba redirect ke route web `login` yang memang tidak tersedia
+        // dan mengubah kondisi tidak terautentikasi dari 401 menjadi 500.
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request, Throwable $exception): bool => $request->is('api/*') || $request->expectsJson(),
+        );
     })->create();

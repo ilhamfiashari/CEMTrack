@@ -41,7 +41,11 @@ class PredictionRequest(BaseModel):
 
 def verify_internal_token(x_internal_token: Optional[str] = Header(default=None)) -> None:
     expected = os.getenv("AI_INTERNAL_TOKEN", "")
-    if expected and (not x_internal_token or not hmac.compare_digest(x_internal_token, expected)):
+    if not expected:
+        # Fail closed: salah konfigurasi tidak boleh membuat endpoint prediksi
+        # berubah menjadi endpoint tanpa autentikasi.
+        raise HTTPException(status_code=503, detail="service authentication is not configured")
+    if not x_internal_token or not hmac.compare_digest(x_internal_token, expected):
         raise HTTPException(status_code=401, detail="invalid internal token")
 
 
