@@ -28,7 +28,7 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<!-- Replace the scheme below with the REVERSED_CLIENT_ID from your real ios/Runner/GoogleService-Info.plist -->
+	<!-- Google Sign-In callback scheme from GoogleService-Info.plist. -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -36,7 +36,7 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.REPLACE_WITH_REAL_REVERSED_CLIENT_ID</string>
+				<string>com.googleusercontent.apps.417808207068-u5458ou0lmkt2tm23soq4ej88mmtnen6</string>
 			</array>
 		</dict>
 	</array>
