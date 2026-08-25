@@ -334,9 +334,9 @@ class AdminController extends Controller
                 ]
             ],
             'distribution_per_gas_kg' => [
-                'co2' => (double) $this->formatNumber($totalCo2 ),
-                'ch4' => (double) $this->formatNumber($totalCh4 ),
-                'n2o' => (double) $this->formatNumber($totalN2o )
+                'co2' => (float) $this->formatNumber($totalCo2 ),
+                'ch4' => (float) $this->formatNumber($totalCh4 ),
+                'n2o' => (float) $this->formatNumber($totalN2o )
             ],
             'emissions_chart' => $chartData,
             'top_vehicles' => $topVehicles,
