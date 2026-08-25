@@ -98,9 +98,14 @@ class EmissionSummaryCard extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _buildGasMetric('CO₂', co2, textColor),
-                _buildGasMetric('CH₄', ch4, textColor),
-                _buildGasMetric('N₂O', n2o, textColor),
+                // Masing-masing kolom gas dibungkus Flexible supaya ikut
+                // menyusut kalau ruangnya kurang. Tanpa ini, ketiganya
+                // memakai lebar alaminya dan barisnya meluber di layar
+                // sempit - terukur 24px di lebar 320 dan 47px di 280,
+                // yang tampil sebagai garis kuning-hitam overflow.
+                Flexible(child: _buildGasMetric('CO₂', co2, textColor)),
+                Flexible(child: _buildGasMetric('CH₄', ch4, textColor)),
+                Flexible(child: _buildGasMetric('N₂O', n2o, textColor)),
               ],
             ),
           ),
@@ -124,6 +129,8 @@ class EmissionSummaryCard extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
               fontSize: 12, fontWeight: FontWeight.bold, color: valueColor),
         ),

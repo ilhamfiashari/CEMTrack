@@ -26,10 +26,14 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
+            // user_name unique & NOT NULL di migration - tanpa ini factory
+            // gagal insert.
+            'user_name' => fake()->unique()->userName(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'is_active' => true,
         ];
     }
 
@@ -41,5 +45,37 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_active' => false,
+        ]);
+    }
+
+    /**
+     * 'role' bukan fillable (lihat komentar di User.php), jadi tidak bisa
+     * diset lewat definition()/state biasa - harus lewat afterMaking /
+     * afterCreating yang menyentuh atribut langsung.
+     */
+    public function role(string $role): static
+    {
+        return $this->afterMaking(function ($user) use ($role) {
+            $user->role = $role;
+        })->afterCreating(function ($user) use ($role) {
+            $user->role = $role;
+            $user->save();
+        });
+    }
+
+    public function admin(): static
+    {
+        return $this->role('admin');
+    }
+
+    public function superadmin(): static
+    {
+        return $this->role('superadmin');
     }
 }

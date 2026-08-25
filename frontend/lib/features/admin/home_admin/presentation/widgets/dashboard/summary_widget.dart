@@ -34,14 +34,16 @@ class SummarySection extends StatelessWidget {
                   // punya cukup ruang di layar HP sungguhan yang sempit -
                   // sebelumnya teks trennya meluber sampai keluar kotak
                   // kartu karena tingginya kurang di lebar layar sekecil itu.
-                  // Dinaikkan ke 184 (dari 168) supaya baris tren yang
-                  // sekarang boleh wrap 2 baris (bukan dipotong ellipsis)
-                  // tetap muat.
+                  // Dinaikkan ke 196 (dari 168) supaya kartu terburuk
+                  // tetap muat: "Rata-rata Eco Score" judulnya makan 2
+                  // baris, dan baris trennya sekarang juga boleh 2 baris
+                  // (bukan dipotong elipsis). Diukur lewat widget test -
+                  // 184 masih kurang 5px untuk kombinasi itu.
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: crossAxisCount,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    mainAxisExtent: 184,
+                    mainAxisExtent: 196,
                   ),
                   children: [
                     SummaryCardWidget(
@@ -106,14 +108,16 @@ class SummarySection extends StatelessWidget {
                   // punya cukup ruang di layar HP sungguhan yang sempit -
                   // sebelumnya teks trennya meluber sampai keluar kotak
                   // kartu karena tingginya kurang di lebar layar sekecil itu.
-                  // Dinaikkan ke 184 (dari 168) supaya baris tren yang
-                  // sekarang boleh wrap 2 baris (bukan dipotong ellipsis)
-                  // tetap muat.
+                  // Dinaikkan ke 196 (dari 168) supaya kartu terburuk
+                  // tetap muat: "Rata-rata Eco Score" judulnya makan 2
+                  // baris, dan baris trennya sekarang juga boleh 2 baris
+                  // (bukan dipotong elipsis). Diukur lewat widget test -
+                  // 184 masih kurang 5px untuk kombinasi itu.
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: crossAxisCount,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    mainAxisExtent: 184,
+                    mainAxisExtent: 196,
                   ),
                   children: [
                     SummaryCardWidget(

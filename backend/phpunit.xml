@@ -23,8 +23,24 @@
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
-        <env name="DB_CONNECTION" value="sqlite"/>
-        <env name="DB_DATABASE" value=":memory:"/>
+        <!--
+            Pengujian memakai MySQL, bukan SQLite in-memory, karena beberapa
+            bagian aplikasi memang MySQL-only dan tidak akan jalan di SQLite:
+            migration yang memakai "ALTER TABLE ... MODIFY COLUMN role ENUM(...)",
+            serta query tren di getVehicleHistorySummary() yang memanggil
+            YEAR()/WEEK()/MONTH(). Menguji di engine yang sama dengan produksi
+            juga membuat hasilnya benar-benar mewakili perilaku sebenarnya.
+
+            Siapkan sekali di mesin lokal:
+              brew services start mysql
+              mysql -u root -e "CREATE DATABASE cemtrack_test"
+        -->
+        <env name="DB_CONNECTION" value="mysql"/>
+        <env name="DB_HOST" value="127.0.0.1"/>
+        <env name="DB_PORT" value="3306"/>
+        <env name="DB_DATABASE" value="cemtrack_test"/>
+        <env name="DB_USERNAME" value="root"/>
+        <env name="DB_PASSWORD" value=""/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
