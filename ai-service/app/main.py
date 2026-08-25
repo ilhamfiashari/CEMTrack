@@ -3,7 +3,7 @@ from __future__ import annotations
 import hmac
 import os
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field, field_validator
@@ -39,7 +39,7 @@ class PredictionRequest(BaseModel):
         return value
 
 
-def verify_internal_token(x_internal_token: str | None = Header(default=None)) -> None:
+def verify_internal_token(x_internal_token: Optional[str] = Header(default=None)) -> None:
     expected = os.getenv("AI_INTERNAL_TOKEN", "")
     if expected and (not x_internal_token or not hmac.compare_digest(x_internal_token, expected)):
         raise HTTPException(status_code=401, detail="invalid internal token")
