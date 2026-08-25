@@ -47,8 +47,6 @@ abstract class AdminRemoteDataSource {
 
   Future<dynamic> deleteVehicle({required int id});
 
-  Future<dynamic> getAiReportRaw({String? period});
-
   Future<dynamic> getAiReport({required String modelType, String? period});
 }
 
@@ -195,17 +193,6 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
     final response = await _dioClient.delete(
       endpoint: '/admin/vehicles/$id',
       body: {},
-    );
-    return response;
-  }
-
-  @override
-  Future<dynamic> getAiReportRaw({String? period}) async {
-    final response = await _dioClient.get(
-      endpoint: '/admin/ai-report/raw',
-      queryParameters: {
-        if (period != null) 'period': period,
-      },
     );
     return response;
   }
