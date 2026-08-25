@@ -1,27 +1,85 @@
-# CEMTrack AI inference service
+# CEMTrack AI Inference Service
 
-FastAPI service for server-side LSTM and N-BEATS inference. It binds to
-`127.0.0.1:8100`; Laravel is the only public caller.
+Service internal FastAPI untuk inference **LSTM** dan **N-BEATS** pada laporan prediksi emisi CEMTrack. Service berjalan di `127.0.0.1:8100`; Laravel adalah satu-satunya caller yang diizinkan dan mengakses endpoint prediksi menggunakan shared internal token.
 
-The production runtime uses NumPy weights exported from the existing TFLite
-models. This avoids the Flex delegate required by the LSTM model and keeps the
-service small enough for the current VPS.
+Runtime produksi memakai bobot NumPy pada `models/cemtrack_models.npz` yang diekspor dari model TFLite. Pendekatan ini menghindari kebutuhan Flex delegate pada runtime LSTM dan menjaga ukuran dependency tetap sesuai kapasitas VPS.
 
-## Development
+## Struktur
 
-Generate the model artifact (requires TensorFlow only for this export step):
+```text
+ai-service/
+├── app/main.py                 FastAPI, schema request, dan autentikasi token
+├── app/inference.py            Runtime model, scaler, dan recursive forecast
+├── models/cemtrack_models.npz  Artifact bobot inference
+├── scripts/export_tflite_weights.py
+├── tests/                      Unit test inference dan keamanan
+├── requirements.txt
+└── cemtrack-ai.service         Unit systemd produksi
+```
+
+## Setup dan Menjalankan
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+AI_INTERNAL_TOKEN=development-token \
+  .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8100
+```
+
+Jangan bind service ke `0.0.0.0` pada produksi. Port 8100 tidak dirancang sebagai API publik.
+
+## Endpoint
+
+| Method | Path | Autentikasi | Fungsi |
+|---|---|---|---|
+| GET | `/health` | Tidak | Status service dan daftar model |
+| POST | `/predict` | Header `X-Internal-Token` | Prediksi bensin dan diesel memakai LSTM/N-BEATS |
+
+Payload `/predict` membutuhkan:
+
+- `model_type`: `LSTM` atau `N-BEATS`
+- `data_bensin`: tepat 24 timestep × 23 fitur
+- `data_diesel`: tepat 24 timestep × 23 fitur
+- `scalers`: nilai min/max untuk CO2, CH4, dan N2O
+
+Jika token server belum dikonfigurasi, service gagal tertutup dengan HTTP `503`. Token kosong/salah menghasilkan HTTP `401`.
+
+## Integrasi dengan Laravel
+
+Gunakan nilai token yang sama pada kedua service:
+
+```dotenv
+# AI service, misalnya /etc/cemtrack-ai.env
+AI_INTERNAL_TOKEN=token-rahasia-yang-kuat
+
+# backend/.env
+AI_INFERENCE_URL=http://127.0.0.1:8100
+AI_INFERENCE_TOKEN=token-rahasia-yang-kuat
+```
+
+Jangan commit nilai token asli ke repository.
+
+## Ekspor Model
+
+Generate ulang artifact model berikut hanya jika sumber TFLite berubah. TensorFlow dibutuhkan untuk tahap ekspor, tetapi tidak untuk runtime produksi:
 
 ```bash
 python3 scripts/export_tflite_weights.py
 ```
 
-Run the API:
+## Testing
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-AI_INTERNAL_TOKEN=development-token .venv/bin/uvicorn app.main:app --port 8100
+.venv/bin/python -m unittest discover -s tests -v
 ```
 
-Production should place the same internal token in `/etc/cemtrack-ai.env` and
-Laravel's `AI_INFERENCE_TOKEN` environment variable.
+Hasil verifikasi terakhir: **5 test lulus**, meliputi bentuk output LSTM/N-BEATS, recursive forecast, fail-closed saat token server kosong, penolakan token salah, dan penerimaan token benar. Test HTTP endpoint dan line coverage masih perlu ditambahkan.
+
+## Produksi
+
+Template systemd tersedia di `cemtrack-ai.service`. Simpan environment produksi di `/etc/cemtrack-ai.env`, batasi permission file tersebut, lalu jalankan service menggunakan user non-root. Setelah perubahan model atau kode, restart service dan verifikasi:
+
+```bash
+curl http://127.0.0.1:8100/health
+```

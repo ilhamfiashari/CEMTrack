@@ -1,8 +1,8 @@
 # CEMTrack Frontend
 
-Aplikasi Flutter **CEMTrack (Carbon Emission Track)** — melacak emisi kendaraan (CO₂, CH₄, N₂O) secara real-time lewat GPS, dengan panel admin terintegrasi. Satu codebase untuk **Android** dan **Web**.
+Aplikasi Flutter **CEMTrack (Carbon Emission Track)** — melacak emisi kendaraan (CO₂, CH₄, N₂O) secara real-time lewat GPS, dengan panel admin terintegrasi. Satu codebase untuk **Android, iOS, dan Web**.
 
-Produksi: **https://cemtrack.id** (web) — build Android didistribusikan sebagai APK (belum dipublikasikan ke Play Store).
+Produksi: **https://cemtrack.id** (web). Build Android didistribusikan sebagai APK dan build iOS dipasang melalui Xcode/provisioning developer; aplikasi belum dipublikasikan ke Play Store atau App Store.
 
 Backend API: [`../backend`](../backend) (Laravel, lihat README di sana untuk endpoint & setup server).
 
@@ -15,7 +15,7 @@ Backend API: [`../backend`](../backend) (Laravel, lihat README di sana untuk end
 - **dio** — HTTP client (+ `pretty_dio_logger` untuk debug)
 - **freezed** / **json_serializable** — model immutable & (de)serialisasi JSON (jalankan build_runner setelah mengubah model, lihat di bawah)
 - **firebase_core** / **firebase_auth** / **google_sign_in** — login sosial Google
-- **geolocator** + **flutter_foreground_task** — pelacakan GPS trip berjalan sebagai foreground service Android (notifikasi persisten, tetap berjalan saat layar mati)
+- **geolocator** + **flutter_foreground_task** — pelacakan GPS dan komunikasi task; foreground service persisten terutama digunakan di Android
 - **url_launcher** — buka Google Maps eksternal dari popup detail rute
 
 ## Arsitektur
@@ -74,11 +74,24 @@ Jalankan di device/emulator Android:
 flutter run -d <device_id>
 ```
 
+Jalankan di iPhone yang terhubung:
+
+```bash
+flutter devices
+flutter run -d <ios_device_id>
+
+# Build yang lebih representatif untuk pemakaian tanpa debugger
+flutter run --release -d <ios_device_id>
+```
+
 ### Konfigurasi yang perlu diisi sendiri
 
-- **Firebase**: `lib/firebase_options.dart` di-generate lewat `flutterfire configure` — perlu project Firebase sendiri untuk login Google berfungsi.
+- **Firebase**: `lib/firebase_options.dart`, `ios/Runner/GoogleService-Info.plist`, dan konfigurasi Android harus berasal dari project Firebase yang sama.
+- **Google Sign-In iOS**: nilai `REVERSED_CLIENT_ID` dari `GoogleService-Info.plist` harus terdaftar pada `CFBundleURLSchemes` di `ios/Runner/Info.plist`.
 - **Geoapify API key**: `CommonConstants.geoapifyApiKey` (`lib/core/constants/common_constants.dart`) — free tier 3.000 kredit/hari, dipakai render preview rute statis.
 - **Google Sign-In server client ID**: `CommonConstants.googleServerClientId`.
+
+Untuk physical iPhone, aktifkan **Developer Mode** dan percayai developer profile di **Settings → General → VPN & Device Management**. Instalasi development mempunyai masa berlaku mengikuti provisioning profile.
 
 ## Build Release
 
@@ -90,6 +103,9 @@ flutter build apk --release --split-per-abi
 
 # Web
 flutter build web --release
+
+# iOS (memerlukan macOS + Xcode dan signing team yang valid)
+flutter build ios --release
 ```
 
 ## Deploy Web ke Produksi
@@ -108,5 +124,9 @@ APK release didistribusikan manual (sideload) — tidak ada langkah "deploy" oto
 
 ```bash
 flutter analyze
-flutter test
+flutter test --coverage --reporter expanded
 ```
+
+Hasil verifikasi terakhir: **56 test lulus** dengan line coverage **7,05% (846/12.002 baris)**. Coverage saat ini kuat pada widget laporan/rekap yang diuji, tetapi masih rendah secara keseluruhan karena banyak screen, BLoC, datasource, tracking, dan alur autentikasi belum memiliki test.
+
+Jika ikon iOS masih menampilkan versi lama setelah aset AppIcon berubah, hapus aplikasi dari iPhone sebelum memasang build baru karena SpringBoard menyimpan cache ikon.

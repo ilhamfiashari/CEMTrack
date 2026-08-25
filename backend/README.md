@@ -10,6 +10,7 @@ Produksi: **https://cemtrack.id** (API di `https://cemtrack.id/api`)
 - **Laravel Sanctum** — autentikasi token (Bearer) untuk API, dipakai mobile & web
 - **MySQL** (produksi) / **SQLite** (default lokal via `.env.example`)
 - **Nominatim/OpenStreetMap** — reverse geocoding gratis (nama lokasi dari lat/lng)
+- **FastAPI AI service** — inference LSTM/N-BEATS melalui koneksi internal dan token bersama
 
 ## Struktur Fitur
 
@@ -25,7 +26,7 @@ Seluruh endpoint didefinisikan di [`routes/api.php`](routes/api.php) dan diimple
 | `QuestionController` / `AboutController` / `EmissionInsightController` | Konten FAQ, tentang aplikasi, dan insight edukasi emisi |
 | `AdminController` | Dashboard metrik, manajemen user (aktif/nonaktif, promosi/demosi role, riwayat login & trip) |
 | `AdminVehicleController` | Manajemen kendaraan sisi admin |
-| `PredictionController` | Data mentah untuk laporan/prediksi AI |
+| `PredictionController` | Data mentah dan laporan prediksi melalui AI inference service |
 
 Middleware kustom: `admin` dan `superadmin` (lihat `app/Http/Middleware/`) menjaga seluruh grup route `/admin/*`, plus beberapa endpoint publik (`register`, `login`, OTP, dst.) dibatasi `throttle` per-IP untuk mencegah brute force.
 
@@ -58,6 +59,15 @@ php artisan serve
 
 Isi `MAIL_*` di `.env` (SMTP) — tanpa ini, endpoint `register`/`forgot-password` tetap sukses menyimpan data tapi pengiriman email akan gagal secara silent (dicatat ke log, tidak menggagalkan request).
 
+### Konfigurasi AI service
+
+```dotenv
+AI_INFERENCE_URL=http://127.0.0.1:8100
+AI_INFERENCE_TOKEN=token-yang-sama-dengan-ai-service
+```
+
+Port AI service tidak boleh diekspos ke internet. Nilai `AI_INFERENCE_TOKEN` harus sama dengan `AI_INTERNAL_TOKEN` pada service FastAPI. Lihat [`../ai-service/README.md`](../ai-service/README.md).
+
 ## Testing API
 
 Import koleksi Postman yang sudah lengkap (semua endpoint di `routes/api.php`, termasuk contoh body & query param):
@@ -72,6 +82,18 @@ Test suite PHPUnit:
 ```bash
 php artisan test
 ```
+
+Test otomatis menggunakan **MySQL**, bukan SQLite, karena migration dan beberapa query agregasi memakai fitur MySQL. Persiapan satu kali:
+
+```bash
+brew services start mysql
+mysql -u root -e "CREATE DATABASE cemtrack_test"
+php artisan test
+```
+
+Hasil verifikasi terakhir: **186 test lulus, 445 assertions**, mencakup unit test dan feature/API test. Dari 50 operasi route API, 33 sudah tersentuh automated test dan 17 masih menjadi gap.
+
+Untuk menghasilkan line coverage backend, pasang PCOV atau Xdebug terlebih dahulu; environment saat laporan terakhir dibuat belum menyediakan driver coverage tersebut.
 
 ## Deploy ke Produksi
 
