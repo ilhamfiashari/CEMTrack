@@ -22,11 +22,6 @@ mixin _$AuthEvent {
 
   @override
   int get hashCode => runtimeType.hashCode;
-
-  @override
-  String toString() {
-    return 'AuthEvent()';
-  }
 }
 
 /// @nodoc
@@ -194,6 +189,7 @@ extension AuthEventPatterns on AuthEvent {
             String email,
             String? password,
             String authType,
+            String? idToken,
             String? provider,
             String? providerId,
             String? name,
@@ -216,7 +212,7 @@ extension AuthEventPatterns on AuthEvent {
     final _that = this;
     switch (_that) {
       case _Login() when login != null:
-        return login(_that.email, _that.password, _that.authType,
+        return login(_that.email, _that.password, _that.authType, _that.idToken,
             _that.provider, _that.providerId, _that.name, _that.userName);
       case _Register() when register != null:
         return register(
@@ -259,6 +255,7 @@ extension AuthEventPatterns on AuthEvent {
             String email,
             String? password,
             String authType,
+            String? idToken,
             String? provider,
             String? providerId,
             String? name,
@@ -281,7 +278,7 @@ extension AuthEventPatterns on AuthEvent {
     final _that = this;
     switch (_that) {
       case _Login():
-        return login(_that.email, _that.password, _that.authType,
+        return login(_that.email, _that.password, _that.authType, _that.idToken,
             _that.provider, _that.providerId, _that.name, _that.userName);
       case _Register():
         return register(
@@ -323,6 +320,7 @@ extension AuthEventPatterns on AuthEvent {
             String email,
             String? password,
             String authType,
+            String? idToken,
             String? provider,
             String? providerId,
             String? name,
@@ -344,7 +342,7 @@ extension AuthEventPatterns on AuthEvent {
     final _that = this;
     switch (_that) {
       case _Login() when login != null:
-        return login(_that.email, _that.password, _that.authType,
+        return login(_that.email, _that.password, _that.authType, _that.idToken,
             _that.provider, _that.providerId, _that.name, _that.userName);
       case _Register() when register != null:
         return register(
@@ -376,6 +374,7 @@ class _Login implements AuthEvent {
       {required this.email,
       this.password,
       required this.authType,
+      this.idToken,
       this.provider,
       this.providerId,
       this.name,
@@ -384,6 +383,7 @@ class _Login implements AuthEvent {
   final String email;
   final String? password;
   final String authType;
+  final String? idToken;
   final String? provider;
   final String? providerId;
   final String? name;
@@ -406,6 +406,7 @@ class _Login implements AuthEvent {
                 other.password == password) &&
             (identical(other.authType, authType) ||
                 other.authType == authType) &&
+            (identical(other.idToken, idToken) || other.idToken == idToken) &&
             (identical(other.provider, provider) ||
                 other.provider == provider) &&
             (identical(other.providerId, providerId) ||
@@ -417,12 +418,7 @@ class _Login implements AuthEvent {
 
   @override
   int get hashCode => Object.hash(runtimeType, email, password, authType,
-      provider, providerId, name, userName);
-
-  @override
-  String toString() {
-    return 'AuthEvent.login(email: $email, password: $password, authType: $authType, provider: $provider, providerId: $providerId, name: $name, userName: $userName)';
-  }
+      idToken, provider, providerId, name, userName);
 }
 
 /// @nodoc
@@ -434,6 +430,7 @@ abstract mixin class _$LoginCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
       {String email,
       String? password,
       String authType,
+      String? idToken,
       String? provider,
       String? providerId,
       String? name,
@@ -454,6 +451,7 @@ class __$LoginCopyWithImpl<$Res> implements _$LoginCopyWith<$Res> {
     Object? email = null,
     Object? password = freezed,
     Object? authType = null,
+    Object? idToken = freezed,
     Object? provider = freezed,
     Object? providerId = freezed,
     Object? name = freezed,
@@ -472,6 +470,10 @@ class __$LoginCopyWithImpl<$Res> implements _$LoginCopyWith<$Res> {
           ? _self.authType
           : authType // ignore: cast_nullable_to_non_nullable
               as String,
+      idToken: freezed == idToken
+          ? _self.idToken
+          : idToken // ignore: cast_nullable_to_non_nullable
+              as String?,
       provider: freezed == provider
           ? _self.provider
           : provider // ignore: cast_nullable_to_non_nullable
@@ -528,11 +530,6 @@ class _Register implements AuthEvent {
 
   @override
   int get hashCode => Object.hash(runtimeType, name, userName, email, password);
-
-  @override
-  String toString() {
-    return 'AuthEvent.register(name: $name, userName: $userName, email: $email, password: $password)';
-  }
 }
 
 /// @nodoc
@@ -605,11 +602,6 @@ class _RequestOtp implements AuthEvent {
 
   @override
   int get hashCode => Object.hash(runtimeType, email);
-
-  @override
-  String toString() {
-    return 'AuthEvent.requestOtp(email: $email)';
-  }
 }
 
 /// @nodoc
@@ -668,11 +660,6 @@ class _ResendVerification implements AuthEvent {
 
   @override
   int get hashCode => Object.hash(runtimeType, email);
-
-  @override
-  String toString() {
-    return 'AuthEvent.resendVerification(email: $email)';
-  }
 }
 
 /// @nodoc
@@ -734,11 +721,6 @@ class _SubmitOtp implements AuthEvent {
 
   @override
   int get hashCode => Object.hash(runtimeType, email, otp);
-
-  @override
-  String toString() {
-    return 'AuthEvent.submitOtp(email: $email, otp: $otp)';
-  }
 }
 
 /// @nodoc
@@ -812,11 +794,6 @@ class _ChangePassword implements AuthEvent {
   @override
   int get hashCode =>
       Object.hash(runtimeType, email, newPassword, confirmPassword);
-
-  @override
-  String toString() {
-    return 'AuthEvent.changePassword(email: $email, newPassword: $newPassword, confirmPassword: $confirmPassword)';
-  }
 }
 
 /// @nodoc
@@ -875,11 +852,6 @@ class _Logout implements AuthEvent {
 
   @override
   int get hashCode => runtimeType.hashCode;
-
-  @override
-  String toString() {
-    return 'AuthEvent.logout()';
-  }
 }
 
 /// @nodoc
@@ -917,11 +889,6 @@ class _UpdatePassword implements AuthEvent {
   @override
   int get hashCode =>
       Object.hash(runtimeType, currentPassword, newPassword, confirmPassword);
-
-  @override
-  String toString() {
-    return 'AuthEvent.updatePassword(currentPassword: $currentPassword, newPassword: $newPassword, confirmPassword: $confirmPassword)';
-  }
 }
 
 /// @nodoc

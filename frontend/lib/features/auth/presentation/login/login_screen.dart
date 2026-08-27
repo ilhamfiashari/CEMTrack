@@ -138,9 +138,14 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _completeGoogleSignIn(GoogleSignInAccount googleUser) async {
     try {
       final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+      final String? googleIdToken = googleAuth.idToken;
+
+      if (googleIdToken == null || googleIdToken.isEmpty) {
+        throw StateError('Google tidak mengembalikan ID token yang valid.');
+      }
+
       final AuthCredential credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.idToken,
-        idToken: googleAuth.idToken,
+        idToken: googleIdToken,
       );
 
       final UserCredential userCredential =
@@ -155,7 +160,8 @@ class _LoginScreenState extends State<LoginScreen> {
         context.read<AuthBloc>().add(
               AuthEvent.login(
                 email: user.email ?? '',
-                authType: 'social_media',
+                authType: 'google',
+                idToken: googleIdToken,
                 provider: 'google',
                 providerId: user.uid,
                 name: user.displayName ?? '',

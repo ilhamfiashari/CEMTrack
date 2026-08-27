@@ -41,6 +41,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
                 email: value.email,
                 password: value.password,
                 authType: value.authType,
+                idToken: value.idToken,
                 provider: value.provider,
                 providerId: value.providerId,
                 name: value.name,

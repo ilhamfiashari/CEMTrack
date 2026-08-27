@@ -2,12 +2,15 @@ import 'package:smart_emission_tracker/imports.dart';
 
 part 'auth_event.freezed.dart';
 
-@freezed
+// Jangan generate toString(): event login membawa Google ID token dan tidak
+// boleh membocorkannya ke BlocObserver, crash report, atau debug log.
+@Freezed(toStringOverride: false)
 class AuthEvent with _$AuthEvent {
   const factory AuthEvent.login({
     required String email,
     String? password,
     required String authType,
+    String? idToken,
     String? provider,
     String? providerId,
     String? name,

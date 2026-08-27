@@ -41,4 +41,13 @@ return [
         'token' => env('AI_INFERENCE_TOKEN'),
     ],
 
+    'google' => [
+        // OAuth Web Client ID bersifat publik, tetapi tetap dapat dioverride
+        // per-environment untuk rotasi atau project Firebase yang berbeda.
+        'client_id' => env(
+            'GOOGLE_CLIENT_ID',
+            '417808207068-9jtpmah2s1bsfvpf8fb6t9dq0cd2t52p.apps.googleusercontent.com'
+        ),
+    ],
+
 ];

@@ -7,6 +7,7 @@ abstract class AuthRepository {
     required String email,
     String? password,
     required String authType,
+    String? idToken,
     String? provider,
     String? providerId,
     String? name,
