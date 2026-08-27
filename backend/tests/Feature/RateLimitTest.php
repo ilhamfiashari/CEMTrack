@@ -110,6 +110,46 @@ class RateLimitTest extends TestCase
             ->assertStatus(429);
     }
 
+    public function test_kuota_tiap_endpoint_publik_dihitung_terpisah(): void
+    {
+        // Regresi: sebelumnya seluruh route publik memakai pembatas inline
+        // tanpa prefiks, dan untuk pengguna tanpa login Laravel menyusun
+        // kunci throttle dari sha1(domain|IP) saja - tanpa komponen route.
+        // Akibatnya keenam route berbagi satu penghitung: 3x salah password
+        // sudah menghabiskan jatah /forgot-password yang cuma 3 per menit,
+        // sehingga pengguna yang benar-benar lupa password malah terkunci.
+        User::factory()->create([
+            'email' => 'lupa.terpisah@example.com',
+            'password' => bcrypt('PasswordAsli123'),
+        ]);
+
+        for ($i = 0; $i < 3; $i++) {
+            $this->postJson('/api/login', [
+                'email' => 'lupa.terpisah@example.com',
+                'password' => 'salah-' . $i,
+            ])->assertStatus(401);
+        }
+
+        // Kuota lupa password sama sekali belum tersentuh, jadi permintaan
+        // pertama harus tetap dilayani.
+        $this->postJson('/api/forgot-password', ['email' => 'lupa.terpisah@example.com'])
+            ->assertSuccessful();
+
+        // Sebaliknya juga: memakai jatah lupa password sampai habis tidak
+        // boleh ikut mengunci endpoint login.
+        for ($i = 0; $i < 2; $i++) {
+            $this->postJson('/api/forgot-password', ['email' => 'lupa.terpisah@example.com'])
+                ->assertSuccessful();
+        }
+        $this->postJson('/api/forgot-password', ['email' => 'lupa.terpisah@example.com'])
+            ->assertStatus(429);
+
+        $this->postJson('/api/login', [
+            'email' => 'lupa.terpisah@example.com',
+            'password' => 'PasswordAsli123',
+        ])->assertStatus(200);
+    }
+
     public function test_reverse_geocode_dibatasi_dua_puluh_kali_per_menit(): void
     {
         // Layanan Nominatim/OSM gratis membatasi 1 permintaan per detik
