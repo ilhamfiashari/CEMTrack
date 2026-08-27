@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Laporan White-Box Testing — CEMTrack</title>
+  <style>
+    :root {
+      --ink: #17212b;
+      --muted: #5d6b78;
+      --line: #dbe3e8;
+      --paper: #ffffff;
+      --wash: #f3f7f5;
+      --green-900: #123d32;
+      --green-700: #19705a;
+      --green-500: #2ea67f;
+      --green-100: #dff4eb;
+      --critical: #9f1d2e;
+      --critical-bg: #fdecef;
+      --high: #b64b18;
+      --high-bg: #fff0e8;
+      --medium: #8a6500;
+      --medium-bg: #fff7d8;
+      --low: #38627a;
+      --low-bg: #eaf4fa;
+      --pass: #167354;
+      --pass-bg: #e6f6ef;
+      --shadow: 0 14px 35px rgba(18, 61, 50, .08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--wash);
+      font: 15px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: var(--green-700); }
+    code, .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+    code { padding: .12rem .35rem; border-radius: 5px; background: #edf2f1; font-size: .9em; }
+    .page { width: min(1180px, calc(100% - 32px)); margin: 0 auto 64px; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      margin: 24px 0 18px;
+      padding: 42px;
+      color: #fff;
+      border-radius: 24px;
+      background: linear-gradient(125deg, #0e3129 0%, #17634f 65%, #23916f 100%);
+      box-shadow: var(--shadow);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -90px;
+      top: -160px;
+      width: 420px;
+      height: 420px;
+      border: 62px solid rgba(255,255,255,.07);
+      border-radius: 50%;
+    }
+    .eyebrow { margin: 0 0 10px; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; opacity: .78; }
+    h1 { max-width: 750px; margin: 0; font-size: clamp(32px, 5vw, 56px); line-height: 1.08; letter-spacing: -.035em; }
+    .lead { max-width: 760px; margin: 18px 0 26px; font-size: 17px; color: rgba(255,255,255,.84); }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+    .hero-meta span { padding: 7px 11px; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; background: rgba(255,255,255,.08); font-size: 12px; }
+
+    .verdict {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(260px, .7fr);
+      gap: 18px;
+      margin: 18px 0;
+    }
+    .panel, section {
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--paper);
+      box-shadow: 0 6px 20px rgba(18,61,50,.035);
+    }
+    .panel h2, section h2 { margin-top: 0; }
+    .release-badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border-radius: 999px; color: var(--critical); background: var(--critical-bg); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .release-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .verdict-title { margin: 14px 0 6px; font-size: 26px; line-height: 1.25; letter-spacing: -.02em; }
+    .verdict p { margin-bottom: 0; color: var(--muted); }
+    .risk-count { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .risk-box { padding: 14px; border-radius: 12px; }
+    .risk-box strong { display: block; font-size: 26px; line-height: 1.1; }
+    .risk-box span { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .critical { color: var(--critical); background: var(--critical-bg); }
+    .high { color: var(--high); background: var(--high-bg); }
+    .medium { color: var(--medium); background: var(--medium-bg); }
+    .low { color: var(--low); background: var(--low-bg); }
+
+    .toc { display: flex; gap: 8px; overflow-x: auto; margin: 18px 0; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.76); }
+    .toc a { flex: 0 0 auto; padding: 7px 10px; border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 650; }
+    .toc a:hover { color: var(--green-900); background: var(--green-100); }
+    section { margin-top: 14px; }
+    h2 { font-size: 24px; line-height: 1.2; letter-spacing: -.02em; }
+    h3 { margin: 24px 0 8px; font-size: 17px; line-height: 1.35; }
+    .section-note { margin-top: -6px; color: var(--muted); }
+
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
+    .metric { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(180deg, #fff, #f9fbfa); }
+    .metric strong { display: block; color: var(--green-900); font-size: 28px; line-height: 1.1; letter-spacing: -.025em; }
+    .metric span { color: var(--muted); font-size: 12px; }
+
+    .table-wrap { overflow-x: auto; margin-top: 16px; border: 1px solid var(--line); border-radius: 13px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--green-900); background: #f4f8f6; font-size: 12px; letter-spacing: .045em; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    td small { display: block; margin-top: 3px; color: var(--muted); }
+    .status { display: inline-flex; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .status.pass { color: var(--pass); background: var(--pass-bg); }
+    .status.limit { color: var(--medium); background: var(--medium-bg); }
+
+    .coverage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+    .coverage-card { padding: 19px; border: 1px solid var(--line); border-radius: 14px; background: #fbfcfc; }
+    .coverage-card h3 { margin: 0; }
+    .coverage-card .big { margin: 13px 0 4px; font-size: 32px; font-weight: 800; line-height: 1; }
+    .bar { height: 8px; overflow: hidden; margin: 12px 0 8px; border-radius: 999px; background: #e5ece9; }
+    .bar span { display: block; height: 100%; border-radius: inherit; background: var(--green-500); }
+    .bar.warn span { background: #d49b12; }
+    .coverage-card p { margin-bottom: 0; color: var(--muted); font-size: 13px; }
+
+    .finding { margin-top: 14px; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+    .finding-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 11px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+    .finding-id { color: var(--muted); font: 700 12px/1 "SFMono-Regular", Consolas, monospace; }
+    .finding-head h3 { margin: 0; font-size: 16px; }
+    .severity { padding: 4px 8px; border-radius: 999px; font-size: 10px; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+    .severity.critical { color: var(--critical); background: var(--critical-bg); }
+    .severity.high { color: var(--high); background: var(--high-bg); }
+    .severity.medium { color: var(--medium); background: var(--medium-bg); }
+    .severity.low { color: var(--low); background: var(--low-bg); }
+    .finding-body { padding: 16px 18px; }
+    .finding-body p:first-child { margin-top: 0; }
+    .finding-body p:last-child { margin-bottom: 0; }
+    .evidence { margin: 12px 0; padding: 12px 14px; border-left: 3px solid var(--green-500); background: #f4f8f6; color: #33433e; }
+    .kv { display: grid; grid-template-columns: 120px 1fr; gap: 5px 14px; margin: 13px 0 0; }
+    .kv dt { color: var(--muted); font-size: 12px; font-weight: 750; text-transform: uppercase; }
+    .kv dd { margin: 0; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    ul, ol { padding-left: 21px; }
+    li + li { margin-top: 6px; }
+    .callout { padding: 16px 18px; border: 1px solid #badfce; border-radius: 12px; background: var(--pass-bg); }
+    .callout strong { color: var(--pass); }
+    .warning { border-color: #efd88c; background: var(--medium-bg); }
+    .warning strong { color: var(--medium); }
+    .command { display: block; margin: 8px 0; padding: 11px 13px; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: 9px; background: #f6f8f8; font-size: 12px; }
+    .doc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+    .doc-item { padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: #fafcfc; }
+    .doc-item span { display: block; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+    .doc-item strong { display: block; margin-top: 3px; color: var(--green-900); font-size: 14px; }
+    .path-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 13px 0; counter-reset: flow; }
+    .path-step { position: relative; padding: 13px 11px 13px 35px; border: 1px solid var(--line); border-radius: 10px; background: #fbfcfc; font-size: 12px; }
+    .path-step::before { counter-increment: flow; content: counter(flow); position: absolute; left: 10px; top: 12px; width: 18px; height: 18px; color: #fff; border-radius: 50%; background: var(--green-700); font-size: 10px; font-weight: 800; line-height: 18px; text-align: center; }
+    .test-id { white-space: nowrap; color: var(--green-900); font: 700 11px/1.4 "SFMono-Regular", Consolas, monospace; }
+    .actual-bad { color: var(--critical); font-weight: 700; }
+    .actual-good { color: var(--pass); font-weight: 700; }
+    .compact td, .compact th { padding: 9px 11px; }
+    .confidence { display: inline-flex; align-items: center; gap: 5px; }
+    .confidence::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .confidence.high-confidence { color: var(--pass); }
+    .confidence.medium-confidence { color: var(--medium); }
+    footer { padding: 8px 4px; color: var(--muted); font-size: 12px; text-align: center; }
+
+    @media (max-width: 850px) {
+      .verdict, .coverage-grid, .two-col { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .doc-grid, .path-flow { grid-template-columns: repeat(2, 1fr); }
+      .hero { padding: 30px 24px; }
+    }
+    @media (max-width: 520px) {
+      .page { width: min(100% - 20px, 1180px); }
+      .metrics { grid-template-columns: 1fr; }
+      .doc-grid, .path-flow { grid-template-columns: 1fr; }
+      .finding-head { grid-template-columns: 1fr auto; }
+      .finding-id { grid-column: 1 / -1; }
+      .kv { grid-template-columns: 1fr; }
+      section, .panel { padding: 21px; }
+    }
+    @media print {
+      @page { size: A4; margin: 13mm 11mm 15mm; }
+      body { background: #fff; font-size: 11px; }
+      .page { width: 100%; margin: 0; }
+      .hero { margin-top: 0; padding: 28px; box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .toc { display: none; }
+      section, .panel, .finding { box-shadow: none; break-inside: avoid; }
+      .finding-body { break-inside: avoid; }
+      a { color: inherit; text-decoration: none; }
+      .coverage-grid, .metrics { break-inside: avoid; }
+      .doc-grid, .path-flow { break-inside: avoid; }
+      thead { display: table-header-group; }
+      tr, .callout { break-inside: avoid; }
+      section { break-before: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">Quality Engineering · White-Box Assessment</p>
+      <h1>Laporan White-Box Testing CEMTrack</h1>
+      <p class="lead">Evaluasi control flow, branch dan boundary, otorisasi, data ownership, kontrak API, jalur kegagalan, serta coverage pada Laravel API, FastAPI inference service, dan Flutter client.</p>
+      <div class="hero-meta">
+        <span>27 Agustus 2026 · 16:01 WIB</span>
+        <span>Branch main · commit e060b1c</span>
+        <span>Lingkungan lokal terisolasi</span>
+        <span>MySQL production-equivalent</span>
+      </div>
+    </header>
+
+    <div class="verdict">
+      <div class="panel">
+        <span class="release-badge">Belum layak release tanpa perbaikan</span>
+        <h2 class="verdict-title">Regression suite hijau, tetapi dua jalur keamanan berhasil dieksploitasi lewat test probe.</h2>
+        <p>Seluruh suite utama lulus. Namun social login mempercayai identitas dari body request dan reset password menerima OTP terverifikasi yang telah kedaluwarsa. Kedua temuan ini harus menjadi release blocker. Coverage Flutter yang rendah juga menyisakan risiko regresi tinggi pada sebagian besar alur aplikasi.</p>
+      </div>
+      <div class="panel risk-count" aria-label="Ringkasan temuan per tingkat risiko">
+        <div class="risk-box critical"><strong>1</strong><span>Critical</span></div>
+        <div class="risk-box high"><strong>1</strong><span>High</span></div>
+        <div class="risk-box medium"><strong>3</strong><span>Medium</span></div>
+        <div class="risk-box low"><strong>3</strong><span>Low</span></div>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="Daftar isi">
+      <a href="#summary">Ringkasan</a>
+      <a href="#scope">Ruang lingkup</a>
+      <a href="#method">Metode</a>
+      <a href="#control-flow">Control flow</a>
+      <a href="#results">Hasil eksekusi</a>
+      <a href="#test-matrix">Test matrix</a>
+      <a href="#findings">Temuan</a>
+      <a href="#traceability">Traceability</a>
+      <a href="#coverage">Coverage gap</a>
+      <a href="#recommendation">Rekomendasi</a>
+      <a href="#appendix">Lampiran</a>
+    </nav>
+
+    <section id="summary">
+      <h2>Ringkasan eksekutif</h2>
+      <p class="section-note">Angka di bawah berasal dari eksekusi nyata pada workspace, bukan estimasi statis.</p>
+      <div class="metrics">
+        <div class="metric"><strong>270</strong><span>Automated test utama lulus</span></div>
+        <div class="metric"><strong>551</strong><span>Assertion backend lulus</span></div>
+        <div class="metric"><strong>100%</strong><span>Branch coverage AI service</span></div>
+        <div class="metric"><strong>7,05%</strong><span>Line coverage Flutter</span></div>
+      </div>
+      <div class="doc-grid" aria-label="Kontrol dokumen">
+        <div class="doc-item"><span>ID dokumen</span><strong>CEM-WBT-2026-08-27</strong></div>
+        <div class="doc-item"><span>Versi</span><strong>2.0 · Detailed</strong></div>
+        <div class="doc-item"><span>Basis source</span><strong>main · e060b1c</strong></div>
+        <div class="doc-item"><span>Keputusan</span><strong>Release blocked</strong></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Komponen</th><th>Hasil</th><th>Cakupan terukur</th><th>Penilaian</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Laravel API</td>
+              <td><strong>201 test, 551 assertion — lulus</strong><small>Naik dari baseline 187 test / 453 assertion.</small></td>
+              <td>50/50 route API dan 4/4 route web aplikasi dieksekusi minimal satu kali; branch kritis diuji berbasis skenario. Line coverage tidak tersedia karena PCOV/Xdebug tidak terpasang.</td>
+              <td><span class="status limit">Lulus bersyarat</span></td>
+            </tr>
+            <tr>
+              <td>FastAPI AI service</td>
+              <td><strong>13 test + 6 subtest — lulus</strong><small>Naik dari baseline 5 test + 2 subtest.</small></td>
+              <td>134/134 statement dan 14/14 branch: <strong>100%</strong>.</td>
+              <td><span class="status pass">Lulus</span></td>
+            </tr>
+            <tr>
+              <td>Flutter client</td>
+              <td><strong>56 test — lulus</strong><small><code>flutter analyze</code>: no issues found.</small></td>
+              <td>846/12.002 executable line: <strong>7,05%</strong>. Tanpa file generated: 709/10.941 atau 6,48%.</td>
+              <td><span class="status limit">Coverage rendah</span></td>
+            </tr>
+            <tr>
+              <td>Defect probes</td>
+              <td><strong>3/3 defect berhasil direproduksi</strong><small>Probe dibuat sementara dan telah dihapus dari regression suite.</small></td>
+              <td>Social auth bypass, OTP expiry bypass, dan pencarian plat admin.</td>
+              <td><span class="status limit">Temuan terbukti</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="scope">
+      <h2>Ruang lingkup dan batasan</h2>
+      <div class="two-col">
+        <div>
+          <h3>Termasuk</h3>
+          <ul>
+            <li>Controller, middleware, model, service, route, factory, migration, dan test Laravel.</li>
+            <li>Inference runtime LSTM/N-BEATS, scaler, request validator, internal-token guard, dan endpoint FastAPI.</li>
+            <li>Unit/widget test Flutter, model mapping, layout responsif, theme state, dan LCOV.</li>
+            <li>Positive path, negative path, validation boundary, authorization matrix, ownership, rate limit, exception path, dan integration contract.</li>
+            <li>Static analysis: PHP syntax, Pint pada file baru, Python compile, dan Flutter analyzer.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Tidak termasuk</h3>
+          <ul>
+            <li>Penetration test terhadap server produksi atau akun pengguna nyata.</li>
+            <li>Load/stress test, perangkat fisik, GPS sungguhan, Firebase sungguhan, dan pengiriman email eksternal.</li>
+            <li>Akurasi ilmiah model terhadap ground-truth dataset produksi; pengujian AI di sini menilai control flow, bentuk output, numerik, dan kontrak.</li>
+            <li>PHP line/branch coverage kuantitatif karena runtime tidak memiliki PCOV atau Xdebug. Laporan tidak mengarang angka pengganti.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout warning"><strong>Interpretasi penting:</strong> “semua test lulus” hanya berarti seluruh expectation saat ini terpenuhi. Tiga probe sengaja mengharapkan perilaku aktual yang rentan agar exploitability dapat dibuktikan; status pass pada probe tersebut adalah bukti defect, bukan bukti keamanan.</div>
+      <h3>Kriteria masuk dan keluar</h3>
+      <div class="table-wrap">
+        <table class="compact">
+          <thead><tr><th>Kriteria</th><th>Syarat</th><th>Hasil assessment</th></tr></thead>
+          <tbody>
+            <tr><td>Entry · buildable</td><td>Dependency tersedia, database test dapat diakses, route dapat di-bootstrap.</td><td><span class="status pass">Terpenuhi</span> Laravel, Python, dan Flutter dapat dijalankan.</td></tr>
+            <tr><td>Entry · isolation</td><td>Test tidak menyentuh layanan eksternal atau database produksi.</td><td><span class="status pass">Terpenuhi</span> HTTP Laravel dicegah/fake; MySQL memakai <code>cemtrack_test</code>.</td></tr>
+            <tr><td>Exit · regression</td><td>Seluruh test permanen lulus tanpa syntax/analyzer error.</td><td><span class="status pass">Terpenuhi</span> 270 test utama lulus.</td></tr>
+            <tr><td>Exit · security</td><td>Tidak ada critical/high finding terbuka.</td><td><span class="status limit">Tidak terpenuhi</span> WB-SEC-01 dan WB-SEC-02 masih terbuka.</td></tr>
+            <tr><td>Exit · coverage</td><td>Area risiko tinggi memiliki bukti branch/path yang memadai.</td><td><span class="status limit">Sebagian</span> AI penuh; backend berbasis skenario; Flutter masih rendah.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="method">
+      <h2>Metodologi white-box</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Teknik</th><th>Penerapan</th><th>Contoh jalur</th></tr></thead>
+          <tbody>
+            <tr><td>Control-flow &amp; basis path</td><td>Menelusuri setiap percabangan utama, early return, switch/match, loop, dan exception handler.</td><td>Login normal/social; role user/admin/superadmin; period daily/weekly/monthly/yearly; geocoding success/HTTP error/exception.</td></tr>
+            <tr><td>Condition &amp; boundary testing</td><td>Menguji batas nilai dan kombinasi boolean yang memengaruhi cabang.</td><td>Koordinat ±90/±180, 2.000 route points, password rules, tahun kendaraan, emisi nol, scaler dan tensor 24×23.</td></tr>
+            <tr><td>Data-flow testing</td><td>Melacak input dari request ke validation, query, mutation, dan response.</td><td><code>user_id</code> pemilik kendaraan, status kendaraan, OTP verified/used/expires_at, provider identity, route points.</td></tr>
+            <tr><td>Authorization &amp; ownership</td><td>Menguji matriks actor-resource-action dan jalur IDOR.</td><td>User biasa vs admin routes, superadmin-only role mutation, kendaraan/trip/notifikasi milik pengguna lain.</td></tr>
+            <tr><td>Contract &amp; integration</td><td>Memastikan bentuk payload dan error antarservice konsisten.</td><td>Laravel → FastAPI 24 timestep × 23 feature, internal token, AI failure → HTTP 503, Flutter JSON mapping.</td></tr>
+            <tr><td>Static verification</td><td>Memeriksa route registration, unreachable/redundant branch, inkonsistensi validator, lint, formatter, dan analyzer.</td><td>50 route API, 4 route web, pencarian kendaraan, Nominatim limiter, formatter angka.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Skala bukti dan confidence</h3>
+      <p><span class="confidence high-confidence"><strong>High confidence</strong></span> diberikan bila temuan direproduksi lewat HTTP/database assertion atau coverage instrumentasi. <span class="confidence medium-confidence"><strong>Medium confidence</strong></span> diberikan untuk temuan yang dibuktikan melalui control-flow dan konfigurasi, tetapi tidak memanggil provider eksternal. Severity mengukur dampak; confidence mengukur kekuatan bukti—keduanya tidak boleh disamakan.</p>
+    </section>
+
+    <section id="control-flow">
+      <h2>Inventaris kode dan analisis control flow</h2>
+      <p class="section-note">Hitungan “decision token” adalah indikator kompleksitas statis dari kemunculan <code>if</code>, <code>elseif</code>, <code>switch</code>, <code>match</code>, loop, dan <code>catch</code>; bukan nilai cyclomatic complexity formal.</p>
+      <div class="metrics">
+        <div class="metric"><strong>4.555</strong><span>Baris production PHP di app/</span></div>
+        <div class="metric"><strong>26</strong><span>File production PHP</span></div>
+        <div class="metric"><strong>50</strong><span>Route API terdaftar</span></div>
+        <div class="metric"><strong>4</strong><span>Route web aplikasi</span></div>
+      </div>
+      <div class="table-wrap">
+        <table class="compact">
+          <thead><tr><th>Unit kontrol</th><th>LOC</th><th>Decision token</th><th>Hot path / alasan prioritas</th><th>Bukti uji</th></tr></thead>
+          <tbody>
+            <tr><td><code>ChemTrackingController</code></td><td>1.224</td><td>70</td><td>Agregasi tanggal, ownership, kalkulasi gas, parsing durasi, recap, history.</td><td>Validation, ownership, journey, recap, metric unit, dan endpoint coverage.</td></tr>
+            <tr><td><code>AdminController</code></td><td>1.035</td><td>53</td><td>Dashboard multi-period, role/status/delete policy, user metrics.</td><td>Access-control, dashboard, metrics, user trip/log, dan invalid period.</td></tr>
+            <tr><td><code>AuthController</code></td><td>557</td><td>41</td><td>Token issuance, social identity, email verification, OTP, password mutation.</td><td>Auth API, journey, rate-limit, web auth, plus 2 defect probes.</td></tr>
+            <tr><td><code>PredictionController</code></td><td>423</td><td>15</td><td>Feature bins, lag/rolling, min-max scaling, HTTP contract ke AI.</td><td>Raw report, mocked inference, failure 503, model contract.</td></tr>
+            <tr><td><code>AdminVehicleController</code></td><td>292</td><td>12</td><td>Filter/sort/status/update/delete dan kalkulasi metrik per kendaraan.</td><td>Lifecycle test lengkap dan probe pencarian plat.</td></tr>
+            <tr><td><code>VehicleController</code></td><td>203</td><td>10</td><td>CRUD, file upload branch, validation, dan ownership.</td><td>Validation, ownership, journey; upload-file branch belum diberi coverage kuantitatif.</td></tr>
+            <tr><td><code>GeocodingService</code></td><td>67</td><td>4</td><td>External HTTP, fallback chain, failure containment.</td><td>4 unit test: POI, address, empty/non-2xx, exception.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Route inventory per controller</h3>
+      <div class="table-wrap">
+        <table class="compact">
+          <thead><tr><th>Modul route</th><th>Jumlah</th><th>Guard utama</th><th>Level eksekusi</th></tr></thead>
+          <tbody>
+            <tr><td>Authentication</td><td>9</td><td>Throttle publik / Sanctum untuk logout-profile-password</td><td>Positive, validation, unauthorized, throttle, dan defect probe.</td></tr>
+            <tr><td>Admin users/dashboard</td><td>8</td><td>Sanctum + admin; role mutation + superadmin</td><td>Role matrix, data metrics, not-found, forbidden, positive.</td></tr>
+            <tr><td>Admin vehicles</td><td>6</td><td>Sanctum + admin</td><td>List/detail/trips/status/update/delete.</td></tr>
+            <tr><td>Chem tracking/history</td><td>6</td><td>Sanctum + ownership query</td><td>Store/detail/history/recap/summary/detail.</td></tr>
+            <tr><td>Vehicle pengguna</td><td>5</td><td>Sanctum + ownership checks</td><td>List/create/show/edit/delete.</td></tr>
+            <tr><td>FAQ</td><td>5</td><td>Read: Sanctum; mutation: admin</td><td>Read/create/edit/delete/reorder.</td></tr>
+            <tr><td>Notification</td><td>3</td><td>Sanctum + relation milik user</td><td>List/count/mark-read termasuk foreign resource.</td></tr>
+            <tr><td>About + insight</td><td>4</td><td>Read: Sanctum; publish: admin</td><td>Empty/current state, validation, publish, read-back.</td></tr>
+            <tr><td>AI report</td><td>2</td><td>Sanctum + admin + internal AI token</td><td>Raw/formatted, forbidden, success, downstream failure.</td></tr>
+            <tr><td>Geocoding</td><td>1</td><td>Sanctum + throttle</td><td>Validation, success via fake, rate-limit.</td></tr>
+            <tr><td>User closure</td><td>1</td><td>Sanctum</td><td>Unauthorized path dan authenticated user response.</td></tr>
+          </tbody>
+          <tfoot><tr><th>Total</th><th>50</th><th colspan="2">Seluruh route menerima minimal satu request dalam suite; kedalaman cabang berbeda per modul.</th></tr></tfoot>
+        </table>
+      </div>
+
+      <h3>Data-flow keamanan yang ditelusuri</h3>
+      <div class="path-flow">
+        <div class="path-step"><strong>Input</strong><br>Body/query/header/token dari client.</div>
+        <div class="path-step"><strong>Gate</strong><br>Validation, throttle, Sanctum, middleware role.</div>
+        <div class="path-step"><strong>Mutation/query</strong><br>User scoping, state OTP, model update, external call.</div>
+        <div class="path-step"><strong>Observable result</strong><br>Status HTTP, JSON, database, mail/HTTP fake.</div>
+      </div>
+    </section>
+
+    <section id="results">
+      <h2>Hasil eksekusi terukur</h2>
+      <div class="coverage-grid">
+        <article class="coverage-card">
+          <h3>Laravel</h3>
+          <div class="big">201 / 201</div>
+          <div class="bar"><span style="width:100%" aria-hidden="true">&#8203;</span></div>
+          <p>Seluruh unit, feature, journey, validation, ownership, rate-limit, content, web auth, vehicle management, dan geocoding test lulus dalam 4,48 detik.</p>
+        </article>
+        <article class="coverage-card">
+          <h3>AI service</h3>
+          <div class="big">100%</div>
+          <div class="bar"><span style="width:100%" aria-hidden="true">&#8203;</span></div>
+          <p>134 statement dan 14 branch tercakup penuh. Kedua model menghasilkan output finite; validation dan token guard melewati semua jalur.</p>
+        </article>
+        <article class="coverage-card">
+          <h3>Flutter</h3>
+          <div class="big">7,05%</div>
+          <div class="bar warn"><span style="width:7.05%" aria-hidden="true">&#8203;</span></div>
+          <p>56 test lulus, tetapi 11.156 dari 12.002 executable line belum dieksekusi. Analyzer tidak menemukan issue statis.</p>
+        </article>
+      </div>
+
+      <h3>Test baru yang ditambahkan</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>File</th><th>Tambahan cakupan</th><th>Hasil</th></tr></thead>
+          <tbody>
+            <tr><td><code>backend/tests/Feature/WhiteBoxEndpointCoverageTest.php</code></td><td>Content CRUD/validation, FAQ reorder, profile, notification list, history, vehicle-history summary/detail, admin vehicle lifecycle, resend verification, email verification, signed password reset.</td><td>10 test, 92 assertion lulus.</td></tr>
+            <tr><td><code>backend/tests/Unit/GeocodingServiceTest.php</code></td><td>Prioritas POI, address fallback, empty response, non-2xx, dan transport exception.</td><td>4 test, 6 assertion lulus.</td></tr>
+            <tr><td><code>ai-service/tests/test_api_contract.py</code></td><td>Health contract, model allowlist, tensor boundaries, feature-width validator, dual-fuel dispatch, scaler, extreme sigmoid.</td><td>8 test baru; total AI 13 test + 6 subtest.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="test-matrix">
+      <h2>Matriks test-case terperinci</h2>
+      <p class="section-note">Satu baris dapat mewakili beberapa variasi data-provider/subtest. Kolom “hasil” mencatat hasil aktual assessment, bukan status yang diasumsikan dari source.</p>
+
+      <h3>Backend Laravel — autentikasi dan keamanan</h3>
+      <div class="table-wrap">
+        <table class="compact">
+          <thead><tr><th>ID</th><th>Unit/jalur</th><th>Input/kondisi</th><th>Expected aman</th><th>Hasil aktual</th></tr></thead>
+          <tbody>
+            <tr><td class="test-id">WB-TC-AUTH-01</td><td>Register · happy path</td><td>Identity unik, password valid + confirmation.</td><td>201, user role tetap <code>user</code>, token belum diterbitkan.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-AUTH-02</td><td>Register · validation</td><td>Email/username duplikat, password pendek atau confirmation mismatch.</td><td>422 dan tidak ada user tambahan.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-AUTH-03</td><td>Register · mass assignment</td><td>Body menyisipkan <code>role=superadmin</code>.</td><td>Role dari client diabaikan.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-AUTH-04</td><td>Login normal</td><td>Password benar/salah, unverified, inactive.</td><td>Token hanya untuk kredensial benar + verified + active.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-AUTH-05</td><td>Social login identity</td><td><code>auth_type</code> arbitrary, email social existing, provider ID palsu.</td><td>401 tanpa provider-signed token; binding tidak berubah.</td><td class="actual-bad">Fail · WB-SEC-01</td></tr>
+            <tr><td class="test-id">WB-TC-AUTH-06</td><td>Social login inactive</td><td>Social user <code>is_active=false</code>.</td><td>403/401; Sanctum token tidak dibuat.</td><td class="actual-bad">Fail · token diterbitkan</td></tr>
+            <tr><td class="test-id">WB-TC-AUTH-07</td><td>Throttle isolation</td><td>Login/register/forgot berulang dari signature sama.</td><td>429 sesuai limit dan bucket antarendpoint terpisah.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-OTP-01</td><td>OTP request/verify</td><td>OTP salah, benar, expired, tidak ada record.</td><td>Hanya OTP benar dan belum expired menjadi verified.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-OTP-02</td><td>OTP reset/reuse</td><td>Verified unused OTP dipakai dua kali.</td><td>Pemakaian pertama sukses, kedua ditolak.</td><td class="actual-good">Pass sequential</td></tr>
+            <tr><td class="test-id">WB-TC-OTP-03</td><td>OTP expiry at mutation</td><td>Record <code>verified=true</code>, <code>expires_at&lt;now</code>.</td><td>422; password tidak berubah.</td><td class="actual-bad">Fail · WB-SEC-02</td></tr>
+            <tr><td class="test-id">WB-TC-WEB-01</td><td>Email verification link</td><td>Invalid, expired, missing user, valid encrypted token.</td><td>Pesan sesuai jalur; hanya token valid memverifikasi user.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-WEB-02</td><td>Signed reset page</td><td>Unsigned URL, signed URL, invalid encrypted token.</td><td>Unsigned 403; signed form tampil; invalid mutation ditolak.</td><td class="actual-good">Pass</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Backend Laravel — authorization, ownership, dan bisnis</h3>
+      <div class="table-wrap">
+        <table class="compact">
+          <thead><tr><th>ID</th><th>Area</th><th>Cabang yang dibedakan</th><th>Oracle/assertion utama</th><th>Hasil</th></tr></thead>
+          <tbody>
+            <tr><td class="test-id">WB-TC-ACL-01</td><td>Admin middleware</td><td>Guest, user, admin, superadmin.</td><td>401/403/2xx sesuai actor.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-ACL-02</td><td>Role mutation</td><td>Admin mencoba promote; superadmin promote/demote; target superadmin.</td><td>Hanya superadmin dapat mengubah user/admin; superadmin target immutable.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-ACL-03</td><td>Status/delete user</td><td>User, peer admin, superadmin, self-delete.</td><td>Policy target diterapkan dan state DB sesuai.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-IDOR-01</td><td>Vehicle ownership</td><td>Show/edit/delete kendaraan sendiri vs orang lain vs ID hilang.</td><td>2xx/403/404 dan tidak ada foreign mutation.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-IDOR-02</td><td>Trip ownership</td><td>Show/store dengan vehicle/trip orang lain.</td><td>Foreign resource tidak dapat dibaca/disimpan.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-IDOR-03</td><td>Notification ownership</td><td>Count/list/mark-read own vs foreign trip.</td><td>Scope relation user membatasi data dan mutation.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-VAL-01</td><td>Tracking boundaries</td><td>Negative/oversized distance, speed, gas; time order; route &gt;2.000; bad lat/lng.</td><td>422 pada setiap field invalid; valid full route 201.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-CALC-01</td><td>Emission calculations</td><td>Null/zero, five efficiency bands, duration malformed/valid, percent divide-zero.</td><td>Nilai eksak sesuai branch formula.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-RECAP-01</td><td>Daily recap</td><td>Empty, fuel split, active-day average, GWP, filter, sort tie, max five.</td><td>JSON shape stabil dan agregat eksak.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-HIST-01</td><td>History</td><td>Daily, monthly, invalid period; owner/foreign vehicle; search/date/pagination.</td><td>Period benar, foreign 404, invalid 400, pagination konsisten.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-ADMVEH-01</td><td>Admin vehicle lifecycle</td><td>Filter/sort/detail/trips/status/update/delete/not-found.</td><td>Response list/detail dan DB mutation sesuai.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-ADMVEH-02</td><td>Search plate</td><td><code>q=9876</code> hanya cocok pada <code>plate_number</code>.</td><td>Kendaraan ditemukan.</td><td class="actual-bad">Fail · WB-FUNC-03</td></tr>
+            <tr><td class="test-id">WB-TC-GEO-01</td><td>Geocoding service</td><td>POI, road fallback, empty, non-2xx, exception.</td><td>Nama paling spesifik atau null; exception tertahan.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-AIINT-01</td><td>Laravel → AI</td><td>Admin/user/guest; AI 200/500; LSTM/N-BEATS.</td><td>24×23 request, token internal, mapped result atau 503.</td><td class="actual-good">Pass</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>AI service dan Flutter</h3>
+      <div class="table-wrap">
+        <table class="compact">
+          <thead><tr><th>ID</th><th>Target</th><th>Variasi jalur</th><th>Assertion</th><th>Hasil</th></tr></thead>
+          <tbody>
+            <tr><td class="test-id">WB-TC-AI-01</td><td>Internal token guard</td><td>Server token kosong; client token kosong/salah/benar.</td><td>503 fail-closed; 401 invalid; valid diterima.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-AI-02</td><td>Request schema</td><td>Model LSTM/N-BEATS/CNN; timestep 23/24/25; feature 22/23.</td><td>Hanya allowlist dan tensor 24×23 diterima.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-AI-03</td><td>Sigmoid</td><td>-1000, 0, +1000 mengeksekusi dua branch stabil numerik.</td><td>Finite dan mendekati 0, 0.5, 1.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-AI-04</td><td>Inference engines</td><td>LSTM dan tiga N-BEATS stack.</td><td>Shape (3,), seluruh nilai finite.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-AI-05</td><td>Recursive forecast</td><td>48 recursive step, bensin dan diesel.</td><td>Daily arrays 48, actual arrays 24, totals konsisten bentuk.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-FE-01</td><td>Theme state</td><td>Light/dark/system dan rebuild dengan/ tanpa BlocBuilder.</td><td>Warna/instance berubah hanya pada jalur reaktif.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-FE-02</td><td>Responsive widgets</td><td>320/360 px mobile dan desktop; angka/teks panjang.</td><td>Tidak overflow, wrap/ellipsis sesuai kontrak.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-FE-03</td><td>Trip model mapping</td><td>Full JSON, int→double, null/missing route, invalid time.</td><td>Parsing tidak crash; entity dan <code>hasRoute</code> benar.</td><td class="actual-good">Pass</td></tr>
+            <tr><td class="test-id">WB-TC-FE-04</td><td>Uncovered application flow</td><td>Mayoritas BLoC/repository/datasource/screen.</td><td>Coverage memadai untuk confidence release.</td><td class="actual-bad">Gap · 7,05%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="findings">
+      <h2>Temuan terverifikasi</h2>
+      <p class="section-note">Urutan berdasarkan risiko. Nomor baris mengacu pada source saat assessment.</p>
+
+      <article class="finding">
+        <div class="finding-head">
+          <span class="finding-id">WB-SEC-01</span>
+          <h3>Social login dapat dipalsukan dan mengabaikan status akun nonaktif</h3>
+          <span class="severity critical">Critical</span>
+        </div>
+        <div class="finding-body">
+          <p>Semua nilai <code>auth_type</code> selain literal <code>normal</code> masuk ke cabang social login. Server menerima <code>email</code>, <code>provider</code>, dan <code>provider_id</code> langsung dari client tanpa memverifikasi ID token/signature ke provider. Untuk social user yang sudah ada, <code>provider_id</code> ditimpa lalu token Sanctum diterbitkan. Cabang ini juga tidak memeriksa <code>is_active</code>.</p>
+          <div class="evidence"><strong>Bukti dinamis:</strong> probe membuat social user dengan <code>is_active=false</code>, mengirim provider palsu dan provider ID berbeda. Response tetap 2xx dengan <code>access_token</code>, dan database berubah ke provider ID milik probe.</div>
+          <h3>Langkah reproduksi terisolasi</h3>
+          <div class="path-flow">
+            <div class="path-step">Buat user social existing dengan password null, provider ID asli, dan <code>is_active=false</code>.</div>
+            <div class="path-step">POST <code>/api/login</code> memakai <code>auth_type</code> arbitrary, email user, provider dan provider ID palsu.</div>
+            <div class="path-step">Controller masuk cabang <code>else</code>, menemukan email, lalu menjalankan <code>update(provider, provider_id)</code>.</div>
+            <div class="path-step">Amati HTTP 2xx + <code>access_token</code>; reload model menunjukkan provider ID telah berubah.</div>
+          </div>
+          <div class="table-wrap">
+            <table class="compact">
+              <thead><tr><th>Checkpoint</th><th>Expected</th><th>Actual</th></tr></thead>
+              <tbody>
+                <tr><td>Authenticity provider</td><td>Server memverifikasi signed ID token dan audience/issuer.</td><td class="actual-bad">Tidak ada token provider yang diminta atau diverifikasi.</td></tr>
+                <tr><td>Account binding</td><td>Provider subject tersimpan harus cocok dan immutable tanpa re-auth.</td><td class="actual-bad"><code>provider_id</code> ditimpa dari request.</td></tr>
+                <tr><td>Account state</td><td>User inactive ditolak sebelum token issuance.</td><td class="actual-bad">Sanctum token tetap diterbitkan.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <dl class="kv">
+            <dt>Lokasi</dt><dd><code>backend/app/Http/Controllers/Api/AuthController.php:225</code>, <code>:239</code>, <code>:250</code>, <code>:280</code></dd>
+            <dt>Klasifikasi</dt><dd>CWE-287 Improper Authentication; OWASP Identification and Authentication Failures.</dd>
+            <dt>Confidence</dt><dd><span class="confidence high-confidence">High — HTTP response dan database mutation teramati.</span></dd>
+            <dt>Dampak</dt><dd>Account takeover pada akun social, bypass penonaktifan akun, pemalsuan identitas provider.</dd>
+            <dt>Perbaikan</dt><dd>Terima dan verifikasi Google/Facebook ID token di server; allowlist <code>auth_type</code>/<code>provider</code>; cocokkan provider subject yang tersimpan; jangan overwrite binding tanpa re-auth; cek <code>is_active</code> tepat sebelum semua penerbitan token.</dd>
+          </dl>
+        </div>
+      </article>
+
+      <article class="finding">
+        <div class="finding-head">
+          <span class="finding-id">WB-SEC-02</span>
+          <h3>OTP terverifikasi tetap dapat dipakai setelah kedaluwarsa</h3>
+          <span class="severity high">High</span>
+        </div>
+        <div class="finding-body">
+          <p><code>verifyOtp()</code> memeriksa <code>expires_at</code>, tetapi <code>resetPasswordWithOtp()</code> hanya mencari record dengan <code>verified=true</code> dan <code>used=false</code>. Tidak ada pemeriksaan ulang masa berlaku ketika password benar-benar diubah.</p>
+          <div class="evidence"><strong>Bukti dinamis:</strong> record OTP dibuat dengan <code>verified=true</code>, <code>used=false</code>, dan <code>expires_at</code> satu menit di masa lalu. Endpoint reset merespons sukses dan hash password pengguna berubah.</div>
+          <h3>Langkah reproduksi terisolasi</h3>
+          <div class="path-flow">
+            <div class="path-step">Siapkan user dan record OTP dengan <code>verified=true</code>, <code>used=false</code>.</div>
+            <div class="path-step">Atur <code>expires_at</code> satu menit di masa lalu dan <code>created_at</code> 16 menit lalu.</div>
+            <div class="path-step">POST <code>/api/reset-password-otp</code> dengan email dan password baru yang kuat.</div>
+            <div class="path-step">Amati HTTP 2xx; <code>Hash::check</code> membuktikan password baru tersimpan.</div>
+          </div>
+          <div class="table-wrap">
+            <table class="compact"><thead><tr><th>State gate</th><th>Expected</th><th>Actual</th></tr></thead><tbody>
+              <tr><td><code>verified</code></td><td>Harus true.</td><td class="actual-good">Diperiksa.</td></tr>
+              <tr><td><code>used</code></td><td>Harus false.</td><td class="actual-good">Diperiksa.</td></tr>
+              <tr><td><code>expires_at</code></td><td>Harus lebih besar dari waktu sekarang.</td><td class="actual-bad">Tidak diperiksa saat mutation.</td></tr>
+              <tr><td>Atomicity</td><td>Consume OTP dan update password satu transaction.</td><td class="actual-bad">Operasi terpisah tanpa row lock.</td></tr>
+            </tbody></table>
+          </div>
+          <dl class="kv">
+            <dt>Lokasi</dt><dd><code>backend/app/Http/Controllers/Api/AuthController.php:402</code>–<code>:431</code></dd>
+            <dt>Klasifikasi</dt><dd>CWE-640 Weak Password Recovery Mechanism; expired authorization state accepted.</dd>
+            <dt>Confidence</dt><dd><span class="confidence high-confidence">High — reset dan perubahan hash direproduksi.</span></dd>
+            <dt>Dampak</dt><dd>Jendela reset password efektif tidak terbatas setelah OTP sempat diverifikasi, sampai record dipakai atau dibersihkan.</dd>
+            <dt>Perbaikan</dt><dd>Tambahkan <code>where('expires_at', '&gt;', now())</code>; lakukan select-for-update, update password, dan mark-used dalam satu transaction; invalidasi OTP lama dan token login setelah reset.</dd>
+          </dl>
+        </div>
+      </article>
+
+      <article class="finding">
+        <div class="finding-head">
+          <span class="finding-id">WB-FUNC-03</span>
+          <h3>Pencarian kendaraan admin tidak mencari nomor plat</h3>
+          <span class="severity medium">Medium</span>
+        </div>
+        <div class="finding-body">
+          <p>Dokumentasi fungsi menyatakan filter nama/plat, tetapi query hanya menggunakan <code>vehicle_name LIKE</code>.</p>
+          <div class="evidence"><strong>Bukti dinamis:</strong> kendaraan dengan plat <code>BE 9876 PROBE</code> tidak muncul saat <code>GET /api/admin/vehicles?q=9876</code>; response sukses tetapi <code>data</code> kosong.</div>
+          <div class="table-wrap"><table class="compact"><thead><tr><th>Fixture</th><th>Query</th><th>Expected</th><th>Actual</th></tr></thead><tbody><tr><td>Nama “Nama Tidak Cocok”; plat “BE 9876 PROBE”.</td><td><code>q=9876</code></td><td>1 kendaraan.</td><td class="actual-bad">0 kendaraan.</td></tr><tr><td>Nama “Mobil White Box”.</td><td><code>q=White</code></td><td>1 kendaraan.</td><td class="actual-good">1 kendaraan.</td></tr></tbody></table></div>
+          <dl class="kv"><dt>Lokasi</dt><dd><code>backend/app/Http/Controllers/Api/AdminVehicleController.php:204</code>–<code>:209</code></dd><dt>Confidence</dt><dd><span class="confidence high-confidence">High — response count direproduksi.</span></dd><dt>Perbaikan</dt><dd>Kelompokkan <code>where vehicle_name LIKE ... OR plate_number LIKE ...</code> dan tambahkan regression test khusus plat.</dd></dl>
+        </div>
+      </article>
+
+      <article class="finding">
+        <div class="finding-head">
+          <span class="finding-id">WB-OPS-04</span>
+          <h3>Rate limiter geocoding tidak memenuhi limit global 1 request/detik</h3>
+          <span class="severity medium">Medium</span>
+        </div>
+        <div class="finding-body">
+          <p>Kode menyebut batas Nominatim maksimal 1 request/detik untuk seluruh aplikasi. Route justru membatasi 20 request/menit per user; beberapa user dapat berjalan bersamaan, dan reverse-geocode dari <code>ChemTrackingController::store()</code> tidak melalui limiter route tersebut.</p>
+          <div class="evidence"><strong>Bukti control-flow:</strong> limiter berada hanya di <code>GET /api/geocode/reverse</code>, sedangkan service yang sama dipanggil langsung dua kali dari penyimpanan trip (start/end coordinate).</div>
+          <dl class="kv"><dt>Lokasi</dt><dd><code>backend/routes/api.php:64</code>–<code>:78</code>; <code>ChemTrackingController.php:64</code>–<code>:77</code></dd><dt>Confidence</dt><dd><span class="confidence medium-confidence">Medium — control-flow terkonfirmasi; provider eksternal tidak dibebani saat test.</span></dd><dt>Dampak</dt><dd>Risiko throttling atau pemblokiran IP server oleh provider eksternal.</dd><dt>Perbaikan</dt><dd>Gunakan limiter/cache global di service layer atau antrean tunggal dengan interval ≥1 detik; cache koordinat yang sama.</dd></dl>
+        </div>
+      </article>
+
+      <article class="finding">
+        <div class="finding-head">
+          <span class="finding-id">WB-COV-05</span>
+          <h3>Coverage Flutter terlalu rendah untuk menjamin alur aplikasi</h3>
+          <span class="severity medium">Medium</span>
+        </div>
+        <div class="finding-body">
+          <p>Hanya 846 dari 12.002 executable line yang tersentuh. Banyak BLoC, repository, remote datasource, authentication screens, vehicle flows, notification, FAQ, dan weekly report berada pada 0–1% coverage.</p>
+          <div class="evidence"><strong>Bukti LCOV:</strong> total 7,05%; ketika file generated dikeluarkan, 709/10.941 line atau 6,48%.</div>
+          <dl class="kv"><dt>Confidence</dt><dd><span class="confidence high-confidence">High — LCOV instrumented result.</span></dd><dt>Dampak</dt><dd>Regresi pada state transition, error mapping, navigation, dan network failure dapat lolos walau 56 test saat ini hijau.</dd><dt>Perbaikan</dt><dd>Prioritaskan BLoC/usecase/repository auth, tracking, vehicle, notification, dan admin; tetapkan CI gate bertahap 20% → 40% → 60% pada non-generated code.</dd></dl>
+        </div>
+      </article>
+
+      <article class="finding">
+        <div class="finding-head">
+          <span class="finding-id">WB-FUNC-06</span>
+          <h3>Pemilihan record “latest” tidak deterministik saat timestamp sama</h3>
+          <span class="severity low">Low</span>
+        </div>
+        <div class="finding-body">
+          <p><code>EmissionInsight::latest()-&gt;first()</code> hanya mengurutkan <code>created_at</code>. Dua insert dalam detik yang sama dapat memiliki timestamp identik; test sempat membaca record seed lama segera setelah admin menerbitkan record baru.</p>
+          <div class="evidence"><strong>Bukti dinamis:</strong> POST insight berhasil dan row count bertambah, tetapi GET berikutnya mengembalikan insight seed lama karena tie pada <code>created_at</code>.</div>
+          <dl class="kv"><dt>Lokasi</dt><dd><code>backend/app/Http/Controllers/Api/EmissionInsightController.php:20</code>; pola serupa di <code>AboutController.php:16</code></dd><dt>Confidence</dt><dd><span class="confidence high-confidence">High — POST sukses, row bertambah, GET membaca row lama.</span></dd><dt>Perbaikan</dt><dd>Tambahkan tie-breaker <code>orderByDesc('created_at')-&gt;orderByDesc('id')</code>, atau perlakukan konten sebagai singleton yang di-update.</dd></dl>
+        </div>
+      </article>
+
+      <article class="finding">
+        <div class="finding-head">
+          <span class="finding-id">WB-CODE-07</span>
+          <h3>Formatter angka menempelkan “K” tanpa membagi 1.000</h3>
+          <span class="severity low">Low</span>
+        </div>
+        <div class="finding-body">
+          <p>Nilai 1.500 diformat menjadi <code>1500.0K</code>, bukan <code>1.5K</code>. Regression test lama sudah mendokumentasikan defect ini. Dampak saat ini tertutupi karena caller meng-cast string kembali menjadi float.</p>
+          <dl class="kv"><dt>Lokasi</dt><dd><code>backend/app/Http/Controllers/Api/AdminController.php:1027</code>–<code>:1033</code>; <code>backend/tests/Unit/AdminMetricsTest.php:138</code>–<code>:159</code></dd><dt>Confidence</dt><dd><span class="confidence high-confidence">High — unit test mengunci output aktual 1500.0K.</span></dd><dt>Perbaikan</dt><dd>Bagi nilai dengan 1.000 sebelum formatting, atau kembalikan nilai numerik dan lakukan presentation formatting hanya di Flutter.</dd></dl>
+        </div>
+      </article>
+
+      <article class="finding">
+        <div class="finding-head">
+          <span class="finding-id">WB-VALID-08</span>
+          <h3>Dashboard menerima period tidak valid sebagai request sukses</h3>
+          <span class="severity low">Low</span>
+        </div>
+        <div class="finding-body">
+          <p><code>GET /api/admin/dashboard?period=entahlah</code> tetap dilayani, dan test lama secara eksplisit mengunci perilaku ini. Controller tidak melakukan validation allowlist sebelum masuk ke fallback period.</p>
+          <dl class="kv"><dt>Lokasi</dt><dd><code>backend/app/Http/Controllers/Api/AdminController.php:21</code> dan <code>backend/tests/Feature/AdminDashboardTest.php:160</code></dd><dt>Confidence</dt><dd><span class="confidence high-confidence">High — endpoint test mengharapkan dan menerima 2xx.</span></dd><dt>Dampak</dt><dd>Kontrak API ambigu, data period dapat salah dilabeli, dan kesalahan client tersembunyi.</dd><dt>Perbaikan</dt><dd>Validasi period dengan allowlist dan response 422; ubah test menjadi regression test yang mengharapkan rejection.</dd></dl>
+        </div>
+      </article>
+    </section>
+
+    <section id="traceability">
+      <h2>Traceability jalur kritis</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Area</th><th>Jalur yang dieksekusi</th><th>Status</th><th>Risiko tersisa</th></tr></thead>
+          <tbody>
+            <tr><td>Registrasi &amp; login normal</td><td>Valid/invalid field, duplicate identity, wrong password, unverified, inactive, success, login log, token/logout.</td><td><span class="status pass">Pass</span></td><td>Rendah untuk cabang yang diuji.</td></tr>
+            <tr><td>Social login</td><td>Existing social account, arbitrary auth type/provider/provider ID, inactive account.</td><td><span class="status limit">Defect</span></td><td>Critical — WB-SEC-01.</td></tr>
+            <tr><td>Password &amp; OTP</td><td>Forgot, wrong OTP, verify, reuse, strength, old password, signed link, invalid token, expired verified OTP.</td><td><span class="status limit">Defect</span></td><td>High — WB-SEC-02.</td></tr>
+            <tr><td>Authorization admin</td><td>User/admin/superadmin matrix, FAQ mutation, role/status/delete guard, superadmin protection.</td><td><span class="status pass">Pass</span></td><td>Route middleware terverifikasi.</td></tr>
+            <tr><td>Ownership</td><td>Vehicle show/edit/delete, trip detail/store, notification read/count, vehicle history summary/detail.</td><td><span class="status pass">Pass</span></td><td>Query scope user berjalan sesuai expectation.</td></tr>
+            <tr><td>Tracking &amp; recap</td><td>Boundaries, route points, geocoding, daily recap, gas/fuel split, filters, ordering, summary/detail.</td><td><span class="status pass">Pass</span></td><td>PHP line coverage belum terukur.</td></tr>
+            <tr><td>Admin vehicle</td><td>List, detail, filter, sort asc, status true/false path, trip list, update, delete, not-found.</td><td><span class="status limit">Partial</span></td><td>Search by plate gagal — WB-FUNC-03.</td></tr>
+            <tr><td>AI inference</td><td>LSTM/N-BEATS, sigmoid ± branch, scaler, 24×23 input, recursive 48 step, token guard, service failure.</td><td><span class="status pass">Pass</span></td><td>Akurasi model terhadap ground truth di luar scope.</td></tr>
+            <tr><td>Flutter presentation</td><td>Theme rebuild, responsive report/admin UI, summary cards, weekly stats, trip model parsing.</td><td><span class="status limit">Partial</span></td><td>Mayoritas app flow belum tersentuh.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="coverage">
+      <h2>Coverage gap dan residual risk</h2>
+      <div class="two-col">
+        <div>
+          <h3>Flutter — prioritas test berikutnya</h3>
+          <ol>
+            <li>Authentication BLoC/repository/datasource: login normal/social, inactive, refresh/logout, error mapping.</li>
+            <li>Tracking session dan GPS lifecycle: permission denied, pause/resume, background, retry, duplicate submission.</li>
+            <li>Vehicle CRUD dan ownership-facing UI: validation, failed upload, empty/error/loading state.</li>
+            <li>Notification, FAQ, profile, password, weekly report, dan admin user/vehicle management.</li>
+            <li>Repository contract tests untuk timeout, 401, 403, 422, 429, 500, dan malformed JSON.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Backend — coverage kuantitatif</h3>
+          <p>Endpoint coverage telah ditutup, tetapi endpoint coverage tidak sama dengan line/branch coverage. Controller terbesar—<code>ChemTrackingController</code> (1.224 baris) dan <code>AdminController</code> (1.035 baris)—memiliki banyak subbranch tanggal dan agregasi.</p>
+          <p>Pasang PCOV atau Xdebug di CI lalu jalankan PHPUnit dengan coverage. Target awal yang realistis:</p>
+          <ul>
+            <li>≥80% line dan ≥70% branch untuk auth, middleware, ownership, OTP, dan service.</li>
+            <li>≥70% line untuk controller agregasi/report.</li>
+            <li>100% route memiliki positive, validation, unauthorized/forbidden, dan not-found path yang relevan.</li>
+          </ul>
+        </div>
+      </div>
+      <h3>Distribusi line coverage Flutter — sampel file utama</h3>
+      <div class="table-wrap">
+        <table class="compact">
+          <thead><tr><th>Source file</th><th>Hit / found</th><th>Coverage</th><th>Interpretasi</th></tr></thead>
+          <tbody>
+            <tr><td><code>weekly_stats_grid.dart</code></td><td>68 / 68</td><td>100%</td><td>Render data/empty/long-text dan narrow screen kuat.</td></tr>
+            <tr><td><code>report_summary_grid_widget.dart</code></td><td>59 / 59</td><td>100%</td><td>Mobile/desktop layout tercakup.</td></tr>
+            <tr><td><code>emission_summary_card.dart</code></td><td>48 / 48</td><td>100%</td><td>Gas values, overflow, light/dark tercakup.</td></tr>
+            <tr><td><code>summary_card_widget.dart</code></td><td>44 / 44</td><td>100%</td><td>Trend up/down/flat dan semantic color tercakup.</td></tr>
+            <tr><td><code>trip_detail_model.dart</code></td><td>22 / 22</td><td>100%</td><td>Mapping utama dan null compatibility tercakup.</td></tr>
+            <tr><td><code>admin_report_widget.dart</code></td><td>33 / 35</td><td>94,29%</td><td>Risiko rendah pada widget report utama.</td></tr>
+            <tr><td><code>prediction_trend_widget.dart</code></td><td>125 / 143</td><td>87,41%</td><td>Mayoritas chart path tercakup.</td></tr>
+            <tr><td><code>theme_cubit.dart</code></td><td>6 / 25</td><td>24,00%</td><td>Getter/rebuild diuji, lifecycle/persistence belum penuh.</td></tr>
+            <tr><td><code>admin_repository_impl.dart</code></td><td>4 / 104</td><td>3,85%</td><td>Hanya jalur AI tertentu; error/network mapping dominan belum diuji.</td></tr>
+            <tr><td><code>auth_bloc.dart</code></td><td>0 / 94</td><td>0%</td><td>State transition autentikasi belum memiliki bukti eksekusi.</td></tr>
+            <tr><td><code>dashboard_bloc.dart</code></td><td>0 / 86</td><td>0%</td><td>Tracking dashboard state belum diuji.</td></tr>
+            <tr><td><code>vehicle_history_summary_screen.dart</code></td><td>0 / 87</td><td>0%</td><td>Loading/empty/error/success UI belum diuji.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warning"><strong>Residual risk statement:</strong> coverage total didominasi sekumpulan widget report yang kuat, sedangkan flow autentikasi, tracking, dan repository jaringan—area dengan perubahan state dan failure mode terbanyak—masih hampir tidak terukur. Karena itu angka 56 test tidak boleh dipakai sebagai pengganti coverage.</div>
+    </section>
+
+    <section id="recommendation">
+      <h2>Urutan rekomendasi</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Prioritas</th><th>Aksi</th><th>Acceptance criteria</th></tr></thead>
+          <tbody>
+            <tr><td>P0 · sebelum release</td><td>Perbaiki social authentication dan cek <code>is_active</code> pada satu titik sebelum token issuance.</td><td>Token provider palsu ditolak 401; provider subject tidak bisa ditimpa; akun inactive ditolak pada normal dan social login.</td></tr>
+            <tr><td>P0 · sebelum release</td><td>Perbaiki expiry dan atomicity OTP reset.</td><td>OTP expired selalu 422; dua request paralel hanya satu sukses; OTP ditandai used dalam transaction.</td></tr>
+            <tr><td>P1</td><td>Perbaiki pencarian plat dan limiter geocoding global.</td><td>Query nama/plat lulus; throughput eksternal tidak pernah melebihi 1 req/detik dari seluruh aplikasi.</td></tr>
+            <tr><td>P1</td><td>Naikkan Flutter coverage pada auth/tracking/vehicle/network error.</td><td>CI LCOV non-generated ≥20% fase pertama dan terus dinaikkan.</td></tr>
+            <tr><td>P2</td><td>Stabilkan latest-content query, validation period, dan formatter angka.</td><td>Tie timestamp memilih ID terbaru; invalid period 422; 1500 → 1.5K atau tetap numerik.</td></tr>
+            <tr><td>P2</td><td>Aktifkan PCOV/Xdebug di CI.</td><td>Report line/branch backend dihasilkan dan gate gagal saat coverage turun.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Regression test yang wajib ditambahkan saat perbaikan</h3>
+      <div class="table-wrap">
+        <table class="compact">
+          <thead><tr><th>Finding</th><th>Test perbaikan minimum</th><th>Pass condition</th></tr></thead>
+          <tbody>
+            <tr><td class="test-id">WB-SEC-01</td><td>Invalid/missing provider token; wrong audience/issuer; subject mismatch; inactive social user; provider-binding mutation attempt.</td><td>Semua ditolak tanpa token Sanctum dan tanpa perubahan database.</td></tr>
+            <tr><td class="test-id">WB-SEC-02</td><td>Expired-before-verify, expired-after-verify, already-used, concurrent double-reset.</td><td>Hanya satu fresh verified OTP dapat mengubah password tepat satu kali.</td></tr>
+            <tr><td class="test-id">WB-FUNC-03</td><td>Search exact/partial/case-varied vehicle name dan plate number.</td><td>Nama atau plat cocok; unrelated vehicle tidak muncul.</td></tr>
+            <tr><td class="test-id">WB-OPS-04</td><td>Concurrent geocode calls dari endpoint langsung dan trip store.</td><td>Mock clock membuktikan dispatch global tidak melebihi 1 req/detik.</td></tr>
+            <tr><td class="test-id">WB-FUNC-06</td><td>Dua content row dengan <code>created_at</code> identik.</td><td>ID terbesar/row terakhir selalu dipilih.</td></tr>
+            <tr><td class="test-id">WB-CODE-07</td><td>999,9; 1.000; 1.500; 20.041,69; nilai negatif.</td><td>Kontrak numerik/presentation eksplisit dan konsisten.</td></tr>
+            <tr><td class="test-id">WB-VALID-08</td><td>Every valid period + missing + arbitrary period.</td><td>Valid 2xx; arbitrary 422 dengan error field.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Release gate setelah remediasi</h3>
+      <ol>
+        <li>WB-SEC-01 dan WB-SEC-02 ditutup dengan code review dan negative regression test permanen.</li>
+        <li>Seluruh 201 backend test lama plus test remediasi lulus pada MySQL.</li>
+        <li>AI tetap 100% statement/branch; Flutter analyzer bersih dan coverage non-generated tidak menurun.</li>
+        <li>Defect probe lama dibalik menjadi secure expectation dan terbukti gagal pada commit lama, lulus pada commit perbaikan.</li>
+      </ol>
+    </section>
+
+    <section id="appendix">
+      <h2>Lampiran teknis</h2>
+      <h3>Lingkungan</h3>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th>Backend</th><td>PHP 8.5.9 · Laravel 13.5.0 · PHPUnit 12.5.23 · MySQL 26.7.0</td></tr>
+            <tr><th>AI</th><td>Python 3.11.0 · pytest 9.1.1 · Coverage.py 7.15.4</td></tr>
+            <tr><th>Frontend</th><td>Flutter 3.41.7 stable · Dart 3.11.5 · DevTools 2.54.2</td></tr>
+            <tr><th>Source</th><td>Branch <code>main</code> · commit awal assessment <code>e060b1c</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Inventaris test dan artefak</h3>
+      <div class="table-wrap">
+        <table class="compact">
+          <thead><tr><th>Kelompok</th><th>File test</th><th>Test utama</th><th>Artefak/bukti</th></tr></thead>
+          <tbody>
+            <tr><td>Laravel</td><td>16</td><td>201</td><td>Console result 551 assertion; feature/unit source.</td></tr>
+            <tr><td>AI service</td><td>3</td><td>13 + 6 subtest</td><td>Coverage.py statement/branch report.</td></tr>
+            <tr><td>Flutter</td><td>8</td><td>56</td><td><code>coverage/lcov.info</code> dan analyzer output.</td></tr>
+            <tr><td>Defect probe sementara</td><td>1, kemudian dihapus</td><td>3</td><td>HTTP/DB assertions dicatat pada finding detail.</td></tr>
+            <tr><td>Final report</td><td colspan="2"><code>report_whitebox.html</code></td><td>HTML mandiri + PDF A4 16 halaman.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Perintah verifikasi</h3>
+      <span class="command mono">cd backend &amp;&amp; php artisan test --compact</span>
+      <span class="command mono">cd backend &amp;&amp; ./vendor/bin/pint --test tests/Feature/WhiteBoxEndpointCoverageTest.php tests/Unit/GeocodingServiceTest.php</span>
+      <span class="command mono">cd ai-service &amp;&amp; .venv/bin/python -m coverage run --branch -m pytest -q &amp;&amp; .venv/bin/python -m coverage report -m --include='app/*'</span>
+      <span class="command mono">cd frontend &amp;&amp; /Users/ilhamfirmanashari/Downloads/Baru/flutter/bin/flutter test --coverage</span>
+      <span class="command mono">cd frontend &amp;&amp; /Users/ilhamfirmanashari/Downloads/Baru/flutter/bin/flutter analyze</span>
+
+      <h3>Integritas hasil</h3>
+      <ul>
+        <li>HTTP eksternal Laravel diblokir dan di-fake selama test; tidak ada request test ke Nominatim atau AI service nyata.</li>
+        <li>Backend memakai database <code>cemtrack_test</code> pada engine MySQL yang sama dengan konfigurasi pengujian proyek.</li>
+        <li>Defect probe disimpan hanya selama eksekusi dan kemudian dihapus. Tiga test permanen baru hanya mengunci perilaku yang diinginkan, bukan kerentanan.</li>
+        <li>File coverage biner sementara AI telah dihapus; LCOV Flutter dipertahankan di folder coverage yang memang sudah tersedia.</li>
+      </ul>
+    </section>
+
+    <footer>
+      CEMTrack White-Box Test Report v2.0 · dibuat dari eksekusi lokal pada 27 Agustus 2026 · HTML mandiri dan PDF A4.
+    </footer>
+  </main>
+</body>
+</html>
