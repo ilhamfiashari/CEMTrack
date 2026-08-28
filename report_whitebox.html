@@ -82,7 +82,7 @@
       box-shadow: 0 6px 20px rgba(18,61,50,.035);
     }
     .panel h2, section h2 { margin-top: 0; }
-    .release-badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border-radius: 999px; color: var(--critical); background: var(--critical-bg); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .release-badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border-radius: 999px; color: var(--pass); background: var(--pass-bg); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
     .release-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
     .verdict-title { margin: 14px 0 6px; font-size: 26px; line-height: 1.25; letter-spacing: -.02em; }
     .verdict p { margin-bottom: 0; color: var(--muted); }
@@ -209,7 +209,8 @@
       <p class="lead">Evaluasi control flow, branch dan boundary, otorisasi, data ownership, kontrak API, jalur kegagalan, serta coverage pada Laravel API, FastAPI inference service, dan Flutter client.</p>
       <div class="hero-meta">
         <span>27 Agustus 2026 · 16:01 WIB</span>
-        <span>Branch main · commit e060b1c</span>
+        <span>Addendum retest · 28 Agustus 2026 · 20:04 WIB</span>
+        <span>Branch main · commit 55f6a8d</span>
         <span>Lingkungan lokal terisolasi</span>
         <span>MySQL production-equivalent</span>
       </div>
@@ -217,13 +218,13 @@
 
     <div class="verdict">
       <div class="panel">
-        <span class="release-badge">Belum layak release tanpa perbaikan</span>
-        <h2 class="verdict-title">Regression suite hijau, tetapi dua jalur keamanan berhasil dieksploitasi lewat test probe.</h2>
-        <p>Seluruh suite utama lulus. Namun social login mempercayai identitas dari body request dan reset password menerima OTP terverifikasi yang telah kedaluwarsa. Kedua temuan ini harus menjadi release blocker. Coverage Flutter yang rendah juga menyisakan risiko regresi tinggi pada sebagian besar alur aplikasi.</p>
+        <span class="release-badge">Pass with follow-up</span>
+        <h2 class="verdict-title">Release blocker keamanan telah ditutup; kapasitas 200 pengguna masih perlu ditingkatkan.</h2>
+        <p>Social login dan OTP reset telah diperbaiki, dilindungi 7 regression test baru, dan dideploy. Seluruh suite functional/API hijau. Pada retest 200 VU tidak ada HTTP error, tetapi p95 4,07 detik melewati SLO 3 detik sehingga performance tetap menjadi tindak lanjut.</p>
       </div>
       <div class="panel risk-count" aria-label="Ringkasan temuan per tingkat risiko">
-        <div class="risk-box critical"><strong>1</strong><span>Critical</span></div>
-        <div class="risk-box high"><strong>1</strong><span>High</span></div>
+        <div class="risk-box critical"><strong>0</strong><span>Critical terbuka</span></div>
+        <div class="risk-box high"><strong>0</strong><span>High terbuka</span></div>
         <div class="risk-box medium"><strong>3</strong><span>Medium</span></div>
         <div class="risk-box low"><strong>3</strong><span>Low</span></div>
       </div>
@@ -240,6 +241,7 @@
       <a href="#traceability">Traceability</a>
       <a href="#coverage">Coverage gap</a>
       <a href="#recommendation">Rekomendasi</a>
+      <a href="#retest">Retest 28 Agustus</a>
       <a href="#appendix">Lampiran</a>
     </nav>
 
@@ -247,16 +249,16 @@
       <h2>Ringkasan eksekutif</h2>
       <p class="section-note">Angka di bawah berasal dari eksekusi nyata pada workspace, bukan estimasi statis.</p>
       <div class="metrics">
-        <div class="metric"><strong>270</strong><span>Automated test utama lulus</span></div>
-        <div class="metric"><strong>551</strong><span>Assertion backend lulus</span></div>
+        <div class="metric"><strong>277</strong><span>Automated test utama lulus</span></div>
+        <div class="metric"><strong>580</strong><span>Assertion backend lulus</span></div>
         <div class="metric"><strong>100%</strong><span>Branch coverage AI service</span></div>
         <div class="metric"><strong>7,05%</strong><span>Line coverage Flutter</span></div>
       </div>
       <div class="doc-grid" aria-label="Kontrol dokumen">
         <div class="doc-item"><span>ID dokumen</span><strong>CEM-WBT-2026-08-27</strong></div>
-        <div class="doc-item"><span>Versi</span><strong>2.0 · Detailed</strong></div>
-        <div class="doc-item"><span>Basis source</span><strong>main · e060b1c</strong></div>
-        <div class="doc-item"><span>Keputusan</span><strong>Release blocked</strong></div>
+        <div class="doc-item"><span>Versi</span><strong>2.1 · Retest</strong></div>
+        <div class="doc-item"><span>Basis source</span><strong>main · 55f6a8d</strong></div>
+        <div class="doc-item"><span>Keputusan</span><strong>Pass with follow-up</strong></div>
       </div>
       <div class="table-wrap">
         <table>
@@ -264,9 +266,9 @@
           <tbody>
             <tr>
               <td>Laravel API</td>
-              <td><strong>201 test, 551 assertion — lulus</strong><small>Naik dari baseline 187 test / 453 assertion.</small></td>
+              <td><strong>208 test, 580 assertion — lulus</strong><small>Termasuk 7 security regression test / 29 assertion baru.</small></td>
               <td>50/50 route API dan 4/4 route web aplikasi dieksekusi minimal satu kali; branch kritis diuji berbasis skenario. Line coverage tidak tersedia karena PCOV/Xdebug tidak terpasang.</td>
-              <td><span class="status limit">Lulus bersyarat</span></td>
+              <td><span class="status pass">Lulus</span></td>
             </tr>
             <tr>
               <td>FastAPI AI service</td>
@@ -322,8 +324,8 @@
           <tbody>
             <tr><td>Entry · buildable</td><td>Dependency tersedia, database test dapat diakses, route dapat di-bootstrap.</td><td><span class="status pass">Terpenuhi</span> Laravel, Python, dan Flutter dapat dijalankan.</td></tr>
             <tr><td>Entry · isolation</td><td>Test tidak menyentuh layanan eksternal atau database produksi.</td><td><span class="status pass">Terpenuhi</span> HTTP Laravel dicegah/fake; MySQL memakai <code>cemtrack_test</code>.</td></tr>
-            <tr><td>Exit · regression</td><td>Seluruh test permanen lulus tanpa syntax/analyzer error.</td><td><span class="status pass">Terpenuhi</span> 270 test utama lulus.</td></tr>
-            <tr><td>Exit · security</td><td>Tidak ada critical/high finding terbuka.</td><td><span class="status limit">Tidak terpenuhi</span> WB-SEC-01 dan WB-SEC-02 masih terbuka.</td></tr>
+            <tr><td>Exit · regression</td><td>Seluruh test permanen lulus tanpa syntax/analyzer error.</td><td><span class="status pass">Terpenuhi</span> 277 test utama lulus.</td></tr>
+            <tr><td>Exit · security</td><td>Tidak ada critical/high finding terbuka.</td><td><span class="status pass">Terpenuhi</span> WB-SEC-01 dan WB-SEC-02 telah diremediasi dan diuji ulang.</td></tr>
             <tr><td>Exit · coverage</td><td>Area risiko tinggi memiliki bukti branch/path yang memadai.</td><td><span class="status limit">Sebagian</span> AI penuh; backend berbasis skenario; Flutter masih rendah.</td></tr>
           </tbody>
         </table>
@@ -408,9 +410,9 @@
       <div class="coverage-grid">
         <article class="coverage-card">
           <h3>Laravel</h3>
-          <div class="big">201 / 201</div>
+          <div class="big">208 / 208</div>
           <div class="bar"><span style="width:100%" aria-hidden="true">&#8203;</span></div>
-          <p>Seluruh unit, feature, journey, validation, ownership, rate-limit, content, web auth, vehicle management, dan geocoding test lulus dalam 4,48 detik.</p>
+          <p>Seluruh unit, feature, journey, validation, ownership, rate-limit, content, web auth, vehicle management, security regression, dan geocoding test lulus dengan 580 assertion dalam 4,99 detik.</p>
         </article>
         <article class="coverage-card">
           <h3>AI service</h3>
@@ -508,7 +510,7 @@
 
     <section id="findings">
       <h2>Temuan terverifikasi</h2>
-      <p class="section-note">Urutan berdasarkan risiko. Nomor baris mengacu pada source saat assessment.</p>
+      <p class="section-note">Urutan berdasarkan risiko saat assessment awal. Nomor baris mengacu pada source saat assessment; status remediasi terbaru ditandai di setiap finding terkait.</p>
 
       <article class="finding">
         <div class="finding-head">
@@ -517,6 +519,7 @@
           <span class="severity critical">Critical</span>
         </div>
         <div class="finding-body">
+          <div class="callout"><strong>Status 28 Agustus: resolved dan deployed.</strong> Server kini hanya menerima auth type allowlist, memverifikasi Google ID token, memakai verified claims, menolak account mismatch/inactive, dan tidak mempercayai identity dari body.</div>
           <p>Semua nilai <code>auth_type</code> selain literal <code>normal</code> masuk ke cabang social login. Server menerima <code>email</code>, <code>provider</code>, dan <code>provider_id</code> langsung dari client tanpa memverifikasi ID token/signature ke provider. Untuk social user yang sudah ada, <code>provider_id</code> ditimpa lalu token Sanctum diterbitkan. Cabang ini juga tidak memeriksa <code>is_active</code>.</p>
           <div class="evidence"><strong>Bukti dinamis:</strong> probe membuat social user dengan <code>is_active=false</code>, mengirim provider palsu dan provider ID berbeda. Response tetap 2xx dengan <code>access_token</code>, dan database berubah ke provider ID milik probe.</div>
           <h3>Langkah reproduksi terisolasi</h3>
@@ -553,6 +556,7 @@
           <span class="severity high">High</span>
         </div>
         <div class="finding-body">
+          <div class="callout"><strong>Status 28 Agustus: resolved dan deployed.</strong> Expiry diperiksa kembali saat mutation, record dikunci dalam transaction, OTP hanya dapat dipakai sekali, dan session lama dicabut.</div>
           <p><code>verifyOtp()</code> memeriksa <code>expires_at</code>, tetapi <code>resetPasswordWithOtp()</code> hanya mencari record dengan <code>verified=true</code> dan <code>used=false</code>. Tidak ada pemeriksaan ulang masa berlaku ketika password benar-benar diubah.</p>
           <div class="evidence"><strong>Bukti dinamis:</strong> record OTP dibuat dengan <code>verified=true</code>, <code>used=false</code>, dan <code>expires_at</code> satu menit di masa lalu. Endpoint reset merespons sukses dan hash password pengguna berubah.</div>
           <h3>Langkah reproduksi terisolasi</h3>
@@ -665,8 +669,8 @@
           <thead><tr><th>Area</th><th>Jalur yang dieksekusi</th><th>Status</th><th>Risiko tersisa</th></tr></thead>
           <tbody>
             <tr><td>Registrasi &amp; login normal</td><td>Valid/invalid field, duplicate identity, wrong password, unverified, inactive, success, login log, token/logout.</td><td><span class="status pass">Pass</span></td><td>Rendah untuk cabang yang diuji.</td></tr>
-            <tr><td>Social login</td><td>Existing social account, arbitrary auth type/provider/provider ID, inactive account.</td><td><span class="status limit">Defect</span></td><td>Critical — WB-SEC-01.</td></tr>
-            <tr><td>Password &amp; OTP</td><td>Forgot, wrong OTP, verify, reuse, strength, old password, signed link, invalid token, expired verified OTP.</td><td><span class="status limit">Defect</span></td><td>High — WB-SEC-02.</td></tr>
+            <tr><td>Social login</td><td>Invalid auth type/token, verified claims, body mismatch, inactive account, provider binding.</td><td><span class="status pass">Resolved</span></td><td>Critical WB-SEC-01 ditutup oleh 5 regression test.</td></tr>
+            <tr><td>Password &amp; OTP</td><td>Forgot, wrong/expired/reused OTP, transaction, token revocation, strength, signed link.</td><td><span class="status pass">Resolved</span></td><td>High WB-SEC-02 ditutup oleh 2 regression test.</td></tr>
             <tr><td>Authorization admin</td><td>User/admin/superadmin matrix, FAQ mutation, role/status/delete guard, superadmin protection.</td><td><span class="status pass">Pass</span></td><td>Route middleware terverifikasi.</td></tr>
             <tr><td>Ownership</td><td>Vehicle show/edit/delete, trip detail/store, notification read/count, vehicle history summary/detail.</td><td><span class="status pass">Pass</span></td><td>Query scope user berjalan sesuai expectation.</td></tr>
             <tr><td>Tracking &amp; recap</td><td>Boundaries, route points, geocoding, daily recap, gas/fuel split, filters, ordering, summary/detail.</td><td><span class="status pass">Pass</span></td><td>PHP line coverage belum terukur.</td></tr>
@@ -731,8 +735,8 @@
         <table>
           <thead><tr><th>Prioritas</th><th>Aksi</th><th>Acceptance criteria</th></tr></thead>
           <tbody>
-            <tr><td>P0 · sebelum release</td><td>Perbaiki social authentication dan cek <code>is_active</code> pada satu titik sebelum token issuance.</td><td>Token provider palsu ditolak 401; provider subject tidak bisa ditimpa; akun inactive ditolak pada normal dan social login.</td></tr>
-            <tr><td>P0 · sebelum release</td><td>Perbaiki expiry dan atomicity OTP reset.</td><td>OTP expired selalu 422; dua request paralel hanya satu sukses; OTP ditandai used dalam transaction.</td></tr>
+            <tr><td>P0 · selesai</td><td>Social authentication memverifikasi Google ID token dan memeriksa <code>is_active</code> sebelum token issuance.</td><td><span class="status pass">Terpenuhi</span> Invalid token/mismatch/inactive ditolak; verified claims dipakai sebagai identity.</td></tr>
+            <tr><td>P0 · selesai</td><td>Expiry dan atomicity OTP reset telah diperbaiki.</td><td><span class="status pass">Terpenuhi</span> Expired/reused OTP ditolak; fresh OTP dikonsumsi sekali dalam transaction.</td></tr>
             <tr><td>P1</td><td>Perbaiki pencarian plat dan limiter geocoding global.</td><td>Query nama/plat lulus; throughput eksternal tidak pernah melebihi 1 req/detik dari seluruh aplikasi.</td></tr>
             <tr><td>P1</td><td>Naikkan Flutter coverage pada auth/tracking/vehicle/network error.</td><td>CI LCOV non-generated ≥20% fase pertama dan terus dinaikkan.</td></tr>
             <tr><td>P2</td><td>Stabilkan latest-content query, validation period, dan formatter angka.</td><td>Tie timestamp memilih ID terbaru; invalid period 422; 1500 → 1.5K atau tetap numerik.</td></tr>
@@ -757,11 +761,62 @@
       </div>
       <h3>Release gate setelah remediasi</h3>
       <ol>
-        <li>WB-SEC-01 dan WB-SEC-02 ditutup dengan code review dan negative regression test permanen.</li>
-        <li>Seluruh 201 backend test lama plus test remediasi lulus pada MySQL.</li>
+        <li>WB-SEC-01 dan WB-SEC-02 telah ditutup dengan code review dan negative regression test permanen.</li>
+        <li>Seluruh 208 backend test termasuk test remediasi lulus pada MySQL.</li>
         <li>AI tetap 100% statement/branch; Flutter analyzer bersih dan coverage non-generated tidak menurun.</li>
         <li>Defect probe lama dibalik menjadi secure expectation dan terbukti gagal pada commit lama, lulus pada commit perbaikan.</li>
       </ol>
+    </section>
+
+    <section id="retest">
+      <h2>Addendum retest · performance, functional, dan Postman API</h2>
+      <p class="section-note">Dieksekusi 28 Agustus 2026 pada source/deployment <code>55f6a8d</code>. Addendum ini memperbarui hasil tiga area yang diminta; bagian white-box sebelumnya tetap dipertahankan sebagai snapshot historis assessment awal.</p>
+
+      <h3>Keputusan terbaru</h3>
+      <div class="callout warning"><strong>Pass with performance follow-up.</strong> Functional dan API contract regression lulus 100%. Pada 200 virtual users tidak ada HTTP error atau 5xx, tetapi p95 4,07 detik melewati SLO retest 3 detik sehingga k6 menghentikan pengujian secara otomatis.</div>
+
+      <h3>Functional regression</h3>
+      <div class="table-wrap">
+        <table class="compact">
+          <thead><tr><th>Suite</th><th>Hasil</th><th>Assertion</th><th>Durasi</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Laravel Feature</td><td>145 / 145</td><td>512 / 512</td><td>4,10 detik</td><td><span class="status pass">Pass</span></td></tr>
+            <tr><td>Laravel keseluruhan</td><td>208 / 208</td><td>580 / 580</td><td>4,99 detik</td><td><span class="status pass">Pass</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Batas interpretasi:</strong> 92 skenario manual User/Admin pada infografik lama tidak dapat diklaim sebagai rerun karena artefak test case dan hasil per langkah tidak tersedia di repository. Bukti terbaru yang reproducible adalah 145 feature test di atas.</p>
+
+      <h3>Postman API regression</h3>
+      <div class="table-wrap">
+        <table class="compact">
+          <thead><tr><th>Mode</th><th>Request</th><th>Assertion</th><th>Gagal</th><th>Rata-rata</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Unauthenticated contract</td><td>50 / 50</td><td>150 / 150</td><td>0</td><td>35 ms</td><td><span class="status pass">Pass</span></td></tr>
+            <tr><td>Authenticated user + role guard</td><td>50 / 50</td><td>150 / 150</td><td>0</td><td>57 ms</td><td><span class="status pass">Pass</span></td></tr>
+            <tr><td><strong>Total retest</strong></td><td><strong>100 / 100</strong></td><td><strong>300 / 300</strong></td><td><strong>0</strong></td><td>—</td><td><span class="status pass">Pass</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Koleksi saat ini memuat 50 request dan 49 pasangan method-endpoint unik. Runner retest menambahkan tiga assertion per request: status sesuai kontrak, tidak ada 5xx, dan content type JSON. Ditemukan debt pada artefak koleksi sumber: sembilan structured URL tidak konsisten dengan nilai <code>raw</code>, payload social login masih memakai <code>auth_type=social_media</code>, assertion permanen belum tertanam, dan beberapa ID bergantung urutan. Runner menormalkan kondisi tersebut pada sandbox tanpa mengubah data production.</p>
+
+      <h3>Performance test bertahap · production read-only</h3>
+      <div class="table-wrap">
+        <table class="compact">
+          <thead><tr><th>Virtual users</th><th>Durasi efektif</th><th>Request</th><th>Error</th><th>p50</th><th>p95</th><th>p99</th><th>Throughput</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>5</td><td>15 detik</td><td>71</td><td>0%</td><td>119 ms</td><td>398 ms</td><td>527 ms</td><td>4,22 req/detik</td><td><span class="status pass">Pass</span></td></tr>
+            <tr><td>50</td><td>30 detik</td><td>1.220</td><td>0%</td><td>214 ms</td><td>541 ms</td><td>817 ms</td><td>38,64 req/detik</td><td><span class="status pass">Pass</span></td></tr>
+            <tr><td>200</td><td>±12 detik · auto-abort</td><td>486</td><td>0%</td><td>3,25 detik</td><td>4,07 detik</td><td>4,32 detik</td><td>40,54 req/detik</td><td><span class="status limit">SLO gagal</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Workload memakai 10 endpoint GET terautentikasi yang read-only dengan think time satu detik. Pada 200 VU throughput hanya naik sekitar 4,9% dari tahap 50 VU walau concurrency naik 4×; waktu tunggu justru melonjak. Ini menunjukkan saturation/queueing di sekitar 40 request/detik untuk workload ini.</p>
+      <p>Dibanding baseline infografik lama, p50 keseluruhan berubah dari 3,5 menjadi 3,25 detik dan p95 dari 8,5 menjadi 4,07 detik. Perbandingan ini hanya indikatif karena skrip k6 lama tidak tersedia dan workload retest tidak membebani login—endpoint login kini dibatasi 5 request/menit per IP. Setelah auto-abort, service Nginx/PHP-FPM tetap aktif, HTTPS 200, 5xx = 0, <code>production.ERROR</code> = 0, dan load server pulih dari 6,59 ke 0,44.</p>
+
+      <h3>Artefak reproducibility</h3>
+      <span class="command mono">backend/postman/prepare_contract_regression.cjs</span>
+      <span class="command mono">backend/tests/Performance/read_only_api.js</span>
     </section>
 
     <section id="appendix">
@@ -773,7 +828,7 @@
             <tr><th>Backend</th><td>PHP 8.5.9 · Laravel 13.5.0 · PHPUnit 12.5.23 · MySQL 26.7.0</td></tr>
             <tr><th>AI</th><td>Python 3.11.0 · pytest 9.1.1 · Coverage.py 7.15.4</td></tr>
             <tr><th>Frontend</th><td>Flutter 3.41.7 stable · Dart 3.11.5 · DevTools 2.54.2</td></tr>
-            <tr><th>Source</th><td>Branch <code>main</code> · commit awal assessment <code>e060b1c</code></td></tr>
+            <tr><th>Source</th><td>Branch <code>main</code> · assessment awal <code>e060b1c</code> · remediasi/retest <code>55f6a8d</code></td></tr>
           </tbody>
         </table>
       </div>
@@ -783,11 +838,11 @@
         <table class="compact">
           <thead><tr><th>Kelompok</th><th>File test</th><th>Test utama</th><th>Artefak/bukti</th></tr></thead>
           <tbody>
-            <tr><td>Laravel</td><td>16</td><td>201</td><td>Console result 551 assertion; feature/unit source.</td></tr>
+            <tr><td>Laravel</td><td>16</td><td>208</td><td>Console result 580 assertion; feature/unit source.</td></tr>
             <tr><td>AI service</td><td>3</td><td>13 + 6 subtest</td><td>Coverage.py statement/branch report.</td></tr>
             <tr><td>Flutter</td><td>8</td><td>56</td><td><code>coverage/lcov.info</code> dan analyzer output.</td></tr>
             <tr><td>Defect probe sementara</td><td>1, kemudian dihapus</td><td>3</td><td>HTTP/DB assertions dicatat pada finding detail.</td></tr>
-            <tr><td>Final report</td><td colspan="2"><code>report_whitebox.html</code></td><td>HTML mandiri + PDF A4 16 halaman.</td></tr>
+            <tr><td>Final report</td><td colspan="2"><code>report_whitebox.html</code></td><td>HTML mandiri + PDF A4 17 halaman.</td></tr>
           </tbody>
         </table>
       </div>
@@ -809,7 +864,7 @@
     </section>
 
     <footer>
-      CEMTrack White-Box Test Report v2.0 · dibuat dari eksekusi lokal pada 27 Agustus 2026 · HTML mandiri dan PDF A4.
+      CEMTrack White-Box Test Report v2.1 · assessment 27 Agustus 2026 + addendum retest 28 Agustus 2026 · HTML mandiri dan PDF A4.
     </footer>
   </main>
 </body>
