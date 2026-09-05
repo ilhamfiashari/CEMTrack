@@ -383,19 +383,11 @@ class AdminController extends Controller
 
         } elseif ($period === 'monthly') {
 
-            $currentMonth = $date->month;
-
-            if ($currentMonth <= 3) {
-                $startMonth = 1;
-                $endMonth = 3;
-            } else {
-                $startMonth = $currentMonth - 2;
-                $endMonth = $currentMonth;
-            }
-
-            for ($month = $startMonth; $month <= $endMonth; $month++) {
-
-                $monthStart = $date->copy()->month($month)->startOfMonth();
+            // 3 bulan terakhir, rolling relatif ke sekarang (bukan "bulan
+            // ke-N dalam tahun ini") supaya bulan berjalan selalu ikut
+            // masuk walau baru masuk awal tahun.
+            for ($i = 2; $i >= 0; $i--) {
+                $monthStart = $date->copy()->startOfMonth()->subMonths($i);
                 $monthEnd = $monthStart->copy()->endOfMonth();
 
                 $chartData['labels'][] = $monthStart->translatedFormat('F Y');
@@ -411,27 +403,14 @@ class AdminController extends Controller
 
         } else {
 
-            // weekly
-            $currentWeek = $date->weekOfMonth;
-
-            if ($currentWeek <= 3) {
-                $startWeek = 1;
-                $endWeek = 3;
-            } else {
-                $startWeek = $currentWeek - 2;
-                $endWeek = $currentWeek;
-            }
-
-            for ($week = $startWeek; $week <= $endWeek; $week++) {
-
-                $weekStart = $date->copy()
-                    ->startOfMonth()
-                    ->startOfWeek()
-                    ->addWeeks($week - 1);
-
+            // weekly: 3 minggu terakhir, rolling relatif ke sekarang (bukan
+            // "minggu ke-N dalam bulan ini") supaya minggu berjalan selalu
+            // ikut masuk walau baru masuk awal bulan.
+            for ($i = 2; $i >= 0; $i--) {
+                $weekStart = $date->copy()->startOfWeek()->subWeeks($i);
                 $weekEnd = $weekStart->copy()->endOfWeek();
 
-                $chartData['labels'][] = "Minggu {$week}";
+                $chartData['labels'][] = "Minggu " . (3 - $i);
 
                 $this->appendPeriodStatsEloquent(
                     $weekStart,

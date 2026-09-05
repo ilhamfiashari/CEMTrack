@@ -12,7 +12,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('user', 'admin', 'superadmin') NOT NULL DEFAULT 'user'");
+        // SQLite tidak punya ENUM (kolomnya sudah TEXT bebas) dan tidak
+        // mendukung sintaks MODIFY COLUMN - lewati ALTER di sana, cukup
+        // jalankan untuk MySQL/MariaDB (dipakai di produksi).
+        if (DB::connection()->getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('user', 'admin', 'superadmin') NOT NULL DEFAULT 'user'");
+        }
 
         DB::table('users')
             ->whereIn('email', User::SUPERADMIN_EMAILS)
@@ -25,6 +30,8 @@ return new class extends Migration
             ->where('role', 'superadmin')
             ->update(['role' => 'admin']);
 
-        DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('user', 'admin') NOT NULL DEFAULT 'user'");
+        if (DB::connection()->getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('user', 'admin') NOT NULL DEFAULT 'user'");
+        }
     }
 };
