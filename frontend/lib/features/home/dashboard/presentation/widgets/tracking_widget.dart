@@ -307,8 +307,6 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 15,

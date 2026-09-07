@@ -188,18 +188,22 @@ class AdminVehicleController extends Controller
 
         // Summary card selalu dihitung dari keseluruhan data kendaraan,
         // supaya tidak berubah-ubah mengikuti filter status/pencarian yang
-        // sedang aktif pada daftar di bawahnya.
-        $allVehicles = Vehicle::all();
-        $totalVehicles = $allVehicles->count();
+        // sedang aktif pada daftar di bawahnya. COUNT langsung di database
+        // (bukan Vehicle::all() lalu dihitung di PHP) - tidak perlu menarik
+        // seluruh baris & kolom kendaraan cuma untuk dua angka ringkasan.
+        $totalVehicles = Vehicle::count();
         // "Aktif" hanya untuk status persis 'aktif'; selain itu (termasuk
         // variasi string lama seperti 'nonaktif' / 'tidak aktif') dianggap
         // non-aktif, karena beberapa alur penulisan status vehicle memakai
         // string yang berbeda-beda untuk kondisi non-aktif.
-        $activeVehicles = $allVehicles->where('status', 'aktif')->count();
+        $activeVehicles = Vehicle::where('status', 'aktif')->count();
         $inactiveVehicles = $totalVehicles - $activeVehicles;
 
-        // Mengambil data kendaraan beserta relasi user (pemilik) dan chemTrackings (untuk metrik)
-        $query = Vehicle::with(['user', 'chemTrackings']);
+        // Mengambil data kendaraan beserta relasi user (pemilik) - metrik
+        // dari chem_trackings dihitung terpisah lewat satu query GROUP BY
+        // (lihat aggregateVehicleStatsByVehicleId), bukan eager-load
+        // seluruh baris trip tiap kendaraan lalu dijumlah di PHP.
+        $query = Vehicle::with('user');
 
         // Filter Pencarian (Nama Kendaraan atau Plat Nomor)
         if (!empty($queryStr)) {
@@ -223,16 +227,27 @@ class AdminVehicleController extends Controller
 
         $vehicles = $query->get();
 
+        // Emisi/jarak/jumlah trip per kendaraan lewat satu query GROUP BY -
+        // lihat catatan di atas query().
+        $statsByVehicleId = \App\Models\ChemTracking::whereIn('vehicle_id', $vehicles->pluck('id'))
+            ->selectRaw(
+                'vehicle_id, SUM(co2) as total_co2, SUM(ch4) as total_ch4, ' .
+                'SUM(n2o) as total_n2o, SUM(distance) as total_distance, COUNT(*) as trip_count'
+            )
+            ->groupBy('vehicle_id')
+            ->get()
+            ->keyBy('vehicle_id');
+
         // Mapping Data untuk List Item
-        $data = $vehicles->map(function ($v) {
-            $trackings = $v->chemTrackings;
+        $data = $vehicles->map(function ($v) use ($statsByVehicleId) {
+            $stats = $statsByVehicleId->get($v->id);
 
             // Kalkulasi dari tabel chem_trackings
-            $totalCo2 = $trackings->sum('co2');
-            $totalCh4 = $trackings->sum('ch4');
-            $totalN2o = $trackings->sum('n2o');
-            $totalDistance = $trackings->sum('distance');
-            $tripCount = $trackings->count();
+            $totalCo2 = $stats->total_co2 ?? 0.0;
+            $totalCh4 = $stats->total_ch4 ?? 0.0;
+            $totalN2o = $stats->total_n2o ?? 0.0;
+            $totalDistance = $stats->total_distance ?? 0.0;
+            $tripCount = $stats->trip_count ?? 0;
 
             // Kalkulasi Tambahan
             $totalEmission = $totalCo2 + $totalCh4 + $totalN2o;

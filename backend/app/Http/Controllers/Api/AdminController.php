@@ -456,18 +456,31 @@ class AdminController extends Controller
             ? ['user', 'admin']
             : ['user'];
 
+        // withCount('vehicles') alih-alih $user->vehicles()->count() di
+        // dalam map() di bawah - yang terakhir memicu satu query TERPISAH
+        // per user (N+1 nyata untuk N user cocok, bukan cuma teori).
         $users = User::whereIn('role', $visibleRoles)
-            ->with(['chemTrackings.vehicle'])
+            ->withCount('vehicles')
             ->get();
+
+        $userIds = $users->pluck('id')->all();
 
         // Login TERAKHIR tiap user - diambil terpisah lewat satu query
         // GROUP BY (bukan N+1 per user) dari login_logs, karena bisa ada
         // banyak baris log per user (satu per event login). Dipakai untuk
         // sort "Login Terbaru"/"Login Terlama" di sisi Flutter.
-        $lastLoginByUserId = \App\Models\LoginLog::whereIn('user_id', $users->pluck('id'))
+        $lastLoginByUserId = \App\Models\LoginLog::whereIn('user_id', $userIds)
             ->selectRaw('user_id, MAX(logged_in_at) as last_login_at')
             ->groupBy('user_id')
             ->pluck('last_login_at', 'user_id');
+
+        // Emisi/jarak/jumlah trip per user dihitung DI DATABASE lewat satu
+        // query GROUP BY (lihat aggregateTrackingStatsByUserId) - bukan
+        // eager-load seluruh baris chem_trackings lalu dijumlah di PHP
+        // seperti sebelumnya, yang beban query & memori-nya bertambah
+        // seiring makin banyak trip tiap user.
+        $statsByUserId = $this->aggregateTrackingStatsByUserId($userIds);
+        $baselineByUserId = $this->baselineByUserId($userIds);
 
         // Hitung Summary Cards
         $totalUser = $users->count();
@@ -476,27 +489,21 @@ class AdminController extends Controller
         $userNonaktif = $users->where('is_active', false)->count();
 
         // Mapping data untuk List User
-        $data = $users->map(function ($user) use ($lastLoginByUserId) {
-            $trackings = $user->chemTrackings;
+        $data = $users->map(function ($user) use ($lastLoginByUserId, $statsByUserId, $baselineByUserId) {
+            $stats = $statsByUserId->get($user->id);
 
-            // Kalkulasi Emisi & Metrik
-            $totalCo2 = $trackings->sum('co2');
-            $totalCh4 = $trackings->sum('ch4');
-            $totalN2o = $trackings->sum('n2o');
-            $totalDistance = $trackings->sum('distance');
-            
-            $totalPerjalanan = $trackings->count();
-            $totalKendaraan = $user->vehicles()->count();
+            $totalCo2 = $stats->total_co2 ?? 0.0;
+            $totalCh4 = $stats->total_ch4 ?? 0.0;
+            $totalN2o = $stats->total_n2o ?? 0.0;
+            $totalDistance = $stats->total_distance ?? 0.0;
+            $totalPerjalanan = $stats->trip_count ?? 0;
 
-            // Kalkulasi Eco Score
-            $totalE = $trackings->sum(function($t) {
-                return ($t->ch4 * 27.2) + ($t->n2o * 273) + ($t->co2 * 0.1);
-            });
-            $totalBaseline = $trackings->sum(function($t) {
-                $fuelType = strtolower($t->vehicle?->fuel_type ?? '');
-                $isDiesel = str_contains($fuelType, 'solar') || str_contains($fuelType, 'diesel');
-                return $t->distance * ($isDiesel ? 5.83 : 2.11);
-            });
+            // Total_e adalah kombinasi LINEAR dari total co2/ch4/n2o (bukan
+            // rata-rata/non-linear), jadi menjumlah per-trip lalu
+            // dikombinasikan (cara lama) matematis IDENTIK dengan
+            // mengombinasikan tiga total yang sudah dijumlah DB (cara baru).
+            $totalE = ($totalCh4 * 27.2) + ($totalN2o * 273) + ($totalCo2 * 0.1);
+            $totalBaseline = $baselineByUserId[$user->id] ?? 0.0;
 
             return [
                 'id' => $user->id,
@@ -515,7 +522,7 @@ class AdminController extends Controller
                     'n2o_kg' => round($totalN2o, 1),
                     'distance_km' => round($totalDistance, 1),
                     'eco_score_pct' => round($this->calculateEcoScore($totalE, $totalBaseline), 1),
-                    'vehicle_count' => $totalKendaraan,
+                    'vehicle_count' => $user->vehicles_count,
                     'trip_count' => $totalPerjalanan
                 ]
             ];
@@ -529,6 +536,55 @@ class AdminController extends Controller
             ],
             'data' => $data
         ]);
+    }
+
+    /**
+     * Total co2/ch4/n2o/distance/trip_count per user, dihitung DI DATABASE
+     * lewat satu query GROUP BY - dipakai bersama oleh users() dan
+     * searchUsers() supaya keduanya tidak perlu eager-load seluruh baris
+     * chem_trackings ke PHP hanya untuk dijumlah.
+     *
+     * @param  array<int>  $userIds
+     * @return \Illuminate\Support\Collection keyed by user_id
+     */
+    private function aggregateTrackingStatsByUserId(array $userIds)
+    {
+        return ChemTracking::whereIn('user_id', $userIds)
+            ->selectRaw(
+                'user_id, ' .
+                'SUM(co2) as total_co2, ' .
+                'SUM(ch4) as total_ch4, ' .
+                'SUM(n2o) as total_n2o, ' .
+                'SUM(distance) as total_distance, ' .
+                'COUNT(*) as trip_count, ' .
+                'COUNT(DISTINCT vehicle_id) as vehicle_count'
+            )
+            ->groupBy('user_id')
+            ->get()
+            ->keyBy('user_id');
+    }
+
+    /**
+     * Baseline eco score per user - SUM(distance * faktor bensin/diesel).
+     * Faktornya bergantung pada fuel_type KENDARAAN di tiap trip (bukan
+     * kolom di chem_trackings sendiri), jadi butuh join ke vehicles dan
+     * tidak bisa masuk ke aggregateTrackingStatsByUserId() di atas.
+     *
+     * @param  array<int>  $userIds
+     * @return \Illuminate\Support\Collection<int, float> keyed by user_id
+     */
+    private function baselineByUserId(array $userIds)
+    {
+        return ChemTracking::whereIn('chem_trackings.user_id', $userIds)
+            ->join('vehicles', 'chem_trackings.vehicle_id', '=', 'vehicles.id')
+            ->selectRaw(
+                'chem_trackings.user_id, ' .
+                'SUM(chem_trackings.distance * (CASE ' .
+                "WHEN LOWER(vehicles.fuel_type) LIKE '%diesel%' OR LOWER(vehicles.fuel_type) LIKE '%solar%' THEN 5.83 " .
+                'ELSE 2.11 END)) as total_baseline'
+            )
+            ->groupBy('chem_trackings.user_id')
+            ->pluck('total_baseline', 'chem_trackings.user_id');
     }
 
     /**
@@ -748,7 +804,9 @@ class AdminController extends Controller
             ? ['user', 'admin']
             : ['user'];
 
-        // Mengambil data user berdasarkan role dan pencarian
+        // Mengambil data user berdasarkan role dan pencarian - TIDAK lagi
+        // eager-load chemTrackings.vehicle di sini, lihat
+        // aggregateTrackingStatsByUserId()/baselineByUserId() di bawah.
         $users = User::whereIn('role', $visibleRoles)
             ->where(function ($q) use ($queryStr) {
                 if (!empty($queryStr)) {
@@ -756,17 +814,23 @@ class AdminController extends Controller
                       ->orWhere('email', 'LIKE', "%$queryStr%");
                 }
             })
-            // Mengambil semua data tracking beserta kendaraannya tanpa filter tanggal
-            ->with(['chemTrackings.vehicle'])
             ->get();
+
+        $userIds = $users->pluck('id')->all();
 
         // Sama seperti di users() - login terakhir per user lewat satu query
         // GROUP BY, dipakai untuk sort "Login Terbaru"/"Login Terlama" di
         // Flutter tetap berfungsi setelah hasil pencarian ini.
-        $lastLoginByUserId = \App\Models\LoginLog::whereIn('user_id', $users->pluck('id'))
+        $lastLoginByUserId = \App\Models\LoginLog::whereIn('user_id', $userIds)
             ->selectRaw('user_id, MAX(logged_in_at) as last_login_at')
             ->groupBy('user_id')
             ->pluck('last_login_at', 'user_id');
+
+        // Emisi/jarak/jumlah trip/jumlah kendaraan terpakai per user lewat
+        // query GROUP BY (sama seperti di users()) - bukan eager-load
+        // seluruh baris chem_trackings lalu dijumlah di PHP.
+        $statsByUserId = $this->aggregateTrackingStatsByUserId($userIds);
+        $baselineByUserId = $this->baselineByUserId($userIds);
 
         // Hitung Summary Cards dari hasil pencarian
         $totalUser = $users->count();
@@ -774,27 +838,19 @@ class AdminController extends Controller
         $userNonaktif = $users->where('is_active', false)->count();
 
         // Mapping data list user agar formatnya sama dengan response dari fungsi users()
-        $data = $users->map(function ($user) use ($lastLoginByUserId) {
-            $trackings = $user->chemTrackings;
+        $data = $users->map(function ($user) use ($lastLoginByUserId, $statsByUserId, $baselineByUserId) {
+            $stats = $statsByUserId->get($user->id);
 
-            // Kalkulasi Emisi & Metrik
-            $totalCo2 = $trackings->sum('co2');
-            $totalCh4 = $trackings->sum('ch4');
-            $totalN2o = $trackings->sum('n2o');
-            $totalDistance = $trackings->sum('distance');
-            
-            $totalPerjalanan = $trackings->count();
-            $totalKendaraan = $trackings->pluck('vehicle_id')->unique()->count();
+            $totalCo2 = $stats->total_co2 ?? 0.0;
+            $totalCh4 = $stats->total_ch4 ?? 0.0;
+            $totalN2o = $stats->total_n2o ?? 0.0;
+            $totalDistance = $stats->total_distance ?? 0.0;
+            $totalPerjalanan = $stats->trip_count ?? 0;
+            $totalKendaraan = $stats->vehicle_count ?? 0;
 
-            // Kalkulasi Eco Score
-            $totalE = $trackings->sum(function($t) {
-                return ($t->ch4 * 27.2) + ($t->n2o * 273) + ($t->co2 * 0.1);
-            });
-            $totalBaseline = $trackings->sum(function($t) {
-                $fuelType = strtolower($t->vehicle?->fuel_type ?? '');
-                $isDiesel = str_contains($fuelType, 'solar') || str_contains($fuelType, 'diesel');
-                return $t->distance * ($isDiesel ? 5.83 : 2.11);
-            });
+            // Kombinasi linear dari total co2/ch4/n2o - lihat catatan di users().
+            $totalE = ($totalCh4 * 27.2) + ($totalN2o * 273) + ($totalCo2 * 0.1);
+            $totalBaseline = $baselineByUserId[$user->id] ?? 0.0;
 
             return [
                 'id' => $user->id,

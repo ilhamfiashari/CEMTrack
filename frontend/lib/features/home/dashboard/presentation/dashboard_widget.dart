@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:geocoding/geocoding.dart' as geocoding;
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -447,32 +448,68 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     _sendUpdateToBloc(isStop: true);
   }
 
-  /// Mengubah koordinat GPS menjadi nama lokasi (mis. "ITERA") lewat backend,
-  /// murni untuk ditampilkan di UI - kegagalan di sini tidak boleh
-  /// mengganggu alur tracking utama, jadi errornya didiamkan saja.
+  /// Mengubah koordinat GPS menjadi nama lokasi (mis. "ITERA"), murni untuk
+  /// ditampilkan di UI - kegagalan di sini tidak boleh mengganggu alur
+  /// tracking utama. Coba geocoder BAWAAN PERANGKAT dulu (cepat, jalan
+  /// langsung di HP tanpa bolak-balik ke backend/Nominatim kita yang
+  /// lambat), baru jatuh ke backend kalau itu gagal/tidak tersedia (mis.
+  /// di web, yang tidak didukung paket `geocoding`).
   Future<void> _resolveLocationName(
     Position position, {
     required bool isStart,
   }) async {
+    final name = await _nativeReverseGeocode(position) ??
+        await _backendReverseGeocode(position);
+
+    if (name == null || !mounted) return;
+    setState(() {
+      if (isStart) {
+        _startLocationName = name;
+      } else {
+        _endLocationName = name;
+      }
+    });
+  }
+
+  /// Reverse-geocode langsung di perangkat lewat geocoder bawaan OS
+  /// (CLGeocoder di iOS, Geocoder Android) - tidak tersedia di web, jadi
+  /// selalu null di sana dan otomatis jatuh ke _backendReverseGeocode.
+  Future<String?> _nativeReverseGeocode(Position position) async {
+    if (kIsWeb) return null;
+    try {
+      final placemarks = await geocoding.Geocoding().placemarkFromCoordinates(
+            position.latitude,
+            position.longitude,
+          );
+      if (placemarks.isEmpty) return null;
+
+      final p = placemarks.first;
+      for (final candidate in [
+        p.name,
+        p.thoroughfare,
+        p.street,
+        p.subLocality,
+        p.locality,
+      ]) {
+        if (candidate != null && candidate.trim().isNotEmpty) {
+          return candidate;
+        }
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<String?> _backendReverseGeocode(Position position) async {
     try {
       final result = await sl<ReverseGeocodeUseCase>().call(
         ReverseGeocodeParams(lat: position.latitude, lng: position.longitude),
       );
-      result.fold(
-        (failure) => null,
-        (name) {
-          if (!mounted) return;
-          setState(() {
-            if (isStart) {
-              _startLocationName = name;
-            } else {
-              _endLocationName = name;
-            }
-          });
-        },
-      );
+      return result.fold((failure) => null, (name) => name);
     } catch (_) {
       // Diamkan - nama lokasi bersifat kosmetik.
+      return null;
     }
   }
 
