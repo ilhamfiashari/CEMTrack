@@ -54,22 +54,22 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
         },
         builder: (context, profileState) => ListView(
           children: [
+            // Judul polos (bold + subjudul abu-abu, tanpa garis aksen di
+            // bawahnya) - disamakan dengan gaya header lain di Admin
+            // Console (Dashboard, Manajemen User/Kendaraan) maupun sisi
+            // User (Home/Riwayat/Profile), yang sebelumnya beda-beda satu
+            // sama lain (garis aksen di sini vs polos di tempat lain).
             Text(
               'Profile Admin',
               style: TextStyle(
-                  fontWeight: FontWeight.bold, fontSize: 18, color: textColor),
+                  fontWeight: FontWeight.w600, fontSize: 20, color: textColor),
             ),
-            Align(
-              alignment: Alignment.topLeft,
-              child: Container(
-                width: 40,
-                height: 2,
-                margin: const EdgeInsets.only(top: 8, bottom: 16),
-                decoration: BoxDecoration(
-                    color: kPrimaryColor,
-                    borderRadius: BorderRadius.circular(8)),
-              ),
+            const SizedBox(height: 4),
+            Text(
+              'Kelola akun admin Anda',
+              style: TextStyle(color: textColor),
             ),
+            const SizedBox(height: 16),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),

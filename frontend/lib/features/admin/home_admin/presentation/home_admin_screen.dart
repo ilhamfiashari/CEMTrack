@@ -132,7 +132,20 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                 .add(const HomeAdminEvent.getDashboardData()),
             child: Skeletonizer(
               enabled: state.isLoading,
-              child: _widgets[_currentIndex],
+              // IndexedStack (bukan _widgets[_currentIndex] langsung) -
+              // sebelumnya setiap pindah tab (mis. Dashboard -> Manajemen
+              // User) me-unmount widget tab lama sepenuhnya, jadi
+              // initState() tab yang dituju SELALU jalan ulang dari nol
+              // (fetch users/vehicles dari server lagi) walau baru saja
+              // dibuka sebelumnya. IndexedStack menjaga kelima widget tab
+              // tetap hidup di memori sekaligus, cuma menyembunyikan yang
+              // tidak aktif - jadi fetch data cuma sekali per sesi kecuali
+              // ditarik-refresh manual, sama seperti pola di HomeScreen
+              // (sisi User).
+              child: IndexedStack(
+                index: _currentIndex,
+                children: _widgets,
+              ),
             ),
           );
         },

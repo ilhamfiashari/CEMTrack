@@ -33,7 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
   static const double _desktopBreakpoint = 1024;
   static const double _extendedRailBreakpoint = 1440;
   static const double _desktopMaxContentWidth = 1200;
-  static const double _desktopTextScale = 1.15;
+  static const double _desktopTextScale = 1.3;
 
   late int _index = widget.initialIndex;
 
