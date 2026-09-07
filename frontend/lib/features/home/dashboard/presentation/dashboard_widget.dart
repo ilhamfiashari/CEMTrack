@@ -431,15 +431,16 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       TrackingForegroundService.stop();
     }
 
-    // Resolve nama lokasi titik akhir sebelum data final dikirim, supaya
-    // ikut tersimpan di riwayat perjalanan. Dibatasi dengan timeout - nama
-    // lokasi cuma kosmetik (lihat catatan di _resolveLocationName), jadi
-    // tidak boleh membuat tombol "Berhenti" terasa menggantung lama hanya
-    // karena reverse-geocoding lambat/koneksi jelek. Kalau lewat batas
-    // waktu, penyimpanan tetap lanjut tanpa nama lokasi akhir.
+    // Kirim data final SEGERA - jangan menunggu reverse-geocode nama
+    // lokasi akhir dulu. Waktu Selesai/durasi/jarak semuanya sudah pasti
+    // (murni lokal, tidak butuh jaringan), jadi tombol "Berhenti" tidak
+    // boleh terasa menggantung hanya karena koneksi lambat. Nama lokasi
+    // sendiri murni kosmetik (lihat catatan di _resolveLocationName) DAN
+    // backend tetap me-resolve-nya sendiri secara independen saat
+    // menyimpan (lihat ChemTrackingController::store) - jadi aman
+    // dijalankan di latar belakang tanpa menunda apa pun di sini.
     if (_lastPosition != null) {
-      await _resolveLocationName(_lastPosition!, isStart: false)
-          .timeout(const Duration(seconds: 3), onTimeout: () {});
+      unawaited(_resolveLocationName(_lastPosition!, isStart: false));
     }
 
     // Kirim data final setelah pelacakan berhenti

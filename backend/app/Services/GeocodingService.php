@@ -13,6 +13,15 @@ class GeocodingService
     private const ENDPOINT = 'https://nominatim.openstreetmap.org/reverse';
     private const USER_AGENT = 'ChemTrackApp/1.0 (contact: firman.ashari@if.itera.ac.id)';
 
+    // Endpoint publik Nominatim (gratis, shared, rate-limited) diukur
+    // langsung dari server konsisten butuh ~5.1-5.8 detik untuk merespons -
+    // sedikit DI ATAS timeout lama (5 detik), sehingga geocoding SELALU
+    // timeout dan start/end location name tidak pernah tersimpan. Dinaikkan
+    // ke 8 detik supaya request normal (yang memang lambat karena sifat
+    // endpoint gratis ini) sempat selesai, bukan cuma menaikkan toleransi
+    // untuk kasus lambat yang jarang terjadi.
+    private const REQUEST_TIMEOUT_SECONDS = 8;
+
     /**
      * Ubah koordinat GPS menjadi nama lokasi singkat (nama POI jika ada,
      * fallback ke nama jalan/kelurahan). Return null kalau gagal, supaya
@@ -22,7 +31,7 @@ class GeocodingService
     {
         try {
             $response = Http::withHeaders(['User-Agent' => self::USER_AGENT])
-                ->timeout(5)
+                ->timeout(self::REQUEST_TIMEOUT_SECONDS)
                 ->get(self::ENDPOINT, [
                     'format' => 'jsonv2',
                     'lat' => $lat,
@@ -65,7 +74,7 @@ class GeocodingService
         try {
             $responses = Http::pool(fn (Pool $pool) => array_map(
                 fn (array $coord) => $pool->withHeaders(['User-Agent' => self::USER_AGENT])
-                    ->timeout(5)
+                    ->timeout(self::REQUEST_TIMEOUT_SECONDS)
                     ->get(self::ENDPOINT, [
                         'format' => 'jsonv2',
                         'lat' => $coord['lat'],
