@@ -9,4 +9,7 @@ abstract class TrackingRepository {
     required double lat,
     required double lng,
   });
+
+  /// Menahan idle timeout sesi selama pengukuran emisi berjalan.
+  Future<Either<Failure, Unit>> sessionHeartbeat();
 }

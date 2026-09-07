@@ -24,6 +24,48 @@ class AdminVehicleController extends Controller
     ];
 
     /**
+     * Role pemilik kendaraan yang boleh dilihat/disentuh oleh pemanggil.
+     *
+     * Aturannya SAMA PERSIS dengan endpoint admin lain (lihat
+     * AdminController::users()/userTrips() dan
+     * ChemTrackingController::adminShowDetail()): superadmin boleh atas
+     * kendaraan milik 'user' & 'admin', admin biasa hanya milik 'user'.
+     * Kendaraan milik superadmin tidak pernah muncul atau bisa diubah dari
+     * manajemen kendaraan oleh siapa pun.
+     *
+     * @return array<int, string>
+     */
+    private function visibleOwnerRoles(Request $request): array
+    {
+        return $request->user()->role === 'superadmin'
+            ? ['user', 'admin']
+            : ['user'];
+    }
+
+    /**
+     * Pastikan pemanggil berhak atas kendaraan ini. Mengembalikan response
+     * error kalau tidak, atau null kalau boleh lanjut.
+     *
+     * Sebelum ini seluruh endpoint detail/ubah/hapus kendaraan hanya
+     * memakai Vehicle::find($id) tanpa memeriksa siapa pemiliknya, sehingga
+     * admin biasa bisa membaca riwayat GPS, menonaktifkan, bahkan menghapus
+     * kendaraan milik superadmin hanya dengan menebak ID-nya.
+     */
+    private function denyIfOwnerNotVisible(Request $request, Vehicle $vehicle): ?\Illuminate\Http\JsonResponse
+    {
+        $ownerRole = $vehicle->user?->role;
+
+        if (! in_array($ownerRole, $this->visibleOwnerRoles($request), true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki akses ke kendaraan ini.',
+            ], 403);
+        }
+
+        return null;
+    }
+
+    /**
      * Mengambil daftar kendaraan dengan filter nama/plat dan status
      */
     public function getVehicles(Request $request)
@@ -31,15 +73,19 @@ class AdminVehicleController extends Controller
         return $this->generateVehicleResponse($request);
     }
 
-    function getVehicle($id)
+    function getVehicle(Request $request, $id)
     {
-        $vehicle = Vehicle::find($id);
+        $vehicle = Vehicle::with('user')->find($id);
 
         if (!$vehicle) {
             return response()->json([
                 'success' => false,
                 'message' => 'Kendaraan dengan ID tersebut tidak ditemukan.'
             ], 404);
+        }
+
+        if ($denied = $this->denyIfOwnerNotVisible($request, $vehicle)) {
+            return $denied;
         }
 
         return response()->json([
@@ -51,6 +97,10 @@ class AdminVehicleController extends Controller
 
     function updateVehicle(Request $request, Vehicle $vehicle)
     {
+        if ($denied = $this->denyIfOwnerNotVisible($request, $vehicle)) {
+            return $denied;
+        }
+
         $validator = Validator::make($request->all(), [
             'vehicle_name' => 'required|string|max:255',
             'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
@@ -98,13 +148,17 @@ class AdminVehicleController extends Controller
             'is_active' => 'required|boolean'
         ]);
 
-        $vehicle = Vehicle::find($id);
+        $vehicle = Vehicle::with('user')->find($id);
 
         if (!$vehicle) {
             return response()->json([
                 'success' => false,
                 'message' => 'Kendaraan dengan ID tersebut tidak ditemukan.'
             ], 404);
+        }
+
+        if ($denied = $this->denyIfOwnerNotVisible($request, $vehicle)) {
+            return $denied;
         }
 
         // Memastikan status tersimpan dalam huruf kecil sesuai default migration ('aktif' / 'nonaktif')
@@ -126,12 +180,16 @@ class AdminVehicleController extends Controller
      */
     public function getVehicleTrips(Request $request, $id)
     {
-        $vehicle = Vehicle::find($id);
+        $vehicle = Vehicle::with('user')->find($id);
 
         if (!$vehicle) {
             return response()->json([
                 'message' => 'Kendaraan dengan ID tersebut tidak ditemukan.'
             ], 404);
+        }
+
+        if ($denied = $this->denyIfOwnerNotVisible($request, $vehicle)) {
+            return $denied;
         }
 
         $trackings = $vehicle->chemTrackings()
@@ -162,13 +220,17 @@ class AdminVehicleController extends Controller
      */
     public function deleteVehicle(Request $request, $id)
     {
-        $vehicle = Vehicle::find($id);
+        $vehicle = Vehicle::with('user')->find($id);
 
         if (!$vehicle) {
             return response()->json([
                 'success' => false,
                 'message' => 'Kendaraan dengan ID tersebut tidak ditemukan.'
             ], 404);
+        }
+
+        if ($denied = $this->denyIfOwnerNotVisible($request, $vehicle)) {
+            return $denied;
         }
 
         $vehicle->delete();
@@ -186,24 +248,35 @@ class AdminVehicleController extends Controller
         $queryStr = $request->query('q');
         $statusFilter = $request->query('status');
 
-        // Summary card selalu dihitung dari keseluruhan data kendaraan,
-        // supaya tidak berubah-ubah mengikuti filter status/pencarian yang
-        // sedang aktif pada daftar di bawahnya. COUNT langsung di database
-        // (bukan Vehicle::all() lalu dihitung di PHP) - tidak perlu menarik
-        // seluruh baris & kolom kendaraan cuma untuk dua angka ringkasan.
-        $totalVehicles = Vehicle::count();
+        // Semua angka & baris di halaman ini dibatasi ke kendaraan milik
+        // role yang boleh dilihat pemanggil (lihat visibleOwnerRoles) -
+        // kendaraan superadmin tidak pernah ikut, sama seperti akun
+        // superadmin yang tidak pernah muncul di Manajemen User.
+        $visibleRoles = $this->visibleOwnerRoles($request);
+        $visibleScope = fn ($query) => $query->whereHas(
+            'user',
+            fn ($q) => $q->whereIn('role', $visibleRoles)
+        );
+
+        // Summary card selalu dihitung dari keseluruhan data kendaraan yang
+        // terlihat, supaya tidak berubah-ubah mengikuti filter status/
+        // pencarian yang sedang aktif pada daftar di bawahnya. COUNT
+        // langsung di database (bukan Vehicle::all() lalu dihitung di PHP) -
+        // tidak perlu menarik seluruh baris & kolom kendaraan cuma untuk
+        // dua angka ringkasan.
+        $totalVehicles = $visibleScope(Vehicle::query())->count();
         // "Aktif" hanya untuk status persis 'aktif'; selain itu (termasuk
         // variasi string lama seperti 'nonaktif' / 'tidak aktif') dianggap
         // non-aktif, karena beberapa alur penulisan status vehicle memakai
         // string yang berbeda-beda untuk kondisi non-aktif.
-        $activeVehicles = Vehicle::where('status', 'aktif')->count();
+        $activeVehicles = $visibleScope(Vehicle::where('status', 'aktif'))->count();
         $inactiveVehicles = $totalVehicles - $activeVehicles;
 
         // Mengambil data kendaraan beserta relasi user (pemilik) - metrik
         // dari chem_trackings dihitung terpisah lewat satu query GROUP BY
         // (lihat aggregateVehicleStatsByVehicleId), bukan eager-load
         // seluruh baris trip tiap kendaraan lalu dijumlah di PHP.
-        $query = Vehicle::with('user');
+        $query = $visibleScope(Vehicle::with('user'));
 
         // Filter Pencarian (Nama Kendaraan atau Plat Nomor)
         if (!empty($queryStr)) {

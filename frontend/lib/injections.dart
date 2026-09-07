@@ -45,6 +45,7 @@ import 'package:smart_emission_tracker/features/home/data/repositories/notificat
 import 'package:smart_emission_tracker/features/home/data/repositories/tracking_repository_impl.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/domain/repositories/tracking_repository.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/domain/usecases/reverse_geocode_usecase.dart';
+import 'package:smart_emission_tracker/features/home/dashboard/domain/usecases/session_heartbeat_usecase.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/domain/usecases/store_tracking_usecase.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:smart_emission_tracker/features/home/history/domain/repositories/history_repository.dart';
@@ -177,6 +178,7 @@ Future init() async {
   sl.registerLazySingleton(() => LogoutUseCase(sl()));
   sl.registerLazySingleton(() => StoreTrackingUseCase(sl()));
   sl.registerLazySingleton(() => ReverseGeocodeUseCase(sl()));
+  sl.registerLazySingleton(() => SessionHeartbeatUseCase(sl()));
   sl.registerLazySingleton(() => GetHistoryUseCase(sl()));
   sl.registerLazySingleton(() => GetAdminDashboardUseCase(sl()));
   sl.registerLazySingleton(() => GetAdminUsersUseCase(sl()));

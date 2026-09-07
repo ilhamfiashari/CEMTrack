@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -26,6 +27,20 @@ class AuthController extends Controller
      * Masa berlaku link verifikasi email, dalam jam.
      */
     const EMAIL_VERIFICATION_TTL_HOURS = 24;
+
+    /**
+     * Berapa kali satu OTP boleh salah ditebak sebelum dianggap hangus.
+     * Menempel pada baris OTP-nya, jadi tidak bisa diakali dengan berganti
+     * IP seperti throttle di route - lihat verifyOtp().
+     */
+    const MAX_OTP_VERIFY_ATTEMPTS = 5;
+
+    /**
+     * Berapa OTP yang boleh diminta untuk SATU email dalam 15 menit
+     * terakhir. Menahan pembanjiran inbox korban dari banyak IP - lihat
+     * forgotPassword().
+     */
+    const MAX_OTP_REQUESTS_PER_EMAIL = 3;
 
     public function __construct(
         private readonly GoogleIdTokenVerifier $googleIdTokens,
@@ -369,15 +384,48 @@ class AuthController extends Controller
 
     public function forgotPassword(Request $request)
     {
+        // Sengaja TIDAK memakai exists:users,email. Sebelumnya email yang
+        // tidak terdaftar dijawab 422 "Akun tidak ditemukan" sementara yang
+        // terdaftar dijawab 200 - selisih itu cukup untuk memetakan siapa
+        // saja yang punya akun di sini (email enumeration). Sekarang kedua
+        // kasus dijawab sama persis, dan pesannya sudah netral sejak awal
+        // ("jika terdaftar").
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
         ]);
 
         if ($validator->fails()) {
-            return response()->json(['message' => 'Akun tidak ditemukan'], 422);
+            return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $neutralResponse = response()->json([
+            'message' => 'OTP terkirim ke email jika terdaftar.',
+        ]);
+
         $user = User::where('email', $request->email)->first();
+
+        if (! $user) {
+            return $neutralResponse;
+        }
+
+        // Batas per-EMAIL, bukan cuma per-IP seperti throttle di route.
+        // Tanpa ini, penyerang berganti-ganti IP bisa membanjiri inbox satu
+        // korban dengan OTP terus-menerus (mail bombing) sekaligus memaksa
+        // server mengirim email tanpa henti.
+        $recentOtpCount = DB::table('password_otps')
+            ->where('email', $user->email)
+            ->where('created_at', '>', Carbon::now()->subMinutes(15))
+            ->count();
+
+        if ($recentOtpCount >= self::MAX_OTP_REQUESTS_PER_EMAIL) {
+            // Tetap balas netral: pemanggil tidak boleh bisa membedakan
+            // "kena batas" (berarti email ini ada) dari "email tidak ada".
+            Log::info('Password OTP request throttled per email', [
+                'email' => $user->email,
+            ]);
+
+            return $neutralResponse;
+        }
 
         // Generate numeric 6-digit OTP
         $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
@@ -386,6 +434,7 @@ class AuthController extends Controller
         DB::table('password_otps')->insert([
             'email' => $user->email,
             'otp_hash' => Hash::make($otp),
+            'attempts' => 0,
             'expires_at' => Carbon::now()->addMinutes(15),
             'verified' => false,
             'used' => false,
@@ -407,15 +456,18 @@ class AuthController extends Controller
             ], 503);
         }
 
-        return response()->json([
-            'message' => 'OTP terkirim ke email jika terdaftar.',
-        ]);
+        return $neutralResponse;
     }
 
     public function verifyOtp(Request $request)
     {
+        // exists:users,email dilepas dengan alasan yang sama seperti di
+        // forgotPassword(): jawabannya tidak boleh membedakan email yang
+        // terdaftar dari yang tidak. Email yang tidak terdaftar otomatis
+        // tidak punya baris OTP, jadi jatuh ke cabang "OTP tidak ditemukan"
+        // yang sama dengan email terdaftar yang belum meminta OTP.
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
             'otp' => 'required|string',
         ]);
 
@@ -437,7 +489,24 @@ class AuthController extends Controller
             return response()->json(['message' => 'OTP sudah kadaluarsa.'], 422);
         }
 
+        // Batas salah-tebak yang menempel pada OTP-nya sendiri. Throttle di
+        // route hanya per-IP, sehingga penyerang dengan banyak IP masih bisa
+        // menyapu 6 digit (1 juta kemungkinan) secara paralel. Dengan
+        // penghitung ini, satu OTP mati setelah beberapa kali salah tanpa
+        // peduli dari mana asal requestnya.
+        if ($record->attempts >= self::MAX_OTP_VERIFY_ATTEMPTS) {
+            return response()->json([
+                'message' => 'Terlalu banyak percobaan OTP. Silakan minta OTP baru.',
+            ], 429);
+        }
+
         if (! Hash::check($request->otp, $record->otp_hash)) {
+            // Naikkan penghitung lewat increment atomik supaya percobaan
+            // yang datang bersamaan tidak saling menimpa hitungannya.
+            DB::table('password_otps')
+                ->where('id', $record->id)
+                ->increment('attempts', 1, ['updated_at' => Carbon::now()]);
+
             return response()->json(['message' => 'OTP salah.'], 422);
         }
 
@@ -448,8 +517,11 @@ class AuthController extends Controller
 
     public function resetPasswordWithOtp(Request $request)
     {
+        // exists:users,email dilepas (email enumeration - lihat catatan di
+        // forgotPassword()). Email tanpa OTP terverifikasi akan gagal di
+        // pencarian record di bawah dan dijawab pesan generik yang sama.
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
             'password' => [
                 'required',
                 'string',
@@ -533,9 +605,22 @@ class AuthController extends Controller
 
     public function resetPassword(Request $request)
     {
+        // Aturan password disamakan dengan resetPasswordWithOtp() dan
+        // updatePassword(). Sebelumnya jalur ini hanya meminta min:8, jadi
+        // pengguna bisa memasang password lemah lewat link email padahal
+        // ditolak di dua jalur lain - kebijakan yang paling longgar
+        // menentukan keamanan sebenarnya, jadi tidak boleh ada yang bocor.
         $validator = Validator::make($request->all(), [
             'token' => 'required',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'confirmed',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*[\d\W]).+$/',
+            ],
+        ], [
+            'password.regex' => 'Password harus memiliki huruf besar, huruf kecil, dan angka atau simbol.',
         ]);
 
         if ($validator->fails()) {
@@ -566,6 +651,12 @@ class AuthController extends Controller
                 $user->email_verified_at = Carbon::now();
                 $user->save();
             }
+
+            // Cabut SEMUA sesi lama, persis seperti resetPasswordWithOtp().
+            // Reset password lewat link email umumnya dilakukan justru karena
+            // akunnya dicurigai diakses orang lain - kalau token lama tetap
+            // hidup, penyusupnya sama sekali tidak terusir.
+            $user->tokens()->delete();
 
             return back()->with('status', 'Password berhasil diperbarui! Silakan login kembali melalui aplikasi.');
 
@@ -636,6 +727,26 @@ class AuthController extends Controller
         }
 
         $user->update(['password' => Hash::make($request->new_password)]);
+
+        // Ganti password harus mengakhiri sesi di perangkat LAIN - kalau
+        // password diganti justru karena curiga akunnya diakses orang lain,
+        // token yang sudah terlanjur dipegang penyusup tidak boleh tetap
+        // hidup. Sesi yang sedang dipakai sekarang sengaja dipertahankan
+        // supaya pengguna tidak ikut ter-logout dari perangkatnya sendiri
+        // (alur ini beda dari reset via OTP, yang mencabut SEMUA token
+        // karena pemiliknya memang belum tentu sedang login).
+        // currentAccessToken() TIDAK selalu berupa PersonalAccessToken: pada
+        // autentikasi sesi first-party (dan pada actingAs() di test) Sanctum
+        // mengembalikan TransientToken yang tidak punya kolom id sama sekali.
+        // Tanpa pemeriksaan tipe ini, mengakses ->id di sana melempar error.
+        $currentToken = $user->currentAccessToken();
+        $currentTokenId = $currentToken instanceof PersonalAccessToken
+            ? $currentToken->id
+            : null;
+
+        $user->tokens()
+            ->when($currentTokenId, fn ($query) => $query->where('id', '!=', $currentTokenId))
+            ->delete();
 
         return response()->json([
             'message' => 'Password berhasil diperbarui.',

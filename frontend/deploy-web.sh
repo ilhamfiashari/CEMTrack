@@ -16,8 +16,11 @@ echo "==> flutter build web --release"
 flutter build web --release
 
 echo "==> Mengirim build ke VPS dan memasangnya..."
+# ServerAlive* - kalau koneksi macet di tengah upload (pernah terjadi saat
+# jaringan lokal tidak stabil), SSH akan menyerah dalam ~30 detik alih-alih
+# menggantung tanpa batas waktu yang jelas.
 COPYFILE_DISABLE=1 tar --exclude='.DS_Store' --exclude='._*' -czf - -C build/web . \
-  | ssh "$VPS_HOST" "bash /var/www/CEMTrack/frontend/deploy-frontend-apply.sh"
+  | ssh -o ServerAliveInterval=10 -o ServerAliveCountMax=3 "$VPS_HOST" "bash /var/www/CEMTrack/frontend/deploy-frontend-apply.sh"
 
 echo "==> Verifikasi..."
 curl -sk -o /dev/null -w 'https://cemtrack.id/ -> %{http_code}\n' "https://cemtrack.id/"

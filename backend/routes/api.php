@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\GeocodingController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PredictionController;
 use App\Http\Controllers\Api\QuestionController;
+use App\Http\Controllers\Api\SessionController;
 use App\Http\Controllers\Api\VehicleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -40,15 +41,38 @@ Route::post('/reset-password-otp', [AuthController::class, 'resetPasswordWithOtp
     ->middleware('throttle:5,1,reset-password-otp');
 
 // Protected routes
-Route::middleware('auth:sanctum')->group(function () {
+//
+// Seluruh grup diberi throttle dasar per-PENGGUNA (bukan per-IP: untuk
+// request terautentikasi Laravel menyusun kunci dari ID user). Batas 120/menit
+// jauh di atas pemakaian normal aplikasi - tujuannya menahan token yang bocor
+// dipakai untuk menyedot/menggilas data, bukan membatasi pemakaian wajar.
+// Endpoint yang mahal atau sensitif diperketat lagi satu per satu di bawah.
+Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
-    Route::post('/user', [AuthController::class, 'changeProfile']);
-    Route::post('/update-password', [AuthController::class, 'updatePassword']);
+    // Penanda sesi masih aktif selama pengukuran emisi berjalan - lihat
+    // SessionController::heartbeat(). Batasnya longgar karena klien
+    // memanggilnya berkala, tapi tetap ada supaya tidak bisa dipakai
+    // sebagai endpoint spam gratis.
+    Route::post('/session/heartbeat', [SessionController::class, 'heartbeat'])
+        ->middleware('throttle:60,1,heartbeat');
+    // Upload foto profil - dibatasi lebih ketat karena setiap request
+    // menulis file ke disk server.
+    Route::post('/user', [AuthController::class, 'changeProfile'])
+        ->middleware('throttle:20,1,change-profile');
+    // Menebak password lama lewat endpoint ini harus semahal mungkin:
+    // pemegang token curian yang berhasil menebaknya bisa memakai password
+    // itu di perangkat lain, bukan cuma di sesi yang sudah dibajak.
+    Route::post('/update-password', [AuthController::class, 'updatePassword'])
+        ->middleware('throttle:5,1,update-password');
 
-    Route::post('/chem-track', [ChemTrackingController::class, 'store']);
+    // Menyimpan trip memicu reverse-geocoding ke layanan eksternal
+    // (Nominatim) yang punya batas pemakaiannya sendiri - jangan biarkan
+    // satu akun menghabiskan kuota IP server.
+    Route::post('/chem-track', [ChemTrackingController::class, 'store'])
+        ->middleware('throttle:20,1,chem-track-store');
     Route::get('/chem-track/{id}', [ChemTrackingController::class, 'showDetail']);
     Route::get('/history', [ChemTrackingController::class, 'history']);
     Route::get('/daily-recap', [ChemTrackingController::class, 'dailyRecap']);
@@ -71,9 +95,14 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/vehicles', [VehicleController::class, 'index']);
     Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show']);
-    Route::post('/vehicles', [VehicleController::class, 'store']);
-    Route::post('/vehicles/{vehicle}', [VehicleController::class, 'edit']);
-    Route::delete('/vehicles/{id}', [VehicleController::class, 'delete']);
+    // store/edit menerima unggahan foto (tulis file ke disk), jadi
+    // dibatasi lebih ketat dari batas dasar grup.
+    Route::post('/vehicles', [VehicleController::class, 'store'])
+        ->middleware('throttle:20,1,vehicle-write');
+    Route::post('/vehicles/{vehicle}', [VehicleController::class, 'edit'])
+        ->middleware('throttle:20,1,vehicle-write');
+    Route::delete('/vehicles/{id}', [VehicleController::class, 'delete'])
+        ->middleware('throttle:20,1,vehicle-write');
 
     Route::get('/about', [AboutController::class, 'index']);
     Route::get('/emission-insight', [EmissionInsightController::class, 'index']);
@@ -95,7 +124,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/dashboard', [\App\Http\Controllers\Api\AdminController::class, 'dashboard']);
         Route::get('/users', [\App\Http\Controllers\Api\AdminController::class, 'users']);
         Route::get('/users/search', [\App\Http\Controllers\Api\AdminController::class, 'searchUsers']);
-        Route::delete('/users', [\App\Http\Controllers\Api\AdminController::class, 'delete']);
+        // Penghapusan akun permanen - penjagaannya ada di
+        // AdminController::delete() (superadmin tidak bisa dihapus, admin
+        // tidak bisa menghapus dirinya sendiri maupun sesama admin).
+        // Dibatasi ketat: operasinya merusak dan tidak bisa dibatalkan.
+        Route::delete('/users', [\App\Http\Controllers\Api\AdminController::class, 'delete'])
+            ->middleware('throttle:10,1,admin-destructive');
         Route::patch('/users/{id}/status', [\App\Http\Controllers\Api\AdminController::class, 'updateUserStatus']);
         Route::get('/users/{id}/login-logs', [\App\Http\Controllers\Api\AdminController::class, 'userLoginLogs']);
         Route::get('/users/{id}/trips', [\App\Http\Controllers\Api\AdminController::class, 'userTrips']);
@@ -118,8 +152,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/vehicles/{id}/status', [AdminVehicleController::class, 'updateVehicleStatus']);
         Route::delete('/vehicles/{id}', [AdminVehicleController::class, 'deleteVehicle']);
 
-        Route::get('/ai-report/raw', [PredictionController::class, 'getRawPredictionData']);
-        Route::get('/ai-report', [PredictionController::class, 'getPredictionData']);
+        // Laporan AI memanggil layanan prediksi eksternal dan menghitung
+        // agregat berat - paling mahal di seluruh API, jadi dibatasi jauh
+        // lebih ketat daripada endpoint admin lainnya.
+        Route::get('/ai-report/raw', [PredictionController::class, 'getRawPredictionData'])
+            ->middleware('throttle:10,1,ai-report');
+        Route::get('/ai-report', [PredictionController::class, 'getPredictionData'])
+            ->middleware('throttle:10,1,ai-report');
 
         Route::post('/about', [AboutController::class, 'store']);
         Route::post('/emission-insight', [EmissionInsightController::class, 'store']);

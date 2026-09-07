@@ -38,4 +38,14 @@ class TrackingRepositoryImpl implements TrackingRepository {
       return Left(ServerFailure(e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, Unit>> sessionHeartbeat() async {
+    try {
+      await remoteDataSource.sessionHeartbeat();
+      return const Right(unit);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
 }

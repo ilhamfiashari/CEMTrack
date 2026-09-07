@@ -10,6 +10,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:smart_emission_tracker/core/usecases/usecase.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/domain/home_tracking_entity.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/domain/usecases/reverse_geocode_usecase.dart';
+import 'package:smart_emission_tracker/features/home/dashboard/domain/usecases/session_heartbeat_usecase.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc/dashboard_event.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/services/tracking_foreground_service.dart';
 import 'package:smart_emission_tracker/features/home/notification/domain/usecases/get_unread_notification_count_usecase.dart';
@@ -88,6 +89,19 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   final List<LatLng> _routePoints = [];
 
   Timer? _timer;
+
+  /// Pengirim "saya masih aktif" ke server selama pengukuran berjalan.
+  ///
+  /// Sesi berakhir setelah 2 jam tanpa aktivitas, sementara selama
+  /// pengukuran aplikasi TIDAK memanggil endpoint apa pun (jarak & emisi
+  /// dihitung lokal). Tanpa heartbeat ini, perjalanan yang panjang - apalagi
+  /// dengan layar HP mati - bisa berakhir dengan sesi kadaluarsa tepat saat
+  /// tombol "Berhenti" ditekan, dan seluruh datanya gagal tersimpan.
+  Timer? _sessionHeartbeatTimer;
+
+  /// Jauh lebih rapat dari batas idle 2 jam, supaya beberapa kali gagal
+  /// kirim (sinyal hilang di jalan) masih menyisakan banyak kesempatan.
+  static const Duration _sessionHeartbeatInterval = Duration(minutes: 10);
 
   // ignore: unused_field
   bool _isGpsOn = false;
@@ -174,6 +188,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     _timer?.cancel();
     _positionStream?.cancel();
     _serviceStatusStream?.cancel();
+    _stopSessionHeartbeat();
     unawaited(WakelockPlus.disable());
     if (!kIsWeb) {
       FlutterForegroundTask.removeTaskDataCallback(_onForegroundTaskData);
@@ -375,6 +390,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       _sendUpdateToBloc(isStop: false);
     });
 
+    _startSessionHeartbeat();
+
     _positionStream = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.high,
@@ -427,6 +444,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     _endTime = DateTime.now();
     _positionStream?.cancel();
     _positionStream = null;
+    _stopSessionHeartbeat();
     unawaited(WakelockPlus.disable());
     if (!kIsWeb) {
       TrackingForegroundService.stop();
@@ -469,6 +487,36 @@ class _DashboardWidgetState extends State<DashboardWidget> {
         _endLocationName = name;
       }
     });
+  }
+
+  /// Mulai mengirim heartbeat sesi selama pengukuran berjalan.
+  ///
+  /// Dikirim sekali di awal lalu berkala - kegagalannya sengaja didiamkan:
+  /// kalau sinyal sedang hilang, satu heartbeat yang gagal tidak boleh
+  /// mengganggu pengukuran yang sedang jalan, dan masih ada banyak
+  /// kesempatan berikutnya sebelum batas 2 jam tercapai.
+  void _startSessionHeartbeat() {
+    _sessionHeartbeatTimer?.cancel();
+
+    unawaited(_sendSessionHeartbeat());
+
+    _sessionHeartbeatTimer = Timer.periodic(
+      _sessionHeartbeatInterval,
+      (_) => unawaited(_sendSessionHeartbeat()),
+    );
+  }
+
+  Future<void> _sendSessionHeartbeat() async {
+    try {
+      await sl<SessionHeartbeatUseCase>().call(NoParams());
+    } catch (_) {
+      // Diamkan - lihat catatan di _startSessionHeartbeat().
+    }
+  }
+
+  void _stopSessionHeartbeat() {
+    _sessionHeartbeatTimer?.cancel();
+    _sessionHeartbeatTimer = null;
   }
 
   /// Reverse-geocode langsung di perangkat lewat geocoder bawaan OS

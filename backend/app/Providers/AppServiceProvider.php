@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +20,52 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        $this->enforceTokenIdleTimeout();
+    }
+
+    /**
+     * Cabut token yang sudah menganggur melebihi sanctum.idle_timeout.
+     *
+     * Callback ini dipanggil Sanctum di dalam Guard::isValidAccessToken(),
+     * yaitu SEBELUM Guard memperbarui last_used_at menjadi sekarang - jadi
+     * nilai last_used_at yang terbaca di sini masih menunjukkan kapan token
+     * dipakai TERAKHIR KALI, bukan detik ini. Itulah yang membuat idle
+     * timeout bisa dihitung tanpa kolom tambahan.
+     *
+     * Bedanya dengan config 'expiration' (umur absolut sejak token dibuat):
+     * yang ini me-logout perangkat yang DITINGGALKAN, sementara pengguna
+     * yang masih aktif tidak pernah terputus karena setiap request menggeser
+     * last_used_at. Selama pengukuran emisi berjalan aplikasi mengirim
+     * heartbeat berkala (POST /api/session/heartbeat) supaya perjalanan
+     * panjang tanpa interaksi layar pun tidak ikut ter-logout.
+     *
+     * Token yang kedaluwarsa langsung DIHAPUS, bukan sekadar ditolak,
+     * supaya kredensial yang bocor tidak menumpuk di database dan tidak
+     * bisa dipakai lagi seandainya batas waktunya diubah nanti.
+     */
+    private function enforceTokenIdleTimeout(): void
+    {
+        Sanctum::authenticateAccessTokensUsing(function ($accessToken, bool $isValid) {
+            if (! $isValid) {
+                return false;
+            }
+
+            $idleTimeout = (int) config('sanctum.idle_timeout', 0);
+
+            if ($idleTimeout <= 0) {
+                return true;
+            }
+
+            // Token yang belum pernah dipakai dinilai dari waktu terbitnya.
+            $lastActivity = $accessToken->last_used_at ?? $accessToken->created_at;
+
+            if ($lastActivity && $lastActivity->lt(now()->subMinutes($idleTimeout))) {
+                $accessToken->delete();
+
+                return false;
+            }
+
+            return true;
+        });
     }
 }

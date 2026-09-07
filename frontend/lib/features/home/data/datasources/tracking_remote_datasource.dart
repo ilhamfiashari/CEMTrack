@@ -5,6 +5,9 @@ abstract class TrackingRemoteDataSource {
   Future<void> storeTracking(ChemTrackRequestModel request);
 
   Future<String?> reverseGeocode({required double lat, required double lng});
+
+  /// Menahan idle timeout sesi (2 jam) selama pengukuran emisi berjalan.
+  Future<void> sessionHeartbeat();
 }
 
 class TrackingRemoteDataSourceImpl implements TrackingRemoteDataSource {
@@ -30,5 +33,10 @@ class TrackingRemoteDataSourceImpl implements TrackingRemoteDataSource {
       queryParameters: {'lat': lat, 'lng': lng},
     );
     return response['location_name'] as String?;
+  }
+
+  @override
+  Future<void> sessionHeartbeat() async {
+    await client.post(endpoint: '/session/heartbeat', body: const {});
   }
 }
