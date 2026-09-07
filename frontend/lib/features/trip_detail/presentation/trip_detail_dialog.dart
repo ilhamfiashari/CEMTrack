@@ -1,5 +1,5 @@
-import 'dart:math' as math;
-
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../imports.dart';
@@ -9,25 +9,39 @@ import 'cubit/trip_detail_state.dart';
 
 /// Popup "Rute Perjalanan" - dibuka dari tap item di "Riwayat Perjalanan"
 /// (tab Riwayat). Menampilkan ringkasan satu trip (alamat, jarak, durasi,
-/// kecepatan), preview rute berupa GAMBAR STATIS, plus tombol buka rute
-/// interaktif di app Google Maps eksternal.
+/// kecepatan), preview rute INTERAKTIF (bisa di-pinch-zoom/geser) pakai
+/// flutter_map, plus tombol buka rute di app Google Maps eksternal.
 ///
-/// Sengaja TIDAK menanam widget peta INTERAKTIF (flutter_osm_plugin) di
-/// sini - percobaan sebelumnya (baik versi layar penuh maupun ini) berujung
-/// blank/crash, baik di build web maupun APK Android asli. Preview-nya
-/// dirender sebagai gambar PNG statis (lewat staticmap.openstreetmap.de,
-/// layanan OSM gratis tanpa API key) - jauh lebih andal karena cuma
-/// Image.network biasa, bukan platform-view peta yang rewel.
+/// Sebelumnya preview ini gambar PNG statis dari Geoapify Static Maps API -
+/// diganti karena percobaan peta interaktif jaman flutter_osm_plugin dulu
+/// (baik versi layar penuh maupun popup ini) berujung blank/crash di web
+/// maupun APK Android. flutter_map dirender sebagai widget Flutter murni
+/// (bukan platform-view/iframe seperti flutter_osm_plugin), dan sudah
+/// terbukti stabil di dashboard (lihat DashboardWidget) untuk kasus yang
+/// sama persis - jadi risiko itu seharusnya tidak berulang di sini.
+///
+/// Geoapify Routing API TETAP dipakai (lihat [_fetchRoutedPath]) untuk
+/// trip dengan jejak GPS jarang/kosong - itu urusan mendapatkan GEOMETRI
+/// rute yang mengikuti jalan asli, terpisah dari cara merender-nya.
 class TripDetailDialog extends StatefulWidget {
   final int tripId;
 
   const TripDetailDialog({super.key, required this.tripId});
 
-  static Future<void> show(BuildContext context, {required int tripId}) {
+  /// [asAdmin] dipakai saat dialog ini dibuka dari Manajemen User/Kendaraan
+  /// (admin melihat perjalanan milik user lain) - lewat endpoint
+  /// `/admin/chem-track/{id}` alih-alih endpoint self-service biasa yang
+  /// discope ke akun yang sedang login sendiri.
+  static Future<void> show(
+    BuildContext context, {
+    required int tripId,
+    bool asAdmin = false,
+  }) {
     return showDialog(
       context: context,
       builder: (_) => BlocProvider(
-        create: (context) => sl<TripDetailCubit>()..fetchDetail(tripId),
+        create: (context) =>
+            sl<TripDetailCubit>()..fetchDetail(tripId, asAdmin: asAdmin),
         child: TripDetailDialog(tripId: tripId),
       ),
     );
@@ -101,7 +115,7 @@ class _TripDetailDialogState extends State<TripDetailDialog> {
                               style: TextStyle(color: greyColor),
                             )
                           else if (state.detail != null) ...[
-                            _RoutePreviewImage(detail: state.detail!),
+                            _RoutePreviewMap(detail: state.detail!),
                             const SizedBox(height: 16),
                             _RouteTimeline(detail: state.detail!),
                             const SizedBox(height: 16),
@@ -123,38 +137,35 @@ class _TripDetailDialogState extends State<TripDetailDialog> {
   }
 }
 
-/// Preview rute berupa gambar PNG statis dari Geoapify Static Maps API
-/// (free tier, 3.000 credit/hari - lihat CommonConstants.geoapifyApiKey).
-/// Menggambar polyline asli dari route_points (di-downsample kalau
-/// kepanjangan supaya URL-nya tidak melebihi batas 2083 karakter per
-/// overlay dari Geoapify).
+/// Preview rute INTERAKTIF pakai flutter_map (tile OpenStreetMap gratis,
+/// tanpa API key). Menggambar polyline dari route_points asli - tidak perlu
+/// di-downsample seperti dulu (batas 2083 karakter itu cuma berlaku untuk
+/// URL gambar statis Geoapify, tidak relevan lagi untuk polyline vektor
+/// lokal).
 ///
 /// Kalau jejak GPS yang tersimpan TIDAK ADA atau cuma segelintir titik
 /// (< [_sparseRouteThreshold] - trip lama sebelum kolom route_points ada,
 /// data demo/seed, atau GPS gagal sempat merekam banyak titik), titik yang
 /// ada (atau garis lurus start-end kalau kosong sama sekali) dikirim
-/// sebagai waypoints ke Geoapify Routing API (provider & API key yang
-/// sama) supaya rute yang digambar tetap mengikuti jalan asli, bukan
-/// garis lurus/nyaris-lurus. Trip dengan jejak GPS padat (hasil rekaman
-/// normal, biasanya ratusan titik) tidak perlu ini - titik GPS aslinya
-/// sendiri sudah mengikuti jalan. Garis lurus cuma dipakai sebagai
-/// fallback paling akhir kalau panggilan routing itu sendiri gagal (mis.
-/// tidak ada koneksi).
+/// sebagai waypoints ke Geoapify Routing API supaya rute yang digambar
+/// tetap mengikuti jalan asli, bukan garis lurus/nyaris-lurus. Trip dengan
+/// jejak GPS padat (hasil rekaman normal, biasanya ratusan titik) tidak
+/// perlu ini - titik GPS aslinya sendiri sudah mengikuti jalan. Garis lurus
+/// cuma dipakai sebagai fallback paling akhir kalau panggilan routing itu
+/// sendiri gagal (mis. tidak ada koneksi).
 ///
-/// Catatan: kalau API key habis kuota/API berubah, errorBuilder di bawah
-/// cuma nampilkan placeholder, tidak pernah crash popup-nya. Tombol "Buka
-/// di Google Maps" di bawah tetap jalan normal terlepas dari
+/// Tombol "Buka di Google Maps" di bawah tetap jalan normal terlepas dari
 /// berhasil-tidaknya preview ini.
-class _RoutePreviewImage extends StatefulWidget {
+class _RoutePreviewMap extends StatefulWidget {
   final TripDetailEntity detail;
 
-  const _RoutePreviewImage({required this.detail});
+  const _RoutePreviewMap({required this.detail});
 
   @override
-  State<_RoutePreviewImage> createState() => _RoutePreviewImageState();
+  State<_RoutePreviewMap> createState() => _RoutePreviewMapState();
 }
 
-class _RoutePreviewImageState extends State<_RoutePreviewImage> {
+class _RoutePreviewMapState extends State<_RoutePreviewMap> {
   /// Di bawah jumlah titik ini, jejak route_points dianggap terlalu jarang
   /// untuk divisualisasikan apa adanya (celah antar titik terlalu lebar,
   /// jadi kelihatan seperti garis lurus/patah-patah kasar) - dibantu
@@ -236,21 +247,13 @@ class _RoutePreviewImageState extends State<_RoutePreviewImage> {
     return points;
   }
 
-  /// [pixelRatio] = MediaQuery.devicePixelRatio layar - gambar diminta
-  /// dalam resolusi fisik layar (bukan cuma ukuran logis 500x280), supaya
-  /// tidak buram waktu di-stretch ke lebar dialog di layar HDPI/retina.
-  /// zoom dihitung dari targetPx yang SUDAH dikali pixelRatio ini, jadi
-  /// area geografis yang tampil tetap sama - cuma detail visualnya lebih
-  /// tajam, bukan zoom-in ke area yang lebih sempit.
-  ///
   /// [routedOverride] diisi kalau rute jalan asli sudah berhasil didapat
   /// dari [_fetchRoutedPath] (trip tanpa jejak, atau jejaknya jarang) -
   /// menang atas titik lain manapun karena ini yang paling "mengikuti
   /// jalan". Kalau null (belum selesai, gagal, atau memang tidak perlu
   /// dipanggil karena jejaknya sudah padat), jatuh balik ke route_points
   /// asli kalau ada, atau garis lurus start-end sebagai fallback terakhir.
-  String? _staticMapUrl(
-      double pixelRatio, List<RoutePointEntity>? routedOverride) {
+  List<LatLng>? _resolvePoints(List<RoutePointEntity>? routedOverride) {
     final detail = widget.detail;
     final startLat = detail.startLat;
     final startLng = detail.startLng;
@@ -264,121 +267,36 @@ class _RoutePreviewImageState extends State<_RoutePreviewImage> {
       return null;
     }
 
-    const baseWidth = 500.0;
-    const baseHeight = 280.0;
-    final width = baseWidth * pixelRatio;
-    final height = baseHeight * pixelRatio;
-
-    final routePoints = routedOverride != null
-        ? _downsample(routedOverride, 40)
-        : detail.hasRoute
-            ? _downsample(detail.routePoints, 40)
+    final routePoints = routedOverride ??
+        (detail.hasRoute
+            ? detail.routePoints
             : [
                 RoutePointEntity(lat: startLat, lng: startLng),
                 RoutePointEntity(lat: endLat, lng: endLng),
-              ];
-    final pathCoords = routePoints.map((p) => '${p.lng},${p.lat}').join(',');
-
-    final bounds = _boundsOf(routePoints);
-    final centerLat = (bounds.minLat + bounds.maxLat) / 2;
-    final centerLng = (bounds.minLng + bounds.maxLng) / 2;
-    final zoom = _zoomToFit(bounds, width: width, height: height);
-
-    // '#' pada warna hex wajib di-encode manual (bukan bagian yang aman
-    // dibiarkan mentah di query string), separator lain (';', ':', ',',
-    // '|') sengaja dibiarkan sesuai contoh resmi dokumentasi Geoapify.
-    final lineColor = Uri.encodeComponent('#2563eb');
-    final startColor = Uri.encodeComponent('#dc2626');
-    final endColor = Uri.encodeComponent('#16a34a');
-
-    // linewidth & marker size juga dalam pixel FISIK gambar yang diminta -
-    // ikut dikali pixelRatio, supaya ukuran visualnya di layar (setelah
-    // di-downscale balik ke ukuran logis 500x280) tetap konsisten,
-    // bukan malah jadi setengah lebih kecil di layar HDPI.
-    final lineWidth = (4 * pixelRatio).round();
-    final markerSize = (32 * pixelRatio).round();
-
-    return 'https://maps.geoapify.com/v1/staticmap'
-        '?style=osm-bright'
-        '&width=${width.round()}&height=${height.round()}'
-        '&center=lonlat:$centerLng,$centerLat'
-        '&zoom=$zoom'
-        '&geometry=polyline:$pathCoords;linecolor:$lineColor;linewidth:$lineWidth'
-        '&marker=lonlat:$startLng,$startLat;color:$startColor;size:$markerSize'
-        '|lonlat:$endLng,$endLat;color:$endColor;size:$markerSize'
-        '&apiKey=${CommonConstants.geoapifyApiKey}';
-  }
-
-  List<RoutePointEntity> _downsample(
-      List<RoutePointEntity> points, int maxCount) {
-    if (points.length <= maxCount) return points;
-
-    final step = (points.length / maxCount).ceil();
-    return [
-      for (var i = 0; i < points.length; i += step) points[i],
-      points.last,
-    ];
-  }
-
-  _Bounds _boundsOf(List<RoutePointEntity> points) {
-    var minLat = points.first.lat, maxLat = points.first.lat;
-    var minLng = points.first.lng, maxLng = points.first.lng;
-    for (final p in points) {
-      if (p.lat < minLat) minLat = p.lat;
-      if (p.lat > maxLat) maxLat = p.lat;
-      if (p.lng < minLng) minLng = p.lng;
-      if (p.lng > maxLng) maxLng = p.lng;
-    }
-    return _Bounds(
-        minLat: minLat, maxLat: maxLat, minLng: minLng, maxLng: maxLng);
-  }
-
-  /// Hitung level zoom terbesar (paling "dekat") yang tetap memuat seluruh
-  /// bounding box rute dalam frame gambar - pakai proyeksi Web Mercator
-  /// standar (sama seperti dipakai OSM/Google Maps/Mapbox), bukan sekadar
-  /// nebak dari jarak lurus. Tanpa ini, rute yang membentang jauh gampang
-  /// keluar frame (titik awal/akhir jadi tidak kelihatan sama sekali).
-  int _zoomToFit(_Bounds b, {required double width, required double height}) {
-    // Faktor keamanan supaya titik awal/akhir tidak nempel/kepotong di
-    // pinggir gambar - marker sendiri (bukan cuma titik lat/lng-nya) punya
-    // ukuran visual (32px), jadi butuh margin lebih longgar dari sekadar
-    // bounding box titiknya.
-    const padding = 1.6;
-
-    double latRad(double lat) => lat * math.pi / 180;
-    double latFraction(double lat) {
-      final sinLat = math.sin(latRad(lat));
-      return 0.5 - math.log((1 + sinLat) / (1 - sinLat)) / (4 * math.pi);
-    }
-
-    final latFractionDiff =
-        (latFraction(b.minLat) - latFraction(b.maxLat)).abs();
-    final lngFractionDiff = ((b.maxLng - b.minLng) / 360).abs();
-
-    double zoomForFraction(double fraction, double targetPx) {
-      if (fraction <= 0) return 20;
-      // Geoapify pakai asumsi ukuran tile 512px per level zoom (bukan 256px
-      // standar OSM/Leaflet) - dikonfirmasi lewat percobaan langsung
-      // (zoom hasil hitung dari basis 256px selalu 1 level kelewat dekat,
-      // markernya kepotong di pinggir frame).
-      return math.log(targetPx / 512 / fraction) / math.ln2;
-    }
-
-    final latZoom = zoomForFraction(latFractionDiff, height / padding);
-    final lngZoom = zoomForFraction(lngFractionDiff, width / padding);
-
-    return math.min(latZoom, lngZoom).floor().clamp(1, 18);
+              ]);
+    return [for (final p in routePoints) LatLng(p.lat, p.lng)];
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = ThemeCubit.isDarkActive;
-    // Clamp ke 3x - lewat itu ukuran gambar makin besar tanpa tambahan
-    // ketajaman yang kelihatan bedanya, cuma bikin request lebih berat.
-    final pixelRatio = MediaQuery.of(context).devicePixelRatio.clamp(1.0, 3.0);
+    final detail = widget.detail;
+    final hasCoords = detail.startLat != null &&
+        detail.startLng != null &&
+        detail.endLat != null &&
+        detail.endLng != null;
+
+    if (!hasCoords) return const SizedBox.shrink();
+
+    final start = LatLng(detail.startLat!, detail.startLng!);
+    final end = LatLng(detail.endLat!, detail.endLng!);
 
     if (_routedPathFuture == null) {
-      return _MapImage(url: _staticMapUrl(pixelRatio, null), isDark: isDark);
+      return _RouteMapView(
+        points: _resolvePoints(null)!,
+        start: start,
+        end: end,
+      );
     }
 
     // Sambil menunggu Geoapify Routing API, tampilkan placeholder loading
@@ -392,11 +310,12 @@ class _RoutePreviewImageState extends State<_RoutePreviewImage> {
         }
 
         // snapshot.data null di sini berarti panggilan routing gagal
-        // (snapshot.error) - _staticMapUrl otomatis jatuh balik ke garis
+        // (snapshot.error) - _resolvePoints otomatis jatuh balik ke garis
         // lurus start-end, popup tetap tampil normal.
-        return _MapImage(
-          url: _staticMapUrl(pixelRatio, snapshot.data),
-          isDark: isDark,
+        return _RouteMapView(
+          points: _resolvePoints(snapshot.data)!,
+          start: start,
+          end: end,
         );
       },
     );
@@ -429,55 +348,78 @@ class _MapLoadingPlaceholder extends StatelessWidget {
   }
 }
 
-class _MapImage extends StatelessWidget {
-  final String? url;
-  final bool isDark;
+/// Warna garis & marker dipertahankan sama persis dengan versi gambar
+/// statis Geoapify sebelumnya (biru untuk garis rute, merah untuk titik
+/// awal, hijau untuk titik akhir), supaya tidak ada perubahan visual selain
+/// interaktivitasnya.
+class _RouteMapView extends StatelessWidget {
+  final List<LatLng> points;
+  final LatLng start;
+  final LatLng end;
 
-  const _MapImage({required this.url, required this.isDark});
+  const _RouteMapView({
+    required this.points,
+    required this.start,
+    required this.end,
+  });
 
   @override
   Widget build(BuildContext context) {
-    if (url == null) return const SizedBox.shrink();
-
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: AspectRatio(
         aspectRatio: 500 / 280,
-        child: Image.network(
-          url!,
-          fit: BoxFit.cover,
-          loadingBuilder: (context, child, progress) {
-            if (progress == null) return child;
-            return Container(
-              color: isDark ? const Color(0xFF1B1D33) : Colors.grey.shade100,
-              child: const Center(
-                child: SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
-            );
-          },
-          errorBuilder: (context, error, stackTrace) => Container(
-            color: isDark ? const Color(0xFF1B1D33) : Colors.grey.shade100,
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.map_outlined,
-                      color: isDark ? Colors.white38 : Colors.grey.shade400),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Preview peta tidak tersedia',
-                    style: TextStyle(
-                        fontSize: 11,
-                        color: isDark ? Colors.white38 : Colors.grey.shade500),
-                  ),
-                ],
-              ),
+        child: FlutterMap(
+          options: MapOptions(
+            initialCameraFit: CameraFit.coordinates(
+              coordinates: points,
+              padding: const EdgeInsets.all(28),
             ),
           ),
+          children: [
+            TileLayer(
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              userAgentPackageName: 'com.example.smart_emission_tracker',
+            ),
+            PolylineLayer(
+              polylines: [
+                Polyline(
+                  points: points,
+                  color: const Color(0xFF2563EB),
+                  strokeWidth: 4,
+                ),
+              ],
+            ),
+            MarkerLayer(
+              markers: [
+                Marker(
+                  point: start,
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.topCenter,
+                  child: const Icon(
+                    Icons.location_on,
+                    color: Color(0xFFDC2626),
+                    size: 32,
+                  ),
+                ),
+                Marker(
+                  point: end,
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.topCenter,
+                  child: const Icon(
+                    Icons.location_on,
+                    color: Color(0xFF16A34A),
+                    size: 32,
+                  ),
+                ),
+              ],
+            ),
+            const SimpleAttributionWidget(
+              source: Text('OpenStreetMap contributors'),
+            ),
+          ],
         ),
       ),
     );
@@ -718,18 +660,4 @@ class _OpenInMapsButton extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Bounds {
-  final double minLat;
-  final double maxLat;
-  final double minLng;
-  final double maxLng;
-
-  const _Bounds({
-    required this.minLat,
-    required this.maxLat,
-    required this.minLng,
-    required this.maxLng,
-  });
 }

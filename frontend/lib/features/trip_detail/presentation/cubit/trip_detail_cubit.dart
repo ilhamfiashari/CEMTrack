@@ -9,11 +9,11 @@ class TripDetailCubit extends Cubit<TripDetailState> {
   TripDetailCubit({required this.fetchTripDetailUsecase})
       : super(const TripDetailState());
 
-  Future<void> fetchDetail(int tripId) async {
+  Future<void> fetchDetail(int tripId, {bool asAdmin = false}) async {
     emit(state.copyWith(isLoading: true, errorMessage: null));
 
     final result = await fetchTripDetailUsecase
-        .call(FetchTripDetailParam(tripId: tripId));
+        .call(FetchTripDetailParam(tripId: tripId, asAdmin: asAdmin));
 
     result.fold(
       (failure) => emit(state.copyWith(

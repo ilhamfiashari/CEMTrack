@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import '../../../../../../imports.dart';
+import '../../../../../trip_detail/presentation/trip_detail_dialog.dart';
 import '../../../domain/models/admin_user_response_model.dart';
 import '../../../domain/models/user_trip_entity.dart';
 import '../../../domain/usecases/get_user_trips_usecase.dart';
@@ -29,6 +30,8 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   String? _vehicleFilter;
+  DateTime? _startDate;
+  DateTime? _endDate;
   int _currentPage = 0;
 
   @override
@@ -59,14 +62,33 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
     );
   }
 
-  /// Trip yang sudah disaring lewat pencarian (rute/kendaraan) dan filter
-  /// kendaraan - jadi dasar untuk tabel, total, dan pagination di bawah.
+  /// Trip yang sudah disaring lewat pencarian (rute/kendaraan), filter
+  /// kendaraan, dan rentang tanggal - jadi dasar untuk tabel, total, dan
+  /// pagination di bawah. Semua filter di sini murni sisi klien (trip
+  /// sudah lengkap sekali ambil dari GetUserTripsUseCase), sama seperti
+  /// filter kendaraan/pencarian yang sudah ada sebelumnya.
   List<UserTripEntity> get _filteredTrips {
     final query = _searchQuery.trim().toLowerCase();
 
     return _trips.where((trip) {
       if (_vehicleFilter != null && trip.vehicleName != _vehicleFilter) {
         return false;
+      }
+
+      if (_startDate != null || _endDate != null) {
+        final tripDate = trip.date != null ? DateTime.tryParse(trip.date!) : null;
+        if (tripDate == null) return false;
+
+        if (_startDate != null && tripDate.isBefore(_startDate!)) {
+          return false;
+        }
+        // endOfDay supaya tanggal akhir yang dipilih ikut termasuk
+        // (tripDate biasanya cuma tanggal tanpa jam, jadi dibandingkan
+        // "kurang dari hari SETELAH endDate" alih-alih "endDate persis").
+        if (_endDate != null &&
+            !tripDate.isBefore(_endDate!.add(const Duration(days: 1)))) {
+          return false;
+        }
       }
 
       if (query.isNotEmpty) {
@@ -78,6 +100,33 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
 
       return true;
     }).toList();
+  }
+
+  Future<void> _pickDateRange() async {
+    final now = DateTime.now();
+    final result = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(now.year - 5),
+      lastDate: now,
+      initialDateRange: _startDate != null && _endDate != null
+          ? DateTimeRange(start: _startDate!, end: _endDate!)
+          : null,
+    );
+    if (result == null) return;
+
+    setState(() {
+      _startDate = result.start;
+      _endDate = result.end;
+      _currentPage = 0;
+    });
+  }
+
+  void _clearDateRange() {
+    setState(() {
+      _startDate = null;
+      _endDate = null;
+      _currentPage = 0;
+    });
   }
 
   @override
@@ -544,12 +593,59 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
       ),
     );
 
+    final hasDateRange = _startDate != null && _endDate != null;
+    final dateRangeButton = InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: _pickDateRange,
+      child: Container(
+        height: 40,
+        width: isNarrow ? double.infinity : null,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: hasDateRange ? kPrimaryColor.withAlpha(20) : null,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: hasDateRange ? kPrimaryColor : UserColors.border,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: isNarrow ? MainAxisSize.max : MainAxisSize.min,
+          children: [
+            Icon(Icons.date_range_outlined,
+                size: 16,
+                color: hasDateRange ? kPrimaryColor : UserColors.textSecondary),
+            const SizedBox(width: 6),
+            Text(
+              hasDateRange
+                  ? '${DateFormat('d/M/yy').format(_startDate!)} - '
+                      '${DateFormat('d/M/yy').format(_endDate!)}'
+                  : 'Semua Tanggal',
+              style: TextStyle(
+                fontSize: 13,
+                color: hasDateRange ? kPrimaryColor : UserColors.textPrimary,
+              ),
+            ),
+            if (hasDateRange) ...[
+              const SizedBox(width: 6),
+              GestureDetector(
+                onTap: _clearDateRange,
+                child:
+                    const Icon(Icons.close, size: 14, color: kPrimaryColor),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+
     if (isNarrow) {
       return Column(
         children: [
           searchField,
           const SizedBox(height: 10),
           filterDropdown,
+          const SizedBox(height: 10),
+          dateRangeButton,
         ],
       );
     }
@@ -559,6 +655,8 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
         Expanded(child: searchField),
         const SizedBox(width: 10),
         filterDropdown,
+        const SizedBox(width: 10),
+        dateRangeButton,
       ],
     );
   }
@@ -614,6 +712,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
                   UserColors.ch4Blue),
               _mobileStat('N₂O (g)', trip.n2oGram.toStringAsFixed(2),
                   UserColors.n2oPurple),
+              _viewRouteButton(trip.id),
             ],
           ),
         ],
@@ -705,6 +804,11 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
             child: Text('N₂O (g)',
                 style: _headerStyle, textAlign: TextAlign.right),
           ),
+          SizedBox(
+            width: 44,
+            child: Text('Aksi',
+                style: _headerStyle, textAlign: TextAlign.center),
+          ),
         ],
       ),
     );
@@ -760,7 +864,35 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
                     color: UserColors.n2oPurple, fontWeight: FontWeight.w600),
                 textAlign: TextAlign.right),
           ),
+          SizedBox(
+            width: 44,
+            child: Center(child: _viewRouteButton(trip.id)),
+          ),
         ],
+      ),
+    );
+  }
+
+  /// Tombol "lihat rute" - buka [TripDetailDialog] yang sama dengan sisi
+  /// User (map interaktif flutter_map + timeline + stat), lewat
+  /// endpoint admin (asAdmin: true) supaya bisa melihat perjalanan milik
+  /// user lain, bukan cuma akun admin yang sedang login.
+  Widget _viewRouteButton(int tripId) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: () =>
+          TripDetailDialog.show(context, tripId: tripId, asAdmin: true),
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: kPrimaryColor.withAlpha(25),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.visibility_outlined,
+          size: 15,
+          color: kPrimaryColor,
+        ),
       ),
     );
   }
@@ -815,6 +947,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
                     fontSize: 12,
                     color: UserColors.n2oPurple)),
           ),
+          const SizedBox(width: 44),
         ],
       ),
     );

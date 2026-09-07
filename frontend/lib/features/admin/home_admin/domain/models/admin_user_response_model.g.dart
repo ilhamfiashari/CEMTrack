@@ -42,6 +42,12 @@ _UserData _$UserDataFromJson(Map<String, dynamic> json) => _UserData(
       isActive: json['is_active'] as bool,
       stats: UserStats.fromJson(json['stats'] as Map<String, dynamic>),
       role: json['role'] as String? ?? 'user',
+      createdAt: json['created_at'] == null
+          ? null
+          : DateTime.parse(json['created_at'] as String),
+      lastLoginAt: json['last_login_at'] == null
+          ? null
+          : DateTime.parse(json['last_login_at'] as String),
       photo: json['photo'] as String?,
     );
 
@@ -52,6 +58,8 @@ Map<String, dynamic> _$UserDataToJson(_UserData instance) => <String, dynamic>{
       'is_active': instance.isActive,
       'stats': instance.stats,
       'role': instance.role,
+      'created_at': instance.createdAt?.toIso8601String(),
+      'last_login_at': instance.lastLoginAt?.toIso8601String(),
       'photo': instance.photo,
     };
 

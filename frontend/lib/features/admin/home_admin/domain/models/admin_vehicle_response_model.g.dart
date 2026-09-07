@@ -46,6 +46,9 @@ _VehicleData _$VehicleDataFromJson(Map<String, dynamic> json) => _VehicleData(
       status: json['status'] as String,
       photo: json['photo'] as String?,
       fuelType: json['fuel_type'] as String,
+      createdAt: json['created_at'] == null
+          ? null
+          : DateTime.parse(json['created_at'] as String),
       metrics: VehicleMetrics.fromJson(json['metrics'] as Map<String, dynamic>),
     );
 
@@ -58,6 +61,7 @@ Map<String, dynamic> _$VehicleDataToJson(_VehicleData instance) =>
       'status': instance.status,
       'photo': instance.photo,
       'fuel_type': instance.fuelType,
+      'created_at': instance.createdAt?.toIso8601String(),
       'metrics': instance.metrics,
     };
 

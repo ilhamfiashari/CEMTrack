@@ -40,6 +40,12 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
 
   late int _currentIndex = widget.initialIndex;
 
+  /// Override manual dari tombol ciutkan/perluas menu di sidebar - null
+  /// berarti ikuti breakpoint lebar layar otomatis ([useExtendedNavigation]
+  /// di build(), >= 1440px), non-null berarti pengguna sudah menekan
+  /// tombolnya sendiri dan pilihannya menang atas lebar layar berapa pun.
+  bool? _manualRailExtended;
+
   @override
   void didUpdateWidget(covariant HomeAdminScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -60,7 +66,8 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isDesktop = constraints.maxWidth >= 1024;
-        final useExtendedNavigation = constraints.maxWidth >= 1440;
+        final useExtendedNavigation =
+            _manualRailExtended ?? (constraints.maxWidth >= 1440);
         final pageContent = _buildPageContent();
 
         return Scaffold(
@@ -144,6 +151,23 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
         minWidth: 80,
         minExtendedWidth: 248,
         backgroundColor: DashboardColors.cardBackground,
+        trailing: Expanded(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: IconButton(
+                tooltip: extended ? 'Ciutkan menu' : 'Perluas menu',
+                onPressed: () =>
+                    setState(() => _manualRailExtended = !extended),
+                icon: Icon(
+                  extended ? Icons.chevron_left : Icons.chevron_right,
+                ),
+                color: DashboardColors.textSecondary,
+              ),
+            ),
+          ),
+        ),
         selectedIndex: _currentIndex,
         useIndicator: true,
         indicatorColor: kPrimaryColor.withAlpha(24),

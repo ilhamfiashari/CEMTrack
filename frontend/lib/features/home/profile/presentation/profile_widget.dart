@@ -73,24 +73,23 @@ class _ProfileWidgetState extends State<ProfileWidget> {
           },
           builder: (context, profileState) => ListView(
             children: [
+              // Judul polos (bold + subjudul abu-abu, tanpa garis aksen di
+              // bawahnya) - disamakan dengan gaya header tab Home & Riwayat
+              // (lihat HeaderWidget), yang sebelumnya beda-beda satu sama
+              // lain (banner biru solid, garis aksen, dan polos).
               Text(
                 'Profile',
                 style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 20,
                     color: textColor),
               ),
-              Align(
-                alignment: Alignment.topLeft,
-                child: Container(
-                  width: 40,
-                  height: 2,
-                  margin: const EdgeInsets.only(top: 8, bottom: 16),
-                  decoration: BoxDecoration(
-                      color: kPrimaryColor,
-                      borderRadius: BorderRadius.circular(8)),
-                ),
+              const SizedBox(height: 4),
+              Text(
+                'Kelola akun dan preferensi Anda',
+                style: TextStyle(color: textColor),
               ),
+              const SizedBox(height: 16),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),

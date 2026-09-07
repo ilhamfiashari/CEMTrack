@@ -789,6 +789,8 @@ mixin _$VehicleData {
   String? get photo;
   @JsonKey(name: "fuel_type")
   String get fuelType;
+  @JsonKey(name: "created_at")
+  DateTime? get createdAt;
   @JsonKey(name: "metrics")
   VehicleMetrics get metrics;
 
@@ -818,17 +820,19 @@ mixin _$VehicleData {
             (identical(other.photo, photo) || other.photo == photo) &&
             (identical(other.fuelType, fuelType) ||
                 other.fuelType == fuelType) &&
+            (identical(other.createdAt, createdAt) ||
+                other.createdAt == createdAt) &&
             (identical(other.metrics, metrics) || other.metrics == metrics));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, id, plateNumber, vehicleName,
-      ownerName, status, photo, fuelType, metrics);
+      ownerName, status, photo, fuelType, createdAt, metrics);
 
   @override
   String toString() {
-    return 'VehicleData(id: $id, plateNumber: $plateNumber, vehicleName: $vehicleName, ownerName: $ownerName, status: $status, photo: $photo, fuelType: $fuelType, metrics: $metrics)';
+    return 'VehicleData(id: $id, plateNumber: $plateNumber, vehicleName: $vehicleName, ownerName: $ownerName, status: $status, photo: $photo, fuelType: $fuelType, createdAt: $createdAt, metrics: $metrics)';
   }
 }
 
@@ -846,6 +850,7 @@ abstract mixin class $VehicleDataCopyWith<$Res> {
       @JsonKey(name: "status") String status,
       @JsonKey(name: "photo") String? photo,
       @JsonKey(name: "fuel_type") String fuelType,
+      @JsonKey(name: "created_at") DateTime? createdAt,
       @JsonKey(name: "metrics") VehicleMetrics metrics});
 
   $VehicleMetricsCopyWith<$Res> get metrics;
@@ -870,6 +875,7 @@ class _$VehicleDataCopyWithImpl<$Res> implements $VehicleDataCopyWith<$Res> {
     Object? status = null,
     Object? photo = freezed,
     Object? fuelType = null,
+    Object? createdAt = freezed,
     Object? metrics = null,
   }) {
     return _then(_self.copyWith(
@@ -901,6 +907,10 @@ class _$VehicleDataCopyWithImpl<$Res> implements $VehicleDataCopyWith<$Res> {
           ? _self.fuelType
           : fuelType // ignore: cast_nullable_to_non_nullable
               as String,
+      createdAt: freezed == createdAt
+          ? _self.createdAt
+          : createdAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
       metrics: null == metrics
           ? _self.metrics
           : metrics // ignore: cast_nullable_to_non_nullable
@@ -1020,6 +1030,7 @@ extension VehicleDataPatterns on VehicleData {
             @JsonKey(name: "status") String status,
             @JsonKey(name: "photo") String? photo,
             @JsonKey(name: "fuel_type") String fuelType,
+            @JsonKey(name: "created_at") DateTime? createdAt,
             @JsonKey(name: "metrics") VehicleMetrics metrics)?
         $default, {
     required TResult orElse(),
@@ -1035,6 +1046,7 @@ extension VehicleDataPatterns on VehicleData {
             _that.status,
             _that.photo,
             _that.fuelType,
+            _that.createdAt,
             _that.metrics);
       case _:
         return orElse();
@@ -1064,6 +1076,7 @@ extension VehicleDataPatterns on VehicleData {
             @JsonKey(name: "status") String status,
             @JsonKey(name: "photo") String? photo,
             @JsonKey(name: "fuel_type") String fuelType,
+            @JsonKey(name: "created_at") DateTime? createdAt,
             @JsonKey(name: "metrics") VehicleMetrics metrics)
         $default,
   ) {
@@ -1078,6 +1091,7 @@ extension VehicleDataPatterns on VehicleData {
             _that.status,
             _that.photo,
             _that.fuelType,
+            _that.createdAt,
             _that.metrics);
       case _:
         throw StateError('Unexpected subclass');
@@ -1106,6 +1120,7 @@ extension VehicleDataPatterns on VehicleData {
             @JsonKey(name: "status") String status,
             @JsonKey(name: "photo") String? photo,
             @JsonKey(name: "fuel_type") String fuelType,
+            @JsonKey(name: "created_at") DateTime? createdAt,
             @JsonKey(name: "metrics") VehicleMetrics metrics)?
         $default,
   ) {
@@ -1120,6 +1135,7 @@ extension VehicleDataPatterns on VehicleData {
             _that.status,
             _that.photo,
             _that.fuelType,
+            _that.createdAt,
             _that.metrics);
       case _:
         return null;
@@ -1138,6 +1154,7 @@ class _VehicleData implements VehicleData {
       @JsonKey(name: "status") required this.status,
       @JsonKey(name: "photo") this.photo,
       @JsonKey(name: "fuel_type") required this.fuelType,
+      @JsonKey(name: "created_at") this.createdAt,
       @JsonKey(name: "metrics") required this.metrics});
   factory _VehicleData.fromJson(Map<String, dynamic> json) =>
       _$VehicleDataFromJson(json);
@@ -1163,6 +1180,9 @@ class _VehicleData implements VehicleData {
   @override
   @JsonKey(name: "fuel_type")
   final String fuelType;
+  @override
+  @JsonKey(name: "created_at")
+  final DateTime? createdAt;
   @override
   @JsonKey(name: "metrics")
   final VehicleMetrics metrics;
@@ -1198,17 +1218,19 @@ class _VehicleData implements VehicleData {
             (identical(other.photo, photo) || other.photo == photo) &&
             (identical(other.fuelType, fuelType) ||
                 other.fuelType == fuelType) &&
+            (identical(other.createdAt, createdAt) ||
+                other.createdAt == createdAt) &&
             (identical(other.metrics, metrics) || other.metrics == metrics));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, id, plateNumber, vehicleName,
-      ownerName, status, photo, fuelType, metrics);
+      ownerName, status, photo, fuelType, createdAt, metrics);
 
   @override
   String toString() {
-    return 'VehicleData(id: $id, plateNumber: $plateNumber, vehicleName: $vehicleName, ownerName: $ownerName, status: $status, photo: $photo, fuelType: $fuelType, metrics: $metrics)';
+    return 'VehicleData(id: $id, plateNumber: $plateNumber, vehicleName: $vehicleName, ownerName: $ownerName, status: $status, photo: $photo, fuelType: $fuelType, createdAt: $createdAt, metrics: $metrics)';
   }
 }
 
@@ -1228,6 +1250,7 @@ abstract mixin class _$VehicleDataCopyWith<$Res>
       @JsonKey(name: "status") String status,
       @JsonKey(name: "photo") String? photo,
       @JsonKey(name: "fuel_type") String fuelType,
+      @JsonKey(name: "created_at") DateTime? createdAt,
       @JsonKey(name: "metrics") VehicleMetrics metrics});
 
   @override
@@ -1253,6 +1276,7 @@ class __$VehicleDataCopyWithImpl<$Res> implements _$VehicleDataCopyWith<$Res> {
     Object? status = null,
     Object? photo = freezed,
     Object? fuelType = null,
+    Object? createdAt = freezed,
     Object? metrics = null,
   }) {
     return _then(_VehicleData(
@@ -1284,6 +1308,10 @@ class __$VehicleDataCopyWithImpl<$Res> implements _$VehicleDataCopyWith<$Res> {
           ? _self.fuelType
           : fuelType // ignore: cast_nullable_to_non_nullable
               as String,
+      createdAt: freezed == createdAt
+          ? _self.createdAt
+          : createdAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
       metrics: null == metrics
           ? _self.metrics
           : metrics // ignore: cast_nullable_to_non_nullable

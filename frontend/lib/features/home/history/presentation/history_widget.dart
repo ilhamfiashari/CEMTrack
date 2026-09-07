@@ -30,23 +30,15 @@ class _HistoryWidgetState extends State<HistoryWidget> {
   @override
   Widget build(BuildContext context) {
     final isDark = ThemeCubit.isDarkActive;
+    // Judul polos (bold + subjudul abu-abu, tanpa banner warna) - dulu ini
+    // AppBar biru solid sendiri, beda gaya dari header tab Home & Profile
+    // (lihat HeaderWidget) yang sama-sama polos. Disamakan supaya ketiga
+    // tab konsisten satu penulisan/gaya, bukan tiga tampilan berbeda.
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
 
-    return Scaffold(
-      backgroundColor: isDark ? colorBlackSolid : const Color(0xFFF8FAFC),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF0A369D),
-        elevation: 0,
-        title: const Text(
-          'Rekap Emisi Kendaraan',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      body: BlocConsumer<HistoryBloc, HistoryState>(
+    return Container(
+      color: isDark ? colorBlackSolid : const Color(0xFFF8FAFC),
+      child: BlocConsumer<HistoryBloc, HistoryState>(
         listener: (context, state) {
           if (state.errorMessage != null) {
             CommonUtils.showSnackbar(
@@ -80,6 +72,19 @@ class _HistoryWidgetState extends State<HistoryWidget> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Text(
+                        'Rekap Emisi Kendaraan',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 20,
+                            color: textColor),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Ringkasan emisi & aktivitas kendaraan Anda',
+                        style: TextStyle(color: textColor),
+                      ),
+                      const SizedBox(height: 16),
                       EmissionSummaryCard(
                         isDiesel: false,
                         title: 'Bensin',

@@ -755,6 +755,10 @@ mixin _$UserData {
   UserStats get stats;
   @JsonKey(name: "role")
   String get role;
+  @JsonKey(name: "created_at")
+  DateTime? get createdAt;
+  @JsonKey(name: "last_login_at")
+  DateTime? get lastLoginAt;
   String? get photo;
 
   /// Create a copy of UserData
@@ -779,17 +783,21 @@ mixin _$UserData {
                 other.isActive == isActive) &&
             (identical(other.stats, stats) || other.stats == stats) &&
             (identical(other.role, role) || other.role == role) &&
+            (identical(other.createdAt, createdAt) ||
+                other.createdAt == createdAt) &&
+            (identical(other.lastLoginAt, lastLoginAt) ||
+                other.lastLoginAt == lastLoginAt) &&
             (identical(other.photo, photo) || other.photo == photo));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, name, email, isActive, stats, role, photo);
+  int get hashCode => Object.hash(runtimeType, id, name, email, isActive, stats,
+      role, createdAt, lastLoginAt, photo);
 
   @override
   String toString() {
-    return 'UserData(id: $id, name: $name, email: $email, isActive: $isActive, stats: $stats, role: $role, photo: $photo)';
+    return 'UserData(id: $id, name: $name, email: $email, isActive: $isActive, stats: $stats, role: $role, createdAt: $createdAt, lastLoginAt: $lastLoginAt, photo: $photo)';
   }
 }
 
@@ -805,6 +813,8 @@ abstract mixin class $UserDataCopyWith<$Res> {
       @JsonKey(name: "is_active") bool isActive,
       @JsonKey(name: "stats") UserStats stats,
       @JsonKey(name: "role") String role,
+      @JsonKey(name: "created_at") DateTime? createdAt,
+      @JsonKey(name: "last_login_at") DateTime? lastLoginAt,
       String? photo});
 
   $UserStatsCopyWith<$Res> get stats;
@@ -828,6 +838,8 @@ class _$UserDataCopyWithImpl<$Res> implements $UserDataCopyWith<$Res> {
     Object? isActive = null,
     Object? stats = null,
     Object? role = null,
+    Object? createdAt = freezed,
+    Object? lastLoginAt = freezed,
     Object? photo = freezed,
   }) {
     return _then(_self.copyWith(
@@ -855,6 +867,14 @@ class _$UserDataCopyWithImpl<$Res> implements $UserDataCopyWith<$Res> {
           ? _self.role
           : role // ignore: cast_nullable_to_non_nullable
               as String,
+      createdAt: freezed == createdAt
+          ? _self.createdAt
+          : createdAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      lastLoginAt: freezed == lastLoginAt
+          ? _self.lastLoginAt
+          : lastLoginAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
       photo: freezed == photo
           ? _self.photo
           : photo // ignore: cast_nullable_to_non_nullable
@@ -973,6 +993,8 @@ extension UserDataPatterns on UserData {
             @JsonKey(name: "is_active") bool isActive,
             @JsonKey(name: "stats") UserStats stats,
             @JsonKey(name: "role") String role,
+            @JsonKey(name: "created_at") DateTime? createdAt,
+            @JsonKey(name: "last_login_at") DateTime? lastLoginAt,
             String? photo)?
         $default, {
     required TResult orElse(),
@@ -980,8 +1002,16 @@ extension UserDataPatterns on UserData {
     final _that = this;
     switch (_that) {
       case _UserData() when $default != null:
-        return $default(_that.id, _that.name, _that.email, _that.isActive,
-            _that.stats, _that.role, _that.photo);
+        return $default(
+            _that.id,
+            _that.name,
+            _that.email,
+            _that.isActive,
+            _that.stats,
+            _that.role,
+            _that.createdAt,
+            _that.lastLoginAt,
+            _that.photo);
       case _:
         return orElse();
     }
@@ -1009,14 +1039,24 @@ extension UserDataPatterns on UserData {
             @JsonKey(name: "is_active") bool isActive,
             @JsonKey(name: "stats") UserStats stats,
             @JsonKey(name: "role") String role,
+            @JsonKey(name: "created_at") DateTime? createdAt,
+            @JsonKey(name: "last_login_at") DateTime? lastLoginAt,
             String? photo)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _UserData():
-        return $default(_that.id, _that.name, _that.email, _that.isActive,
-            _that.stats, _that.role, _that.photo);
+        return $default(
+            _that.id,
+            _that.name,
+            _that.email,
+            _that.isActive,
+            _that.stats,
+            _that.role,
+            _that.createdAt,
+            _that.lastLoginAt,
+            _that.photo);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -1043,14 +1083,24 @@ extension UserDataPatterns on UserData {
             @JsonKey(name: "is_active") bool isActive,
             @JsonKey(name: "stats") UserStats stats,
             @JsonKey(name: "role") String role,
+            @JsonKey(name: "created_at") DateTime? createdAt,
+            @JsonKey(name: "last_login_at") DateTime? lastLoginAt,
             String? photo)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _UserData() when $default != null:
-        return $default(_that.id, _that.name, _that.email, _that.isActive,
-            _that.stats, _that.role, _that.photo);
+        return $default(
+            _that.id,
+            _that.name,
+            _that.email,
+            _that.isActive,
+            _that.stats,
+            _that.role,
+            _that.createdAt,
+            _that.lastLoginAt,
+            _that.photo);
       case _:
         return null;
     }
@@ -1067,6 +1117,8 @@ class _UserData implements UserData {
       @JsonKey(name: "is_active") required this.isActive,
       @JsonKey(name: "stats") required this.stats,
       @JsonKey(name: "role") this.role = 'user',
+      @JsonKey(name: "created_at") this.createdAt,
+      @JsonKey(name: "last_login_at") this.lastLoginAt,
       this.photo});
   factory _UserData.fromJson(Map<String, dynamic> json) =>
       _$UserDataFromJson(json);
@@ -1089,6 +1141,12 @@ class _UserData implements UserData {
   @override
   @JsonKey(name: "role")
   final String role;
+  @override
+  @JsonKey(name: "created_at")
+  final DateTime? createdAt;
+  @override
+  @JsonKey(name: "last_login_at")
+  final DateTime? lastLoginAt;
   @override
   final String? photo;
 
@@ -1119,17 +1177,21 @@ class _UserData implements UserData {
                 other.isActive == isActive) &&
             (identical(other.stats, stats) || other.stats == stats) &&
             (identical(other.role, role) || other.role == role) &&
+            (identical(other.createdAt, createdAt) ||
+                other.createdAt == createdAt) &&
+            (identical(other.lastLoginAt, lastLoginAt) ||
+                other.lastLoginAt == lastLoginAt) &&
             (identical(other.photo, photo) || other.photo == photo));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, name, email, isActive, stats, role, photo);
+  int get hashCode => Object.hash(runtimeType, id, name, email, isActive, stats,
+      role, createdAt, lastLoginAt, photo);
 
   @override
   String toString() {
-    return 'UserData(id: $id, name: $name, email: $email, isActive: $isActive, stats: $stats, role: $role, photo: $photo)';
+    return 'UserData(id: $id, name: $name, email: $email, isActive: $isActive, stats: $stats, role: $role, createdAt: $createdAt, lastLoginAt: $lastLoginAt, photo: $photo)';
   }
 }
 
@@ -1147,6 +1209,8 @@ abstract mixin class _$UserDataCopyWith<$Res>
       @JsonKey(name: "is_active") bool isActive,
       @JsonKey(name: "stats") UserStats stats,
       @JsonKey(name: "role") String role,
+      @JsonKey(name: "created_at") DateTime? createdAt,
+      @JsonKey(name: "last_login_at") DateTime? lastLoginAt,
       String? photo});
 
   @override
@@ -1171,6 +1235,8 @@ class __$UserDataCopyWithImpl<$Res> implements _$UserDataCopyWith<$Res> {
     Object? isActive = null,
     Object? stats = null,
     Object? role = null,
+    Object? createdAt = freezed,
+    Object? lastLoginAt = freezed,
     Object? photo = freezed,
   }) {
     return _then(_UserData(
@@ -1198,6 +1264,14 @@ class __$UserDataCopyWithImpl<$Res> implements _$UserDataCopyWith<$Res> {
           ? _self.role
           : role // ignore: cast_nullable_to_non_nullable
               as String,
+      createdAt: freezed == createdAt
+          ? _self.createdAt
+          : createdAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      lastLoginAt: freezed == lastLoginAt
+          ? _self.lastLoginAt
+          : lastLoginAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
       photo: freezed == photo
           ? _self.photo
           : photo // ignore: cast_nullable_to_non_nullable

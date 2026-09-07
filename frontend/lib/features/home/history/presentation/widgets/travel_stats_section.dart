@@ -29,6 +29,13 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
   String _selectedPeriod = 'weekly';
   _StatTab _selectedTab = _StatTab.ringkasan;
 
+  // Hanya diisi kalau pengguna secara eksplisit memilih rentang lewat date
+  // picker - selama masih null, filterTrend dikirim tanpa startDate/endDate
+  // supaya backend memakai rentang default sesuai periode (mis. 4 minggu
+  // dari bulan berjalan), sama seperti pola di TrendChartFilterSection.
+  DateTime? _customStartDate;
+  DateTime? _customEndDate;
+
   @override
   Widget build(BuildContext context) {
     final isDark = ThemeCubit.isDarkActive;
@@ -71,6 +78,8 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
                         color: textColor),
                   ),
                   const Spacer(),
+                  _buildDateRangeButton(),
+                  const SizedBox(width: 8),
                   _buildPeriodDropdown(),
                 ],
               ),
@@ -233,15 +242,101 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
             if (value == null) return;
 
             setState(() => _selectedPeriod = value);
-
-            context.read<HistoryBloc>().add(
-                  HistoryEvent.filterTrend(
-                      period: _selectedPeriod, vehicleId: 'all'),
-                );
+            _dispatchFilterTrend();
           },
         ),
       ),
     );
+  }
+
+  /// Tombol filter kalender custom (dari-sampai), pola & gaya sama seperti
+  /// [TrendChartFilterSection] di layar riwayat per-kendaraan - dipasang di
+  /// sini juga supaya "Statistik Perjalanan" di tab Riwayat utama bisa
+  /// dibatasi ke rentang tanggal tertentu, bukan cuma preset
+  /// mingguan/bulanan/tahunan yang selalu berpatokan ke hari ini.
+  Widget _buildDateRangeButton() {
+    final isDark = ThemeCubit.isDarkActive;
+    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+    final hasCustomRange = _customStartDate != null && _customEndDate != null;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1B1D33) : Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(6),
+        border:
+            Border.all(color: isDark ? Colors.white24 : Colors.grey.shade300),
+      ),
+      child: InkWell(
+        onTap: _pickDateRange,
+        borderRadius: BorderRadius.circular(6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.date_range_outlined, size: 14, color: textColor),
+            const SizedBox(width: 6),
+            Text(
+              hasCustomRange
+                  ? '${UtilsDate.formatFromDate(date: _customStartDate!, pattern: 'dd/MM/yy')} - '
+                      '${UtilsDate.formatFromDate(date: _customEndDate!, pattern: 'dd/MM/yy')}'
+                  : 'Semua tanggal',
+              style: TextStyle(fontSize: 12, color: textColor),
+            ),
+            if (hasCustomRange) ...[
+              const SizedBox(width: 4),
+              GestureDetector(
+                onTap: _clearDateRange,
+                child: Icon(Icons.close, size: 14, color: textColor),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickDateRange() async {
+    final now = DateTime.now();
+    final dates = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(now.year - 5),
+      lastDate: now,
+      initialDateRange: _customStartDate != null && _customEndDate != null
+          ? DateTimeRange(start: _customStartDate!, end: _customEndDate!)
+          : null,
+    );
+    if (dates == null) return;
+
+    setState(() {
+      _customStartDate = dates.start;
+      _customEndDate = dates.end;
+    });
+    _dispatchFilterTrend();
+  }
+
+  void _clearDateRange() {
+    setState(() {
+      _customStartDate = null;
+      _customEndDate = null;
+    });
+    _dispatchFilterTrend();
+  }
+
+  void _dispatchFilterTrend() {
+    context.read<HistoryBloc>().add(
+          HistoryEvent.filterTrend(
+            period: _selectedPeriod,
+            vehicleId: 'all',
+            startDate: _customStartDate != null
+                ? UtilsDate.formatFromDate(
+                    date: _customStartDate!, pattern: 'yyyy-MM-dd')
+                : null,
+            endDate: _customEndDate != null
+                ? UtilsDate.formatFromDate(
+                    date: _customEndDate!, pattern: 'yyyy-MM-dd')
+                : null,
+          ),
+        );
   }
 
   Widget _buildTabPills() {

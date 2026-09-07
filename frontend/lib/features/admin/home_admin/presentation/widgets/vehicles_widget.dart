@@ -47,6 +47,11 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
   String selectedFuelFilter = 'Semua BBM';
   String selectedSort = 'Tidak Diurutkan';
 
+  /// Halaman aktif (dimulai dari 0) - lihat penjelasan yang sama di
+  /// UsersWidget._currentPage.
+  int _currentPage = 0;
+  static const int _pageSize = 10;
+
   static const List<String> _fuelFilterOptions = [
     'Semua BBM',
     'Bensin',
@@ -55,6 +60,7 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
 
   static const List<String> _sortOptions = [
     'Tidak Diurutkan',
+    'Kendaraan Terbaru',
     'Jarak Tempuh',
     'Total Emisi',
     'CO₂',
@@ -80,6 +86,19 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
           .where((v) =>
               v.fuelType.toLowerCase() == selectedFuelFilter.toLowerCase())
           .toList();
+    }
+
+    if (selectedSort == 'Kendaraan Terbaru') {
+      // Kendaraan tanpa created_at (seharusnya tidak terjadi di data nyata)
+      // ditaruh paling belakang, bukan disamakan sebagai "0" yang salah
+      // kaprah dianggap paling baru.
+      result = [...result]..sort((a, b) {
+          if (a.createdAt == null && b.createdAt == null) return 0;
+          if (a.createdAt == null) return 1;
+          if (b.createdAt == null) return -1;
+          return b.createdAt!.compareTo(a.createdAt!);
+        });
+      return result;
     }
 
     double sortKey(VehicleData v) {
@@ -178,6 +197,7 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                         const SizedBox(width: 12),
                         InkWell(
                           onTap: () {
+                            setState(() => _currentPage = 0);
                             _fetchVehicles();
                           },
                           child: Container(
@@ -236,6 +256,7 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                                   setState(() {
                                     if (newValue != null) {
                                       selectedFilter = newValue;
+                                      _currentPage = 0;
 
                                       setState(() {});
 
@@ -279,6 +300,7 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                                   if (newValue != null) {
                                     setState(() {
                                       selectedFuelFilter = newValue;
+                                      _currentPage = 0;
                                     });
                                   }
                                 },
@@ -318,6 +340,7 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                                   if (newValue != null) {
                                     setState(() {
                                       selectedSort = newValue;
+                                      _currentPage = 0;
                                     });
                                   }
                                 },
@@ -380,30 +403,49 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                       final displayVehicles =
                           _applyFuelFilterAndSort(vehicleData ?? []);
 
-                      return ListView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        itemCount: displayVehicles.length,
-                        itemBuilder: (_, index) {
-                          final vehicle = displayVehicles[index];
+                      // totalPages minimal 1 - lihat penjelasan yang sama di
+                      // UsersWidget.
+                      final totalPages = displayVehicles.isEmpty
+                          ? 1
+                          : (displayVehicles.length / _pageSize).ceil();
+                      final page = _currentPage.clamp(0, totalPages - 1);
+                      final pagedVehicles = displayVehicles
+                          .skip(page * _pageSize)
+                          .take(_pageSize)
+                          .toList();
 
-                          return VehicleListItemWidget(
-                            vehicle: vehicle,
-                            onImageUpdated: () {
-                              _fetchVehicles();
+                      return Column(
+                        children: [
+                          ListView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            shrinkWrap: true,
+                            itemCount: pagedVehicles.length,
+                            itemBuilder: (_, index) {
+                              final vehicle = pagedVehicles[index];
+
+                              return VehicleListItemWidget(
+                                vehicle: vehicle,
+                                onImageUpdated: () {
+                                  _fetchVehicles();
+                                },
+                                onStatusChanged: (newStatus, id) {
+                                  setState(() {
+                                    context.read<HomeAdminBloc>().add(
+                                          HomeAdminEvent.changeStatusVehicle(
+                                            id: id,
+                                            isActive: newStatus,
+                                          ),
+                                        );
+                                  });
+                                },
+                              );
                             },
-                            onStatusChanged: (newStatus, id) {
-                              setState(() {
-                                context.read<HomeAdminBloc>().add(
-                                      HomeAdminEvent.changeStatusVehicle(
-                                        id: id,
-                                        isActive: newStatus,
-                                      ),
-                                    );
-                              });
-                            },
-                          );
-                        },
+                          ),
+                          if (displayVehicles.length > _pageSize) ...[
+                            const SizedBox(height: 16),
+                            _buildPager(currentPage: page, totalPages: totalPages),
+                          ],
+                        ],
                       );
                     }),
                   ],
@@ -423,5 +465,41 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
             status: selectedFilter.toLowerCase(),
           ),
         );
+  }
+
+  /// Kendali halaman sederhana (prev/next + "Halaman X dari Y") - sama
+  /// persis polanya dengan UsersWidget._buildPager, dipasang hanya kalau
+  /// jumlah kendaraan melebihi [_pageSize].
+  Widget _buildPager({required int currentPage, required int totalPages}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          IconButton(
+            onPressed: currentPage > 0
+                ? () => setState(() => _currentPage = currentPage - 1)
+                : null,
+            icon: const Icon(Icons.chevron_left),
+            color: UserColors.textPrimary,
+            disabledColor: UserColors.textSecondary.withAlpha(80),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            'Halaman ${currentPage + 1} dari $totalPages',
+            style: TextStyle(fontSize: 13, color: UserColors.textPrimary),
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            onPressed: currentPage < totalPages - 1
+                ? () => setState(() => _currentPage = currentPage + 1)
+                : null,
+            icon: const Icon(Icons.chevron_right),
+            color: UserColors.textPrimary,
+            disabledColor: UserColors.textSecondary.withAlpha(80),
+          ),
+        ],
+      ),
+    );
   }
 }

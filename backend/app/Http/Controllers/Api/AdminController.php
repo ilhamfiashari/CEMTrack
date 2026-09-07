@@ -460,14 +460,23 @@ class AdminController extends Controller
             ->with(['chemTrackings.vehicle'])
             ->get();
 
+        // Login TERAKHIR tiap user - diambil terpisah lewat satu query
+        // GROUP BY (bukan N+1 per user) dari login_logs, karena bisa ada
+        // banyak baris log per user (satu per event login). Dipakai untuk
+        // sort "Login Terbaru"/"Login Terlama" di sisi Flutter.
+        $lastLoginByUserId = \App\Models\LoginLog::whereIn('user_id', $users->pluck('id'))
+            ->selectRaw('user_id, MAX(logged_in_at) as last_login_at')
+            ->groupBy('user_id')
+            ->pluck('last_login_at', 'user_id');
+
         // Hitung Summary Cards
         $totalUser = $users->count();
         // Asumsi ada kolom 'is_active' bertipe boolean (default true)
-        $userAktif = $users->where('is_active', true)->count(); 
+        $userAktif = $users->where('is_active', true)->count();
         $userNonaktif = $users->where('is_active', false)->count();
 
         // Mapping data untuk List User
-        $data = $users->map(function ($user) {
+        $data = $users->map(function ($user) use ($lastLoginByUserId) {
             $trackings = $user->chemTrackings;
 
             // Kalkulasi Emisi & Metrik
@@ -496,6 +505,10 @@ class AdminController extends Controller
                 'photo' => $user->photo,
                 'role' => $user->role,
                 'is_active' => (bool) $user->is_active,
+                'created_at' => $user->created_at?->toIso8601String(),
+                'last_login_at' => isset($lastLoginByUserId[$user->id])
+                    ? Carbon::parse($lastLoginByUserId[$user->id])->toIso8601String()
+                    : null,
                 'stats' => [
                     'co2_kg' => round($totalCo2, 1),
                     'ch4_kg' => round($totalCh4, 1),
@@ -747,13 +760,21 @@ class AdminController extends Controller
             ->with(['chemTrackings.vehicle'])
             ->get();
 
+        // Sama seperti di users() - login terakhir per user lewat satu query
+        // GROUP BY, dipakai untuk sort "Login Terbaru"/"Login Terlama" di
+        // Flutter tetap berfungsi setelah hasil pencarian ini.
+        $lastLoginByUserId = \App\Models\LoginLog::whereIn('user_id', $users->pluck('id'))
+            ->selectRaw('user_id, MAX(logged_in_at) as last_login_at')
+            ->groupBy('user_id')
+            ->pluck('last_login_at', 'user_id');
+
         // Hitung Summary Cards dari hasil pencarian
         $totalUser = $users->count();
         $userAktif = $users->where('is_active', true)->count();
         $userNonaktif = $users->where('is_active', false)->count();
 
         // Mapping data list user agar formatnya sama dengan response dari fungsi users()
-        $data = $users->map(function ($user) {
+        $data = $users->map(function ($user) use ($lastLoginByUserId) {
             $trackings = $user->chemTrackings;
 
             // Kalkulasi Emisi & Metrik
@@ -782,6 +803,10 @@ class AdminController extends Controller
                 'photo' => $user->photo,
                 'role' => $user->role,
                 'is_active' => (bool) $user->is_active,
+                'created_at' => $user->created_at?->toIso8601String(),
+                'last_login_at' => isset($lastLoginByUserId[$user->id])
+                    ? Carbon::parse($lastLoginByUserId[$user->id])->toIso8601String()
+                    : null,
                 'stats' => [
                     'co2_kg' => round($totalCo2, 1),
                     'ch4_kg' => round($totalCh4, 1),

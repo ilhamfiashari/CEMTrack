@@ -13,9 +13,13 @@ class TripDetailRepositoryImpl implements TripDetailRepository {
   @override
   Future<Either<Failure, TripDetailEntity>> fetchTripDetail({
     required int tripId,
+    bool asAdmin = false,
   }) async {
     try {
-      final response = await remoteDatasource.fetchTripDetail(tripId: tripId);
+      final response = await remoteDatasource.fetchTripDetail(
+        tripId: tripId,
+        asAdmin: asAdmin,
+      );
       final responseModel = TripDetailModel.fromJson(response);
 
       return Right(responseModel.toEntity());

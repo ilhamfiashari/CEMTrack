@@ -21,6 +21,12 @@ class _UsersWidgetState extends State<UsersWidget> {
   String selectedRoleFilter = 'Semua Role';
   String selectedSort = 'Tidak Diurutkan';
 
+  /// Halaman aktif (dimulai dari 0) untuk pagination daftar user di bawah
+  /// kartu ringkasan - direset ke 0 setiap kali filter/pencarian/urutan
+  /// berubah, supaya tidak "terdampar" di halaman yang jadi kosong.
+  int _currentPage = 0;
+  static const int _pageSize = 10;
+
   /// Role akun yang sedang login, dibaca dari secure storage supaya tetap
   /// benar walau sesi dipulihkan lewat splash (bukan login baru).
   String? _viewerRole;
@@ -29,6 +35,9 @@ class _UsersWidgetState extends State<UsersWidget> {
 
   static const List<String> _sortOptions = [
     'Tidak Diurutkan',
+    'Pengguna Terbaru',
+    'Login Terbaru',
+    'Login Terlama',
     'CO₂',
     'CH₄',
     'N₂O',
@@ -57,32 +66,71 @@ class _UsersWidgetState extends State<UsersWidget> {
   }
 
   /// Mengurutkan daftar user di sisi klien berdasarkan metrik yang sudah
-  /// tersedia di setiap [UserData.stats], tanpa perlu request ulang ke server.
+  /// tersedia di setiap [UserData.stats] (atau created_at/last_login_at),
+  /// tanpa perlu request ulang ke server - datanya sudah lengkap sekali
+  /// ambil dari getUsers()/searchUsers().
   List<UserData> _applySort(List<UserData> users) {
-    if (selectedSort == 'Tidak Diurutkan') return users;
+    switch (selectedSort) {
+      case 'Tidak Diurutkan':
+        return users;
 
-    double sortKey(UserData u) {
-      switch (selectedSort) {
-        case 'CO₂':
-          return u.stats.co2Kg;
-        case 'CH₄':
-          return u.stats.ch4Kg;
-        case 'N₂O':
-          return u.stats.n2oKg;
-        case 'Jumlah Kendaraan':
-          return u.stats.vehicleCount.toDouble();
-        case 'Eco Score':
-          return u.stats.ecoScorePct;
-        case 'Jarak Tempuh':
-          return u.stats.distanceKm;
-        case 'Jumlah Perjalanan':
-          return u.stats.tripCount.toDouble();
-        default:
-          return 0;
-      }
+      case 'Pengguna Terbaru':
+        // Akun tanpa created_at (seharusnya tidak terjadi di data nyata)
+        // ditaruh paling belakang, bukan ikut disamakan sebagai "0" yang
+        // salah kaprah dianggap paling baru.
+        return [...users]..sort((a, b) {
+            if (a.createdAt == null && b.createdAt == null) return 0;
+            if (a.createdAt == null) return 1;
+            if (b.createdAt == null) return -1;
+            return b.createdAt!.compareTo(a.createdAt!);
+          });
+
+      case 'Login Terbaru':
+        // Belum pernah login (last_login_at null) ditaruh PALING BELAKANG -
+        // tidak relevan ditampilkan sebagai "baru login".
+        return [...users]..sort((a, b) {
+            if (a.lastLoginAt == null && b.lastLoginAt == null) return 0;
+            if (a.lastLoginAt == null) return 1;
+            if (b.lastLoginAt == null) return -1;
+            return b.lastLoginAt!.compareTo(a.lastLoginAt!);
+          });
+
+      case 'Login Terlama':
+        // Kebalikan dari "Login Terbaru": yang PALING LAMA tidak aktif
+        // duluan. Belum pernah login sama sekali ditaruh PALING DEPAN -
+        // itu kasus paling "basi" dari semuanya, lebih layak diperhatikan
+        // admin dibanding user yang masih login kemarin.
+        return [...users]..sort((a, b) {
+            if (a.lastLoginAt == null && b.lastLoginAt == null) return 0;
+            if (a.lastLoginAt == null) return -1;
+            if (b.lastLoginAt == null) return 1;
+            return a.lastLoginAt!.compareTo(b.lastLoginAt!);
+          });
+
+      default:
+        double sortKey(UserData u) {
+          switch (selectedSort) {
+            case 'CO₂':
+              return u.stats.co2Kg;
+            case 'CH₄':
+              return u.stats.ch4Kg;
+            case 'N₂O':
+              return u.stats.n2oKg;
+            case 'Jumlah Kendaraan':
+              return u.stats.vehicleCount.toDouble();
+            case 'Eco Score':
+              return u.stats.ecoScorePct;
+            case 'Jarak Tempuh':
+              return u.stats.distanceKm;
+            case 'Jumlah Perjalanan':
+              return u.stats.tripCount.toDouble();
+            default:
+              return 0;
+          }
+        }
+
+        return [...users]..sort((a, b) => sortKey(b).compareTo(sortKey(a)));
     }
-
-    return [...users]..sort((a, b) => sortKey(b).compareTo(sortKey(a)));
   }
 
   @override
@@ -169,6 +217,7 @@ class _UsersWidgetState extends State<UsersWidget> {
                         const SizedBox(width: 12),
                         InkWell(
                           onTap: () {
+                            setState(() => _currentPage = 0);
                             context.read<HomeAdminBloc>().add(
                                   HomeAdminEvent.searchUsers(
                                     query: _searchQuery.text,
@@ -231,6 +280,7 @@ class _UsersWidgetState extends State<UsersWidget> {
                                   if (newValue != null) {
                                     setState(() {
                                       selectedFilter = newValue;
+                                      _currentPage = 0;
                                     });
                                   }
                                 },
@@ -275,6 +325,7 @@ class _UsersWidgetState extends State<UsersWidget> {
                                     if (newValue != null) {
                                       setState(() {
                                         selectedRoleFilter = newValue;
+                                        _currentPage = 0;
                                       });
                                     }
                                   },
@@ -317,6 +368,7 @@ class _UsersWidgetState extends State<UsersWidget> {
                                   if (newValue != null) {
                                     setState(() {
                                       selectedSort = newValue;
+                                      _currentPage = 0;
                                     });
                                   }
                                 },
@@ -373,26 +425,90 @@ class _UsersWidgetState extends State<UsersWidget> {
                       ],
                     ),
                     const SizedBox(height: 24),
-                    ListView.builder(
-                      physics: const NeverScrollableScrollPhysics(),
-                      shrinkWrap: true,
-                      itemCount: filteredUsers.length,
-                      itemBuilder: (context, index) {
-                        return UserListItemWidget(
-                          user: filteredUsers[index],
-                          isSuperAdminViewer: _isSuperAdminViewer,
-                          onStatusChanged: () {
-                            _searchQuery.clear();
-                          },
-                        );
-                      },
-                    ),
+                    Builder(builder: (context) {
+                      // totalPages minimal 1 supaya "Halaman 1 dari 1" tetap
+                      // masuk akal saat filteredUsers kosong, alih-alih
+                      // "Halaman 1 dari 0".
+                      final totalPages = filteredUsers.isEmpty
+                          ? 1
+                          : (filteredUsers.length / _pageSize).ceil();
+                      // Filter/pencarian baru bisa mengecilkan totalPages di
+                      // bawah _currentPage yang sudah kepencet sebelumnya
+                      // (mis. dari halaman 3 lalu difilter jadi cuma 1
+                      // halaman) - clamp SETIAP build, bukan cuma di
+                      // titik-titik perubahan filter yang sudah ditangani,
+                      // supaya tidak pernah nampilkan halaman kosong.
+                      final page = _currentPage.clamp(0, totalPages - 1);
+                      final pagedUsers = filteredUsers
+                          .skip(page * _pageSize)
+                          .take(_pageSize)
+                          .toList();
+
+                      return Column(
+                        children: [
+                          ListView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            shrinkWrap: true,
+                            itemCount: pagedUsers.length,
+                            itemBuilder: (context, index) {
+                              return UserListItemWidget(
+                                user: pagedUsers[index],
+                                isSuperAdminViewer: _isSuperAdminViewer,
+                                onStatusChanged: () {
+                                  _searchQuery.clear();
+                                },
+                              );
+                            },
+                          ),
+                          if (filteredUsers.length > _pageSize) ...[
+                            const SizedBox(height: 16),
+                            _buildPager(currentPage: page, totalPages: totalPages),
+                          ],
+                        ],
+                      );
+                    }),
                   ],
                 ),
               );
             },
           ),
         ),
+      ),
+    );
+  }
+
+  /// Kendali halaman sederhana (prev/next + "Halaman X dari Y") - dipasang
+  /// di bawah daftar user hanya kalau jumlahnya melebihi [_pageSize], supaya
+  /// tidak ada satu pun pun yang perlu scroll panjang untuk mencari user.
+  Widget _buildPager({required int currentPage, required int totalPages}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          IconButton(
+            onPressed: currentPage > 0
+                ? () => setState(() => _currentPage = currentPage - 1)
+                : null,
+            icon: const Icon(Icons.chevron_left),
+            color: UserColors.textPrimary,
+            disabledColor: UserColors.textSecondary.withAlpha(80),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            'Halaman ${currentPage + 1} dari $totalPages',
+            style: TextStyle(fontSize: 13, color: UserColors.textPrimary),
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            onPressed: currentPage < totalPages - 1
+                ? () => setState(() => _currentPage = currentPage + 1)
+                : null,
+            icon: const Icon(Icons.chevron_right),
+            color: UserColors.textPrimary,
+            disabledColor: UserColors.textSecondary.withAlpha(80),
+          ),
+        ],
       ),
     );
   }

@@ -13,12 +13,16 @@ class FetchTripDetailUsecase
   @override
   Future<Either<Failure, TripDetailEntity>> call(
       FetchTripDetailParam params) {
-    return repository.fetchTripDetail(tripId: params.tripId);
+    return repository.fetchTripDetail(
+      tripId: params.tripId,
+      asAdmin: params.asAdmin,
+    );
   }
 }
 
 class FetchTripDetailParam {
   final int tripId;
+  final bool asAdmin;
 
-  const FetchTripDetailParam({required this.tripId});
+  const FetchTripDetailParam({required this.tripId, this.asAdmin = false});
 }

@@ -12,6 +12,8 @@ abstract class HistoryRepository {
   Future<Either<Failure, HistoryRecapEntity>> fetchRecap({
     required String period,
     required String vehicleId,
+    String? startDate,
+    String? endDate,
   });
 
   Future<Either<Failure, bool>> deleteVehicle({required int vehicleId});

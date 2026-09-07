@@ -6,8 +6,12 @@ abstract class HistoryRemoteDataSource {
     String? date,
   });
 
-  Future<dynamic> fetchRecap(
-      {required String period, required String vehicleId});
+  Future<dynamic> fetchRecap({
+    required String period,
+    required String vehicleId,
+    String? startDate,
+    String? endDate,
+  });
 
   Future<dynamic> deleteVehicle({required int vehicleId});
 }
@@ -37,11 +41,18 @@ class HistoryRemoteDataSourceImpl implements HistoryRemoteDataSource {
   }
 
   @override
-  Future<dynamic> fetchRecap(
-      {required String period, required String vehicleId}) async {
-    final response = await client.get(
-        endpoint: '/daily-recap?'
-            'period=$period&&vehicleId=$vehicleId');
+  Future<dynamic> fetchRecap({
+    required String period,
+    required String vehicleId,
+    String? startDate,
+    String? endDate,
+  }) async {
+    var endpoint = '/daily-recap?period=$period&&vehicleId=$vehicleId';
+    if (startDate != null && endDate != null) {
+      endpoint += '&start_date=$startDate&end_date=$endDate';
+    }
+
+    final response = await client.get(endpoint: endpoint);
     return response;
   }
 

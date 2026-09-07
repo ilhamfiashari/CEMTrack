@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import '../../../../../../imports.dart';
+import '../../../../../trip_detail/presentation/trip_detail_dialog.dart';
 import '../../../domain/models/admin_vehicle_response_model.dart';
 import '../../../domain/models/user_trip_entity.dart';
 import '../../../domain/usecases/get_vehicle_trips_usecase.dart';
@@ -30,6 +31,8 @@ class _VehicleEmissionDetailWidgetState
 
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  DateTime? _startDate;
+  DateTime? _endDate;
   int _currentPage = 0;
 
   @override
@@ -63,11 +66,54 @@ class _VehicleEmissionDetailWidgetState
 
   List<UserTripEntity> get _filteredTrips {
     final query = _searchQuery.trim().toLowerCase();
-    if (query.isEmpty) return _trips;
 
     return _trips.where((trip) {
-      return trip.route.toLowerCase().contains(query);
+      if (_startDate != null || _endDate != null) {
+        final tripDate = trip.date != null ? DateTime.tryParse(trip.date!) : null;
+        if (tripDate == null) return false;
+
+        if (_startDate != null && tripDate.isBefore(_startDate!)) {
+          return false;
+        }
+        if (_endDate != null &&
+            !tripDate.isBefore(_endDate!.add(const Duration(days: 1)))) {
+          return false;
+        }
+      }
+
+      if (query.isNotEmpty && !trip.route.toLowerCase().contains(query)) {
+        return false;
+      }
+
+      return true;
     }).toList();
+  }
+
+  Future<void> _pickDateRange() async {
+    final now = DateTime.now();
+    final result = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(now.year - 5),
+      lastDate: now,
+      initialDateRange: _startDate != null && _endDate != null
+          ? DateTimeRange(start: _startDate!, end: _endDate!)
+          : null,
+    );
+    if (result == null) return;
+
+    setState(() {
+      _startDate = result.start;
+      _endDate = result.end;
+      _currentPage = 0;
+    });
+  }
+
+  void _clearDateRange() {
+    setState(() {
+      _startDate = null;
+      _endDate = null;
+      _currentPage = 0;
+    });
   }
 
   @override
@@ -399,7 +445,7 @@ class _VehicleEmissionDetailWidgetState
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildSearchField(),
+            _buildSearchAndDateFilter(isNarrow: isNarrow),
             const SizedBox(height: 12),
             if (filtered.isEmpty)
               Container(
@@ -454,8 +500,8 @@ class _VehicleEmissionDetailWidgetState
     );
   }
 
-  Widget _buildSearchField() {
-    return TextField(
+  Widget _buildSearchAndDateFilter({required bool isNarrow}) {
+    final searchField = TextField(
       controller: _searchController,
       onChanged: (value) => setState(() {
         _searchQuery = value;
@@ -479,6 +525,69 @@ class _VehicleEmissionDetailWidgetState
           borderSide: BorderSide(color: UserColors.border),
         ),
       ),
+    );
+
+    final hasDateRange = _startDate != null && _endDate != null;
+    final dateRangeButton = InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: _pickDateRange,
+      child: Container(
+        height: 40,
+        width: isNarrow ? double.infinity : null,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: hasDateRange ? kPrimaryColor.withAlpha(20) : null,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: hasDateRange ? kPrimaryColor : UserColors.border,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: isNarrow ? MainAxisSize.max : MainAxisSize.min,
+          children: [
+            Icon(Icons.date_range_outlined,
+                size: 16,
+                color: hasDateRange ? kPrimaryColor : UserColors.textSecondary),
+            const SizedBox(width: 6),
+            Text(
+              hasDateRange
+                  ? '${DateFormat('d/M/yy').format(_startDate!)} - '
+                      '${DateFormat('d/M/yy').format(_endDate!)}'
+                  : 'Semua Tanggal',
+              style: TextStyle(
+                fontSize: 13,
+                color: hasDateRange ? kPrimaryColor : UserColors.textPrimary,
+              ),
+            ),
+            if (hasDateRange) ...[
+              const SizedBox(width: 6),
+              GestureDetector(
+                onTap: _clearDateRange,
+                child:
+                    const Icon(Icons.close, size: 14, color: kPrimaryColor),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+
+    if (isNarrow) {
+      return Column(
+        children: [
+          searchField,
+          const SizedBox(height: 10),
+          dateRangeButton,
+        ],
+      );
+    }
+
+    return Row(
+      children: [
+        Expanded(child: searchField),
+        const SizedBox(width: 10),
+        dateRangeButton,
+      ],
     );
   }
 
@@ -515,6 +624,7 @@ class _VehicleEmissionDetailWidgetState
                   UserColors.ch4Blue),
               _mobileStat('N₂O (g)', trip.n2oGram.toStringAsFixed(2),
                   UserColors.n2oPurple),
+              _viewRouteButton(trip.id),
             ],
           ),
         ],
@@ -605,6 +715,11 @@ class _VehicleEmissionDetailWidgetState
             child: Text('N₂O (g)',
                 style: _headerStyle, textAlign: TextAlign.right),
           ),
+          SizedBox(
+            width: 44,
+            child: Text('Aksi',
+                style: _headerStyle, textAlign: TextAlign.center),
+          ),
         ],
       ),
     );
@@ -653,7 +768,35 @@ class _VehicleEmissionDetailWidgetState
                     color: UserColors.n2oPurple, fontWeight: FontWeight.w600),
                 textAlign: TextAlign.right),
           ),
+          SizedBox(
+            width: 44,
+            child: Center(child: _viewRouteButton(trip.id)),
+          ),
         ],
+      ),
+    );
+  }
+
+  /// Tombol "lihat rute" - buka [TripDetailDialog] yang sama dengan sisi
+  /// User (map interaktif flutter_map + timeline + stat), lewat endpoint
+  /// admin (asAdmin: true) supaya bisa melihat perjalanan milik pemilik
+  /// kendaraan ini, bukan cuma akun admin yang sedang login.
+  Widget _viewRouteButton(int tripId) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: () =>
+          TripDetailDialog.show(context, tripId: tripId, asAdmin: true),
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: kPrimaryColor.withAlpha(25),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.visibility_outlined,
+          size: 15,
+          color: kPrimaryColor,
+        ),
       ),
     );
   }
@@ -708,6 +851,7 @@ class _VehicleEmissionDetailWidgetState
                     fontSize: 12,
                     color: UserColors.n2oPurple)),
           ),
+          const SizedBox(width: 44),
         ],
       ),
     );

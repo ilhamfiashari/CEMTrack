@@ -5,5 +5,6 @@ import 'package:smart_emission_tracker/imports.dart';
 abstract class TripDetailRepository {
   Future<Either<Failure, TripDetailEntity>> fetchTripDetail({
     required int tripId,
+    bool asAdmin = false,
   });
 }

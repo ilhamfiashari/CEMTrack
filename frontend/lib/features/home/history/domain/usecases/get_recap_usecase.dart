@@ -15,6 +15,8 @@ class GetRecapUseCase implements UseCase<HistoryRecapEntity, GetRecapParams> {
     return await repository.fetchRecap(
       period: params.period,
       vehicleId: params.vehicleId,
+      startDate: params.startDate,
+      endDate: params.endDate,
     );
   }
 }
@@ -22,7 +24,13 @@ class GetRecapUseCase implements UseCase<HistoryRecapEntity, GetRecapParams> {
 class GetRecapParams {
   final String period;
   final String vehicleId;
-  final String? date;
+  final String? startDate;
+  final String? endDate;
 
-  GetRecapParams({required this.period, required this.vehicleId, this.date});
+  GetRecapParams({
+    required this.period,
+    required this.vehicleId,
+    this.startDate,
+    this.endDate,
+  });
 }

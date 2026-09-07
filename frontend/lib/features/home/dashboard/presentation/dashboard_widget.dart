@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
-import 'package:flutter_osm_plugin/flutter_osm_plugin.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:smart_emission_tracker/core/usecases/usecase.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/domain/home_tracking_entity.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/domain/usecases/reverse_geocode_usecase.dart';
@@ -29,7 +30,29 @@ class DashboardWidget extends StatefulWidget {
 }
 
 class _DashboardWidgetState extends State<DashboardWidget> {
-  late MapController _mapController;
+  // Titik tengah netral (Indonesia) sebelum lokasi GPS pertama didapat.
+  static const LatLng _initialCenter = LatLng(-2.5489, 118.0149);
+  static const double _initialZoom = 4;
+  static const double _minZoom = 3;
+  static const double _maxZoom = 19;
+  // Zoom kamera saat mengunci ke lokasi pengguna (lokasi awal, tombol
+  // "Lokasi Saya", & saat peta pertama siap) - sebelumnya 17 (sangat dekat,
+  // cuma menampilkan jalan/bangunan persis di sekitar), diturunkan supaya
+  // ikut kelihatan landmark/area besar di sekitarnya (taman, kampus, dst)
+  // mirip framing di preview rute "Rute Perjalanan". Selama tracking
+  // berjalan, kamera tetap mempertahankan zoom yang sedang dipakai (lihat
+  // _moveCamera tanpa parameter zoom di listener posisi) - ini cuma
+  // memengaruhi framing AWAL, bukan memaksa tetap di zoom ini terus.
+  static const double _followZoom = 16;
+
+  // flutter_map: peta digambar sebagai widget Flutter biasa (bukan iframe
+  // atau platform-view seperti flutter_osm_plugin/Google Maps di web),
+  // jadi tidak ada masalah "ukuran container 0x0 sampai digeser" yang
+  // dulu bikin peta OSM lewat plugin lama abu-abu polos di web.
+  final MapController _mapController = MapController();
+  bool _isMapReady = false;
+  List<Marker> _markers = [];
+  List<Polyline> _polylines = [];
 
   // Sampel kecepatan (m/s) beserta waktunya - hanya sampel dalam
   // [_speedWindow] terakhir yang dipakai, supaya kecepatan yang ditampilkan
@@ -60,12 +83,10 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   // Jejak titik GPS sepanjang perjalanan (dari titik awal sampai akhir),
   // dipakai untuk menggambar rute yang benar-benar dilalui saat "Lihat
   // Rute" ditekan - bukan cuma garis lurus antara titik awal & akhir.
-  final List<GeoPoint> _routePoints = [];
+  final List<LatLng> _routePoints = [];
 
   Timer? _timer;
 
-  // ignore: unused_field
-  bool _isMapReady = false;
   // ignore: unused_field
   bool _isGpsOn = false;
   bool _isLocationAcquired = false;
@@ -75,12 +96,6 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   @override
   void initState() {
     super.initState();
-    _mapController = MapController.cyclOSMLayer(
-      initMapWithUserPosition: const UserTrackingOption(
-        enableTracking: true,
-        unFollowUser: false,
-      ),
-    );
 
     // FlutterForegroundTask (background service saat tracking) tidak
     // didukung di web - lewati inisialisasi ini di platform web.
@@ -94,6 +109,47 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     });
 
     _refreshUnreadNotificationCount();
+  }
+
+  void _updateCarMarker(Position position) {
+    if (!mounted) return;
+    setState(() {
+      _markers = [
+        Marker(
+          point: LatLng(position.latitude, position.longitude),
+          width: 52,
+          height: 52,
+          alignment: Alignment.center,
+          child: const Icon(
+            Icons.directions_car,
+            color: kSecondaryColor,
+            size: 52,
+          ),
+        ),
+      ];
+    });
+  }
+
+  void _moveCamera(LatLng target, {double? zoom}) {
+    if (!_isMapReady) return;
+    try {
+      _mapController.move(target, zoom ?? _mapController.camera.zoom);
+    } catch (_) {
+      debugPrint('Unable to move the map camera.');
+    }
+  }
+
+  void _changeMapZoom({required bool zoomIn}) {
+    if (!_isMapReady) return;
+    try {
+      final camera = _mapController.camera;
+      _mapController.move(
+        camera.center,
+        camera.zoom + (zoomIn ? 1 : -1),
+      );
+    } catch (_) {
+      debugPrint('Unable to change the map zoom.');
+    }
   }
 
   /// Ambil ulang jumlah notifikasi yang belum dibaca dari backend - dipanggil
@@ -228,6 +284,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
           _isLocationAcquired = true;
           _lastPosition = pos;
         });
+        _updateCarMarker(pos);
+        _moveCamera(LatLng(pos.latitude, pos.longitude), zoom: _followZoom);
       }
     } catch (e) {
       // Jika gagal, coba lagi nanti atau biarkan user menunggu
@@ -283,7 +341,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     _speedSamples.clear();
     _routePoints.clear();
     _maxSpeedKmh = 0.0;
-    unawaited(_mapController.clearAllRoads());
+    setState(() => _polylines = []);
 
     // Titik & lokasi awal LANGSUNG diambil dari posisi GPS yang sudah
     // diketahui (hasil _fetchLocation lewat _checkLocationService() di
@@ -296,10 +354,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     _startPosition = _lastPosition;
     if (_startPosition != null) {
       _routePoints.add(
-        GeoPoint(
-          latitude: _startPosition!.latitude,
-          longitude: _startPosition!.longitude,
-        ),
+        LatLng(_startPosition!.latitude, _startPosition!.longitude),
       );
       unawaited(_resolveLocationName(_startPosition!, isStart: true));
     }
@@ -335,9 +390,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
 
       // Rekam jejak titik GPS supaya rute lengkap (bukan cuma titik awal &
       // akhir) bisa digambar nanti lewat "Lihat Rute".
-      _routePoints.add(
-        GeoPoint(latitude: position.latitude, longitude: position.longitude),
-      );
+      _routePoints.add(LatLng(position.latitude, position.longitude));
 
       // 2. Simpan kecepatan (m/s) beserta waktunya untuk rata-rata bergulir
       if (position.speed > 0) {
@@ -352,9 +405,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       _lastPosition = position;
 
       // 3. Update Peta
-      _mapController.moveTo(
-        GeoPoint(latitude: position.latitude, longitude: position.longitude),
-      );
+      _updateCarMarker(position);
+      _moveCamera(LatLng(position.latitude, position.longitude));
     });
   }
 
@@ -407,12 +459,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   }
 
   /// Ambil posisi GPS terkini lalu arahkan (pusatkan) kamera peta ke sana -
-  /// dipakai tombol "Lokasi Saya". Sengaja tidak memakai
-  /// MapController.currentLocation() bawaan plugin: di Android ia
-  /// mengecek ulang permission lewat Platform.isAndroid (bisa throw kalau
-  /// ditolak), dan hasil center/zoom-nya tidak konsisten antar platform -
-  /// lebih andal ambil posisi sendiri lewat Geolocator (sudah dipakai di
-  /// alur lain) lalu pindahkan kamera secara eksplisit.
+  /// dipakai tombol "Lokasi Saya".
   Future<void> _goToCurrentLocation() async {
     try {
       final pos = await Geolocator.getCurrentPosition(
@@ -421,12 +468,13 @@ class _DashboardWidgetState extends State<DashboardWidget> {
           timeLimit: Duration(seconds: 10),
         ),
       );
-      _lastPosition = pos;
-      await _mapController.moveTo(
-        GeoPoint(latitude: pos.latitude, longitude: pos.longitude),
-        animate: true,
-      );
-      await _mapController.setZoom(zoomLevel: 17);
+      if (!mounted) return;
+      setState(() {
+        _isLocationAcquired = true;
+        _lastPosition = pos;
+      });
+      _updateCarMarker(pos);
+      _moveCamera(LatLng(pos.latitude, pos.longitude), zoom: _followZoom);
     } catch (e) {
       if (mounted) {
         CommonUtils.showSnackbar(
@@ -441,27 +489,38 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   /// Menggambar rute yang benar-benar dilalui (dari titik awal sampai
   /// titik terakhir yang terekam) di atas peta, memakai jejak GPS di
   /// [_routePoints] - bukan hasil hitung ulang lewat routing engine.
-  Future<void> _showRoute() async {
+  void _showRoute() {
     if (_routePoints.length < 2) {
-      if (mounted) {
-        CommonUtils.showSnackbar(
-          context: context,
-          content: 'Belum ada rute untuk ditampilkan.',
-          bgColor: Colors.orange,
-        );
-      }
+      CommonUtils.showSnackbar(
+        context: context,
+        content: 'Belum ada rute untuk ditampilkan.',
+        bgColor: Colors.orange,
+      );
       return;
     }
 
-    await _mapController.clearAllRoads();
-    await _mapController.drawRoadManually(
-      _routePoints,
-      const RoadOption(
-        roadColor: kPrimaryColor,
-        roadWidth: 6,
-        zoomInto: true,
-      ),
-    );
+    setState(() {
+      _polylines = [
+        Polyline(
+          points: List<LatLng>.from(_routePoints),
+          color: kPrimaryColor,
+          strokeWidth: 6,
+        ),
+      ];
+    });
+
+    if (_isMapReady) {
+      try {
+        _mapController.fitCamera(
+          CameraFit.coordinates(
+            coordinates: _routePoints,
+            padding: const EdgeInsets.all(48),
+          ),
+        );
+      } catch (_) {
+        debugPrint('Unable to fit the map camera to the route.');
+      }
+    }
   }
 
   void _sendUpdateToBloc({required bool isStop}) {
@@ -589,51 +648,47 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                       borderRadius: BorderRadius.circular(14.5),
                       child: Stack(
                         children: [
-                          OSMFlutter(
-                            controller: _mapController,
-                            osmOption: OSMOption(
-                              userTrackingOption: const UserTrackingOption(
-                                enableTracking: true,
-                                unFollowUser: false,
-                              ),
-                              zoomOption: const ZoomOption(
-                                initZoom: 17,
-                                minZoomLevel: 8,
-                              ),
-                              userLocationMarker: UserLocationMaker(
-                                personMarker: const MarkerIcon(
-                                  icon: Icon(
-                                    Icons.location_history,
-                                    color: kSecondaryColor,
-                                    size: 80,
-                                  ),
-                                ),
-                                directionArrowMarker: const MarkerIcon(
-                                  icon: Icon(
-                                    Icons.location_history,
-                                    color: kSecondaryColor,
-                                    size: 80,
-                                  ),
-                                ),
-                              ),
-                              roadConfiguration: const RoadOption(
-                                roadColor: Colors.blueAccent,
-                              ),
+                          FlutterMap(
+                            mapController: _mapController,
+                            options: MapOptions(
+                              initialCenter: _initialCenter,
+                              initialZoom: _initialZoom,
+                              minZoom: _minZoom,
+                              maxZoom: _maxZoom,
+                              onMapReady: () {
+                                if (!mounted) return;
+                                setState(() => _isMapReady = true);
+                                final position = _lastPosition;
+                                if (position != null) {
+                                  _updateCarMarker(position);
+                                  _moveCamera(
+                                    LatLng(
+                                      position.latitude,
+                                      position.longitude,
+                                    ),
+                                    zoom: _followZoom,
+                                  );
+                                }
+                              },
                             ),
-                            onMapIsReady: (isReady) {
-                              if (isReady && mounted) {
-                                setState(() {
-                                  _isMapReady = true;
-                                });
-                              }
-                            },
+                            children: [
+                              TileLayer(
+                                urlTemplate:
+                                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                userAgentPackageName:
+                                    'com.example.smart_emission_tracker',
+                              ),
+                              PolylineLayer(polylines: _polylines),
+                              MarkerLayer(markers: _markers),
+                              const SimpleAttributionWidget(
+                                source: Text('OpenStreetMap contributors'),
+                              ),
+                            ],
                           ),
-                          // Selama lokasi awal belum didapat, peta (platform
-                          // view di web) belum benar-benar terbentuk sehingga
-                          // area ini tetap abu-abu polos tanpa keterangan apa
-                          // pun kalau tidak diberi indikator eksplisit di sini.
-                          // Ditumpuk SETELAH OSMFlutter (bukan sebelum) supaya
-                          // benar-benar tergambar di atas, bukan tertutup.
+                          // Selama lokasi awal belum didapat, tampilkan
+                          // indikator eksplisit di atas peta - baru
+                          // ditumpuk SETELAH FlutterMap (bukan sebelum)
+                          // supaya benar-benar tergambar di atas.
                           if (!_isLocationAcquired)
                             Positioned.fill(
                               child: IgnorePointer(
@@ -674,119 +729,112 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                                 }),
                               ),
                             ),
-                          // Di web, peta dirender lewat <iframe> (platform
-                          // view) yang selalu "menang" menerima tap di browser
-                          // - tombol Flutter yang digambar di atasnya lewat
-                          // Stack/Positioned tidak akan pernah bisa disentuh
-                          // walau tampil visual di atas. Jadi tombol overlay
-                          // di sini HANYA dipasang di platform native (mobile);
-                          // versi web-nya dipindah ke row terpisah di bawah
-                          // peta (lihat kIsWeb check setelah map).
-                          if (!kIsWeb) ...[
-                            Align(
-                              alignment: Alignment.topRight,
-                              child: GestureDetector(
-                                onTap: _goToCurrentLocation,
-                                child: Container(
-                                  padding: const EdgeInsetsGeometry.all(8),
-                                  margin: const EdgeInsets.all(16),
-                                  decoration: const BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: colorWhite,
-                                      boxShadow: [
-                                        BoxShadow(
-                                            color: Colors.black12,
-                                            blurRadius: 4,
-                                            spreadRadius: 2)
-                                      ]),
-                                  child: const Icon(
-                                    Icons.location_on_outlined,
-                                    color: kSecondaryColor,
-                                  ),
+                          if (_isLocationAcquired)
+                            Positioned(
+                              top: 16,
+                              left: 16,
+                              child: Material(
+                                color: colorWhite,
+                                elevation: 3,
+                                borderRadius: BorderRadius.circular(10),
+                                clipBehavior: Clip.antiAlias,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SizedBox(
+                                      width: 42,
+                                      height: 42,
+                                      child: IconButton(
+                                        tooltip: 'Perbesar peta',
+                                        onPressed: () =>
+                                            _changeMapZoom(zoomIn: true),
+                                        icon: const Icon(Icons.add),
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                      width: 30,
+                                      child: Divider(height: 1),
+                                    ),
+                                    SizedBox(
+                                      width: 42,
+                                      height: 42,
+                                      child: IconButton(
+                                        tooltip: 'Perkecil peta',
+                                        onPressed: () =>
+                                            _changeMapZoom(zoomIn: false),
+                                        icon: const Icon(Icons.remove),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
-                            Positioned(
-                              right: 16,
-                              bottom: 16,
-                              child: GestureDetector(
-                                onTap: _showRoute,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 14, vertical: 10),
-                                  decoration: BoxDecoration(
+                          // flutter_map dirender sebagai widget Flutter
+                          // biasa (bukan platform-view/iframe), jadi tombol
+                          // overlay di sini bisa disentuh di SEMUA platform
+                          // termasuk web - tidak perlu lagi dipisah ke row
+                          // di bawah peta khusus untuk web seperti dulu.
+                          Align(
+                            alignment: Alignment.topRight,
+                            child: GestureDetector(
+                              onTap: _goToCurrentLocation,
+                              child: Container(
+                                padding: const EdgeInsetsGeometry.all(8),
+                                margin: const EdgeInsets.all(16),
+                                decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
                                     color: colorWhite,
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: const [
+                                    boxShadow: [
                                       BoxShadow(
                                           color: Colors.black12,
                                           blurRadius: 4,
                                           spreadRadius: 2)
-                                    ],
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(Icons.alt_route,
-                                          size: 18, color: kPrimaryColor),
-                                      const SizedBox(width: 6),
-                                      Text('Lihat Rute',
-                                          style: styleTextPrimary(
-                                              weight: FontWeight.w600)),
-                                    ],
-                                  ),
+                                    ]),
+                                child: const Icon(
+                                  Icons.location_on_outlined,
+                                  color: kSecondaryColor,
                                 ),
                               ),
                             ),
-                          ],
+                          ),
+                          Positioned(
+                            right: 16,
+                            bottom: 16,
+                            child: GestureDetector(
+                              onTap: _showRoute,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: colorWhite,
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                        color: Colors.black12,
+                                        blurRadius: 4,
+                                        spreadRadius: 2)
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.alt_route,
+                                        size: 18, color: kPrimaryColor),
+                                    const SizedBox(width: 6),
+                                    Text('Lihat Rute',
+                                        style: styleTextPrimary(
+                                            weight: FontWeight.w600)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   ),
                 ),
               ),
-              // Versi web dari tombol "lokasi saya" & "Lihat Rute" - taruh
-              // di luar area peta sama sekali (bukan menumpuk di atasnya)
-              // supaya benar-benar bisa disentuh.
-              if (kIsWeb)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _goToCurrentLocation,
-                          icon: const Icon(Icons.location_on_outlined,
-                              size: 18, color: kSecondaryColor),
-                          label: const Text('Lokasi Saya'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: kSecondaryColor,
-                            side: const BorderSide(color: kSecondaryColor),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _showRoute,
-                          icon: const Icon(Icons.alt_route,
-                              size: 18, color: kPrimaryColor),
-                          label: const Text('Lihat Rute'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: kPrimaryColor,
-                            side: const BorderSide(color: kPrimaryColor),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               Expanded(
                 child: TrackingWidget(
                   status: _currentStatus,

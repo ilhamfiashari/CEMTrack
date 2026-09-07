@@ -99,6 +99,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/users/{id}/status', [\App\Http\Controllers\Api\AdminController::class, 'updateUserStatus']);
         Route::get('/users/{id}/login-logs', [\App\Http\Controllers\Api\AdminController::class, 'userLoginLogs']);
         Route::get('/users/{id}/trips', [\App\Http\Controllers\Api\AdminController::class, 'userTrips']);
+        // Dipakai tombol "lihat rute" di tabel "Riwayat Emisi Perjalanan"
+        // pada Manajemen User & Manajemen Kendaraan - lihat
+        // ChemTrackingController::adminShowDetail() untuk aturan
+        // visibilitasnya (sama seperti userTrips di atas).
+        Route::get('/chem-track/{id}', [\App\Http\Controllers\Api\ChemTrackingController::class, 'adminShowDetail']);
         // Promosi/demosi role user<->admin - hanya superadmin.
         Route::middleware('superadmin')->patch('/users/{id}/role', [\App\Http\Controllers\Api\AdminController::class, 'updateUserRole']);
 

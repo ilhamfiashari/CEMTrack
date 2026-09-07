@@ -29,11 +29,19 @@ class HistoryRepositoryImpl implements HistoryRepository {
   }
 
   @override
-  Future<Either<Failure, HistoryRecapEntity>> fetchRecap(
-      {required String period, required String vehicleId}) async {
+  Future<Either<Failure, HistoryRecapEntity>> fetchRecap({
+    required String period,
+    required String vehicleId,
+    String? startDate,
+    String? endDate,
+  }) async {
     try {
       final response = await remoteDataSource.fetchRecap(
-          period: period, vehicleId: vehicleId);
+        period: period,
+        vehicleId: vehicleId,
+        startDate: startDate,
+        endDate: endDate,
+      );
 
       return Right(HistoryRecapResponseModel.fromJson(response).toEntity());
     } catch (e) {

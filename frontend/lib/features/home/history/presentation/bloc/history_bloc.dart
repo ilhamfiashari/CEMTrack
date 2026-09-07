@@ -31,6 +31,8 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
               GetRecapParams(
                 period: value.period,
                 vehicleId: value.vehicleId,
+                startDate: value.startDate,
+                endDate: value.endDate,
               ),
             );
 

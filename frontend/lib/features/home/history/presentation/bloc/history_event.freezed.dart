@@ -156,7 +156,9 @@ extension HistoryEventPatterns on HistoryEvent {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function(String period, String? date)? getHistory,
     TResult Function()? fetchRecap,
-    TResult Function(String period, String vehicleId)? filterTrend,
+    TResult Function(String period, String vehicleId, String? startDate,
+            String? endDate)?
+        filterTrend,
     TResult Function(int vehicleId)? deleteVehicle,
     required TResult orElse(),
   }) {
@@ -167,7 +169,8 @@ extension HistoryEventPatterns on HistoryEvent {
       case _FetchRecap() when fetchRecap != null:
         return fetchRecap();
       case _FilterTrend() when filterTrend != null:
-        return filterTrend(_that.period, _that.vehicleId);
+        return filterTrend(
+            _that.period, _that.vehicleId, _that.startDate, _that.endDate);
       case _DeleteVehicle() when deleteVehicle != null:
         return deleteVehicle(_that.vehicleId);
       case _:
@@ -192,7 +195,9 @@ extension HistoryEventPatterns on HistoryEvent {
   TResult when<TResult extends Object?>({
     required TResult Function(String period, String? date) getHistory,
     required TResult Function() fetchRecap,
-    required TResult Function(String period, String vehicleId) filterTrend,
+    required TResult Function(
+            String period, String vehicleId, String? startDate, String? endDate)
+        filterTrend,
     required TResult Function(int vehicleId) deleteVehicle,
   }) {
     final _that = this;
@@ -202,7 +207,8 @@ extension HistoryEventPatterns on HistoryEvent {
       case _FetchRecap():
         return fetchRecap();
       case _FilterTrend():
-        return filterTrend(_that.period, _that.vehicleId);
+        return filterTrend(
+            _that.period, _that.vehicleId, _that.startDate, _that.endDate);
       case _DeleteVehicle():
         return deleteVehicle(_that.vehicleId);
       case _:
@@ -226,7 +232,9 @@ extension HistoryEventPatterns on HistoryEvent {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function(String period, String? date)? getHistory,
     TResult? Function()? fetchRecap,
-    TResult? Function(String period, String vehicleId)? filterTrend,
+    TResult? Function(String period, String vehicleId, String? startDate,
+            String? endDate)?
+        filterTrend,
     TResult? Function(int vehicleId)? deleteVehicle,
   }) {
     final _that = this;
@@ -236,7 +244,8 @@ extension HistoryEventPatterns on HistoryEvent {
       case _FetchRecap() when fetchRecap != null:
         return fetchRecap();
       case _FilterTrend() when filterTrend != null:
-        return filterTrend(_that.period, _that.vehicleId);
+        return filterTrend(
+            _that.period, _that.vehicleId, _that.startDate, _that.endDate);
       case _DeleteVehicle() when deleteVehicle != null:
         return deleteVehicle(_that.vehicleId);
       case _:
@@ -339,10 +348,16 @@ class _FetchRecap implements HistoryEvent {
 /// @nodoc
 
 class _FilterTrend implements HistoryEvent {
-  const _FilterTrend({required this.period, required this.vehicleId});
+  const _FilterTrend(
+      {required this.period,
+      required this.vehicleId,
+      this.startDate,
+      this.endDate});
 
   final String period;
   final String vehicleId;
+  final String? startDate;
+  final String? endDate;
 
   /// Create a copy of HistoryEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -358,15 +373,19 @@ class _FilterTrend implements HistoryEvent {
             other is _FilterTrend &&
             (identical(other.period, period) || other.period == period) &&
             (identical(other.vehicleId, vehicleId) ||
-                other.vehicleId == vehicleId));
+                other.vehicleId == vehicleId) &&
+            (identical(other.startDate, startDate) ||
+                other.startDate == startDate) &&
+            (identical(other.endDate, endDate) || other.endDate == endDate));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, period, vehicleId);
+  int get hashCode =>
+      Object.hash(runtimeType, period, vehicleId, startDate, endDate);
 
   @override
   String toString() {
-    return 'HistoryEvent.filterTrend(period: $period, vehicleId: $vehicleId)';
+    return 'HistoryEvent.filterTrend(period: $period, vehicleId: $vehicleId, startDate: $startDate, endDate: $endDate)';
   }
 }
 
@@ -377,7 +396,8 @@ abstract mixin class _$FilterTrendCopyWith<$Res>
           _FilterTrend value, $Res Function(_FilterTrend) _then) =
       __$FilterTrendCopyWithImpl;
   @useResult
-  $Res call({String period, String vehicleId});
+  $Res call(
+      {String period, String vehicleId, String? startDate, String? endDate});
 }
 
 /// @nodoc
@@ -393,6 +413,8 @@ class __$FilterTrendCopyWithImpl<$Res> implements _$FilterTrendCopyWith<$Res> {
   $Res call({
     Object? period = null,
     Object? vehicleId = null,
+    Object? startDate = freezed,
+    Object? endDate = freezed,
   }) {
     return _then(_FilterTrend(
       period: null == period
@@ -403,6 +425,14 @@ class __$FilterTrendCopyWithImpl<$Res> implements _$FilterTrendCopyWith<$Res> {
           ? _self.vehicleId
           : vehicleId // ignore: cast_nullable_to_non_nullable
               as String,
+      startDate: freezed == startDate
+          ? _self.startDate
+          : startDate // ignore: cast_nullable_to_non_nullable
+              as String?,
+      endDate: freezed == endDate
+          ? _self.endDate
+          : endDate // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }

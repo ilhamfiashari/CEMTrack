@@ -246,6 +246,7 @@ class AdminVehicleController extends Controller
                 'status' => $v->status,
                 'photo' => $v->photo,
                 'fuel_type' => $v->fuel_type,
+                'created_at' => $v->created_at?->toIso8601String(),
                 'metrics' => [
                     'co2_kg' => round($totalCo2, 2),
                     'ch4_kg' => round($totalCh4, 2),

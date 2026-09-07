@@ -49,6 +49,7 @@ abstract class VehicleData with _$VehicleData {
     @JsonKey(name: "status") required String status,
     @JsonKey(name: "photo") String? photo,
     @JsonKey(name: "fuel_type") required String fuelType,
+    @JsonKey(name: "created_at") DateTime? createdAt,
     @JsonKey(name: "metrics") required VehicleMetrics metrics,
   }) = _VehicleData;
 

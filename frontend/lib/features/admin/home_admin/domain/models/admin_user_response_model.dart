@@ -46,6 +46,8 @@ abstract class UserData with _$UserData {
     @JsonKey(name: "is_active") required bool isActive,
     @JsonKey(name: "stats") required UserStats stats,
     @JsonKey(name: "role") @Default('user') String role,
+    @JsonKey(name: "created_at") DateTime? createdAt,
+    @JsonKey(name: "last_login_at") DateTime? lastLoginAt,
     String? photo,
   }) = _UserData;
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ChemTracking;
 use App\Models\Vehicle;
 use App\Services\GeocodingService;
 use Carbon\Carbon;
@@ -13,6 +14,12 @@ use Illuminate\Support\Facades\Validator;
 class ChemTrackingController extends Controller
 {
     const TREND_VEHICLES_LIMIT = 3;
+
+    // Batas jumlah "tiang" trend saat pengguna memakai filter kalender
+    // custom (start_date & end_date) di dailyRecap() - tanpa batas ini,
+    // rentang panjang dengan granularitas halus (mis. harian selama
+    // setahun) bisa menghasilkan ratusan tiang yang membanjiri chart.
+    const TREND_MAX_CUSTOM_RANGE_BUCKETS = 12;
 
     public function __construct(private GeocodingService $geocodingService)
     {
@@ -97,6 +104,48 @@ class ChemTrackingController extends Controller
             return response()->json(['message' => 'Perjalanan tidak ditemukan.'], 404);
         }
 
+        return response()->json($this->buildTripDetailPayload($tracking));
+    }
+
+    /**
+     * Sama seperti showDetail(), tapi untuk admin/superadmin melihat
+     * perjalanan milik USER LAIN - dipakai tombol "lihat rute" di tabel
+     * "Riwayat Emisi Perjalanan" pada Manajemen User & Manajemen Kendaraan
+     * (lihat UserEmissionDetailWidget/VehicleEmissionDetailWidget). Aturan
+     * visibilitasnya SAMA PERSIS dengan AdminController::userTrips() -
+     * admin biasa cuma boleh lihat perjalanan milik role 'user', superadmin
+     * boleh lihat milik 'user' & 'admin'. Rute route-nya didaftarkan di
+     * bawah middleware 'admin' (lihat routes/api.php).
+     */
+    public function adminShowDetail(Request $request, $id)
+    {
+        $tracking = ChemTracking::with('user')->find($id);
+
+        if (! $tracking) {
+            return response()->json(['message' => 'Perjalanan tidak ditemukan.'], 404);
+        }
+
+        $callerRole = $request->user()->role;
+        $ownerRole = $tracking->user?->role;
+        $visibleRoles = $callerRole === 'superadmin' ? ['user', 'admin'] : ['user'];
+
+        if (! in_array($ownerRole, $visibleRoles, true)) {
+            return response()->json([
+                'message' => 'Anda tidak memiliki akses ke perjalanan ini.',
+            ], 403);
+        }
+
+        return response()->json($this->buildTripDetailPayload($tracking));
+    }
+
+    /**
+     * Bentuk response detail satu perjalanan - dipakai bersama oleh
+     * showDetail() (akun sendiri) dan adminShowDetail() (admin melihat
+     * milik user lain), supaya kedua alur selalu mengembalikan bentuk JSON
+     * yang identik ke TripDetailDialog di Flutter.
+     */
+    private function buildTripDetailPayload(ChemTracking $tracking): array
+    {
         $durationMinutes = $this->parseDurationToMinutes($tracking->duration);
         $durationHours = $durationMinutes > 0 ? $durationMinutes / 60 : 0;
 
@@ -107,7 +156,7 @@ class ChemTrackingController extends Controller
         // representatif sebagai rata-rata SELURUH perjalanan.
         $avgSpeedKmh = $durationHours > 0 ? ($tracking->distance / $durationHours) : 0;
 
-        return response()->json([
+        return [
             'id' => $tracking->id,
             'start_location_name' => $tracking->start_location_name,
             'end_location_name' => $tracking->end_location_name,
@@ -130,7 +179,7 @@ class ChemTrackingController extends Controller
             // Kosong (bukan null) untuk trip lama sebelum kolom ini ada,
             // supaya frontend tinggal cek .isEmpty tanpa null-check terpisah.
             'route_points' => $tracking->route_points ?? [],
-        ]);
+        ];
     }
 
     public function history(Request $request)
@@ -377,6 +426,11 @@ class ChemTrackingController extends Controller
 
     public function dailyRecap(Request $request)
     {
+        $request->validate([
+            'start_date' => 'nullable|date',
+            'end_date'   => 'nullable|date|after_or_equal:start_date',
+        ]);
+
         $user = $request->user();
 
         // Get vehicle filter parameter
@@ -459,7 +513,55 @@ class ChemTrackingController extends Controller
         $trendRangeStart = null;
         $trendRangeEnd = null;
 
-        if ($period === 'weekly') {
+        // Filter kalender custom (dari-sampai) dari frontend - kalau
+        // KEDUANYA dikirim, ganti seluruh rentang & jumlah "tiang" trend di
+        // bawah supaya benar-benar mengikuti tanggal yang dipilih pengguna,
+        // bukan selalu 4 tiang di sekitar hari ini seperti default. Beda
+        // dari mode default: jumlah tiang di sini mengikuti panjang
+        // rentangnya sendiri (dibatasi self::TREND_MAX_CUSTOM_RANGE_BUCKETS
+        // biar chart tidak kebanjiran batang kalau rentangnya sangat
+        // panjang dengan granularitas halus, mis. harian selama setahun).
+        $customStartParam = $request->query('start_date');
+        $customEndParam = $request->query('end_date');
+
+        if ($customStartParam && $customEndParam) {
+            $trendRangeStart = Carbon::parse($customStartParam)->startOfDay();
+            $trendRangeEnd = Carbon::parse($customEndParam)->endOfDay();
+
+            $cursor = $trendRangeStart->copy();
+            while ($cursor->lte($trendRangeEnd) &&
+                count($trendPeriods) < self::TREND_MAX_CUSTOM_RANGE_BUCKETS) {
+                if ($period === 'monthly') {
+                    $pStart = $cursor->copy()->startOfMonth()->max($trendRangeStart);
+                    $pEnd = $cursor->copy()->endOfMonth()->min($trendRangeEnd);
+                    $label = $cursor->format('M Y');
+                    $cursor = $cursor->copy()->addMonthNoOverflow()->startOfMonth();
+                } elseif ($period === 'yearly') {
+                    $pStart = $cursor->copy()->startOfYear()->max($trendRangeStart);
+                    $pEnd = $cursor->copy()->endOfYear()->min($trendRangeEnd);
+                    $label = $cursor->format('Y');
+                    $cursor = $cursor->copy()->addYear()->startOfYear();
+                } elseif ($period === 'daily') {
+                    $pStart = $cursor->copy()->startOfDay();
+                    $pEnd = $cursor->copy()->endOfDay();
+                    $label = $cursor->format('d M');
+                    $cursor = $cursor->copy()->addDay();
+                } elseif ($period === 'weekly') {
+                    $pStart = $cursor->copy()->startOfWeek()->max($trendRangeStart);
+                    $pEnd = $cursor->copy()->endOfWeek()->min($trendRangeEnd);
+                    $label = $pStart->format('d/M');
+                    $cursor = $cursor->copy()->addWeek()->startOfWeek();
+                } else {
+                    return response()->json(['error' => 'Invalid period'], 400);
+                }
+
+                $trendPeriods[] = [
+                    'label' => $label,
+                    'start' => $pStart,
+                    'end' => $pEnd,
+                ];
+            }
+        } elseif ($period === 'weekly') {
             $monthStart = $date->copy()->startOfMonth();
             $trendRangeStart = $monthStart->copy()->startOfDay();
             $trendRangeEnd = $monthStart->copy()->endOfMonth()->endOfDay();
