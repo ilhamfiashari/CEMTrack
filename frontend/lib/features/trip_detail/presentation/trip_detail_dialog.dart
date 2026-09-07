@@ -127,17 +127,114 @@ class _TripDetailDialogState extends State<TripDetailDialog> {
 /// (free tier, 3.000 credit/hari - lihat CommonConstants.geoapifyApiKey).
 /// Menggambar polyline asli dari route_points (di-downsample kalau
 /// kepanjangan supaya URL-nya tidak melebihi batas 2083 karakter per
-/// overlay dari Geoapify), dengan fallback ke garis lurus start-end kalau
-/// trip lama belum punya route_points tersimpan.
+/// overlay dari Geoapify).
+///
+/// Kalau jejak GPS yang tersimpan TIDAK ADA atau cuma segelintir titik
+/// (< [_sparseRouteThreshold] - trip lama sebelum kolom route_points ada,
+/// data demo/seed, atau GPS gagal sempat merekam banyak titik), titik yang
+/// ada (atau garis lurus start-end kalau kosong sama sekali) dikirim
+/// sebagai waypoints ke Geoapify Routing API (provider & API key yang
+/// sama) supaya rute yang digambar tetap mengikuti jalan asli, bukan
+/// garis lurus/nyaris-lurus. Trip dengan jejak GPS padat (hasil rekaman
+/// normal, biasanya ratusan titik) tidak perlu ini - titik GPS aslinya
+/// sendiri sudah mengikuti jalan. Garis lurus cuma dipakai sebagai
+/// fallback paling akhir kalau panggilan routing itu sendiri gagal (mis.
+/// tidak ada koneksi).
 ///
 /// Catatan: kalau API key habis kuota/API berubah, errorBuilder di bawah
 /// cuma nampilkan placeholder, tidak pernah crash popup-nya. Tombol "Buka
 /// di Google Maps" di bawah tetap jalan normal terlepas dari
 /// berhasil-tidaknya preview ini.
-class _RoutePreviewImage extends StatelessWidget {
+class _RoutePreviewImage extends StatefulWidget {
   final TripDetailEntity detail;
 
   const _RoutePreviewImage({required this.detail});
+
+  @override
+  State<_RoutePreviewImage> createState() => _RoutePreviewImageState();
+}
+
+class _RoutePreviewImageState extends State<_RoutePreviewImage> {
+  /// Di bawah jumlah titik ini, jejak route_points dianggap terlalu jarang
+  /// untuk divisualisasikan apa adanya (celah antar titik terlalu lebar,
+  /// jadi kelihatan seperti garis lurus/patah-patah kasar) - dibantu
+  /// Routing API alih-alih digambar mentah-mentah.
+  static const _sparseRouteThreshold = 5;
+
+  Future<List<RoutePointEntity>>? _routedPathFuture;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final detail = widget.detail;
+    final hasCoords = detail.startLat != null &&
+        detail.startLng != null &&
+        detail.endLat != null &&
+        detail.endLng != null;
+
+    if (hasCoords && detail.routePoints.length < _sparseRouteThreshold) {
+      final waypoints = detail.routePoints.length >= 2
+          ? detail.routePoints
+          : [
+              RoutePointEntity(lat: detail.startLat!, lng: detail.startLng!),
+              RoutePointEntity(lat: detail.endLat!, lng: detail.endLng!),
+            ];
+      _routedPathFuture = _fetchRoutedPath(waypoints);
+    }
+  }
+
+  /// Minta rute yang mengikuti jaringan jalan asli dari Geoapify Routing
+  /// API, melewati seluruh [waypoints] secara berurutan (titik GPS asli
+  /// kalau ada meski jarang, atau cuma start+end kalau tidak ada sama
+  /// sekali) - lihat penjelasan [_sparseRouteThreshold] di atas untuk
+  /// kapan ini dipanggil.
+  ///
+  /// Pakai Dio polos (bukan DioClient) karena ini panggilan ke API pihak
+  /// ketiga, bukan endpoint backend sendiri - tidak butuh base URL atau
+  /// token bearer punya app.
+  Future<List<RoutePointEntity>> _fetchRoutedPath(
+    List<RoutePointEntity> waypoints,
+  ) async {
+    final waypointsParam =
+        waypoints.map((p) => '${p.lat},${p.lng}').join('|');
+
+    final response = await Dio().get<Map<String, dynamic>>(
+      'https://api.geoapify.com/v1/routing',
+      queryParameters: {
+        'waypoints': waypointsParam,
+        'mode': 'drive',
+        'apiKey': CommonConstants.geoapifyApiKey,
+      },
+    );
+
+    final features = response.data?['features'] as List?;
+    final geometry = features?.first['geometry'] as Map<String, dynamic>?;
+    final coordinates = geometry?['coordinates'] as List?;
+    if (coordinates == null || coordinates.isEmpty) {
+      throw Exception('Rute kosong dari Geoapify');
+    }
+
+    // Geometry rute dari Geoapify berupa MultiLineString (tiap leg jadi
+    // satu segmen list-of-[lng,lat] terpisah) kalau ada beberapa leg, atau
+    // LineString (satu list-of-[lng,lat] langsung) kalau cuma satu leg -
+    // ratakan keduanya jadi satu urutan titik.
+    final isMultiLine =
+        coordinates.first is List && (coordinates.first as List).first is List;
+    final segments = isMultiLine ? coordinates : [coordinates];
+
+    final points = <RoutePointEntity>[
+      for (final segment in segments)
+        for (final coord in segment as List)
+          RoutePointEntity(
+            lat: (coord[1] as num).toDouble(),
+            lng: (coord[0] as num).toDouble(),
+          ),
+    ];
+
+    if (points.length < 2) throw Exception('Rute tidak valid dari Geoapify');
+    return points;
+  }
 
   /// [pixelRatio] = MediaQuery.devicePixelRatio layar - gambar diminta
   /// dalam resolusi fisik layar (bukan cuma ukuran logis 500x280), supaya
@@ -145,7 +242,16 @@ class _RoutePreviewImage extends StatelessWidget {
   /// zoom dihitung dari targetPx yang SUDAH dikali pixelRatio ini, jadi
   /// area geografis yang tampil tetap sama - cuma detail visualnya lebih
   /// tajam, bukan zoom-in ke area yang lebih sempit.
-  String? _staticMapUrl(double pixelRatio) {
+  ///
+  /// [routedOverride] diisi kalau rute jalan asli sudah berhasil didapat
+  /// dari [_fetchRoutedPath] (trip tanpa jejak, atau jejaknya jarang) -
+  /// menang atas titik lain manapun karena ini yang paling "mengikuti
+  /// jalan". Kalau null (belum selesai, gagal, atau memang tidak perlu
+  /// dipanggil karena jejaknya sudah padat), jatuh balik ke route_points
+  /// asli kalau ada, atau garis lurus start-end sebagai fallback terakhir.
+  String? _staticMapUrl(
+      double pixelRatio, List<RoutePointEntity>? routedOverride) {
+    final detail = widget.detail;
     final startLat = detail.startLat;
     final startLng = detail.startLng;
     final endLat = detail.endLat;
@@ -163,12 +269,14 @@ class _RoutePreviewImage extends StatelessWidget {
     final width = baseWidth * pixelRatio;
     final height = baseHeight * pixelRatio;
 
-    final routePoints = detail.hasRoute
-        ? _downsample(detail.routePoints, 40)
-        : [
-            RoutePointEntity(lat: startLat, lng: startLng),
-            RoutePointEntity(lat: endLat, lng: endLng),
-          ];
+    final routePoints = routedOverride != null
+        ? _downsample(routedOverride, 40)
+        : detail.hasRoute
+            ? _downsample(detail.routePoints, 40)
+            : [
+                RoutePointEntity(lat: startLat, lng: startLng),
+                RoutePointEntity(lat: endLat, lng: endLng),
+              ];
     final pathCoords = routePoints.map((p) => '${p.lng},${p.lat}').join(',');
 
     final bounds = _boundsOf(routePoints);
@@ -268,8 +376,67 @@ class _RoutePreviewImage extends StatelessWidget {
     // Clamp ke 3x - lewat itu ukuran gambar makin besar tanpa tambahan
     // ketajaman yang kelihatan bedanya, cuma bikin request lebih berat.
     final pixelRatio = MediaQuery.of(context).devicePixelRatio.clamp(1.0, 3.0);
-    final url = _staticMapUrl(pixelRatio);
 
+    if (_routedPathFuture == null) {
+      return _MapImage(url: _staticMapUrl(pixelRatio, null), isDark: isDark);
+    }
+
+    // Sambil menunggu Geoapify Routing API, tampilkan placeholder loading
+    // dulu daripada langsung nampilkan garis lurus lalu "meloncat" ke rute
+    // asli begitu respons datang.
+    return FutureBuilder<List<RoutePointEntity>>(
+      future: _routedPathFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return _MapLoadingPlaceholder(isDark: isDark);
+        }
+
+        // snapshot.data null di sini berarti panggilan routing gagal
+        // (snapshot.error) - _staticMapUrl otomatis jatuh balik ke garis
+        // lurus start-end, popup tetap tampil normal.
+        return _MapImage(
+          url: _staticMapUrl(pixelRatio, snapshot.data),
+          isDark: isDark,
+        );
+      },
+    );
+  }
+}
+
+class _MapLoadingPlaceholder extends StatelessWidget {
+  final bool isDark;
+
+  const _MapLoadingPlaceholder({required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 500 / 280,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          color: isDark ? const Color(0xFF1B1D33) : Colors.grey.shade100,
+          child: const Center(
+            child: SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MapImage extends StatelessWidget {
+  final String? url;
+  final bool isDark;
+
+  const _MapImage({required this.url, required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
     if (url == null) return const SizedBox.shrink();
 
     return ClipRRect(
@@ -277,7 +444,7 @@ class _RoutePreviewImage extends StatelessWidget {
       child: AspectRatio(
         aspectRatio: 500 / 280,
         child: Image.network(
-          url,
+          url!,
           fit: BoxFit.cover,
           loadingBuilder: (context, child, progress) {
             if (progress == null) return child;
