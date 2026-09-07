@@ -697,8 +697,22 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                               ),
                               PolylineLayer(polylines: _polylines),
                               MarkerLayer(markers: _markers),
-                              const SimpleAttributionWidget(
-                                source: Text('OpenStreetMap contributors'),
+                              // RichAttributionWidget (bukan
+                              // SimpleAttributionWidget) - yang terakhir
+                              // SELALU menampilkan teks "flutter_map | © ..."
+                              // penuh dan permanen menutupi sudut peta.
+                              // RichAttributionWidget default-nya cuma ikon
+                              // kecil yang baru menampilkan teks atribusi
+                              // saat disentuh - tetap memenuhi syarat wajib
+                              // atribusi OpenStreetMap tanpa mengganggu
+                              // tampilan peta.
+                              const RichAttributionWidget(
+                                alignment: AttributionAlignment.bottomRight,
+                                showFlutterMapAttribution: false,
+                                attributions: [
+                                  TextSourceAttribution(
+                                      'OpenStreetMap contributors'),
+                                ],
                               ),
                             ],
                           ),
