@@ -86,7 +86,7 @@ class _VehicleListSectionState extends State<VehicleListSection> {
               )
             else
               SizedBox(
-                height: 152,
+                height: 160,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: vehicles.length,

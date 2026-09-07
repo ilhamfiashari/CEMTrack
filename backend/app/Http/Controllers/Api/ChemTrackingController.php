@@ -453,37 +453,49 @@ class ChemTrackingController extends Controller
             $filterVehicleId = 'all';
         }
 
-        // 1. Calculate overall user active tracking days
-        $uniqueDays = $user->chemTrackings()
-            ->selectRaw('DATE(created_at) as tracking_date')
-            ->distinct()
-            ->pluck('tracking_date')
-            ->count();
-        $totalDays = max(1, $uniqueDays);
+        // 1. Calculate overall user active tracking days - dihitung langsung
+        // sebagai satu angka skalar di SQL (COUNT DISTINCT), bukan menarik
+        // semua tanggal unik ke PHP dulu baru di-count di sana.
+        $totalDays = max(1, (int) $user->chemTrackings()
+            ->selectRaw('COUNT(DISTINCT DATE(created_at)) as days')
+            ->value('days'));
 
-        // 2. Fetch all user trackings (overall data)
-        $allTrackings = $user->chemTrackings()->with('vehicle')->get();
+        // 2-4. Ringkasan per jenis bahan bakar (Bensin/Diesel) dan per
+        // kendaraan dulu memuat SELURUH riwayat tracking pengguna (bisa
+        // ribuan baris seiring waktu, tidak dibatasi periode) ke memori PHP
+        // hanya untuk dijumlahkan - makin lama histori pengguna, makin
+        // lambat layar rekap ini kebuka. Diganti jadi agregat SUM/GROUP BY
+        // langsung di database, jadi biaya query-nya tidak lagi ikut
+        // membesar seiring bertambahnya jumlah trip.
+        $fuelSums = $user->chemTrackings()
+            ->join('vehicles', 'vehicles.id', '=', 'chem_trackings.vehicle_id')
+            ->selectRaw(
+                "CASE
+                    WHEN LOWER(vehicles.fuel_type) LIKE '%bensin%'
+                        OR LOWER(vehicles.fuel_type) LIKE '%rensin%'
+                        OR LOWER(vehicles.fuel_type) LIKE '%petrol%' THEN 'bensin'
+                    WHEN LOWER(vehicles.fuel_type) LIKE '%solar%'
+                        OR LOWER(vehicles.fuel_type) LIKE '%diesel%' THEN 'diesel'
+                    ELSE 'other'
+                END as fuel_group,
+                COALESCE(SUM(chem_trackings.co2), 0) as co2_sum,
+                COALESCE(SUM(chem_trackings.ch4), 0) as ch4_sum,
+                COALESCE(SUM(chem_trackings.n2o), 0) as n2o_sum"
+            )
+            ->groupBy('fuel_group')
+            ->get()
+            ->keyBy('fuel_group');
 
-        // 3. Filter trackings by fuel types
-        $bensinTrackings = $allTrackings->filter(function ($t) {
-            $fuel = strtolower($t->vehicle?->fuel_type ?? '');
-            return str_contains($fuel, 'bensin') || str_contains($fuel, 'rensin') || str_contains($fuel, 'petrol');
-        });
-        $dieselTrackings = $allTrackings->filter(function ($t) {
-            $fuel = strtolower($t->vehicle?->fuel_type ?? '');
-            return str_contains($fuel, 'solar') || str_contains($fuel, 'diesel');
-        });
-
-        // Calculate Bensin daily averages
-        $bensinCo2Avg = $bensinTrackings->sum('co2') / $totalDays;
-        $bensinCh4Avg = $bensinTrackings->sum('ch4') / $totalDays;
-        $bensinN2oAvg = $bensinTrackings->sum('n2o') / $totalDays;
+        $bensinSums = $fuelSums->get('bensin');
+        $bensinCo2Avg = ($bensinSums->co2_sum ?? 0) / $totalDays;
+        $bensinCh4Avg = ($bensinSums->ch4_sum ?? 0) / $totalDays;
+        $bensinN2oAvg = ($bensinSums->n2o_sum ?? 0) / $totalDays;
         $bensinTotalAvg = $bensinCo2Avg + $bensinCh4Avg + $bensinN2oAvg;
 
-        // Calculate Diesel daily averages
-        $dieselCo2Avg = $dieselTrackings->sum('co2') / $totalDays;
-        $dieselCh4Avg = $dieselTrackings->sum('ch4') / $totalDays;
-        $dieselN2oAvg = $dieselTrackings->sum('n2o') / $totalDays;
+        $dieselSums = $fuelSums->get('diesel');
+        $dieselCo2Avg = ($dieselSums->co2_sum ?? 0) / $totalDays;
+        $dieselCh4Avg = ($dieselSums->ch4_sum ?? 0) / $totalDays;
+        $dieselN2oAvg = ($dieselSums->n2o_sum ?? 0) / $totalDays;
         $dieselTotalAvg = $dieselCo2Avg + $dieselCh4Avg + $dieselN2oAvg;
 
         // 4. Get vehicles list (semua status) with their daily averages.
@@ -495,11 +507,26 @@ class ChemTrackingController extends Controller
             $vehiclesQuery = $vehiclesQuery->where('id', $filterVehicleId);
         }
         $vehicles = $vehiclesQuery->latest()->get();
-        $vehiclesData = $vehicles->map(function ($vehicle) use ($allTrackings, $totalDays) {
-            $vehicleTrackings = $allTrackings->where('vehicle_id', $vehicle->id);
-            $vCo2Sum = $vehicleTrackings->sum('co2');
-            $vCh4Sum = $vehicleTrackings->sum('ch4');
-            $vN2oSum = $vehicleTrackings->sum('n2o');
+
+        // Jumlah per kendaraan juga diagregasi sekali lewat GROUP BY
+        // vehicle_id (hasilnya sebanyak jumlah kendaraan, bukan sebanyak
+        // jumlah trip), lalu di-lookup per kendaraan di bawah.
+        $vehicleSums = $user->chemTrackings()
+            ->selectRaw(
+                'vehicle_id,
+                COALESCE(SUM(co2), 0) as co2_sum,
+                COALESCE(SUM(ch4), 0) as ch4_sum,
+                COALESCE(SUM(n2o), 0) as n2o_sum'
+            )
+            ->groupBy('vehicle_id')
+            ->get()
+            ->keyBy('vehicle_id');
+
+        $vehiclesData = $vehicles->map(function ($vehicle) use ($vehicleSums, $totalDays) {
+            $sums = $vehicleSums->get($vehicle->id);
+            $vCo2Sum = $sums->co2_sum ?? 0;
+            $vCh4Sum = $sums->ch4_sum ?? 0;
+            $vN2oSum = $sums->n2o_sum ?? 0;
             $vDailyAvg = ($vCo2Sum + $vCh4Sum + $vN2oSum) / $totalDays;
 
             return [
@@ -889,24 +916,22 @@ class ChemTrackingController extends Controller
         // lengkap dengan nama lokasi awal/akhir dan nilai emisi CO2e per
         // trip - dipakai di bagian bawah layar Rekap Emisi. Diurutkan dari
         // emisi terbesar, kalau seri dipakai jarak terjauh sebagai
-        // tie-breaker. Emisi per trip dihitung sekali di awal (bukan di
-        // dalam comparator) supaya sortnya tetap O(n log n), bukan lebih.
-        $emissionGramByTrip = $allTrackings->mapWithKeys(function ($trip) {
-            return [$trip->id => $this->calculateTotalEmissionGram(collect([$trip]))];
-        });
-
-        $recentTrips = $allTrackings
-            ->sort(function ($a, $b) use ($emissionGramByTrip) {
-                $emissionCompare = $emissionGramByTrip[$b->id] <=> $emissionGramByTrip[$a->id];
-                if ($emissionCompare !== 0) {
-                    return $emissionCompare;
-                }
-
-                return ($b->distance ?? 0) <=> ($a->distance ?? 0);
-            })
-            ->values()
-            ->take(5)
-            ->map(function ($trip) use ($emissionGramByTrip) {
+        // tie-breaker. Sebelumnya ranking top-5 ini dihitung di PHP dari
+        // SELURUH riwayat trip pengguna (ikut memuat $allTrackings di atas)
+        // - sekarang formula emisi CO2e-nya dipindah jadi ORDER BY di SQL
+        // dan database yang langsung memberi 5 baris teratas, jadi tidak
+        // perlu lagi menarik & mengurutkan seluruh histori ke PHP.
+        $recentTrips = $user->chemTrackings()
+            ->selectRaw(
+                'id, start_location_name, end_location_name, distance, duration,
+                created_at, co2, ch4, n2o,
+                (COALESCE(co2, 0) * 0.1 + COALESCE(ch4, 0) * 27.2 + COALESCE(n2o, 0) * 273) as emission_gram'
+            )
+            ->orderByDesc('emission_gram')
+            ->orderByDesc('distance')
+            ->limit(5)
+            ->get()
+            ->map(function ($trip) {
                 return [
                     'id' => $trip->id,
                     'start_location_name' => $trip->start_location_name,
@@ -914,7 +939,7 @@ class ChemTrackingController extends Controller
                     'distance_km' => round($trip->distance ?? 0, 1),
                     'duration_minutes' => $this->parseDurationToMinutes($trip->duration),
                     'date_label' => $trip->created_at->locale('id')->translatedFormat('d M Y, H:i'),
-                    'total_emission_gram' => round($emissionGramByTrip[$trip->id], 2),
+                    'total_emission_gram' => round($trip->emission_gram, 2),
                     'co2_gram' => round($trip->co2 ?? 0, 2),
                     'ch4_gram' => round($trip->ch4 ?? 0, 2),
                     'n2o_gram' => round($trip->n2o ?? 0, 2),

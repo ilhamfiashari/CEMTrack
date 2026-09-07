@@ -221,18 +221,17 @@ class _StackedVehicleBarChartState extends State<StackedVehicleBarChart> {
                 ),
               ),
 
-              const SizedBox(height: 6),
+              const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: widget.label
                     .map(
                       (e) => SizedBox(
                         width: 50,
-                        child: Center(
-                          child: Text(
-                            e,
-                            style: TextStyle(fontSize: 9, color: greyColor),
-                          ),
+                        child: Text(
+                          e,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 9, color: greyColor),
                         ),
                       ),
                     )

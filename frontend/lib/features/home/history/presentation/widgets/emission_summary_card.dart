@@ -122,7 +122,7 @@ class EmissionSummaryCard extends StatelessWidget {
         Text(
           formula,
           style: TextStyle(
-              fontSize: 10,
+              fontSize: 13,
               fontWeight: FontWeight.w600,
               color: isDark ? Colors.white70 : Colors.black87),
         ),
@@ -132,12 +132,12 @@ class EmissionSummaryCard extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-              fontSize: 12, fontWeight: FontWeight.bold, color: valueColor),
+              fontSize: 17, fontWeight: FontWeight.bold, color: valueColor),
         ),
         Text(
           'g/hari',
           style: TextStyle(
-              fontSize: 8,
+              fontSize: 10,
               color: isDark ? Colors.white60 : Colors.grey.shade500),
         ),
       ],
