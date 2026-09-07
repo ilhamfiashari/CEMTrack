@@ -698,9 +698,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
           ),
           const SizedBox(height: 6),
           Text(trip.route,
-              style: TextStyle(fontSize: 13, color: UserColors.textPrimary),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis),
+              style: TextStyle(fontSize: 13, color: UserColors.textPrimary)),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -826,10 +824,7 @@ class _UserEmissionDetailWidgetState extends State<UserEmissionDetailWidget> {
           Expanded(flex: 2, child: Text(trip.date ?? '-', style: _cellStyle)),
           Expanded(
             flex: 3,
-            child: Text(trip.route,
-                style: _cellStyle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis),
+            child: Text(trip.route, style: _cellStyle),
           ),
           Expanded(
             flex: 2,

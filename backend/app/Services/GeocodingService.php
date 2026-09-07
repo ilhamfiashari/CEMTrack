@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -41,6 +43,51 @@ class GeocodingService
 
             return null;
         }
+    }
+
+    /**
+     * Versi batch dari reverseGeocode() - mengirim semua request ke Nominatim
+     * SEKALIGUS (concurrent lewat Http::pool) alih-alih satu per satu.
+     * Dipakai saat menyimpan trip (lokasi awal & akhir) supaya waktu
+     * simpan tidak dua kali lipat lebih lama hanya karena dua panggilan
+     * geocoding dijalankan berurutan - baru terasa jelas untuk trip yang
+     * memang punya kedua titik (kasus paling umum saat trip selesai).
+     *
+     * @param  array<int, array{lat: float, lng: float}>  $coordinates
+     * @return array<int, string|null> nama lokasi, urutannya sama dengan $coordinates
+     */
+    public function reverseGeocodeMany(array $coordinates): array
+    {
+        if (empty($coordinates)) {
+            return [];
+        }
+
+        try {
+            $responses = Http::pool(fn (Pool $pool) => array_map(
+                fn (array $coord) => $pool->withHeaders(['User-Agent' => self::USER_AGENT])
+                    ->timeout(5)
+                    ->get(self::ENDPOINT, [
+                        'format' => 'jsonv2',
+                        'lat' => $coord['lat'],
+                        'lon' => $coord['lng'],
+                        'zoom' => 18,
+                        'addressdetails' => 1,
+                    ]),
+                $coordinates
+            ));
+        } catch (\Throwable $e) {
+            Log::warning('Reverse geocoding batch failed', ['error' => $e->getMessage()]);
+
+            return array_fill(0, count($coordinates), null);
+        }
+
+        return array_map(function ($response) {
+            if (! $response instanceof Response || ! $response->successful()) {
+                return null;
+            }
+
+            return $this->extractLocationName($response->json());
+        }, $responses);
     }
 
     private function extractLocationName(?array $result): ?string

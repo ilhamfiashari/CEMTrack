@@ -68,18 +68,29 @@ class ChemTrackingController extends Controller
 
         // Nama titik lokasi diturunkan dari lat/lng lewat reverse geocoding,
         // bukan dikirim langsung oleh mobile, supaya penamaannya konsisten.
+        // Titik awal & akhir di-geocode SEKALIGUS (concurrent, lihat
+        // reverseGeocodeMany) alih-alih satu per satu - sebelumnya dua
+        // panggilan berurutan ke Nominatim (masing-masing bisa sampai 5
+        // detik) membuat penyimpanan trip terasa lama.
+        $pointsToGeocode = [];
         if ($request->filled('start_lat') && $request->filled('start_lng')) {
-            $data['start_location_name'] = $this->geocodingService->reverseGeocode(
-                (float) $request->start_lat,
-                (float) $request->start_lng
-            );
+            $pointsToGeocode['start_location_name'] = [
+                'lat' => (float) $request->start_lat,
+                'lng' => (float) $request->start_lng,
+            ];
+        }
+        if ($request->filled('end_lat') && $request->filled('end_lng')) {
+            $pointsToGeocode['end_location_name'] = [
+                'lat' => (float) $request->end_lat,
+                'lng' => (float) $request->end_lng,
+            ];
         }
 
-        if ($request->filled('end_lat') && $request->filled('end_lng')) {
-            $data['end_location_name'] = $this->geocodingService->reverseGeocode(
-                (float) $request->end_lat,
-                (float) $request->end_lng
-            );
+        if (! empty($pointsToGeocode)) {
+            $names = $this->geocodingService->reverseGeocodeMany(array_values($pointsToGeocode));
+            foreach (array_keys($pointsToGeocode) as $index => $field) {
+                $data[$field] = $names[$index];
+            }
         }
 
         $tracking = $request->user()->chemTrackings()->create($data);

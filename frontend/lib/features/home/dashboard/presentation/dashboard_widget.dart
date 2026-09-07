@@ -5,6 +5,7 @@ import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:smart_emission_tracker/core/usecases/usecase.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/domain/home_tracking_entity.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/domain/usecases/reverse_geocode_usecase.dart';
@@ -172,6 +173,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     _timer?.cancel();
     _positionStream?.cancel();
     _serviceStatusStream?.cancel();
+    unawaited(WakelockPlus.disable());
     if (!kIsWeb) {
       FlutterForegroundTask.removeTaskDataCallback(_onForegroundTaskData);
     }
@@ -327,6 +329,15 @@ class _DashboardWidgetState extends State<DashboardWidget> {
 
   // Fungsi untuk memulai tracking
   void _startTracking() async {
+    // Mencegah layar mengunci otomatis selama pengukuran berjalan - kalau
+    // layar mati (terutama di web/PWA), browser/OS menghentikan sepenuhnya
+    // stream GPS (watchPosition/getPositionStream berhenti dipanggil sama
+    // sekali, bukan cuma diperlambat), sehingga titik GPS terakhir yang
+    // tercatat "tertinggal" jauh dari posisi sebenarnya saat layar
+    // dinyalakan lagi. Wakelock menjaga layar tetap menyala selama
+    // pengukuran aktif supaya GPS terus mengalir.
+    unawaited(WakelockPlus.enable());
+
     await _checkLocationService();
     if (!kIsWeb) {
       await TrackingForegroundService.start();
@@ -415,14 +426,20 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     _endTime = DateTime.now();
     _positionStream?.cancel();
     _positionStream = null;
+    unawaited(WakelockPlus.disable());
     if (!kIsWeb) {
       TrackingForegroundService.stop();
     }
 
     // Resolve nama lokasi titik akhir sebelum data final dikirim, supaya
-    // ikut tersimpan di riwayat perjalanan.
+    // ikut tersimpan di riwayat perjalanan. Dibatasi dengan timeout - nama
+    // lokasi cuma kosmetik (lihat catatan di _resolveLocationName), jadi
+    // tidak boleh membuat tombol "Berhenti" terasa menggantung lama hanya
+    // karena reverse-geocoding lambat/koneksi jelek. Kalau lewat batas
+    // waktu, penyimpanan tetap lanjut tanpa nama lokasi akhir.
     if (_lastPosition != null) {
-      await _resolveLocationName(_lastPosition!, isStart: false);
+      await _resolveLocationName(_lastPosition!, isStart: false)
+          .timeout(const Duration(seconds: 3), onTimeout: () {});
     }
 
     // Kirim data final setelah pelacakan berhenti

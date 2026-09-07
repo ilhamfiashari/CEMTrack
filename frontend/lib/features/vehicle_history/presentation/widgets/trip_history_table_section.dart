@@ -365,8 +365,6 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                             Expanded(
                               child: Text(
                                 '${trip.startLocationName ?? '-'} → ${trip.endLocationName ?? '-'}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(fontSize: 11, color: grey600),
                               ),
                             ),
