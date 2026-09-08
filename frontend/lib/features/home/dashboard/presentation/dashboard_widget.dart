@@ -13,6 +13,7 @@ import 'package:smart_emission_tracker/features/home/dashboard/domain/usecases/r
 import 'package:smart_emission_tracker/features/home/dashboard/domain/usecases/session_heartbeat_usecase.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc/dashboard_event.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/services/tracking_foreground_service.dart';
+import 'package:smart_emission_tracker/features/home/dashboard/presentation/services/tracking_web_notification.dart';
 import 'package:smart_emission_tracker/features/home/notification/domain/usecases/get_unread_notification_count_usecase.dart';
 import 'package:smart_emission_tracker/features/home/notification/presentation/notification_screen.dart';
 
@@ -357,6 +358,12 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     await _checkLocationService();
     if (!kIsWeb) {
       await TrackingForegroundService.start();
+    } else {
+      // Tidak ada konsep foreground service di browser - notifikasi Web
+      // Notifications API dipakai sebagai padanan paling dekat, jadi minta
+      // izinnya di sini (dalam alur klik tombol "Mulai", supaya browser
+      // mengizinkan prompt izin yang butuh gestur pengguna).
+      await requestWebNotificationPermission();
     }
 
     // Reset semua data saat mulai baru
@@ -448,6 +455,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     unawaited(WakelockPlus.disable());
     if (!kIsWeb) {
       TrackingForegroundService.stop();
+    } else {
+      closeWebTrackingNotification();
     }
 
     // Kirim data final SEGERA - jangan menunggu reverse-geocode nama
@@ -730,6 +739,29 @@ class _DashboardWidgetState extends State<DashboardWidget> {
             );
             _currentStatus = 'idle';
             setState(() {});
+          } else if (_currentStatus == 'tracking') {
+            // Setiap kali DashboardBloc menghitung ulang jarak & emisi
+            // (kira-kira tiap detik selama tracking berjalan), sinkronkan
+            // nilainya ke notifikasi supaya pengguna tetap bisa memantau
+            // pengukuran tanpa harus membuka aplikasi.
+            final entity = state.trackingEntity;
+            if (kIsWeb) {
+              showOrUpdateWebTrackingNotification(
+                distance: entity.distance ?? 0.0,
+                co2: entity.co2 ?? 0.0,
+                ch4: entity.nmvoc ?? 0.0,
+                n2o: entity.n2o ?? 0.0,
+              );
+            } else {
+              unawaited(
+                TrackingForegroundService.updateNotification(
+                  distance: entity.distance ?? 0.0,
+                  co2: entity.co2 ?? 0.0,
+                  ch4: entity.nmvoc ?? 0.0,
+                  n2o: entity.n2o ?? 0.0,
+                ),
+              );
+            }
           }
         },
         builder: (context, state) {

@@ -95,4 +95,25 @@ class TrackingForegroundService {
       await FlutterForegroundTask.stopService();
     }
   }
+
+  /// Perbarui isi notifikasi dengan jarak & total emisi 3 gas terkini,
+  /// dipanggil tiap kali [DashboardBloc] menghitung ulang data tracking
+  /// (kira-kira tiap detik). `onlyAlertOnce: true` pada channel-nya
+  /// mencegah suara/getar berulang setiap kali teks ini berubah.
+  static Future<void> updateNotification({
+    required double distance,
+    required double co2,
+    required double ch4,
+    required double n2o,
+  }) async {
+    if (!await FlutterForegroundTask.isRunningService) return;
+
+    await FlutterForegroundTask.updateService(
+      notificationTitle:
+          'Mengukur emisi • ${distance.toStringAsFixed(2)} km',
+      notificationText: 'CO2 ${co2.toStringAsFixed(2)} g · '
+          'CH4 ${ch4.toStringAsFixed(2)} g · '
+          'N2O ${n2o.toStringAsFixed(2)} g',
+    );
+  }
 }
