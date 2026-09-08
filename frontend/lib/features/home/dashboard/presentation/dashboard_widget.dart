@@ -487,6 +487,26 @@ class _DashboardWidgetState extends State<DashboardWidget> {
         _endLocationName = name;
       }
     });
+
+    // Lokasi akhir di-resolve setelah _sendUpdateToBloc(isStop: true) sudah
+    // terkirim (lihat _stopTracking) - tanpa baris ini, kartu "Lokasi Akhir"
+    // di TrackingWidget permanen menampilkan "Belum selesai" karena state
+    // bloc tidak pernah tahu nama lokasi ini sudah ketemu. isStop sengaja
+    // false di sini (bukan panggilan _sendUpdateToBloc lagi) supaya cuma
+    // memperbarui tampilan, tidak memicu ulang stopTracking/penyimpanan ke
+    // backend yang sudah selesai lebih dulu.
+    if (!isStart) {
+      final bloc = context.read<DashboardBloc>();
+      final current = bloc.state.trackingEntity;
+      if (current.endTime != null && current.endLocationName == null) {
+        bloc.add(
+          DashboardEvent.updateTrackingData(
+            trackingEntity: current.copyWith(endLocationName: name),
+            isStop: false,
+          ),
+        );
+      }
+    }
   }
 
   /// Mulai mengirim heartbeat sesi selama pengukuran berjalan.
