@@ -342,12 +342,26 @@ class _StackedVehicleBarChartState extends State<StackedVehicleBarChart> {
       color: color,
       child: Center(
         child: showText
-            ? Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 8,
-                  fontWeight: FontWeight.w500,
+            ? Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                // Label + unit (mis. "10.8 km/jam") sering lebih lebar dari
+                // batang (42px) pada fontSize 8 - tanpa FittedBox, Text akan
+                // wrap jadi 2 baris yang lebih tinggi dari segmennya sendiri
+                // sehingga terlihat menempel ke atas/terpotong, bukan
+                // benar-benar di tengah. FittedBox mengecilkan teks agar
+                // tetap satu baris dan benar-benar center di segmennya.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 8,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ),
               )
             : const SizedBox.shrink(),

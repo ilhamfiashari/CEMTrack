@@ -129,8 +129,7 @@ class EmissionSummaryCard extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           style: TextStyle(
               fontSize: 17, fontWeight: FontWeight.bold, color: valueColor),
         ),
