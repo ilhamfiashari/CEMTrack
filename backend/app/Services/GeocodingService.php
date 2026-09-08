@@ -108,16 +108,38 @@ class GeocodingService
         // 'name' hanya terisi kalau titiknya cocok dengan POI bernama
         // (mis. kampus, gedung, taman). Kalau tidak, jatuh ke komponen
         // alamat yang paling spesifik yang tersedia.
+        //
+        // PENTING: untuk titik yang BUKAN POI bernama (mis. ruas jalan tanpa
+        // nama - kasus paling umum untuk titik akhir perjalanan yang berhenti
+        // di tengah jalan), Nominatim mengembalikan "name": "" yaitu STRING
+        // KOSONG, bukan null. Operator ?? tidak menganggap string kosong
+        // sebagai "tidak ada", jadi versi sebelumnya berhenti di situ dan
+        // menyimpan nama lokasi kosong - yang di aplikasi tampil sebagai
+        // kolom lokasi yang melompong. Karena itu kandidat disaring manual.
         $address = $result['address'] ?? [];
 
-        return $result['name']
-            ?? $address['amenity']
-            ?? $address['building']
-            ?? $address['road']
-            ?? $address['suburb']
-            ?? $address['city_district']
-            ?? $address['village']
-            ?? $address['city']
-            ?? null;
+        $candidates = [
+            $result['name'] ?? null,
+            $address['amenity'] ?? null,
+            $address['building'] ?? null,
+            $address['road'] ?? null,
+            $address['suburb'] ?? null,
+            $address['city_district'] ?? null,
+            $address['village'] ?? null,
+            $address['city'] ?? null,
+            $address['county'] ?? null,
+            // Cadangan terakhir: bagian pertama display_name (mis.
+            // "Sumberagung, Lampung Selatan, ..." -> "Sumberagung"), supaya
+            // titik yang komponen alamatnya tidak lazim pun tetap dapat nama.
+            explode(',', (string) ($result['display_name'] ?? ''))[0],
+        ];
+
+        foreach ($candidates as $candidate) {
+            if (is_string($candidate) && trim($candidate) !== '') {
+                return trim($candidate);
+            }
+        }
+
+        return null;
     }
 }

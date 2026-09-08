@@ -23,6 +23,12 @@ abstract class ChemTrackRequestModel with _$ChemTrackRequestModel {
     @JsonKey(name: 'end_lat') double? endLat,
     @JsonKey(name: 'end_lng') double? endLng,
     @JsonKey(name: 'max_speed') double? maxSpeed,
+    // Nama lokasi hasil geocoder bawaan perangkat. Backend tetap
+    // me-resolve-nya sendiri dari lat/lng, tapi nama ini dipakai sebagai
+    // cadangan kalau geocoding di server gagal - tanpa ini, perjalanan bisa
+    // tersimpan tanpa nama lokasi sama sekali padahal aplikasi sudah tahu.
+    @JsonKey(name: 'start_location_name') String? startLocationName,
+    @JsonKey(name: 'end_location_name') String? endLocationName,
     @JsonKey(name: 'route_points') List<Map<String, double>>? routePoints,
   }) = _ChemTrackRequestModel;
 
@@ -46,6 +52,8 @@ abstract class ChemTrackRequestModel with _$ChemTrackRequestModel {
         endLat: entity.endLat,
         endLng: entity.endLng,
         maxSpeed: entity.maxSpeed,
+        startLocationName: entity.startLocationName,
+        endLocationName: entity.endLocationName,
         routePoints: entity.routePoints,
       );
 }

@@ -43,6 +43,12 @@ class ChemTrackingController extends Controller
             'start_lng' => 'nullable|numeric|between:-180,180',
             'end_lat' => 'nullable|numeric|between:-90,90',
             'end_lng' => 'nullable|numeric|between:-180,180',
+            // Nama lokasi hasil geocoder bawaan perangkat - dipakai sebagai
+            // cadangan kalau reverse geocoding di sisi server gagal (lihat
+            // pemakaiannya di bawah). Dibatasi panjangnya karena masuk ke
+            // kolom string biasa.
+            'start_location_name' => 'nullable|string|max:255',
+            'end_location_name' => 'nullable|string|max:255',
             // Jejak GPS penuh sepanjang trip - dibatasi 2000 titik (lebih
             // dari cukup untuk trip berjam-jam dengan sampel tiap
             // beberapa detik) supaya payload-nya tidak bisa disalahgunakan
@@ -89,7 +95,16 @@ class ChemTrackingController extends Controller
         if (! empty($pointsToGeocode)) {
             $names = $this->geocodingService->reverseGeocodeMany(array_values($pointsToGeocode));
             foreach (array_keys($pointsToGeocode) as $index => $field) {
-                $data[$field] = $names[$index];
+                // Hasil geocoding dipakai hanya kalau benar-benar ada isinya.
+                // Kalau Nominatim gagal/timeout, nama hasil geocoder BAWAAN
+                // PERANGKAT yang dikirim aplikasi dipertahankan - sebelumnya
+                // baris ini menimpanya dengan null, sehingga perjalanan bisa
+                // tersimpan tanpa nama lokasi sama sekali meski aplikasi
+                // sebenarnya sudah tahu namanya.
+                $name = $names[$index] ?? null;
+                if (is_string($name) && trim($name) !== '') {
+                    $data[$field] = trim($name);
+                }
             }
         }
 

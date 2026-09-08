@@ -459,16 +459,20 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       closeWebTrackingNotification();
     }
 
-    // Kirim data final SEGERA - jangan menunggu reverse-geocode nama
-    // lokasi akhir dulu. Waktu Selesai/durasi/jarak semuanya sudah pasti
-    // (murni lokal, tidak butuh jaringan), jadi tombol "Berhenti" tidak
-    // boleh terasa menggantung hanya karena koneksi lambat. Nama lokasi
-    // sendiri murni kosmetik (lihat catatan di _resolveLocationName) DAN
-    // backend tetap me-resolve-nya sendiri secara independen saat
-    // menyimpan (lihat ChemTrackingController::store) - jadi aman
-    // dijalankan di latar belakang tanpa menunda apa pun di sini.
+    // Nama lokasi akhir diusahakan ikut terkirim dalam payload penyimpanan,
+    // tapi dengan BATAS WAKTU pendek: geocoder bawaan perangkat biasanya
+    // menjawab di bawah satu detik, sedangkan tombol "Berhenti" tidak boleh
+    // terasa menggantung kalau jaringan/geocoder sedang lambat. Kalau lewat
+    // batas ini, penyimpanan tetap jalan duluan - backend masih
+    // me-resolve-nya sendiri dari lat/lng (lihat ChemTrackingController::
+    // store), dan hasil resolve yang telat tetap menyusul ke tampilan lewat
+    // pembaruan bloc di _resolveLocationName.
     if (_lastPosition != null) {
-      unawaited(_resolveLocationName(_lastPosition!, isStart: false));
+      final resolveEnd = _resolveLocationName(_lastPosition!, isStart: false);
+      await resolveEnd.timeout(
+        const Duration(seconds: 3),
+        onTimeout: () {},
+      );
     }
 
     // Kirim data final setelah pelacakan berhenti
@@ -488,7 +492,10 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     final name = await _nativeReverseGeocode(position) ??
         await _backendReverseGeocode(position);
 
-    if (name == null || !mounted) return;
+    // Nama kosong diperlakukan sama dengan "tidak ketemu" - geocoder bisa
+    // mengembalikan string kosong untuk titik tanpa nama, dan menyimpannya
+    // apa adanya hanya membuat kolom lokasi tampil melompong.
+    if (name == null || name.trim().isEmpty || !mounted) return;
     setState(() {
       if (isStart) {
         _startLocationName = name;

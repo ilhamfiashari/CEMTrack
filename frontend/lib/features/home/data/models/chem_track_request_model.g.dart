@@ -24,6 +24,8 @@ _ChemTrackRequestModel _$ChemTrackRequestModelFromJson(
       endLat: (json['end_lat'] as num?)?.toDouble(),
       endLng: (json['end_lng'] as num?)?.toDouble(),
       maxSpeed: (json['max_speed'] as num?)?.toDouble(),
+      startLocationName: json['start_location_name'] as String?,
+      endLocationName: json['end_location_name'] as String?,
       routePoints: (json['route_points'] as List<dynamic>?)
           ?.map((e) => (e as Map<String, dynamic>).map(
                 (k, e) => MapEntry(k, (e as num).toDouble()),
@@ -49,5 +51,7 @@ Map<String, dynamic> _$ChemTrackRequestModelToJson(
       'end_lat': instance.endLat,
       'end_lng': instance.endLng,
       'max_speed': instance.maxSpeed,
+      'start_location_name': instance.startLocationName,
+      'end_location_name': instance.endLocationName,
       'route_points': instance.routePoints,
     };
