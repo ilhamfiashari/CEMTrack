@@ -108,6 +108,19 @@ class ChemTrackingController extends Controller
             }
         }
 
+        // Jaring pengaman terakhir: kalau SEMUA jalur penamaan gagal (geocoder
+        // perangkat tidak dapat apa-apa DAN Nominatim sedang down/timeout),
+        // koordinatnya sendiri yang dipakai sebagai nama lokasi. Titiknya
+        // memang selalu tersimpan di kolom lat/lng, tapi tanpa baris ini
+        // kolom nama tampil melompong di riwayat & notifikasi seolah lokasi
+        // tidak terekam sama sekali.
+        foreach ($pointsToGeocode as $field => $coord) {
+            $existing = $data[$field] ?? null;
+            if (! is_string($existing) || trim($existing) === '') {
+                $data[$field] = sprintf('%.5f, %.5f', $coord['lat'], $coord['lng']);
+            }
+        }
+
         $tracking = $request->user()->chemTrackings()->create($data);
 
         return response()->json([
