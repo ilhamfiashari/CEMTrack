@@ -1,0 +1,155 @@
+import 'package:smart_emission_tracker/imports.dart';
+
+/// Wordmark CEMTrack yang dipakai konsisten di seluruh halaman autentikasi.
+class CemTrackBrand extends StatelessWidget {
+  const CemTrackBrand({
+    super.key,
+    this.compact = false,
+    this.centered = false,
+  });
+
+  final bool compact;
+  final bool centered;
+
+  @override
+  Widget build(BuildContext context) {
+    final logoSize = compact ? 58.0 : 78.0;
+    final wordmark = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CemTrackLogoMark(size: logoSize),
+        SizedBox(width: compact ? 8 : 13),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text.rich(
+              const TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'CEM',
+                    style: TextStyle(color: Color(0xFF24A51F)),
+                  ),
+                  TextSpan(
+                    text: 'Track',
+                    style: TextStyle(color: Color(0xFF071B45)),
+                  ),
+                ],
+              ),
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: compact ? 25 : 32,
+                height: 1,
+                letterSpacing: -.8,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Container(
+                  width: compact ? 10 : 14,
+                  height: 1.5,
+                  color: const Color(0xFF168A9B),
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  'Carbon Emission Track',
+                  style: TextStyle(
+                    color: const Color(0xFF17325F),
+                    fontSize: compact ? 10 : 11.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(width: 5),
+                Container(
+                  width: compact ? 10 : 14,
+                  height: 1.5,
+                  color: const Color(0xFF168A9B),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final scalableWordmark = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: wordmark,
+    );
+
+    return centered ? Center(child: scalableWordmark) : scalableWordmark;
+  }
+}
+
+/// Logo mark dengan ruang aman agar detail bawah tidak menempel atau terpotong.
+class CemTrackLogoMark extends StatelessWidget {
+  const CemTrackLogoMark({super.key, required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      key: const ValueKey('cemtrack-logo-safe-area'),
+      width: size,
+      height: size,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          size * .01,
+          size * .01,
+          size * .01,
+          size * .02,
+        ),
+        child: Image.asset(
+          'assets/images/new_logo_safe.png',
+          key: const ValueKey('cemtrack-logo-image'),
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.high,
+        ),
+      ),
+    );
+  }
+}
+
+/// Tagline autentikasi dengan latar kontras agar tetap terbaca di atas hero.
+class AuthTagline extends StatelessWidget {
+  const AuthTagline({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xF2FFFFFF),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFDDE9E3)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x16304E65),
+            blurRadius: 14,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.eco_rounded, color: Color(0xFF1FA354), size: 23),
+          const SizedBox(width: 9),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Color(0xFF3C4E6D),
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -5,12 +5,11 @@ import 'package:geolocator/geolocator.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:smart_emission_tracker/imports.dart';
-import 'package:smart_emission_tracker/shared/presentation/widgets/elevated_button_widget.dart';
-import 'package:smart_emission_tracker/shared/presentation/widgets/labeled_textformfield.dart';
 
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import '../widgets/cemtrack_brand.dart';
 import 'google_signin_button_stub.dart'
     if (dart.library.js_interop) 'google_signin_button_web.dart';
 
@@ -70,6 +69,8 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void dispose() {
     _googleAuthSub?.cancel();
+    _usernameCtr.dispose();
+    _passwordCtr.dispose();
     super.dispose();
   }
 
@@ -217,14 +218,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = ThemeCubit.isDarkActive;
-    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
-
     return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: Size.zero,
-        child: AppBar(),
-      ),
+      backgroundColor: const Color(0xFFF9FCFF),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state.user != null) {
@@ -255,265 +250,913 @@ class _LoginScreenState extends State<LoginScreen> {
           }
         },
         builder: (context, state) {
-          return SafeArea(
-            child: Form(
-              key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.only(top: 56, left: 24, right: 24),
-                children: [
-                  const Center(
-                    child: AppLogo(width: 144),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    'Selamat Datang Kembali',
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                        color: textColor),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Masuk ke akun Anda untuk melanjutkan',
-                    style: TextStyle(color: textColor),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 32),
-                  LabeledTextformfield(
-                    label: 'Email',
-                    controller: _usernameCtr,
-                    hint: 'Masukan email anda',
-                    keyboardType: TextInputType.emailAddress,
-                    labelStyle: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: textColor),
-                    textStyle: TextStyle(color: textColor),
-                    trailing: Icon(
-                      Icons.email_outlined,
-                      size: 16,
-                      color: textColor,
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'field ini harus diisi';
-                      }
-                      if (value.contains('@')) {
-                        if (!RegExp(
-                                r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
-                            .hasMatch(value)) {
-                          return 'format email tidak valid';
-                        }
-                      } else {
-                        return 'format email tidak valid';
-                      }
-
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  LabeledTextformfield(
-                    label: 'Password',
-                    controller: _passwordCtr,
-                    hint: 'Masukan password anda',
-                    obscure: !_showPassword,
-                    labelStyle: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: textColor),
-                    textStyle: TextStyle(color: textColor),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'field ini harus diisi';
-                      } else if (value.length < 8) {
-                        return 'password minimal 8 karakter';
-                      }
-
-                      return null;
-                    },
-                    trailing: InkWell(
-                      onTap: () {
-                        _showPassword = !_showPassword;
-                        setState(() {});
-                      },
-                      child: Icon(
-                        _showPassword ? Icons.visibility_off : Icons.visibility,
-                        color: textColor,
-                        size: 16,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: InkWell(
-                      onTap: () {
-                        context.push(Routes.forgotPassword);
-                      },
-                      child: Text(
-                        'Lupa password?',
-                        style: styleTextBlue(
-                            weight: FontWeight.w500, fontSize: 12),
-                      ),
-                    ),
-                  ),
-                  if (_showResendVerification) ...[
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.orange.withAlpha(25),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.mark_email_unread_outlined,
-                              size: 18, color: Colors.orange),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Email belum diverifikasi',
-                              style: TextStyle(fontSize: 12, color: textColor),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: state.isLoading
-                                ? null
-                                : () {
-                                    context.read<AuthBloc>().add(
-                                          AuthEvent.resendVerification(
-                                            email: _usernameCtr.text,
-                                          ),
-                                        );
-                                  },
-                            child: const Text('Kirim ulang',
-                                style: TextStyle(fontSize: 12)),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 48),
-                  ElevatedButtonWidget(
-                    label: 'Masuk',
-                    onTap: state.isLoading
-                        ? null
-                        : () async {
-                            if (!_formKey.currentState!.validate()) {
-                              CommonUtils.showSnackbar(
-                                context: context,
-                                content: 'semua field harus diisi',
-                                bgColor: Colors.red,
-                              );
-                              return;
-                            }
-
-                            final status = await _requestGpsPermission();
-
-                            if (status && context.mounted) {
-                              context.read<AuthBloc>().add(
-                                    AuthEvent.login(
-                                      email: _usernameCtr.text,
-                                      password: _passwordCtr.text,
-                                      authType: 'normal',
-                                    ),
-                                  );
-                            }
-                          },
-                    isLoading: state.isLoading,
-                  ),
-                  const SizedBox(height: 32),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          height: 1,
-                          width: double.infinity,
-                          color: isDark ? Colors.white24 : Colors.black12,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Text(
-                          'atau masuk dengan',
-                          style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: textColor),
-                        ),
-                      ),
-                      Expanded(
-                        child: Container(
-                          height: 1,
-                          width: double.infinity,
-                          color: isDark ? Colors.white24 : Colors.black12,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 32),
-                  // Web wajib pakai tombol resmi Google (renderButton) -
-                  // tombol kustom yang memicu authenticate() tidak didukung
-                  // di web (kebijakan anti-abuse Google).
-                  if (kIsWeb)
-                    SizedBox(
-                      width: double.infinity,
-                      height: 44,
-                      child: buildGoogleSignInWebButton(),
-                    )
-                  else
-                    OutlinedButton(
-                      onPressed:
-                          state.isLoading ? null : () => _handleGoogleSignIn(),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              'assets/images/google.webp',
-                              height: 20,
-                            ),
-                            const SizedBox(width: 16),
-                            Text(
-                              'Google',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                                color: textColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Belum punya akun? ',
-                        style: TextStyle(fontSize: 12, color: textColor),
-                      ),
-                      InkWell(
-                        onTap: () {
-                          context.push(Routes.register);
-                        },
-                        child: Text(
-                          'Daftar sekarang',
-                          style: styleTextBlue(
-                              fontSize: 12, weight: FontWeight.bold),
-                        ),
-                      ),
-                    ],
-                  )
-                ],
-              ),
-            ),
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 1150) {
+                return _buildMobileLayout(state);
+              }
+              return _buildDesktopLayout(state, constraints);
+            },
           );
         },
       ),
+    );
+  }
+
+  Widget _buildDesktopLayout(AuthState state, BoxConstraints constraints) {
+    final horizontalPadding = constraints.maxWidth >= 1440 ? 64.0 : 40.0;
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Image.asset(
+            'assets/images/login_eco_city.webp',
+            fit: BoxFit.cover,
+            alignment: Alignment.centerRight,
+          ),
+        ),
+        const Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [
+                  Color(0xFFFDFEFF),
+                  Color(0xF7FDFEFF),
+                  Color(0xA8FDFEFF),
+                  Color(0x12FFFFFF),
+                ],
+                stops: [0, .31, .55, .76],
+              ),
+            ),
+          ),
+        ),
+        SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: horizontalPadding,
+                vertical: 32,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1580),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(child: _buildDesktopStory()),
+                      const SizedBox(width: 36),
+                      SizedBox(
+                        width: constraints.maxWidth >= 1280 ? 500 : 440,
+                        child: _buildAuthCard(state, isMobile: false),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDesktopStory() {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 900),
+      child: const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CemTrackBrand(),
+          SizedBox(height: 56),
+          _EcoBadge(),
+          SizedBox(height: 24),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: 'Pantau Perjalanan,\n'),
+                TextSpan(
+                  text: 'Kurangi Emisi',
+                  style: TextStyle(color: Color(0xFF079447)),
+                ),
+              ],
+            ),
+            style: TextStyle(
+              color: Color(0xFF071B45),
+              fontSize: 54,
+              height: 1.12,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -1.6,
+            ),
+          ),
+          SizedBox(height: 22),
+          SizedBox(
+            width: 570,
+            child: Text(
+              'CEMTrack membantu Anda mencatat perjalanan, mengukur emisi '
+              'kendaraan, dan berkontribusi untuk masa depan yang lebih hijau.',
+              style: TextStyle(
+                color: Color(0xFF1A315F),
+                fontSize: 19,
+                height: 1.55,
+              ),
+            ),
+          ),
+          SizedBox(height: 34),
+          SizedBox(
+            width: 570,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: _FeatureItem(
+                    icon: Icons.eco_outlined,
+                    color: Color(0xFF09B86B),
+                    background: Color(0xFFE7FAF1),
+                    title: 'Ukur Emisi',
+                    subtitle: 'Secara real-time',
+                  ),
+                ),
+                Expanded(
+                  child: _FeatureItem(
+                    icon: Icons.location_on_rounded,
+                    color: Color(0xFF377AF5),
+                    background: Color(0xFFEAF2FF),
+                    title: 'Lacak Perjalanan',
+                    subtitle: 'Dengan GPS',
+                  ),
+                ),
+                Expanded(
+                  child: _FeatureItem(
+                    icon: Icons.bar_chart_rounded,
+                    color: Color(0xFF8157E9),
+                    background: Color(0xFFF2EDFF),
+                    title: 'Lihat Statistik',
+                    subtitle: 'Analisis yang mudah',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 32),
+          _StatsBar(),
+          SizedBox(height: 24),
+          _Quote(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMobileLayout(AuthState state) {
+    return Stack(
+      children: [
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 500,
+          child: Image.asset(
+            'assets/images/login_eco_city.webp',
+            fit: BoxFit.cover,
+            alignment: const Alignment(.72, -.1),
+          ),
+        ),
+        const Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 510,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xF9FFFFFF),
+                  Color(0xA8FFFFFF),
+                  Color(0x16FFFFFF),
+                ],
+                stops: [0, .43, .78],
+              ),
+            ),
+          ),
+        ),
+        const Positioned(
+          top: 350,
+          left: 0,
+          right: 0,
+          height: 180,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x00FFFFFF), Color(0xFFF9FCFF)],
+              ),
+            ),
+          ),
+        ),
+        SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 34),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const CemTrackBrand(compact: true),
+                    const SizedBox(height: 52),
+                    const Padding(
+                      padding: EdgeInsets.only(left: 16),
+                      child: Text(
+                        'Bersama menuju lingkungan\nyang lebih bersih',
+                        style: TextStyle(
+                          color: Color(0xFF078B43),
+                          fontSize: 24,
+                          height: 1.28,
+                          fontWeight: FontWeight.w600,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 42),
+                    const Padding(
+                      padding: EdgeInsets.only(left: 16),
+                      child: Text(
+                        'Perjalanan kecil\nuntuk masa depan\nyang lebih hijau.',
+                        style: TextStyle(
+                          color: Color(0xFF112A5A),
+                          fontSize: 21,
+                          height: 1.45,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 40),
+                    _buildAuthCard(state, isMobile: true),
+                    const SizedBox(height: 24),
+                    const _MobileFeatureBar(),
+                    const SizedBox(height: 24),
+                    const Center(child: _Quote()),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAuthCard(AuthState state, {required bool isMobile}) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 22 : 38,
+        vertical: isMobile ? 36 : 42,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white.withAlpha(247),
+        borderRadius: BorderRadius.circular(isMobile ? 24 : 22),
+        border: Border.all(color: const Color(0xFFE2EBF5)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1A3B6E9E),
+            blurRadius: 34,
+            offset: Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Selamat Datang Kembali',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: const Color(0xFF071B45),
+                fontWeight: FontWeight.w800,
+                fontSize: isMobile ? 28 : 29,
+                letterSpacing: -.5,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Masuk ke akun Anda untuk melanjutkan',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: const Color(0xFF35466C),
+                fontSize: isMobile ? 15 : 16,
+              ),
+            ),
+            const SizedBox(height: 30),
+            _LoginTextField(
+              controller: _usernameCtr,
+              hint: 'Masukkan email Anda',
+              icon: Icons.email_outlined,
+              keyboardType: TextInputType.emailAddress,
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Email harus diisi';
+                }
+                if (!RegExp(
+                  r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+\-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+",
+                ).hasMatch(value.trim())) {
+                  return 'Format email tidak valid';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+            _LoginTextField(
+              controller: _passwordCtr,
+              hint: 'Masukkan password Anda',
+              icon: Icons.lock_outline_rounded,
+              obscureText: !_showPassword,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Password harus diisi';
+                }
+                if (value.length < 8) {
+                  return 'Password minimal 8 karakter';
+                }
+                return null;
+              },
+              suffix: IconButton(
+                tooltip:
+                    _showPassword ? 'Sembunyikan password' : 'Lihat password',
+                onPressed: () => setState(() => _showPassword = !_showPassword),
+                icon: Icon(
+                  _showPassword
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  color: const Color(0xFF40547C),
+                  size: 22,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => context.push(Routes.forgotPassword),
+                style: TextButton.styleFrom(
+                  minimumSize: Size.zero,
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: const Text(
+                  'Lupa password?',
+                  style: TextStyle(
+                    color: Color(0xFF0877EE),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            if (_showResendVerification) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF6E8),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.mark_email_unread_outlined,
+                      size: 18,
+                      color: Colors.orange,
+                    ),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'Email belum diverifikasi',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF324465),
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: state.isLoading
+                          ? null
+                          : () => context.read<AuthBloc>().add(
+                                AuthEvent.resendVerification(
+                                  email: _usernameCtr.text,
+                                ),
+                              ),
+                      child: const Text(
+                        'Kirim ulang',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 22),
+            SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF4E7CFA), Color(0xFF6040C4)],
+                  ),
+                  borderRadius: BorderRadius.circular(13),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x274F66EB),
+                      blurRadius: 15,
+                      offset: Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: ElevatedButton(
+                  onPressed: state.isLoading ? null : _submitLogin,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    disabledBackgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                  ),
+                  child: state.isLoading
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Masuk',
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 25),
+            const _LoginDivider(),
+            const SizedBox(height: 22),
+            if (kIsWeb)
+              SizedBox(
+                width: double.infinity,
+                height: 44,
+                child: Center(child: buildGoogleSignInWebButton()),
+              )
+            else
+              SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: OutlinedButton(
+                  onPressed:
+                      state.isLoading ? null : () => _handleGoogleSignIn(),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF0C214C),
+                    side: const BorderSide(color: Color(0xFFCFD9E8)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset('assets/images/google.webp', height: 23),
+                      const SizedBox(width: 14),
+                      const Flexible(
+                        child: Text(
+                          'Masuk dengan Google',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            const SizedBox(height: 25),
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                const Text(
+                  'Belum punya akun? ',
+                  style: TextStyle(
+                    color: Color(0xFF35466C),
+                    fontSize: 14,
+                  ),
+                ),
+                InkWell(
+                  onTap: () => context.push(Routes.register),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      'Daftar sekarang',
+                      style: TextStyle(
+                        color: Color(0xFF0877EE),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _submitLogin() async {
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      CommonUtils.showSnackbar(
+        context: context,
+        content: 'Semua field harus diisi dengan benar',
+        bgColor: Colors.red,
+      );
+      return;
+    }
+
+    final status = await _requestGpsPermission();
+    if (status && mounted) {
+      context.read<AuthBloc>().add(
+            AuthEvent.login(
+              email: _usernameCtr.text.trim(),
+              password: _passwordCtr.text,
+              authType: 'normal',
+            ),
+          );
+    }
+  }
+}
+
+class _LoginTextField extends StatelessWidget {
+  const _LoginTextField({
+    required this.controller,
+    required this.hint,
+    required this.icon,
+    required this.validator,
+    this.keyboardType,
+    this.obscureText = false,
+    this.suffix,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final IconData icon;
+  final String? Function(String?) validator;
+  final TextInputType? keyboardType;
+  final bool obscureText;
+  final Widget? suffix;
+
+  @override
+  Widget build(BuildContext context) {
+    const borderColor = Color(0xFFCFD9E8);
+
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      obscureText: obscureText,
+      validator: validator,
+      style: const TextStyle(
+        color: Color(0xFF0C214C),
+        fontSize: 15,
+        fontWeight: FontWeight.w500,
+      ),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(
+          color: Color(0xFF8B99B5),
+          fontSize: 15,
+          fontWeight: FontWeight.w400,
+        ),
+        prefixIcon: Icon(icon, color: const Color(0xFF40547C), size: 22),
+        suffixIcon: suffix,
+        filled: true,
+        fillColor: const Color(0xFCFFFFFF),
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 19, horizontal: 18),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(13),
+          borderSide: const BorderSide(color: borderColor),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(13),
+          borderSide: const BorderSide(color: borderColor),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(13),
+          borderSide: const BorderSide(color: Color(0xFF4E7CFA), width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(13),
+          borderSide: const BorderSide(color: Color(0xFFE7515A)),
+        ),
+      ),
+    );
+  }
+}
+
+class _EcoBadge extends StatelessWidget {
+  const _EcoBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
+      decoration: BoxDecoration(
+        color: const Color(0xFFDFF8ED),
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.eco_rounded, color: Color(0xFF05A34A), size: 20),
+          SizedBox(width: 10),
+          Text(
+            'Bersama menuju lingkungan yang lebih bersih',
+            style: TextStyle(
+              color: Color(0xFF078B43),
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FeatureItem extends StatelessWidget {
+  const _FeatureItem({
+    required this.icon,
+    required this.color,
+    required this.background,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final IconData icon;
+  final Color color;
+  final Color background;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(color: background, shape: BoxShape.circle),
+          child: Icon(icon, color: color, size: 34),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: Color(0xFF071B45),
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          subtitle,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Color(0xFF53668F), fontSize: 12),
+        ),
+      ],
+    );
+  }
+}
+
+class _MobileFeatureBar extends StatelessWidget {
+  const _MobileFeatureBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xF2FFFFFF),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFDDEAF7)),
+      ),
+      child: const Row(
+        children: [
+          Expanded(
+            child: _FeatureItem(
+              icon: Icons.eco_outlined,
+              color: Color(0xFF09B86B),
+              background: Color(0xFFE7FAF1),
+              title: 'Ukur Emisi',
+              subtitle: 'Real-time',
+            ),
+          ),
+          SizedBox(
+              height: 82, child: VerticalDivider(color: Color(0xFFD3DFED))),
+          Expanded(
+            child: _FeatureItem(
+              icon: Icons.location_on_rounded,
+              color: Color(0xFF377AF5),
+              background: Color(0xFFEAF2FF),
+              title: 'Lacak',
+              subtitle: 'Dengan GPS',
+            ),
+          ),
+          SizedBox(
+              height: 82, child: VerticalDivider(color: Color(0xFFD3DFED))),
+          Expanded(
+            child: _FeatureItem(
+              icon: Icons.bar_chart_rounded,
+              color: Color(0xFF8157E9),
+              background: Color(0xFFF2EDFF),
+              title: 'Statistik',
+              subtitle: 'Mudah dibaca',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatsBar extends StatelessWidget {
+  const _StatsBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 780),
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
+      decoration: BoxDecoration(
+        color: const Color(0xEFFFFFFF),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFDCE8F4)),
+      ),
+      child: const Row(
+        children: [
+          Expanded(
+              child: _Stat(
+                  icon: Icons.eco_rounded,
+                  value: '12.450+',
+                  label: 'Perjalanan')),
+          _StatDivider(),
+          Expanded(
+              child: _Stat(
+                  icon: Icons.cloud_outlined,
+                  value: '8,6 ton',
+                  label: 'CO₂ dipantau')),
+          _StatDivider(),
+          Expanded(
+              child: _Stat(
+                  icon: Icons.groups_rounded,
+                  value: '1.200+',
+                  label: 'Pengguna aktif')),
+          _StatDivider(),
+          Expanded(
+              child: _Stat(
+                  icon: Icons.park_rounded,
+                  value: '100+',
+                  label: 'Pohon setara')),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatDivider extends StatelessWidget {
+  const _StatDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      height: 44,
+      child: VerticalDivider(color: Color(0xFFD2DEEB)),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.icon, required this.value, required this.label});
+
+  final IconData icon;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, color: const Color(0xFF26A852), size: 28),
+        const SizedBox(width: 9),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                style: const TextStyle(
+                  color: Color(0xFF071B45),
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    const TextStyle(color: Color(0xFF566A93), fontSize: 10.5),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _LoginDivider extends StatelessWidget {
+  const _LoginDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
+      children: [
+        Expanded(child: Divider(color: Color(0xFFD7DFEA))),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 15),
+          child: Text(
+            'atau masuk dengan',
+            style: TextStyle(
+              color: Color(0xFF425477),
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        Expanded(child: Divider(color: Color(0xFFD7DFEA))),
+      ],
+    );
+  }
+}
+
+class _Quote extends StatelessWidget {
+  const _Quote();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '“',
+          style: TextStyle(
+            color: Color(0xFF6C88F6),
+            fontSize: 62,
+            height: .7,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            '“Setiap perjalanan kecil\nmemberi dampak besar untuk lingkungan.”',
+            style: TextStyle(
+              color: Color(0xFF17325F),
+              fontSize: 14,
+              height: 1.35,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

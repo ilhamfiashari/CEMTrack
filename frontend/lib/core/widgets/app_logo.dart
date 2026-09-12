@@ -2,11 +2,10 @@ import '../../imports.dart';
 
 /// Menampilkan logo CEMTrack ([imageLogo]).
 ///
-/// Asetnya punya area transparan, sedangkan warna logonya sendiri gelap
-/// (hijau tua/navy) - jadi kalau ditaruh langsung di atas background gelap
-/// (mode gelap), logo jadi nyaris tidak kelihatan. Widget ini otomatis
-/// menambahkan backdrop putih persegi (rounded) di belakang logo khusus saat
-/// mode gelap aktif, sementara tampilan mode terang dibiarkan seperti semula.
+/// Asetnya punya area transparan, sedangkan warna logonya sendiri gelap.
+/// Widget memberi safe-area tambahan—terutama di sisi bawah—supaya wordmark
+/// dan garis dekoratif tidak pernah menempel atau terpotong oleh batas widget.
+/// Pada mode gelap, backdrop putih juga ditambahkan agar logo tetap terbaca.
 ///
 /// Backdropnya sengaja persegi, bukan lingkaran - logo asli berbentuk
 /// potret (ikon + wordmark "CEMTrack" di bawahnya) yang menyentuh sudut
@@ -31,21 +30,32 @@ class AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final resolvedFit = fit == BoxFit.cover ? BoxFit.contain : fit;
+    const safePadding = EdgeInsets.fromLTRB(2, 2, 2, 4);
+
     if (!ThemeCubit.isDarkActive) {
-      return Image.asset(
-        imageLogo,
+      return SizedBox(
+        key: const ValueKey('app-logo-safe-area'),
         width: width,
         height: height,
-        fit: fit,
-        filterQuality: filterQuality,
-        cacheWidth: cacheWidth,
+        child: Padding(
+          padding: safePadding,
+          child: Image.asset(
+            imageLogo,
+            key: const ValueKey('app-logo-image'),
+            fit: resolvedFit,
+            filterQuality: filterQuality,
+            cacheWidth: cacheWidth,
+          ),
+        ),
       );
     }
 
     return Container(
+      key: const ValueKey('app-logo-safe-area'),
       width: width,
       height: height,
-      padding: padding,
+      padding: padding.add(safePadding),
       decoration: BoxDecoration(
         color: colorWhite,
         borderRadius: BorderRadius.circular(10),
@@ -54,8 +64,10 @@ class AppLogo extends StatelessWidget {
       // ruang Container setelah dikurangi padding, biar tidak overflow.
       child: Image.asset(
         imageLogo,
-        fit: fit,
+        key: const ValueKey('app-logo-image'),
+        fit: resolvedFit,
         filterQuality: filterQuality,
+        cacheWidth: cacheWidth,
       ),
     );
   }

@@ -4,4 +4,5 @@ import 'package:flutter/widgets.dart';
 /// dipanggil karena UI hanya memanggil ini saat `kIsWeb == true`, tapi
 /// tetap harus ada agar import kondisional bisa dikompilasi di semua
 /// platform.
-Widget buildGoogleSignInWebButton() => const SizedBox.shrink();
+Widget buildGoogleSignInWebButton({bool signUp = false}) =>
+    const SizedBox.shrink();

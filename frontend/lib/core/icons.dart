@@ -1,1 +1,1 @@
-const icLogo = 'assets/images/in_app_logo.webp';
+const icLogo = 'assets/images/in_app_logo_safe.png';

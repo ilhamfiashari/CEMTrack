@@ -1,0 +1,70 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_state.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/login/login_screen.dart';
+
+import '../../helpers/widget_test_helper.dart';
+
+class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
+
+void main() {
+  late MockAuthBloc authBloc;
+
+  setUp(() {
+    registerThemeCubit();
+    authBloc = MockAuthBloc();
+    whenListen(
+      authBloc,
+      const Stream<AuthState>.empty(),
+      initialState: AuthState.initial(),
+    );
+  });
+
+  tearDown(() async {
+    await authBloc.close();
+    unregisterThemeCubit();
+  });
+
+  Future<void> pumpLogin(WidgetTester tester, Size size) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = size;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider<AuthBloc>.value(
+          value: authBloc,
+          child: const LoginScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  testWidgets('desktop menampilkan dua kolom tanpa overflow', (tester) async {
+    await pumpLogin(tester, const Size(1440, 900));
+
+    expect(find.text('Pantau Perjalanan,\nKurangi Emisi'), findsOneWidget);
+    expect(find.text('Selamat Datang Kembali'), findsOneWidget);
+    expect(find.text('12.450+'), findsOneWidget);
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('mobile menampilkan hero dan form tanpa overflow',
+      (tester) async {
+    await pumpLogin(tester, const Size(390, 844));
+
+    expect(
+      find.text('Bersama menuju lingkungan\nyang lebih bersih'),
+      findsOneWidget,
+    );
+    expect(find.text('Selamat Datang Kembali'), findsOneWidget);
+    expect(find.text('Ukur Emisi'), findsOneWidget);
+    expectNoOverflow(tester);
+  });
+}
