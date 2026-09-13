@@ -459,7 +459,11 @@ class _JourneyMapCardState extends State<_JourneyMapCard> {
             // ini, tombol aksi (Lihat Rute/Mulai Pengukuran) dipindah jadi
             // baris biasa DI BAWAH peta (melebar penuh, lewat Expanded)
             // alih-alih dilapiskan di atas peta.
-            final narrow = cardConstraints.maxWidth < 640;
+            // Pada lebar sekitar tablet kecil, tiga informasi lokasi dan
+            // tombol aksi masih tidak punya ruang yang cukup bila dipaksa
+            // tampil seperti desktop. Perhitungkan pula text scaling sistem.
+            final narrow = cardConstraints.maxWidth < 760 ||
+                MediaQuery.textScalerOf(context).scale(1) > 1.15;
 
             final actionButtons = Row(
               mainAxisSize: narrow ? MainAxisSize.max : MainAxisSize.min,
@@ -638,10 +642,11 @@ class _JourneyMapCardState extends State<_JourneyMapCard> {
               ],
             );
           }),
-          Padding(
-            padding: const EdgeInsets.all(15),
-            child: Row(
-              children: [
+          LayoutBuilder(
+            builder: (context, infoConstraints) {
+              final compactInfo = infoConstraints.maxWidth < 760 ||
+                  MediaQuery.textScalerOf(context).scale(1) > 1.15;
+              final infos = [
                 _MapInfo(
                   icon: Icons.trip_origin_rounded,
                   color: colorSuccess,
@@ -651,7 +656,6 @@ class _JourneyMapCardState extends State<_JourneyMapCard> {
                           ? 'Lokasi tidak diketahui'
                           : 'Belum dimulai'),
                 ),
-                _verticalDivider(),
                 _MapInfo(
                   icon: Icons.location_on_rounded,
                   color: colorDanger,
@@ -661,15 +665,36 @@ class _JourneyMapCardState extends State<_JourneyMapCard> {
                           ? 'Lokasi tidak diketahui'
                           : 'Belum selesai'),
                 ),
-                _verticalDivider(),
                 _MapInfo(
                   icon: Icons.sensors_rounded,
                   color: colorSuccess,
                   label: 'Status GPS',
                   value: trip != null ? 'Rute tersimpan' : 'Siap digunakan',
                 ),
-              ],
-            ),
+              ];
+
+              return Padding(
+                padding: const EdgeInsets.all(15),
+                child: compactInfo
+                    ? Column(
+                        children: [
+                          for (var i = 0; i < infos.length; i++) ...[
+                            infos[i],
+                            if (i < infos.length - 1)
+                              Divider(height: 24, color: _borderColor()),
+                          ],
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          for (var i = 0; i < infos.length; i++) ...[
+                            Expanded(child: infos[i]),
+                            if (i < infos.length - 1) _verticalDivider(),
+                          ],
+                        ],
+                      ),
+              );
+            },
           ),
         ],
       ),
@@ -801,37 +826,31 @@ class _MapInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Row(
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-                color: color.withAlpha(20), shape: BoxShape.circle),
-            child: Icon(icon, color: color, size: 17),
+    return Row(
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+              color: color.withAlpha(20), shape: BoxShape.circle),
+          child: Icon(icon, color: color, size: 17),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label,
+                  style: TextStyle(color: _mutedColor(), fontSize: 11)),
+              Text(value,
+                  style: TextStyle(
+                      color: _textColor(),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700)),
+            ],
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            // Tanpa maxLines/ellipsis - sebelumnya label & value terpotong
-            // "..." di layar sempit (mis. "Lokasi ...", "Rute te..."),
-            // sekarang boleh melipat ke baris berikutnya supaya tetap
-            // terbaca penuh.
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label,
-                    style: TextStyle(color: _mutedColor(), fontSize: 11)),
-                Text(value,
-                    style: TextStyle(
-                        color: _textColor(),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700)),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -887,27 +906,39 @@ class _GasCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: color.withAlpha(24)),
       ),
-      child: Row(
+      // Ikon, nama gas, dan nilai dibuat vertikal agar tidak menyisakan
+      // kolom teks yang sangat sempit saat tiga kartu tampil berdampingan.
+      // FittedBox menjaga nilai dan satuan selalu utuh dalam satu baris.
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(Icons.bubble_chart_rounded, color: color, size: 28),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label,
-                    style: TextStyle(
-                        color: color,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800)),
-                Text(
-                  value == null ? '-' : '${value!.toStringAsFixed(2)} gram',
-                  style: TextStyle(
-                      color: _textColor(),
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.bubble_chart_rounded, color: color, size: 24),
+              const SizedBox(width: 7),
+              Text(
+                label,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
                 ),
-              ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value == null ? '-' : '${value!.toStringAsFixed(2)} gram',
+              maxLines: 1,
+              style: TextStyle(
+                color: _textColor(),
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
