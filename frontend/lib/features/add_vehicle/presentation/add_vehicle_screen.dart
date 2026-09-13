@@ -172,7 +172,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                     );
 
                                     if (image != null) {
-                                      // Validasi ukuran (maks 2MB), ekstensi
+                                      // Validasi ukuran (kurang dari 1MB), ekstensi
                                       // (JPG/PNG saja), DAN isi byte file
                                       // sungguhan (magic number) - bukan
                                       // cuma percaya nama file/MIME type

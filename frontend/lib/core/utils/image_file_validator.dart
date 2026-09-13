@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 
 /// Validasi foto kendaraan sebelum diunggah - ukuran, ekstensi nama file,
@@ -26,16 +27,14 @@ class ImageFileValidator {
     int maxSizeInBytes = defaultMaxBytes,
   }) async {
     final size = await file.length();
-    if (size > maxSizeInBytes) {
+    if (size >= maxSizeInBytes) {
       final maxMb = maxSizeInBytes / (1024 * 1024);
-      final maxMbLabel =
-          maxMb == maxMb.roundToDouble() ? maxMb.toInt() : maxMb;
-      return 'Ukuran foto maksimal ${maxMbLabel}MB.';
+      final maxMbLabel = maxMb == maxMb.roundToDouble() ? maxMb.toInt() : maxMb;
+      return 'Ukuran foto harus kurang dari ${maxMbLabel}MB.';
     }
 
-    final ext = file.name.contains('.')
-        ? file.name.split('.').last.toLowerCase()
-        : '';
+    final ext =
+        file.name.contains('.') ? file.name.split('.').last.toLowerCase() : '';
     if (!_allowedExtensions.contains(ext)) {
       return 'Format foto harus JPG atau PNG.';
     }
@@ -47,6 +46,20 @@ class ImageFileValidator {
     }
 
     return null;
+  }
+
+  /// Kirim byte asli beserta nama dan MIME gambar, termasuk di web saat
+  /// path dari image_picker berupa blob URL dan bukan file dart:io.
+  static Future<MultipartFile> toMultipartFile(XFile file) async {
+    final error = await validate(file);
+    if (error != null) throw Exception(error);
+
+    final bytes = await file.readAsBytes();
+    return MultipartFile.fromBytes(
+      bytes,
+      filename: file.name,
+      contentType: DioMediaType('image', bytes[0] == 0x89 ? 'png' : 'jpeg'),
+    );
   }
 
   static bool _looksLikeJpegOrPng(Uint8List bytes) {

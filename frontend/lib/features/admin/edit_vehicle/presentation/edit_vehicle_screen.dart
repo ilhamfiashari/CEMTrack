@@ -168,8 +168,9 @@ class _EditVehicleScreenState extends State<EditVehicleScreen> {
                                           // number) - sebelumnya di sini
                                           // cuma dicek ukurannya saja (dan
                                           // batasnya beda sendiri, 5MB).
-                                          final error = await ImageFileValidator
-                                              .validate(image);
+                                          final error =
+                                              await ImageFileValidator.validate(
+                                                  image);
                                           if (error != null) {
                                             if (context.mounted) {
                                               CommonUtils.showSnackbar(
@@ -218,7 +219,7 @@ class _EditVehicleScreenState extends State<EditVehicleScreen> {
                                                   ),
                                                   const SizedBox(height: 4),
                                                   Text(
-                                                    'JPG, PNG (maks. 5MB)',
+                                                    'JPG, PNG (kurang dari 1MB)',
                                                     style: styleTextGrey(
                                                         fontSize: 12),
                                                   ),

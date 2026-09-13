@@ -50,24 +50,25 @@ class NetworkConsts {
   ///   selalu digabung mentah-mentah jadi
   ///   "https://cemtrack.idhttps://..." yang jelas tidak bisa di-resolve).
   static String? resolveStorageUrl(String? path) {
-    if (path == null || path.isEmpty || path == 'null') return null;
-    if (path.startsWith('http://') || path.startsWith('https://')) {
-      // URL absolut yang menunjuk ke "/storage/..." MILIK BACKEND SENDIRI
-      // (bukan link eksternal murni seperti placeholder.com dari data
-      // dummy lama) - backend sempat membekukan host/port APP_URL saat
-      // upload (mis. jadi "http://localhost/storage/..." tanpa port sama
-      // sekali, beda dari baseUrlStorage yang sebenarnya dipakai di sini),
-      // jadi foto lama yang sudah terlanjur tersimpan dengan host salah
-      // tetap gagal dimuat walau backend sekarang sudah menyimpan path
-      // relatif untuk upload baru. Ambil ulang cuma bagian path-nya
-      // ("/storage/...") dan gabung ke baseUrlStorage yang aktif sekarang,
-      // bukan percaya host yang sudah "beku" di URL lama.
-      final storageIndex = path.indexOf('/storage/');
-      if (storageIndex != -1) {
-        return '$baseUrlStorage${path.substring(storageIndex)}';
-      }
-      return path;
+    final value = path?.trim();
+    if (value == null || value.isEmpty || value.toLowerCase() == 'null') {
+      return null;
     }
-    return '$baseUrlStorage$path';
+    final uri = Uri.tryParse(value);
+    final storedPath = uri?.path ?? value;
+    final normalizedPath =
+        storedPath.startsWith('/') ? storedPath : '/$storedPath';
+
+    // Foto lokal lewat API agar mendapat CORS di Flutter web dan tetap
+    // tersedia meskipun public/storage belum dibuat di server deployment.
+    // Data lama dengan host APP_URL yang salah ikut dinormalisasi.
+    if (normalizedPath.startsWith('/storage/')) {
+      return '$baseUrlStorage/api/media/${normalizedPath.substring(9)}';
+    }
+    if (normalizedPath.startsWith('/api/media/')) {
+      return '$baseUrlStorage$normalizedPath';
+    }
+    if (uri?.hasScheme == true) return value;
+    return '$baseUrlStorage$normalizedPath';
   }
 }

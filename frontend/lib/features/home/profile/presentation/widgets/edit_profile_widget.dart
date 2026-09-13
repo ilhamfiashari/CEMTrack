@@ -65,6 +65,14 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
         ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1A1A24);
 
     return BlocConsumer<ProfileBloc, ProfileState>(listener: (context, state) {
+      if (state.errorMessage != null) {
+        CommonUtils.showSnackbar(
+          context: context,
+          content: state.errorMessage!,
+          bgColor: colorDanger,
+        );
+        return;
+      }
       if (state.isprofileUpdated) {
         context.pop();
         CommonUtils.showSnackbar(

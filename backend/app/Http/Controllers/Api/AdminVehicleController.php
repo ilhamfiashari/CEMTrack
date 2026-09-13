@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Vehicle;
-use Illuminate\Support\Facades\Storage;
+use App\Support\PhotoUpload;
 
 class AdminVehicleController extends Controller
 {
@@ -103,7 +103,7 @@ class AdminVehicleController extends Controller
 
         $validator = Validator::make($request->all(), [
             'vehicle_name' => 'required|string|max:255',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'photo' => PhotoUpload::rules(),
             'fuel_type' => 'required|in:Bensin,Solar',
             'year' => 'required|integer|min:1900|max:' . (date('Y') + 1),
             'engine_capacity' => 'required|integer|min:1',
@@ -127,10 +127,7 @@ class AdminVehicleController extends Controller
         ]);
 
         if ($request->hasFile('photo')) {
-            $path = $request->file('photo')->store('vehicles', 'public');
-            // Path relatif, bukan Storage::url() - lihat komentar di
-            // VehicleController::store().
-            $data['photo'] = '/storage/' . $path;
+            $data['photo'] = PhotoUpload::store($request->file('photo'), 'vehicles');
         }
 
         $vehicle->update($data);

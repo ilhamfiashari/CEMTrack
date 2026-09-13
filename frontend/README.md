@@ -49,7 +49,8 @@ presentation/  bloc/cubit, screen, widgets
 ## Catatan Desain Penting
 
 - **Preview rute BUKAN peta interaktif.** Percobaan menanam `flutter_osm_plugin` gagal konsisten (blank/crash) baik di web maupun APK release Android. Solusinya: gambar PNG statis dari Geoapify (polyline + marker digambar server-side), plus tombol "Buka di Google Maps" untuk navigasi sungguhan. Kalau suatu saat ingin coba peta interaktif lagi, uji dulu secara menyeluruh di **release mode** APK asli (bukan cuma debug/web), karena masalahnya sebelumnya tidak muncul di semua target build.
-- **Base URL API seluruh platform** (`lib/core/constants/network_conts.dart`) memakai `https://cemtrack.id/api` agar token dan data perjalanan selalu dikirim melalui HTTPS.
+- **Base URL API dan foto** dikonfigurasikan di `lib/core/constants/network_conts.dart`. Konfigurasi lokal memakai `http://127.0.0.1:8000`; build produksi memakai `https://cemtrack.id`.
+- **Foto profil dan kendaraan** menerima JPG/JPEG/PNG dengan ukuran kurang dari 1 MiB (1.048.576 byte). Path foto `/storage/...` dari API dinormalisasi ke `/api/media/...` agar respons gambar mendapat CORS, termasuk saat frontend dan backend lokal memakai port berbeda. Foto pengganti mendapat nama file baru dan memicu pembaruan data profil/kendaraan setelah disimpan.
 - Field baru dari API yang sifatnya tambahan sebaiknya dideklarasikan `@Default([])`/nullable di model Freezed, bukan `required` — riwayat proyek ini pernah crash karena frontend sudah expect field baru sebelum backend selesai deploy.
 
 ## Setup Lokal
@@ -66,6 +67,19 @@ Jalankan sebagai web (dipakai untuk testing cepat tanpa build APK):
 ```bash
 flutter run -d web-server --web-port 8765 --web-hostname 0.0.0.0
 # buka http://localhost:8765
+```
+
+Untuk preview build rilis pada `http://localhost:5001`, hentikan server development sebelum membangun ulang agar berkas debug dan rilis tidak tercampur:
+
+```bash
+flutter build web --release
+python3 -m http.server 5001 --bind 127.0.0.1 --directory build/web
+```
+
+Backend lokal dijalankan dari direktori `backend` pada terminal terpisah:
+
+```bash
+php artisan serve --host=127.0.0.1 --port=8000
 ```
 
 Jalankan di device/emulator Android:

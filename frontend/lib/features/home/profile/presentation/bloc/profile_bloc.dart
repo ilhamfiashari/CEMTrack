@@ -27,7 +27,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
             state.copyWith(userData: model.toEntity()),
           );
         }, updateProfile: (value) async {
-          emit(state.copyWith(isLoading: true, errorMessage: null));
+          emit(state.copyWith(
+              isLoading: true, errorMessage: null, isprofileUpdated: false));
 
           final result = await updateProfileUsecase.call(UpdateProfileParam(
             name: value.name,

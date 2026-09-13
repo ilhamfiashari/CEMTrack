@@ -18,6 +18,7 @@ import 'package:smart_emission_tracker/features/admin/home_admin/domain/usecases
 import 'package:smart_emission_tracker/features/admin/home_admin/domain/usecases/get_vehicle_trips_usecase.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/domain/usecases/search_admin_users_usecase.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/bloc/add_vehicle_bloc.dart';
+import 'package:smart_emission_tracker/features/add_vehicle/presentation/vehicle_refresh_controller.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_bloc.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/user_login_logs_bloc.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/bloc/admin_profile_bloc.dart';
@@ -212,6 +213,7 @@ Future init() async {
   sl.registerLazySingleton(() => GetVehicleEmissionSummaryUseCase(sl()));
   sl.registerLazySingleton(() => NotificationBadgeController());
   sl.registerLazySingleton(() => ProfileRefreshController());
+  sl.registerLazySingleton(() => VehicleRefreshController());
   sl.registerLazySingleton(() => NotificationPrefsCubit()..load());
   sl.registerLazySingleton(() => DeleteVehicleUseCase(sl()));
   sl.registerLazySingleton(() => FetchVehicleHistoryUsecase(repository: sl()));
@@ -267,7 +269,8 @@ Future init() async {
     () => HistoryBloc(
         getHistoryUseCase: sl(),
         getRecapUseCase: sl(),
-        deleteVehicleUseCase: sl()),
+        deleteVehicleUseCase: sl(),
+        vehicleRefreshController: sl()),
   );
 
   sl.registerFactory(
@@ -276,7 +279,7 @@ Future init() async {
     ),
   );
 
-  sl.registerFactory(() => AddVehicleBloc());
+  sl.registerFactory(() => AddVehicleBloc(vehicleRefreshController: sl()));
 
   sl.registerFactory(
     () => ProfileBloc(updateProfileUsecase: sl(), getAboutUsecase: sl()),

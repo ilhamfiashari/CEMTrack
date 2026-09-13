@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Vehicle;
+use App\Support\PhotoUpload;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class VehicleController extends Controller
@@ -28,7 +28,7 @@ class VehicleController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'vehicle_name' => 'required|string|max:255',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'photo' => PhotoUpload::rules(),
             'fuel_type' => 'required|in:Bensin,Solar',
             'year' => 'required|integer|min:1900|max:' . (date('Y') + 1),
             'engine_capacity' => 'required|integer|min:1',
@@ -54,16 +54,7 @@ class VehicleController extends Controller
         ]);
 
         if ($request->hasFile('photo')) {
-            $path = $request->file('photo')->store('vehicles', 'public');
-            // Path relatif ("/storage/vehicles/xxx.png"), BUKAN URL absolut
-            // dari Storage::url() - itu membekukan host/port APP_URL saat
-            // upload (mis. jadi "http://localhost/storage/..." tanpa port
-            // kalau APP_URL tidak diisi persis), sehingga foto gagal
-            // dimuat kalau frontend diakses dari host/port lain. Path
-            // relatif digabung base URL yang sedang aktif di sisi
-            // frontend (lihat NetworkConsts.resolveStorageUrl), jadi tetap
-            // benar di environment mana pun tanpa bergantung APP_URL.
-            $data['photo'] = '/storage/' . $path;
+            $data['photo'] = PhotoUpload::store($request->file('photo'), 'vehicles');
         }
 
         $data['user_id'] = $request->user()->id;
@@ -147,7 +138,7 @@ class VehicleController extends Controller
 
         $validator = Validator::make($request->all(), [
             'vehicle_name' => 'required|string|max:255',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'photo' => PhotoUpload::rules(),
             'fuel_type' => 'required|in:Bensin,Solar',
             'year' => 'required|integer|min:1900|max:' . (date('Y') + 1),
             'engine_capacity' => 'required|integer|min:1',
@@ -171,9 +162,7 @@ class VehicleController extends Controller
         ]);
 
         if ($request->hasFile('photo')) {
-            $path = $request->file('photo')->store('vehicles', 'public');
-            // Lihat komentar di store() - path relatif, bukan Storage::url().
-            $data['photo'] = '/storage/' . $path;
+            $data['photo'] = PhotoUpload::store($request->file('photo'), 'vehicles');
         }
 
         $vehicleModel->update($data);

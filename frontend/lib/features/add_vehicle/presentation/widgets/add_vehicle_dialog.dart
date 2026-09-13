@@ -74,7 +74,7 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
         .pickImage(source: ImageSource.gallery, imageQuality: 50);
     if (image == null) return;
 
-    // Validasi ukuran (maks 2MB), ekstensi (JPG/PNG saja), DAN isi byte
+    // Validasi ukuran (kurang dari 1MB), ekstensi (JPG/PNG saja), DAN isi byte
     // file sungguhan (magic number) - bukan cuma percaya nama file/MIME
     // type yang bisa dipalsukan, supaya file yang ekstensinya diganti-ganti
     // (mis. bukan gambar asli) tetap ditolak.

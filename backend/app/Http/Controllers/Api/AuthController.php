@@ -8,6 +8,7 @@ use App\Mail\VerifyEmailMail;
 use App\Models\LoginLog;
 use App\Models\User;
 use App\Services\GoogleIdTokenVerifier;
+use App\Support\PhotoUpload;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -16,7 +17,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -670,7 +670,7 @@ class AuthController extends Controller
     {
         $request->validate([
             'name' => 'required|string',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'photo' => PhotoUpload::rules(),
             'phone' => 'nullable|string|max:30',
             'date_of_birth' => 'nullable|date',
             'gender' => 'nullable|string|in:Laki-laki,Perempuan',
@@ -689,13 +689,7 @@ class AuthController extends Controller
         }
 
         if ($request->hasFile('photo')) {
-            $path = $request->file('photo')->store('users', 'public');
-            // Path relatif ("/storage/users/xxx.png"), BUKAN URL absolut
-            // dari Storage::url() - itu membekukan host/port APP_URL saat
-            // upload, sehingga foto gagal dimuat kalau frontend diakses
-            // dari host/port lain. Lihat komentar serupa di
-            // VehicleController::store().
-            $updatedUser['photo'] = '/storage/' . $path;
+            $updatedUser['photo'] = PhotoUpload::store($request->file('photo'), 'users');
         }
 
         $user = $request->user();

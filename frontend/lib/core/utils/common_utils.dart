@@ -1,16 +1,17 @@
 import '../../imports.dart';
+import 'image_file_validator.dart';
 
 /// Utilitas pembantu untuk informasi perangkat, secure storage, dan umpan balik UI.
 class CommonUtils {
-  /// Ukuran maksimal file gambar yang diizinkan (5MB).
-  static const int maxImageSizeBytes = 5 * 1024 * 1024;
+  /// Foto harus kurang dari 1MB, sama dengan validasi unggahan.
+  static const int maxImageSizeBytes = ImageFileValidator.defaultMaxBytes;
 
   /// Mengecek apakah ukuran file (dalam byte) tidak melebihi batas maksimal.
   static bool isFileSizeValid(
     int sizeInBytes, {
     int maxSizeInBytes = maxImageSizeBytes,
   }) {
-    return sizeInBytes <= maxSizeInBytes;
+    return sizeInBytes < maxSizeInBytes;
   }
 
   /// Mengembalikan nama perangkat yang dapat dibaca oleh manusia.

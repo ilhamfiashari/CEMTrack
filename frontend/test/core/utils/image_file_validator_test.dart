@@ -29,6 +29,36 @@ void main() {
       expect(error, isNull);
     });
 
+    test('menerima JPG/PNG di bawah 1MB dengan ekstensi huruf besar', () async {
+      for (final extension in ['JPG', 'PNG']) {
+        final signature = extension == 'JPG' ? _jpegSignature : _pngSignature;
+        final bytes = Uint8List(ImageFileValidator.defaultMaxBytes - 1)
+          ..setRange(0, signature.length, signature);
+        expect(
+            await ImageFileValidator.validate(
+                _fakeFile('foto.$extension', bytes)),
+            isNull);
+      }
+    });
+
+    test('menolak ukuran tepat 1MB dan lebih dari 1MB', () async {
+      for (final extra in [0, 1]) {
+        final bytes = Uint8List(ImageFileValidator.defaultMaxBytes + extra)
+          ..setRange(0, _pngSignature.length, _pngSignature);
+        expect(await ImageFileValidator.validate(_fakeFile('foto.png', bytes)),
+            contains('kurang dari 1MB'));
+      }
+    });
+
+    test('multipart PNG mempertahankan byte, nama, dan MIME gambar', () async {
+      final photo = await ImageFileValidator.toMultipartFile(
+          _fakeFile('foto.png', _pngSignature));
+      expect(photo.filename, 'foto.png');
+      expect(photo.contentType.toString(), 'image/png');
+      expect(await photo.finalize().expand((chunk) => chunk).toList(),
+          _pngSignature);
+    });
+
     test('menolak file yang lebih besar dari batas ukuran', () async {
       final bigBytes = Uint8List.fromList([
         ..._jpegSignature,
@@ -54,20 +84,19 @@ void main() {
       // diminta untuk dicek: ekstensi dipalsukan, isi byte bukan gambar.
       final notAnImage =
           Uint8List.fromList('ini bukan gambar, cuma teks biasa'.codeUnits);
-      final error = await ImageFileValidator.validate(
-          _fakeFile('foto.jpg', notAnImage));
+      final error =
+          await ImageFileValidator.validate(_fakeFile('foto.jpg', notAnImage));
       expect(error, isNotNull);
       expect(error, contains('tidak dikenali'));
     });
 
-    test(
-        'menolak file .exe yang cuma diganti nama ekstensinya jadi .png',
+    test('menolak file .exe yang cuma diganti nama ekstensinya jadi .png',
         () async {
       // MZ header - signature awal file executable Windows (.exe) asli.
       final exeBytes =
           Uint8List.fromList([0x4D, 0x5A, 0x90, 0x00, 0x03, 0x00, 0x00, 0x00]);
-      final error = await ImageFileValidator.validate(
-          _fakeFile('malware.png', exeBytes));
+      final error =
+          await ImageFileValidator.validate(_fakeFile('malware.png', exeBytes));
       expect(error, isNotNull);
       expect(error, contains('tidak dikenali'));
     });

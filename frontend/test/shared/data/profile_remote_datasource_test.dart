@@ -16,7 +16,9 @@ class _CapturingDioClient extends DioClient {
     required Map<String, dynamic> body,
   }) async {
     capturedBody = body;
-    return {'data': {}};
+    return {
+      'data': {'photo': '/storage/users/saved.jpg'}
+    };
   }
 }
 
@@ -41,7 +43,7 @@ void main() {
     // to match the web version") - jadi path di sini yang menentukan nama
     // file yang benar-benar terbaca oleh kode produksi (photo.name).
     final photo = XFile.fromData(
-      Uint8List.fromList([0xFF, 0xD8, 0xFF, 1, 2, 3]),
+      Uint8List.fromList([0xFF, 0xD8, 0xFF, 1, 2, 3, 4, 5]),
       path: 'foto-profil.jpg',
       mimeType: 'image/jpeg',
     );
@@ -55,5 +57,6 @@ void main() {
     // Nama file yang benar-benar terkirim ke backend harus sama dengan
     // nama file asli - BUKAN kosong seperti bug sebelumnya.
     expect((sentPhoto as MultipartFile).filename, 'foto-profil.jpg');
+    expect(sentPhoto.contentType.toString(), 'image/jpeg');
   });
 }

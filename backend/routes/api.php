@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\ChemTrackingController;
 use App\Http\Controllers\Api\EcoTipController;
 use App\Http\Controllers\Api\EmissionInsightController;
 use App\Http\Controllers\Api\GeocodingController;
+use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PredictionController;
 use App\Http\Controllers\Api\QuestionController;
@@ -14,6 +15,10 @@ use App\Http\Controllers\Api\SessionController;
 use App\Http\Controllers\Api\VehicleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/media/{directory}/{filename}', [MediaController::class, 'show'])
+    ->whereIn('directory', ['users', 'vehicles', 'branding'])
+    ->where('filename', '[A-Za-z0-9_-]+\.(?i:jpg|jpeg|png)');
 
 // Public routes - throttle per IP (trustProxies sudah dikonfigurasi di
 // bootstrap/app.php supaya $request->ip() terbaca IP klien asli, bukan

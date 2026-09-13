@@ -1,5 +1,6 @@
 import 'package:smart_emission_tracker/shared/data/model/vehicle_detail_response_model.dart';
 import 'package:smart_emission_tracker/imports.dart';
+import 'package:smart_emission_tracker/core/utils/image_file_validator.dart';
 
 import 'edit_vehicle_event.dart';
 import 'edit_vehicle_state.dart';
@@ -42,19 +43,29 @@ class EditVehicleBloc extends Bloc<EditVehicleEvent, EditVehicleState> {
     try {
       final body = event.request.toJson();
       if (event.request.photo != null) {
-        body['photo'] = MultipartFile.fromBytes(
-          await event.request.photo!.readAsBytes(),
-          filename: event.request.photo!.name,
-        );
+        body['photo'] =
+            await ImageFileValidator.toMultipartFile(event.request.photo!);
       }
 
-      await sl<DioClient>().postMultipartForm(
+      final response = await sl<DioClient>().postMultipartForm(
         endpoint: '/admin/vehicles/${event.request.id}',
         body: body,
       );
 
+      if (response is! Map || response['data'] is! Map) {
+        throw Exception('Server tidak mengembalikan kendaraan yang tersimpan.');
+      }
+      final saved = VehicleDetailData.fromJson(
+        Map<String, dynamic>.from(response['data'] as Map),
+      );
+      if (event.request.photo != null &&
+          NetworkConsts.resolveStorageUrl(saved.photo) == null) {
+        throw Exception(
+            'Foto kendaraan belum tersimpan. Silakan coba kembali.');
+      }
+
       emit(
-        state.copyWith(isLoading: false, isEditSuccess: true),
+        state.copyWith(isLoading: false, isEditSuccess: true, vehicls: saved),
       );
     } catch (e) {
       emit(state.copyWith(

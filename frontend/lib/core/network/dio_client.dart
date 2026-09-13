@@ -7,7 +7,7 @@ class DioClient {
   late final Dio _dio;
   late final BaseOptions options;
 
-  DioClient() {
+  DioClient({Dio? dio}) {
     options = BaseOptions(
       baseUrl: NetworkConsts.baseUrl,
       connectTimeout: NetworkConsts.connectionTimeout,
@@ -16,18 +16,19 @@ class DioClient {
       headers: {HttpHeaders.acceptHeader: 'application/json'},
     );
 
-    _dio = Dio(options)
-      ..interceptors.addAll([
-        PrettyDioLogger(
-          requestHeader: true,
-          requestBody: true,
-          responseBody: true,
-          error: true,
-          compact: true,
-          maxWidth: 90,
-          enabled: kDebugMode,
-        ),
-      ]);
+    _dio = dio ?? Dio(options);
+    _dio.options = options;
+    _dio.interceptors.addAll([
+      PrettyDioLogger(
+        requestHeader: true,
+        requestBody: true,
+        responseBody: true,
+        error: true,
+        compact: true,
+        maxWidth: 90,
+        enabled: kDebugMode,
+      ),
+    ]);
   }
 
   /// Mengirim permintaan GET ke endpoint yang ditentukan.
@@ -185,12 +186,11 @@ class DioClient {
       final response = await _dio.post(endpoint, data: formData);
       return response.data;
     } on DioException catch (e) {
+      if (e.response == null) throw Exception(e.message);
       if (e.response!.statusCode == 401) {
         _moveToLogin();
-        return;
       }
 
-      if (e.response == null) throw Exception(e.message);
       throw Exception(_getExceptionMessage(e: e));
     } catch (e) {
       throw Exception(e.toString());

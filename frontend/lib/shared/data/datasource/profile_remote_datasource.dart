@@ -1,4 +1,5 @@
 import 'package:smart_emission_tracker/imports.dart';
+import 'package:smart_emission_tracker/core/utils/image_file_validator.dart';
 
 abstract class ProfileRemoteDataSource {
   Future<dynamic> updateProfile({
@@ -38,26 +39,22 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     };
 
     if (photo != null) {
-      // XFile ASLI dari image_picker langsung, bukan dibangun ulang dari
-      // String path - sebelumnya kode ini membuat XFile baru cuma dari
-      // path (XFile(photoPath)) tanpa nama file, jadi field `name`-nya
-      // selalu kosong ('') dan setiap unggah foto profil gagal lolos
-      // validasi backend (mimes:jpg,jpeg,png butuh ekstensi dari nama
-      // file) TANPA pesan error yang jelas - respons tetap "berhasil"
-      // untuk field lain, tapi foto tidak pernah benar-benar tersimpan.
-      // Meneruskan XFile aslinya (sama seperti alur unggah foto kendaraan
-      // yang sudah terbukti berhasil) menghindari masalah ini sama
-      // sekali.
-      queryParameters['photo'] = MultipartFile.fromBytes(
-        await photo.readAsBytes(),
-        filename: photo.name,
-      );
+      queryParameters['photo'] =
+          await ImageFileValidator.toMultipartFile(photo);
     }
 
     final response = await client.postMultipartForm(
       endpoint: '/user',
       body: queryParameters,
     );
+    if (response is! Map || response['data'] is! Map) {
+      throw Exception('Server tidak mengembalikan profil yang tersimpan.');
+    }
+    if (photo != null &&
+        NetworkConsts.resolveStorageUrl(response['data']['photo'] as String?) ==
+            null) {
+      throw Exception('Foto profil belum tersimpan. Silakan coba kembali.');
+    }
     return response;
   }
 

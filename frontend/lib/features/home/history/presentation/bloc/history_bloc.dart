@@ -5,16 +5,19 @@ import 'package:smart_emission_tracker/features/home/history/domain/usecases/get
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_event.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_state.dart';
 import 'package:smart_emission_tracker/imports.dart';
+import 'package:smart_emission_tracker/features/add_vehicle/presentation/vehicle_refresh_controller.dart';
 
 class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
   final GetHistoryUseCase getHistoryUseCase;
   final GetRecapUseCase getRecapUseCase;
   final DeleteVehicleUseCase deleteVehicleUseCase;
+  final VehicleRefreshController? vehicleRefreshController;
 
   HistoryBloc({
     required this.getHistoryUseCase,
     required this.getRecapUseCase,
     required this.deleteVehicleUseCase,
+    this.vehicleRefreshController,
   }) : super(HistoryState.initial()) {
     on<HistoryEvent>(
       (event, emit) async {
@@ -123,5 +126,16 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
         );
       },
     );
+    vehicleRefreshController?.addListener(_refreshVehicles);
+  }
+
+  void _refreshVehicles() {
+    if (!isClosed) add(const HistoryEvent.fetchRecap());
+  }
+
+  @override
+  Future<void> close() {
+    vehicleRefreshController?.removeListener(_refreshVehicles);
+    return super.close();
   }
 }

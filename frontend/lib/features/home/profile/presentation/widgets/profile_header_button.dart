@@ -344,11 +344,18 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final photo = user?.imageUrl;
-    if (photo != null && photo.isNotEmpty) {
+    final photo = NetworkConsts.resolveStorageUrl(user?.imageUrl);
+    if (photo != null) {
       return CircleAvatar(
         radius: radius,
-        backgroundImage: NetworkImage(photo),
+        backgroundColor: kPrimaryColor.withAlpha(25),
+        child: ClipOval(
+          child: WidgetNetworkImage(
+            imageUrl: photo,
+            width: radius * 2,
+            height: radius * 2,
+          ),
+        ),
       );
     }
     return CircleAvatar(
