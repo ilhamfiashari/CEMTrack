@@ -28,7 +28,7 @@ class VehicleController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'vehicle_name' => 'required|string|max:255',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'fuel_type' => 'required|in:Bensin,Solar',
             'year' => 'required|integer|min:1900|max:' . (date('Y') + 1),
             'engine_capacity' => 'required|integer|min:1',
@@ -55,7 +55,15 @@ class VehicleController extends Controller
 
         if ($request->hasFile('photo')) {
             $path = $request->file('photo')->store('vehicles', 'public');
-            $data['photo'] = Storage::url($path);
+            // Path relatif ("/storage/vehicles/xxx.png"), BUKAN URL absolut
+            // dari Storage::url() - itu membekukan host/port APP_URL saat
+            // upload (mis. jadi "http://localhost/storage/..." tanpa port
+            // kalau APP_URL tidak diisi persis), sehingga foto gagal
+            // dimuat kalau frontend diakses dari host/port lain. Path
+            // relatif digabung base URL yang sedang aktif di sisi
+            // frontend (lihat NetworkConsts.resolveStorageUrl), jadi tetap
+            // benar di environment mana pun tanpa bergantung APP_URL.
+            $data['photo'] = '/storage/' . $path;
         }
 
         $data['user_id'] = $request->user()->id;
@@ -139,7 +147,7 @@ class VehicleController extends Controller
 
         $validator = Validator::make($request->all(), [
             'vehicle_name' => 'required|string|max:255',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'fuel_type' => 'required|in:Bensin,Solar',
             'year' => 'required|integer|min:1900|max:' . (date('Y') + 1),
             'engine_capacity' => 'required|integer|min:1',
@@ -164,7 +172,8 @@ class VehicleController extends Controller
 
         if ($request->hasFile('photo')) {
             $path = $request->file('photo')->store('vehicles', 'public');
-            $data['photo'] = Storage::url($path);
+            // Lihat komentar di store() - path relatif, bukan Storage::url().
+            $data['photo'] = '/storage/' . $path;
         }
 
         $vehicleModel->update($data);

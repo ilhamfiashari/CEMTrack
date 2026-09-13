@@ -221,6 +221,214 @@ class ChemTrackingController extends Controller
         ];
     }
 
+    /**
+     * Daftar perjalanan LENGKAP milik pengguna (bukan cuma top-5 tertinggi
+     * emisinya seperti recentTrips di dailyRecap()) - dipakai layar Riwayat
+     * Perjalanan desktop untuk daftar utama + tabel bawah, supaya paginasi,
+     * filter tanggal/kendaraan, pencarian, dan urutannya benar-benar
+     * menyaring/mengurutkan SELURUH riwayat trip, bukan cuma 5 baris yang
+     * sudah dipotong sebelumnya.
+     */
+    public function tripList(Request $request)
+    {
+        $user = $request->user();
+        $perPage = max(1, min(50, (int) $request->query('per_page', 5)));
+        $page = max(1, (int) $request->query('page', 1));
+        $sort = $request->query('sort', 'desc') === 'asc' ? 'asc' : 'desc';
+        $vehicleId = $request->query('vehicle_id');
+        $startDate = $request->query('start_date');
+        $endDate = $request->query('end_date');
+        $q = trim((string) $request->query('q', ''));
+
+        $query = $user->chemTrackings()->with('vehicle');
+
+        if ($vehicleId && $vehicleId !== 'all') {
+            $query->where('vehicle_id', $vehicleId);
+        }
+        if ($startDate) {
+            $query->whereDate('created_at', '>=', $startDate);
+        }
+        if ($endDate) {
+            $query->whereDate('created_at', '<=', $endDate);
+        }
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q) {
+                $sub->where('start_location_name', 'like', "%{$q}%")
+                    ->orWhere('end_location_name', 'like', "%{$q}%");
+            });
+        }
+
+        // Total agregat dihitung dari SELURUH baris yang cocok filter (tidak
+        // dipotong halaman) - dipakai kartu ringkas di atas daftar supaya
+        // "Total Jarak"/"Total Durasi"/"Total Emisi" tetap benar walau
+        // sedang di halaman ke-2 dst.
+        $totals = (clone $query)->selectRaw(
+            'COUNT(*) as trips_count,
+             COALESCE(SUM(distance), 0) as total_distance,
+             COALESCE(SUM(co2), 0) as total_co2,
+             COALESCE(SUM(ch4), 0) as total_ch4,
+             COALESCE(SUM(n2o), 0) as total_n2o'
+        )->first();
+
+        $totalDurationMinutes = (clone $query)->get(['duration'])
+            ->sum(fn ($trip) => $this->parseDurationToMinutes($trip->duration));
+
+        $query->orderBy('created_at', $sort);
+
+        $paginated = $query->paginate($perPage, ['*'], 'page', $page);
+
+        $items = collect($paginated->items())->map(function ($trip) {
+            $durationMinutes = $this->parseDurationToMinutes($trip->duration);
+            $durationHours = $durationMinutes > 0 ? $durationMinutes / 60 : 0;
+            $avgSpeedKmh = $durationHours > 0 ? ($trip->distance / $durationHours) : 0;
+            $co2 = $trip->co2 ?? 0;
+            $ch4 = $trip->ch4 ?? 0;
+            $n2o = $trip->n2o ?? 0;
+
+            return [
+                'id' => $trip->id,
+                'start_location_name' => $trip->start_location_name,
+                'end_location_name' => $trip->end_location_name,
+                'start_time' => ($trip->start_time ?? $trip->created_at)?->toIso8601String(),
+                'end_time' => $trip->end_time?->toIso8601String(),
+                'distance_km' => round($trip->distance ?? 0, 2),
+                'duration_minutes' => $durationMinutes,
+                'avg_speed_kmh' => round($avgSpeedKmh, 1),
+                'total_emission_gram' => round($co2 * 0.1 + $ch4 * 27.2 + $n2o * 273, 2),
+                'co2_gram' => round($co2, 2),
+                'ch4_gram' => round($ch4, 2),
+                'n2o_gram' => round($n2o, 2),
+                'vehicle_name' => $trip->vehicle?->vehicle_name,
+                'plate_number' => $trip->vehicle?->plate_number,
+                // Trip cuma pernah masuk riwayat setelah selesai tersimpan -
+                // tidak ada status "berlangsung"/"batal" di data model saat
+                // ini, jadi nilainya konstan. Field ini tetap dikirim (bukan
+                // dihardcode di Flutter) supaya kalau kelak ada status lain,
+                // frontend tidak perlu berubah.
+                'status' => 'selesai',
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => $items,
+            'meta' => [
+                'current_page' => $paginated->currentPage(),
+                'per_page' => $paginated->perPage(),
+                'total' => $paginated->total(),
+                'last_page' => $paginated->lastPage(),
+                'totals' => [
+                    'trips' => (int) ($totals->trips_count ?? 0),
+                    'distance_km' => round($totals->total_distance ?? 0, 1),
+                    'duration_minutes' => (int) $totalDurationMinutes,
+                    'emission_gram' => round(
+                        ($totals->total_co2 ?? 0) * 0.1
+                        + ($totals->total_ch4 ?? 0) * 27.2
+                        + ($totals->total_n2o ?? 0) * 273,
+                        2
+                    ),
+                ],
+            ],
+        ]);
+    }
+
+    /**
+     * Ringkasan emisi per kendaraan untuk rentang tanggal & kendaraan
+     * tertentu - dipakai panel "Ringkasan Emisi Kendaraan" dan tabel
+     * "Ringkasan Statistik Perjalanan" di layar Statistik. Endpoint baru
+     * (bukan reuse getEmissionsPerVehicle/getAggregatedHistory di bawah)
+     * karena yang lama: (1) sengaja mengabaikan start_date/end_date/
+     * vehicle_id dari request (period "weekly" di sana berarti "satu
+     * minggu kalender BULAN INI", bukan rentang custom), dan (2) sudah
+     * dipakai layar Laporan Mingguan lain - mengubahnya berisiko
+     * mengubah tampilan di sana juga.
+     */
+    public function vehicleEmissionSummary(Request $request)
+    {
+        $user = $request->user();
+        $startDate = $request->query('start_date');
+        $endDate = $request->query('end_date');
+        $vehicleId = $request->query('vehicle_id');
+
+        $query = $user->chemTrackings()->with('vehicle');
+        if ($startDate) {
+            $query->whereDate('created_at', '>=', $startDate);
+        }
+        if ($endDate) {
+            $query->whereDate('created_at', '<=', $endDate);
+        }
+        if ($vehicleId && $vehicleId !== 'all') {
+            $query->where('vehicle_id', $vehicleId);
+        }
+
+        $trackings = $query->get();
+        $grouped = $trackings->groupBy('vehicle_id');
+
+        $rows = [];
+        $totalEmission = 0.0;
+
+        foreach ($grouped as $groupVehicleId => $items) {
+            $vehicle = $items->first()->vehicle;
+            $co2 = $items->sum('co2') ?? 0;
+            $ch4 = $items->sum('ch4') ?? 0;
+            $n2o = $items->sum('n2o') ?? 0;
+            $emissionGram = $co2 * 0.1 + $ch4 * 27.2 + $n2o * 273;
+            $distance = $items->sum('distance') ?? 0;
+            $durationMinutesTotal = $items->sum(
+                fn ($t) => $this->parseDurationToMinutes($t->duration)
+            );
+            $avgSpeed = $durationMinutesTotal > 0
+                ? $distance / ($durationMinutesTotal / 60)
+                : 0;
+
+            $rows[] = [
+                'vehicle_id' => $vehicle?->id ?? $groupVehicleId,
+                'vehicle_name' => $vehicle?->vehicle_name ?? 'Kendaraan',
+                'fuel_type' => $vehicle?->fuel_type,
+                'plate_number' => $vehicle?->plate_number,
+                'trips' => $items->count(),
+                'distance_km' => round($distance, 1),
+                'avg_speed_kmh' => round($avgSpeed, 1),
+                'co2_gram' => round($co2, 2),
+                'ch4_gram' => round($ch4, 2),
+                'n2o_gram' => round($n2o, 2),
+                'emission_gram' => round($emissionGram, 2),
+            ];
+            $totalEmission += $emissionGram;
+        }
+
+        foreach ($rows as &$row) {
+            $row['percentage'] = $totalEmission > 0
+                ? round(($row['emission_gram'] / $totalEmission) * 100, 1)
+                : 0;
+        }
+        unset($row);
+
+        // Kontributor emisi terbesar ditonjolkan lebih dulu - konsisten
+        // dengan urutan kartu di panel "Ringkasan Emisi Kendaraan".
+        usort($rows, fn ($a, $b) => $b['emission_gram'] <=> $a['emission_gram']);
+
+        $totalDurationMinutes = $trackings->sum(
+            fn ($t) => $this->parseDurationToMinutes($t->duration)
+        );
+        $totalDistance = $trackings->sum('distance') ?? 0;
+        $overallAvgSpeed = $totalDurationMinutes > 0
+            ? $totalDistance / ($totalDurationMinutes / 60)
+            : 0;
+
+        return response()->json([
+            'success' => true,
+            'data' => $rows,
+            'meta' => [
+                'total_trips' => $trackings->count(),
+                'total_distance_km' => round($totalDistance, 1),
+                'total_duration_minutes' => (int) $totalDurationMinutes,
+                'avg_speed_kmh' => round($overallAvgSpeed, 1),
+                'total_emission_gram' => round($totalEmission, 2),
+            ],
+        ]);
+    }
+
     public function history(Request $request)
     {
         $user = $request->user();
@@ -544,7 +752,8 @@ class ChemTrackingController extends Controller
                 'vehicle_id,
                 COALESCE(SUM(co2), 0) as co2_sum,
                 COALESCE(SUM(ch4), 0) as ch4_sum,
-                COALESCE(SUM(n2o), 0) as n2o_sum'
+                COALESCE(SUM(n2o), 0) as n2o_sum,
+                COALESCE(SUM(distance), 0) as distance_sum'
             )
             ->groupBy('vehicle_id')
             ->get()
@@ -555,7 +764,18 @@ class ChemTrackingController extends Controller
             $vCo2Sum = $sums->co2_sum ?? 0;
             $vCh4Sum = $sums->ch4_sum ?? 0;
             $vN2oSum = $sums->n2o_sum ?? 0;
+            $vDistanceSum = $sums->distance_sum ?? 0;
             $vDailyAvg = ($vCo2Sum + $vCh4Sum + $vN2oSum) / $totalDays;
+
+            // Efisiensi per 100 km (CO2e sebenarnya, dengan bobot GWP -
+            // beda dari rata_rata_harian di atas yang sekadar menjumlah
+            // gram mentah 3 gas) - null kalau kendaraan ini belum pernah
+            // mencatat jarak sama sekali di rentang ini, bukan 0 yang bisa
+            // disalahartikan sebagai "emisi nol".
+            $vEmissionGram = $vCo2Sum * 0.1 + $vCh4Sum * 27.2 + $vN2oSum * 273;
+            $emissionPer100km = $vDistanceSum > 0
+                ? round($vEmissionGram / $vDistanceSum * 100, 2)
+                : null;
 
             return [
                 'id' => $vehicle->id,
@@ -564,6 +784,9 @@ class ChemTrackingController extends Controller
                 'fuel_type' => $vehicle->fuel_type,
                 'plate_number' => $vehicle->plate_number,
                 'status' => $vehicle->status,
+                'year' => $vehicle->year,
+                'fuel_consumption' => $vehicle->fuel_consumption,
+                'emission_per_100km' => $emissionPer100km,
                 'rata_rata_harian' => round($vDailyAvg, 4),
                 'co2_harian' => round($vCo2Sum / $totalDays, 4),
                 'ch4_harian' => round($vCh4Sum / $totalDays, 4),

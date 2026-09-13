@@ -8,4 +8,6 @@ abstract class NotificationRepository {
   Future<Either<Failure, int>> getUnreadCount();
 
   Future<Either<Failure, Unit>> markAsRead(int id);
+
+  Future<Either<Failure, Unit>> markAllAsRead();
 }

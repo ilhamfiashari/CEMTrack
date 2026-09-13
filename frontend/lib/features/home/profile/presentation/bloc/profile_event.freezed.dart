@@ -146,7 +146,9 @@ extension ProfileEventPatterns on ProfileEvent {
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? getProfileData,
-    TResult Function(String name, String? photoPath)? updateProfile,
+    TResult Function(String name, XFile? photo, String? phone,
+            String? dateOfBirth, String? gender, String? address)?
+        updateProfile,
     TResult Function()? getAbout,
     required TResult orElse(),
   }) {
@@ -155,7 +157,8 @@ extension ProfileEventPatterns on ProfileEvent {
       case _GetProfileData() when getProfileData != null:
         return getProfileData();
       case _UpdateProfile() when updateProfile != null:
-        return updateProfile(_that.name, _that.photoPath);
+        return updateProfile(_that.name, _that.photo, _that.phone,
+            _that.dateOfBirth, _that.gender, _that.address);
       case _FetchAbout() when getAbout != null:
         return getAbout();
       case _:
@@ -179,7 +182,9 @@ extension ProfileEventPatterns on ProfileEvent {
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
     required TResult Function() getProfileData,
-    required TResult Function(String name, String? photoPath) updateProfile,
+    required TResult Function(String name, XFile? photo, String? phone,
+            String? dateOfBirth, String? gender, String? address)
+        updateProfile,
     required TResult Function() getAbout,
   }) {
     final _that = this;
@@ -187,7 +192,8 @@ extension ProfileEventPatterns on ProfileEvent {
       case _GetProfileData():
         return getProfileData();
       case _UpdateProfile():
-        return updateProfile(_that.name, _that.photoPath);
+        return updateProfile(_that.name, _that.photo, _that.phone,
+            _that.dateOfBirth, _that.gender, _that.address);
       case _FetchAbout():
         return getAbout();
       case _:
@@ -210,7 +216,9 @@ extension ProfileEventPatterns on ProfileEvent {
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? getProfileData,
-    TResult? Function(String name, String? photoPath)? updateProfile,
+    TResult? Function(String name, XFile? photo, String? phone,
+            String? dateOfBirth, String? gender, String? address)?
+        updateProfile,
     TResult? Function()? getAbout,
   }) {
     final _that = this;
@@ -218,7 +226,8 @@ extension ProfileEventPatterns on ProfileEvent {
       case _GetProfileData() when getProfileData != null:
         return getProfileData();
       case _UpdateProfile() when updateProfile != null:
-        return updateProfile(_that.name, _that.photoPath);
+        return updateProfile(_that.name, _that.photo, _that.phone,
+            _that.dateOfBirth, _that.gender, _that.address);
       case _FetchAbout() when getAbout != null:
         return getAbout();
       case _:
@@ -250,10 +259,28 @@ class _GetProfileData implements ProfileEvent {
 /// @nodoc
 
 class _UpdateProfile implements ProfileEvent {
-  const _UpdateProfile({required this.name, this.photoPath});
+  const _UpdateProfile(
+      {required this.name,
+      this.photo,
+      this.phone,
+      this.dateOfBirth,
+      this.gender,
+      this.address});
 
   final String name;
-  final String? photoPath;
+// XFile OBJEK langsung, bukan cuma String path - di web, XFile.path
+// adalah blob: URL yang cuma valid sementara di sesi picker itu
+// sendiri; membangun XFile baru dari path string saja lewat rantai
+// Bloc->UseCase->Repository->DataSource (seperti sebelumnya) berisiko
+// gagal diam-diam (nama file hilang, jadi validasi backend bisa
+// menolak tanpa pesan error yang jelas terlihat). Meneruskan XFile asli
+// apa adanya (sama seperti alur unggah foto kendaraan yang sudah
+// terbukti berhasil) menghindari masalah ini sama sekali.
+  final XFile? photo;
+  final String? phone;
+  final String? dateOfBirth;
+  final String? gender;
+  final String? address;
 
   /// Create a copy of ProfileEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -268,16 +295,21 @@ class _UpdateProfile implements ProfileEvent {
         (other.runtimeType == runtimeType &&
             other is _UpdateProfile &&
             (identical(other.name, name) || other.name == name) &&
-            (identical(other.photoPath, photoPath) ||
-                other.photoPath == photoPath));
+            (identical(other.photo, photo) || other.photo == photo) &&
+            (identical(other.phone, phone) || other.phone == phone) &&
+            (identical(other.dateOfBirth, dateOfBirth) ||
+                other.dateOfBirth == dateOfBirth) &&
+            (identical(other.gender, gender) || other.gender == gender) &&
+            (identical(other.address, address) || other.address == address));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, name, photoPath);
+  int get hashCode => Object.hash(
+      runtimeType, name, photo, phone, dateOfBirth, gender, address);
 
   @override
   String toString() {
-    return 'ProfileEvent.updateProfile(name: $name, photoPath: $photoPath)';
+    return 'ProfileEvent.updateProfile(name: $name, photo: $photo, phone: $phone, dateOfBirth: $dateOfBirth, gender: $gender, address: $address)';
   }
 }
 
@@ -288,7 +320,13 @@ abstract mixin class _$UpdateProfileCopyWith<$Res>
           _UpdateProfile value, $Res Function(_UpdateProfile) _then) =
       __$UpdateProfileCopyWithImpl;
   @useResult
-  $Res call({String name, String? photoPath});
+  $Res call(
+      {String name,
+      XFile? photo,
+      String? phone,
+      String? dateOfBirth,
+      String? gender,
+      String? address});
 }
 
 /// @nodoc
@@ -304,16 +342,36 @@ class __$UpdateProfileCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   $Res call({
     Object? name = null,
-    Object? photoPath = freezed,
+    Object? photo = freezed,
+    Object? phone = freezed,
+    Object? dateOfBirth = freezed,
+    Object? gender = freezed,
+    Object? address = freezed,
   }) {
     return _then(_UpdateProfile(
       name: null == name
           ? _self.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
-      photoPath: freezed == photoPath
-          ? _self.photoPath
-          : photoPath // ignore: cast_nullable_to_non_nullable
+      photo: freezed == photo
+          ? _self.photo
+          : photo // ignore: cast_nullable_to_non_nullable
+              as XFile?,
+      phone: freezed == phone
+          ? _self.phone
+          : phone // ignore: cast_nullable_to_non_nullable
+              as String?,
+      dateOfBirth: freezed == dateOfBirth
+          ? _self.dateOfBirth
+          : dateOfBirth // ignore: cast_nullable_to_non_nullable
+              as String?,
+      gender: freezed == gender
+          ? _self.gender
+          : gender // ignore: cast_nullable_to_non_nullable
+              as String?,
+      address: freezed == address
+          ? _self.address
+          : address // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }

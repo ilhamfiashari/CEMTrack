@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -669,14 +670,32 @@ class AuthController extends Controller
     {
         $request->validate([
             'name' => 'required|string',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'phone' => 'nullable|string|max:30',
+            'date_of_birth' => 'nullable|date',
+            'gender' => 'nullable|string|in:Laki-laki,Perempuan',
+            'address' => 'nullable|string|max:500',
         ]);
 
         $updatedUser = ['name' => $request->name];
 
+        // Field opsional - hanya ditulis kalau memang dikirim, supaya request
+        // yang cuma ganti nama/foto (mis. dari popup Edit Profil versi lama)
+        // tidak sengaja mengosongkan data yang sudah tersimpan sebelumnya.
+        foreach (['phone', 'date_of_birth', 'gender', 'address'] as $field) {
+            if ($request->has($field)) {
+                $updatedUser[$field] = $request->input($field);
+            }
+        }
+
         if ($request->hasFile('photo')) {
             $path = $request->file('photo')->store('users', 'public');
-            $updatedUser['photo'] = Storage::url($path);
+            // Path relatif ("/storage/users/xxx.png"), BUKAN URL absolut
+            // dari Storage::url() - itu membekukan host/port APP_URL saat
+            // upload, sehingga foto gagal dimuat kalau frontend diakses
+            // dari host/port lain. Lihat komentar serupa di
+            // VehicleController::store().
+            $updatedUser['photo'] = '/storage/' . $path;
         }
 
         $user = $request->user();
@@ -686,6 +705,124 @@ class AuthController extends Controller
             'message' => 'user updated successfully.',
             'data' => $user->fresh(),
         ]);
+    }
+
+    /**
+     * Aktivitas login TERBARU milik pengguna yang sedang login sendiri -
+     * versi self-service dari AdminController::userLoginLogs() (yang cuma
+     * bisa dipakai admin untuk melihat riwayat user lain). Dipakai kartu
+     * "Aktivitas Akun" di layar Profil.
+     */
+    public function myLoginLog(Request $request)
+    {
+        $user = $request->user();
+        $log = LoginLog::where('user_id', $user->id)
+            ->latest('logged_in_at')
+            ->first();
+
+        return response()->json([
+            'data' => $log ? [
+                'ip_address' => $this->maskIp($log->ip_address),
+                'user_agent' => $log->user_agent,
+                'logged_in_at' => $log->logged_in_at,
+                'location' => $this->lookupIpLocation($log->ip_address),
+                // Permintaan ini sendiri baru bisa sampai ke sini kalau
+                // token Sanctum yang dipakai masih valid - jadi benar bahwa
+                // sesi saat ini aktif setiap kali endpoint ini berhasil
+                // merespons.
+                'session_status' => 'Aktif sekarang',
+                'login_method' => $user->provider === 'google'
+                    ? 'Google'
+                    : 'Email & Password',
+                'last_active' => $this->relativeTimeLabel($log->logged_in_at),
+            ] : null,
+        ]);
+    }
+
+    /**
+     * Sensor sebagian alamat IP sebelum dikirim ke client (mis.
+     * "182.3.45.67" -> "182.3.xxx.xxx") - kartu "Aktivitas Akun" cuma perlu
+     * meyakinkan pengguna dari kota/jaringan mana login terakhir terjadi,
+     * bukan menampilkan alamat IP penuh yang bisa jadi info sensitif kalau
+     * layar ini kebetulan terlihat orang lain (mis. screen share/screenshot).
+     * Lokasi geografis tetap dihitung dari IP ASLI (lihat lookupIpLocation)
+     * sebelum disensor di sini - hanya representasi yang dikirim ke
+     * frontend yang disamarkan.
+     */
+    private function maskIp(?string $ip): ?string
+    {
+        if (! $ip) return null;
+
+        if (str_contains($ip, '.')) {
+            $parts = explode('.', $ip);
+            if (count($parts) === 4) {
+                return "{$parts[0]}.{$parts[1]}.xxx.xxx";
+            }
+        }
+
+        if (str_contains($ip, ':')) {
+            $parts = explode(':', $ip);
+            $visible = array_slice($parts, 0, 2);
+            return implode(':', $visible) . ':xxxx:xxxx';
+        }
+
+        return $ip;
+    }
+
+    /**
+     * Label relatif Bahasa Indonesia ("Baru saja", "5 menit lalu", dst.) -
+     * TIDAK memakai Carbon::diffForHumans() bawaan karena locale app ini
+     * default-nya 'en' (lihat config/app.php) dan tidak ada
+     * Carbon::setLocale('id') global di manapun - mengubahnya di sini akan
+     * jadi efek samping global yang tidak terduga untuk request lain.
+     */
+    private function relativeTimeLabel(?Carbon $time): ?string
+    {
+        if (! $time) return null;
+
+        $seconds = $time->diffInSeconds(now());
+        if ($seconds < 60) return 'Baru saja';
+
+        $minutes = $time->diffInMinutes(now());
+        if ($minutes < 60) return "{$minutes} menit lalu";
+
+        $hours = $time->diffInHours(now());
+        if ($hours < 24) return "{$hours} jam lalu";
+
+        $days = $time->diffInDays(now());
+        if ($days < 30) return "{$days} hari lalu";
+
+        return $time->format('d M Y');
+    }
+
+    /**
+     * Kota/negara dari alamat IP login terakhir, dipakai kartu "Aktivitas
+     * Akun" di layar Profil. Null (bukan error) kalau IP-nya privat/lokal
+     * (127.0.0.1, 192.168.x, dst. - selalu terjadi saat dev lokal, tidak
+     * bisa digeolokasi) atau layanan lookup-nya gagal/timeout - fitur ini
+     * murni tambahan kosmetik, jadi kegagalannya TIDAK BOLEH sampai
+     * menggagalkan seluruh respons Aktivitas Akun.
+     */
+    private function lookupIpLocation(?string $ip): ?string
+    {
+        if (! $ip || ! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return null;
+        }
+
+        try {
+            $response = Http::timeout(2)->get("https://ipapi.co/{$ip}/json/");
+            if (! $response->successful()) return null;
+
+            $data = $response->json();
+            if (! is_array($data) || isset($data['error'])) return null;
+
+            $city = $data['city'] ?? null;
+            $country = $data['country_name'] ?? null;
+            if ($city && $country) return "{$city}, {$country}";
+            return $country ?? $city;
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
 
     /**
@@ -726,7 +863,10 @@ class AuthController extends Controller
             ], 422);
         }
 
-        $user->update(['password' => Hash::make($request->new_password)]);
+        $user->update([
+            'password' => Hash::make($request->new_password),
+            'password_changed_at' => now(),
+        ]);
 
         // Ganti password harus mengakhiri sesi di perangkat LAIN - kalau
         // password diganti justru karena curiga akunnya diakses orang lain,

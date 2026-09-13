@@ -1,6 +1,33 @@
+import 'package:fpdart/fpdart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:smart_emission_tracker/core/error/failures.dart';
+import 'package:smart_emission_tracker/core/settings/notification_prefs_cubit.dart';
 import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
+import 'package:smart_emission_tracker/features/eco_tips/domain/entities/eco_tip_entity.dart';
+import 'package:smart_emission_tracker/features/eco_tips/domain/repositories/eco_tip_repository.dart';
+import 'package:smart_emission_tracker/features/eco_tips/domain/usecases/get_eco_tips_usecase.dart';
+import 'package:smart_emission_tracker/features/home/notification/domain/entities/notification_entity.dart';
+import 'package:smart_emission_tracker/features/home/notification/domain/repositories/notification_repository.dart';
+import 'package:smart_emission_tracker/features/home/notification/domain/usecases/get_notifications_usecase.dart';
+import 'package:smart_emission_tracker/features/home/notification/domain/usecases/get_unread_notification_count_usecase.dart';
+import 'package:smart_emission_tracker/features/home/notification/presentation/notification_badge_controller.dart';
+import 'package:smart_emission_tracker/features/home/profile/presentation/profile_refresh_controller.dart';
+import 'package:smart_emission_tracker/features/home/history/domain/entities/trip_history_entity.dart';
+import 'package:smart_emission_tracker/features/home/history/domain/repositories/history_repository.dart';
+import 'package:smart_emission_tracker/features/home/history/domain/usecases/get_trip_list_usecase.dart';
+import 'package:smart_emission_tracker/features/home/statistics/domain/entities/vehicle_emission_summary_entity.dart';
+import 'package:smart_emission_tracker/features/home/statistics/domain/usecases/get_vehicle_emission_summary_usecase.dart';
+import 'package:smart_emission_tracker/features/home/history/domain/entities/history_entity.dart';
+import 'package:smart_emission_tracker/features/home/history/domain/entities/history_recap_entity.dart';
+import 'package:smart_emission_tracker/features/home/data/models/about_app_model_response.dart';
+import 'package:smart_emission_tracker/features/home/profile/domain/entities/login_activity_entity.dart';
+import 'package:smart_emission_tracker/features/home/profile/domain/usecases/get_about_usecase.dart';
+import 'package:smart_emission_tracker/features/home/profile/domain/usecases/get_my_login_activity_usecase.dart';
+import 'package:smart_emission_tracker/features/auth/domain/entities/user_entity.dart';
+import 'package:smart_emission_tracker/shared/domain/repository/profile_repository.dart';
+import 'package:smart_emission_tracker/shared/domain/usecase/update_profile_usecase.dart';
 import 'package:smart_emission_tracker/injections.dart';
 
 /// Banyak widget di aplikasi ini membaca warna lewat
@@ -28,6 +55,261 @@ class TestThemeCubit extends ThemeCubit {
 void unregisterThemeCubit() {
   if (sl.isRegistered<ThemeCubit>()) {
     sl.unregister<ThemeCubit>();
+  }
+}
+
+/// Sama seperti [registerThemeCubit]/[TestThemeCubit] tapi untuk
+/// NotificationPrefsCubit.toggle() yang juga menulis ke secure storage
+/// lebih dulu sebelum emit.
+TestNotificationPrefsCubit registerNotificationPrefsCubit({bool enabled = true}) {
+  if (sl.isRegistered<NotificationPrefsCubit>()) {
+    sl.unregister<NotificationPrefsCubit>();
+  }
+  final cubit = TestNotificationPrefsCubit(enabled);
+  sl.registerSingleton<NotificationPrefsCubit>(cubit);
+  return cubit;
+}
+
+class TestNotificationPrefsCubit extends NotificationPrefsCubit {
+  TestNotificationPrefsCubit(bool initial) {
+    emit(initial);
+  }
+
+  void setForTest(bool enabled) => emit(enabled);
+
+  /// Override (bukan cuma tambahan seperti [setForTest]) supaya interaksi
+  /// tap sungguhan di widget test (mis. tap Switch yang memanggil
+  /// `cubit.toggle(value)`) tetap bekerja tanpa menyentuh secure storage.
+  @override
+  Future<void> toggle(bool enabled) async => emit(enabled);
+}
+
+void unregisterNotificationPrefsCubit() {
+  if (sl.isRegistered<NotificationPrefsCubit>()) {
+    sl.unregister<NotificationPrefsCubit>();
+  }
+}
+
+class _StubEcoTipRepository implements EcoTipRepository {
+  @override
+  Future<Either<Failure, List<EcoTipEntity>>> getTips() async =>
+      const Right([]);
+  @override
+  Future<Either<Failure, List<EcoTipEntity>>> getAdminTips() async =>
+      const Right([]);
+  @override
+  Future<Either<Failure, EcoTipEntity>> createTip({
+    required String title,
+    required String description,
+    required int sortOrder,
+    required bool isActive,
+  }) async =>
+      throw UnimplementedError();
+  @override
+  Future<Either<Failure, EcoTipEntity>> updateTip({
+    required int id,
+    required String title,
+    required String description,
+    required int sortOrder,
+    required bool isActive,
+  }) async =>
+      throw UnimplementedError();
+  @override
+  Future<Either<Failure, void>> deleteTip(int id) async =>
+      throw UnimplementedError();
+}
+
+class _StubHistoryRepository implements HistoryRepository {
+  @override
+  Future<Either<Failure, HistoryEntity>> getHistory({
+    required String period,
+    String? date,
+  }) async =>
+      throw UnimplementedError();
+  @override
+  Future<Either<Failure, HistoryRecapEntity>> fetchRecap({
+    required String period,
+    required String vehicleId,
+    String? startDate,
+    String? endDate,
+  }) async =>
+      throw UnimplementedError();
+  @override
+  Future<Either<Failure, bool>> deleteVehicle({required int vehicleId}) async =>
+      throw UnimplementedError();
+  @override
+  Future<Either<Failure, TripHistoryPageEntity>> getTripList({
+    required int page,
+    required int perPage,
+    required String sort,
+    String? vehicleId,
+    String? startDate,
+    String? endDate,
+    String? query,
+  }) async =>
+      const Right(TripHistoryPageEntity.empty);
+  @override
+  Future<Either<Failure, VehicleEmissionSummaryEntity>>
+      getVehicleEmissionSummary({
+    String? vehicleId,
+    String? startDate,
+    String? endDate,
+  }) async =>
+      const Right(VehicleEmissionSummaryEntity.empty);
+}
+
+class _StubNotificationRepository implements NotificationRepository {
+  @override
+  Future<Either<Failure, List<NotificationEntity>>> getNotifications() async =>
+      const Right([]);
+  @override
+  Future<Either<Failure, int>> getUnreadCount() async => const Right(0);
+  @override
+  Future<Either<Failure, Unit>> markAsRead(int id) async => const Right(unit);
+  @override
+  Future<Either<Failure, Unit>> markAllAsRead() async => const Right(unit);
+}
+
+class _StubProfileRepository implements ProfileRepository {
+  @override
+  Future<Either<Failure, UserEntity>> updateProfile({
+    required String name,
+    XFile? photo,
+    String? phone,
+    String? dateOfBirth,
+    String? gender,
+    String? address,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, AboutAppData>> getAbout() async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, LoginActivityEntity?>> getMyLoginActivity() async =>
+      const Right(null);
+}
+
+/// Registrasi usecase profil (update/about/login activity) yang butuh
+/// GetIt - dipakai widget test untuk DesktopProfileDashboard/ProfileWidget/
+/// EditProfileWidget supaya tidak melempar "not registered".
+void registerProfileUseCaseStubs() {
+  if (sl.isRegistered<UpdateProfileUsecase>()) {
+    sl.unregister<UpdateProfileUsecase>();
+  }
+  sl.registerFactory<UpdateProfileUsecase>(
+    () => UpdateProfileUsecase(_StubProfileRepository()),
+  );
+
+  if (sl.isRegistered<GetAboutUsecase>()) {
+    sl.unregister<GetAboutUsecase>();
+  }
+  sl.registerFactory<GetAboutUsecase>(
+    () => GetAboutUsecase(repository: _StubProfileRepository()),
+  );
+
+  if (sl.isRegistered<GetMyLoginActivityUseCase>()) {
+    sl.unregister<GetMyLoginActivityUseCase>();
+  }
+  sl.registerFactory<GetMyLoginActivityUseCase>(
+    () => GetMyLoginActivityUseCase(_StubProfileRepository()),
+  );
+}
+
+void unregisterProfileUseCaseStubs() {
+  if (sl.isRegistered<UpdateProfileUsecase>()) {
+    sl.unregister<UpdateProfileUsecase>();
+  }
+  if (sl.isRegistered<GetAboutUsecase>()) {
+    sl.unregister<GetAboutUsecase>();
+  }
+  if (sl.isRegistered<GetMyLoginActivityUseCase>()) {
+    sl.unregister<GetMyLoginActivityUseCase>();
+  }
+}
+
+/// Beberapa widget header (carousel tips ramah lingkungan, lonceng
+/// notifikasi) memanggil use case-nya sendiri lewat GetIt saat initState -
+/// tanpa registrasi stub ini, widget test yang merender layar Beranda/
+/// Riwayat/Pengukuran Emisi (tempat widget-widget itu dipasang) akan gagal
+/// dengan "Object/factory ... is not registered".
+void registerHeaderWidgetUseCaseStubs() {
+  if (sl.isRegistered<GetEcoTipsUseCase>()) {
+    sl.unregister<GetEcoTipsUseCase>();
+  }
+  sl.registerFactory<GetEcoTipsUseCase>(
+    () => GetEcoTipsUseCase(_StubEcoTipRepository()),
+  );
+
+  if (sl.isRegistered<GetUnreadNotificationCountUseCase>()) {
+    sl.unregister<GetUnreadNotificationCountUseCase>();
+  }
+  sl.registerFactory<GetUnreadNotificationCountUseCase>(
+    () => GetUnreadNotificationCountUseCase(_StubNotificationRepository()),
+  );
+
+  if (sl.isRegistered<NotificationBadgeController>()) {
+    sl.unregister<NotificationBadgeController>();
+  }
+  sl.registerLazySingleton<NotificationBadgeController>(
+    () => NotificationBadgeController(),
+  );
+
+  // ProfileHeaderButton (bagian dari AppHeaderBar) mendengarkan sinyal
+  // global ini sejak initState untuk menarik ulang avatar/nama kalau
+  // profil diedit di tempat lain - perlu didaftarkan di sini juga supaya
+  // widget test yang memakai AppHeaderBar tidak melempar "not registered".
+  if (sl.isRegistered<ProfileRefreshController>()) {
+    sl.unregister<ProfileRefreshController>();
+  }
+  sl.registerLazySingleton<ProfileRefreshController>(
+    () => ProfileRefreshController(),
+  );
+
+  if (sl.isRegistered<GetNotificationsUseCase>()) {
+    sl.unregister<GetNotificationsUseCase>();
+  }
+  sl.registerFactory<GetNotificationsUseCase>(
+    () => GetNotificationsUseCase(_StubNotificationRepository()),
+  );
+
+  if (sl.isRegistered<GetTripListUseCase>()) {
+    sl.unregister<GetTripListUseCase>();
+  }
+  sl.registerFactory<GetTripListUseCase>(
+    () => GetTripListUseCase(_StubHistoryRepository()),
+  );
+
+  if (sl.isRegistered<GetVehicleEmissionSummaryUseCase>()) {
+    sl.unregister<GetVehicleEmissionSummaryUseCase>();
+  }
+  sl.registerFactory<GetVehicleEmissionSummaryUseCase>(
+    () => GetVehicleEmissionSummaryUseCase(_StubHistoryRepository()),
+  );
+}
+
+void unregisterHeaderWidgetUseCaseStubs() {
+  if (sl.isRegistered<GetEcoTipsUseCase>()) {
+    sl.unregister<GetEcoTipsUseCase>();
+  }
+  if (sl.isRegistered<GetUnreadNotificationCountUseCase>()) {
+    sl.unregister<GetUnreadNotificationCountUseCase>();
+  }
+  if (sl.isRegistered<GetNotificationsUseCase>()) {
+    sl.unregister<GetNotificationsUseCase>();
+  }
+  if (sl.isRegistered<GetTripListUseCase>()) {
+    sl.unregister<GetTripListUseCase>();
+  }
+  if (sl.isRegistered<GetVehicleEmissionSummaryUseCase>()) {
+    sl.unregister<GetVehicleEmissionSummaryUseCase>();
+  }
+  if (sl.isRegistered<NotificationBadgeController>()) {
+    sl.unregister<NotificationBadgeController>();
+  }
+  if (sl.isRegistered<ProfileRefreshController>()) {
+    sl.unregister<ProfileRefreshController>();
   }
 }
 

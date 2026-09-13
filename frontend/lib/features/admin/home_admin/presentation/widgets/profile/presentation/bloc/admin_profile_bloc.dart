@@ -35,7 +35,7 @@ class AdminProfileBloc extends Bloc<AdminProfileEvent, AdminProfileState> {
             final response = await updateProfileUsecase.call(
               UpdateProfileParam(
                 name: value.name,
-                photoPath: value.photoPath,
+                photo: value.photo,
               ),
             );
 

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 class LabeledTextformfield extends StatelessWidget {
@@ -11,6 +12,7 @@ class LabeledTextformfield extends StatelessWidget {
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
   final Function(String)? onChange;
+  final List<TextInputFormatter>? inputFormatters;
 
   const LabeledTextformfield(
       {super.key,
@@ -23,7 +25,8 @@ class LabeledTextformfield extends StatelessWidget {
       this.labelStyle,
       this.keyboardType,
       this.validator,
-      this.onChange});
+      this.onChange,
+      this.inputFormatters});
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +46,7 @@ class LabeledTextformfield extends StatelessWidget {
           obscureText: obscure ?? false,
           validator: validator,
           onChanged: onChange,
+          inputFormatters: inputFormatters,
           decoration: InputDecoration(
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),

@@ -93,7 +93,9 @@ class _TrackingWidgetState extends State<TrackingWidget> {
         return Container(
           color: ThemeCubit.isDarkActive ? colorBlackSolid : Colors.white,
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            // Margin kiri-kanan disamakan dengan area peta & header di
+            // atasnya (28), vertikal tetap 16.
+            padding: const EdgeInsets.fromLTRB(28, 16, 28, 16),
             children: [
               _buildStatsCard(trackingData),
               const SizedBox(height: 24),
@@ -153,7 +155,7 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                 'Emisi Hari Ini',
                 style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    fontSize: 16,
+                    fontSize: 18,
                     color: ThemeCubit.isDarkActive
                         ? Colors.white
                         : const Color(0xFF1E232C)),
@@ -301,7 +303,7 @@ class _TrackingWidgetState extends State<TrackingWidget> {
               children: [
                 Text(label,
                     style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: labelColor)),
                 const SizedBox(height: 2),
@@ -309,12 +311,12 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                   value,
                   style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      fontSize: 15,
+                      fontSize: 17,
                       color: ThemeCubit.isDarkActive
                           ? Colors.white
                           : const Color(0xFF1E232C)),
                 ),
-                Text(subtitle, style: styleTextGrey(fontSize: 12)),
+                Text(subtitle, style: styleTextGrey(fontSize: 14)),
               ],
             ),
           ),
@@ -378,7 +380,7 @@ class _TrackingWidgetState extends State<TrackingWidget> {
               child: Text(
                 trackingData.trafficCondition ?? 'Tidak Macet',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: _trafficColor(trackingData.trafficCondition),
                 ),
@@ -410,13 +412,13 @@ class _TrackingWidgetState extends State<TrackingWidget> {
         Text(value,
             style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 18,
+                fontSize: 20,
                 color: ThemeCubit.isDarkActive
                     ? Colors.white
                     : const Color(0xFF1E232C))),
         Text(label,
-            style: styleTextGrey(fontSize: 12), textAlign: TextAlign.center),
-        Text(unit, style: styleTextGrey(fontSize: 10)),
+            style: styleTextGrey(fontSize: 14), textAlign: TextAlign.center),
+        Text(unit, style: styleTextGrey(fontSize: 12)),
       ],
     );
   }
@@ -426,9 +428,9 @@ class _TrackingWidgetState extends State<TrackingWidget> {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Text(main, style: styleTextGrey(fontSize: 12)),
-        Text(sub, style: styleTextGrey(fontSize: 8)),
-        if (suffix != null) Text(suffix, style: styleTextGrey(fontSize: 12)),
+        Text(main, style: styleTextGrey(fontSize: 14)),
+        Text(sub, style: styleTextGrey(fontSize: 10)),
+        if (suffix != null) Text(suffix, style: styleTextGrey(fontSize: 14)),
       ],
     );
   }
@@ -461,9 +463,9 @@ class _TrackingWidgetState extends State<TrackingWidget> {
           const SizedBox(height: 8),
           Text(value,
               style: TextStyle(
-                  fontWeight: FontWeight.bold, fontSize: 18, color: color)),
+                  fontWeight: FontWeight.bold, fontSize: 20, color: color)),
           gasLabel,
-          Text('g/hari', style: styleTextGrey(fontSize: 11)),
+          Text('g/hari', style: styleTextGrey(fontSize: 13)),
         ],
       ),
     );
@@ -499,13 +501,13 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                         gpsReady ? 'GPS Aktif' : 'Mencari GPS',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
-                          fontSize: 13,
+                          fontSize: 15,
                           color: gpsReady ? colorSuccess : idleGrey,
                         ),
                       ),
                       Text(
                         gpsReady ? 'Akurasi tinggi' : 'Menunggu sinyal...',
-                        style: styleTextGrey(fontSize: 11),
+                        style: styleTextGrey(fontSize: 13),
                       ),
                     ],
                   ),
@@ -535,12 +537,12 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                         'Kendaraan Terhubung',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
-                          fontSize: 13,
+                          fontSize: 15,
                           color: gpsReady ? kPrimaryColor : idleGrey,
                         ),
                       ),
                       Text('Siap memantau emisi',
-                          style: styleTextGrey(fontSize: 11)),
+                          style: styleTextGrey(fontSize: 13)),
                     ],
                   ),
                 ),
@@ -581,7 +583,7 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                 const SizedBox(height: 2),
                 Text(
                   _insightDescription,
-                  style: styleTextGrey(fontSize: 12),
+                  style: styleTextGrey(fontSize: 14),
                 ),
               ],
             ),

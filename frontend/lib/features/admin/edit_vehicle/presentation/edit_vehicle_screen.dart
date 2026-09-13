@@ -1,4 +1,6 @@
 import 'package:dotted_border/dotted_border.dart';
+import 'package:flutter/services.dart';
+import 'package:smart_emission_tracker/core/utils/image_file_validator.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/widgets/section_widget.dart';
 import 'package:smart_emission_tracker/features/admin/edit_vehicle/presentation/bloc/edit_vehicle_bloc.dart';
 import 'package:smart_emission_tracker/features/admin/edit_vehicle/presentation/bloc/edit_vehicle_event.dart';
@@ -160,13 +162,19 @@ class _EditVehicleScreenState extends State<EditVehicleScreen> {
                                         );
 
                                         if (image != null) {
-                                          if (!CommonUtils.isFileSizeValid(
-                                              await image.length())) {
+                                          // Validasi ukuran (maks 1MB),
+                                          // ekstensi (JPG/PNG saja), DAN
+                                          // isi byte file sungguhan (magic
+                                          // number) - sebelumnya di sini
+                                          // cuma dicek ukurannya saja (dan
+                                          // batasnya beda sendiri, 5MB).
+                                          final error = await ImageFileValidator
+                                              .validate(image);
+                                          if (error != null) {
                                             if (context.mounted) {
                                               CommonUtils.showSnackbar(
                                                 context: context,
-                                                content:
-                                                    'Ukuran gambar maksimal 5MB',
+                                                content: error,
                                                 bgColor: colorDanger,
                                               );
                                             }
@@ -415,13 +423,21 @@ class _EditVehicleScreenState extends State<EditVehicleScreen> {
                                   children: TextFormField(
                                     controller: _ccCtr,
                                     keyboardType: TextInputType.number,
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.digitsOnly,
+                                      LengthLimitingTextInputFormatter(5),
+                                    ],
                                     style: styleTextBlack(),
                                     validator: (value) {
                                       if (value == null || value.isEmpty) {
                                         return 'field ini harus diisi';
                                       }
-                                      if (int.tryParse(value) == null) {
+                                      final cc = int.tryParse(value);
+                                      if (cc == null) {
                                         return 'hanya boleh menerima angka';
+                                      }
+                                      if (cc <= 0 || cc > 10000) {
+                                        return 'Kapasitas mesin tidak wajar (1-10000 cc)';
                                       }
                                       return null;
                                     },

@@ -17,7 +17,7 @@ use Laravel\Sanctum\HasApiTokens;
 // assignment atribut langsung ($user->role = ...; $user->save();) - lihat
 // AuthController::register()/login() (social) dan
 // AdminController::updateUserRole().
-#[Fillable(['name', 'email', 'password', 'user_name', 'provider', 'provider_id', 'photo'])]
+#[Fillable(['name', 'email', 'password', 'user_name', 'provider', 'provider_id', 'photo', 'phone', 'date_of_birth', 'gender', 'address'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -43,6 +43,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'date_of_birth' => 'date',
+            'password_changed_at' => 'datetime',
         ];
     }
 

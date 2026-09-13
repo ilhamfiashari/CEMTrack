@@ -4,6 +4,7 @@ import 'package:smart_emission_tracker/features/admin/about/presentation/bloc/ab
 import 'package:smart_emission_tracker/features/admin/edit_vehicle/presentation/bloc/edit_vehicle_bloc.dart';
 import 'package:smart_emission_tracker/features/admin/edit_vehicle/presentation/edit_vehicle_screen.dart';
 import 'package:smart_emission_tracker/features/admin/emission_insight/presentation/emission_insight_screen.dart';
+import 'package:smart_emission_tracker/features/admin/eco_tips/presentation/eco_tips_screen.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_bloc.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/home_admin_screen.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/bloc/admin_profile_bloc.dart';
@@ -95,6 +96,7 @@ class Routes {
   static const editQuestions = '/admin/questions/edit';
   static const editVehicle = '/admin/edit-vehicle';
   static const emissionInsight = '/admin/emission-insight';
+  static const ecoTips = '/admin/eco-tips';
 }
 
 /// Konfigurasi router untuk seluruh aplikasi.
@@ -180,10 +182,22 @@ final routes = GoRouter(
       GoRoute(
         path: Routes.home,
         builder: (context, state) {
+          // Tautan langsung untuk setiap menu Home, berguna di web saat
+          // halaman dibuka ulang atau dibagikan tanpa membawa `extra`.
+          final tab = state.uri.queryParameters['tab'];
+          final tabIndex = switch (tab) {
+            'dashboard' => 0,
+            'pengukuran' => 1,
+            'riwayat' => 2,
+            'statistik' => 3,
+            'kendaraan' => 4,
+            'profil' => 5,
+            'pengaturan' => 6,
+            _ => state.extra as int? ?? 0,
+          };
           return BlocProvider(
             create: (context) => sl<AuthBloc>(),
-            child: _themed(
-                () => HomeScreen(initialIndex: state.extra as int? ?? 0)),
+            child: _themed(() => HomeScreen(initialIndex: tabIndex)),
           );
         },
       ),
@@ -329,6 +343,12 @@ final routes = GoRouter(
         path: Routes.emissionInsight,
         builder: (context, state) {
           return _themed(() => const EmissionInsightScreen());
+        },
+      ),
+      GoRoute(
+        path: Routes.ecoTips,
+        builder: (context, state) {
+          return _themed(() => const EcoTipsScreen());
         },
       ),
     ]);

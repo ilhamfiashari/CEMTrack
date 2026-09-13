@@ -14,11 +14,12 @@ import 'package:smart_emission_tracker/features/home/dashboard/domain/usecases/s
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc/dashboard_event.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/services/tracking_foreground_service.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/services/tracking_web_notification.dart';
-import 'package:smart_emission_tracker/features/home/notification/domain/usecases/get_unread_notification_count_usecase.dart';
-import 'package:smart_emission_tracker/features/home/notification/presentation/notification_screen.dart';
 
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/widgets/header_widget.dart';
+import 'package:smart_emission_tracker/features/home/dashboard/presentation/widgets/desktop_measurement_dashboard.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/widgets/tracking_widget.dart';
+import 'package:smart_emission_tracker/features/add_vehicle/presentation/bloc/add_vehicle_bloc.dart';
+import 'package:smart_emission_tracker/features/add_vehicle/presentation/widgets/vehicle_picker_bottom_sheet.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 import 'bloc/dashboard_bloc.dart';
@@ -26,8 +27,15 @@ import 'bloc/dashboard_state.dart';
 
 class DashboardWidget extends StatefulWidget {
   final VoidCallback? onHistoryTap;
+  final VoidCallback? onProfileTap;
+  final VoidCallback? onVehiclesTap;
 
-  const DashboardWidget({super.key, this.onHistoryTap});
+  const DashboardWidget({
+    super.key,
+    this.onHistoryTap,
+    this.onProfileTap,
+    this.onVehiclesTap,
+  });
 
   @override
   State<DashboardWidget> createState() => _DashboardWidgetState();
@@ -47,7 +55,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   // berjalan, kamera tetap mempertahankan zoom yang sedang dipakai (lihat
   // _moveCamera tanpa parameter zoom di listener posisi) - ini cuma
   // memengaruhi framing AWAL, bukan memaksa tetap di zoom ini terus.
-  static const double _followZoom = 16;
+  static const double _followZoom = 14;
 
   // flutter_map: peta digambar sebagai widget Flutter biasa (bukan iframe
   // atau platform-view seperti flutter_osm_plugin/Google Maps di web),
@@ -108,7 +116,11 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   bool _isGpsOn = false;
   bool _isLocationAcquired = false;
   StreamSubscription<ServiceStatus>? _serviceStatusStream;
-  int _unreadNotificationCount = 0;
+  // Bell notifikasi (NotificationBellButton) mengambil jumlah belum
+  // dibacanya sendiri - counter ini cuma dinaikkan supaya widget tahu kapan
+  // harus menarik ulang datanya (mis. setelah trip baru selesai dan
+  // notifikasi baru otomatis dibuat).
+  int _notificationRefreshToken = 0;
 
   @override
   void initState() {
@@ -124,8 +136,6 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkLocationService();
     });
-
-    _refreshUnreadNotificationCount();
   }
 
   void _updateCarMarker(Position position) {
@@ -169,19 +179,49 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     }
   }
 
-  /// Ambil ulang jumlah notifikasi yang belum dibaca dari backend - dipanggil
-  /// saat layar pertama dibuka, setelah selesai pengukuran (notifikasi baru
-  /// otomatis dibuat), dan setelah kembali dari halaman Notifikasi (ada yang
-  /// mungkin baru ditandai terbaca di sana).
-  Future<void> _refreshUnreadNotificationCount() async {
-    final result =
-        await sl<GetUnreadNotificationCountUseCase>().call(NoParams());
+  /// Memaksa [NotificationBellButton] menarik ulang badge-nya - dipanggil
+  /// setelah selesai pengukuran (notifikasi baru otomatis dibuat) dan
+  /// setelah kembali dari halaman Notifikasi (ada yang mungkin baru ditandai
+  /// terbaca di sana).
+  void _bumpNotificationRefreshToken() {
     if (!mounted) return;
+    setState(() => _notificationRefreshToken++);
+  }
 
-    result.fold(
-      (_) => null,
-      (count) => setState(() => _unreadNotificationCount = count),
+  /// Desktop memakai pemilih kendaraan yang sama dengan tampilan mobile.
+  /// Dengan begitu faktor emisi selalu dihitung dari kendaraan nyata yang
+  /// dipilih pengguna sebelum GPS tracking dimulai.
+  Future<void> _startTrackingWithVehicle() async {
+    if (!_isLocationAcquired || !_isMapReady) {
+      CommonUtils.showSnackbar(
+        context: context,
+        content: 'Mohon tunggu lokasi GPS dan peta siap.',
+        bgColor: Colors.orange,
+      );
+      return;
+    }
+
+    final bloc = sl<AddVehicleBloc>();
+    final selectedVehicle = await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => BlocProvider.value(
+        value: bloc,
+        child: VehiclePickerBottomSheet(
+          onVehicleSelected: (vehicle) {
+            context.read<DashboardBloc>().add(
+                  DashboardEvent.setSelectedVehicle(vehicle: vehicle),
+                );
+            Navigator.of(sheetContext).pop(vehicle);
+          },
+        ),
+      ),
     );
+
+    if (!mounted || selectedVehicle == null) return;
+    _handleStatusChanged('tracking');
   }
 
   @override
@@ -562,9 +602,9 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     if (kIsWeb) return null;
     try {
       final placemarks = await geocoding.Geocoding().placemarkFromCoordinates(
-            position.latitude,
-            position.longitude,
-          );
+        position.latitude,
+        position.longitude,
+      );
       if (placemarks.isEmpty) return null;
 
       final p = placemarks.first;
@@ -734,7 +774,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
             // Pengukuran baru saja tersimpan di backend, yang otomatis
             // membuat satu notifikasi baru yang belum dibaca - tarik ulang
             // hitungannya supaya badge di lonceng langsung ter-update.
-            _refreshUnreadNotificationCount();
+            _bumpNotificationRefreshToken();
 
             CommonUtils.showSnackbar(
               context: context,
@@ -772,24 +812,55 @@ class _DashboardWidgetState extends State<DashboardWidget> {
           }
         },
         builder: (context, state) {
+          if (MediaQuery.sizeOf(context).width >= 1024) {
+            return DesktopMeasurementDashboard(
+              state: state,
+              mapController: _mapController,
+              markers: _markers,
+              polylines: _polylines,
+              isMapReady: _isMapReady,
+              isLocationAcquired: _isLocationAcquired,
+              status: _currentStatus,
+              onLocate: _goToCurrentLocation,
+              onShowRoute: _showRoute,
+              onPrimaryAction: () {
+                if (_currentStatus == 'idle') {
+                  _startTrackingWithVehicle();
+                } else if (_currentStatus == 'tracking') {
+                  _handleStatusChanged('stopping');
+                }
+              },
+              onMapReady: () {
+                if (!mounted) return;
+                setState(() => _isMapReady = true);
+                final position = _lastPosition;
+                if (position != null) {
+                  _updateCarMarker(position);
+                  _moveCamera(
+                    LatLng(position.latitude, position.longitude),
+                    zoom: _followZoom,
+                  );
+                }
+              },
+              notificationRefreshToken: _notificationRefreshToken,
+              onProfileTap: widget.onProfileTap ?? () {},
+              onHistoryTap: widget.onHistoryTap ?? () {},
+              onVehiclesTap: widget.onVehiclesTap ?? () {},
+            );
+          }
+
           return Column(
             children: [
               HeaderWidget(
-                unreadNotificationCount: _unreadNotificationCount,
-                onNotificationTap: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const NotificationScreen(),
-                    ),
-                  );
-                  // Bisa jadi ada notifikasi yang ditandai terbaca selama
-                  // di halaman Notifikasi - sinkronkan ulang badge-nya.
-                  _refreshUnreadNotificationCount();
-                },
+                notificationRefreshToken: _notificationRefreshToken,
+                onProfileTap: widget.onProfileTap ?? () {},
+                onHistoryTap: widget.onHistoryTap ?? () {},
+                onVehiclesTap: widget.onVehiclesTap ?? () {},
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  // Disamakan dengan margin kiri-kanan header di atas (28).
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
                   child: Container(
                     // Sebelumnya cuma ClipRRect tanpa border eksplisit, jadi
                     // sudut membulat map nyaris tidak terlihat batasnya.
@@ -817,6 +888,15 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                               initialZoom: _initialZoom,
                               minZoom: _minZoom,
                               maxZoom: _maxZoom,
+                              // Gestur sentuh/scroll (drag, pinch, scroll-
+                              // wheel/trackpad) sengaja dimatikan - peta
+                              // sering ikut bergeser tak sengaja waktu
+                              // pengguna scroll 2 jari di trackpad. Zoom
+                              // tetap bisa lewat tombol +/- (_changeMapZoom)
+                              // yang menggerakkan _mapController langsung.
+                              interactionOptions: const InteractionOptions(
+                                flags: InteractiveFlag.none,
+                              ),
                               onMapReady: () {
                                 if (!mounted) return;
                                 setState(() => _isMapReady = true);
@@ -891,12 +971,12 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                                           Text(
                                             'Menunggu lokasi GPS...',
                                             style: TextStyle(
-                                                fontSize: 12, color: textColor),
+                                                fontSize: 14, color: textColor),
                                           ),
                                           const SizedBox(height: 4),
                                           Text(
                                             'Pastikan izin lokasi sudah diaktifkan',
-                                            style: styleTextGrey(fontSize: 11),
+                                            style: styleTextGrey(fontSize: 13),
                                           ),
                                         ],
                                       ),

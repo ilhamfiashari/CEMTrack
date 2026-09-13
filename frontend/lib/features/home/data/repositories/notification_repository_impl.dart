@@ -55,6 +55,16 @@ class NotificationRepositoryImpl implements NotificationRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, Unit>> markAllAsRead() async {
+    try {
+      await remoteDataSource.markAllAsRead();
+      return const Right(unit);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
   /// Backend mengirim timestamp dalam UTC (bersuffix "Z") - dikonversi ke
   /// waktu lokal perangkat di sini supaya jam yang ditampilkan (mis. lewat
   /// DateFormat) sesuai WIB, bukan jam UTC mentah.

@@ -20,6 +20,9 @@ class CommonConstants {
   /// Kunci untuk menyimpan preferensi mode tampilan (dark/light/system).
   static const themeMode = 'themeMode';
 
+  /// Kunci untuk menyimpan preferensi aktif/nonaktif notifikasi perjalanan.
+  static const notificationPrefEnabled = 'notificationPrefEnabled';
+
   /// Kunci untuk menyimpan email pengguna.
   static const email = 'email';
 

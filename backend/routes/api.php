@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AboutController;
 use App\Http\Controllers\Api\AdminVehicleController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChemTrackingController;
+use App\Http\Controllers\Api\EcoTipController;
 use App\Http\Controllers\Api\EmissionInsightController;
 use App\Http\Controllers\Api\GeocodingController;
 use App\Http\Controllers\Api\NotificationController;
@@ -67,6 +68,7 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
     // itu di perangkat lain, bukan cuma di sesi yang sudah dibajak.
     Route::post('/update-password', [AuthController::class, 'updatePassword'])
         ->middleware('throttle:5,1,update-password');
+    Route::get('/login-logs/me', [AuthController::class, 'myLoginLog']);
 
     // Menyimpan trip memicu reverse-geocoding ke layanan eksternal
     // (Nominatim) yang punya batas pemakaiannya sendiri - jangan biarkan
@@ -74,6 +76,8 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
     Route::post('/chem-track', [ChemTrackingController::class, 'store'])
         ->middleware('throttle:20,1,chem-track-store');
     Route::get('/chem-track/{id}', [ChemTrackingController::class, 'showDetail']);
+    Route::get('/trips', [ChemTrackingController::class, 'tripList']);
+    Route::get('/vehicle-emission-summary', [ChemTrackingController::class, 'vehicleEmissionSummary']);
     Route::get('/history', [ChemTrackingController::class, 'history']);
     Route::get('/daily-recap', [ChemTrackingController::class, 'dailyRecap']);
     Route::post('/vehicle-history-summary', [ChemTrackingController::class, 'getVehicleHistorySummary']);
@@ -91,6 +95,7 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
         ->middleware('throttle:20,1,geocode');
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+    Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead']);
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead']);
 
     Route::get('/vehicles', [VehicleController::class, 'index']);
@@ -106,6 +111,7 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
 
     Route::get('/about', [AboutController::class, 'index']);
     Route::get('/emission-insight', [EmissionInsightController::class, 'index']);
+    Route::get('/eco-tips', [EcoTipController::class, 'index']);
 
     Route::get('/question', [QuestionController::class, 'index']);
     // editQuestion/deleteQuestion sengaja TETAP di path '/question' (bukan
@@ -162,6 +168,11 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
 
         Route::post('/about', [AboutController::class, 'store']);
         Route::post('/emission-insight', [EmissionInsightController::class, 'store']);
+
+        Route::get('/eco-tips', [EcoTipController::class, 'adminIndex']);
+        Route::post('/eco-tips', [EcoTipController::class, 'store']);
+        Route::put('/eco-tips/{id}', [EcoTipController::class, 'update']);
+        Route::delete('/eco-tips/{id}', [EcoTipController::class, 'destroy']);
 
         Route::post('/question', [QuestionController::class, 'store']);
         Route::post('/question/edit-position', [QuestionController::class, 'editPosition']);

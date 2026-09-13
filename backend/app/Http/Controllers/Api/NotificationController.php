@@ -79,4 +79,20 @@ class NotificationController extends Controller
             'data' => $tracking,
         ]);
     }
+
+    /**
+     * Tandai seluruh notifikasi milik pengguna sebagai sudah dibaca sekaligus
+     * (dipakai tombol "Tandai semua sudah dibaca" di panel notifikasi).
+     */
+    public function markAllRead(Request $request)
+    {
+        $request->user()
+            ->chemTrackings()
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        return response()->json([
+            'message' => 'All notifications marked as read.',
+        ]);
+    }
 }

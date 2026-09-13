@@ -61,10 +61,17 @@ class WidgetElevatedButton extends StatelessWidget {
                           child: prefix,
                         )
                       : const SizedBox.shrink(),
-                  Text(
-                    label,
-                    style:
-                        labelStyle ?? styleTextBlack(weight: FontWeight.w700),
+                  // Flexible+ellipsis - label panjang (mis. "Buka di Google
+                  // Maps") sebelumnya bisa overflow di tombol sempit (mis.
+                  // popup di HP), bukan menyusut/terpotong rapi.
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: labelStyle ??
+                          styleTextBlack(weight: FontWeight.w700),
+                    ),
                   ),
                 ],
               ),

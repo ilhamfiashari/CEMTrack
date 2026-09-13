@@ -103,7 +103,7 @@ class AdminVehicleController extends Controller
 
         $validator = Validator::make($request->all(), [
             'vehicle_name' => 'required|string|max:255',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'fuel_type' => 'required|in:Bensin,Solar',
             'year' => 'required|integer|min:1900|max:' . (date('Y') + 1),
             'engine_capacity' => 'required|integer|min:1',
@@ -128,9 +128,11 @@ class AdminVehicleController extends Controller
 
         if ($request->hasFile('photo')) {
             $path = $request->file('photo')->store('vehicles', 'public');
-            $data['photo'] = Storage::url($path);
+            // Path relatif, bukan Storage::url() - lihat komentar di
+            // VehicleController::store().
+            $data['photo'] = '/storage/' . $path;
         }
-        
+
         $vehicle->update($data);
 
         return response()->json([

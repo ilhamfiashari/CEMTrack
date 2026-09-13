@@ -372,7 +372,7 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
           context.pop();
           return;
         }
-        context.go(Routes.home, extra: index);
+        context.go(Routes.home, extra: index == 0 ? 0 : index + 1);
       },
       items: const [
         BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Home'),

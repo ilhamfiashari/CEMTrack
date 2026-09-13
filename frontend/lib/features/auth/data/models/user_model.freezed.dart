@@ -24,6 +24,16 @@ mixin _$UserModel {
   String? get imageUrl;
   @JsonKey(name: 'is_active', fromJson: _isActiveFromJson)
   bool get isActive;
+  String? get phone;
+  @JsonKey(name: 'date_of_birth')
+  DateTime? get dateOfBirth;
+  String? get gender;
+  String? get address;
+  String? get provider;
+  @JsonKey(name: 'created_at')
+  DateTime? get createdAt;
+  @JsonKey(name: 'password_changed_at')
+  DateTime? get passwordChangedAt;
 
   /// Create a copy of UserModel
   /// with the given fields replaced by the non-null parameter values.
@@ -49,17 +59,42 @@ mixin _$UserModel {
             (identical(other.imageUrl, imageUrl) ||
                 other.imageUrl == imageUrl) &&
             (identical(other.isActive, isActive) ||
-                other.isActive == isActive));
+                other.isActive == isActive) &&
+            (identical(other.phone, phone) || other.phone == phone) &&
+            (identical(other.dateOfBirth, dateOfBirth) ||
+                other.dateOfBirth == dateOfBirth) &&
+            (identical(other.gender, gender) || other.gender == gender) &&
+            (identical(other.address, address) || other.address == address) &&
+            (identical(other.provider, provider) ||
+                other.provider == provider) &&
+            (identical(other.createdAt, createdAt) ||
+                other.createdAt == createdAt) &&
+            (identical(other.passwordChangedAt, passwordChangedAt) ||
+                other.passwordChangedAt == passwordChangedAt));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(
-      runtimeType, id, name, userName, email, role, imageUrl, isActive);
+      runtimeType,
+      id,
+      name,
+      userName,
+      email,
+      role,
+      imageUrl,
+      isActive,
+      phone,
+      dateOfBirth,
+      gender,
+      address,
+      provider,
+      createdAt,
+      passwordChangedAt);
 
   @override
   String toString() {
-    return 'UserModel(id: $id, name: $name, userName: $userName, email: $email, role: $role, imageUrl: $imageUrl, isActive: $isActive)';
+    return 'UserModel(id: $id, name: $name, userName: $userName, email: $email, role: $role, imageUrl: $imageUrl, isActive: $isActive, phone: $phone, dateOfBirth: $dateOfBirth, gender: $gender, address: $address, provider: $provider, createdAt: $createdAt, passwordChangedAt: $passwordChangedAt)';
   }
 }
 
@@ -75,7 +110,14 @@ abstract mixin class $UserModelCopyWith<$Res> {
       String email,
       String? role,
       @JsonKey(name: 'photo') String? imageUrl,
-      @JsonKey(name: 'is_active', fromJson: _isActiveFromJson) bool isActive});
+      @JsonKey(name: 'is_active', fromJson: _isActiveFromJson) bool isActive,
+      String? phone,
+      @JsonKey(name: 'date_of_birth') DateTime? dateOfBirth,
+      String? gender,
+      String? address,
+      String? provider,
+      @JsonKey(name: 'created_at') DateTime? createdAt,
+      @JsonKey(name: 'password_changed_at') DateTime? passwordChangedAt});
 }
 
 /// @nodoc
@@ -97,6 +139,13 @@ class _$UserModelCopyWithImpl<$Res> implements $UserModelCopyWith<$Res> {
     Object? role = freezed,
     Object? imageUrl = freezed,
     Object? isActive = null,
+    Object? phone = freezed,
+    Object? dateOfBirth = freezed,
+    Object? gender = freezed,
+    Object? address = freezed,
+    Object? provider = freezed,
+    Object? createdAt = freezed,
+    Object? passwordChangedAt = freezed,
   }) {
     return _then(_self.copyWith(
       id: null == id
@@ -127,6 +176,34 @@ class _$UserModelCopyWithImpl<$Res> implements $UserModelCopyWith<$Res> {
           ? _self.isActive
           : isActive // ignore: cast_nullable_to_non_nullable
               as bool,
+      phone: freezed == phone
+          ? _self.phone
+          : phone // ignore: cast_nullable_to_non_nullable
+              as String?,
+      dateOfBirth: freezed == dateOfBirth
+          ? _self.dateOfBirth
+          : dateOfBirth // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      gender: freezed == gender
+          ? _self.gender
+          : gender // ignore: cast_nullable_to_non_nullable
+              as String?,
+      address: freezed == address
+          ? _self.address
+          : address // ignore: cast_nullable_to_non_nullable
+              as String?,
+      provider: freezed == provider
+          ? _self.provider
+          : provider // ignore: cast_nullable_to_non_nullable
+              as String?,
+      createdAt: freezed == createdAt
+          ? _self.createdAt
+          : createdAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      passwordChangedAt: freezed == passwordChangedAt
+          ? _self.passwordChangedAt
+          : passwordChangedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
     ));
   }
 }
@@ -232,15 +309,35 @@ extension UserModelPatterns on UserModel {
             String? role,
             @JsonKey(name: 'photo') String? imageUrl,
             @JsonKey(name: 'is_active', fromJson: _isActiveFromJson)
-            bool isActive)?
+            bool isActive,
+            String? phone,
+            @JsonKey(name: 'date_of_birth') DateTime? dateOfBirth,
+            String? gender,
+            String? address,
+            String? provider,
+            @JsonKey(name: 'created_at') DateTime? createdAt,
+            @JsonKey(name: 'password_changed_at') DateTime? passwordChangedAt)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _UserModel() when $default != null:
-        return $default(_that.id, _that.name, _that.userName, _that.email,
-            _that.role, _that.imageUrl, _that.isActive);
+        return $default(
+            _that.id,
+            _that.name,
+            _that.userName,
+            _that.email,
+            _that.role,
+            _that.imageUrl,
+            _that.isActive,
+            _that.phone,
+            _that.dateOfBirth,
+            _that.gender,
+            _that.address,
+            _that.provider,
+            _that.createdAt,
+            _that.passwordChangedAt);
       case _:
         return orElse();
     }
@@ -269,14 +366,34 @@ extension UserModelPatterns on UserModel {
             String? role,
             @JsonKey(name: 'photo') String? imageUrl,
             @JsonKey(name: 'is_active', fromJson: _isActiveFromJson)
-            bool isActive)
+            bool isActive,
+            String? phone,
+            @JsonKey(name: 'date_of_birth') DateTime? dateOfBirth,
+            String? gender,
+            String? address,
+            String? provider,
+            @JsonKey(name: 'created_at') DateTime? createdAt,
+            @JsonKey(name: 'password_changed_at') DateTime? passwordChangedAt)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _UserModel():
-        return $default(_that.id, _that.name, _that.userName, _that.email,
-            _that.role, _that.imageUrl, _that.isActive);
+        return $default(
+            _that.id,
+            _that.name,
+            _that.userName,
+            _that.email,
+            _that.role,
+            _that.imageUrl,
+            _that.isActive,
+            _that.phone,
+            _that.dateOfBirth,
+            _that.gender,
+            _that.address,
+            _that.provider,
+            _that.createdAt,
+            _that.passwordChangedAt);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -304,14 +421,34 @@ extension UserModelPatterns on UserModel {
             String? role,
             @JsonKey(name: 'photo') String? imageUrl,
             @JsonKey(name: 'is_active', fromJson: _isActiveFromJson)
-            bool isActive)?
+            bool isActive,
+            String? phone,
+            @JsonKey(name: 'date_of_birth') DateTime? dateOfBirth,
+            String? gender,
+            String? address,
+            String? provider,
+            @JsonKey(name: 'created_at') DateTime? createdAt,
+            @JsonKey(name: 'password_changed_at') DateTime? passwordChangedAt)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _UserModel() when $default != null:
-        return $default(_that.id, _that.name, _that.userName, _that.email,
-            _that.role, _that.imageUrl, _that.isActive);
+        return $default(
+            _that.id,
+            _that.name,
+            _that.userName,
+            _that.email,
+            _that.role,
+            _that.imageUrl,
+            _that.isActive,
+            _that.phone,
+            _that.dateOfBirth,
+            _that.gender,
+            _that.address,
+            _that.provider,
+            _that.createdAt,
+            _that.passwordChangedAt);
       case _:
         return null;
     }
@@ -329,7 +466,14 @@ class _UserModel extends UserModel {
       this.role,
       @JsonKey(name: 'photo') this.imageUrl,
       @JsonKey(name: 'is_active', fromJson: _isActiveFromJson)
-      this.isActive = true})
+      this.isActive = true,
+      this.phone,
+      @JsonKey(name: 'date_of_birth') this.dateOfBirth,
+      this.gender,
+      this.address,
+      this.provider,
+      @JsonKey(name: 'created_at') this.createdAt,
+      @JsonKey(name: 'password_changed_at') this.passwordChangedAt})
       : super._();
   factory _UserModel.fromJson(Map<String, dynamic> json) =>
       _$UserModelFromJson(json);
@@ -351,6 +495,23 @@ class _UserModel extends UserModel {
   @override
   @JsonKey(name: 'is_active', fromJson: _isActiveFromJson)
   final bool isActive;
+  @override
+  final String? phone;
+  @override
+  @JsonKey(name: 'date_of_birth')
+  final DateTime? dateOfBirth;
+  @override
+  final String? gender;
+  @override
+  final String? address;
+  @override
+  final String? provider;
+  @override
+  @JsonKey(name: 'created_at')
+  final DateTime? createdAt;
+  @override
+  @JsonKey(name: 'password_changed_at')
+  final DateTime? passwordChangedAt;
 
   /// Create a copy of UserModel
   /// with the given fields replaced by the non-null parameter values.
@@ -381,17 +542,42 @@ class _UserModel extends UserModel {
             (identical(other.imageUrl, imageUrl) ||
                 other.imageUrl == imageUrl) &&
             (identical(other.isActive, isActive) ||
-                other.isActive == isActive));
+                other.isActive == isActive) &&
+            (identical(other.phone, phone) || other.phone == phone) &&
+            (identical(other.dateOfBirth, dateOfBirth) ||
+                other.dateOfBirth == dateOfBirth) &&
+            (identical(other.gender, gender) || other.gender == gender) &&
+            (identical(other.address, address) || other.address == address) &&
+            (identical(other.provider, provider) ||
+                other.provider == provider) &&
+            (identical(other.createdAt, createdAt) ||
+                other.createdAt == createdAt) &&
+            (identical(other.passwordChangedAt, passwordChangedAt) ||
+                other.passwordChangedAt == passwordChangedAt));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(
-      runtimeType, id, name, userName, email, role, imageUrl, isActive);
+      runtimeType,
+      id,
+      name,
+      userName,
+      email,
+      role,
+      imageUrl,
+      isActive,
+      phone,
+      dateOfBirth,
+      gender,
+      address,
+      provider,
+      createdAt,
+      passwordChangedAt);
 
   @override
   String toString() {
-    return 'UserModel(id: $id, name: $name, userName: $userName, email: $email, role: $role, imageUrl: $imageUrl, isActive: $isActive)';
+    return 'UserModel(id: $id, name: $name, userName: $userName, email: $email, role: $role, imageUrl: $imageUrl, isActive: $isActive, phone: $phone, dateOfBirth: $dateOfBirth, gender: $gender, address: $address, provider: $provider, createdAt: $createdAt, passwordChangedAt: $passwordChangedAt)';
   }
 }
 
@@ -410,7 +596,14 @@ abstract mixin class _$UserModelCopyWith<$Res>
       String email,
       String? role,
       @JsonKey(name: 'photo') String? imageUrl,
-      @JsonKey(name: 'is_active', fromJson: _isActiveFromJson) bool isActive});
+      @JsonKey(name: 'is_active', fromJson: _isActiveFromJson) bool isActive,
+      String? phone,
+      @JsonKey(name: 'date_of_birth') DateTime? dateOfBirth,
+      String? gender,
+      String? address,
+      String? provider,
+      @JsonKey(name: 'created_at') DateTime? createdAt,
+      @JsonKey(name: 'password_changed_at') DateTime? passwordChangedAt});
 }
 
 /// @nodoc
@@ -432,6 +625,13 @@ class __$UserModelCopyWithImpl<$Res> implements _$UserModelCopyWith<$Res> {
     Object? role = freezed,
     Object? imageUrl = freezed,
     Object? isActive = null,
+    Object? phone = freezed,
+    Object? dateOfBirth = freezed,
+    Object? gender = freezed,
+    Object? address = freezed,
+    Object? provider = freezed,
+    Object? createdAt = freezed,
+    Object? passwordChangedAt = freezed,
   }) {
     return _then(_UserModel(
       id: null == id
@@ -462,6 +662,34 @@ class __$UserModelCopyWithImpl<$Res> implements _$UserModelCopyWith<$Res> {
           ? _self.isActive
           : isActive // ignore: cast_nullable_to_non_nullable
               as bool,
+      phone: freezed == phone
+          ? _self.phone
+          : phone // ignore: cast_nullable_to_non_nullable
+              as String?,
+      dateOfBirth: freezed == dateOfBirth
+          ? _self.dateOfBirth
+          : dateOfBirth // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      gender: freezed == gender
+          ? _self.gender
+          : gender // ignore: cast_nullable_to_non_nullable
+              as String?,
+      address: freezed == address
+          ? _self.address
+          : address // ignore: cast_nullable_to_non_nullable
+              as String?,
+      provider: freezed == provider
+          ? _self.provider
+          : provider // ignore: cast_nullable_to_non_nullable
+              as String?,
+      createdAt: freezed == createdAt
+          ? _self.createdAt
+          : createdAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      passwordChangedAt: freezed == passwordChangedAt
+          ? _self.passwordChangedAt
+          : passwordChangedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
     ));
   }
 }

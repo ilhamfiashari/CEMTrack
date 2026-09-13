@@ -131,6 +131,11 @@ class VehicleRecapEntity {
   final double n2oHarian;
   final String? plateNumber;
   final String status;
+  final int? year;
+  final double? fuelConsumptionKmPerLiter;
+  // Null berarti belum ada jarak tercatat di rentang ini (bukan 0, yang
+  // bisa disalahartikan sebagai "sudah dipakai tapi emisinya nol").
+  final double? emissionPer100kmGram;
 
   const VehicleRecapEntity({
     required this.id,
@@ -143,6 +148,9 @@ class VehicleRecapEntity {
     this.photo,
     this.plateNumber,
     this.status = 'aktif',
+    this.year,
+    this.fuelConsumptionKmPerLiter,
+    this.emissionPer100kmGram,
   });
 
   bool get isActive => status.trim().toLowerCase() == 'aktif';

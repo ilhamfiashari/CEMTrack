@@ -2,6 +2,7 @@ import 'package:smart_emission_tracker/core/usecases/usecase.dart';
 import 'package:smart_emission_tracker/features/home/notification/domain/entities/notification_entity.dart';
 import 'package:smart_emission_tracker/features/home/notification/domain/usecases/get_notifications_usecase.dart';
 import 'package:smart_emission_tracker/features/home/notification/domain/usecases/mark_notification_read_usecase.dart';
+import 'package:smart_emission_tracker/features/home/notification/presentation/notification_badge_controller.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 /// Daftar notifikasi hasil pengukuran emisi (kapan mulai, kapan selesai,
@@ -57,6 +58,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
     setState(() {
       _notifications[index] = item.copyWith(isRead: true);
     });
+    // Update optimis ke badge bersama - dilihat SEMUA tab (Beranda,
+    // Pengukuran Emisi, dst.), bukan cuma layar ini, karena semuanya
+    // membaca satu NotificationBadgeController yang sama.
+    sl<NotificationBadgeController>().set(
+      _notifications.where((n) => !n.isRead).length,
+    );
 
     await sl<MarkNotificationReadUseCase>().call(item.id);
   }

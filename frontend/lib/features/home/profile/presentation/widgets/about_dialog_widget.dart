@@ -69,7 +69,7 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                                 child: Text(
                                   'Tentang Aplikasi',
                                   style: TextStyle(
-                                    fontSize: 18,
+                                    fontSize: 20,
                                     fontWeight: FontWeight.w700,
                                     color: textColor,
                                   ),
@@ -114,7 +114,7 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                                     ? kPrimaryColor.withAlpha(220)
                                     : const Color(
                                         0xFF4C35F5), // Warna ungu teks
-                                fontSize: 12,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -126,7 +126,7 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                             '${state.aboutApp?.description}',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 15,
                               color: greyColor,
                               height: 1.5,
                             ),
@@ -189,7 +189,7 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                             '${state.aboutApp?.appName}'
                             '. Semua hak dilindungi.',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 13,
                               color: isDark
                                   ? Colors.white38
                                   : const Color(0xFF9CA3AF),
@@ -249,7 +249,7 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: textColor,
                   ),
@@ -258,7 +258,7 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                 Text(
                   description,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 13,
                     color: greyColor,
                     height: 1.4,
                   ),

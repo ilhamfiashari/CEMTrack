@@ -35,10 +35,12 @@ import 'package:smart_emission_tracker/features/auth/domain/usecases/resend_veri
 import 'package:smart_emission_tracker/features/auth/domain/usecases/submit_otp_usecase.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:smart_emission_tracker/features/faq/presentation/bloc/question_bloc.dart';
+import 'package:smart_emission_tracker/features/home/data/datasources/eco_tip_remote_datasource.dart';
 import 'package:smart_emission_tracker/features/home/data/datasources/emission_insight_remote_datasource.dart';
 import 'package:smart_emission_tracker/features/home/data/datasources/history_remote_datasource.dart';
 import 'package:smart_emission_tracker/features/home/data/datasources/notification_remote_datasource.dart';
 import 'package:smart_emission_tracker/features/home/data/datasources/tracking_remote_datasource.dart';
+import 'package:smart_emission_tracker/features/home/data/repositories/eco_tip_repository_impl.dart';
 import 'package:smart_emission_tracker/features/home/data/repositories/emission_insight_repository_impl.dart';
 import 'package:smart_emission_tracker/features/home/data/repositories/history_repository_impl.dart';
 import 'package:smart_emission_tracker/features/home/data/repositories/notification_repository_impl.dart';
@@ -51,16 +53,29 @@ import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc
 import 'package:smart_emission_tracker/features/home/history/domain/repositories/history_repository.dart';
 import 'package:smart_emission_tracker/features/home/history/domain/usecases/get_history_usecase.dart';
 import 'package:smart_emission_tracker/features/home/history/domain/usecases/get_recap_usecase.dart';
+import 'package:smart_emission_tracker/features/home/history/domain/usecases/get_trip_list_usecase.dart';
+import 'package:smart_emission_tracker/features/home/statistics/domain/usecases/get_vehicle_emission_summary_usecase.dart';
 import 'package:smart_emission_tracker/features/home/notification/domain/repositories/notification_repository.dart';
 import 'package:smart_emission_tracker/features/home/notification/domain/usecases/get_notifications_usecase.dart';
 import 'package:smart_emission_tracker/features/home/notification/domain/usecases/get_unread_notification_count_usecase.dart';
 import 'package:smart_emission_tracker/features/home/notification/domain/usecases/mark_notification_read_usecase.dart';
+import 'package:smart_emission_tracker/features/home/notification/domain/usecases/mark_all_notifications_read_usecase.dart';
+import 'package:smart_emission_tracker/features/home/notification/presentation/notification_badge_controller.dart';
+import 'package:smart_emission_tracker/features/home/profile/presentation/profile_refresh_controller.dart';
+import 'package:smart_emission_tracker/core/settings/notification_prefs_cubit.dart';
 import 'package:smart_emission_tracker/features/emission_insight/domain/repositories/emission_insight_repository.dart';
 import 'package:smart_emission_tracker/features/emission_insight/domain/usecases/get_emission_insight_usecase.dart';
 import 'package:smart_emission_tracker/features/emission_insight/domain/usecases/update_emission_insight_usecase.dart';
+import 'package:smart_emission_tracker/features/eco_tips/domain/repositories/eco_tip_repository.dart';
+import 'package:smart_emission_tracker/features/eco_tips/domain/usecases/get_eco_tips_usecase.dart';
+import 'package:smart_emission_tracker/features/eco_tips/domain/usecases/get_admin_eco_tips_usecase.dart';
+import 'package:smart_emission_tracker/features/eco_tips/domain/usecases/create_eco_tip_usecase.dart';
+import 'package:smart_emission_tracker/features/eco_tips/domain/usecases/update_eco_tip_usecase.dart';
+import 'package:smart_emission_tracker/features/eco_tips/domain/usecases/delete_eco_tip_usecase.dart';
 
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_bloc.dart';
 import 'package:smart_emission_tracker/features/home/profile/domain/usecases/get_about_usecase.dart';
+import 'package:smart_emission_tracker/features/home/profile/domain/usecases/get_my_login_activity_usecase.dart';
 import 'package:smart_emission_tracker/shared/data/datasource/profile_remote_datasource.dart';
 import 'package:smart_emission_tracker/shared/data/repository/profile_repository_impl.dart';
 import 'package:smart_emission_tracker/shared/domain/repository/profile_repository.dart';
@@ -132,6 +147,9 @@ Future init() async {
   sl.registerLazySingleton<EmissionInsightRemoteDataSource>(
     () => EmissionInsightRemoteDataSourceImpl(sl()),
   );
+  sl.registerLazySingleton<EcoTipRemoteDataSource>(
+    () => EcoTipRemoteDataSourceImpl(sl()),
+  );
 
   // Repositories
   sl.registerLazySingleton<AuthRepository>(
@@ -166,6 +184,9 @@ Future init() async {
   sl.registerLazySingleton<EmissionInsightRepository>(
     () => EmissionInsightRepositoryImpl(sl()),
   );
+  sl.registerLazySingleton<EcoTipRepository>(
+    () => EcoTipRepositoryImpl(sl()),
+  );
 
   // Use Cases
   sl.registerLazySingleton(() => LoginUseCase(sl()));
@@ -185,7 +206,13 @@ Future init() async {
   sl.registerLazySingleton(() => SearchAdminUsersUseCase(sl()));
   sl.registerLazySingleton(() => UpdateProfileUsecase(sl()));
   sl.registerLazySingleton(() => GetAboutUsecase(repository: sl()));
+  sl.registerLazySingleton(() => GetMyLoginActivityUseCase(sl()));
   sl.registerLazySingleton(() => GetRecapUseCase(sl()));
+  sl.registerLazySingleton(() => GetTripListUseCase(sl()));
+  sl.registerLazySingleton(() => GetVehicleEmissionSummaryUseCase(sl()));
+  sl.registerLazySingleton(() => NotificationBadgeController());
+  sl.registerLazySingleton(() => ProfileRefreshController());
+  sl.registerLazySingleton(() => NotificationPrefsCubit()..load());
   sl.registerLazySingleton(() => DeleteVehicleUseCase(sl()));
   sl.registerLazySingleton(() => FetchVehicleHistoryUsecase(repository: sl()));
   sl.registerLazySingleton(() => FetchTripDetailUsecase(repository: sl()));
@@ -204,8 +231,14 @@ Future init() async {
   sl.registerLazySingleton(() => GetNotificationsUseCase(sl()));
   sl.registerLazySingleton(() => GetUnreadNotificationCountUseCase(sl()));
   sl.registerLazySingleton(() => MarkNotificationReadUseCase(sl()));
+  sl.registerLazySingleton(() => MarkAllNotificationsReadUseCase(sl()));
   sl.registerLazySingleton(() => GetEmissionInsightUseCase(sl()));
   sl.registerLazySingleton(() => UpdateEmissionInsightUseCase(sl()));
+  sl.registerLazySingleton(() => GetEcoTipsUseCase(sl()));
+  sl.registerLazySingleton(() => GetAdminEcoTipsUseCase(sl()));
+  sl.registerLazySingleton(() => CreateEcoTipUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateEcoTipUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteEcoTipUseCase(sl()));
 
   // BLoCs
   sl.registerFactory(

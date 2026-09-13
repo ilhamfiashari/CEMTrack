@@ -5,6 +5,7 @@ import 'package:smart_emission_tracker/features/home/profile/domain/usecases/get
 import 'package:smart_emission_tracker/shared/domain/usecase/update_profile_usecase.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/bloc/profile_event.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/bloc/profile_state.dart';
+import 'package:smart_emission_tracker/features/home/profile/presentation/profile_refresh_controller.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
@@ -30,7 +31,11 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
 
           final result = await updateProfileUsecase.call(UpdateProfileParam(
             name: value.name,
-            photoPath: value.photoPath,
+            photo: value.photo,
+            phone: value.phone,
+            dateOfBirth: value.dateOfBirth,
+            gender: value.gender,
+            address: value.address,
           ));
 
           result.fold(
@@ -44,6 +49,13 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
                 state.copyWith(
                     isLoading: false, isprofileUpdated: true, userData: r),
               );
+              // Update ini boleh datang dari instance ProfileBloc MANAPUN
+              // (halaman Profil sendiri, atau dropdown avatar header yang
+              // membuat bloc barunya sendiri) - sinyal global ini yang
+              // memberi tahu SEMUA widget lain yang menampilkan data
+              // profil (avatar header di tab lain, dst.) untuk menarik
+              // ulang dari secure storage, supaya tidak perlu hard refresh.
+              sl<ProfileRefreshController>().bump();
             },
           );
         }, getAbout: (value) async {

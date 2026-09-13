@@ -4030,6 +4030,11 @@ mixin _$VehicleRecapModel {
   double get ch4Harian;
   @JsonKey(name: 'n2o_harian')
   double get n2oHarian;
+  int? get year;
+  @JsonKey(name: 'fuel_consumption')
+  double? get fuelConsumption;
+  @JsonKey(name: 'emission_per_100km')
+  double? get emissionPer100km;
 
   /// Create a copy of VehicleRecapModel
   /// with the given fields replaced by the non-null parameter values.
@@ -4063,17 +4068,35 @@ mixin _$VehicleRecapModel {
             (identical(other.ch4Harian, ch4Harian) ||
                 other.ch4Harian == ch4Harian) &&
             (identical(other.n2oHarian, n2oHarian) ||
-                other.n2oHarian == n2oHarian));
+                other.n2oHarian == n2oHarian) &&
+            (identical(other.year, year) || other.year == year) &&
+            (identical(other.fuelConsumption, fuelConsumption) ||
+                other.fuelConsumption == fuelConsumption) &&
+            (identical(other.emissionPer100km, emissionPer100km) ||
+                other.emissionPer100km == emissionPer100km));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, vehicleName, photo, fuelType,
-      plateNumber, status, rataRataHarian, co2Harian, ch4Harian, n2oHarian);
+  int get hashCode => Object.hash(
+      runtimeType,
+      id,
+      vehicleName,
+      photo,
+      fuelType,
+      plateNumber,
+      status,
+      rataRataHarian,
+      co2Harian,
+      ch4Harian,
+      n2oHarian,
+      year,
+      fuelConsumption,
+      emissionPer100km);
 
   @override
   String toString() {
-    return 'VehicleRecapModel(id: $id, vehicleName: $vehicleName, photo: $photo, fuelType: $fuelType, plateNumber: $plateNumber, status: $status, rataRataHarian: $rataRataHarian, co2Harian: $co2Harian, ch4Harian: $ch4Harian, n2oHarian: $n2oHarian)';
+    return 'VehicleRecapModel(id: $id, vehicleName: $vehicleName, photo: $photo, fuelType: $fuelType, plateNumber: $plateNumber, status: $status, rataRataHarian: $rataRataHarian, co2Harian: $co2Harian, ch4Harian: $ch4Harian, n2oHarian: $n2oHarian, year: $year, fuelConsumption: $fuelConsumption, emissionPer100km: $emissionPer100km)';
   }
 }
 
@@ -4093,7 +4116,10 @@ abstract mixin class $VehicleRecapModelCopyWith<$Res> {
       @JsonKey(name: 'rata_rata_harian') double rataRataHarian,
       @JsonKey(name: 'co2_harian') double co2Harian,
       @JsonKey(name: 'ch4_harian') double ch4Harian,
-      @JsonKey(name: 'n2o_harian') double n2oHarian});
+      @JsonKey(name: 'n2o_harian') double n2oHarian,
+      int? year,
+      @JsonKey(name: 'fuel_consumption') double? fuelConsumption,
+      @JsonKey(name: 'emission_per_100km') double? emissionPer100km});
 }
 
 /// @nodoc
@@ -4119,6 +4145,9 @@ class _$VehicleRecapModelCopyWithImpl<$Res>
     Object? co2Harian = null,
     Object? ch4Harian = null,
     Object? n2oHarian = null,
+    Object? year = freezed,
+    Object? fuelConsumption = freezed,
+    Object? emissionPer100km = freezed,
   }) {
     return _then(_self.copyWith(
       id: null == id
@@ -4161,6 +4190,18 @@ class _$VehicleRecapModelCopyWithImpl<$Res>
           ? _self.n2oHarian
           : n2oHarian // ignore: cast_nullable_to_non_nullable
               as double,
+      year: freezed == year
+          ? _self.year
+          : year // ignore: cast_nullable_to_non_nullable
+              as int?,
+      fuelConsumption: freezed == fuelConsumption
+          ? _self.fuelConsumption
+          : fuelConsumption // ignore: cast_nullable_to_non_nullable
+              as double?,
+      emissionPer100km: freezed == emissionPer100km
+          ? _self.emissionPer100km
+          : emissionPer100km // ignore: cast_nullable_to_non_nullable
+              as double?,
     ));
   }
 }
@@ -4268,7 +4309,10 @@ extension VehicleRecapModelPatterns on VehicleRecapModel {
             @JsonKey(name: 'rata_rata_harian') double rataRataHarian,
             @JsonKey(name: 'co2_harian') double co2Harian,
             @JsonKey(name: 'ch4_harian') double ch4Harian,
-            @JsonKey(name: 'n2o_harian') double n2oHarian)?
+            @JsonKey(name: 'n2o_harian') double n2oHarian,
+            int? year,
+            @JsonKey(name: 'fuel_consumption') double? fuelConsumption,
+            @JsonKey(name: 'emission_per_100km') double? emissionPer100km)?
         $default, {
     required TResult orElse(),
   }) {
@@ -4285,7 +4329,10 @@ extension VehicleRecapModelPatterns on VehicleRecapModel {
             _that.rataRataHarian,
             _that.co2Harian,
             _that.ch4Harian,
-            _that.n2oHarian);
+            _that.n2oHarian,
+            _that.year,
+            _that.fuelConsumption,
+            _that.emissionPer100km);
       case _:
         return orElse();
     }
@@ -4316,7 +4363,10 @@ extension VehicleRecapModelPatterns on VehicleRecapModel {
             @JsonKey(name: 'rata_rata_harian') double rataRataHarian,
             @JsonKey(name: 'co2_harian') double co2Harian,
             @JsonKey(name: 'ch4_harian') double ch4Harian,
-            @JsonKey(name: 'n2o_harian') double n2oHarian)
+            @JsonKey(name: 'n2o_harian') double n2oHarian,
+            int? year,
+            @JsonKey(name: 'fuel_consumption') double? fuelConsumption,
+            @JsonKey(name: 'emission_per_100km') double? emissionPer100km)
         $default,
   ) {
     final _that = this;
@@ -4332,7 +4382,10 @@ extension VehicleRecapModelPatterns on VehicleRecapModel {
             _that.rataRataHarian,
             _that.co2Harian,
             _that.ch4Harian,
-            _that.n2oHarian);
+            _that.n2oHarian,
+            _that.year,
+            _that.fuelConsumption,
+            _that.emissionPer100km);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -4362,7 +4415,10 @@ extension VehicleRecapModelPatterns on VehicleRecapModel {
             @JsonKey(name: 'rata_rata_harian') double rataRataHarian,
             @JsonKey(name: 'co2_harian') double co2Harian,
             @JsonKey(name: 'ch4_harian') double ch4Harian,
-            @JsonKey(name: 'n2o_harian') double n2oHarian)?
+            @JsonKey(name: 'n2o_harian') double n2oHarian,
+            int? year,
+            @JsonKey(name: 'fuel_consumption') double? fuelConsumption,
+            @JsonKey(name: 'emission_per_100km') double? emissionPer100km)?
         $default,
   ) {
     final _that = this;
@@ -4378,7 +4434,10 @@ extension VehicleRecapModelPatterns on VehicleRecapModel {
             _that.rataRataHarian,
             _that.co2Harian,
             _that.ch4Harian,
-            _that.n2oHarian);
+            _that.n2oHarian,
+            _that.year,
+            _that.fuelConsumption,
+            _that.emissionPer100km);
       case _:
         return null;
     }
@@ -4398,7 +4457,10 @@ class _VehicleRecapModel extends VehicleRecapModel {
       @JsonKey(name: 'rata_rata_harian') required this.rataRataHarian,
       @JsonKey(name: 'co2_harian') required this.co2Harian,
       @JsonKey(name: 'ch4_harian') required this.ch4Harian,
-      @JsonKey(name: 'n2o_harian') required this.n2oHarian})
+      @JsonKey(name: 'n2o_harian') required this.n2oHarian,
+      this.year,
+      @JsonKey(name: 'fuel_consumption') this.fuelConsumption,
+      @JsonKey(name: 'emission_per_100km') this.emissionPer100km})
       : super._();
   factory _VehicleRecapModel.fromJson(Map<String, dynamic> json) =>
       _$VehicleRecapModelFromJson(json);
@@ -4431,6 +4493,14 @@ class _VehicleRecapModel extends VehicleRecapModel {
   @override
   @JsonKey(name: 'n2o_harian')
   final double n2oHarian;
+  @override
+  final int? year;
+  @override
+  @JsonKey(name: 'fuel_consumption')
+  final double? fuelConsumption;
+  @override
+  @JsonKey(name: 'emission_per_100km')
+  final double? emissionPer100km;
 
   /// Create a copy of VehicleRecapModel
   /// with the given fields replaced by the non-null parameter values.
@@ -4468,17 +4538,35 @@ class _VehicleRecapModel extends VehicleRecapModel {
             (identical(other.ch4Harian, ch4Harian) ||
                 other.ch4Harian == ch4Harian) &&
             (identical(other.n2oHarian, n2oHarian) ||
-                other.n2oHarian == n2oHarian));
+                other.n2oHarian == n2oHarian) &&
+            (identical(other.year, year) || other.year == year) &&
+            (identical(other.fuelConsumption, fuelConsumption) ||
+                other.fuelConsumption == fuelConsumption) &&
+            (identical(other.emissionPer100km, emissionPer100km) ||
+                other.emissionPer100km == emissionPer100km));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, vehicleName, photo, fuelType,
-      plateNumber, status, rataRataHarian, co2Harian, ch4Harian, n2oHarian);
+  int get hashCode => Object.hash(
+      runtimeType,
+      id,
+      vehicleName,
+      photo,
+      fuelType,
+      plateNumber,
+      status,
+      rataRataHarian,
+      co2Harian,
+      ch4Harian,
+      n2oHarian,
+      year,
+      fuelConsumption,
+      emissionPer100km);
 
   @override
   String toString() {
-    return 'VehicleRecapModel(id: $id, vehicleName: $vehicleName, photo: $photo, fuelType: $fuelType, plateNumber: $plateNumber, status: $status, rataRataHarian: $rataRataHarian, co2Harian: $co2Harian, ch4Harian: $ch4Harian, n2oHarian: $n2oHarian)';
+    return 'VehicleRecapModel(id: $id, vehicleName: $vehicleName, photo: $photo, fuelType: $fuelType, plateNumber: $plateNumber, status: $status, rataRataHarian: $rataRataHarian, co2Harian: $co2Harian, ch4Harian: $ch4Harian, n2oHarian: $n2oHarian, year: $year, fuelConsumption: $fuelConsumption, emissionPer100km: $emissionPer100km)';
   }
 }
 
@@ -4500,7 +4588,10 @@ abstract mixin class _$VehicleRecapModelCopyWith<$Res>
       @JsonKey(name: 'rata_rata_harian') double rataRataHarian,
       @JsonKey(name: 'co2_harian') double co2Harian,
       @JsonKey(name: 'ch4_harian') double ch4Harian,
-      @JsonKey(name: 'n2o_harian') double n2oHarian});
+      @JsonKey(name: 'n2o_harian') double n2oHarian,
+      int? year,
+      @JsonKey(name: 'fuel_consumption') double? fuelConsumption,
+      @JsonKey(name: 'emission_per_100km') double? emissionPer100km});
 }
 
 /// @nodoc
@@ -4526,6 +4617,9 @@ class __$VehicleRecapModelCopyWithImpl<$Res>
     Object? co2Harian = null,
     Object? ch4Harian = null,
     Object? n2oHarian = null,
+    Object? year = freezed,
+    Object? fuelConsumption = freezed,
+    Object? emissionPer100km = freezed,
   }) {
     return _then(_VehicleRecapModel(
       id: null == id
@@ -4568,6 +4662,18 @@ class __$VehicleRecapModelCopyWithImpl<$Res>
           ? _self.n2oHarian
           : n2oHarian // ignore: cast_nullable_to_non_nullable
               as double,
+      year: freezed == year
+          ? _self.year
+          : year // ignore: cast_nullable_to_non_nullable
+              as int?,
+      fuelConsumption: freezed == fuelConsumption
+          ? _self.fuelConsumption
+          : fuelConsumption // ignore: cast_nullable_to_non_nullable
+              as double?,
+      emissionPer100km: freezed == emissionPer100km
+          ? _self.emissionPer100km
+          : emissionPer100km // ignore: cast_nullable_to_non_nullable
+              as double?,
     ));
   }
 }

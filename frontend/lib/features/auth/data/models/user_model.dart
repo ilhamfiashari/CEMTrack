@@ -27,6 +27,13 @@ abstract class UserModel with _$UserModel {
     @JsonKey(name: 'is_active', fromJson: _isActiveFromJson)
     @Default(true)
     bool isActive,
+    String? phone,
+    @JsonKey(name: 'date_of_birth') DateTime? dateOfBirth,
+    String? gender,
+    String? address,
+    String? provider,
+    @JsonKey(name: 'created_at') DateTime? createdAt,
+    @JsonKey(name: 'password_changed_at') DateTime? passwordChangedAt,
   }) = _UserModel;
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>
@@ -40,6 +47,13 @@ abstract class UserModel with _$UserModel {
         role: entity.role,
         imageUrl: entity.imageUrl,
         isActive: entity.isActive,
+        phone: entity.phone,
+        dateOfBirth: entity.dateOfBirth,
+        gender: entity.gender,
+        address: entity.address,
+        provider: entity.provider,
+        createdAt: entity.createdAt,
+        passwordChangedAt: entity.passwordChangedAt,
       );
 
   UserEntity toEntity() => UserEntity(
@@ -50,5 +64,12 @@ abstract class UserModel with _$UserModel {
         role: role,
         imageUrl: imageUrl,
         isActive: isActive,
+        phone: phone,
+        dateOfBirth: dateOfBirth,
+        gender: gender,
+        address: address,
+        provider: provider,
+        createdAt: createdAt,
+        passwordChangedAt: passwordChangedAt,
       );
 }

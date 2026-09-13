@@ -1,0 +1,152 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_state.dart';
+import 'package:smart_emission_tracker/features/settings/presentation/settings_widget.dart';
+import 'package:smart_emission_tracker/injections.dart';
+
+import '../../helpers/widget_test_helper.dart';
+
+class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
+
+void main() {
+  late MockAuthBloc authBloc;
+  late TestNotificationPrefsCubit notifCubit;
+
+  setUp(() {
+    registerThemeCubit();
+    notifCubit = registerNotificationPrefsCubit();
+    registerHeaderWidgetUseCaseStubs();
+    authBloc = MockAuthBloc();
+    whenListen(
+      authBloc,
+      const Stream<AuthState>.empty(),
+      initialState: AuthState.initial(),
+    );
+  });
+
+  tearDown(() async {
+    await authBloc.close();
+    unregisterThemeCubit();
+    unregisterNotificationPrefsCubit();
+    unregisterHeaderWidgetUseCaseStubs();
+  });
+
+  Future<void> pumpSettings(WidgetTester tester, Size size) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = size;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider<ThemeCubit>.value(
+          value: sl<ThemeCubit>(),
+          child: BlocProvider<AuthBloc>.value(
+            value: authBloc,
+            child: Scaffold(
+              body: SettingsWidget(
+                onBack: () {},
+                onHistoryTap: () {},
+                onProfileTap: () {},
+                onVehiclesTap: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  testWidgets('mobile menampilkan seluruh section tanpa overflow',
+      (tester) async {
+    await pumpSettings(tester, const Size(390, 6000));
+
+    expect(find.text('Pengaturan'), findsWidgets);
+    expect(find.text('Akun & Keamanan'), findsOneWidget);
+    expect(find.text('Preferensi Aplikasi'), findsOneWidget);
+    expect(find.text('Riwayat & Data'), findsOneWidget);
+    expect(find.text('Bantuan & Informasi'), findsOneWidget);
+    expect(find.text('Zona Berbahaya'), findsOneWidget);
+    expect(find.text('Ubah Password'), findsOneWidget);
+    expect(find.text('Ekspor Data Perjalanan'), findsOneWidget);
+    expect(find.text('Keluar Akun'), findsOneWidget);
+    expect(find.text('Hapus Akun'), findsOneWidget);
+    // Tombol back cuma tampil di layar sempit (rail desktop tidak butuh).
+    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('desktop menampilkan dua kolom tanpa overflow', (tester) async {
+    await pumpSettings(tester, const Size(1440, 1400));
+
+    expect(find.text('Akun & Keamanan'), findsOneWidget);
+    expect(find.text('Preferensi Aplikasi'), findsOneWidget);
+    // Rail desktop menggantikan tombol back manual.
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
+    expectNoOverflow(tester);
+  });
+
+  testWidgets(
+      'desktop memakai warna kartu DashboardColors yang sama dengan '
+      'Riwayat/Kendaraan Saya, bukan skema warna mobile', (tester) async {
+    await pumpSettings(tester, const Size(1440, 1400));
+
+    // Kartu section (Akun & Keamanan) harus pakai DashboardColors.
+    // cardBackground - warna kartu terang standar (bukan Colors.white
+    // polos lewat Card Material seperti versi mobile) yang dipakai semua
+    // dashboard desktop lain.
+    final accountCardContainer = tester.widget<Container>(
+      find
+          .ancestor(
+            of: find.text('Ubah Password'),
+            matching: find.byType(Container),
+          )
+          .last,
+    );
+    final decoration = accountCardContainer.decoration as BoxDecoration;
+    expect(decoration.color, DashboardColors.cardBackground);
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('toggle Notifikasi Perjalanan mengubah status di kartu ringkasan',
+      (tester) async {
+    await pumpSettings(tester, const Size(390, 6000));
+
+    expect(find.text('Aktif'), findsOneWidget);
+
+    await tester.tap(find.byType(Switch).first);
+    await tester.pump();
+
+    expect(notifCubit.state, isFalse);
+    expect(find.text('Nonaktif'), findsOneWidget);
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('tap Autentikasi Dua Faktor menampilkan info segera hadir',
+      (tester) async {
+    await pumpSettings(tester, const Size(390, 6000));
+
+    await tester.tap(find.text('Autentikasi Dua Faktor'));
+    await tester.pump();
+
+    expect(find.text('Autentikasi dua faktor akan segera hadir.'),
+        findsOneWidget);
+  });
+
+  testWidgets('tap Keluar Akun memicu AuthEvent.logout', (tester) async {
+    await pumpSettings(tester, const Size(390, 6000));
+
+    await tester.tap(find.text('Keluar Akun'));
+    await tester.pump();
+
+    verify(() => authBloc.add(const AuthEvent.logout())).called(1);
+  });
+}

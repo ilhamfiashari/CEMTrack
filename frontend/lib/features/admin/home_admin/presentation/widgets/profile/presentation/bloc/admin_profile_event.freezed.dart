@@ -138,7 +138,7 @@ extension AdminProfileEventPatterns on AdminProfileEvent {
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? getUserData,
-    TResult Function(String name, String? photoPath)? updateProfile,
+    TResult Function(String name, XFile? photo)? updateProfile,
     required TResult orElse(),
   }) {
     final _that = this;
@@ -146,7 +146,7 @@ extension AdminProfileEventPatterns on AdminProfileEvent {
       case _GetUserData() when getUserData != null:
         return getUserData();
       case _UpdateProfile() when updateProfile != null:
-        return updateProfile(_that.name, _that.photoPath);
+        return updateProfile(_that.name, _that.photo);
       case _:
         return orElse();
     }
@@ -168,14 +168,14 @@ extension AdminProfileEventPatterns on AdminProfileEvent {
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
     required TResult Function() getUserData,
-    required TResult Function(String name, String? photoPath) updateProfile,
+    required TResult Function(String name, XFile? photo) updateProfile,
   }) {
     final _that = this;
     switch (_that) {
       case _GetUserData():
         return getUserData();
       case _UpdateProfile():
-        return updateProfile(_that.name, _that.photoPath);
+        return updateProfile(_that.name, _that.photo);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -196,14 +196,14 @@ extension AdminProfileEventPatterns on AdminProfileEvent {
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? getUserData,
-    TResult? Function(String name, String? photoPath)? updateProfile,
+    TResult? Function(String name, XFile? photo)? updateProfile,
   }) {
     final _that = this;
     switch (_that) {
       case _GetUserData() when getUserData != null:
         return getUserData();
       case _UpdateProfile() when updateProfile != null:
-        return updateProfile(_that.name, _that.photoPath);
+        return updateProfile(_that.name, _that.photo);
       case _:
         return null;
     }
@@ -233,10 +233,10 @@ class _GetUserData implements AdminProfileEvent {
 /// @nodoc
 
 class _UpdateProfile implements AdminProfileEvent {
-  const _UpdateProfile({required this.name, this.photoPath});
+  const _UpdateProfile({required this.name, this.photo});
 
   final String name;
-  final String? photoPath;
+  final XFile? photo;
 
   /// Create a copy of AdminProfileEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -251,16 +251,15 @@ class _UpdateProfile implements AdminProfileEvent {
         (other.runtimeType == runtimeType &&
             other is _UpdateProfile &&
             (identical(other.name, name) || other.name == name) &&
-            (identical(other.photoPath, photoPath) ||
-                other.photoPath == photoPath));
+            (identical(other.photo, photo) || other.photo == photo));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, name, photoPath);
+  int get hashCode => Object.hash(runtimeType, name, photo);
 
   @override
   String toString() {
-    return 'AdminProfileEvent.updateProfile(name: $name, photoPath: $photoPath)';
+    return 'AdminProfileEvent.updateProfile(name: $name, photo: $photo)';
   }
 }
 
@@ -271,7 +270,7 @@ abstract mixin class _$UpdateProfileCopyWith<$Res>
           _UpdateProfile value, $Res Function(_UpdateProfile) _then) =
       __$UpdateProfileCopyWithImpl;
   @useResult
-  $Res call({String name, String? photoPath});
+  $Res call({String name, XFile? photo});
 }
 
 /// @nodoc
@@ -287,17 +286,17 @@ class __$UpdateProfileCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   $Res call({
     Object? name = null,
-    Object? photoPath = freezed,
+    Object? photo = freezed,
   }) {
     return _then(_UpdateProfile(
       name: null == name
           ? _self.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
-      photoPath: freezed == photoPath
-          ? _self.photoPath
-          : photoPath // ignore: cast_nullable_to_non_nullable
-              as String?,
+      photo: freezed == photo
+          ? _self.photo
+          : photo // ignore: cast_nullable_to_non_nullable
+              as XFile?,
     ));
   }
 }

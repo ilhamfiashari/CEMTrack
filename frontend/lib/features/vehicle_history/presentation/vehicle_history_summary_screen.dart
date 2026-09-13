@@ -61,7 +61,9 @@ class _VehicleHistorySummaryScreenState
             context.pop();
             return;
           }
-          context.go(Routes.home, extra: index);
+          // Indeks Home: Beranda 0, Riwayat 2, Statistik 3, Kendaraan 4,
+          // Profil 5.
+          context.go(Routes.home, extra: index == 0 ? 0 : 5);
         },
         items: const [
           BottomNavigationBarItem(

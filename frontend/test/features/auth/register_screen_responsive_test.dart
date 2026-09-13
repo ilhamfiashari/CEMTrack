@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_state.dart';
@@ -13,6 +14,10 @@ class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
 void main() {
   late MockAuthBloc authBloc;
+
+  setUpAll(() {
+    registerFallbackValue(const AuthEvent.logout());
+  });
 
   setUp(() {
     registerThemeCubit();
@@ -73,5 +78,34 @@ void main() {
     expect(find.byType(TextFormField), findsNWidgets(5));
     expect(find.text('Daftar dengan Google'), findsOneWidget);
     expectNoOverflow(tester);
+  });
+
+  testWidgets(
+      'username dengan spasi/simbol ditolak, password lemah (cuma huruf '
+      'kecil) juga ditolak', (tester) async {
+    await pumpScreen(tester, const Size(390, 844));
+
+    final fields = find.byType(TextFormField);
+    // Urutan field: Nama Lengkap, Email, Username, Password, Konfirmasi
+    // Password (lihat susunan _RegisterField di register_screen.dart).
+    await tester.enterText(fields.at(0), 'Budi Santoso');
+    await tester.enterText(fields.at(1), 'budi@example.com');
+    await tester.enterText(fields.at(2), 'budi santoso!'); // spasi & simbol
+    await tester.enterText(fields.at(3), 'lemahsaja'); // tanpa huruf besar/angka
+    await tester.enterText(fields.at(4), 'lemahsaja');
+
+    await tester.ensureVisible(find.text('Daftar').last);
+    await tester.tap(find.text('Daftar').last);
+    await tester.pump();
+
+    expect(
+        find.text(
+            'Username hanya boleh huruf, angka, titik, dan garis bawah'),
+        findsOneWidget);
+    expect(find.text('Password harus mengandung huruf besar dan kecil'),
+        findsOneWidget);
+    // Bloc TIDAK boleh dipanggil sama sekali - validasi harus menahan
+    // submit sebelum sempat mengirim data.
+    verifyNever(() => authBloc.add(any()));
   });
 }

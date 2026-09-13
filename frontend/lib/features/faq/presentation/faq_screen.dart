@@ -87,7 +87,7 @@ class _FaqScreenState extends State<FaqScreen> {
             context.pop();
             return;
           }
-          context.go(Routes.home, extra: index);
+          context.go(Routes.home, extra: index == 0 ? 0 : index + 1);
         },
         items: const [
           BottomNavigationBarItem(

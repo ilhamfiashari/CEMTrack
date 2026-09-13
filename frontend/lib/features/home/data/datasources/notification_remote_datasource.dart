@@ -6,6 +6,8 @@ abstract class NotificationRemoteDataSource {
   Future<int> getUnreadCount();
 
   Future<void> markAsRead(int id);
+
+  Future<void> markAllAsRead();
 }
 
 class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
@@ -28,5 +30,13 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
   @override
   Future<void> markAsRead(int id) async {
     await client.post(endpoint: '/notifications/$id/read', body: const {});
+  }
+
+  @override
+  Future<void> markAllAsRead() async {
+    await client.post(
+      endpoint: '/notifications/mark-all-read',
+      body: const {},
+    );
   }
 }

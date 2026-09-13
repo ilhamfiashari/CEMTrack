@@ -11,7 +11,28 @@ import 'stacked_vehicle_bar_chart.dart';
 /// lewat tab pill (Ringkasan/Jarak/Kecepatan/Emisi). Semua chart tetap
 /// digambar dengan [StackedVehicleBarChart] (stacked per kendaraan).
 class TravelStatsSection extends StatefulWidget {
-  const TravelStatsSection({super.key});
+  /// Sembunyikan tab pill+dropdown periode+tombol rentang tanggal bawaan
+  /// widget ini - dipakai layar Statistik desktop yang sudah punya filter
+  /// sendiri di level halaman (lihat DesktopStatisticsDashboard), supaya
+  /// tidak ada dua set kontrol filter yang tumpang tindih. Default true
+  /// (tidak berubah) untuk pemakaian lain (mis. tab Riwayat mobile).
+  final bool showOwnFilters;
+
+  /// Kalau [showOwnFilters] false, nilai-nilai ini (dikendalikan pemanggil)
+  /// dipakai untuk fetch trend alih-alih state internal widget.
+  final String? externalPeriod;
+  final String? externalVehicleId;
+  final DateTime? externalStartDate;
+  final DateTime? externalEndDate;
+
+  const TravelStatsSection({
+    super.key,
+    this.showOwnFilters = true,
+    this.externalPeriod,
+    this.externalVehicleId,
+    this.externalStartDate,
+    this.externalEndDate,
+  });
 
   @override
   State<TravelStatsSection> createState() => _TravelStatsSectionState();
@@ -35,6 +56,29 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
   // dari bulan berjalan), sama seperti pola di TrendChartFilterSection.
   DateTime? _customStartDate;
   DateTime? _customEndDate;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.showOwnFilters) {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _dispatchFilterTrend());
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant TravelStatsSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.showOwnFilters) return;
+    final changed = oldWidget.externalPeriod != widget.externalPeriod ||
+        oldWidget.externalVehicleId != widget.externalVehicleId ||
+        oldWidget.externalStartDate != widget.externalStartDate ||
+        oldWidget.externalEndDate != widget.externalEndDate;
+    if (changed) {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _dispatchFilterTrend());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,17 +114,23 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
                         color: Colors.white, size: 16),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    'Statistik Perjalanan',
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: textColor),
+                  Expanded(
+                    child: Text(
+                      'Statistik Perjalanan',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: textColor),
+                    ),
                   ),
-                  const Spacer(),
-                  _buildDateRangeButton(),
-                  const SizedBox(width: 8),
-                  _buildPeriodDropdown(),
+                  if (widget.showOwnFilters) ...[
+                    const SizedBox(width: 8),
+                    _buildDateRangeButton(),
+                    const SizedBox(width: 8),
+                    _buildPeriodDropdown(),
+                  ],
                 ],
               ),
               const SizedBox(height: 16),
@@ -231,7 +281,7 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
           padding: EdgeInsets.zero,
           isDense: true,
           dropdownColor: isDark ? const Color(0xFF14162A) : null,
-          style: TextStyle(fontSize: 12, color: textColor),
+          style: TextStyle(fontSize: 14, color: textColor),
           items: _periods
               .map(
                 (e) => DropdownMenuItem<String>(
@@ -280,7 +330,7 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
                   ? '${UtilsDate.formatFromDate(date: _customStartDate!, pattern: 'dd/MM/yy')} - '
                       '${UtilsDate.formatFromDate(date: _customEndDate!, pattern: 'dd/MM/yy')}'
                   : 'Semua tanggal',
-              style: TextStyle(fontSize: 12, color: textColor),
+              style: TextStyle(fontSize: 14, color: textColor),
             ),
             if (hasCustomRange) ...[
               const SizedBox(width: 4),
@@ -323,17 +373,27 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
   }
 
   void _dispatchFilterTrend() {
+    if (!mounted) return;
+    final period = widget.showOwnFilters
+        ? _selectedPeriod
+        : (widget.externalPeriod ?? _selectedPeriod);
+    final vehicleId =
+        widget.showOwnFilters ? 'all' : (widget.externalVehicleId ?? 'all');
+    final startDate =
+        widget.showOwnFilters ? _customStartDate : widget.externalStartDate;
+    final endDate =
+        widget.showOwnFilters ? _customEndDate : widget.externalEndDate;
+
     context.read<HistoryBloc>().add(
           HistoryEvent.filterTrend(
-            period: _selectedPeriod,
-            vehicleId: 'all',
-            startDate: _customStartDate != null
+            period: period,
+            vehicleId: vehicleId,
+            startDate: startDate != null
                 ? UtilsDate.formatFromDate(
-                    date: _customStartDate!, pattern: 'yyyy-MM-dd')
+                    date: startDate, pattern: 'yyyy-MM-dd')
                 : null,
-            endDate: _customEndDate != null
-                ? UtilsDate.formatFromDate(
-                    date: _customEndDate!, pattern: 'yyyy-MM-dd')
+            endDate: endDate != null
+                ? UtilsDate.formatFromDate(date: endDate, pattern: 'yyyy-MM-dd')
                 : null,
           ),
         );
@@ -373,7 +433,7 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
                   entry.value,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: isSelected ? Colors.white : greyColor,
                   ),
@@ -412,7 +472,7 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
             Text(
               vehicleNames[index],
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: textColor,
               ),
@@ -427,12 +487,11 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
     return Text(
       title,
       style: TextStyle(
-          fontSize: 12,
+          fontSize: 14,
           fontWeight: FontWeight.bold,
           color: ThemeCubit.isDarkActive
               ? const Color(0xFF7C9BFF)
               : const Color(0xFF0A369D)),
     );
   }
-
 }

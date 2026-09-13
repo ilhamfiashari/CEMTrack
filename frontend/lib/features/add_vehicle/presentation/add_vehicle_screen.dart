@@ -1,4 +1,6 @@
 import 'package:dotted_border/dotted_border.dart';
+import 'package:flutter/services.dart';
+import 'package:smart_emission_tracker/core/utils/image_file_validator.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/data/models/add_vehicle_request_model.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/bloc/add_vehicle_bloc.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/bloc/add_vehicle_event.dart';
@@ -170,13 +172,19 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                     );
 
                                     if (image != null) {
-                                      if (!CommonUtils.isFileSizeValid(
-                                          await image.length())) {
+                                      // Validasi ukuran (maks 2MB), ekstensi
+                                      // (JPG/PNG saja), DAN isi byte file
+                                      // sungguhan (magic number) - bukan
+                                      // cuma percaya nama file/MIME type
+                                      // yang bisa dipalsukan.
+                                      final error =
+                                          await ImageFileValidator.validate(
+                                              image);
+                                      if (error != null) {
                                         if (context.mounted) {
                                           CommonUtils.showSnackbar(
                                             context: context,
-                                            content:
-                                                'Ukuran gambar maksimal 5MB',
+                                            content: error,
                                             bgColor: colorDanger,
                                           );
                                         }
@@ -218,7 +226,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                               ),
                                               const SizedBox(height: 4),
                                               Text(
-                                                'JPG, PNG (maks. 5MB)',
+                                                'JPG, PNG (maks. 1MB)',
                                                 style:
                                                     styleTextGrey(fontSize: 12),
                                               ),
@@ -428,13 +436,26 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                               children: TextFormField(
                                 controller: _ccCtr,
                                 keyboardType: TextInputType.number,
+                                // keyboardType cuma memengaruhi keyboard di
+                                // layar (tidak berlaku di desktop/web) -
+                                // inputFormatters ini yang benar-benar
+                                // menolak huruf/simbol diketik atau
+                                // ditempel ke field.
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                  LengthLimitingTextInputFormatter(5),
+                                ],
                                 style: TextStyle(color: textColor),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
                                     return 'field ini harus diisi';
                                   }
-                                  if (int.tryParse(value) == null) {
+                                  final cc = int.tryParse(value);
+                                  if (cc == null) {
                                     return 'hanya boleh menerima angka';
+                                  }
+                                  if (cc <= 0 || cc > 10000) {
+                                    return 'Kapasitas mesin tidak wajar (1-10000 cc)';
                                   }
                                   return null;
                                 },

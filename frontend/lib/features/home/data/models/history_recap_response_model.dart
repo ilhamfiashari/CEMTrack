@@ -235,6 +235,9 @@ abstract class VehicleRecapModel with _$VehicleRecapModel {
     @JsonKey(name: 'co2_harian') required double co2Harian,
     @JsonKey(name: 'ch4_harian') required double ch4Harian,
     @JsonKey(name: 'n2o_harian') required double n2oHarian,
+    int? year,
+    @JsonKey(name: 'fuel_consumption') double? fuelConsumption,
+    @JsonKey(name: 'emission_per_100km') double? emissionPer100km,
   }) = _VehicleRecapModel;
 
   factory VehicleRecapModel.fromJson(Map<String, dynamic> json) =>
@@ -251,6 +254,9 @@ abstract class VehicleRecapModel with _$VehicleRecapModel {
         co2Harian: co2Harian,
         ch4Harian: ch4Harian,
         n2oHarian: n2oHarian,
+        year: year,
+        fuelConsumptionKmPerLiter: fuelConsumption,
+        emissionPer100kmGram: emissionPer100km,
       );
 }
 

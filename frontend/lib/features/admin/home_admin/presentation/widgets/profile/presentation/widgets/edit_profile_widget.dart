@@ -1,3 +1,4 @@
+import 'package:smart_emission_tracker/core/utils/image_file_validator.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/bloc/admin_profile_bloc.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/bloc/admin_profile_state.dart';
 import 'package:smart_emission_tracker/imports.dart';
@@ -180,7 +181,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                             context.read<AdminProfileBloc>().add(
                                   AdminProfileEvent.updateProfile(
                                     name: _nameCtr.text,
-                                    photoPath: _selectedImage?.path,
+                                    photo: _selectedImage,
                                   ),
                                 );
                           },
@@ -200,11 +201,16 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
     final image = await ImagePicker().pickImage(source: ImageSource.gallery);
 
     if (image != null) {
-      if (!CommonUtils.isFileSizeValid(await image.length())) {
+      // Validasi ukuran (maks 1MB, sama seperti semua unggahan gambar
+      // lain di app ini), ekstensi (JPG/PNG saja), DAN isi byte file
+      // sungguhan (magic number) - sebelumnya di sini cuma dicek
+      // ukurannya saja (dan batasnya beda sendiri, 5MB).
+      final error = await ImageFileValidator.validate(image);
+      if (error != null) {
         if (mounted) {
           CommonUtils.showSnackbar(
             context: context,
-            content: 'Ukuran gambar maksimal 5MB',
+            content: error,
             bgColor: colorDanger,
           );
         }

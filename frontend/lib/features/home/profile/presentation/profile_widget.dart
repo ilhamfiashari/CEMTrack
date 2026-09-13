@@ -1,11 +1,19 @@
 import 'dart:convert';
 
+import 'package:smart_emission_tracker/core/widgets/app_header_bar.dart';
+import 'package:smart_emission_tracker/features/add_vehicle/presentation/widgets/add_vehicle_dialog.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
 import 'package:smart_emission_tracker/features/auth/data/models/user_model.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/update_password/update_password_dialog.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_state.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
+import 'package:smart_emission_tracker/features/faq/presentation/faq_dialog.dart';
+import 'package:smart_emission_tracker/features/home/history/domain/entities/history_recap_entity.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/bloc/profile_bloc.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/bloc/profile_event.dart';
+import 'package:smart_emission_tracker/features/home/profile/presentation/desktop_profile_dashboard.dart';
+import 'package:smart_emission_tracker/features/home/profile/presentation/profile_refresh_controller.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/edit_profile_widget.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_card.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_item_leading.dart';
@@ -18,10 +26,16 @@ import 'widgets/about_dialog_widget.dart';
 
 class ProfileWidget extends StatefulWidget {
   final Function() onHistoryTap;
+  final Function() onSettingsTap;
+  final Function() onVehiclesTap;
+  final HistoryRecapEntity? recap;
 
   const ProfileWidget({
     super.key,
     required this.onHistoryTap,
+    required this.onSettingsTap,
+    required this.onVehiclesTap,
+    this.recap,
   });
 
   @override
@@ -34,8 +48,24 @@ class _ProfileWidgetState extends State<ProfileWidget> {
     context.read<ProfileBloc>().add(
           const ProfileEvent.getProfileData(),
         );
+    // Update profil bisa dipicu lewat instance ProfileBloc LAIN (mis.
+    // dropdown avatar di header, yang punya bloc sendiri) - dengarkan
+    // sinyal global supaya halaman ini ikut menarik ulang data terbaru
+    // dari secure storage walau perubahannya bukan dari bloc halaman ini.
+    sl<ProfileRefreshController>().addListener(_onProfileRefreshed);
 
     super.initState();
+  }
+
+  void _onProfileRefreshed() {
+    if (!mounted) return;
+    context.read<ProfileBloc>().add(const ProfileEvent.getProfileData());
+  }
+
+  @override
+  void dispose() {
+    sl<ProfileRefreshController>().removeListener(_onProfileRefreshed);
+    super.dispose();
   }
 
   @override
@@ -48,8 +78,20 @@ class _ProfileWidgetState extends State<ProfileWidget> {
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1A1A24);
 
-    return Padding(
-      padding: const EdgeInsets.all(24),
+    if (MediaQuery.sizeOf(context).width >= 1024) {
+      return BlocBuilder<ProfileBloc, ProfileState>(
+        builder: (context, state) => DesktopProfileDashboard(
+          user: state.userData,
+          recap: widget.recap,
+          onEditProfile: () => _showEditProfileDialog(context: context),
+          onHistoryTap: widget.onHistoryTap,
+          onVehiclesTap: widget.onVehiclesTap,
+        ),
+      );
+    }
+
+    return ColoredBox(
+      color: DashboardColors.background,
       child: BlocListener<AuthBloc, AuthState>(
         listener: (context, authState) {
           if (authState.logoutSuccess) {
@@ -72,24 +114,22 @@ class _ProfileWidgetState extends State<ProfileWidget> {
             }
           },
           builder: (context, profileState) => ListView(
+            // Disamakan dengan dashboard lain (Statistik/Kendaraan Saya/
+            // Riwayat/Pengukuran Emisi) - sebelumnya cuma judul polos tanpa
+            // AppHeaderBar (jadi tidak ada lonceng/avatar/pencarian seperti
+            // menu lain, dan jarak tepinya beda sendiri).
+            padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
             children: [
-              // Judul polos (bold + subjudul abu-abu, tanpa garis aksen di
-              // bawahnya) - disamakan dengan gaya header tab Home & Riwayat
-              // (lihat HeaderWidget), yang sebelumnya beda-beda satu sama
-              // lain (banner biru solid, garis aksen, dan polos).
-              Text(
-                'Profile',
-                style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 20,
-                    color: textColor),
+              AppHeaderBar(
+                title: 'Profil',
+                subtitle: 'Kelola informasi akun dan preferensi Anda.',
+                totalTrips: widget.recap?.weeklyStats?.totalTrips.value.toInt(),
+                vehicleCount: widget.recap?.vehicles.length,
+                onProfileTap: () {},
+                onHistoryTap: widget.onHistoryTap,
+                onVehiclesTap: widget.onVehiclesTap,
               ),
-              const SizedBox(height: 4),
-              Text(
-                'Kelola akun dan preferensi Anda',
-                style: TextStyle(color: textColor),
-              ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
@@ -162,7 +202,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                         Text(
                           profileState.userData?.name ?? '',
                           style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 18,
                               fontWeight: FontWeight.bold,
                               color: textColor),
                         ),
@@ -191,12 +231,56 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                   ],
                 ),
               ),
+              const SizedBox(height: 18),
+              ProfileCardWidget(
+                label: 'Informasi Pribadi',
+                child: Column(
+                  children: [
+                    _MobileInfoTile(
+                      icon: Icons.phone_outlined,
+                      label: 'Nomor Telepon',
+                      value: profileState.userData?.phone,
+                    ),
+                    _MobileInfoTile(
+                      icon: Icons.calendar_today_outlined,
+                      label: 'Tanggal Lahir',
+                      value: profileState.userData?.dateOfBirth != null
+                          ? DateFormat('d MMMM yyyy')
+                              .format(profileState.userData!.dateOfBirth!)
+                          : null,
+                    ),
+                    _MobileInfoTile(
+                      icon: Icons.wc_outlined,
+                      label: 'Jenis Kelamin',
+                      value: profileState.userData?.gender,
+                    ),
+                    _MobileInfoTile(
+                      icon: Icons.location_on_outlined,
+                      label: 'Alamat',
+                      value: profileState.userData?.address,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: WidgetOutlinedButton(
+                          label: 'Edit Profil',
+                          onPressed: () =>
+                              _showEditProfileDialog(context: context),
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
               ProfileCardWidget(
                 label: 'Akun',
                 child: Column(
                   children: [
                     ListTile(
-                      onTap: () => context.push(Routes.addVehicle),
+                      onTap: () => AddVehicleDialog.show(context),
                       leading: const ProfileItemLeading(
                         icon: Icons.person,
                         color: kPrimaryColor,
@@ -208,7 +292,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       ),
                       subtitle: Text(
                         'Daftarkan kendaraan baru',
-                        style: styleTextGrey(fontSize: 12),
+                        style: styleTextGrey(fontSize: 15),
                       ),
                       trailing: const Icon(
                         Icons.arrow_forward_ios,
@@ -216,7 +300,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       ),
                     ),
                     ListTile(
-                      onTap: () => context.push(Routes.updatePassword),
+                      onTap: () => UpdatePasswordDialog.show(context),
                       leading: const ProfileItemLeading(
                         icon: Icons.lock_outline,
                         color: kSecondaryColor,
@@ -228,7 +312,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       ),
                       subtitle: Text(
                         'Ganti password akun Anda',
-                        style: styleTextGrey(fontSize: 12),
+                        style: styleTextGrey(fontSize: 15),
                       ),
                       trailing: const Icon(
                         Icons.arrow_forward_ios,
@@ -238,6 +322,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                   ],
                 ),
               ),
+              const SizedBox(height: 18),
               ProfileCardWidget(
                 label: 'Riwayat & Data',
                 child: ListTile(
@@ -253,7 +338,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                   ),
                   subtitle: Text(
                     'Lihat riwayat emisi dari setiap perjalanan',
-                    style: styleTextGrey(fontSize: 12),
+                    style: styleTextGrey(fontSize: 15),
                   ),
                   trailing: const Icon(
                     Icons.arrow_forward_ios,
@@ -261,10 +346,31 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                   ),
                 ),
               ),
+              const SizedBox(height: 18),
               ProfileCardWidget(
                 label: 'Lainnya',
                 child: Column(
                   children: [
+                    ListTile(
+                      onTap: () => widget.onSettingsTap(),
+                      leading: const ProfileItemLeading(
+                        icon: Icons.settings_outlined,
+                        color: kPrimaryColor,
+                      ),
+                      title: Text(
+                        'Pengaturan',
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, color: textColor),
+                      ),
+                      subtitle: Text(
+                        'Kelola preferensi akun dan aplikasi',
+                        style: styleTextGrey(fontSize: 15),
+                      ),
+                      trailing: const Icon(
+                        Icons.arrow_forward_ios,
+                        size: 20,
+                      ),
+                    ),
                     ListTile(
                       onTap: () {
                         AboutDialogWidget.show(context);
@@ -280,7 +386,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       ),
                       subtitle: Text(
                         'Informasi seputar aplikasi',
-                        style: styleTextGrey(fontSize: 12),
+                        style: styleTextGrey(fontSize: 15),
                       ),
                       trailing: const Icon(
                         Icons.arrow_forward_ios,
@@ -288,9 +394,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       ),
                     ),
                     ListTile(
-                      onTap: () {
-                        context.push(Routes.userQuestions);
-                      },
+                      onTap: () => FaqDialog.show(context),
                       leading: const ProfileItemLeading(
                         icon: Icons.help,
                         color: colorInfo,
@@ -302,7 +406,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       ),
                       subtitle: Text(
                         'Pusat bantuan dan pertanyaan umum',
-                        style: styleTextGrey(fontSize: 12),
+                        style: styleTextGrey(fontSize: 15),
                       ),
                       trailing: const Icon(
                         Icons.arrow_forward_ios,
@@ -322,7 +426,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       ),
                       subtitle: Text(
                         'Terang, gelap, atau ikuti sistem',
-                        style: styleTextGrey(fontSize: 12),
+                        style: styleTextGrey(fontSize: 15),
                       ),
                       trailing: const Icon(
                         Icons.arrow_forward_ios,
@@ -365,7 +469,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       const SizedBox(height: 4),
                       Text(
                         'Keluar dari akun Anda',
-                        style: TextStyle(fontSize: 12, color: textColor),
+                        style: TextStyle(fontSize: 15, color: textColor),
                       )
                     ],
                   ),
@@ -399,6 +503,34 @@ class _ProfileWidgetState extends State<ProfileWidget> {
             user: userData,
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _MobileInfoTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String? value;
+
+  const _MobileInfoTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textColor =
+        ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1A1A24);
+
+    return ListTile(
+      leading: ProfileItemLeading(icon: icon, color: kPrimaryColor),
+      title: Text(label,
+          style: TextStyle(fontWeight: FontWeight.bold, color: textColor)),
+      subtitle: Text(
+        value?.isNotEmpty == true ? value! : 'Belum diisi',
+        style: styleTextGrey(fontSize: 15),
       ),
     );
   }

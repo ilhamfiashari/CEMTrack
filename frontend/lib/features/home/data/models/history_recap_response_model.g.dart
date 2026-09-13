@@ -198,6 +198,9 @@ _VehicleRecapModel _$VehicleRecapModelFromJson(Map<String, dynamic> json) =>
       co2Harian: (json['co2_harian'] as num).toDouble(),
       ch4Harian: (json['ch4_harian'] as num).toDouble(),
       n2oHarian: (json['n2o_harian'] as num).toDouble(),
+      year: (json['year'] as num?)?.toInt(),
+      fuelConsumption: (json['fuel_consumption'] as num?)?.toDouble(),
+      emissionPer100km: (json['emission_per_100km'] as num?)?.toDouble(),
     );
 
 Map<String, dynamic> _$VehicleRecapModelToJson(_VehicleRecapModel instance) =>
@@ -212,6 +215,9 @@ Map<String, dynamic> _$VehicleRecapModelToJson(_VehicleRecapModel instance) =>
       'co2_harian': instance.co2Harian,
       'ch4_harian': instance.ch4Harian,
       'n2o_harian': instance.n2oHarian,
+      'year': instance.year,
+      'fuel_consumption': instance.fuelConsumption,
+      'emission_per_100km': instance.emissionPer100km,
     };
 
 _TrendRecapModel _$TrendRecapModelFromJson(Map<String, dynamic> json) =>

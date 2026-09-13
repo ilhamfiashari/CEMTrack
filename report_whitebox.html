@@ -123,7 +123,7 @@
     .coverage-card h3 { margin: 0; }
     .coverage-card .big { margin: 13px 0 4px; font-size: 32px; font-weight: 800; line-height: 1; }
     .bar { height: 8px; overflow: hidden; margin: 12px 0 8px; border-radius: 999px; background: #e5ece9; }
-    .bar span { display: block; height: 100%; border-radius: inherit; background: var(--green-500); }
+    .bar span { display: block; height: 100%; width: var(--pct, 100%); border-radius: inherit; background: var(--green-500); }
     .bar.warn span { background: #d49b12; }
     .coverage-card p { margin-bottom: 0; color: var(--muted); font-size: 13px; }
 
@@ -188,7 +188,7 @@
       @page { size: A4; margin: 13mm 11mm 15mm; }
       body { background: #fff; font-size: 11px; }
       .page { width: 100%; margin: 0; }
-      .hero { margin-top: 0; padding: 28px; box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .hero { margin-top: 0; padding: 28px; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .toc { display: none; }
       section, .panel, .finding { box-shadow: none; break-inside: avoid; }
       .finding-body { break-inside: avoid; }
@@ -411,19 +411,19 @@
         <article class="coverage-card">
           <h3>Laravel</h3>
           <div class="big">208 / 208</div>
-          <div class="bar"><span style="width:100%" aria-hidden="true">&#8203;</span></div>
+          <div class="bar"><span style="--pct:100%" aria-hidden="true">&#8203;</span></div>
           <p>Seluruh unit, feature, journey, validation, ownership, rate-limit, content, web auth, vehicle management, security regression, dan geocoding test lulus dengan 580 assertion dalam 4,99 detik.</p>
         </article>
         <article class="coverage-card">
           <h3>AI service</h3>
           <div class="big">100%</div>
-          <div class="bar"><span style="width:100%" aria-hidden="true">&#8203;</span></div>
+          <div class="bar"><span style="--pct:100%" aria-hidden="true">&#8203;</span></div>
           <p>134 statement dan 14 branch tercakup penuh. Kedua model menghasilkan output finite; validation dan token guard melewati semua jalur.</p>
         </article>
         <article class="coverage-card">
           <h3>Flutter</h3>
           <div class="big">7,05%</div>
-          <div class="bar warn"><span style="width:7.05%" aria-hidden="true">&#8203;</span></div>
+          <div class="bar warn"><span style="--pct:7.05%" aria-hidden="true">&#8203;</span></div>
           <p>56 test lulus, tetapi 11.156 dari 12.002 executable line belum dieksekusi. Analyzer tidak menemukan issue statis.</p>
         </article>
       </div>

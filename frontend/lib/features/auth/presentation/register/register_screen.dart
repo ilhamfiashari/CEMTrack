@@ -661,7 +661,7 @@ class _RegisterCard extends StatelessWidget {
               icon: Icons.person_outline_rounded,
               keyboardType: TextInputType.name,
               compact: compact,
-              validator: (value) => _required(value, 'Nama lengkap'),
+              validator: _validateName,
             ),
             SizedBox(height: fieldGap),
             _RegisterField(
@@ -680,7 +680,7 @@ class _RegisterCard extends StatelessWidget {
               hint: 'Masukkan username Anda',
               icon: Icons.alternate_email_rounded,
               compact: compact,
-              validator: (value) => _required(value, 'Username'),
+              validator: _validateUsername,
             ),
             SizedBox(height: fieldGap),
             _RegisterField(
@@ -801,6 +801,15 @@ class _RegisterCard extends StatelessWidget {
     return null;
   }
 
+  static String? _validateName(String? value) {
+    final required = _required(value, 'Nama lengkap');
+    if (required != null) return required;
+    final trimmed = value!.trim();
+    if (trimmed.length < 2) return 'Nama lengkap minimal 2 karakter';
+    if (trimmed.length > 50) return 'Nama lengkap maksimal 50 karakter';
+    return null;
+  }
+
   static String? _validateEmail(String? value) {
     final required = _required(value, 'Email');
     if (required != null) return required;
@@ -815,7 +824,32 @@ class _RegisterCard extends StatelessWidget {
   static String? _validatePassword(String? value) {
     final required = _required(value, 'Password');
     if (required != null) return required;
+    // Disamakan dengan aturan di Ubah Password (lihat
+    // update_password_screen.dart) - sebelumnya di sini cuma dicek panjang
+    // minimal, jadi password baru saat daftar bisa lebih lemah daripada
+    // yang diperbolehkan saat ganti password nanti.
     if (value!.length < 8) return 'Password minimal 8 karakter';
+    if (!RegExp(r'[A-Z]').hasMatch(value) ||
+        !RegExp(r'[a-z]').hasMatch(value)) {
+      return 'Password harus mengandung huruf besar dan kecil';
+    }
+    if (!RegExp(r'[\d\W]').hasMatch(value)) {
+      return 'Password harus mengandung angka atau simbol';
+    }
+    return null;
+  }
+
+  static final _usernameRegex = RegExp(r'^[a-zA-Z0-9._]+$');
+
+  static String? _validateUsername(String? value) {
+    final required = _required(value, 'Username');
+    if (required != null) return required;
+    final trimmed = value!.trim();
+    if (trimmed.length < 4) return 'Username minimal 4 karakter';
+    if (trimmed.length > 30) return 'Username maksimal 30 karakter';
+    if (!_usernameRegex.hasMatch(trimmed)) {
+      return 'Username hanya boleh huruf, angka, titik, dan garis bawah';
+    }
     return null;
   }
 }

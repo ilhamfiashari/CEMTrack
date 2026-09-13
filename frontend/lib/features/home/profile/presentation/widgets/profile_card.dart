@@ -1,5 +1,11 @@
+import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
+/// Kartu section berlabel (mis. "Akun & Keamanan", "Preferensi") dipakai di
+/// Profil dan Pengaturan - SATU gaya yang sama di mobile maupun desktop
+/// (DashboardColors, sama seperti kartu section di Riwayat/Statistik/
+/// Kendaraan Saya) supaya ukuran/warna/jarak antar kartu tidak lagi beda-
+/// beda tergantung menu atau lebar layar.
 class ProfileCardWidget extends StatelessWidget {
   final String label;
   final Widget child;
@@ -14,29 +20,44 @@ class ProfileCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = ThemeCubit.isDarkActive;
 
+    // Sengaja TIDAK ada jarak "leading" bawaan di sini lagi - kartu ini
+    // dipakai berdampingan dua kolom di Profil desktop (lihat _SidebarColumn
+    // di DesktopProfileDashboard), dan jarak leading 20px yang dulu ada di
+    // sini bikin kartu pertama kolom kanan mulai lebih rendah dari kartu
+    // banner di kolom kiri sebelahnya (padahal keduanya harus rata atas).
+    // Jarak ANTAR kartu yang ditumpuk sekarang jadi tanggung jawab pemanggil
+    // (SizedBox eksplisit di antara ProfileCardWidget, bukan bawaan widget
+    // ini) - lihat semua pemakaiannya (ProfileWidget mobile,
+    // DesktopProfileDashboard, SettingsWidget).
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 24),
         Text(
           label,
           style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: isDark ? kPrimaryColor.withAlpha(220) : Colors.black87,
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: DashboardColors.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
-        Card(
-          color: isDark ? const Color(0xFF14162A) : Colors.white,
-          shadowColor: isDark ? Colors.transparent : Colors.black38,
-          shape: isDark
-              ? RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(color: Colors.white.withAlpha(20)),
-                )
-              : null,
+        Container(
+          decoration: BoxDecoration(
+            color: DashboardColors.cardBackground,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: DashboardColors.border),
+            boxShadow: isDark
+                ? null
+                : const [
+                    BoxShadow(
+                        color: Color(0x0A0F172A),
+                        blurRadius: 18,
+                        offset: Offset(0, 5)),
+                  ],
+          ),
+          clipBehavior: Clip.antiAlias,
           child: child,
-        )
+        ),
       ],
     );
   }

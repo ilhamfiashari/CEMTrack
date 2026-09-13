@@ -269,6 +269,28 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
                     ),
                   ),
                   ListTile(
+                    onTap: () {
+                      context.push(Routes.ecoTips);
+                    },
+                    leading: const ProfileItemLeading(
+                      icon: Icons.lightbulb_outline,
+                      color: colorSuccess,
+                    ),
+                    title: Text(
+                      'Kelola Tips Ramah Lingkungan',
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, color: textColor),
+                    ),
+                    subtitle: Text(
+                      'Daftar tips di kartu "Tips Ramah Lingkungan"',
+                      style: styleTextGrey(fontSize: 12),
+                    ),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios,
+                      size: 20,
+                    ),
+                  ),
+                  ListTile(
                     onTap: () => ThemeModeBottomSheet.show(context),
                     leading: const ProfileItemLeading(
                       icon: Icons.dark_mode_outlined,

@@ -74,7 +74,7 @@ class _StackedVehicleBarChartState extends State<StackedVehicleBarChart> {
         child: Center(
           child: Text(
             widget.emptyMessage,
-            style: TextStyle(fontSize: 12, color: greyColor),
+            style: TextStyle(fontSize: 15, color: greyColor),
           ),
         ),
       );
@@ -115,14 +115,16 @@ class _StackedVehicleBarChartState extends State<StackedVehicleBarChart> {
           padding: const EdgeInsets.only(top: 14.0),
           child: SizedBox(
             height: chartHeight,
-            width: 40, // Lebar aman untuk angka ribuan maupun desimal kecil
+            // Diperlebar dari 40 - fontSize label sumbu Y dinaikkan, 40
+            // sudah terlalu pas-pasan untuk angka ribuan.
+            width: 46,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: intervals
                   .map((val) => Text(
                         val,
-                        style: TextStyle(fontSize: 9, color: greyColor),
+                        style: TextStyle(fontSize: 11, color: greyColor),
                       ))
                   .toList(),
             ),
@@ -165,7 +167,7 @@ class _StackedVehicleBarChartState extends State<StackedVehicleBarChart> {
                           Text(
                             totalLabel,
                             style: TextStyle(
-                              fontSize: 9,
+                              fontSize: 11,
                               fontWeight: FontWeight.bold,
                               color: textColor,
                             ),
@@ -231,7 +233,7 @@ class _StackedVehicleBarChartState extends State<StackedVehicleBarChart> {
                         child: Text(
                           e,
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 9, color: greyColor),
+                          style: TextStyle(fontSize: 11, color: greyColor),
                         ),
                       ),
                     )
@@ -276,7 +278,7 @@ class _StackedVehicleBarChartState extends State<StackedVehicleBarChart> {
           Text(
             periodLabel,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 15,
               fontWeight: FontWeight.bold,
               color: textColor,
             ),
@@ -308,7 +310,7 @@ class _StackedVehicleBarChartState extends State<StackedVehicleBarChart> {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11, color: greyColor),
+                      style: TextStyle(fontSize: 14, color: greyColor),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -317,7 +319,7 @@ class _StackedVehicleBarChartState extends State<StackedVehicleBarChart> {
                         ? _formatValue(value)
                         : '${_formatValue(value)} ${widget.unit}',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: textColor,
                     ),
@@ -358,7 +360,7 @@ class _StackedVehicleBarChartState extends State<StackedVehicleBarChart> {
                     softWrap: false,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 8,
+                      fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
