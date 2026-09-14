@@ -64,8 +64,7 @@ class AppHeaderBar extends StatelessWidget {
             ),
             if (wide) ...[
               const SizedBox(height: 5),
-              Text(subtitle,
-                  style: TextStyle(color: mutedColor, fontSize: 13)),
+              Text(subtitle, style: TextStyle(color: mutedColor, fontSize: 13)),
             ],
           ],
         );

@@ -41,11 +41,16 @@ class TravelStatsSection extends StatefulWidget {
 enum _StatTab { ringkasan, jarak, kecepatan, emisi }
 
 class _TravelStatsSectionState extends State<TravelStatsSection> {
-  final _periods = <Map<String, dynamic>>[
-    {'value': 'weekly', 'name': 'Mingguan'},
-    {'value': 'monthly', 'name': 'Bulanan'},
-    {'value': 'yearly', 'name': 'Tahunan'},
-  ];
+  static const _periodValues = ['weekly', 'monthly', 'yearly'];
+
+  /// Nilai identifier periode tetap Bahasa Inggris - lihat penjelasan yang
+  /// sama di DesktopStatisticsDashboard.periodLabel.
+  String _periodLabel(AppLocalizations l10n, String value) => switch (value) {
+        'weekly' => l10n.statisticsPeriodWeekly,
+        'monthly' => l10n.statisticsPeriodMonthly,
+        'yearly' => l10n.statisticsPeriodYearly,
+        _ => value,
+      };
 
   String _selectedPeriod = 'weekly';
   _StatTab _selectedTab = _StatTab.ringkasan;
@@ -82,6 +87,7 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
 
@@ -116,7 +122,7 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Statistik Perjalanan',
+                      l10n.statisticsTravelStatsTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -127,14 +133,14 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
                   ),
                   if (widget.showOwnFilters) ...[
                     const SizedBox(width: 8),
-                    _buildDateRangeButton(),
+                    _buildDateRangeButton(l10n),
                     const SizedBox(width: 8),
-                    _buildPeriodDropdown(),
+                    _buildPeriodDropdown(l10n),
                   ],
                 ],
               ),
               const SizedBox(height: 16),
-              _buildTabPills(),
+              _buildTabPills(l10n),
               const SizedBox(height: 20),
               // Legend warna kendaraan - satu legend berlaku untuk semua
               // chart di bawahnya, karena urutan & warna kendaraan per
@@ -147,7 +153,7 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
               ],
               if (_selectedTab == _StatTab.ringkasan ||
                   _selectedTab == _StatTab.jarak) ...[
-                _buildChartGroupTitle('Jarak (km)'),
+                _buildChartGroupTitle(l10n.statisticsChartDistanceKm),
                 const SizedBox(height: 12),
                 StackedVehicleBarChart(
                   chartId: 'travel_distance',
@@ -164,12 +170,12 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
               ],
               if (_selectedTab == _StatTab.ringkasan ||
                   _selectedTab == _StatTab.kecepatan) ...[
-                _buildChartGroupTitle('Kecepatan Rata-rata (km/jam)'),
+                _buildChartGroupTitle(l10n.statisticsChartAvgSpeed),
                 const SizedBox(height: 12),
                 StackedVehicleBarChart(
                   chartId: 'travel_speed',
                   vehicleNames: vehicleNames,
-                  unit: 'km/jam',
+                  unit: l10n.overviewSpeedUnit,
                   label: periodLabels,
                   weeksData: [
                     ...(state.trends?.avgSpeed ?? []).map(
@@ -181,7 +187,7 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
               ],
               if (_selectedTab == _StatTab.ringkasan ||
                   _selectedTab == _StatTab.emisi) ...[
-                _buildChartGroupTitle('CO₂ (g)'),
+                _buildChartGroupTitle(l10n.adminMetricCo2),
                 const SizedBox(height: 12),
                 StackedVehicleBarChart(
                   chartId: 'travel_co2',
@@ -194,7 +200,7 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                _buildChartGroupTitle('CH₄ (g)'),
+                _buildChartGroupTitle(l10n.adminMetricCh4),
                 const SizedBox(height: 12),
                 StackedVehicleBarChart(
                   chartId: 'travel_ch4',
@@ -207,7 +213,7 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                _buildChartGroupTitle('N₂O (g)'),
+                _buildChartGroupTitle(l10n.adminMetricN2o),
                 const SizedBox(height: 12),
                 StackedVehicleBarChart(
                   chartId: 'travel_n2o',
@@ -230,7 +236,7 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
                 // jarak di periode tsb, bukan efisiensi buruk. Versi
                 // ringkasnya (rata-rata) ada di tile "Skor Eco Rata-rata"
                 // - lihat EcoSpeedStatTiles di atas VehicleListSection.
-                _buildChartGroupTitle('Efisiensi Kendaraan (skor 1-5)'),
+                _buildChartGroupTitle(l10n.statisticsChartEfficiency),
                 const SizedBox(height: 12),
                 StackedVehicleBarChart(
                   chartId: 'travel_efficiency_score',
@@ -263,7 +269,7 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
     return values;
   }
 
-  Widget _buildPeriodDropdown() {
+  Widget _buildPeriodDropdown(AppLocalizations l10n) {
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
 
@@ -276,16 +282,16 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
             Border.all(color: isDark ? Colors.white24 : Colors.grey.shade300),
       ),
       child: DropdownButtonHideUnderline(
-        child: DropdownButton(
+        child: DropdownButton<String>(
           value: _selectedPeriod,
           padding: EdgeInsets.zero,
           isDense: true,
           dropdownColor: isDark ? const Color(0xFF14162A) : null,
           style: TextStyle(fontSize: 14, color: textColor),
-          items: _periods
+          items: _periodValues
               .map(
-                (e) => DropdownMenuItem<String>(
-                    value: e['value'], child: Text(e['name'])),
+                (value) => DropdownMenuItem<String>(
+                    value: value, child: Text(_periodLabel(l10n, value))),
               )
               .toList(),
           onChanged: (value) {
@@ -304,7 +310,7 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
   /// sini juga supaya "Statistik Perjalanan" di tab Riwayat utama bisa
   /// dibatasi ke rentang tanggal tertentu, bukan cuma preset
   /// mingguan/bulanan/tahunan yang selalu berpatokan ke hari ini.
-  Widget _buildDateRangeButton() {
+  Widget _buildDateRangeButton(AppLocalizations l10n) {
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
     final hasCustomRange = _customStartDate != null && _customEndDate != null;
@@ -329,7 +335,7 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
               hasCustomRange
                   ? '${UtilsDate.formatFromDate(date: _customStartDate!, pattern: 'dd/MM/yy')} - '
                       '${UtilsDate.formatFromDate(date: _customEndDate!, pattern: 'dd/MM/yy')}'
-                  : 'Semua tanggal',
+                  : l10n.adminAllDates,
               style: TextStyle(fontSize: 14, color: textColor),
             ),
             if (hasCustomRange) ...[
@@ -399,15 +405,15 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
         );
   }
 
-  Widget _buildTabPills() {
+  Widget _buildTabPills(AppLocalizations l10n) {
     final isDark = ThemeCubit.isDarkActive;
     final greyColor = isDark ? Colors.white60 : Colors.grey.shade600;
 
-    const tabs = {
-      _StatTab.ringkasan: 'Ringkasan',
-      _StatTab.jarak: 'Jarak',
-      _StatTab.kecepatan: 'Kecepatan',
-      _StatTab.emisi: 'Emisi',
+    final tabs = {
+      _StatTab.ringkasan: l10n.statisticsTabSummary,
+      _StatTab.jarak: l10n.statisticsTabDistance,
+      _StatTab.kecepatan: l10n.statisticsTabSpeed,
+      _StatTab.emisi: l10n.statisticsTabEmission,
     };
 
     return Container(

@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/domain/home_tracking_entity.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc/dashboard_state.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/widgets/desktop_measurement_dashboard.dart';
+import 'package:smart_emission_tracker/injections.dart';
+import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 
 import '../../helpers/widget_test_helper.dart';
 
 void main() {
   setUp(() {
     registerThemeCubit();
+    ensureLocaleCubitRegistered();
     registerHeaderWidgetUseCaseStubs();
     registerNotificationPrefsCubit();
   });
@@ -31,22 +36,28 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: DesktopMeasurementDashboard(
-            state: DashboardState.initial(),
-            mapController: controller,
-            markers: const [],
-            polylines: const [],
-            isMapReady: true,
-            isLocationAcquired: false,
-            status: 'idle',
-            onLocate: () {},
-            onShowRoute: () {},
-            onPrimaryAction: () {},
-            onMapReady: () {},
-            onProfileTap: () {},
-            onHistoryTap: () {},
-            onVehiclesTap: () {},
+        locale: const Locale('id'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<LocaleCubit>.value(
+          value: sl<LocaleCubit>(),
+          child: Scaffold(
+            body: DesktopMeasurementDashboard(
+              state: DashboardState.initial(),
+              mapController: controller,
+              markers: const [],
+              polylines: const [],
+              isMapReady: true,
+              isLocationAcquired: false,
+              status: 'idle',
+              onLocate: () {},
+              onShowRoute: () {},
+              onPrimaryAction: () {},
+              onMapReady: () {},
+              onProfileTap: () {},
+              onHistoryTap: () {},
+              onVehiclesTap: () {},
+            ),
           ),
         ),
       ),
@@ -83,22 +94,28 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: DesktopMeasurementDashboard(
-            state: state,
-            mapController: controller,
-            markers: const [],
-            polylines: const [],
-            isMapReady: true,
-            isLocationAcquired: true,
-            status: 'tracking',
-            onLocate: () {},
-            onShowRoute: () {},
-            onPrimaryAction: () {},
-            onMapReady: () {},
-            onProfileTap: () {},
-            onHistoryTap: () {},
-            onVehiclesTap: () {},
+        locale: const Locale('id'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<LocaleCubit>.value(
+          value: sl<LocaleCubit>(),
+          child: Scaffold(
+            body: DesktopMeasurementDashboard(
+              state: state,
+              mapController: controller,
+              markers: const [],
+              polylines: const [],
+              isMapReady: true,
+              isLocationAcquired: true,
+              status: 'tracking',
+              onLocate: () {},
+              onShowRoute: () {},
+              onPrimaryAction: () {},
+              onMapReady: () {},
+              onProfileTap: () {},
+              onHistoryTap: () {},
+              onVehiclesTap: () {},
+            ),
           ),
         ),
       ),

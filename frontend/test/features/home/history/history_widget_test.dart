@@ -2,10 +2,13 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_bloc.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_event.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_state.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/history_widget.dart';
+import 'package:smart_emission_tracker/injections.dart';
+import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 
 import '../../../helpers/widget_test_helper.dart';
 
@@ -17,6 +20,7 @@ void main() {
 
   setUp(() {
     registerThemeCubit();
+    ensureLocaleCubitRegistered();
     registerNotificationPrefsCubit();
     registerHeaderWidgetUseCaseStubs();
     historyBloc = MockHistoryBloc();
@@ -44,10 +48,16 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: BlocProvider<HistoryBloc>.value(
-            value: historyBloc,
-            child: const HistoryWidget(),
+        locale: const Locale('id'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<LocaleCubit>.value(
+          value: sl<LocaleCubit>(),
+          child: Scaffold(
+            body: BlocProvider<HistoryBloc>.value(
+              value: historyBloc,
+              child: const HistoryWidget(),
+            ),
           ),
         ),
       ),

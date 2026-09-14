@@ -1,5 +1,5 @@
-import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/services.dart';
+import 'package:smart_emission_tracker/core/utils/form_validators.dart';
 import 'package:smart_emission_tracker/core/utils/image_file_validator.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/data/models/add_vehicle_request_model.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/bloc/add_vehicle_bloc.dart';
@@ -7,6 +7,8 @@ import 'package:smart_emission_tracker/features/add_vehicle/presentation/bloc/ad
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/bloc/add_vehicle_state.dart';
 import 'package:smart_emission_tracker/imports.dart';
 import 'package:smart_emission_tracker/shared/data/model/edit_vehicle_request_model.dart';
+
+import 'vehicle_form_field_widgets.dart';
 
 /// Popup "Tambah/Ubah Kendaraan" untuk desktop - form yang sama (bloc,
 /// validasi, dan endpoint) dengan [AddVehicleScreen] (dipakai mobile),
@@ -93,6 +95,7 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
   }
 
   void _submit(AddVehicleState state) {
+    final l10n = AppLocalizations.of(context)!;
     final hasPhoto = _selectedImage != null ||
         (widget.vehicleId != null && state.vehicle?.photo != null);
 
@@ -102,7 +105,7 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
         !hasPhoto) {
       CommonUtils.showSnackbar(
         context: context,
-        content: 'Semua field harus diisi',
+        content: l10n.adminAllFieldsRequiredSnackbar,
         bgColor: colorDanger,
       );
       return;
@@ -142,6 +145,7 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF102044);
 
@@ -162,12 +166,12 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
             }
             if (state.isAddSuccess) {
               CommonUtils.showSnackbar(
-                  context: context, content: 'Kendaraan berhasil ditambahkan');
+                  context: context, content: l10n.vehicleAddSuccessMessage);
               Navigator.of(context).pop(true);
             }
             if (state.isEditSuccess) {
               CommonUtils.showSnackbar(
-                  context: context, content: 'Kendaraan berhasil diubah');
+                  context: context, content: l10n.vehicleEditSuccessMessage);
               Navigator.of(context).pop(true);
             }
             if (state.vehicle != null &&
@@ -213,14 +217,14 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
                           children: [
                             Text(
                               widget.vehicleId == null
-                                  ? 'Tambah Kendaraan Baru'
-                                  : 'Ubah Kendaraan',
+                                  ? l10n.vehicleAddDialogTitle
+                                  : l10n.vehicleEditDialogTitle,
                               style: TextStyle(
                                   color: textColor,
                                   fontSize: 20,
                                   fontWeight: FontWeight.w800),
                             ),
-                            Text('Lengkapi informasi kendaraan Anda',
+                            Text(l10n.vehicleDialogSubtitle,
                                 style: TextStyle(
                                     color: textColor.withAlpha(150),
                                     fontSize: 14)),
@@ -241,14 +245,13 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
                         final left = Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const _FieldLabel(
+                            VehicleFieldLabel(
                               icon: Icons.photo_camera_outlined,
-                              title: 'Foto Kendaraan',
-                              subtitle:
-                                  'Upload foto kendaraan untuk memudahkan identifikasi (Maks. 1MB, JPG/PNG)',
+                              title: l10n.vehiclePhotoSectionTitle,
+                              subtitle: l10n.vehiclePhotoDialogSubtitle,
                             ),
                             const SizedBox(height: 8),
-                            _PhotoPicker(
+                            VehiclePhotoPicker(
                               selectedImage: _selectedImage,
                               existingUrl: state.vehicle?.photo,
                               onPick: _pickImage,
@@ -256,57 +259,56 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
                                   setState(() => _selectedImage = null),
                             ),
                             const SizedBox(height: 18),
-                            const _FieldLabel(
+                            VehicleFieldLabel(
                               icon: Icons.local_offer_outlined,
-                              title: 'Nama Kendaraan',
+                              title: l10n.vehicleNameSectionTitle,
                             ),
                             const SizedBox(height: 8),
                             TextFormField(
                               controller: _nameCtr,
                               style: TextStyle(color: textColor),
-                              decoration: _inputDecoration(
-                                  'Masukkan nama kendaraan Anda'),
-                              validator: (v) => (v == null || v.isEmpty)
-                                  ? 'Field ini harus diisi'
-                                  : null,
+                              decoration:
+                                  _inputDecoration(l10n.vehicleNameDialogHint),
+                              validator: (v) =>
+                                  FormValidators.required(l10n, v),
                             ),
                             const SizedBox(height: 4),
-                            Text('Contoh: Honda Beat 2021, Toyota Avanza, dll.',
+                            Text(l10n.vehicleNameExampleHint,
                                 style: TextStyle(
                                     color: textColor.withAlpha(140),
                                     fontSize: 13)),
                             const SizedBox(height: 18),
-                            const _FieldLabel(
+                            VehicleFieldLabel(
                               icon: Icons.confirmation_number_outlined,
-                              title: 'Plat Kendaraan',
+                              title: l10n.vehiclePlateSectionTitle,
                             ),
                             const SizedBox(height: 8),
                             TextFormField(
                               controller: _platCtr,
                               style: TextStyle(color: textColor),
                               decoration:
-                                  _inputDecoration('Masukkan plat kendaraan'),
+                                  _inputDecoration(l10n.vehiclePlateDialogHint),
                               validator: (v) {
                                 if (v == null || v.trim().isEmpty) {
-                                  return 'Field ini harus diisi';
+                                  return l10n.validatorRequiredField(
+                                      l10n.validatorThisField);
                                 }
                                 final normalized = _normalizePlate(v);
                                 if (!_plateFormatRegex.hasMatch(normalized)) {
-                                  return 'Format plat tidak sesuai (contoh: B1234ABC)';
+                                  return l10n.vehiclePlateFormatErrorShort;
                                 }
                                 final isDuplicate = state.vehicles.any((veh) =>
                                     _normalizePlate(veh.plateNumber) ==
                                         normalized &&
                                     veh.id != widget.vehicleId);
                                 if (isDuplicate) {
-                                  return 'Plat nomor ini sudah terdaftar';
+                                  return l10n.vehiclePlateDuplicateErrorShort;
                                 }
                                 return null;
                               },
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                                'Contoh: B1234XYZ (huruf wilayah, angka, huruf sub wilayah)',
+                            Text(l10n.vehiclePlateExampleHint,
                                 style: TextStyle(
                                     color: textColor.withAlpha(140),
                                     fontSize: 13)),
@@ -316,18 +318,17 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
                         final right = Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const _FieldLabel(
+                            VehicleFieldLabel(
                               icon: Icons.local_gas_station_outlined,
-                              title: 'Jenis Bahan Bakar',
-                              subtitle:
-                                  'Pilih jenis bahan bakar yang digunakan',
+                              title: l10n.vehicleFuelSectionTitle,
+                              subtitle: l10n.vehicleFuelDialogSubtitle,
                             ),
                             const SizedBox(height: 8),
                             Row(children: [
                               Expanded(
-                                child: _SegmentOption(
+                                child: VehicleSegmentOption(
                                   icon: Icons.local_gas_station_rounded,
-                                  label: 'Bensin',
+                                  label: l10n.adminFuelGasoline,
                                   selected: _selectedFuel == 'Bensin',
                                   onTap: () =>
                                       setState(() => _selectedFuel = 'Bensin'),
@@ -335,9 +336,9 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
                               ),
                               const SizedBox(width: 10),
                               Expanded(
-                                child: _SegmentOption(
+                                child: VehicleSegmentOption(
                                   icon: Icons.local_gas_station_rounded,
-                                  label: 'Solar (Diesel)',
+                                  label: l10n.vehicleFuelSolarLabel,
                                   selected: _selectedFuel == 'Solar',
                                   onTap: () =>
                                       setState(() => _selectedFuel = 'Solar'),
@@ -345,11 +346,10 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
                               ),
                             ]),
                             const SizedBox(height: 18),
-                            const _FieldLabel(
+                            VehicleFieldLabel(
                               icon: Icons.calendar_today_outlined,
-                              title: 'Tahun Pembuatan',
-                              subtitle:
-                                  'Tahun pembuatan mempengaruhi tingkat emisi',
+                              title: l10n.adminVehicleYearTitle,
+                              subtitle: l10n.adminVehicleYearSubtitle,
                             ),
                             const SizedBox(height: 8),
                             Container(
@@ -363,7 +363,7 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
                                 child: DropdownButton<String>(
                                   isExpanded: true,
                                   value: _selectedYear,
-                                  hint: Text('Pilih tahun pembuatan',
+                                  hint: Text(l10n.vehicleYearDialogHint,
                                       style: TextStyle(
                                           color: textColor.withAlpha(140),
                                           fontSize: 15)),
@@ -381,11 +381,10 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
                               ),
                             ),
                             const SizedBox(height: 18),
-                            const _FieldLabel(
+                            VehicleFieldLabel(
                               icon: Icons.settings_outlined,
-                              title: 'Kapasitas Mesin',
-                              subtitle:
-                                  'Kapasitas mesin berpengaruh pada emisi gas buang',
+                              title: l10n.vehicleEngineSectionTitle,
+                              subtitle: l10n.vehicleEngineSectionSubtitle,
                             ),
                             const SizedBox(height: 8),
                             TextFormField(
@@ -402,43 +401,43 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
                               ],
                               style: TextStyle(color: textColor),
                               decoration:
-                                  _inputDecoration('Masukkan kapasitas mesin')
+                                  _inputDecoration(l10n.vehicleEngineDialogHint)
                                       .copyWith(suffixText: 'cc'),
                               validator: (v) {
                                 if (v == null || v.isEmpty) {
-                                  return 'Field ini harus diisi';
+                                  return l10n.validatorRequiredField(
+                                      l10n.validatorThisField);
                                 }
                                 final cc = int.tryParse(v);
                                 if (cc == null) {
-                                  return 'Hanya boleh menerima angka';
+                                  return l10n.vehicleEngineNotNumberError;
                                 }
                                 if (cc <= 0 || cc > 10000) {
-                                  return 'Kapasitas mesin tidak wajar (1-10000 cc)';
+                                  return l10n.vehicleEngineRangeError;
                                 }
                                 return null;
                               },
                             ),
                             const SizedBox(height: 4),
-                            Text('Contoh: 110, 150, 200, dll.',
+                            Text(l10n.vehicleEngineExampleHint,
                                 style: TextStyle(
                                     color: textColor.withAlpha(140),
                                     fontSize: 13)),
                             const SizedBox(height: 18),
-                            const _FieldLabel(
+                            VehicleFieldLabel(
                               icon: Icons.eco_outlined,
-                              title: 'Status Kendaraan',
-                              subtitle:
-                                  'Tentukan status kendaraan untuk pengukuran emisi',
+                              title: l10n.vehicleStatusSectionTitle,
+                              subtitle: l10n.vehicleStatusDialogSubtitle,
                             ),
                             const SizedBox(height: 8),
                             Row(children: [
                               Expanded(
-                                child: _SegmentOption(
+                                child: VehicleSegmentOption(
                                   icon: Icons.circle,
                                   iconSize: 10,
                                   iconColor: colorSuccess,
-                                  label: 'Aktif',
-                                  sublabel: 'Digunakan',
+                                  label: l10n.adminStatusActive,
+                                  sublabel: l10n.vehicleStatusInUse,
                                   selected: _selectedActive == 'Aktif',
                                   activeColor: colorSuccess,
                                   onTap: () =>
@@ -447,11 +446,11 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
                               ),
                               const SizedBox(width: 10),
                               Expanded(
-                                child: _SegmentOption(
+                                child: VehicleSegmentOption(
                                   icon: Icons.circle_outlined,
                                   iconSize: 10,
-                                  label: 'Nonaktif',
-                                  sublabel: 'Tidak digunakan',
+                                  label: l10n.adminStatusInactive,
+                                  sublabel: l10n.vehicleStatusNotInUse,
                                   selected: _selectedActive == 'Nonaktif',
                                   onTap: () => setState(
                                       () => _selectedActive = 'Nonaktif'),
@@ -486,7 +485,7 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () => Navigator.of(context).pop(),
-                          child: const Text('Batal'),
+                          child: Text(l10n.profileCancelButton),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -507,7 +506,7 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
                                       strokeWidth: 2, color: Colors.white),
                                 )
                               : const Icon(Icons.save_outlined, size: 18),
-                          label: const Text('Simpan Kendaraan'),
+                          label: Text(l10n.vehicleSaveButton),
                         ),
                       ),
                     ]),
@@ -546,243 +545,4 @@ class _AddVehicleDialogBodyState extends State<_AddVehicleDialogBody> {
 
   Color _borderColor(bool isDark) =>
       isDark ? Colors.white24 : const Color(0xFFE4EAF3);
-}
-
-class _FieldLabel extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String? subtitle;
-  const _FieldLabel({required this.icon, required this.title, this.subtitle});
-  @override
-  Widget build(BuildContext context) {
-    final textColor =
-        ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF102044);
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(icon, size: 18, color: kPrimaryColor),
-      const SizedBox(width: 8),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title,
-                style: TextStyle(
-                    color: textColor,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700)),
-            if (subtitle != null)
-              Text(subtitle!,
-                  style:
-                      TextStyle(color: textColor.withAlpha(140), fontSize: 13)),
-          ],
-        ),
-      ),
-    ]);
-  }
-}
-
-class _PhotoPicker extends StatelessWidget {
-  final XFile? selectedImage;
-  final String? existingUrl;
-  final VoidCallback onPick;
-  final VoidCallback onClear;
-  const _PhotoPicker({
-    required this.selectedImage,
-    required this.existingUrl,
-    required this.onPick,
-    required this.onClear,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final hasPreview = selectedImage != null || existingUrl != null;
-    final textColor =
-        ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF102044);
-
-    // Sebelumnya kotak dropzone besar TETAP ditampilkan penuh lebar bahkan
-    // saat foto sudah dipilih, dengan thumbnail kecil ditempel terpisah di
-    // sampingnya - jaraknya jadi lebar & terlihat "kedua elemen tidak
-    // berhubungan". Begitu ada foto, dropzone besar diganti satu kartu
-    // ringkas (foto menempel langsung ke label/aksi di sebelahnya, tanpa
-    // ruang kosong berlebih) - dropzone besar cuma tampil saat memang belum
-    // ada foto.
-    if (hasPreview) {
-      return InkWell(
-        onTap: onPick,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-                color: ThemeCubit.isDarkActive
-                    ? Colors.white12
-                    : Colors.grey.shade300),
-          ),
-          child: Row(
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: SizedBox(
-                      width: 64,
-                      height: 64,
-                      child: selectedImage != null
-                          ? (kIsWeb
-                              ? Image.network(selectedImage!.path,
-                                  fit: BoxFit.cover)
-                              : Image.file(File(selectedImage!.path),
-                                  fit: BoxFit.cover))
-                          : WidgetNetworkImage(
-                              imageUrl: existingUrl, width: 64, height: 64),
-                    ),
-                  ),
-                  if (selectedImage != null)
-                    Positioned(
-                      top: -6,
-                      right: -6,
-                      child: InkWell(
-                        onTap: onClear,
-                        child: Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: const BoxDecoration(
-                              color: Colors.black54, shape: BoxShape.circle),
-                          child: const Icon(Icons.close,
-                              size: 14, color: Colors.white),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('Foto kendaraan dipilih',
-                        style: TextStyle(
-                            color: textColor,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 2),
-                    Text('Ketuk untuk mengganti foto',
-                        style: TextStyle(color: _mutedText(), fontSize: 13.5)),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: _mutedText()),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return DottedBorder(
-      options: RoundedRectDottedBorderOptions(
-        radius: const Radius.circular(12),
-        color: kPrimaryColor.withAlpha(90),
-        dashPattern: const [8, 4],
-      ),
-      child: InkWell(
-        onTap: onPick,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 22),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                  shape: BoxShape.circle, color: kPrimaryColor.withAlpha(20)),
-              child:
-                  const Icon(Icons.camera_alt_outlined, color: kPrimaryColor),
-            ),
-            const SizedBox(height: 8),
-            Text('Klik untuk upload foto',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    color: textColor,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600)),
-            const SizedBox(height: 2),
-            Text('atau seret dan lepas di sini',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: _mutedText(), fontSize: 12)),
-          ]),
-        ),
-      ),
-    );
-  }
-
-  Color _mutedText() =>
-      ThemeCubit.isDarkActive ? Colors.white60 : const Color(0xFF71809D);
-}
-
-class _SegmentOption extends StatelessWidget {
-  final IconData icon;
-  final double? iconSize;
-  final Color? iconColor;
-  final String label;
-  final String? sublabel;
-  final bool selected;
-  final Color activeColor;
-  final VoidCallback onTap;
-  const _SegmentOption({
-    required this.icon,
-    this.iconSize,
-    this.iconColor,
-    required this.label,
-    this.sublabel,
-    required this.selected,
-    this.activeColor = kPrimaryColor,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = ThemeCubit.isDarkActive;
-    final textColor = isDark ? Colors.white : const Color(0xFF102044);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: BoxDecoration(
-          color: selected
-              ? activeColor.withAlpha(18)
-              : (isDark ? const Color(0xFF1B1D33) : Colors.white),
-          border: Border.all(
-              color: selected
-                  ? activeColor
-                  : (isDark ? Colors.white24 : const Color(0xFFE4EAF3))),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(children: [
-          Icon(icon,
-              size: iconSize ?? 18,
-              color: selected ? activeColor : _muted(isDark)),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label,
-                    style: TextStyle(
-                        color: textColor,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700)),
-                if (sublabel != null)
-                  Text(sublabel!,
-                      style: TextStyle(color: _muted(isDark), fontSize: 12)),
-              ],
-            ),
-          ),
-        ]),
-      ),
-    );
-  }
-
-  Color _muted(bool isDark) =>
-      isDark ? Colors.white60 : const Color(0xFF71809D);
 }

@@ -45,6 +45,7 @@ class _FakeTripDetailRepository implements TripDetailRepository {
 void main() {
   setUp(() {
     registerThemeCubit();
+    ensureLocaleCubitRegistered();
   });
   tearDown(() {
     unregisterThemeCubit();
@@ -63,10 +64,16 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: BlocProvider<TripDetailCubit>.value(
-            value: cubit,
-            child: const TripDetailDialog(tripId: 1),
+        locale: const Locale('id'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<LocaleCubit>.value(
+          value: sl<LocaleCubit>(),
+          child: Scaffold(
+            body: BlocProvider<TripDetailCubit>.value(
+              value: cubit,
+              child: const TripDetailDialog(tripId: 1),
+            ),
           ),
         ),
       ),

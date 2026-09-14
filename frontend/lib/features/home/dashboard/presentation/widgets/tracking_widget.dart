@@ -1,8 +1,7 @@
-import 'package:smart_emission_tracker/core/usecases/usecase.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/domain/entities/vehicle_entity.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/bloc/add_vehicle_bloc.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/widgets/vehicle_picker_bottom_sheet.dart';
-import 'package:smart_emission_tracker/features/emission_insight/domain/usecases/get_emission_insight_usecase.dart';
+import 'package:smart_emission_tracker/features/emission_insight/presentation/widgets/emission_insight_carousel.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc/dashboard_event.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc/dashboard_state.dart';
@@ -28,32 +27,6 @@ class TrackingWidget extends StatefulWidget {
 }
 
 class _TrackingWidgetState extends State<TrackingWidget> {
-  // Fallback kalau insight dari backend gagal/belum sempat dimuat, supaya
-  // kartu "Tahukah Anda?" tidak pernah tampil kosong.
-  String _insightTitle = 'Tahukah Anda?';
-  String _insightDescription =
-      'Mengemudi dengan kecepatan stabil antara 40-60 km/jam dapat '
-      'menurunkan emisi CO2 hingga 20%.';
-
-  @override
-  void initState() {
-    super.initState();
-    _loadInsight();
-  }
-
-  Future<void> _loadInsight() async {
-    final result = await sl<GetEmissionInsightUseCase>().call(NoParams());
-    if (!mounted) return;
-
-    result.fold(
-      (_) => null,
-      (insight) => setState(() {
-        _insightTitle = insight.title;
-        _insightDescription = insight.description;
-      }),
-    );
-  }
-
   Future<void> _openVehicleBottomSheet() async {
     final bloc = sl<AddVehicleBloc>();
     final selectedVehicle = await showModalBottomSheet<VehicleEntity>(
@@ -86,6 +59,7 @@ class _TrackingWidgetState extends State<TrackingWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocBuilder<DashboardBloc, DashboardState>(
       builder: (context, state) {
         final trackingData = state.trackingEntity;
@@ -97,30 +71,30 @@ class _TrackingWidgetState extends State<TrackingWidget> {
             // atasnya (28), vertikal tetap 16.
             padding: const EdgeInsets.fromLTRB(28, 16, 28, 16),
             children: [
-              _buildStatsCard(trackingData),
+              _buildStatsCard(l10n, trackingData),
               const SizedBox(height: 24),
               _buildBorderedRow([
                 _buildLocationTimeItem(
                   icon: Icons.adjust,
                   iconColor: colorSuccess,
-                  label: 'Lokasi Awal',
+                  label: l10n.overviewStartLocation,
                   labelColor: colorSuccess,
                   value: trackingData.startLocationName ?? '-',
                   subtitle: trackingData.startLocationName != null
-                      ? 'Tercatat'
+                      ? l10n.measurementRecorded
                       : (widget.status == 'tracking'
-                          ? 'Mencari lokasi...'
-                          : 'Belum dimulai'),
+                          ? l10n.measurementSearchingLocation
+                          : l10n.overviewNotStarted),
                 ),
                 _buildLocationTimeItem(
                   icon: Icons.location_on,
                   iconColor: colorDanger,
-                  label: 'Lokasi Akhir',
+                  label: l10n.overviewEndLocation,
                   labelColor: colorDanger,
                   value: trackingData.endLocationName ?? '-',
                   subtitle: trackingData.endLocationName != null
-                      ? 'Tercatat'
-                      : 'Belum selesai',
+                      ? l10n.measurementRecorded
+                      : l10n.overviewNotFinished,
                 ),
               ]),
               const SizedBox(height: 24),
@@ -128,7 +102,7 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                 _buildLocationTimeItem(
                   icon: Icons.play_circle_outline_rounded,
                   iconColor: colorSuccess,
-                  label: 'Waktu Mulai',
+                  label: l10n.measurementStartTime,
                   labelColor: colorSuccess,
                   value: trackingData.startTime != null
                       ? DateFormat('HH:mm').format(trackingData.startTime!)
@@ -140,7 +114,7 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                 _buildLocationTimeItem(
                   icon: Icons.stop_circle_outlined,
                   iconColor: colorDanger,
-                  label: 'Waktu Selesai',
+                  label: l10n.measurementEndTime,
                   labelColor: colorDanger,
                   value: trackingData.endTime != null
                       ? DateFormat('HH:mm').format(trackingData.endTime!)
@@ -152,7 +126,7 @@ class _TrackingWidgetState extends State<TrackingWidget> {
               ]),
               const SizedBox(height: 24),
               Text(
-                'Emisi Hari Ini',
+                l10n.measurementEmissionTodayTitle,
                 style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 18,
@@ -192,17 +166,17 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                 ],
               ),
               const SizedBox(height: 24),
-              _buildStatusBanner(),
+              _buildStatusBanner(l10n),
               const SizedBox(height: 16),
-              _buildTipCard(),
+              const EmissionInsightCarousel(),
               const SizedBox(height: 24),
               ElevatedButtonWidget(
                 borderRadius: 30,
                 label: widget.status == 'idle'
-                    ? 'Mulai Pengukuran'
+                    ? l10n.overviewStartMeasurement
                     : widget.status == 'tracking'
-                        ? 'Hentikan Pengukuran'
-                        : 'Menyimpan data',
+                        ? l10n.measurementStopMeasurement
+                        : l10n.measurementSavingDataPlain,
                 bgColor: widget.status == 'idle'
                     ? (widget.isReadyToTrack ? kPrimaryColor : Colors.grey)
                     : widget.status == 'tracking'
@@ -221,7 +195,7 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                     if (!widget.isReadyToTrack) {
                       CommonUtils.showSnackbar(
                         context: context,
-                        content: 'Mohon tunggu lokasi GPS dan peta siap.',
+                        content: l10n.measurementWaitGpsMessage,
                         bgColor: Colors.orange,
                       );
                       return;
@@ -325,7 +299,7 @@ class _TrackingWidgetState extends State<TrackingWidget> {
     );
   }
 
-  Widget _buildStatsCard(dynamic trackingData) {
+  Widget _buildStatsCard(AppLocalizations l10n, dynamic trackingData) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(
@@ -344,7 +318,7 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                   icon: Icons.route_outlined,
                   color: kSecondaryColor,
                   value: trackingData.distance?.toStringAsFixed(0) ?? '0',
-                  label: 'Jarak',
+                  label: l10n.adminMetricDistanceLabel,
                   unit: 'km',
                 ),
               ),
@@ -353,8 +327,8 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                   icon: Icons.timer_outlined,
                   color: colorSuccess,
                   value: trackingData.duration ?? '00:00:00',
-                  label: 'Durasi',
-                  unit: 'jam',
+                  label: l10n.measurementDurationLabel,
+                  unit: l10n.measurementHourUnit,
                 ),
               ),
               Expanded(
@@ -362,8 +336,8 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                   icon: Icons.speed_rounded,
                   color: colorInfo,
                   value: (trackingData.speed ?? 0).toStringAsFixed(1),
-                  label: 'Kecepatan Rata-rata',
-                  unit: 'km/jam',
+                  label: l10n.measurementAvgSpeedLabel,
+                  unit: l10n.overviewSpeedUnit,
                 ),
               ),
             ],
@@ -378,7 +352,7 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                trackingData.trafficCondition ?? 'Tidak Macet',
+                _trafficLabel(l10n, trackingData.trafficCondition),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -391,6 +365,17 @@ class _TrackingWidgetState extends State<TrackingWidget> {
       ),
     );
   }
+
+  /// Nilai trafficCondition (dari DashboardBloc._computeTraffic) tetap
+  /// Bahasa Indonesia sebagai identifier internal - cuma teks yang
+  /// ditampilkan yang diterjemahkan lewat fungsi ini.
+  String _trafficLabel(AppLocalizations l10n, String? condition) =>
+      switch (condition) {
+        'Macet Parah' => l10n.measurementTrafficHeavy,
+        'Macet Sedang' => l10n.measurementTrafficMedium,
+        'Macet Rendah' => l10n.measurementTrafficLow,
+        _ => l10n.measurementTrafficNone,
+      };
 
   Widget _buildStatChip({
     required IconData icon,
@@ -465,13 +450,14 @@ class _TrackingWidgetState extends State<TrackingWidget> {
               style: TextStyle(
                   fontWeight: FontWeight.bold, fontSize: 20, color: color)),
           gasLabel,
-          Text('g/hari', style: styleTextGrey(fontSize: 13)),
+          Text(AppLocalizations.of(context)!.measurementGramPerDayUnit,
+              style: styleTextGrey(fontSize: 13)),
         ],
       ),
     );
   }
 
-  Widget _buildStatusBanner() {
+  Widget _buildStatusBanner(AppLocalizations l10n) {
     final gpsReady = widget.isReadyToTrack;
     final isDark = ThemeCubit.isDarkActive;
     final idleGrey = isDark ? Colors.grey.shade400 : Colors.grey.shade700;
@@ -498,7 +484,9 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        gpsReady ? 'GPS Aktif' : 'Mencari GPS',
+                        gpsReady
+                            ? l10n.measurementGpsActive
+                            : l10n.measurementSearchingGps,
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 15,
@@ -506,7 +494,9 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                         ),
                       ),
                       Text(
-                        gpsReady ? 'Akurasi tinggi' : 'Menunggu sinyal...',
+                        gpsReady
+                            ? l10n.measurementHighAccuracy
+                            : l10n.measurementWaitingSignal,
                         style: styleTextGrey(fontSize: 13),
                       ),
                     ],
@@ -534,56 +524,17 @@ class _TrackingWidgetState extends State<TrackingWidget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Kendaraan Terhubung',
+                        l10n.measurementConnectedVehicle,
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 15,
                           color: gpsReady ? kPrimaryColor : idleGrey,
                         ),
                       ),
-                      Text('Siap memantau emisi',
+                      Text(l10n.measurementReadyToMonitor,
                           style: styleTextGrey(fontSize: 13)),
                     ],
                   ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTipCard() {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: kPrimaryColor.withAlpha(15),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-                color: kPrimaryColor.withAlpha(30),
-                borderRadius: BorderRadius.circular(8)),
-            child:
-                const Icon(Icons.eco_outlined, size: 18, color: kPrimaryColor),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(_insightTitle,
-                    style: styleTextPrimary(weight: FontWeight.w600)),
-                const SizedBox(height: 2),
-                Text(
-                  _insightDescription,
-                  style: styleTextGrey(fontSize: 14),
                 ),
               ],
             ),

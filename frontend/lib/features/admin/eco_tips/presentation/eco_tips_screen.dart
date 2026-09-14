@@ -1,4 +1,5 @@
 import 'package:smart_emission_tracker/core/usecases/usecase.dart';
+import 'package:smart_emission_tracker/core/utils/form_validators.dart';
 import 'package:smart_emission_tracker/features/eco_tips/domain/entities/eco_tip_entity.dart';
 import 'package:smart_emission_tracker/features/eco_tips/domain/usecases/create_eco_tip_usecase.dart';
 import 'package:smart_emission_tracker/features/eco_tips/domain/usecases/delete_eco_tip_usecase.dart';
@@ -9,7 +10,11 @@ import 'package:smart_emission_tracker/imports.dart';
 /// Halaman admin untuk mengelola daftar tips yang tampil di carousel "Tips
 /// Ramah Lingkungan" pada beranda & halaman Pengukuran Emisi sisi pengguna.
 class EcoTipsScreen extends StatefulWidget {
-  const EcoTipsScreen({super.key});
+  /// True kalau dibuka sebagai popup dari kartu "Kelola Konten Aplikasi" -
+  /// menyembunyikan bottomNavigationBar bawaan layar ini.
+  final bool embedded;
+
+  const EcoTipsScreen({super.key, this.embedded = false});
 
   @override
   State<EcoTipsScreen> createState() => _EcoTipsScreenState();
@@ -54,19 +59,21 @@ class _EcoTipsScreenState extends State<EcoTipsScreen> {
   }
 
   Future<void> _delete(EcoTipEntity tip) async {
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Hapus tips ini?'),
+        title: Text(l10n.adminDeleteTipConfirmTitle),
         content: Text(tip.title),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Batal'),
+            child: Text(l10n.profileCancelButton),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Hapus', style: TextStyle(color: colorDanger)),
+            child: Text(l10n.vehiclesDeleteButton,
+                style: const TextStyle(color: colorDanger)),
           ),
         ],
       ),
@@ -82,7 +89,8 @@ class _EcoTipsScreenState extends State<EcoTipsScreen> {
         bgColor: colorDanger,
       ),
       (_) {
-        CommonUtils.showSnackbar(context: context, content: 'Tips dihapus');
+        CommonUtils.showSnackbar(
+            context: context, content: l10n.adminTipDeleted);
         _load();
       },
     );
@@ -111,6 +119,7 @@ class _EcoTipsScreenState extends State<EcoTipsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
 
@@ -123,7 +132,7 @@ class _EcoTipsScreenState extends State<EcoTipsScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Kelola Tips Ramah Lingkungan',
+          l10n.adminManageEcoTipsTitle,
           style: TextStyle(
             color: textColor,
             fontSize: 18,
@@ -135,43 +144,49 @@ class _EcoTipsScreenState extends State<EcoTipsScreen> {
         onPressed: () => _openForm(),
         backgroundColor: const Color(0xFF4C35F5),
         icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text('Tambah Tips', style: TextStyle(color: Colors.white)),
+        label:
+            Text(l10n.adminAddTip, style: const TextStyle(color: Colors.white)),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 4,
-        selectedItemColor: kPrimaryColor,
-        unselectedItemColor: Colors.grey,
-        type: BottomNavigationBarType.fixed,
-        selectedFontSize: 10,
-        unselectedFontSize: 10,
-        iconSize: 22,
-        onTap: (index) {
-          if (index == 4) {
-            context.pop();
-            return;
-          }
-          context.go(Routes.adminHome, extra: index);
-        },
-        items: const [
-          BottomNavigationBarItem(
-              icon: Icon(Icons.grid_view), label: 'Dashboard'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline), label: 'User'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.directions_car_outlined), label: 'Kendaraan'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.assignment_outlined), label: 'Laporan'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.account_circle_outlined), label: 'Profile'),
-        ],
-      ),
+      bottomNavigationBar: widget.embedded
+          ? null
+          : BottomNavigationBar(
+              currentIndex: 4,
+              selectedItemColor: kPrimaryColor,
+              unselectedItemColor: Colors.grey,
+              type: BottomNavigationBarType.fixed,
+              selectedFontSize: 10,
+              unselectedFontSize: 10,
+              iconSize: 22,
+              onTap: (index) {
+                if (index == 4) {
+                  context.pop();
+                  return;
+                }
+                context.go(Routes.adminHome, extra: index);
+              },
+              items: [
+                const BottomNavigationBarItem(
+                    icon: Icon(Icons.grid_view), label: 'Dashboard'),
+                const BottomNavigationBarItem(
+                    icon: Icon(Icons.person_outline), label: 'User'),
+                BottomNavigationBarItem(
+                    icon: const Icon(Icons.directions_car_outlined),
+                    label: l10n.navKendaraanShort),
+                BottomNavigationBarItem(
+                    icon: const Icon(Icons.assignment_outlined),
+                    label: l10n.adminBottomNavLaporan),
+                BottomNavigationBarItem(
+                    icon: const Icon(Icons.account_circle_outlined),
+                    label: l10n.navProfileShort),
+              ],
+            ),
       body: SafeArea(
         child: Skeletonizer(
           enabled: _isLoading,
           child: _tips.isEmpty && !_isLoading
               ? Center(
                   child: Text(
-                    'Belum ada tips. Tekan "Tambah Tips" untuk membuat.',
+                    l10n.adminNoTipsYet,
                     style: TextStyle(color: textColor.withAlpha(160)),
                   ),
                 )
@@ -184,9 +199,8 @@ class _EcoTipsScreenState extends State<EcoTipsScreen> {
                       return Container(
                         height: 84,
                         decoration: BoxDecoration(
-                          color: isDark
-                              ? const Color(0xFF14162A)
-                              : Colors.white,
+                          color:
+                              isDark ? const Color(0xFF14162A) : Colors.white,
                           borderRadius: BorderRadius.circular(12),
                         ),
                       );
@@ -224,6 +238,7 @@ class _EcoTipTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     return Container(
       padding: const EdgeInsets.all(14),
@@ -251,14 +266,14 @@ class _EcoTipTile extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   tip.description,
-                  style: TextStyle(
-                      color: textColor.withAlpha(160), fontSize: 12),
+                  style:
+                      TextStyle(color: textColor.withAlpha(160), fontSize: 12),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Urutan: ${tip.sortOrder}',
-                  style: TextStyle(
-                      color: textColor.withAlpha(120), fontSize: 11),
+                  l10n.adminSortOrderValue(tip.sortOrder),
+                  style:
+                      TextStyle(color: textColor.withAlpha(120), fontSize: 11),
                 ),
               ],
             ),
@@ -360,8 +375,9 @@ class _EcoTipFormDialogState extends State<_EcoTipFormDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
-      title: Text(widget.tip == null ? 'Tambah Tips' : 'Ubah Tips'),
+      title: Text(widget.tip == null ? l10n.adminAddTip : l10n.adminEditTip),
       content: Form(
         key: _key,
         child: SizedBox(
@@ -372,27 +388,33 @@ class _EcoTipFormDialogState extends State<_EcoTipFormDialog> {
               TextFormField(
                 controller: _titleController,
                 maxLength: 100,
-                decoration: const InputDecoration(labelText: 'Judul'),
-                validator: (v) =>
-                    (v == null || v.isEmpty) ? 'Field harus diisi' : null,
+                decoration: InputDecoration(labelText: l10n.adminTipTitleLabel),
+                validator: FormValidators.requiredMinLength(l10n, 3,
+                    label: l10n.adminTipTitleLabel),
               ),
               TextFormField(
                 controller: _descController,
                 maxLength: 500,
                 maxLines: 3,
-                decoration: const InputDecoration(labelText: 'Isi Tips'),
-                validator: (v) =>
-                    (v == null || v.isEmpty) ? 'Field harus diisi' : null,
+                decoration:
+                    InputDecoration(labelText: l10n.adminTipContentLabel),
+                validator: FormValidators.requiredMinLength(l10n, 10,
+                    label: l10n.adminValidatorTipContent),
               ),
               TextFormField(
                 controller: _sortController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                    labelText: 'Urutan (angka kecil tampil lebih dulu)'),
+                decoration:
+                    InputDecoration(labelText: l10n.adminSortOrderFieldLabel),
+                // Sebelumnya tidak ada validator sama sekali di field ini -
+                // isi bukan-angka diam-diam jadi 0 lewat `int.tryParse(...)
+                // ?? 0` di _save(), tanpa pemberitahuan ke admin.
+                validator: (v) => FormValidators.requiredInteger(l10n, v,
+                    label: l10n.adminValidatorOrder),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Aktif'),
+                title: Text(l10n.adminStatusActive),
                 value: _isActive,
                 onChanged: (v) => setState(() => _isActive = v),
               ),
@@ -403,7 +425,7 @@ class _EcoTipFormDialogState extends State<_EcoTipFormDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Batal'),
+          child: Text(l10n.profileCancelButton),
         ),
         FilledButton(
           onPressed: _isSaving ? null : _save,
@@ -414,7 +436,7 @@ class _EcoTipFormDialogState extends State<_EcoTipFormDialog> {
                   child: CircularProgressIndicator(
                       strokeWidth: 2, color: Colors.white),
                 )
-              : const Text('Simpan'),
+              : Text(l10n.profileSaveButton),
         ),
       ],
     );

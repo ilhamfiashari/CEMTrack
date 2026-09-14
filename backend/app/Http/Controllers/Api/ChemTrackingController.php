@@ -1404,53 +1404,57 @@ class ChemTrackingController extends Controller
             ->orderByDesc('count')
             ->first();
 
-        // 5. Query Agregasi Chart Berdasarkan Tipe Periode (`GROUP BY` Database) dengan Limit 4 Tiang
-        $query = $request->user()->chemTrackings()
+        // 5. Agregasi Chart Berdasarkan Tipe Periode dengan Limit 4 Tiang
+        //
+        // Sebelumnya di-GROUP BY langsung di database pakai YEAR()/WEEK()/
+        // MONTH()/DATE() - fungsi-fungsi itu spesifik MySQL dan tidak ada
+        // di SQLite (dipakai environment dev/testing), membuat endpoint ini
+        // selalu gagal dengan error 500 "no such function: YEAR" di luar
+        // MySQL. Diganti agregasi manual di PHP (pakai Carbon) yang portable
+        // di semua driver DB - volume tracking satu kendaraan biasanya kecil
+        // jadi biayanya tetap murah.
+        $trackings = $request->user()->chemTrackings()
             ->where('vehicle_id', $vehicleId)
-            ->whereBetween('created_at', [$startDate, $endDate]);
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->get(['created_at', 'co2', 'ch4', 'n2o']);
 
-        if ($periodType === 'weekly') {
-            $trendData = $query->selectRaw('
-                YEAR(created_at) as year,
-                WEEK(created_at) as period_index,
-                MIN(created_at) as start_of_period,
-                SUM(co2) as co2, SUM(ch4) as ch4, SUM(n2o) as n2o
-            ')->groupBy('year', 'period_index')
-                ->orderBy('year', 'asc')
-                ->orderBy('period_index', 'asc')
-                ->take(4)->get(); // Limit 4 tiang minggu
-        } elseif ($periodType === 'monthly') {
-            $trendData = $query->selectRaw('
-                YEAR(created_at) as year,
-                MONTH(created_at) as period_index,
-                MIN(created_at) as start_of_period,
-                SUM(co2) as co2, SUM(ch4) as ch4, SUM(n2o) as n2o
-            ')->groupBy('year', 'period_index')
-                ->orderBy('year', 'asc')
-                ->orderBy('period_index', 'asc')
-                ->take(4)->get(); // Limit 4 tiang bulan
-        } elseif ($periodType === 'yearly') {
-            $trendData = $query->selectRaw('
-                YEAR(created_at) as period_index,
-                MIN(created_at) as start_of_period,
-                SUM(co2) as co2, SUM(ch4) as ch4, SUM(n2o) as n2o
-            ')->groupBy('period_index')
-                ->orderBy('period_index', 'asc')
-                ->take(4)->get(); // Limit 4 tiang tahun
-        } else {
-            $trendData = $query->selectRaw('
-                DATE(created_at) as period_index,
-                MIN(created_at) as start_of_period,
-                SUM(co2) as co2, SUM(ch4) as ch4, SUM(n2o) as n2o
-            ')->groupBy('period_index')
-                ->orderBy('period_index', 'asc')
-                ->take(4)->get(); // Limit 4 tiang hari
+        $groups = [];
+        foreach ($trackings as $tracking) {
+            $date = Carbon::parse($tracking->created_at);
+
+            if ($periodType === 'weekly') {
+                $key = $date->isoWeekYear . '-' . str_pad((string) $date->isoWeek, 2, '0', STR_PAD_LEFT);
+            } elseif ($periodType === 'monthly') {
+                $key = $date->format('Y-m');
+            } elseif ($periodType === 'yearly') {
+                $key = $date->format('Y');
+            } else {
+                $key = $date->format('Y-m-d');
+            }
+
+            if (!isset($groups[$key])) {
+                $groups[$key] = [
+                    'start_of_period' => $date,
+                    'co2' => 0.0,
+                    'ch4' => 0.0,
+                    'n2o' => 0.0,
+                ];
+            } elseif ($date->lt($groups[$key]['start_of_period'])) {
+                $groups[$key]['start_of_period'] = $date;
+            }
+
+            $groups[$key]['co2'] += (float) $tracking->co2;
+            $groups[$key]['ch4'] += (float) $tracking->ch4;
+            $groups[$key]['n2o'] += (float) $tracking->n2o;
         }
+
+        ksort($groups);
+        $trendData = array_slice(array_values($groups), 0, 4); // Limit 4 tiang
 
         // Format data hasil group untuk disuplai ke pilar bertingkat Flutter
         $graphData = [];
         foreach ($trendData as $index => $item) {
-            $carbonDate = Carbon::parse($item->start_of_period);
+            $carbonDate = $item['start_of_period'];
 
             if ($periodType === 'weekly') {
                 $label = 'Minggu ' . ($index + 1);
@@ -1465,11 +1469,11 @@ class ChemTrackingController extends Controller
             // Gabungan 3 gas dimasukkan ke array breakdown (Urutan: CO2 paling bawah, CH4 tengah, N2O atas)
             $graphData[] = [
                 'label'     => $label,
-                'total'     => round($item->co2 + $item->ch4 + $item->n2o, 4),
+                'total'     => round($item['co2'] + $item['ch4'] + $item['n2o'], 4),
                 'breakdown' => [
-                    round($item->co2, 4),
-                    round($item->ch4, 4),
-                    round($item->n2o, 4),
+                    round($item['co2'], 4),
+                    round($item['ch4'], 4),
+                    round($item['n2o'], 4),
                 ]
             ];
         }

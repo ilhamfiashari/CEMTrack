@@ -31,6 +31,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final textColor =
         ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1A1A24);
 
@@ -54,7 +55,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
               children: [
                 Center(
                   child: Text(
-                    'Edit Profil',
+                    l10n.profileEditProfileButton,
                     style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -71,7 +72,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
               ],
             ),
             Text(
-              'Foto Profil',
+              l10n.profilePhotoLabel,
               style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
             ),
             const SizedBox(height: 8),
@@ -151,7 +152,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Nama Lengkap',
+              l10n.profileFullName,
               style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
             ),
             const SizedBox(height: 8),
@@ -168,7 +169,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                     children: [
                       Expanded(
                         child: WidgetOutlinedButton(
-                          label: 'Batal',
+                          label: l10n.profileCancelButton,
                           onPressed: () => context.pop(),
                           padding: const EdgeInsets.symmetric(vertical: 8),
                         ),
@@ -176,7 +177,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                       const SizedBox(width: 16),
                       Expanded(
                         child: WidgetElevatedButton(
-                          label: 'Simpan',
+                          label: l10n.profileSaveButton,
                           onPressed: () {
                             context.read<AdminProfileBloc>().add(
                                   AdminProfileEvent.updateProfile(

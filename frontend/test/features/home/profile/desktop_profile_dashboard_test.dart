@@ -8,6 +8,7 @@ import '../../../helpers/widget_test_helper.dart';
 void main() {
   setUp(() {
     registerThemeCubit();
+    ensureLocaleCubitRegistered();
     registerNotificationPrefsCubit();
     registerProfileUseCaseStubs();
     registerHeaderWidgetUseCaseStubs();
@@ -43,15 +44,21 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('id'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: BlocProvider<ThemeCubit>.value(
           value: sl<ThemeCubit>(),
-          child: Scaffold(
-            body: DesktopProfileDashboard(
-              user: withUser,
-              recap: null,
-              onEditProfile: () {},
-              onHistoryTap: () {},
-              onVehiclesTap: () {},
+          child: BlocProvider<LocaleCubit>.value(
+            value: sl<LocaleCubit>(),
+            child: Scaffold(
+              body: DesktopProfileDashboard(
+                user: withUser,
+                recap: null,
+                onEditProfile: () {},
+                onHistoryTap: () {},
+                onVehiclesTap: () {},
+              ),
             ),
           ),
         ),

@@ -30,6 +30,11 @@ void main() async {
   );
 
   await initializeDateFormatting('id_ID', null);
+  // 'en_US' juga diinisialisasi eksplisit (bukan cuma andalkan default
+  // bawaan intl) supaya DateFormat locale-aware (mis. nama hari/bulan di
+  // Detail Perjalanan Riwayat) tidak melempar LocaleDataException saat
+  // LocaleCubit di-set ke Bahasa Inggris.
+  await initializeDateFormatting('en_US', null);
 
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
@@ -45,6 +50,12 @@ void main() async {
   // ThemeCubit untuk kenapa ini penting.
   final initialThemeMode = await ThemeCubit.loadInitial();
   sl.registerSingleton<ThemeCubit>(ThemeCubit(initialThemeMode));
+
+  // Sama seperti ThemeCubit di atas - resolve SEBELUM runApp() supaya build
+  // pertama langsung memakai bahasa yang benar, bukan default lalu
+  // rebuild.
+  final initialLocale = await LocaleCubit.loadInitial();
+  sl.registerSingleton<LocaleCubit>(LocaleCubit(initialLocale));
 
   runApp(const MyApp());
 }
@@ -64,23 +75,32 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return BlocProvider<ThemeCubit>.value(
       value: sl<ThemeCubit>(),
-      child: BlocBuilder<ThemeCubit, ThemeMode>(
-        builder: (context, themeMode) {
-          return MaterialApp.router(
-            title: 'CEMTrack',
-            theme: appTheme(isDark: false),
-            darkTheme: appTheme(isDark: true),
-            themeMode: themeMode,
-            routerConfig: routes,
-            debugShowCheckedModeBanner: false,
-            localizationsDelegates: const [
-              GlobalMaterialLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-            ],
-            supportedLocales: const [Locale('id', 'ID')],
-          );
-        },
+      child: BlocProvider<LocaleCubit>.value(
+        value: sl<LocaleCubit>(),
+        child: BlocBuilder<ThemeCubit, ThemeMode>(
+          builder: (context, themeMode) {
+            return BlocBuilder<LocaleCubit, Locale>(
+              builder: (context, locale) {
+                return MaterialApp.router(
+                  title: 'CEMTrack',
+                  theme: appTheme(isDark: false),
+                  darkTheme: appTheme(isDark: true),
+                  themeMode: themeMode,
+                  routerConfig: routes,
+                  debugShowCheckedModeBanner: false,
+                  locale: locale,
+                  localizationsDelegates: const [
+                    AppLocalizations.delegate,
+                    GlobalMaterialLocalizations.delegate,
+                    GlobalCupertinoLocalizations.delegate,
+                    GlobalWidgetsLocalizations.delegate,
+                  ],
+                  supportedLocales: LocaleCubit.supported,
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

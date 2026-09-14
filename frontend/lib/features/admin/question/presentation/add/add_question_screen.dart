@@ -1,3 +1,4 @@
+import 'package:smart_emission_tracker/core/utils/form_validators.dart';
 import 'package:smart_emission_tracker/features/admin/question/presentation/bloc/question_event.dart';
 import 'package:smart_emission_tracker/shared/data/model/question_model.dart';
 
@@ -8,7 +9,17 @@ import '../bloc/question_state.dart';
 class AddQuestionScreen extends StatefulWidget {
   final QuestionData? question;
 
-  const AddQuestionScreen({super.key, this.question});
+  /// True kalau dibuka sebagai popup dari [QuestionScreen] (yang sendiri
+  /// bisa dibuka sebagai popup dari kartu "Kelola Konten Aplikasi") -
+  /// menyembunyikan bottomNavigationBar bawaan layar ini, sama seperti
+  /// About/EcoTips/dst.
+  final bool embedded;
+
+  const AddQuestionScreen({
+    super.key,
+    this.question,
+    this.embedded = false,
+  });
 
   @override
   State<AddQuestionScreen> createState() => _AddQuestionScreenState();
@@ -40,6 +51,7 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
 
@@ -52,7 +64,7 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          _isEditMode ? 'Edit FAQ' : 'Tambah FAQ Baru',
+          _isEditMode ? l10n.adminEditFaqTitleShort : l10n.adminAddFaqNew,
           style: TextStyle(
             color: textColor,
             fontSize: 18,
@@ -60,36 +72,42 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 4,
-        selectedItemColor: kPrimaryColor,
-        unselectedItemColor: Colors.grey,
-        type: BottomNavigationBarType.fixed,
-        selectedFontSize: 10,
-        unselectedFontSize: 10,
-        iconSize: 22,
-        onTap: (index) {
-          if (index == 4) {
-            // Sudah di alur Profile (layar ini dibuka dari situ) - cukup
-            // kembali ke layar Profile, tidak perlu buat instance baru.
-            context.pop();
-            return;
-          }
-          context.go(Routes.adminHome, extra: index);
-        },
-        items: const [
-          BottomNavigationBarItem(
-              icon: Icon(Icons.grid_view), label: 'Dashboard'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline), label: 'User'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.directions_car_outlined), label: 'Kendaraan'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.assignment_outlined), label: 'Laporan'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.account_circle_outlined), label: 'Profile'),
-        ],
-      ),
+      bottomNavigationBar: widget.embedded
+          ? null
+          : BottomNavigationBar(
+              currentIndex: 4,
+              selectedItemColor: kPrimaryColor,
+              unselectedItemColor: Colors.grey,
+              type: BottomNavigationBarType.fixed,
+              selectedFontSize: 10,
+              unselectedFontSize: 10,
+              iconSize: 22,
+              onTap: (index) {
+                if (index == 4) {
+                  // Sudah di alur Profile (layar ini dibuka dari situ) -
+                  // cukup kembali ke layar Profile, tidak perlu buat
+                  // instance baru.
+                  context.pop();
+                  return;
+                }
+                context.go(Routes.adminHome, extra: index);
+              },
+              items: [
+                const BottomNavigationBarItem(
+                    icon: Icon(Icons.grid_view), label: 'Dashboard'),
+                const BottomNavigationBarItem(
+                    icon: Icon(Icons.person_outline), label: 'User'),
+                BottomNavigationBarItem(
+                    icon: const Icon(Icons.directions_car_outlined),
+                    label: l10n.navKendaraanShort),
+                BottomNavigationBarItem(
+                    icon: const Icon(Icons.assignment_outlined),
+                    label: l10n.adminBottomNavLaporan),
+                BottomNavigationBarItem(
+                    icon: const Icon(Icons.account_circle_outlined),
+                    label: l10n.navProfileShort),
+              ],
+            ),
       body: SafeArea(
         child: Form(
           key: _key,
@@ -118,23 +136,27 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildInfoBanner(),
+                            _buildInfoBanner(l10n),
                             const SizedBox(height: 32),
                             _buildTextField(
-                              label: 'Pertanyaan (Title)',
+                              label: l10n.adminQuestionFieldLabel,
                               controller: _titleController,
                               maxLength: 100,
-                              hintText:
-                                  'Contoh: Bagaimana cara mereset password?',
+                              hintText: l10n.adminQuestionHint,
+                              validator: FormValidators.requiredMinLength(
+                                  l10n, 5,
+                                  label: l10n.adminValidatorQuestion),
                             ),
                             const SizedBox(height: 16),
                             _buildTextField(
-                              label: 'Jawaban (Description)',
+                              label: l10n.adminAnswerFieldLabel,
                               controller: _descController,
                               maxLength: 500,
                               maxLines: 5,
-                              hintText:
-                                  'Tuliskan jawaban atau deskripsi lengkap di sini...',
+                              hintText: l10n.adminAnswerHint,
+                              validator: FormValidators.requiredMinLength(
+                                  l10n, 10,
+                                  label: l10n.adminValidatorAnswer),
                             ),
                           ],
                         ),
@@ -179,7 +201,9 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
                             elevation: 0,
                           ),
                           child: Text(
-                            _isEditMode ? 'Simpan Perubahan' : 'Simpan FAQ',
+                            _isEditMode
+                                ? l10n.adminSaveChanges
+                                : l10n.adminSaveFaq,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 16,
@@ -199,7 +223,7 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
     );
   }
 
-  Widget _buildInfoBanner() {
+  Widget _buildInfoBanner(AppLocalizations l10n) {
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
 
@@ -230,7 +254,9 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _isEditMode ? 'Edit FAQ' : 'Buat FAQ Baru',
+                  _isEditMode
+                      ? l10n.adminEditFaqTitleShort
+                      : l10n.adminCreateFaqBannerTitle,
                   style: TextStyle(
                     color: textColor,
                     fontSize: 14,
@@ -240,8 +266,8 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
                 const SizedBox(height: 4),
                 Text(
                   _isEditMode
-                      ? 'Ubah pertanyaan dan jawaban\nsesuai kebutuhan.'
-                      : 'Masukkan pertanyaan dan jawaban\nuntuk membantu pengguna Anda.',
+                      ? l10n.adminEditFaqBannerDesc
+                      : l10n.adminCreateFaqBannerDesc,
                   style: TextStyle(
                     color: isDark ? Colors.white60 : const Color(0xFF8391A1),
                     fontSize: 12,
@@ -260,6 +286,7 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
     required String label,
     required TextEditingController controller,
     required int maxLength,
+    required String? Function(String?) validator,
     int maxLines = 1,
     String? hintText,
   }) {
@@ -314,13 +341,7 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
               borderSide: const BorderSide(color: Color(0xFF4C35F5)),
             ),
           ),
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return 'Field harus diisi';
-            }
-
-            return null;
-          },
+          validator: validator,
         ),
       ],
     );

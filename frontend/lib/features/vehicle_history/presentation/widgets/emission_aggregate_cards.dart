@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/vehicle_history_summary_entity.dart';
 
 class EmissionAggregateCards extends StatelessWidget {
@@ -14,6 +15,7 @@ class EmissionAggregateCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final totalEmission =
         emissions.co2.value + emissions.ch4.value + emissions.n2o.value;
     final isDark = ThemeCubit.isDarkActive;
@@ -43,7 +45,7 @@ class EmissionAggregateCards extends StatelessWidget {
                   size: 18, color: Color(0xFF2336D6)),
               const SizedBox(width: 8),
               Text(
-                'Ringkasan Rata-rata Harian',
+                l10n.vehicleHistorySummaryTitle,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -57,30 +59,30 @@ class EmissionAggregateCards extends StatelessWidget {
             spacing: 8,
             children: [
               _buildCard(
-                title: 'Total Emisi',
+                title: l10n.vehicleHistoryTotalEmission,
                 value: totalEmission.toStringAsFixed(2),
-                unit: 'g/hari',
+                unit: l10n.vehiclePerDayUnit,
                 color: const Color(0xFF2336D6),
                 icon: Icons.analytics_outlined,
               ),
               _buildCard(
                 title: 'CO₂',
                 value: emissions.co2.value.toStringAsFixed(2),
-                unit: 'g/hari',
+                unit: l10n.vehiclePerDayUnit,
                 color: const Color(0xFF4CAF50),
                 icon: Icons.cloud_outlined,
               ),
               _buildCard(
                 title: 'CH₄',
                 value: emissions.ch4.value.toStringAsFixed(2),
-                unit: 'g/hari',
+                unit: l10n.vehiclePerDayUnit,
                 color: const Color(0xFF2196F3),
                 icon: Icons.eco_outlined,
               ),
               _buildCard(
                 title: 'N₂O',
                 value: emissions.n2o.value.toStringAsFixed(2),
-                unit: 'g/hari',
+                unit: l10n.vehiclePerDayUnit,
                 color: const Color(0xFF7E57C2),
                 icon: Icons.science_outlined,
               ),

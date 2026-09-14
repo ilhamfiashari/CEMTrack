@@ -147,9 +147,8 @@ class _DesktopHistoryDashboardState extends State<DesktopHistoryDashboard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AppHeaderBar(
-                title: 'Riwayat Perjalanan',
-                subtitle:
-                    'Lihat daftar perjalanan, detail rute, dan ringkasan emisi kendaraan Anda.',
+                title: AppLocalizations.of(context)!.historyTitle,
+                subtitle: AppLocalizations.of(context)!.historySubtitle,
                 totalTrips: widget.recap?.weeklyStats?.totalTrips.value.toInt(),
                 vehicleCount: widget.recap?.vehicles.length,
                 onProfileTap: widget.onProfileTap,
@@ -264,8 +263,9 @@ class _FilterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final dateLabel = dateRange == null
-        ? 'Semua periode'
+        ? l10n.historyAllPeriods
         : '${DateFormat('d MMM yyyy').format(dateRange!.start)} - ${DateFormat('d MMM yyyy').format(dateRange!.end)}';
 
     return Row(children: [
@@ -293,8 +293,7 @@ class _FilterRow extends StatelessWidget {
       const SizedBox(width: 14),
       Expanded(
           child: _SearchBox(
-              hint: 'Cari rute, lokasi, atau tujuan...',
-              onChanged: onSearchChanged)),
+              hint: l10n.historySearchRouteHint, onChanged: onSearchChanged)),
     ]);
   }
 }
@@ -333,33 +332,44 @@ class _StatusFilter extends StatefulWidget {
 
 class _StatusFilterState extends State<_StatusFilter> {
   String _value = 'Semua Status';
+
+  String _label(AppLocalizations l10n, String value) => switch (value) {
+        'Semua Status' => l10n.historyStatusAll,
+        'Selesai' => l10n.historyStatusDone,
+        _ => value,
+      };
+
   @override
-  Widget build(BuildContext context) => Container(
-        height: 52,
-        padding: const EdgeInsets.only(left: 16, right: 8),
-        decoration: _card(radius: 11),
-        child: Row(children: [
-          Icon(Icons.filter_alt_rounded, color: _mutedColor(), size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                isExpanded: true,
-                value: _value,
-                style: _body(14),
-                items: const ['Semua Status', 'Selesai']
-                    .map((value) => DropdownMenuItem(
-                        value: value,
-                        child: Text(value, overflow: TextOverflow.ellipsis)))
-                    .toList(),
-                onChanged: (value) {
-                  if (value != null) setState(() => _value = value);
-                },
-              ),
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Container(
+      height: 52,
+      padding: const EdgeInsets.only(left: 16, right: 8),
+      decoration: _card(radius: 11),
+      child: Row(children: [
+        Icon(Icons.filter_alt_rounded, color: _mutedColor(), size: 20),
+        const SizedBox(width: 10),
+        Expanded(
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              isExpanded: true,
+              value: _value,
+              style: _body(14),
+              items: ['Semua Status', 'Selesai']
+                  .map((value) => DropdownMenuItem(
+                      value: value,
+                      child: Text(_label(l10n, value),
+                          overflow: TextOverflow.ellipsis)))
+                  .toList(),
+              onChanged: (value) {
+                if (value != null) setState(() => _value = value);
+              },
             ),
           ),
-        ]),
-      );
+        ),
+      ]),
+    );
+  }
 }
 
 class _VehicleFilter extends StatelessWidget {
@@ -386,8 +396,10 @@ class _VehicleFilter extends StatelessWidget {
                 value: vehicleId,
                 style: _body(14),
                 items: [
-                  const DropdownMenuItem<int?>(
-                      value: null, child: Text('Semua Kendaraan')),
+                  DropdownMenuItem<int?>(
+                      value: null,
+                      child:
+                          Text(AppLocalizations.of(context)!.adminAllVehicles)),
                   ...vehicles.map((vehicle) => DropdownMenuItem<int?>(
                       value: vehicle.id,
                       child: Text(vehicle.vehicleName,
@@ -406,29 +418,30 @@ class _HistoryMetrics extends StatelessWidget {
   const _HistoryMetrics({required this.totals});
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return MiniStatCardGrid(cards: [
       MiniStatCard(
           icon: Icons.alt_route_rounded,
           iconColor: const Color(0xFF4F46E5),
-          label: 'Total Perjalanan',
+          label: l10n.overviewTripsLabel,
           value: '${totals.trips}',
-          unit: 'perjalanan'),
+          unit: l10n.overviewTripsUnit),
       MiniStatCard(
           icon: Icons.route_rounded,
           iconColor: const Color(0xFF64748B),
-          label: 'Total Jarak',
+          label: l10n.overviewDistanceLabel,
           value: totals.distanceKm.toStringAsFixed(1),
           unit: 'km'),
       MiniStatCard(
           icon: Icons.timer_outlined,
           iconColor: const Color(0xFF0EA5E9),
-          label: 'Total Durasi',
-          value:
-              '${totals.durationMinutes ~/ 60}j ${totals.durationMinutes % 60}m'),
+          label: l10n.historyTotalDuration,
+          value: l10n.historyDurationHoursMinutes(
+              totals.durationMinutes ~/ 60, totals.durationMinutes % 60)),
       MiniStatCard(
           icon: Icons.eco_rounded,
           iconColor: colorSuccess,
-          label: 'Total Emisi CO₂e',
+          label: l10n.overviewEmissionLabel,
           value: (totals.emissionGram / 1000).toStringAsFixed(2),
           unit: 'kg'),
     ]);
@@ -456,6 +469,7 @@ class _TripList extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final start =
         page.total == 0 ? 0 : (page.currentPage - 1) * page.perPage + 1;
     final end = ((page.currentPage - 1) * page.perPage + page.items.length)
@@ -473,15 +487,15 @@ class _TripList extends StatelessWidget {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                Text('Daftar Riwayat Perjalanan', style: _sectionTitle()),
-                Text(
-                    'Klik salah satu perjalanan untuk melihat detail rute dan informasi lengkap.',
-                    style: _muted(13))
+                Text(l10n.historyListTitle, style: _sectionTitle()),
+                Text(l10n.historyListSubtitle, style: _muted(13))
               ])),
           TextButton.icon(
               onPressed: onSortChanged,
               icon: const Icon(Icons.swap_vert_rounded, size: 17),
-              label: Text(newestFirst ? 'Terbaru' : 'Terlama')),
+              label: Text(newestFirst
+                  ? l10n.historySortNewest
+                  : l10n.historySortOldest)),
         ]),
         const SizedBox(height: 14),
         if (isLoading && page.items.isEmpty)
@@ -509,7 +523,7 @@ class _TripList extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              'Menampilkan $start-$end dari ${page.total} perjalanan',
+              l10n.historyShowingRange(start, end, page.total),
               style: _muted(14),
             ),
           ),
@@ -531,6 +545,7 @@ class _TripRow extends StatelessWidget {
       {required this.trip, required this.selected, required this.onTap});
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final timeRange = trip.startTime != null && trip.endTime != null
         ? '${DateFormat('HH:mm').format(trip.startTime!)} - ${DateFormat('HH:mm').format(trip.endTime!)}'
         : null;
@@ -559,7 +574,7 @@ class _TripRow extends StatelessWidget {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(_routeOf(trip),
+                    Text(_routeOf(l10n, trip),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: _body(14, weight: FontWeight.w700)),
@@ -573,7 +588,7 @@ class _TripRow extends StatelessWidget {
                           text: '${trip.distanceKm.toStringAsFixed(1)} km'),
                       _Inline(
                           icon: Icons.timer_outlined,
-                          text: _duration(trip.durationMinutes)),
+                          text: _duration(l10n, trip.durationMinutes)),
                       _Inline(
                           icon: Icons.speed_rounded,
                           text:
@@ -589,7 +604,7 @@ class _TripRow extends StatelessWidget {
                   children: [
                     _Inline(
                         icon: Icons.directions_car_filled_rounded,
-                        text: trip.vehicleName ?? 'Kendaraan'),
+                        text: trip.vehicleName ?? l10n.adminVehicleLabel),
                     const SizedBox(height: 6),
                     _Inline(
                         icon: Icons.eco_rounded,
@@ -600,7 +615,7 @@ class _TripRow extends StatelessWidget {
           const _StatusPill(),
           const SizedBox(width: 5),
           IconButton(
-            tooltip: 'Lihat detail',
+            tooltip: l10n.historyViewDetailTooltip,
             icon: const Icon(Icons.visibility_outlined,
                 color: kPrimaryColor, size: 20),
             onPressed: () => TripDetailDialog.show(context, tripId: trip.id),
@@ -672,6 +687,7 @@ class _TripDetailState extends State<_TripDetail> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final trip = widget.trip;
     if (trip == null) {
       return Container(
@@ -691,7 +707,8 @@ class _TripDetailState extends State<_TripDetail> {
             const _SectionIcon(
                 icon: Icons.map_rounded, color: Color(0xFF4F46E5)),
             const SizedBox(width: 9),
-            Expanded(child: Text('Detail Perjalanan', style: _sectionTitle())),
+            Expanded(
+                child: Text(l10n.historyDetailTitle, style: _sectionTitle())),
             const _StatusPill()
           ]),
           const SizedBox(height: 14),
@@ -724,7 +741,7 @@ class _TripDetailState extends State<_TripDetail> {
                                           ? const CircularProgressIndicator(
                                               strokeWidth: 2)
                                           : Text(
-                                              'Rute tidak tersedia untuk perjalanan ini.',
+                                              l10n.historyRouteNotAvailable,
                                               style: _muted(14),
                                               textAlign: TextAlign.center,
                                             ),
@@ -746,8 +763,8 @@ class _TripDetailState extends State<_TripDetail> {
                                     horizontal: 10, vertical: 8),
                               ),
                               icon: const Icon(Icons.map_outlined, size: 15),
-                              label: const Text('Lihat di Maps',
-                                  style: TextStyle(fontSize: 13)),
+                              label: Text(l10n.historyViewInMaps,
+                                  style: const TextStyle(fontSize: 13)),
                             ),
                           ),
                       ],
@@ -757,14 +774,18 @@ class _TripDetailState extends State<_TripDetail> {
               ),
             ),
           const SizedBox(height: 12),
-          Text(_routeOf(trip),
+          Text(_routeOf(l10n, trip),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: _sectionTitle()),
           const SizedBox(height: 3),
           Text(
               trip.startTime != null
-                  ? DateFormat('EEEE, d MMMM yyyy', 'id_ID')
+                  ? DateFormat(
+                          'EEEE, d MMMM yyyy',
+                          Localizations.localeOf(context).languageCode == 'en'
+                              ? 'en_US'
+                              : 'id_ID')
                       .format(trip.startTime!)
                   : '-',
               style: _muted(13)),
@@ -773,19 +794,19 @@ class _TripDetailState extends State<_TripDetail> {
             Expanded(
                 child: _DetailMetric(
                     icon: Icons.route_rounded,
-                    label: 'Jarak',
+                    label: l10n.adminMetricDistanceLabel,
                     value: '${trip.distanceKm.toStringAsFixed(1)} km')),
             const SizedBox(width: 8),
             Expanded(
                 child: _DetailMetric(
                     icon: Icons.timer_outlined,
-                    label: 'Durasi',
-                    value: _duration(trip.durationMinutes))),
+                    label: l10n.measurementDurationLabel,
+                    value: _duration(l10n, trip.durationMinutes))),
             const SizedBox(width: 8),
             Expanded(
                 child: _DetailMetric(
                     icon: Icons.speed_rounded,
-                    label: 'Kecepatan Rata-rata',
+                    label: l10n.measurementAvgSpeedLabel,
                     value: '${trip.avgSpeedKmh.toStringAsFixed(0)} km/jam'))
           ]),
           const SizedBox(height: 10),
@@ -793,7 +814,7 @@ class _TripDetailState extends State<_TripDetail> {
             Expanded(
                 child: _InfoBox(
                     icon: Icons.directions_car_filled_rounded,
-                    label: 'Kendaraan',
+                    label: l10n.adminVehicleLabel,
                     value: [trip.vehicleName, trip.plateNumber]
                         .whereType<String>()
                         .join('\n'))),
@@ -801,7 +822,7 @@ class _TripDetailState extends State<_TripDetail> {
             Expanded(
                 child: _InfoBox(
                     icon: Icons.eco_rounded,
-                    label: 'Total Emisi CO₂e',
+                    label: l10n.overviewEmissionLabel,
                     value: _mass(trip.totalEmissionGram))),
           ]),
           const SizedBox(height: 8),
@@ -809,7 +830,7 @@ class _TripDetailState extends State<_TripDetail> {
             Expanded(
                 child: _InfoBox(
                     icon: Icons.play_circle_outline_rounded,
-                    label: 'Waktu Mulai',
+                    label: l10n.measurementStartTime,
                     value: trip.startTime != null
                         ? timeFormat.format(trip.startTime!)
                         : '-')),
@@ -817,7 +838,7 @@ class _TripDetailState extends State<_TripDetail> {
             Expanded(
                 child: _InfoBox(
                     icon: Icons.flag_outlined,
-                    label: 'Waktu Selesai',
+                    label: l10n.measurementEndTime,
                     value: trip.endTime != null
                         ? timeFormat.format(trip.endTime!)
                         : '-')),
@@ -827,19 +848,19 @@ class _TripDetailState extends State<_TripDetail> {
             Expanded(
                 child: _InfoBox(
                     icon: Icons.location_on_rounded,
-                    label: 'Lokasi Awal',
+                    label: l10n.overviewStartLocation,
                     labelColor: colorSuccess,
                     value: trip.startLocationName ?? '-')),
             const SizedBox(width: 8),
             Expanded(
                 child: _InfoBox(
                     icon: Icons.location_on_rounded,
-                    label: 'Lokasi Akhir',
+                    label: l10n.overviewEndLocation,
                     labelColor: colorDanger,
                     value: trip.endLocationName ?? '-'))
           ]),
           const SizedBox(height: 14),
-          Text('Rincian Emisi Gas Rumah Kaca', style: _sectionTitle()),
+          Text(l10n.historyGasBreakdownTitle, style: _sectionTitle()),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(
@@ -862,7 +883,7 @@ class _TripDetailState extends State<_TripDetail> {
           Row(children: [
             const Icon(Icons.lightbulb_rounded, color: colorSuccess, size: 18),
             const SizedBox(width: 7),
-            Text('Tips Ramah Lingkungan', style: _sectionTitle()),
+            Text(l10n.overviewEcoTipsTitle, style: _sectionTitle()),
           ]),
           const SizedBox(height: 8),
           const EcoTipCarousel(),
@@ -997,11 +1018,11 @@ class _StatusPill extends StatelessWidget {
       decoration: BoxDecoration(
           color: colorSuccess.withAlpha(12),
           borderRadius: BorderRadius.circular(10)),
-      child: const Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.circle, color: colorSuccess, size: 7),
-        SizedBox(width: 4),
-        Text('Selesai',
-            style: TextStyle(
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        const Icon(Icons.circle, color: colorSuccess, size: 7),
+        const SizedBox(width: 4),
+        Text(AppLocalizations.of(context)!.historyStatusDone,
+            style: const TextStyle(
                 color: colorSuccess, fontSize: 12, fontWeight: FontWeight.w700))
       ]));
 }
@@ -1049,6 +1070,7 @@ class _RecentTripsTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: _card(),
@@ -1061,8 +1083,8 @@ class _RecentTripsTable extends StatelessWidget {
                 color: Color(0xFF4F46E5)),
             const SizedBox(width: 9),
             Expanded(
-                child:
-                    Text('Riwayat Perjalanan Terbaru', style: _sectionTitle())),
+                child: Text(l10n.overviewLatestTripsTitle,
+                    style: _sectionTitle())),
           ]),
           const SizedBox(height: 14),
           if (trips.isEmpty)
@@ -1075,15 +1097,27 @@ class _RecentTripsTable extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(children: [
-                SizedBox(width: 28, child: Text('No', style: _muted(13))),
-                Expanded(flex: 2, child: Text('Tanggal', style: _muted(13))),
+                SizedBox(
+                    width: 28,
+                    child: Text(l10n.overviewTableNo, style: _muted(13))),
                 Expanded(
-                    flex: 4, child: Text('Rute Perjalanan', style: _muted(13))),
-                Expanded(child: Text('Jarak', style: _muted(13))),
-                Expanded(child: Text('Durasi', style: _muted(13))),
-                Expanded(child: Text('Emisi CO₂e', style: _muted(13))),
-                Expanded(flex: 2, child: Text('Kendaraan', style: _muted(13))),
-                Expanded(child: Text('Status', style: _muted(13))),
+                    flex: 2,
+                    child: Text(l10n.overviewTableDate, style: _muted(13))),
+                Expanded(
+                    flex: 4,
+                    child: Text(l10n.overviewTableRoute, style: _muted(13))),
+                Expanded(
+                    child: Text(l10n.overviewTableDistance, style: _muted(13))),
+                Expanded(
+                    child: Text(l10n.overviewTableDuration, style: _muted(13))),
+                Expanded(
+                    child:
+                        Text(l10n.historyTableEmissionCo2e, style: _muted(13))),
+                Expanded(
+                    flex: 2,
+                    child: Text(l10n.adminVehicleLabel, style: _muted(13))),
+                Expanded(
+                    child: Text(l10n.historyStatusDone, style: _muted(13))),
               ]),
             ),
             for (var i = 0; i < trips.length; i++)
@@ -1106,7 +1140,7 @@ class _RecentTripsTable extends StatelessWidget {
                           style: _body(12))),
                   Expanded(
                       flex: 4,
-                      child: Text(_routeOf(trips[i]),
+                      child: Text(_routeOf(l10n, trips[i]),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: _body(12))),
@@ -1115,7 +1149,7 @@ class _RecentTripsTable extends StatelessWidget {
                           '${trips[i].distanceKm.toStringAsFixed(1)} km',
                           style: _body(12))),
                   Expanded(
-                      child: Text(_duration(trips[i].durationMinutes),
+                      child: Text(_duration(l10n, trips[i].durationMinutes),
                           style: _body(12))),
                   Expanded(
                       child: Text(_mass(trips[i].totalEmissionGram),
@@ -1126,9 +1160,9 @@ class _RecentTripsTable extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: _body(12))),
-                  const Expanded(
-                      child: Text('Selesai',
-                          style: TextStyle(
+                  Expanded(
+                      child: Text(l10n.historyStatusDone,
+                          style: const TextStyle(
                               color: colorSuccess,
                               fontSize: 12,
                               fontWeight: FontWeight.w700))),
@@ -1149,7 +1183,8 @@ class _EmptyState extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.history_toggle_off_rounded, color: _mutedColor(), size: 32),
         const SizedBox(height: 8),
-        Text('Belum ada perjalanan yang sesuai.', style: _muted(15))
+        Text(AppLocalizations.of(context)!.historyNoMatchingTrips,
+            style: _muted(15))
       ])));
 }
 
@@ -1166,10 +1201,12 @@ class _SectionIcon extends StatelessWidget {
       child: Icon(icon, color: color, size: 18));
 }
 
-String _routeOf(TripHistoryItemEntity trip) =>
-    '${trip.startLocationName ?? 'Lokasi awal'} → ${trip.endLocationName ?? 'Lokasi akhir'}';
-String _duration(int minutes) =>
-    minutes >= 60 ? '${minutes ~/ 60}j ${minutes % 60}m' : '$minutes menit';
+String _routeOf(AppLocalizations l10n, TripHistoryItemEntity trip) =>
+    '${trip.startLocationName ?? l10n.historyStartLocationFallback} → '
+    '${trip.endLocationName ?? l10n.historyEndLocationFallback}';
+String _duration(AppLocalizations l10n, int minutes) => minutes >= 60
+    ? l10n.historyDurationHoursMinutes(minutes ~/ 60, minutes % 60)
+    : l10n.historyDurationMinutesOnly(minutes);
 String _mass(double grams) => grams >= 1000
     ? '${(grams / 1000).toStringAsFixed(2)} kg'
     : '${grams.toStringAsFixed(2)} g';

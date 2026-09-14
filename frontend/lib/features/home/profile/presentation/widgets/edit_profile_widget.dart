@@ -61,6 +61,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final textColor =
         ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1A1A24);
 
@@ -77,7 +78,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
         context.pop();
         CommonUtils.showSnackbar(
           context: context,
-          content: 'Profile berhasil diperbarui',
+          content: l10n.profileUpdateSuccess,
         );
       }
     }, builder: (context, state) {
@@ -108,7 +109,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                 children: [
                   Center(
                     child: Text(
-                      'Edit Profil',
+                      l10n.profileEditProfileButton,
                       style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 18,
@@ -133,12 +134,12 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Foto Profil',
+                          l10n.profilePhotoLabel,
                           style: TextStyle(
                               fontWeight: FontWeight.bold, color: textColor),
                         ),
                         const SizedBox(height: 2),
-                        Text('JPG atau PNG, maks. 1MB',
+                        Text(l10n.profilePhotoHint,
                             style: styleTextGrey(fontSize: 12)),
                         const SizedBox(height: 8),
                         Center(
@@ -229,7 +230,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Nama Lengkap',
+                          l10n.profileFullName,
                           style: TextStyle(
                               fontWeight: FontWeight.bold, color: textColor),
                         ),
@@ -248,19 +249,19 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                           validator: (value) {
                             final trimmed = value?.trim() ?? '';
                             if (trimmed.length < 2) {
-                              return 'Nama minimal 2 karakter';
+                              return l10n.profileNameMinLength;
                             }
                             if (trimmed.length > 50) {
-                              return 'Nama maksimal 50 karakter';
+                              return l10n.profileNameMaxLength;
                             }
                             return null;
                           },
                         ),
                         const SizedBox(height: 16),
                         LabeledTextformfield(
-                          label: 'Nomor Telepon',
+                          label: l10n.profilePhoneNumber,
                           controller: _phoneCtr,
-                          hint: 'Contoh: 0812xxxxxxx',
+                          hint: l10n.profilePhoneHint,
                           keyboardType: TextInputType.phone,
                           // Cuma menerima digit - sebelumnya field ini bebas
                           // ketik apa saja (termasuk huruf), padahal harus
@@ -275,7 +276,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Tanggal Lahir',
+                          l10n.profileDateOfBirth,
                           style: TextStyle(
                               fontWeight: FontWeight.bold, color: textColor),
                         ),
@@ -302,7 +303,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                                     _dateOfBirth != null
                                         ? DateFormat('d MMMM yyyy')
                                             .format(_dateOfBirth!)
-                                        : 'Pilih tanggal lahir',
+                                        : l10n.profileSelectDateOfBirth,
                                     style: TextStyle(color: textColor),
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -313,7 +314,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Jenis Kelamin',
+                          l10n.profileGender,
                           style: TextStyle(
                               fontWeight: FontWeight.bold, color: textColor),
                         ),
@@ -322,9 +323,14 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
+                            // Nilai (option) tetap Bahasa Indonesia - dikirim
+                            // apa adanya ke backend - hanya label yang
+                            // ditampilkan yang diterjemahkan.
                             for (final option in ['Laki-laki', 'Perempuan'])
                               ChoiceChip(
-                                label: Text(option),
+                                label: Text(option == 'Laki-laki'
+                                    ? l10n.profileGenderMale
+                                    : l10n.profileGenderFemale),
                                 selected: _gender == option,
                                 onSelected: (_) =>
                                     setState(() => _gender = option),
@@ -333,16 +339,16 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                         ),
                         const SizedBox(height: 16),
                         LabeledTextformfield(
-                          label: 'Alamat',
+                          label: l10n.profileAddress,
                           controller: _addressCtr,
-                          hint: 'Alamat tempat tinggal',
+                          hint: l10n.profileAddressHint,
                           // Alamat sebelumnya tidak dibatasi sama sekali -
                           // batas wajar biar tidak ada yang menempel ribuan
                           // karakter sembarangan (Alamat opsional, jadi
                           // string kosong tetap boleh).
                           validator: (value) {
                             if (value != null && value.trim().length > 200) {
-                              return 'Alamat maksimal 200 karakter';
+                              return l10n.profileAddressMaxLength;
                             }
                             return null;
                           },
@@ -364,7 +370,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                       children: [
                         Expanded(
                           child: WidgetOutlinedButton(
-                            label: 'Batal',
+                            label: l10n.profileCancelButton,
                             onPressed: () => context.pop(),
                             padding: const EdgeInsets.symmetric(vertical: 8),
                           ),
@@ -372,7 +378,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                         const SizedBox(width: 16),
                         Expanded(
                           child: WidgetElevatedButton(
-                            label: 'Simpan',
+                            label: l10n.profileSaveButton,
                             onPressed: () {
                               if (!_formKey.currentState!.validate()) return;
                               final phone = _phoneCtr.text.trim();
@@ -385,8 +391,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                                   (phone.length < 8 || phone.length > 15)) {
                                 CommonUtils.showSnackbar(
                                   context: context,
-                                  content:
-                                      'Nomor telepon harus 8-15 digit angka.',
+                                  content: l10n.profilePhoneDigitsError,
                                   bgColor: colorDanger,
                                 );
                                 return;

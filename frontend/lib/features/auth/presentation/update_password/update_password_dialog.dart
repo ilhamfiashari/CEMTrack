@@ -1,3 +1,4 @@
+import '../../../../core/utils/form_validators.dart';
 import '../../../../imports.dart';
 import '../../../../shared/presentation/widgets/labeled_textformfield.dart';
 import '../bloc/auth_bloc.dart';
@@ -28,8 +29,7 @@ class _UpdatePasswordDialogBody extends StatefulWidget {
       _UpdatePasswordDialogBodyState();
 }
 
-class _UpdatePasswordDialogBodyState
-    extends State<_UpdatePasswordDialogBody> {
+class _UpdatePasswordDialogBodyState extends State<_UpdatePasswordDialogBody> {
   final _formKey = GlobalKey<FormState>();
 
   final _oldPasswordCtr = TextEditingController();
@@ -53,6 +53,7 @@ class _UpdatePasswordDialogBodyState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1A1A24);
 
@@ -69,7 +70,7 @@ class _UpdatePasswordDialogBodyState
             if (state.passwordUpdateSuccess) {
               CommonUtils.showSnackbar(
                 context: context,
-                content: 'Password berhasil diperbarui.',
+                content: l10n.updatePasswordSuccessMessage,
               );
               context.pop();
             } else if (state.errorMessage != null) {
@@ -94,7 +95,7 @@ class _UpdatePasswordDialogBodyState
                         children: [
                           Expanded(
                             child: Text(
-                              'Ubah Password',
+                              l10n.updatePasswordTitle,
                               style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 16,
@@ -111,26 +112,22 @@ class _UpdatePasswordDialogBodyState
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Masukan password lama dan password baru Anda',
+                        l10n.updatePasswordSubtitle,
                         style: styleTextGrey(fontSize: 12),
                       ),
                       const SizedBox(height: 20),
                       LabeledTextformfield(
-                        label: 'Password Lama',
+                        label: l10n.updatePasswordOldLabel,
                         controller: _oldPasswordCtr,
-                        hint: 'Masukan password lama',
+                        hint: l10n.updatePasswordOldHint,
                         obscure: !_showOldPassword,
                         labelStyle: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: textColor),
                         textStyle: TextStyle(color: textColor),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'field ini harus diisi';
-                          }
-                          return null;
-                        },
+                        validator: (value) =>
+                            FormValidators.required(l10n, value),
                         trailing: InkWell(
                           onTap: () => setState(
                               () => _showOldPassword = !_showOldPassword),
@@ -145,9 +142,9 @@ class _UpdatePasswordDialogBodyState
                       ),
                       const SizedBox(height: 16),
                       LabeledTextformfield(
-                        label: 'Password Baru',
+                        label: l10n.updatePasswordNewLabel,
                         controller: _passwordCtr,
-                        hint: 'Masukan password baru',
+                        hint: l10n.updatePasswordNewHint,
                         obscure: !_showPassword,
                         labelStyle: TextStyle(
                             fontSize: 12,
@@ -156,16 +153,17 @@ class _UpdatePasswordDialogBodyState
                         textStyle: TextStyle(color: textColor),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'field ini harus diisi';
+                            return l10n.validatorRequiredField(
+                                l10n.validatorThisField);
                           } else if (value.length < 8) {
-                            return 'password minimal 8 karakter';
+                            return l10n.updatePasswordMinLengthError;
                           } else if (!RegExp(r'[A-Z]').hasMatch(value) ||
                               !RegExp(r'[a-z]').hasMatch(value)) {
-                            return 'password harus mengandung huruf besar dan kecil';
+                            return l10n.updatePasswordCaseError;
                           } else if (!RegExp(r'[\d\W]').hasMatch(value)) {
-                            return 'password harus mengandung angka atau simbol';
+                            return l10n.updatePasswordSymbolError;
                           } else if (value == _oldPasswordCtr.text) {
-                            return 'password baru tidak boleh sama dengan password lama';
+                            return l10n.updatePasswordSameAsOldError;
                           }
                           return null;
                         },
@@ -183,8 +181,8 @@ class _UpdatePasswordDialogBodyState
                           });
                         },
                         trailing: InkWell(
-                          onTap: () => setState(
-                              () => _showPassword = !_showPassword),
+                          onTap: () =>
+                              setState(() => _showPassword = !_showPassword),
                           child: Icon(
                             _showPassword
                                 ? Icons.visibility_off
@@ -196,18 +194,19 @@ class _UpdatePasswordDialogBodyState
                       ),
                       const SizedBox(height: 8),
                       _ValidityRow(
-                          valid: _characterValid, label: 'Minimal 8 karakter'),
+                          valid: _characterValid,
+                          label: l10n.updatePasswordMinLengthHint),
                       _ValidityRow(
                           valid: _capsCharacterValid,
-                          label: 'Mengandung huruf besar dan kecil'),
+                          label: l10n.updatePasswordCaseHint),
                       _ValidityRow(
                           valid: _symbolValid,
-                          label: 'Mengandung angka dan simbol'),
+                          label: l10n.updatePasswordSymbolHint),
                       const SizedBox(height: 16),
                       LabeledTextformfield(
-                        label: 'Konfirmasi Password Baru',
+                        label: l10n.updatePasswordConfirmLabel,
                         controller: _confirmPasswordCtr,
-                        hint: 'Konfirmasi password baru',
+                        hint: l10n.updatePasswordConfirmHint,
                         obscure: !_showConfirmPassword,
                         labelStyle: TextStyle(
                             fontSize: 12,
@@ -216,15 +215,16 @@ class _UpdatePasswordDialogBodyState
                         textStyle: TextStyle(color: textColor),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'field ini harus diisi';
+                            return l10n.validatorRequiredField(
+                                l10n.validatorThisField);
                           } else if (value != _passwordCtr.text) {
-                            return 'password tidak sama';
+                            return l10n.updatePasswordMismatchError;
                           }
                           return null;
                         },
                         trailing: InkWell(
-                          onTap: () => setState(() => _showConfirmPassword =
-                              !_showConfirmPassword),
+                          onTap: () => setState(() =>
+                              _showConfirmPassword = !_showConfirmPassword),
                           child: Icon(
                             _showConfirmPassword
                                 ? Icons.visibility_off
@@ -236,7 +236,7 @@ class _UpdatePasswordDialogBodyState
                       ),
                       const SizedBox(height: 24),
                       WidgetElevatedButton(
-                        label: 'Simpan Password',
+                        label: l10n.updatePasswordSaveButton,
                         isLoading: state.isLoading,
                         onPressed: () {
                           if (!_formKey.currentState!.validate()) return;

@@ -32,8 +32,7 @@ class RecommendationSectionWidget extends StatelessWidget {
     bool isHigh = rec.priority == "Tinggi";
     Color priorityColor =
         isHigh ? const Color(0xFFEF4444) : const Color(0xFFF59E0B);
-    Color priorityBg = ReportColors.iconBg(
-        priorityColor,
+    Color priorityBg = ReportColors.iconBg(priorityColor,
         isHigh ? const Color(0xFFFEF2F2) : const Color(0xFFFFFBEB));
     final cardBg = ReportColors.cardBg;
     final textPrimary = ReportColors.textPrimary;

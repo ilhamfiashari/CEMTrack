@@ -65,7 +65,8 @@ class _EcoTipCarouselState extends State<EcoTipCarousel> {
   @override
   Widget build(BuildContext context) {
     final tips = _effectiveTips;
-    final textColor = ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF102044);
+    final textColor =
+        ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF102044);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,7 +87,8 @@ class _EcoTipCarouselState extends State<EcoTipCarousel> {
           const SizedBox(height: 8),
           Row(
             children: [
-              _ArrowButton(icon: Icons.chevron_left_rounded, onTap: () => _go(-1)),
+              _ArrowButton(
+                  icon: Icons.chevron_left_rounded, onTap: () => _go(-1)),
               const Spacer(),
               for (var i = 0; i < tips.length; i++)
                 Padding(
@@ -103,7 +105,8 @@ class _EcoTipCarouselState extends State<EcoTipCarousel> {
                   ),
                 ),
               const Spacer(),
-              _ArrowButton(icon: Icons.chevron_right_rounded, onTap: () => _go(1)),
+              _ArrowButton(
+                  icon: Icons.chevron_right_rounded, onTap: () => _go(1)),
             ],
           ),
         ],

@@ -1,10 +1,9 @@
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/add_vehicle_screen.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/bloc/add_vehicle_bloc.dart';
 import 'package:smart_emission_tracker/features/admin/about/presentation/bloc/about_bloc.dart';
-import 'package:smart_emission_tracker/features/admin/edit_vehicle/presentation/bloc/edit_vehicle_bloc.dart';
-import 'package:smart_emission_tracker/features/admin/edit_vehicle/presentation/edit_vehicle_screen.dart';
 import 'package:smart_emission_tracker/features/admin/emission_insight/presentation/emission_insight_screen.dart';
 import 'package:smart_emission_tracker/features/admin/eco_tips/presentation/eco_tips_screen.dart';
+import 'package:smart_emission_tracker/features/admin/privacy_policy/presentation/privacy_policy_screen.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_bloc.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/home_admin_screen.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/bloc/admin_profile_bloc.dart';
@@ -19,9 +18,6 @@ import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc
 import 'package:smart_emission_tracker/features/input_vehicle_data/input_vehicle_data_screen.dart';
 import 'package:smart_emission_tracker/features/splash/bloc/splash_bloc.dart';
 import 'package:smart_emission_tracker/features/splash/splash_screen.dart';
-import 'package:smart_emission_tracker/features/vehicle_history/presentation/bloc/vehicle_history_bloc.dart';
-import 'package:smart_emission_tracker/features/vehicle_history/presentation/bloc/vehicle_trip_history_bloc.dart';
-import 'package:smart_emission_tracker/features/vehicle_history/presentation/vehicle_history_summary_screen.dart';
 import 'package:smart_emission_tracker/features/weekly_report/presentation/bloc/weekly_bloc.dart';
 import 'package:smart_emission_tracker/shared/data/model/question_model.dart';
 
@@ -86,7 +82,6 @@ class Routes {
   static const chooseVehicle = '/choose-vehicle';
   static const inputVehicleData = '/input-vehicle-data';
   static const addVehicle = '/add-vehicle';
-  static const vehicleHistory = '/vehicle-history';
   static const userQuestions = '/user-question';
 
   static const adminHome = '/admin/home';
@@ -94,9 +89,9 @@ class Routes {
   static const questions = '/admin/questions';
   static const addQuestions = '/admin/questions/add';
   static const editQuestions = '/admin/questions/edit';
-  static const editVehicle = '/admin/edit-vehicle';
   static const emissionInsight = '/admin/emission-insight';
   static const ecoTips = '/admin/eco-tips';
+  static const privacyPolicy = '/admin/privacy-policy';
 }
 
 /// Konfigurasi router untuk seluruh aplikasi.
@@ -242,27 +237,6 @@ final routes = GoRouter(
         },
       ),
       GoRoute(
-        path: Routes.vehicleHistory,
-        builder: (context, state) {
-          return MultiBlocProvider(
-            providers: [
-              BlocProvider<AddVehicleBloc>(
-                create: (context) => sl(),
-              ),
-              BlocProvider<VehicleHistoryBloc>(
-                create: (context) => sl(),
-              ),
-              BlocProvider<VehicleTripHistoryBloc>(
-                create: (context) => sl(),
-              )
-            ],
-            child: _themed(() => VehicleHistorySummaryScreen(
-                  vehicleId: state.extra.toString(),
-                )),
-          );
-        },
-      ),
-      GoRoute(
         path: Routes.userQuestions,
         builder: (context, state) {
           return BlocProvider<FaqBloc>(
@@ -329,17 +303,6 @@ final routes = GoRouter(
         },
       ),
       GoRoute(
-        path: Routes.editVehicle,
-        builder: (context, state) {
-          return BlocProvider<EditVehicleBloc>(
-            create: (context) => sl(),
-            child: _themed(() => EditVehicleScreen(
-                  vehicleId: state.extra as int,
-                )),
-          );
-        },
-      ),
-      GoRoute(
         path: Routes.emissionInsight,
         builder: (context, state) {
           return _themed(() => const EmissionInsightScreen());
@@ -349,6 +312,12 @@ final routes = GoRouter(
         path: Routes.ecoTips,
         builder: (context, state) {
           return _themed(() => const EcoTipsScreen());
+        },
+      ),
+      GoRoute(
+        path: Routes.privacyPolicy,
+        builder: (context, state) {
+          return _themed(() => const PrivacyPolicyScreen());
         },
       ),
     ]);

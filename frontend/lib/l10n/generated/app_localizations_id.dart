@@ -1,0 +1,2122 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Indonesian (`id`).
+class AppLocalizationsId extends AppLocalizations {
+  AppLocalizationsId([String locale = 'id']) : super(locale);
+
+  @override
+  String get navBeranda => 'Beranda';
+
+  @override
+  String get navPengukuranEmisi => 'Pengukuran Emisi';
+
+  @override
+  String get navRiwayatPerjalanan => 'Riwayat Perjalanan';
+
+  @override
+  String get navStatistik => 'Statistik';
+
+  @override
+  String get navKendaraanSaya => 'Kendaraan Saya';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get navPengaturan => 'Pengaturan';
+
+  @override
+  String get navBerandaShort => 'Beranda';
+
+  @override
+  String get navUkurEmisi => 'Ukur Emisi';
+
+  @override
+  String get navRiwayatShort => 'Riwayat';
+
+  @override
+  String get navStatistikShort => 'Statistik';
+
+  @override
+  String get navKendaraanShort => 'Kendaraan';
+
+  @override
+  String get navProfileShort => 'Profile';
+
+  @override
+  String get homeTitle => 'Dashboard Pengguna';
+
+  @override
+  String get homeSubtitle =>
+      'Pantau perjalanan dan kontribusi Anda untuk lingkungan yang lebih bersih.';
+
+  @override
+  String get measurementTitle => 'Pengukuran Emisi';
+
+  @override
+  String get measurementSubtitle =>
+      'Pantau perjalanan, rute, dan estimasi emisi kendaraan Anda secara real-time.';
+
+  @override
+  String get measurementSubtitleMobile => 'Siap untuk memulai perjalanan';
+
+  @override
+  String get historyTitle => 'Riwayat Perjalanan';
+
+  @override
+  String get historySubtitle =>
+      'Lihat daftar perjalanan, detail rute, dan ringkasan emisi kendaraan Anda.';
+
+  @override
+  String get statisticsTitle => 'Statistik';
+
+  @override
+  String get statisticsSubtitle =>
+      'Analisis pola perjalanan, jarak, kecepatan, dan emisi kendaraan Anda.';
+
+  @override
+  String get vehiclesTitle => 'Kendaraan Saya';
+
+  @override
+  String get vehiclesSubtitle =>
+      'Kelola kendaraan yang Anda gunakan untuk menghitung emisi perjalanan.';
+
+  @override
+  String get profileTitle => 'Profil';
+
+  @override
+  String get profileSubtitle => 'Kelola informasi akun dan preferensi Anda.';
+
+  @override
+  String get settingsTitle => 'Pengaturan';
+
+  @override
+  String get settingsSubtitle => 'Kelola preferensi akun dan aplikasi Anda.';
+
+  @override
+  String get settingsSecurityLabel => 'Keamanan Akun';
+
+  @override
+  String get settingsSecurityValue => 'Aman';
+
+  @override
+  String get settingsSecuritySubtitle => 'Akun terlindungi dengan baik';
+
+  @override
+  String get settingsNotifLabel => 'Notifikasi';
+
+  @override
+  String get settingsNotifActive => 'Aktif';
+
+  @override
+  String get settingsNotifInactive => 'Nonaktif';
+
+  @override
+  String get settingsNotifSubtitleOn => 'Notifikasi perjalanan aktif';
+
+  @override
+  String get settingsNotifSubtitleOff => 'Notifikasi perjalanan dimatikan';
+
+  @override
+  String get settingsSyncLabel => 'Sinkronisasi Data';
+
+  @override
+  String get settingsSyncValue => 'Tersinkron';
+
+  @override
+  String get settingsSyncSubtitle => 'Diperbarui otomatis saat online';
+
+  @override
+  String get settingsLanguageModeLabel => 'Bahasa / Mode';
+
+  @override
+  String get settingsLanguageModeSubtitle => 'Sesuai preferensi Anda';
+
+  @override
+  String get settingsAccountSecurity => 'Akun & Keamanan';
+
+  @override
+  String get settingsChangePassword => 'Ubah Password';
+
+  @override
+  String get settingsChangePasswordDesc =>
+      'Ganti password akun Anda secara berkala';
+
+  @override
+  String get settingsEmailVerif => 'Verifikasi Email';
+
+  @override
+  String get settingsEmailVerifDesc => 'Pastikan akun Anda tetap aman';
+
+  @override
+  String get settingsVerified => 'Terverifikasi';
+
+  @override
+  String get settings2fa => 'Autentikasi Dua Faktor';
+
+  @override
+  String get settings2faDesc => 'Tambahkan lapisan keamanan ekstra';
+
+  @override
+  String get settings2faSnackbar => 'Autentikasi dua faktor akan segera hadir.';
+
+  @override
+  String get settingsComingSoon => 'Segera hadir';
+
+  @override
+  String get settingsAppPreferences => 'Preferensi Aplikasi';
+
+  @override
+  String get settingsTripNotif => 'Notifikasi Perjalanan';
+
+  @override
+  String get settingsTripNotifDesc =>
+      'Info penting seputar perjalanan dan emisi';
+
+  @override
+  String get settingsLanguage => 'Bahasa';
+
+  @override
+  String settingsLanguageCurrent(String lang) {
+    return 'Saat ini: $lang';
+  }
+
+  @override
+  String get settingsDisplayMode => 'Mode Tampilan';
+
+  @override
+  String settingsDisplayModeCurrent(String mode) {
+    return 'Saat ini: $mode';
+  }
+
+  @override
+  String get settingsUnit => 'Satuan Jarak & Emisi';
+
+  @override
+  String get settingsUnitCurrent => 'Saat ini: km & kg CO2e';
+
+  @override
+  String get settingsUnitSnackbar =>
+      'Konversi satuan lain (mil, lbs) akan menyusul - saat ini seluruh tampilan memakai km & kg CO2e.';
+
+  @override
+  String get settingsHistoryData => 'Riwayat & Data';
+
+  @override
+  String get settingsCheckHistory => 'Cek Histori Emisi Kendaraan';
+
+  @override
+  String get settingsCheckHistoryDesc =>
+      'Lihat riwayat emisi dari setiap perjalanan';
+
+  @override
+  String get settingsExport => 'Ekspor Data Perjalanan';
+
+  @override
+  String get settingsExportDesc => 'Unduh riwayat perjalanan dan emisi ke PDF';
+
+  @override
+  String get settingsClearCache => 'Hapus Cache';
+
+  @override
+  String get settingsClearCacheDesc =>
+      'Bersihkan data cache untuk performa optimal';
+
+  @override
+  String get settingsHelpInfo => 'Bantuan & Informasi';
+
+  @override
+  String get settingsAbout => 'Tentang Aplikasi';
+
+  @override
+  String get settingsAboutDesc => 'Informasi seputar aplikasi CEMTrack';
+
+  @override
+  String get settingsFaq => 'Bantuan & FAQ';
+
+  @override
+  String get settingsFaqDesc => 'Dukungan dan informasi seputar CEMTrack';
+
+  @override
+  String get settingsPrivacy => 'Kebijakan Privasi';
+
+  @override
+  String get settingsPrivacyDesc => 'Ketentuan data dan privasi pengguna';
+
+  @override
+  String get settingsDangerZone => 'Zona Berbahaya';
+
+  @override
+  String get settingsDangerZoneWarning =>
+      'Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String get settingsLogout => 'Keluar Akun';
+
+  @override
+  String get settingsDeleteAccount => 'Hapus Akun';
+
+  @override
+  String get languagePickerTitle => 'Pilih Bahasa';
+
+  @override
+  String get languageIndonesian => 'Bahasa Indonesia';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get overviewTripsLabel => 'Total Perjalanan';
+
+  @override
+  String get overviewTripsUnit => 'perjalanan';
+
+  @override
+  String get overviewDistanceLabel => 'Total Jarak';
+
+  @override
+  String get overviewEmissionLabel => 'Total Emisi CO₂e';
+
+  @override
+  String get overviewGramUnit => 'gram';
+
+  @override
+  String get overviewSpeedLabel => 'Rata-rata Kecepatan';
+
+  @override
+  String get overviewSpeedUnit => 'km/jam';
+
+  @override
+  String get overviewMapTitle => 'Peta Perjalanan Hari Ini';
+
+  @override
+  String get overviewMapSubtitleEmpty =>
+      'Pantau rute dan lokasi kendaraan secara real-time';
+
+  @override
+  String get overviewMapSubtitleTrip =>
+      'Menampilkan rute perjalanan terakhir Anda';
+
+  @override
+  String get overviewViewRoute => 'Lihat Rute';
+
+  @override
+  String get overviewStartMeasurement => 'Mulai Pengukuran';
+
+  @override
+  String get overviewMyLocation => 'Lokasi Saya';
+
+  @override
+  String get overviewCurrentLocation => 'Lokasi Saat Ini';
+
+  @override
+  String get overviewZoomIn => 'Perbesar peta';
+
+  @override
+  String get overviewZoomOut => 'Perkecil peta';
+
+  @override
+  String get overviewStartLocation => 'Lokasi Awal';
+
+  @override
+  String get overviewEndLocation => 'Lokasi Akhir';
+
+  @override
+  String get overviewGpsStatus => 'Status GPS';
+
+  @override
+  String get overviewLocationUnknown => 'Lokasi tidak diketahui';
+
+  @override
+  String get overviewNotStarted => 'Belum dimulai';
+
+  @override
+  String get overviewNotFinished => 'Belum selesai';
+
+  @override
+  String get overviewRouteSaved => 'Rute tersimpan';
+
+  @override
+  String get overviewReadyToUse => 'Siap digunakan';
+
+  @override
+  String get overviewWeeklyEmissionTitle => 'Emisi Minggu Ini';
+
+  @override
+  String get overviewWeeklyEmissionSubtitle =>
+      'Ringkasan emisi dari seluruh perjalanan Anda';
+
+  @override
+  String get overviewVehicleCardTitle => 'Kendaraan Saya';
+
+  @override
+  String get overviewManage => 'Kelola';
+
+  @override
+  String get overviewNoVehicleText =>
+      'Belum ada kendaraan. Tambahkan kendaraan untuk mulai.';
+
+  @override
+  String get overviewActive => 'Aktif';
+
+  @override
+  String get overviewInactive => 'Nonaktif';
+
+  @override
+  String get overviewEmissionTargetTitle => 'Target Pengurangan Emisi';
+
+  @override
+  String get overviewWeeklyTarget => 'Target Mingguan';
+
+  @override
+  String get overviewTargetGoodMessage =>
+      'Bagus! Anda berada di jalur yang tepat untuk mencapai target.';
+
+  @override
+  String get overviewTargetAlmostMessage =>
+      'Target hampir tercapai. Pilih perjalanan yang lebih efisien.';
+
+  @override
+  String get overviewEcoTipsTitle => 'Tips Ramah Lingkungan';
+
+  @override
+  String get overviewLatestTripsTitle => 'Riwayat Perjalanan Terbaru';
+
+  @override
+  String get overviewViewAll => 'Lihat Semua';
+
+  @override
+  String get overviewNoTripsText => 'Belum ada perjalanan yang tercatat.';
+
+  @override
+  String get overviewRecentTripsTitle => 'Perjalanan Terakhir';
+
+  @override
+  String get overviewTableNo => 'No';
+
+  @override
+  String get overviewTableRoute => 'Rute Perjalanan';
+
+  @override
+  String get overviewTableDate => 'Tanggal';
+
+  @override
+  String get overviewTableDistance => 'Jarak';
+
+  @override
+  String get overviewTableDuration => 'Durasi';
+
+  @override
+  String get overviewTableEmission => 'Emisi';
+
+  @override
+  String get overviewTableAvgSpeed => 'Kecepatan Rata-rata';
+
+  @override
+  String get overviewTableAction => 'Aksi';
+
+  @override
+  String get overviewMinuteUnit => 'mnt';
+
+  @override
+  String get overviewViewTripDetail => 'Lihat detail perjalanan';
+
+  @override
+  String get adminUsersTitle => 'Manajemen User';
+
+  @override
+  String get adminUsersSubtitleSuperadmin =>
+      'Kelola semua akun admin & user aplikasi';
+
+  @override
+  String get adminUsersSubtitle => 'Kelola semua pengguna aplikasi';
+
+  @override
+  String get adminTotalUsers => 'Total User';
+
+  @override
+  String get adminActiveUsers => 'User Aktif';
+
+  @override
+  String get adminInactiveUsers => 'User Nonaktif';
+
+  @override
+  String get adminUsersSearchHint => 'Cari user...';
+
+  @override
+  String get adminTrendThisWeek => 'minggu ini';
+
+  @override
+  String get adminPctOfTotalUsers => 'dari total user';
+
+  @override
+  String get adminVehiclesTitle => 'Manajemen Kendaraan';
+
+  @override
+  String get adminVehiclesSubtitle => 'Kelola semua kendaraan yang terdaftar';
+
+  @override
+  String get adminTotalVehicles => 'Total Kendaraan';
+
+  @override
+  String get adminActiveVehicles => 'Kendaraan Aktif';
+
+  @override
+  String get adminInactiveVehicles => 'Kendaraan Nonaktif';
+
+  @override
+  String get adminVehiclesSearchHint => 'Cari kendaraan...';
+
+  @override
+  String get adminPctOfTotalVehicles => 'dari total kendaraan';
+
+  @override
+  String get adminTrendVsLastWeek => 'dibanding 7 hari lalu';
+
+  @override
+  String get adminFilterStatusLabel => 'Status ';
+
+  @override
+  String get adminFilterRoleLabel => 'Role ';
+
+  @override
+  String get adminFilterFuelLabel => 'BBM ';
+
+  @override
+  String get adminFilterSortLabel => 'Urutkan ';
+
+  @override
+  String get adminStatusAll => 'Semua Status';
+
+  @override
+  String get adminStatusActive => 'Aktif';
+
+  @override
+  String get adminStatusInactive => 'Nonaktif';
+
+  @override
+  String get adminRoleAll => 'Semua Role';
+
+  @override
+  String get adminRoleAdmin => 'Admin';
+
+  @override
+  String get adminRoleUser => 'User';
+
+  @override
+  String get adminRoleSuperadmin => 'Superadmin';
+
+  @override
+  String get adminFuelAll => 'Semua BBM';
+
+  @override
+  String get adminFuelGasoline => 'Bensin';
+
+  @override
+  String get adminFuelDiesel => 'Solar';
+
+  @override
+  String get adminSortNone => 'Tidak Diurutkan';
+
+  @override
+  String get adminSortNewestUser => 'Pengguna Terbaru';
+
+  @override
+  String get adminSortNewestVehicle => 'Kendaraan Terbaru';
+
+  @override
+  String get adminSortLatestLogin => 'Login Terbaru';
+
+  @override
+  String get adminSortOldestLogin => 'Login Terlama';
+
+  @override
+  String get adminSortVehicleCount => 'Jumlah Kendaraan';
+
+  @override
+  String get adminSortEcoScore => 'Eco Score';
+
+  @override
+  String get adminSortDistance => 'Jarak Tempuh';
+
+  @override
+  String get adminSortTripCount => 'Jumlah Perjalanan';
+
+  @override
+  String get adminSortTotalEmission => 'Total Emisi';
+
+  @override
+  String adminPageOf(int current, int total) {
+    return 'Halaman $current dari $total';
+  }
+
+  @override
+  String get adminMetricCo2 => 'CO₂ (g)';
+
+  @override
+  String get adminMetricCh4 => 'CH₄ (g)';
+
+  @override
+  String get adminMetricN2o => 'N₂O (g)';
+
+  @override
+  String get adminMetricDistanceKm => 'Jarak (Km)';
+
+  @override
+  String get adminMetricEcoScore => 'Eco Score';
+
+  @override
+  String get adminMetricVehicleCount => 'Kendaraan';
+
+  @override
+  String get adminMetricTripCount => 'Perjalanan';
+
+  @override
+  String get adminLoginHistory => 'Riwayat Login';
+
+  @override
+  String get adminMakeUser => 'Jadikan User';
+
+  @override
+  String get adminMakeAdmin => 'Jadikan Admin';
+
+  @override
+  String adminConfirmDemoteToUser(String name) {
+    return 'Jadikan \"$name\" kembali menjadi user biasa?';
+  }
+
+  @override
+  String adminConfirmPromoteToAdmin(String name) {
+    return 'Jadikan \"$name\" sebagai admin?';
+  }
+
+  @override
+  String get adminConfirmDeleteAdmin => 'Anda yakin ingin menghapus admin ini?';
+
+  @override
+  String get adminConfirmDeleteUser => 'Anda yakin ingin menghapus user ini?';
+
+  @override
+  String get adminConfirmDeleteVehicle =>
+      'Anda yakin ingin menghapus kendaraan ini?';
+
+  @override
+  String get adminOwnerLabel => 'Pemilik: ';
+
+  @override
+  String get adminMetricDistanceLabel => 'Jarak';
+
+  @override
+  String get adminFuelTypeLabel => 'Jenis BBM';
+
+  @override
+  String adminLoginHistoryFor(String name) {
+    return 'Riwayat Login - $name';
+  }
+
+  @override
+  String get adminNoLoginHistory => 'Belum ada riwayat login.';
+
+  @override
+  String adminPageOfShort(int current, int total) {
+    return 'Halaman $current/$total';
+  }
+
+  @override
+  String get adminTripHistoryTitle => 'Riwayat Emisi Perjalanan';
+
+  @override
+  String get adminEmissionDistribution => 'Distribusi Emisi';
+
+  @override
+  String get adminUserRouteDetailTitle => 'Detail Rute Pengguna';
+
+  @override
+  String get adminSelectTripHint =>
+      'Pilih perjalanan pada tabel untuk melihat rutenya.';
+
+  @override
+  String get adminVehicleLabel => 'Kendaraan';
+
+  @override
+  String get adminEmissionGasBreakdownLabel => 'Emisi\nCO₂ | CH₄ | N₂O';
+
+  @override
+  String get adminNoTripHistory => 'Belum ada riwayat perjalanan.';
+
+  @override
+  String get adminNoMatchingTrips =>
+      'Tidak ada perjalanan yang cocok dengan pencarian/filter.';
+
+  @override
+  String get adminSearchRouteOrVehicleHint => 'Cari rute atau kendaraan...';
+
+  @override
+  String get adminAllVehicles => 'Semua Kendaraan';
+
+  @override
+  String get adminAllDates => 'Semua Tanggal';
+
+  @override
+  String get adminTotalLabel => 'TOTAL';
+
+  @override
+  String get adminRouteLabel => 'Rute';
+
+  @override
+  String adminShowingRange(int start, int end, int total) {
+    return 'Menampilkan $start-$end dari $total data';
+  }
+
+  @override
+  String get adminVehicleRouteDetailTitle => 'Detail Rute Kendaraan';
+
+  @override
+  String get adminNoMatchingTripsSearch =>
+      'Tidak ada perjalanan yang cocok dengan pencarian.';
+
+  @override
+  String get adminSearchRouteHint => 'Cari rute...';
+
+  @override
+  String get measurementDistanceUpdatedFromGps => 'Diperbarui dari GPS';
+
+  @override
+  String get measurementDurationLabel => 'Durasi';
+
+  @override
+  String get measurementSinceStarted => 'Sejak pengukuran dimulai';
+
+  @override
+  String get measurementAvgSpeedLabel => 'Kecepatan Rata-rata';
+
+  @override
+  String get measurementGpsSampleSubtitle => 'Sampel GPS 15 detik terakhir';
+
+  @override
+  String get measurementTotalEmissionEstimate => 'Estimasi Emisi Total';
+
+  @override
+  String get measurementEmissionFromVehicle => 'CO₂e dari kendaraan terpilih';
+
+  @override
+  String get measurementMapTitle => 'Peta Perjalanan';
+
+  @override
+  String get measurementMapSubtitle =>
+      'Pantau rute dan posisi kendaraan Anda secara real-time';
+
+  @override
+  String get measurementUseLocationHint =>
+      'Gunakan tombol Lokasi Saya untuk memuat GPS';
+
+  @override
+  String get measurementSavingEllipsis => 'Menyimpan...';
+
+  @override
+  String get measurementEndTrip => 'Akhiri Perjalanan';
+
+  @override
+  String get measurementTracking => 'Sedang dilacak...';
+
+  @override
+  String get measurementStartTime => 'Waktu Mulai';
+
+  @override
+  String get measurementEndTime => 'Waktu Selesai';
+
+  @override
+  String get measurementGpsConnectedRecording =>
+      'Terhubung\nMerekam perjalanan';
+
+  @override
+  String get measurementConnectedVehicle => 'Kendaraan Terhubung';
+
+  @override
+  String get measurementSelectAtStart => 'Pilih saat mulai';
+
+  @override
+  String get measurementCurrentEmissionTitle => 'Emisi Saat Ini';
+
+  @override
+  String get measurementEmissionSubtitleTracking =>
+      'Diperbarui mengikuti perjalanan yang sedang berlangsung';
+
+  @override
+  String get measurementEmissionSubtitleIdle =>
+      'Mulai pengukuran untuk menghitung emisi aktual';
+
+  @override
+  String get measurementEcoTipsTitle => 'Tips Berkendara Ramah Lingkungan';
+
+  @override
+  String get measurementSavingDataEllipsis => 'Menyimpan Data...';
+
+  @override
+  String get measurementRecorded => 'Tercatat';
+
+  @override
+  String get measurementSearchingLocation => 'Mencari lokasi...';
+
+  @override
+  String get measurementEmissionTodayTitle => 'Emisi Hari Ini';
+
+  @override
+  String get measurementWaitGpsMessage =>
+      'Mohon tunggu lokasi GPS dan peta siap.';
+
+  @override
+  String get measurementStopMeasurement => 'Hentikan Pengukuran';
+
+  @override
+  String get measurementSavingDataPlain => 'Menyimpan data';
+
+  @override
+  String get measurementHourUnit => 'jam';
+
+  @override
+  String get measurementGramPerDayUnit => 'g/hari';
+
+  @override
+  String get measurementGpsActive => 'GPS Aktif';
+
+  @override
+  String get measurementSearchingGps => 'Mencari GPS';
+
+  @override
+  String get measurementHighAccuracy => 'Akurasi tinggi';
+
+  @override
+  String get measurementWaitingSignal => 'Menunggu sinyal...';
+
+  @override
+  String get measurementReadyToMonitor => 'Siap memantau emisi';
+
+  @override
+  String get measurementTrafficNone => 'Tidak Macet';
+
+  @override
+  String get measurementTrafficLow => 'Macet Rendah';
+
+  @override
+  String get measurementTrafficMedium => 'Macet Sedang';
+
+  @override
+  String get measurementTrafficHeavy => 'Macet Parah';
+
+  @override
+  String get historyDeleteVehicleSuccess => 'Kendaraan berhasil di hapus';
+
+  @override
+  String get historyAllPeriods => 'Semua periode';
+
+  @override
+  String get historySearchRouteHint => 'Cari rute, lokasi, atau tujuan...';
+
+  @override
+  String get historyStatusAll => 'Semua Status';
+
+  @override
+  String get historyStatusDone => 'Selesai';
+
+  @override
+  String get historyTotalDuration => 'Total Durasi';
+
+  @override
+  String get historyListTitle => 'Daftar Riwayat Perjalanan';
+
+  @override
+  String get historyListSubtitle =>
+      'Klik salah satu perjalanan untuk melihat detail rute dan informasi lengkap.';
+
+  @override
+  String get historySortNewest => 'Terbaru';
+
+  @override
+  String get historySortOldest => 'Terlama';
+
+  @override
+  String historyShowingRange(int start, int end, int total) {
+    return 'Menampilkan $start-$end dari $total perjalanan';
+  }
+
+  @override
+  String get historyViewDetailTooltip => 'Lihat detail';
+
+  @override
+  String get historyDetailTitle => 'Detail Perjalanan';
+
+  @override
+  String get historyRouteNotAvailable =>
+      'Rute tidak tersedia untuk perjalanan ini.';
+
+  @override
+  String get historyViewInMaps => 'Lihat di Maps';
+
+  @override
+  String get historyGasBreakdownTitle => 'Rincian Emisi Gas Rumah Kaca';
+
+  @override
+  String get historyTableEmissionCo2e => 'Emisi CO₂e';
+
+  @override
+  String get historyNoMatchingTrips => 'Belum ada perjalanan yang sesuai.';
+
+  @override
+  String get historyNoMatchingTripsShort => 'Tidak ada perjalanan yang cocok.';
+
+  @override
+  String get historyStartLocationFallback => 'Lokasi awal';
+
+  @override
+  String get historyEndLocationFallback => 'Lokasi akhir';
+
+  @override
+  String historyDurationHoursMinutes(int h, int m) {
+    return '${h}j ${m}m';
+  }
+
+  @override
+  String historyDurationMinutesOnly(int m) {
+    return '$m menit';
+  }
+
+  @override
+  String get historyStatTrips => 'Perjalanan';
+
+  @override
+  String get historyMinutesWord => 'menit';
+
+  @override
+  String get statisticsPeriodWeekly => 'Mingguan';
+
+  @override
+  String get statisticsPeriodMonthly => 'Bulanan';
+
+  @override
+  String get statisticsPeriodYearly => 'Tahunan';
+
+  @override
+  String get statisticsEmissionSummaryTitle => 'Ringkasan Emisi Kendaraan';
+
+  @override
+  String get statisticsNoEmissionData => 'Belum ada data emisi kendaraan.';
+
+  @override
+  String statisticsTotalEmissionText(String value) {
+    return 'Total emisi $value kg CO₂e. ';
+  }
+
+  @override
+  String statisticsTreeEquivalentText(String trees) {
+    return 'Setara dengan penyerapan karbon oleh $trees pohon selama 1 tahun.';
+  }
+
+  @override
+  String statisticsTripsCount(int trips) {
+    return '$trips perjalanan';
+  }
+
+  @override
+  String get statisticsSummaryTableTitle => 'Ringkasan Statistik Perjalanan';
+
+  @override
+  String get statisticsSearchHint => 'Cari rute, lokasi, atau tanggal...';
+
+  @override
+  String get statisticsExportButton => 'Export';
+
+  @override
+  String get statisticsNoTripData => 'Belum ada data perjalanan.';
+
+  @override
+  String get statisticsNoMatchingVehicles =>
+      'Tidak ada kendaraan yang cocok dengan pencarian.';
+
+  @override
+  String get statisticsColDistanceKm => 'Total Jarak (km)';
+
+  @override
+  String get statisticsColAvgSpeed => 'Kecepatan Rata-rata (km/jam)';
+
+  @override
+  String get statisticsTotalRowLabel => 'Total';
+
+  @override
+  String get statisticsTravelStatsTitle => 'Statistik Perjalanan';
+
+  @override
+  String get statisticsTabSummary => 'Ringkasan';
+
+  @override
+  String get statisticsTabDistance => 'Jarak';
+
+  @override
+  String get statisticsTabSpeed => 'Kecepatan';
+
+  @override
+  String get statisticsTabEmission => 'Emisi';
+
+  @override
+  String get statisticsChartDistanceKm => 'Jarak (km)';
+
+  @override
+  String get statisticsChartAvgSpeed => 'Kecepatan Rata-rata (km/jam)';
+
+  @override
+  String get statisticsChartEfficiency => 'Efisiensi Kendaraan (skor 1-5)';
+
+  @override
+  String get statisticsNoData => 'Tidak ada data';
+
+  @override
+  String statisticsVehicleFallback(int index) {
+    return 'Kendaraan $index';
+  }
+
+  @override
+  String get profileAccountStatus => 'Status Akun';
+
+  @override
+  String get profileAccountGoodCondition => 'Akun dalam kondisi baik';
+
+  @override
+  String get profileContactAdmin => 'Hubungi admin';
+
+  @override
+  String get profileAllTime => 'Sepanjang waktu';
+
+  @override
+  String get profileRegisteredVehicles => 'Kendaraan Terdaftar';
+
+  @override
+  String get profileYourActiveVehicles => 'Kendaraan aktif Anda';
+
+  @override
+  String get profileJoinedSince => 'Bergabung Sejak';
+
+  @override
+  String get profileJoinedSubtitle => 'Menjadi bagian CEMTrack';
+
+  @override
+  String get profileRoleAdmin => 'Admin';
+
+  @override
+  String get profileRoleUser => 'Pengguna';
+
+  @override
+  String get profileQuote =>
+      'Setiap kilometer lebih berarti untuk lingkungan yang lebih bersih.';
+
+  @override
+  String get profilePersonalInfoTitle => 'Informasi Pribadi';
+
+  @override
+  String get profileEditProfileButton => 'Edit Profil';
+
+  @override
+  String get profileFullName => 'Nama Lengkap';
+
+  @override
+  String get profileEmail => 'Email';
+
+  @override
+  String get profilePhoneNumber => 'Nomor Telepon';
+
+  @override
+  String get profileDateOfBirth => 'Tanggal Lahir';
+
+  @override
+  String get profileGender => 'Jenis Kelamin';
+
+  @override
+  String get profileAddress => 'Alamat';
+
+  @override
+  String get profileActivityTitle => 'Aktivitas Akun';
+
+  @override
+  String get profileLastLogin => 'Login Terakhir';
+
+  @override
+  String get profileNoHistory => 'Belum ada riwayat';
+
+  @override
+  String get profileDevice => 'Perangkat';
+
+  @override
+  String get profileEstimatedLocation => 'Lokasi Perkiraan';
+
+  @override
+  String get profileUnknown => 'Tidak diketahui';
+
+  @override
+  String get profileIpAddress => 'Alamat IP';
+
+  @override
+  String get profileSessionStatus => 'Status Sesi';
+
+  @override
+  String get profileLoginMethod => 'Metode Login';
+
+  @override
+  String get profileLastActive => 'Terakhir Aktif';
+
+  @override
+  String get profileNotFilled => 'Belum diisi';
+
+  @override
+  String get profileAccountSectionLabel => 'Akun';
+
+  @override
+  String get profileAddVehicle => 'Tambah Kendaraan';
+
+  @override
+  String get profileAddVehicleDesc => 'Daftarkan kendaraan baru';
+
+  @override
+  String get profileChangePasswordDesc => 'Ganti password akun Anda';
+
+  @override
+  String get profileOtherSectionLabel => 'Lainnya';
+
+  @override
+  String get profileAboutDesc => 'Informasi seputar aplikasi';
+
+  @override
+  String get profileFaqDesc => 'Pusat bantuan dan pertanyaan umum';
+
+  @override
+  String get profileDisplayModeDesc => 'Terang, gelap, atau ikuti sistem';
+
+  @override
+  String get profileLogoutButton => 'Logout';
+
+  @override
+  String get profileLogoutSubtitle => 'Keluar dari akun Anda';
+
+  @override
+  String get profileDefaultName => 'Pengguna CEMTrack';
+
+  @override
+  String get profileAccountActive => 'Akun Aktif';
+
+  @override
+  String get profileViewProfile => 'Lihat Profil';
+
+  @override
+  String get profileMyProfile => 'Profil Saya';
+
+  @override
+  String get profilePhotoLabel => 'Foto Profil';
+
+  @override
+  String get profilePhotoHint => 'JPG atau PNG, maks. 1MB';
+
+  @override
+  String get profileNameMinLength => 'Nama minimal 2 karakter';
+
+  @override
+  String get profileNameMaxLength => 'Nama maksimal 50 karakter';
+
+  @override
+  String get profilePhoneHint => 'Contoh: 0812xxxxxxx';
+
+  @override
+  String get profileSelectDateOfBirth => 'Pilih tanggal lahir';
+
+  @override
+  String get profileGenderMale => 'Laki-laki';
+
+  @override
+  String get profileGenderFemale => 'Perempuan';
+
+  @override
+  String get profileAddressHint => 'Alamat tempat tinggal';
+
+  @override
+  String get profileAddressMaxLength => 'Alamat maksimal 200 karakter';
+
+  @override
+  String get profileCancelButton => 'Batal';
+
+  @override
+  String get profileSaveButton => 'Simpan';
+
+  @override
+  String get profilePhoneDigitsError => 'Nomor telepon harus 8-15 digit angka.';
+
+  @override
+  String get profileUpdateSuccess => 'Profile berhasil diperbarui';
+
+  @override
+  String get profileVersionPrefix => 'Versi ';
+
+  @override
+  String get profileFeaturePantauEmisiTitle => 'Pantau Emisi Kendaraan';
+
+  @override
+  String get profileFeaturePantauEmisiDesc =>
+      'Lihat rata-rata emisi harian, mingguan,\nbulanan, dan tahunan.';
+
+  @override
+  String get profileFeatureFuelTitle => 'Perbandingan Bahan Bakar';
+
+  @override
+  String get profileFeatureFuelDesc =>
+      'Bandingkan emisi antara Bensin dan\nSolar (Diesel).';
+
+  @override
+  String get profileFeatureHistoryTitle => 'Histori Perjalanan';
+
+  @override
+  String get profileFeatureHistoryDesc =>
+      'Cek riwayat emisi dari setiap perjalanan\nAnda.';
+
+  @override
+  String get profileFeatureDataTitle => 'Data Akurat';
+
+  @override
+  String get profileFeatureDataDesc =>
+      'Perhitungan emisi berdasarkan faktor\nemisi resmi dan terpercaya.';
+
+  @override
+  String get profileCopyrightSuffix => '. Semua hak dilindungi.';
+
+  @override
+  String get vehiclesDeleteConfirmTitle => 'Hapus kendaraan ini?';
+
+  @override
+  String vehiclesDeleteConfirmContent(String name, String plate) {
+    return '$name ($plate) akan dihapus dari daftar kendaraan Anda.';
+  }
+
+  @override
+  String get vehiclesDeleteButton => 'Hapus';
+
+  @override
+  String get vehiclesAvgEmission => 'Rata-rata Emisi';
+
+  @override
+  String get vehiclesTotalEmissionThisMonth => 'Total Emisi Bulan Ini';
+
+  @override
+  String get vehiclesListTitle => 'Daftar Kendaraan Saya';
+
+  @override
+  String get vehiclesListSubtitle =>
+      'Kelola data kendaraan untuk perhitungan emisi yang lebih akurat.';
+
+  @override
+  String vehiclesYearText(String year) {
+    return 'Tahun $year';
+  }
+
+  @override
+  String get vehiclesFuelConsumptionUnknown => 'Konsumsi BBM -';
+
+  @override
+  String get vehiclesNoEmissionData => 'Belum ada data emisi';
+
+  @override
+  String get vehiclesDetailTitle => 'Detail Kendaraan';
+
+  @override
+  String get vehiclesEditButton => 'Ubah';
+
+  @override
+  String get vehiclesTypeLabel => 'Jenis Kendaraan';
+
+  @override
+  String get vehiclesFuelLabel => 'Bahan Bakar';
+
+  @override
+  String get vehiclesProductionYear => 'Tahun Produksi';
+
+  @override
+  String get vehiclesFuelConsumptionAvg => 'Konsumsi BBM (rata-rata)';
+
+  @override
+  String get vehiclesEstimatedEmission => 'Estimasi Emisi';
+
+  @override
+  String get vehiclesNoData => 'Belum ada data';
+
+  @override
+  String get vehiclesLast7Days => '7 Hari Terakhir';
+
+  @override
+  String get vehiclesLast30Days => '30 Hari Terakhir';
+
+  @override
+  String get vehiclesLast90Days => '90 Hari Terakhir';
+
+  @override
+  String get vehiclesUsageStatsTitle => 'Statistik Penggunaan';
+
+  @override
+  String get vehiclesMaintenanceTipsTitle => 'Tips Perawatan & Emisi';
+
+  @override
+  String get vehiclesNoTips => 'Belum ada tips.';
+
+  @override
+  String get vehiclesCloseButton => 'Tutup';
+
+  @override
+  String get vehiclesTypeMotorcycle => 'Sepeda Motor';
+
+  @override
+  String get vehiclesTypeGeneric => 'Kendaraan';
+
+  @override
+  String vehiclesTripsWithUnit(int count) {
+    return '$count perjalanan';
+  }
+
+  @override
+  String get vehiclesEmptyStateText => 'Belum ada kendaraan.';
+
+  @override
+  String get adminDashboardTitle => 'Dashboard Admin';
+
+  @override
+  String get adminDashboardSubtitle =>
+      'Pantau Analisis Emisi dan Aktivitas Pengguna';
+
+  @override
+  String get adminThisPeriod => 'periode ini';
+
+  @override
+  String get adminEmissionSummaryTitle => 'Ringkasan Emisi';
+
+  @override
+  String get adminAvgEcoScore => 'Rata-rata Eco Score';
+
+  @override
+  String get adminPointsUnit => 'poin';
+
+  @override
+  String get adminTotalEmissionPerGas => 'Total Emisi per Gas';
+
+  @override
+  String get adminEmissionDistributionPerGas => 'Distribusi Emisi per Gas';
+
+  @override
+  String adminTopVehiclesByGas(String gas) {
+    return 'Top Kendaraan Berdasarkan $gas (Kg)';
+  }
+
+  @override
+  String adminTopUsersByGas(String gas) {
+    return 'Top User Berdasarkan $gas (Kg)';
+  }
+
+  @override
+  String get adminNoUserData => 'Belum ada data user.';
+
+  @override
+  String get adminEmissionsChartTitle =>
+      'Grafik Total Emisi Diesel & Bensin Berdasarkan 3 Jenis Gas';
+
+  @override
+  String get adminRecentActivityTitle => 'Aktivitas Terbaru';
+
+  @override
+  String get adminNoSignificantChanges =>
+      'Belum ada perubahan berarti pada periode ini.';
+
+  @override
+  String get adminPeriodLast7Days => '7 Hari Terakhir';
+
+  @override
+  String get adminNotificationsTitle => 'Notifikasi';
+
+  @override
+  String get adminMarkAllRead => 'Tandai semua sudah dibaca';
+
+  @override
+  String get adminViewAllNotifications => 'Lihat Semua Notifikasi';
+
+  @override
+  String get adminReportTitle => 'Laporan AI';
+
+  @override
+  String get adminCollapseMenu => 'Ciutkan menu';
+
+  @override
+  String get adminExpandMenu => 'Perluas menu';
+
+  @override
+  String get adminContactSuperadmin => 'Hubungi superadmin';
+
+  @override
+  String get adminAllSystemUsers => 'Seluruh pengguna sistem';
+
+  @override
+  String get adminAllSystemVehicles => 'Seluruh kendaraan sistem';
+
+  @override
+  String get adminSinceLabel => 'Admin Sejak';
+
+  @override
+  String get adminProfileQuote =>
+      'Setiap keputusan admin berdampak pada akurasi data emisi seluruh pengguna.';
+
+  @override
+  String get adminRoleAccessLevel => 'Peran / Level Akses';
+
+  @override
+  String get adminPasswordLastChanged => 'Kata Sandi Terakhir Diubah';
+
+  @override
+  String get adminNeverChanged => 'Belum pernah diubah';
+
+  @override
+  String get adminEditAboutDesc => 'Edit informasi seputar aplikasi';
+
+  @override
+  String get adminManageFaqDesc => 'Kelola pusat bantuan dan pertanyaan umum';
+
+  @override
+  String get adminCacheCleared => 'Cache aplikasi berhasil dibersihkan.';
+
+  @override
+  String get adminNotifSystemOn => 'Notifikasi sistem aktif';
+
+  @override
+  String get adminNotifSystemOff => 'Notifikasi sistem dimatikan';
+
+  @override
+  String get adminSystemNotifTitle => 'Notifikasi Sistem';
+
+  @override
+  String get adminSystemNotifDesc => 'Lonceng notifikasi di seluruh menu Admin';
+
+  @override
+  String get adminManageContentLabel => 'Kelola Konten Aplikasi';
+
+  @override
+  String get adminEditAboutCemtrackDesc =>
+      'Edit informasi seputar aplikasi CEMTrack';
+
+  @override
+  String get adminManageFaqListDesc =>
+      'Kelola daftar pertanyaan yang sering diajukan';
+
+  @override
+  String get adminEmissionInsightTitle => 'Insight Pengukuran Emisi';
+
+  @override
+  String get adminEmissionInsightDesc =>
+      'Teks \"Tahukah Anda?\" di halaman pengguna';
+
+  @override
+  String get adminEcoTipsManageDesc =>
+      'Daftar tips di kartu \"Tips Ramah Lingkungan\"';
+
+  @override
+  String get adminEditPrivacyDesc => 'Edit ketentuan data dan privasi pengguna';
+
+  @override
+  String get adminAppDataLabel => 'Data Aplikasi';
+
+  @override
+  String get adminBottomNavLaporan => 'Laporan';
+
+  @override
+  String get adminDataUpdateSuccess => 'Sukses mengubah data';
+
+  @override
+  String adminSortOrderValue(int order) {
+    return 'Urutan: $order';
+  }
+
+  @override
+  String get adminSortOrderFieldLabel =>
+      'Urutan (angka kecil tampil lebih dulu)';
+
+  @override
+  String get adminEditAboutTitle => 'Edit Tentang Aplikasi';
+
+  @override
+  String get adminAboutBannerTitle => 'Informasi seputar aplikasi';
+
+  @override
+  String get adminAboutBannerDesc =>
+      'Informasi ini akan ditampilkan\ndi halaman tentang aplikasi.';
+
+  @override
+  String get adminAppNameLabel => 'Nama Aplikasi';
+
+  @override
+  String get adminAppVersionLabel => 'Versi Aplikasi';
+
+  @override
+  String get adminAppDescLabel => 'Deskripsi Aplikasi';
+
+  @override
+  String get adminSaveChanges => 'Simpan Perubahan';
+
+  @override
+  String get adminDeleteTipConfirmTitle => 'Hapus tips ini?';
+
+  @override
+  String get adminTipDeleted => 'Tips dihapus';
+
+  @override
+  String get adminManageEcoTipsTitle => 'Kelola Tips Ramah Lingkungan';
+
+  @override
+  String get adminAddTip => 'Tambah Tips';
+
+  @override
+  String get adminEditTip => 'Ubah Tips';
+
+  @override
+  String get adminNoTipsYet =>
+      'Belum ada tips. Tekan \"Tambah Tips\" untuk membuat.';
+
+  @override
+  String get adminTipTitleLabel => 'Judul';
+
+  @override
+  String get adminTipContentLabel => 'Isi Tips';
+
+  @override
+  String get adminDeleteInsightConfirmTitle => 'Hapus insight ini?';
+
+  @override
+  String get adminInsightDeleted => 'Insight dihapus';
+
+  @override
+  String get adminManageInsightTitle => 'Kelola Insight Pengukuran Emisi';
+
+  @override
+  String get adminAddInsight => 'Tambah Insight';
+
+  @override
+  String get adminEditInsight => 'Ubah Insight';
+
+  @override
+  String get adminNoInsightsYet =>
+      'Belum ada insight. Tekan \"Tambah Insight\" untuk membuat.';
+
+  @override
+  String get adminInsightTitleLabel => 'Judul Insight';
+
+  @override
+  String get adminInsightContentLabel => 'Isi Insight';
+
+  @override
+  String get adminEditFaqTitle => 'Edit Bantuan & FAQ';
+
+  @override
+  String get adminManageFaqBannerTitle => 'Kelola pertanyaan & jawaban';
+
+  @override
+  String get adminManageFaqBannerDesc =>
+      'Tambah, ubah, atau hapus FAQ yang\nsering ditanyakan pengguna.';
+
+  @override
+  String get adminFaqListTitle => 'Daftar FAQ';
+
+  @override
+  String get adminAddFaqNew => 'Tambah FAQ Baru';
+
+  @override
+  String get adminDeleteFaqTitle => 'Hapus FAQ';
+
+  @override
+  String get adminDeleteFaqConfirmContent =>
+      'Apakah Anda yakin ingin menghapus FAQ ini?';
+
+  @override
+  String get adminEditFaqTitleShort => 'Edit FAQ';
+
+  @override
+  String get adminQuestionFieldLabel => 'Pertanyaan (Title)';
+
+  @override
+  String get adminQuestionHint => 'Contoh: Bagaimana cara mereset password?';
+
+  @override
+  String get adminAnswerFieldLabel => 'Jawaban (Description)';
+
+  @override
+  String get adminAnswerHint =>
+      'Tuliskan jawaban atau deskripsi lengkap di sini...';
+
+  @override
+  String get adminCreateFaqBannerTitle => 'Buat FAQ Baru';
+
+  @override
+  String get adminEditFaqBannerDesc =>
+      'Ubah pertanyaan dan jawaban\nsesuai kebutuhan.';
+
+  @override
+  String get adminCreateFaqBannerDesc =>
+      'Masukkan pertanyaan dan jawaban\nuntuk membantu pengguna Anda.';
+
+  @override
+  String get adminSaveFaq => 'Simpan FAQ';
+
+  @override
+  String get adminManagePrivacyTitle => 'Kelola Kebijakan Privasi';
+
+  @override
+  String get adminPrivacyContentLabel => 'Isi Kebijakan Privasi';
+
+  @override
+  String get adminPrivacyContentHint =>
+      'Tuliskan seluruh kebijakan privasi di sini. Pisahkan antar bagian dengan baris kosong.';
+
+  @override
+  String get adminPrivacyBannerDesc =>
+      'Teks ini akan ditampilkan di popup \"Kebijakan Privasi\"\nyang bisa dibuka pengguna dari menu Pengaturan.';
+
+  @override
+  String get validatorThisField => 'Kolom ini';
+
+  @override
+  String get validatorVersionLabel => 'Versi';
+
+  @override
+  String validatorRequiredField(String label) {
+    return '$label harus diisi';
+  }
+
+  @override
+  String validatorMinLength(String label, int min) {
+    return '$label minimal $min karakter';
+  }
+
+  @override
+  String validatorMustBeNumber(String label) {
+    return '$label harus berupa angka';
+  }
+
+  @override
+  String validatorMinValue(String label, int min) {
+    return '$label minimal $min';
+  }
+
+  @override
+  String validatorVersionFormat(String label) {
+    return '$label harus berformat angka, mis. 1.2.0';
+  }
+
+  @override
+  String get adminValidatorAppName => 'Nama aplikasi';
+
+  @override
+  String get adminValidatorAppVersion => 'Versi aplikasi';
+
+  @override
+  String get adminValidatorAppDesc => 'Deskripsi aplikasi';
+
+  @override
+  String get adminValidatorTipContent => 'Isi tips';
+
+  @override
+  String get adminValidatorOrder => 'Urutan';
+
+  @override
+  String get adminValidatorInsightTitle => 'Judul insight';
+
+  @override
+  String get adminValidatorInsightContent => 'Isi insight';
+
+  @override
+  String get adminValidatorQuestion => 'Pertanyaan';
+
+  @override
+  String get adminValidatorAnswer => 'Jawaban';
+
+  @override
+  String get adminValidatorPrivacyContent => 'Isi kebijakan privasi';
+
+  @override
+  String get adminReportHeaderTitle => 'Laporan Prediksi Emisi';
+
+  @override
+  String get adminReportHeaderSubtitle =>
+      'Analisis AI berbasis LSTM, N-BEATS & XAI';
+
+  @override
+  String adminReportErrorMessage(String error) {
+    return 'Terjadi kesalahan: $error';
+  }
+
+  @override
+  String get adminPredictionByGasTitle => 'Prediksi Berdasarkan Gas';
+
+  @override
+  String get adminSelectPredictionPeriod => 'Pilih Periode Prediksi';
+
+  @override
+  String get adminPeriodTabWeek => 'Minggu';
+
+  @override
+  String get adminPeriodTabMonth => 'Bulan';
+
+  @override
+  String get adminPeriodTabYear => 'Tahun';
+
+  @override
+  String get adminLast30DaysDropdown => '30 Hari Terakhir';
+
+  @override
+  String get adminLast1YearDropdown => '1 Tahun Terakhir';
+
+  @override
+  String get adminPredictionCo2Title => 'Prediksi CO₂';
+
+  @override
+  String get adminPredictionCh4Title => 'Prediksi CH₄';
+
+  @override
+  String get adminPredictionN2oTitle => 'Prediksi N₂O';
+
+  @override
+  String get adminTotalPredictedEmission => 'Total Emisi Prediksi';
+
+  @override
+  String get adminVsPreviousPeriod => 'vs periode sebelumnya';
+
+  @override
+  String adminTrendChartTitle(String period) {
+    return 'Tren Prediksi Emisi ($period)';
+  }
+
+  @override
+  String get adminActualLegend => 'Aktual';
+
+  @override
+  String adminPredictedModelLegend(String model) {
+    return 'Prediksi $model';
+  }
+
+  @override
+  String get adminNext4Days => '4 Hari Kedepan';
+
+  @override
+  String get adminNext4Years => '4 Tahun Kedepan';
+
+  @override
+  String get adminNext4Months => '4 Bulan Kedepan';
+
+  @override
+  String get adminCo2FullName => 'CO₂ (Karbon Dioksida)';
+
+  @override
+  String get adminCh4FullName => 'CH₄ (Metana)';
+
+  @override
+  String get adminN2oFullName => 'N₂O (Dinitrogen Oksida)';
+
+  @override
+  String get adminFuelTypeBensin => 'Tipe BBM: Bensin';
+
+  @override
+  String get adminFuelTypeDiesel => 'Tipe BBM: Diesel';
+
+  @override
+  String get adminViewShapAnalysis => 'Lihat analisis SHAP Value';
+
+  @override
+  String get adminPredictionByFuelTitle => 'Prediksi Berdasarkan Bahan Bakar';
+
+  @override
+  String get adminXaiFactorsTitle => 'Faktor Paling Berpengaruh (XAI)';
+
+  @override
+  String get vehicleEditSuccessMessage => 'Kendaraan berhasil diubah';
+
+  @override
+  String get vehicleManageFormTitle => 'Kelola Kendaraan';
+
+  @override
+  String get vehicleManageFormSubtitle => 'Tambahkan informasi kendaraan anda';
+
+  @override
+  String get vehiclePhotoSectionTitle => 'Foto Kendaraan';
+
+  @override
+  String get vehiclePhotoSectionSubtitle =>
+      'Upload foto kendaraan untuk indentifikasi';
+
+  @override
+  String get vehicleUploadPhotoLabel => 'Upload Foto Kendaraan';
+
+  @override
+  String get vehiclePhotoFormatHint => 'JPG, PNG (kurang dari 1MB)';
+
+  @override
+  String get vehicleNameSectionTitle => 'Nama Kendaraan';
+
+  @override
+  String get vehicleNameSectionSubtitle => 'Nama Kendaraan Anda';
+
+  @override
+  String get vehicleNameHint => 'Masukan Nama Kendaraan';
+
+  @override
+  String get vehicleFuelSectionTitle => 'Jenis Bahan Bakar';
+
+  @override
+  String get vehicleFuelSectionSubtitle =>
+      'Pilih jenis bahan bakar yang digunakan kendaraan anda';
+
+  @override
+  String get vehicleFuelSolarLabel => 'Solar (Diesel)';
+
+  @override
+  String get adminVehicleYearTitle => 'Tahun Pembuatan';
+
+  @override
+  String get adminVehicleYearSubtitle =>
+      'Tahun pembuatan mempengaruhi tingkat emisi';
+
+  @override
+  String get vehicleYearHint => 'Pilih Tahun Pembuatan';
+
+  @override
+  String get vehicleEngineSectionTitle => 'Kapasitas Mesin';
+
+  @override
+  String get vehicleEngineSectionSubtitle =>
+      'Kapasitas mesin berpengaruh pada emisi gas buang';
+
+  @override
+  String get vehicleEngineNotNumberError => 'hanya boleh menerima angka';
+
+  @override
+  String get vehicleEngineRangeError =>
+      'Kapasitas mesin tidak wajar (1-10000 cc)';
+
+  @override
+  String get vehicleEngineHint => 'Masukan Kapasitas Mesin';
+
+  @override
+  String get vehicleStatusSectionTitle => 'Status Kendaraan';
+
+  @override
+  String get vehicleStatusSectionSubtitle =>
+      'Tentukan status aktif kendaraan untuk pengukuran emisi';
+
+  @override
+  String get vehicleStatusInUse => 'Digunakan';
+
+  @override
+  String get vehicleStatusNotInUse => 'Tidak digunakan';
+
+  @override
+  String get vehiclePlateSectionTitle => 'Plat Kendaraan';
+
+  @override
+  String get vehiclePlateSectionSubtitle =>
+      'Masukan plat kendaraan untuk memudahkan identifikasi kendaraan';
+
+  @override
+  String get vehiclePlateFormatExamplePrefix => 'Contoh format: ';
+
+  @override
+  String get vehiclePlateFormatExampleSuffix =>
+      ' (huruf wilayah, angka, huruf sub wilayah)';
+
+  @override
+  String get vehiclePlateFormatError =>
+      'Format plat tidak sesuai. Gunakan 1-2 huruf wilayah, 1-4 angka, lalu 1-4 huruf sub wilayah (contoh: B1234ABC)';
+
+  @override
+  String get vehiclePlateHint => 'Plat Kendaraan (contoh: B1234ABC)';
+
+  @override
+  String get adminAllFieldsRequiredSnackbar => 'semua field harus diisi';
+
+  @override
+  String get vehiclePhotoFormatHintMax => 'JPG, PNG (maks. 1MB)';
+
+  @override
+  String get vehiclePlateDuplicateError =>
+      'Plat nomor ini sudah terdaftar sebelumnya';
+
+  @override
+  String get vehicleAddSuccessMessage => 'Kendaraan berhasil ditambahkan';
+
+  @override
+  String get updatePasswordTitle => 'Ubah Password';
+
+  @override
+  String get updatePasswordSubtitle =>
+      'Masukan password lama dan password baru Anda';
+
+  @override
+  String get updatePasswordOldLabel => 'Password Lama';
+
+  @override
+  String get updatePasswordOldHint => 'Masukan password lama';
+
+  @override
+  String get updatePasswordNewLabel => 'Password Baru';
+
+  @override
+  String get updatePasswordNewHint => 'Masukan password baru';
+
+  @override
+  String get updatePasswordMinLengthError => 'password minimal 8 karakter';
+
+  @override
+  String get updatePasswordCaseError =>
+      'password harus mengandung huruf besar dan kecil';
+
+  @override
+  String get updatePasswordSymbolError =>
+      'password harus mengandung angka atau simbol';
+
+  @override
+  String get updatePasswordSameAsOldError =>
+      'password baru tidak boleh sama dengan password lama';
+
+  @override
+  String get updatePasswordMinLengthHint => 'Minimal 8 karakter';
+
+  @override
+  String get updatePasswordCaseHint => 'Mengandung huruf besar dan kecil';
+
+  @override
+  String get updatePasswordSymbolHint => 'Mengandung angka dan simbol';
+
+  @override
+  String get updatePasswordConfirmLabel => 'Konfirmasi Password Baru';
+
+  @override
+  String get updatePasswordConfirmHint => 'Konfirmasi password baru';
+
+  @override
+  String get updatePasswordMismatchError => 'password tidak sama';
+
+  @override
+  String get updatePasswordSaveButton => 'Simpan Password';
+
+  @override
+  String get updatePasswordSuccessMessage => 'Password berhasil diperbarui.';
+
+  @override
+  String get tripRouteDialogTitle => 'Rute Perjalanan';
+
+  @override
+  String get tripDepartureLabel => 'Keberangkatan';
+
+  @override
+  String get tripArrivalLabel => 'Tiba';
+
+  @override
+  String get tripUnknownLocation => 'Lokasi tidak diketahui';
+
+  @override
+  String get tripMaxSpeedLabel => 'Kecepatan Maks';
+
+  @override
+  String tripDurationMinutesOnly(int m) {
+    return '${m}m';
+  }
+
+  @override
+  String get tripOpenInGoogleMapsButton => 'Buka di Google Maps';
+
+  @override
+  String get tripMapsOpenError => 'Tidak bisa membuka Google Maps.';
+
+  @override
+  String get vehicleAddDialogTitle => 'Tambah Kendaraan Baru';
+
+  @override
+  String get vehicleEditDialogTitle => 'Ubah Kendaraan';
+
+  @override
+  String get vehicleDialogSubtitle => 'Lengkapi informasi kendaraan Anda';
+
+  @override
+  String get vehiclePhotoDialogSubtitle =>
+      'Upload foto kendaraan untuk memudahkan identifikasi (Maks. 1MB, JPG/PNG)';
+
+  @override
+  String get vehicleNameDialogHint => 'Masukkan nama kendaraan Anda';
+
+  @override
+  String get vehicleNameExampleHint =>
+      'Contoh: Honda Beat 2021, Toyota Avanza, dll.';
+
+  @override
+  String get vehiclePlateDialogHint => 'Masukkan plat kendaraan';
+
+  @override
+  String get vehiclePlateFormatErrorShort =>
+      'Format plat tidak sesuai (contoh: B1234ABC)';
+
+  @override
+  String get vehiclePlateDuplicateErrorShort =>
+      'Plat nomor ini sudah terdaftar';
+
+  @override
+  String get vehiclePlateExampleHint =>
+      'Contoh: B1234XYZ (huruf wilayah, angka, huruf sub wilayah)';
+
+  @override
+  String get vehicleFuelDialogSubtitle =>
+      'Pilih jenis bahan bakar yang digunakan';
+
+  @override
+  String get vehicleYearDialogHint => 'Pilih tahun pembuatan';
+
+  @override
+  String get vehicleEngineDialogHint => 'Masukkan kapasitas mesin';
+
+  @override
+  String get vehicleStatusDialogSubtitle =>
+      'Tentukan status kendaraan untuk pengukuran emisi';
+
+  @override
+  String get vehicleSaveButton => 'Simpan Kendaraan';
+
+  @override
+  String get vehiclePhotoSelectedTitle => 'Foto kendaraan dipilih';
+
+  @override
+  String get vehiclePhotoTapToChange => 'Ketuk untuk mengganti foto';
+
+  @override
+  String get vehiclePhotoClickToUpload => 'Klik untuk upload foto';
+
+  @override
+  String get vehiclePhotoDragDropHint => 'atau seret dan lepas di sini';
+
+  @override
+  String get vehicleEngineExampleHint => 'Contoh: 110, 150, 200, dll.';
+
+  @override
+  String get notificationEmptyState => 'Belum ada notifikasi.';
+
+  @override
+  String get notificationStartLocationUnknown => 'lokasi awal tidak diketahui';
+
+  @override
+  String get notificationEndLocationUnknown => 'lokasi akhir belum tercatat';
+
+  @override
+  String get themeModeSheetSubtitle =>
+      'Pilih tampilan aplikasi sesuai preferensi Anda';
+
+  @override
+  String get themeModeLightLabel => 'Terang';
+
+  @override
+  String get themeModeLightDesc => 'Selalu gunakan tampilan terang';
+
+  @override
+  String get themeModeDarkLabel => 'Gelap';
+
+  @override
+  String get themeModeDarkDesc => 'Selalu gunakan tampilan gelap';
+
+  @override
+  String get themeModeSystemLabel => 'Ikuti Sistem';
+
+  @override
+  String get themeModeSystemDesc => 'Menyesuaikan pengaturan perangkat Anda';
+
+  @override
+  String get vehicleHistoryDialogTitle => 'Emisi Per Kendaraan';
+
+  @override
+  String get vehicleHistoryDialogSubtitle => 'Pantau emisi kendaraan';
+
+  @override
+  String get vehicleChangeButton => 'Ganti';
+
+  @override
+  String get vehicleHistorySummaryTitle => 'Ringkasan Rata-rata Harian';
+
+  @override
+  String get vehicleHistoryTotalEmission => 'Total Emisi';
+
+  @override
+  String get vehiclePerDayUnit => 'g/hari';
+
+  @override
+  String get perDaySuffix => 'hari';
+
+  @override
+  String get vehicleEmissionTrendTitle => 'Tren Emisi';
+
+  @override
+  String get vehicleNoEmissionDataYet => 'Belum ada data emisi';
+
+  @override
+  String get vehicleLast4WeeksLabel => '4 Minggu Terakhir';
+
+  @override
+  String get vehicleLast6MonthsLabel => '6 Bulan Terakhir';
+
+  @override
+  String get vehicleLast3YearsLabel => '3 Tahun Terakhir';
+
+  @override
+  String vehicleGasFallbackLabel(int n) {
+    return 'Gas $n';
+  }
+
+  @override
+  String get vehicleEmissionDetailTitle => 'Rincian Emisi';
+
+  @override
+  String get vehicleEmissionDetailSubtitle =>
+      'Rata-rata harian berdasarkan periode yang dipilih';
+
+  @override
+  String get vehicleCo2FullLabel => 'Karbon Dioksida (CO₂)';
+
+  @override
+  String get vehicleCh4FullLabel => 'Metana (CH₄)';
+
+  @override
+  String get vehicleN2oFullLabel => 'Dinitrogen Oksida (N₂O)';
+
+  @override
+  String get tripHistorySubtitleDetail =>
+      'Jam mulai/selesai, jarak, dan emisi CO2/CH4/N2O per perjalanan';
+
+  @override
+  String get tripSearchDateHint => 'Cari tanggal (mis. 2026-08)';
+
+  @override
+  String get tripClearFilterButton => 'Hapus Filter';
+
+  @override
+  String get tripDateTimeColumnHeader => 'Tanggal & Waktu';
+
+  @override
+  String get tripDistanceColumnHeader => 'Jarak (Km)';
+
+  @override
+  String get tripNoDataInRange => 'Tidak ada data perjalanan pada rentang ini.';
+
+  @override
+  String tripRecordedAt(String time) {
+    return 'Dicatat $time';
+  }
+
+  @override
+  String tripPaginationSummary(int total, int current, int last) {
+    return '$total data - Halaman $current/$last';
+  }
+
+  @override
+  String get speedUnitShort => 'km/j';
+}

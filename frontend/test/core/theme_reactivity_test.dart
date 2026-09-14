@@ -82,7 +82,8 @@ void main() {
       await tester.pump();
 
       expect(warnaKotak(tester), Colors.white,
-          reason: 'Tanpa pemicu rebuild, getter statis tidak pernah dibaca ulang.');
+          reason:
+              'Tanpa pemicu rebuild, getter statis tidak pernah dibaca ulang.');
     });
   });
 
@@ -99,7 +100,8 @@ void main() {
       // jadi sinyal rebuild dari BlocBuilder tema tidak pernah sampai ke
       // dalam - warnanya tetap tema lama.
       expect(identical(anakConst(), anakConst()), isTrue,
-          reason: 'Ekspresi const dalam fungsi dikanonikalisasi jadi satu instance.');
+          reason:
+              'Ekspresi const dalam fungsi dikanonikalisasi jadi satu instance.');
     });
 
     testWidgets('build() tanpa const memberi instance baru tiap panggilan',

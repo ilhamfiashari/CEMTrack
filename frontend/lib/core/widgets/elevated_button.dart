@@ -69,8 +69,8 @@ class WidgetElevatedButton extends StatelessWidget {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: labelStyle ??
-                          styleTextBlack(weight: FontWeight.w700),
+                      style:
+                          labelStyle ?? styleTextBlack(weight: FontWeight.w700),
                     ),
                   ),
                 ],

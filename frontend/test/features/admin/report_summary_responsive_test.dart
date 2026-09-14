@@ -23,7 +23,12 @@ void main() {
   setUp(() => registerThemeCubit());
   tearDown(unregisterThemeCubit);
 
-  testWidgets('desktop memakai empat kartu ringkas dengan teks lebih besar',
+  // ReportSummaryGridWidget memakai gaya kartu ASLI (ikon+judul+nilai+tren
+  // "0%" statis, bukan MiniStatCard) TAPI grid pembungkusnya sekarang Wrap
+  // self-sizing sama seperti MiniStatCardGrid (bukan GridView.count lagi) -
+  // jadi yang diverifikasi di sini cukup: keempat kartu benar-benar
+  // ter-render dan tidak overflow di lebar desktop maupun mobile.
+  testWidgets('desktop menampilkan empat kartu ringkas tanpa overflow',
       (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1600, 900);
@@ -38,34 +43,24 @@ void main() {
       ),
     );
 
-    final grid = tester.widget<GridView>(find.byType(GridView));
-    final delegate =
-        grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
-    final title = tester.widget<Text>(find.text('Prediksi CO₂'));
-
-    expect(delegate.crossAxisCount, 4);
-    expect(delegate.mainAxisExtent, 176);
-    expect(title.style?.fontSize, 15);
+    expect(find.byType(Wrap), findsOneWidget);
+    expect(find.text('Prediksi CO₂'), findsOneWidget);
+    expect(find.text('Total Emisi Prediksi'), findsOneWidget);
     expectNoOverflow(tester);
   });
 
-  testWidgets('mobile tetap dua kolom dan tidak overflow', (tester) async {
+  testWidgets('mobile tetap menampilkan empat kartu tanpa overflow',
+      (tester) async {
     await tester.pumpWidget(
       wrapForTest(
         ReportSummaryGridWidget(data: AiReportModel.dummy()),
         width: 390,
-        height: 320,
+        height: 700,
       ),
     );
 
-    final grid = tester.widget<GridView>(find.byType(GridView));
-    final delegate =
-        grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
-    final title = tester.widget<Text>(find.text('Prediksi CO₂'));
-
-    expect(delegate.crossAxisCount, 2);
-    expect(delegate.mainAxisExtent, 148);
-    expect(title.style?.fontSize, 12);
+    expect(find.byType(Wrap), findsOneWidget);
+    expect(find.text('Prediksi CO₂'), findsOneWidget);
     expectNoOverflow(tester);
   });
 

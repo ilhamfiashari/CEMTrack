@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../../../../../imports.dart';
 import '../../../../domain/models/ai_report_model.dart';
 import '../report_colors.dart';
 
@@ -17,6 +17,7 @@ class _FuelPredictionDetailWidgetState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cardBg = ReportColors.cardBg;
     final cardBorder = ReportColors.border;
     final textPrimary = ReportColors.textPrimary;
@@ -43,83 +44,80 @@ class _FuelPredictionDetailWidgetState
     double bensinFactor = total > 0 ? bensinPred / total : 0.0;
     double dieselFactor = total > 0 ? dieselPred / total : 0.0;
 
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Segmented Control
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: cardBg,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: cardBorder),
-            ),
-            child: Row(
-              children: [
-                _buildGasTab("CO₂", textSecondary),
-                _buildGasTab("CH₄", textSecondary),
-                _buildGasTab("N₂O", textSecondary),
-              ],
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Segmented Control
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: cardBg,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: cardBorder),
           ),
-          const SizedBox(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: Row(
             children: [
-              Text(
-                "$selectedGas (Kg)",
-                style: TextStyle(
-                  color: textPrimary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: ReportColors.iconBg(
-                      const Color(0xFF10B981), const Color(0xFFECFDF5)),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.directions_car_filled,
-                    size: 14, color: Color(0xFF10B981)),
-              ),
+              _buildGasTab("CO₂", textSecondary),
+              _buildGasTab("CH₄", textSecondary),
+              _buildGasTab("N₂O", textSecondary),
             ],
           ),
-          const SizedBox(height: 16),
-          _buildFuelBar("Bensin", bensinPred, bensinFactor,
-              const Color(0xFF10B981), textPrimary, trackBg),
-          const SizedBox(height: 16),
-          _buildFuelBar("Diesel", dieselPred, dieselFactor,
-              const Color(0xFF10B981), textPrimary, trackBg),
-          const SizedBox(height: 24),
-          Divider(height: 1, color: dividerColor),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                "Total",
-                style: TextStyle(
-                  color: Color(0xFF10B981),
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
+        ),
+        const SizedBox(height: 20),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              "$selectedGas (Kg)",
+              style: TextStyle(
+                color: textPrimary,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
               ),
-              Text(
-                "${total.toStringAsFixed(2)} Kg",
-                style: const TextStyle(
-                  color: Color(0xFF10B981),
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                ),
+            ),
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: ReportColors.iconBg(
+                    const Color(0xFF10B981), const Color(0xFFECFDF5)),
+                shape: BoxShape.circle,
               ),
-            ],
-          ),
-        ],
-      ),
+              child: const Icon(Icons.directions_car_filled,
+                  size: 14, color: Color(0xFF10B981)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        _buildFuelBar(l10n.adminFuelGasoline, bensinPred, bensinFactor,
+            const Color(0xFF10B981), textPrimary, trackBg),
+        const SizedBox(height: 16),
+        _buildFuelBar(l10n.adminFuelDiesel, dieselPred, dieselFactor,
+            const Color(0xFF10B981), textPrimary, trackBg),
+        const SizedBox(height: 24),
+        Divider(height: 1, color: dividerColor),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              l10n.statisticsTotalRowLabel,
+              style: const TextStyle(
+                color: Color(0xFF10B981),
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              "${total.toStringAsFixed(2)} Kg",
+              style: const TextStyle(
+                color: Color(0xFF10B981),
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -148,8 +146,8 @@ class _FuelPredictionDetailWidgetState
     );
   }
 
-  Widget _buildFuelBar(String label, double value, double factor,
-      Color color, Color textPrimary, Color trackBg) {
+  Widget _buildFuelBar(String label, double value, double factor, Color color,
+      Color textPrimary, Color trackBg) {
     return Row(
       children: [
         SizedBox(

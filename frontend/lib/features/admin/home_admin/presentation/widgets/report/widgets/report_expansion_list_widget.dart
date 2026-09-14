@@ -1,131 +1,66 @@
-import 'package:flutter/material.dart';
+import '../../../../../../../imports.dart';
 import '../../../../domain/models/ai_report_model.dart';
-import '../report_colors.dart';
-import 'gas_prediction_detail_widget.dart';
 import 'fuel_prediction_detail_widget.dart';
+import 'report_static_card.dart';
 import 'xai_prediction_detail_widget.dart';
 
+/// Baris "Prediksi Berdasarkan Bahan Bakar" + "Faktor Paling Berpengaruh
+/// (XAI)" - berdampingan 2 kolom di layar lebar, ditumpuk di layar sempit.
+/// Sebelumnya ketiga kartu (termasuk "Prediksi Berdasarkan Gas", sekarang
+/// dipindah ke sebelah grafik tren di [AdminReportWidget]) dibungkus
+/// [ExpansionTile] tertutup satu per satu - diganti [ReportStaticCard] yang
+/// SELALU terbuka, menyamai mockup.
 class ReportExpansionListWidget extends StatelessWidget {
   final AiReportModel data;
   const ReportExpansionListWidget({super.key, required this.data});
 
   @override
   Widget build(BuildContext context) {
-    final cardBg = ReportColors.cardBg;
-    final cardBorder = ReportColors.border;
-    final textPrimary = ReportColors.textPrimary;
-    final textSecondary = ReportColors.textSecondary;
-
+    final l10n = AppLocalizations.of(context)!;
+    // Tanpa padding sendiri - lihat catatan yang sama di
+    // ReportHeaderWidget.
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isDesktop = constraints.maxWidth >= 1024;
+        final fuelCard = ReportStaticCard(
+          icon: Icons.assignment_outlined,
+          iconColor: const Color(0xFF3B82F6),
+          title: l10n.adminPredictionByFuelTitle,
+          child: FuelPredictionDetailWidget(data: data),
+        );
+        final xaiCard = ReportStaticCard(
+          icon: Icons.auto_awesome_outlined,
+          iconColor: const Color(0xFF8B5CF6),
+          title: l10n.adminXaiFactorsTitle,
+          child: XaiPredictionDetailWidget(data: data),
+        );
 
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0),
-          child: Column(
+        if (constraints.maxWidth >= 900) {
+          // TIDAK pakai IntrinsicHeight - fuelCard/xaiCard sama-sama
+          // ber-root LayoutBuilder ([ReportStaticCard]), dan
+          // IntrinsicHeight tidak didukung untuk subtree yang mengandung
+          // LayoutBuilder (melempar exception "LayoutBuilder does not
+          // support returning intrinsic dimensions" saat dijalankan,
+          // bikin seluruh halaman blank). Tinggi kedua kartu jadi tidak
+          // dijamin sama persis, tapi itu jauh lebih baik daripada
+          // halaman gagal render sama sekali.
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildExpansionTile(
-                icon: Icons.directions_car_outlined,
-                iconColor: const Color(0xFF4F46E5),
-                iconBg: ReportColors.iconBg(
-                    const Color(0xFF4F46E5), const Color(0xFFEEF2FF)),
-                title: "Prediksi Berdasarkan Gas",
-                subtitle: "Lihat prediksi tiap jenis gas",
-                cardBg: cardBg,
-                cardBorder: cardBorder,
-                textPrimary: textPrimary,
-                textSecondary: textSecondary,
-                isDesktop: isDesktop,
-                child: GasPredictionDetailWidget(data: data),
-              ),
-              const SizedBox(height: 12),
-              _buildExpansionTile(
-                icon: Icons.assignment_outlined,
-                iconColor: const Color(0xFF3B82F6),
-                iconBg: ReportColors.iconBg(
-                    const Color(0xFF3B82F6), const Color(0xFFEFF6FF)),
-                title: "Prediksi Berdasarkan Bahan Bakar",
-                subtitle: "Lihat prediksi bensin & diesel",
-                cardBg: cardBg,
-                cardBorder: cardBorder,
-                textPrimary: textPrimary,
-                textSecondary: textSecondary,
-                isDesktop: isDesktop,
-                child: FuelPredictionDetailWidget(data: data),
-              ),
-              const SizedBox(height: 12),
-              _buildExpansionTile(
-                icon: Icons.auto_awesome_outlined,
-                iconColor: const Color(0xFF8B5CF6),
-                iconBg: ReportColors.iconBg(
-                    const Color(0xFF8B5CF6), const Color(0xFFF5F3FF)),
-                title: "Faktor Paling Berpengaruh (XAI)",
-                subtitle: "Analisis faktor menggunakan SHAP",
-                cardBg: cardBg,
-                cardBorder: cardBorder,
-                textPrimary: textPrimary,
-                textSecondary: textSecondary,
-                isDesktop: isDesktop,
-                child: XaiPredictionDetailWidget(data: data),
-              ),
+              Expanded(child: fuelCard),
+              const SizedBox(width: 16),
+              Expanded(child: xaiCard),
             ],
-          ),
+          );
+        }
+
+        return Column(
+          children: [
+            fuelCard,
+            const SizedBox(height: 16),
+            xaiCard,
+          ],
         );
       },
-    );
-  }
-
-  Widget _buildExpansionTile({
-    required IconData icon,
-    required Color iconColor,
-    required Color iconBg,
-    required String title,
-    required String subtitle,
-    required Color cardBg,
-    required Color cardBorder,
-    required Color textPrimary,
-    required Color textSecondary,
-    required bool isDesktop,
-    required Widget child,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: cardBorder),
-      ),
-      child: Theme(
-        data: ThemeData().copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          leading: Container(
-            padding: EdgeInsets.all(isDesktop ? 11 : 8),
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: iconColor, size: isDesktop ? 24 : 20),
-          ),
-          title: Text(
-            title,
-            style: TextStyle(
-              color: textPrimary,
-              fontSize: isDesktop ? 16 : 14,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          subtitle: Text(
-            subtitle,
-            style: TextStyle(
-              color: textSecondary,
-              fontSize: isDesktop ? 13 : 11,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          trailing: Icon(Icons.keyboard_arrow_down,
-              color: textPrimary, size: isDesktop ? 26 : 24),
-          children: [child],
-        ),
-      ),
     );
   }
 }

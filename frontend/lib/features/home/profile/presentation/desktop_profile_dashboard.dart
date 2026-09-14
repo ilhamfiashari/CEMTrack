@@ -67,6 +67,7 @@ class _DesktopProfileDashboardState extends State<DesktopProfileDashboard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final user = widget.user;
 
     return ColoredBox(
@@ -77,8 +78,8 @@ class _DesktopProfileDashboardState extends State<DesktopProfileDashboard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AppHeaderBar(
-              title: 'Profil',
-              subtitle: 'Kelola informasi akun dan preferensi Anda.',
+              title: l10n.profileTitle,
+              subtitle: l10n.profileSubtitle,
               totalTrips: widget.recap?.weeklyStats?.totalTrips.value.toInt(),
               vehicleCount: widget.recap?.vehicles.length,
               onProfileTap: () {},
@@ -139,6 +140,7 @@ class _StatusRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final joinedLabel = user?.createdAt != null
         ? DateFormat('MMM yyyy').format(user!.createdAt!.toLocal())
         : '-';
@@ -147,33 +149,35 @@ class _StatusRow extends StatelessWidget {
       MiniStatCard(
         icon: Icons.verified_user_outlined,
         iconColor: colorSuccess,
-        label: 'Status Akun',
-        value: (user?.isActive ?? true) ? 'Aktif' : 'Nonaktif',
+        label: l10n.profileAccountStatus,
+        value: (user?.isActive ?? true)
+            ? l10n.adminStatusActive
+            : l10n.adminStatusInactive,
         valueColor: (user?.isActive ?? true) ? colorSuccess : colorDanger,
         subtitle: (user?.isActive ?? true)
-            ? 'Akun Anda dalam kondisi baik'
-            : 'Hubungi admin untuk mengaktifkan kembali',
+            ? l10n.profileAccountGoodCondition
+            : l10n.profileContactAdmin,
       ),
       MiniStatCard(
         icon: Icons.route_outlined,
         iconColor: kPrimaryColor,
-        label: 'Total Perjalanan',
+        label: l10n.overviewTripsLabel,
         value: '${recap?.weeklyStats?.totalTrips.value.toInt() ?? 0}',
-        subtitle: 'Sepanjang waktu',
+        subtitle: l10n.profileAllTime,
       ),
       MiniStatCard(
         icon: Icons.directions_car_filled_rounded,
         iconColor: kSecondaryColor,
-        label: 'Kendaraan Terdaftar',
+        label: l10n.profileRegisteredVehicles,
         value: '${recap?.vehicles.length ?? 0}',
-        subtitle: 'Kendaraan aktif Anda',
+        subtitle: l10n.profileYourActiveVehicles,
       ),
       MiniStatCard(
         icon: Icons.calendar_month_outlined,
         iconColor: colorWarning,
-        label: 'Bergabung Sejak',
+        label: l10n.profileJoinedSince,
         value: joinedLabel,
-        subtitle: 'Menjadi bagian dari CEMTrack',
+        subtitle: l10n.profileJoinedSubtitle,
       ),
     ]);
   }
@@ -187,6 +191,7 @@ class _ProfileBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1A1A24);
     final greyColor = isDark ? Colors.white60 : Colors.grey.shade600;
@@ -218,8 +223,7 @@ class _ProfileBanner extends StatelessWidget {
                   child: user?.imageUrl != null
                       ? WidgetNetworkImage(
                           imageUrl: user!.imageUrl, width: 84, height: 84)
-                      : const AppLogo(
-                          width: 84, height: 84, fit: BoxFit.cover),
+                      : const AppLogo(width: 84, height: 84, fit: BoxFit.cover),
                 ),
                 Positioned(
                   right: 0,
@@ -248,17 +252,19 @@ class _ProfileBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                // Wrap (bukan Row+Flexible+ellipsis) - nama SELALU tampil
+                // penuh, sama seperti perbaikan di sisi Admin
+                // (AdminProfileWidget._ProfileBanner).
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
-                    Flexible(
-                      child: Text(user?.name ?? '-',
-                          style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              color: textColor),
-                          overflow: TextOverflow.ellipsis),
-                    ),
-                    const SizedBox(width: 8),
+                    Text(user?.name ?? '-',
+                        style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: textColor)),
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 3),
@@ -268,8 +274,8 @@ class _ProfileBanner extends StatelessWidget {
                       ),
                       child: Text(
                         user?.role == 'admin' || user?.role == 'superadmin'
-                            ? 'Admin'
-                            : 'Pengguna',
+                            ? l10n.profileRoleAdmin
+                            : l10n.profileRoleUser,
                         style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
@@ -300,7 +306,7 @@ class _ProfileBanner extends StatelessWidget {
                 ],
                 const SizedBox(height: 10),
                 Text(
-                  'Setiap kilometer lebih berarti untuk lingkungan yang lebih bersih.',
+                  l10n.profileQuote,
                   style: TextStyle(
                       fontStyle: FontStyle.italic,
                       fontSize: 15,
@@ -323,6 +329,7 @@ class _PersonalInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1A1A24);
 
@@ -351,7 +358,7 @@ class _PersonalInfoCard extends StatelessWidget {
               const Icon(Icons.badge_outlined, color: kPrimaryColor, size: 20),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('Informasi Pribadi',
+                child: Text(l10n.profilePersonalInfoTitle,
                     style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 17,
@@ -360,37 +367,37 @@ class _PersonalInfoCard extends StatelessWidget {
               TextButton.icon(
                 onPressed: onEditProfile,
                 icon: const Icon(Icons.edit_outlined, size: 16),
-                label: const Text('Edit Profil'),
+                label: Text(l10n.profileEditProfileButton),
               ),
             ],
           ),
           const Divider(height: 24),
           _InfoRow(
               icon: Icons.person_outline,
-              label: 'Nama Lengkap',
+              label: l10n.profileFullName,
               value: user?.name ?? '-'),
           _InfoRow(
               icon: Icons.email_outlined,
-              label: 'Email',
+              label: l10n.profileEmail,
               value: user?.email ?? '-'),
           _InfoRow(
               icon: Icons.phone_outlined,
-              label: 'Nomor Telepon',
+              label: l10n.profilePhoneNumber,
               value: user?.phone ?? '-'),
           _InfoRow(
             icon: Icons.calendar_today_outlined,
-            label: 'Tanggal Lahir',
+            label: l10n.profileDateOfBirth,
             value: user?.dateOfBirth != null
                 ? DateFormat('d MMMM yyyy').format(user!.dateOfBirth!)
                 : '-',
           ),
           _InfoRow(
               icon: Icons.wc_outlined,
-              label: 'Jenis Kelamin',
+              label: l10n.profileGender,
               value: user?.gender ?? '-'),
           _InfoRow(
               icon: Icons.location_on_outlined,
-              label: 'Alamat',
+              label: l10n.profileAddress,
               value: user?.address ?? '-',
               isLast: true),
         ],
@@ -483,8 +490,9 @@ class _ActivityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ProfileCardWidget(
-      label: 'Aktivitas Akun',
+      label: l10n.profileActivityTitle,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: isLoadingActivity
@@ -496,40 +504,40 @@ class _ActivityCard extends StatelessWidget {
                 children: [
                   _ActivityRow(
                     icon: Icons.login_rounded,
-                    label: 'Login Terakhir',
+                    label: l10n.profileLastLogin,
                     value: activity?.loggedInAt != null
                         ? '${DateFormat('d MMM yyyy, HH:mm').format(activity!.loggedInAt!.toLocal())} WIB'
-                        : 'Belum ada riwayat',
+                        : l10n.profileNoHistory,
                   ),
                   _ActivityRow(
                     icon: Icons.devices_outlined,
-                    label: 'Perangkat',
+                    label: l10n.profileDevice,
                     value: activity?.deviceLabel ?? '-',
                   ),
                   _ActivityRow(
                     icon: Icons.location_on_outlined,
-                    label: 'Lokasi Perkiraan',
-                    value: activity?.location ?? 'Tidak diketahui',
+                    label: l10n.profileEstimatedLocation,
+                    value: activity?.location ?? l10n.profileUnknown,
                   ),
                   _ActivityRow(
                     icon: Icons.wifi_outlined,
-                    label: 'Alamat IP',
+                    label: l10n.profileIpAddress,
                     value: activity?.ipAddress ?? '-',
                   ),
                   _ActivityRow(
                     icon: Icons.circle,
                     iconColor: colorSuccess,
-                    label: 'Status Sesi',
+                    label: l10n.profileSessionStatus,
                     value: activity?.sessionStatus ?? '-',
                   ),
                   _ActivityRow(
                     icon: Icons.key_outlined,
-                    label: 'Metode Login',
+                    label: l10n.profileLoginMethod,
                     value: activity?.loginMethod ?? '-',
                   ),
                   _ActivityRow(
                     icon: Icons.access_time_rounded,
-                    label: 'Terakhir Aktif',
+                    label: l10n.profileLastActive,
                     value: activity?.lastActive ?? '-',
                     isLast: true,
                   ),

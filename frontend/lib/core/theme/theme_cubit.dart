@@ -36,9 +36,9 @@ class ThemeCubit extends Cubit<ThemeMode> with WidgetsBindingObserver {
   void didChangePlatformBrightness() {
     if (state != ThemeMode.system) return;
 
-    final isDark = WidgetsBinding
-            .instance.platformDispatcher.platformBrightness ==
-        Brightness.dark;
+    final isDark =
+        WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+            Brightness.dark;
     emit(isDark ? ThemeMode.light : ThemeMode.dark);
     emit(ThemeMode.system);
   }

@@ -4,14 +4,15 @@ import '../../../../core/usecases/usecase.dart';
 import '../entities/emission_insight_entity.dart';
 import '../repositories/emission_insight_repository.dart';
 
-class GetEmissionInsightUseCase
-    implements UseCase<EmissionInsightEntity, NoParams> {
+class GetEmissionInsightsUseCase
+    implements UseCase<List<EmissionInsightEntity>, NoParams> {
   final EmissionInsightRepository repository;
 
-  GetEmissionInsightUseCase(this.repository);
+  GetEmissionInsightsUseCase(this.repository);
 
   @override
-  Future<Either<Failure, EmissionInsightEntity>> call(NoParams params) async {
-    return await repository.getInsight();
+  Future<Either<Failure, List<EmissionInsightEntity>>> call(
+      NoParams params) async {
+    return await repository.getInsights();
   }
 }

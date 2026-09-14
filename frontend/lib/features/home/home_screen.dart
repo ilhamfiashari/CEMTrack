@@ -314,7 +314,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             Text(
-                              'Pengukuran Emisi',
+                              AppLocalizations.of(context)!.navPengukuranEmisi,
                               style: TextStyle(
                                 color: DashboardColors.textSecondary,
                                 fontSize: 12,
@@ -330,41 +330,41 @@ class _HomeScreenState extends State<HomeScreen> {
               : const AppLogo(width: 54, height: 54),
         ),
         onDestinationSelected: _onTabChanged,
-        destinations: const [
+        destinations: [
           NavigationRailDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: Text('Beranda'),
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home_rounded),
+            label: Text(AppLocalizations.of(context)!.navBeranda),
           ),
           NavigationRailDestination(
-            icon: Icon(Icons.eco_outlined),
-            selectedIcon: Icon(Icons.eco_rounded),
-            label: Text('Pengukuran Emisi'),
+            icon: const Icon(Icons.eco_outlined),
+            selectedIcon: const Icon(Icons.eco_rounded),
+            label: Text(AppLocalizations.of(context)!.navPengukuranEmisi),
           ),
           NavigationRailDestination(
-            icon: Icon(Icons.history_outlined),
-            selectedIcon: Icon(Icons.history_rounded),
-            label: Text('Riwayat Perjalanan'),
+            icon: const Icon(Icons.history_outlined),
+            selectedIcon: const Icon(Icons.history_rounded),
+            label: Text(AppLocalizations.of(context)!.navRiwayatPerjalanan),
           ),
           NavigationRailDestination(
-            icon: Icon(Icons.bar_chart_outlined),
-            selectedIcon: Icon(Icons.bar_chart_rounded),
-            label: Text('Statistik'),
+            icon: const Icon(Icons.bar_chart_outlined),
+            selectedIcon: const Icon(Icons.bar_chart_rounded),
+            label: Text(AppLocalizations.of(context)!.navStatistik),
           ),
           NavigationRailDestination(
-            icon: Icon(Icons.directions_car_outlined),
-            selectedIcon: Icon(Icons.directions_car_filled_rounded),
-            label: Text('Kendaraan Saya'),
+            icon: const Icon(Icons.directions_car_outlined),
+            selectedIcon: const Icon(Icons.directions_car_filled_rounded),
+            label: Text(AppLocalizations.of(context)!.navKendaraanSaya),
           ),
           NavigationRailDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: Text('Profile'),
+            icon: const Icon(Icons.person_outline),
+            selectedIcon: const Icon(Icons.person_rounded),
+            label: Text(AppLocalizations.of(context)!.navProfile),
           ),
           NavigationRailDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings_rounded),
-            label: Text('Pengaturan'),
+            icon: const Icon(Icons.settings_outlined),
+            selectedIcon: const Icon(Icons.settings_rounded),
+            label: Text(AppLocalizations.of(context)!.navPengaturan),
           ),
         ],
       ),
@@ -372,6 +372,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildMobileBottomNav() {
+    final l10n = AppLocalizations.of(context)!;
     return BottomNavigationBar(
         currentIndex: _index,
         type: BottomNavigationBarType.fixed,
@@ -380,19 +381,24 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedItemColor: kPrimaryColor,
         unselectedItemColor: Colors.grey,
         onTap: _onTabChanged,
-        items: const [
+        items: [
           BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined), label: 'Beranda'),
+              icon: const Icon(Icons.home_outlined),
+              label: l10n.navBerandaShort),
           BottomNavigationBarItem(
-              icon: Icon(Icons.eco_outlined), label: 'Ukur Emisi'),
+              icon: const Icon(Icons.eco_outlined), label: l10n.navUkurEmisi),
           BottomNavigationBarItem(
-              icon: Icon(Icons.history_outlined), label: 'Riwayat'),
+              icon: const Icon(Icons.history_outlined),
+              label: l10n.navRiwayatShort),
           BottomNavigationBarItem(
-              icon: Icon(Icons.bar_chart_outlined), label: 'Statistik'),
+              icon: const Icon(Icons.bar_chart_outlined),
+              label: l10n.navStatistikShort),
           BottomNavigationBarItem(
-              icon: Icon(Icons.directions_car_outlined), label: 'Kendaraan'),
+              icon: const Icon(Icons.directions_car_outlined),
+              label: l10n.navKendaraanShort),
           BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline), label: 'Profile'),
+              icon: const Icon(Icons.person_outline),
+              label: l10n.navProfileShort),
         ]);
   }
 }

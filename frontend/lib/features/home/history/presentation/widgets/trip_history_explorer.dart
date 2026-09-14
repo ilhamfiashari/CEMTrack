@@ -114,6 +114,7 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -124,7 +125,7 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
               _FilterChip(
                 icon: Icons.calendar_today_outlined,
                 label: _dateRange == null
-                    ? 'Semua periode'
+                    ? l10n.historyAllPeriods
                     : '${DateFormat('d MMM').format(_dateRange!.start)} - '
                         '${DateFormat('d MMM yyyy').format(_dateRange!.end)}',
                 onTap: _pickDateRange,
@@ -141,7 +142,9 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
                 icon: _newestFirst
                     ? Icons.arrow_downward_rounded
                     : Icons.arrow_upward_rounded,
-                label: _newestFirst ? 'Terbaru' : 'Terlama',
+                label: _newestFirst
+                    ? l10n.historySortNewest
+                    : l10n.historySortOldest,
                 onTap: () {
                   setState(() {
                     _newestFirst = !_newestFirst;
@@ -154,7 +157,7 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
           ),
         ),
         const SizedBox(height: 14),
-        _TotalsRow(totals: _pageData.totals),
+        _TotalsRow(l10n: l10n, totals: _pageData.totals),
         const SizedBox(height: 14),
         if (_isLoading && _pageData.items.isEmpty)
           const Padding(
@@ -169,15 +172,16 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
         else if (_pageData.items.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Text('Tidak ada perjalanan yang cocok.',
-                style: styleTextGrey()),
+            child:
+                Text(l10n.historyNoMatchingTripsShort, style: styleTextGrey()),
           )
         else
-          for (final trip in _pageData.items) _TripTile(trip: trip),
+          for (final trip in _pageData.items) _TripTile(l10n: l10n, trip: trip),
         const SizedBox(height: 12),
         if (_pageData.lastPage > 1)
           Center(
             child: _Pager(
+              l10n: l10n,
               page: _pageData.currentPage,
               lastPage: _pageData.lastPage,
               onPrev: _pageData.currentPage > 1
@@ -247,8 +251,9 @@ class _VehicleFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final label = vehicleId == null
-        ? 'Semua Kendaraan'
+        ? l10n.adminAllVehicles
         : vehicles
             .firstWhere((v) => v.id == vehicleId, orElse: () => vehicles.first)
             .vehicleName;
@@ -256,7 +261,7 @@ class _VehicleFilterChip extends StatelessWidget {
     return PopupMenuButton<int?>(
       onSelected: onChanged,
       itemBuilder: (context) => [
-        const PopupMenuItem<int?>(value: null, child: Text('Semua Kendaraan')),
+        PopupMenuItem<int?>(value: null, child: Text(l10n.adminAllVehicles)),
         ...vehicles.map(
           (vehicle) => PopupMenuItem<int?>(
             value: vehicle.id,
@@ -274,9 +279,10 @@ class _VehicleFilterChip extends StatelessWidget {
 }
 
 class _TotalsRow extends StatelessWidget {
+  final AppLocalizations l10n;
   final TripHistoryTotalsEntity totals;
 
-  const _TotalsRow({required this.totals});
+  const _TotalsRow({required this.l10n, required this.totals});
 
   @override
   Widget build(BuildContext context) {
@@ -307,11 +313,13 @@ class _TotalsRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          stat('Perjalanan', '${totals.trips}'),
-          stat('Jarak', '${totals.distanceKm.toStringAsFixed(1)} km'),
-          stat('Durasi', '${totals.durationMinutes} mnt'),
-          stat(
-              'Emisi', '${(totals.emissionGram / 1000).toStringAsFixed(1)} kg'),
+          stat(l10n.historyStatTrips, '${totals.trips}'),
+          stat(l10n.adminMetricDistanceLabel,
+              '${totals.distanceKm.toStringAsFixed(1)} km'),
+          stat(l10n.measurementDurationLabel,
+              '${totals.durationMinutes} ${l10n.overviewMinuteUnit}'),
+          stat(l10n.overviewTableEmission,
+              '${(totals.emissionGram / 1000).toStringAsFixed(1)} kg'),
         ],
       ),
     );
@@ -319,9 +327,10 @@ class _TotalsRow extends StatelessWidget {
 }
 
 class _TripTile extends StatelessWidget {
+  final AppLocalizations l10n;
   final TripHistoryItemEntity trip;
 
-  const _TripTile({required this.trip});
+  const _TripTile({required this.l10n, required this.trip});
 
   @override
   Widget build(BuildContext context) {
@@ -375,7 +384,8 @@ class _TripTile extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                      '${trip.distanceKm.toStringAsFixed(1)} km  •  ${trip.durationMinutes} menit',
+                      '${trip.distanceKm.toStringAsFixed(1)} km  •  '
+                      '${trip.durationMinutes} ${l10n.historyMinutesWord}',
                       style: styleTextGrey(fontSize: 13)),
                   const Spacer(),
                   Text('CO2 ${trip.co2Gram.toStringAsFixed(1)}g',
@@ -394,12 +404,14 @@ class _TripTile extends StatelessWidget {
 }
 
 class _Pager extends StatelessWidget {
+  final AppLocalizations l10n;
   final int page;
   final int lastPage;
   final VoidCallback? onPrev;
   final VoidCallback? onNext;
 
   const _Pager({
+    required this.l10n,
     required this.page,
     required this.lastPage,
     required this.onPrev,
@@ -415,7 +427,7 @@ class _Pager extends StatelessWidget {
           onPressed: onPrev,
           icon: const Icon(Icons.chevron_left_rounded),
         ),
-        Text('Halaman $page dari $lastPage',
+        Text(l10n.adminPageOf(page, lastPage),
             style: styleTextGrey(fontSize: 14)),
         IconButton(
           onPressed: onNext,

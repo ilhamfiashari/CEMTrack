@@ -1,10 +1,13 @@
+import 'dart:async';
+
+import 'package:smart_emission_tracker/core/widgets/mini_stat_card.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_event.dart';
 import '../../../../../imports.dart';
 import '../../domain/models/admin_user_response_model.dart';
 import '../bloc/home_admin_bloc.dart';
 import '../bloc/home_admin_state.dart';
+import 'header/admin_page_header.dart';
 import 'users/user_colors.dart';
-import 'users/user_summary_card_widget.dart';
 import 'users/user_list_item_widget.dart';
 
 class UsersWidget extends StatefulWidget {
@@ -25,7 +28,7 @@ class _UsersWidgetState extends State<UsersWidget> {
   /// kartu ringkasan - direset ke 0 setiap kali filter/pencarian/urutan
   /// berubah, supaya tidak "terdampar" di halaman yang jadi kosong.
   int _currentPage = 0;
-  static const int _pageSize = 10;
+  static const int _pageSize = 5;
 
   /// Role akun yang sedang login, dibaca dari secure storage supaya tetap
   /// benar walau sesi dipulihkan lewat splash (bukan login baru).
@@ -47,6 +50,35 @@ class _UsersWidgetState extends State<UsersWidget> {
     'Jumlah Perjalanan',
   ];
 
+  /// Nilai identifier dropdown (status/role/urutan) tetap Bahasa Indonesia -
+  /// dipakai sebagai state internal & dibandingkan langsung di _applySort -
+  /// hanya LABEL yang ditampilkan yang diterjemahkan lewat fungsi ini.
+  String _statusLabel(AppLocalizations l10n, String value) => switch (value) {
+        'Semua Status' => l10n.adminStatusAll,
+        'Aktif' => l10n.adminStatusActive,
+        'Nonaktif' => l10n.adminStatusInactive,
+        _ => value,
+      };
+
+  String _roleLabel(AppLocalizations l10n, String value) => switch (value) {
+        'Semua Role' => l10n.adminRoleAll,
+        'Admin' => l10n.adminRoleAdmin,
+        'User' => l10n.adminRoleUser,
+        _ => value,
+      };
+
+  String _sortLabel(AppLocalizations l10n, String value) => switch (value) {
+        'Tidak Diurutkan' => l10n.adminSortNone,
+        'Pengguna Terbaru' => l10n.adminSortNewestUser,
+        'Login Terbaru' => l10n.adminSortLatestLogin,
+        'Login Terlama' => l10n.adminSortOldestLogin,
+        'Jumlah Kendaraan' => l10n.adminSortVehicleCount,
+        'Eco Score' => l10n.adminSortEcoScore,
+        'Jarak Tempuh' => l10n.adminSortDistance,
+        'Jumlah Perjalanan' => l10n.adminSortTripCount,
+        _ => value,
+      };
+
   @override
   void initState() {
     context.read<HomeAdminBloc>().add(
@@ -63,6 +95,32 @@ class _UsersWidgetState extends State<UsersWidget> {
     if (mounted) {
       setState(() => _viewerRole = role);
     }
+  }
+
+  Timer? _searchDebounce;
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _searchQuery.dispose();
+    super.dispose();
+  }
+
+  /// Dipanggil setiap keystroke di kolom pencarian - hasil langsung
+  /// otomatis tampil sambil mengetik (debounce 400ms supaya tidak
+  /// mengirim request ke server di SETIAP huruf), tanpa perlu menekan
+  /// Enter atau tombol kaca pembesar lagi.
+  void _onSearchChanged(String _) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 400), _submitSearch);
+  }
+
+  void _submitSearch() {
+    _searchDebounce?.cancel();
+    setState(() => _currentPage = 0);
+    context.read<HomeAdminBloc>().add(
+          HomeAdminEvent.searchUsers(query: _searchQuery.text),
+        );
   }
 
   /// Mengurutkan daftar user di sisi klien berdasarkan metrik yang sudah
@@ -135,11 +193,14 @@ class _UsersWidgetState extends State<UsersWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: UserColors.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+          // Sama persis dengan padding luar Dashboard/Kendaraan/Laporan AI
+          // dan sisi User - sebelumnya cuma horizontal 20, beda sendiri.
+          padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
           child: BlocConsumer<HomeAdminBloc, HomeAdminState>(
             listener: (context, state) {},
             builder: (context, state) {
@@ -162,83 +223,129 @@ class _UsersWidgetState extends State<UsersWidget> {
                 enabled: state.isLoadingUser,
                 child: ListView(
                   children: [
-                    const SizedBox(height: 24),
                     // --- Header Section ---
-                    Text(
-                      'Manajemen User',
-                      style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: UserColors.textPrimary),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _isSuperAdminViewer
-                          ? 'Kelola semua akun admin & user aplikasi'
-                          : 'Kelola semua pengguna aplikasi',
-                      style: TextStyle(
-                          fontSize: 14, color: UserColors.textSecondary),
+                    AdminPageHeader(
+                      title: l10n.adminUsersTitle,
+                      subtitle: _isSuperAdminViewer
+                          ? l10n.adminUsersSubtitleSuperadmin
+                          : l10n.adminUsersSubtitle,
                     ),
                     const SizedBox(height: 24),
 
-                    // --- Search & Filter Section ---
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            height: 48,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            decoration: BoxDecoration(
-                              color: UserColors.cardBg,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.grey.shade300),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(Icons.search,
-                                    color: UserColors.textSecondary),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: TextField(
-                                    controller: _searchQuery,
-                                    decoration: InputDecoration(
-                                      hintText: 'Cari user...',
-                                      hintStyle: TextStyle(
-                                          color: UserColors.textSecondary,
-                                          fontSize: 14),
-                                      border: InputBorder.none,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                    // --- Summary Cards Section --- (di atas pencarian,
+                    // pakai MiniStatCard yang sama dengan Dashboard supaya
+                    // ukuran/margin/font-nya benar-benar identik. Baris tren
+                    // dipakai ulang dari data Dashboard (summaryTrends,
+                    // sudah diambil sekali oleh HomeAdminBloc yang sama) -
+                    // "User Aktif"/"User Nonaktif" sengaja TANPA tren karena
+                    // tidak ada angka pembanding periode sebelumnya yang
+                    // benar-benar ada untuk keduanya, supaya tidak
+                    // mengarang.
+                    Builder(builder: (context) {
+                      final trends = state.dashboardData?.summaryTrends;
+                      final totalUsers = state.usersData?.data.length ?? 0;
+                      final activeCount = state.usersData?.data
+                              .where((u) => u.isActive)
+                              .length ??
+                          0;
+                      final inactiveCount = totalUsers - activeCount;
+                      // "User Aktif"/"User Nonaktif" tidak punya tren
+                      // periode sebelumnya yang benar-benar dihitung, jadi
+                      // baris di bawah nilainya diisi persentase dari total
+                      // (data asli, bukan karangan) supaya kartunya tetap
+                      // setinggi kartu lain di baris yang sama.
+                      final activePct =
+                          totalUsers > 0 ? activeCount / totalUsers * 100 : 0.0;
+                      final inactivePct = totalUsers > 0
+                          ? inactiveCount / totalUsers * 100
+                          : 0.0;
+                      return MiniStatCardGrid(cards: [
+                        MiniStatCard(
+                          icon: Icons.person,
+                          iconColor: UserColors.bluePrimary,
+                          label: l10n.adminTotalUsers,
+                          value: '$totalUsers',
+                          trendChangeValue: trends?['total_user']?.change,
+                          trendFormatChange: (c) =>
+                              '${c > 0 ? '+' : ''}${c.toInt()}',
+                          trendLabel: trends?['total_user']?.label ??
+                              l10n.adminTrendThisWeek,
                         ),
-                        const SizedBox(width: 12),
-                        InkWell(
-                          onTap: () {
-                            setState(() => _currentPage = 0);
-                            context.read<HomeAdminBloc>().add(
-                                  HomeAdminEvent.searchUsers(
-                                    query: _searchQuery.text,
-                                  ),
-                                );
-                          },
-                          child: Container(
-                            height: 48,
-                            width: 48,
-                            decoration: BoxDecoration(
-                              color: UserColors.cardBg,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.grey.shade300),
-                            ),
-                            child: const Center(
-                              child: Icon(Icons.search,
-                                  color: UserColors.bluePrimary),
+                        MiniStatCard(
+                          icon: Icons.check_circle_outline,
+                          iconColor: UserColors.activeGreen,
+                          label: l10n.adminActiveUsers,
+                          value: '$activeCount',
+                          trendChangeValue: activePct,
+                          trendFormatChange: (c) => '${c.toStringAsFixed(0)}%',
+                          trendLabel: l10n.adminPctOfTotalUsers,
+                        ),
+                        MiniStatCard(
+                          icon: Icons.do_not_disturb_alt,
+                          iconColor: UserColors.inactiveRed,
+                          label: l10n.adminInactiveUsers,
+                          value: '$inactiveCount',
+                          trendChangeValue: inactivePct,
+                          trendFormatChange: (c) => '${c.toStringAsFixed(0)}%',
+                          trendLabel: l10n.adminPctOfTotalUsers,
+                        ),
+                        MiniStatCard(
+                          icon: Icons.alt_route_rounded,
+                          iconColor: UserColors.n2oPurple,
+                          label: l10n.overviewTripsLabel,
+                          value:
+                              '${(state.usersData?.data ?? []).fold<int>(0, (sum, u) => sum + u.stats.tripCount)}',
+                          unit: l10n.overviewTripsUnit,
+                          trendChangeValue: trends?['total_trips']?.change,
+                          trendFormatChange: (c) =>
+                              '${c > 0 ? '+' : c < 0 ? '-' : ''}${c.abs().toInt()}',
+                          trendLabel: trends?['total_trips']?.label ??
+                              l10n.adminTrendThisWeek,
+                        ),
+                      ]);
+                    }),
+                    const SizedBox(height: 24),
+
+                    // --- Search & Filter Section ---
+                    // Satu ikon kaca pembesar saja (sebelumnya dobel: satu
+                    // dekoratif di dalam field, satu lagi tombol persegi
+                    // terpisah di sampingnya) - sekarang ikonnya SEKALIGUS
+                    // jadi tombolnya sendiri (bisa ditekan), field juga bisa
+                    // langsung dicari dengan Enter.
+                    Container(
+                      height: 48,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: UserColors.cardBg,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey.shade300),
+                      ),
+                      child: Row(
+                        children: [
+                          InkWell(
+                            borderRadius: BorderRadius.circular(8),
+                            onTap: _submitSearch,
+                            child: const Icon(Icons.search,
+                                color: UserColors.bluePrimary),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextField(
+                              controller: _searchQuery,
+                              onChanged: _onSearchChanged,
+                              onSubmitted: (_) => _submitSearch(),
+                              decoration: InputDecoration(
+                                hintText: l10n.adminUsersSearchHint,
+                                hintStyle: TextStyle(
+                                    color: UserColors.textSecondary,
+                                    fontSize: 14),
+                                border: InputBorder.none,
+                                isDense: true,
+                              ),
                             ),
                           ),
-                        )
-                      ],
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 8),
                     SingleChildScrollView(
@@ -246,7 +353,7 @@ class _UsersWidgetState extends State<UsersWidget> {
                       child: Row(
                         children: [
                           Text(
-                            'Status ',
+                            l10n.adminFilterStatusLabel,
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: UserColors.textPrimary),
@@ -270,7 +377,7 @@ class _UsersWidgetState extends State<UsersWidget> {
                                     .map((String value) {
                                   return DropdownMenuItem<String>(
                                     value: value,
-                                    child: Text(value,
+                                    child: Text(_statusLabel(l10n, value),
                                         style: TextStyle(
                                             fontSize: 13,
                                             color: UserColors.textPrimary)),
@@ -290,7 +397,7 @@ class _UsersWidgetState extends State<UsersWidget> {
                           if (_isSuperAdminViewer) ...[
                             const SizedBox(width: 16),
                             Text(
-                              'Role ',
+                              l10n.adminFilterRoleLabel,
                               style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   color: UserColors.textPrimary),
@@ -315,7 +422,7 @@ class _UsersWidgetState extends State<UsersWidget> {
                                       .map((String value) {
                                     return DropdownMenuItem<String>(
                                       value: value,
-                                      child: Text(value,
+                                      child: Text(_roleLabel(l10n, value),
                                           style: TextStyle(
                                               fontSize: 13,
                                               color: UserColors.textPrimary)),
@@ -335,7 +442,7 @@ class _UsersWidgetState extends State<UsersWidget> {
                           ],
                           const SizedBox(width: 16),
                           Text(
-                            'Urutkan ',
+                            l10n.adminFilterSortLabel,
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: UserColors.textPrimary),
@@ -358,7 +465,7 @@ class _UsersWidgetState extends State<UsersWidget> {
                                 items: _sortOptions.map((String value) {
                                   return DropdownMenuItem<String>(
                                     value: value,
-                                    child: Text(value,
+                                    child: Text(_sortLabel(l10n, value),
                                         style: TextStyle(
                                             fontSize: 13,
                                             color: UserColors.textPrimary)),
@@ -377,52 +484,6 @@ class _UsersWidgetState extends State<UsersWidget> {
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 24),
-
-                    // --- Summary Cards Section ---
-                    Row(
-                      children: [
-                        Expanded(
-                          child: UserSummaryCardWidget(
-                            value:
-                                (state.usersData?.data.length ?? 2).toString(),
-                            title: 'Total User',
-                            mainColor: UserColors.bluePrimary,
-                            icon: Icons.person,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: UserSummaryCardWidget(
-                            value: (state.usersData?.data
-                                        .where(
-                                          (element) => element.isActive,
-                                        )
-                                        .length ??
-                                    2)
-                                .toString(),
-                            title: 'User Aktif',
-                            mainColor: UserColors.activeGreen,
-                            icon: Icons.check_circle_outline,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: UserSummaryCardWidget(
-                            value: (state.usersData?.data
-                                        .where(
-                                          (element) => !element.isActive,
-                                        )
-                                        .length ??
-                                    2)
-                                .toString(),
-                            title: 'User Nonaktif',
-                            mainColor: UserColors.inactiveRed,
-                            icon: Icons.do_not_disturb_alt,
-                          ),
-                        ),
-                      ],
                     ),
                     const SizedBox(height: 24),
                     Builder(builder: (context) {
@@ -462,7 +523,10 @@ class _UsersWidgetState extends State<UsersWidget> {
                           ),
                           if (filteredUsers.length > _pageSize) ...[
                             const SizedBox(height: 16),
-                            _buildPager(currentPage: page, totalPages: totalPages),
+                            _buildPager(
+                                context: context,
+                                currentPage: page,
+                                totalPages: totalPages),
                           ],
                         ],
                       );
@@ -480,7 +544,11 @@ class _UsersWidgetState extends State<UsersWidget> {
   /// Kendali halaman sederhana (prev/next + "Halaman X dari Y") - dipasang
   /// di bawah daftar user hanya kalau jumlahnya melebihi [_pageSize], supaya
   /// tidak ada satu pun pun yang perlu scroll panjang untuk mencari user.
-  Widget _buildPager({required int currentPage, required int totalPages}) {
+  Widget _buildPager({
+    required BuildContext context,
+    required int currentPage,
+    required int totalPages,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: Row(
@@ -496,7 +564,8 @@ class _UsersWidgetState extends State<UsersWidget> {
           ),
           const SizedBox(width: 8),
           Text(
-            'Halaman ${currentPage + 1} dari $totalPages',
+            AppLocalizations.of(context)!
+                .adminPageOf(currentPage + 1, totalPages),
             style: TextStyle(fontSize: 13, color: UserColors.textPrimary),
           ),
           const SizedBox(width: 8),

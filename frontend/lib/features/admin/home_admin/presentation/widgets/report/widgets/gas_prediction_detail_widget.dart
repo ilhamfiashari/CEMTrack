@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../../../../../imports.dart';
 import '../../../../domain/models/ai_report_model.dart';
 import '../report_colors.dart';
 
@@ -8,51 +8,52 @@ class GasPredictionDetailWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final textPrimary = ReportColors.textPrimary;
     final textSecondary = ReportColors.textSecondary;
     final dividerColor = ReportColors.divider;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Column(
-        children: [
-          _buildGasItem(
-            title: "CO₂ (Karbon Dioksida)",
-            value: data.co2Prediction.toStringAsFixed(2),
-            percentage: "0%",
-            icon: Icons.cloud_outlined,
-            color: const Color(0xFF10B981),
-            iconBg: ReportColors.iconBg(
-                const Color(0xFF10B981), const Color(0xFFECFDF5)),
-            textPrimary: textPrimary,
-            textSecondary: textSecondary,
-          ),
-          Divider(height: 1, color: dividerColor),
-          _buildGasItem(
-            title: "CH₄ (Metana)",
-            value: data.ch4Prediction.toStringAsFixed(2),
-            percentage: "0%",
-            icon: Icons.cloud_outlined,
-            color: const Color(0xFF3B82F6),
-            iconBg: ReportColors.iconBg(
-                const Color(0xFF3B82F6), const Color(0xFFEFF6FF)),
-            textPrimary: textPrimary,
-            textSecondary: textSecondary,
-          ),
-          Divider(height: 1, color: dividerColor),
-          _buildGasItem(
-            title: "N₂O (Dinitrogen Oksida)",
-            value: data.n2oPrediction.toStringAsFixed(2),
-            percentage: "0%",
-            icon: Icons.cloud_outlined,
-            color: const Color(0xFF6366F1),
-            iconBg: ReportColors.iconBg(
-                const Color(0xFF6366F1), const Color(0xFFEEF2FF)),
-            textPrimary: textPrimary,
-            textSecondary: textSecondary,
-          ),
-        ],
-      ),
+    return Column(
+      children: [
+        _buildGasItem(
+          title: l10n.adminCo2FullName,
+          value: data.co2Prediction.toStringAsFixed(2),
+          percentage: "0%",
+          icon: Icons.cloud_outlined,
+          color: const Color(0xFF10B981),
+          iconBg: ReportColors.iconBg(
+              const Color(0xFF10B981), const Color(0xFFECFDF5)),
+          textPrimary: textPrimary,
+          textSecondary: textSecondary,
+          vsLabel: l10n.adminVsPreviousPeriod,
+        ),
+        Divider(height: 1, color: dividerColor),
+        _buildGasItem(
+          title: l10n.adminCh4FullName,
+          value: data.ch4Prediction.toStringAsFixed(2),
+          percentage: "0%",
+          icon: Icons.cloud_outlined,
+          color: const Color(0xFF3B82F6),
+          iconBg: ReportColors.iconBg(
+              const Color(0xFF3B82F6), const Color(0xFFEFF6FF)),
+          textPrimary: textPrimary,
+          textSecondary: textSecondary,
+          vsLabel: l10n.adminVsPreviousPeriod,
+        ),
+        Divider(height: 1, color: dividerColor),
+        _buildGasItem(
+          title: l10n.adminN2oFullName,
+          value: data.n2oPrediction.toStringAsFixed(2),
+          percentage: "0%",
+          icon: Icons.cloud_outlined,
+          color: const Color(0xFF6366F1),
+          iconBg: ReportColors.iconBg(
+              const Color(0xFF6366F1), const Color(0xFFEEF2FF)),
+          textPrimary: textPrimary,
+          textSecondary: textSecondary,
+          vsLabel: l10n.adminVsPreviousPeriod,
+        ),
+      ],
     );
   }
 
@@ -65,6 +66,7 @@ class GasPredictionDetailWidget extends StatelessWidget {
     required Color iconBg,
     required Color textPrimary,
     required Color textSecondary,
+    required String vsLabel,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16.0),
@@ -128,7 +130,7 @@ class GasPredictionDetailWidget extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      "vs periode sebelumnya",
+                      vsLabel,
                       style: TextStyle(
                         color: textSecondary,
                         fontSize: 12,

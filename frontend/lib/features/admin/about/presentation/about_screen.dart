@@ -1,3 +1,4 @@
+import 'package:smart_emission_tracker/core/utils/form_validators.dart';
 import 'package:smart_emission_tracker/features/admin/about/presentation/bloc/about_event.dart';
 
 import '../../../../imports.dart';
@@ -5,7 +6,11 @@ import 'bloc/about_bloc.dart';
 import 'bloc/about_state.dart';
 
 class AboutScreen extends StatefulWidget {
-  const AboutScreen({super.key});
+  /// True kalau dibuka sebagai popup dari kartu "Kelola Konten Aplikasi" -
+  /// menyembunyikan bottomNavigationBar bawaan layar ini.
+  final bool embedded;
+
+  const AboutScreen({super.key, this.embedded = false});
 
   @override
   State<AboutScreen> createState() => _AboutScreenState();
@@ -40,6 +45,7 @@ class _AboutScreenState extends State<AboutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
 
@@ -52,7 +58,7 @@ class _AboutScreenState extends State<AboutScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Edit Tentang Aplikasi',
+          l10n.adminEditAboutTitle,
           style: TextStyle(
             color: textColor,
             fontSize: 18,
@@ -60,36 +66,42 @@ class _AboutScreenState extends State<AboutScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 4,
-        selectedItemColor: kPrimaryColor,
-        unselectedItemColor: Colors.grey,
-        type: BottomNavigationBarType.fixed,
-        selectedFontSize: 10,
-        unselectedFontSize: 10,
-        iconSize: 22,
-        onTap: (index) {
-          if (index == 4) {
-            // Sudah di alur Profile (layar ini dibuka dari situ) - cukup
-            // kembali ke layar Profile, tidak perlu buat instance baru.
-            context.pop();
-            return;
-          }
-          context.go(Routes.adminHome, extra: index);
-        },
-        items: const [
-          BottomNavigationBarItem(
-              icon: Icon(Icons.grid_view), label: 'Dashboard'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline), label: 'User'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.directions_car_outlined), label: 'Kendaraan'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.assignment_outlined), label: 'Laporan'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.account_circle_outlined), label: 'Profile'),
-        ],
-      ),
+      bottomNavigationBar: widget.embedded
+          ? null
+          : BottomNavigationBar(
+              currentIndex: 4,
+              selectedItemColor: kPrimaryColor,
+              unselectedItemColor: Colors.grey,
+              type: BottomNavigationBarType.fixed,
+              selectedFontSize: 10,
+              unselectedFontSize: 10,
+              iconSize: 22,
+              onTap: (index) {
+                if (index == 4) {
+                  // Sudah di alur Profile (layar ini dibuka dari situ) -
+                  // cukup kembali ke layar Profile, tidak perlu buat
+                  // instance baru.
+                  context.pop();
+                  return;
+                }
+                context.go(Routes.adminHome, extra: index);
+              },
+              items: [
+                const BottomNavigationBarItem(
+                    icon: Icon(Icons.grid_view), label: 'Dashboard'),
+                const BottomNavigationBarItem(
+                    icon: Icon(Icons.person_outline), label: 'User'),
+                BottomNavigationBarItem(
+                    icon: const Icon(Icons.directions_car_outlined),
+                    label: l10n.navKendaraanShort),
+                BottomNavigationBarItem(
+                    icon: const Icon(Icons.assignment_outlined),
+                    label: l10n.adminBottomNavLaporan),
+                BottomNavigationBarItem(
+                    icon: const Icon(Icons.account_circle_outlined),
+                    label: l10n.navProfileShort),
+              ],
+            ),
       body: SafeArea(
         child: Form(
           key: _key,
@@ -114,7 +126,7 @@ class _AboutScreenState extends State<AboutScreen> {
               if (state.isUpdateSuccess) {
                 CommonUtils.showSnackbar(
                   context: context,
-                  content: 'Sukses mengubah data',
+                  content: l10n.adminDataUpdateSuccess,
                 );
               }
             },
@@ -130,25 +142,34 @@ class _AboutScreenState extends State<AboutScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildInfoBanner(),
+                            _buildInfoBanner(l10n),
                             const SizedBox(height: 32),
                             _buildTextField(
-                              label: 'Nama Aplikasi',
+                              label: l10n.adminAppNameLabel,
                               controller: _nameController,
                               maxLength: 30,
+                              validator: FormValidators.requiredMinLength(
+                                  l10n, 2,
+                                  label: l10n.adminValidatorAppName),
                             ),
                             const SizedBox(height: 16),
                             _buildTextField(
-                              label: 'Versi Aplikasi',
+                              label: l10n.adminAppVersionLabel,
                               controller: _versionController,
                               maxLength: 20,
+                              validator: (value) => FormValidators.version(
+                                  l10n, value,
+                                  label: l10n.adminValidatorAppVersion),
                             ),
                             const SizedBox(height: 16),
                             _buildTextField(
-                              label: 'Deskripsi Aplikasi',
+                              label: l10n.adminAppDescLabel,
                               controller: _descController,
                               maxLength: 500,
                               maxLines: 4,
+                              validator: FormValidators.requiredMinLength(
+                                  l10n, 10,
+                                  label: l10n.adminValidatorAppDesc),
                             ),
                           ],
                         ),
@@ -182,9 +203,9 @@ class _AboutScreenState extends State<AboutScreen> {
                             ),
                             elevation: 0,
                           ),
-                          child: const Text(
-                            'Simpan Perubahan',
-                            style: TextStyle(
+                          child: Text(
+                            l10n.adminSaveChanges,
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
@@ -203,7 +224,7 @@ class _AboutScreenState extends State<AboutScreen> {
     );
   }
 
-  Widget _buildInfoBanner() {
+  Widget _buildInfoBanner(AppLocalizations l10n) {
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
 
@@ -234,7 +255,7 @@ class _AboutScreenState extends State<AboutScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Informasi seputar aplikasi',
+                  l10n.adminAboutBannerTitle,
                   style: TextStyle(
                     color: textColor,
                     fontSize: 14,
@@ -243,7 +264,7 @@ class _AboutScreenState extends State<AboutScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Informasi ini akan ditampilkan\ndi halaman tentang aplikasi.',
+                  l10n.adminAboutBannerDesc,
                   style: TextStyle(
                     color: isDark ? Colors.white60 : const Color(0xFF8391A1),
                     fontSize: 12,
@@ -262,6 +283,7 @@ class _AboutScreenState extends State<AboutScreen> {
     required String label,
     required TextEditingController controller,
     required int maxLength,
+    required String? Function(String?) validator,
     int maxLines = 1,
   }) {
     final isDark = ThemeCubit.isDarkActive;
@@ -309,13 +331,7 @@ class _AboutScreenState extends State<AboutScreen> {
               borderSide: const BorderSide(color: Color(0xFF4C35F5)),
             ),
           ),
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return 'Field Harus Diisi';
-            }
-
-            return null;
-          },
+          validator: validator,
         ),
       ],
     );

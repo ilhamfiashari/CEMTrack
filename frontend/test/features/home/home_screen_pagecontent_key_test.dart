@@ -58,7 +58,9 @@ class _HarnessWidget extends StatelessWidget {
         // Sama seperti HomeScreen.build(): isDesktop membungkus pageContent
         // dengan Row (widget tipe BERBEDA), bukan sekadar mengubah
         // properti/anak dari widget yang sama.
-        body: isDesktop ? Row(children: [Expanded(child: pageContent)]) : pageContent,
+        body: isDesktop
+            ? Row(children: [Expanded(child: pageContent)])
+            : pageContent,
       ),
     );
   }
@@ -88,13 +90,13 @@ void main() {
       'ulang) saat ancestor berubah tipe widget melewati breakpoint',
       (tester) async {
     final key = GlobalKey();
-    await tester.pumpWidget(
-        _HarnessWidget(isDesktop: false, pageContentKey: key));
+    await tester
+        .pumpWidget(_HarnessWidget(isDesktop: false, pageContentKey: key));
     expect(_CountingWidgetState.liveInstances, 1);
     final stateBefore = tester.state(find.byType(_CountingWidget));
 
-    await tester.pumpWidget(
-        _HarnessWidget(isDesktop: true, pageContentKey: key));
+    await tester
+        .pumpWidget(_HarnessWidget(isDesktop: true, pageContentKey: key));
 
     expect(_CountingWidgetState.liveInstances, 1);
     final stateAfter = tester.state(find.byType(_CountingWidget));

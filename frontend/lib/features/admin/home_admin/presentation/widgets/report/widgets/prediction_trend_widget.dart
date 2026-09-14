@@ -15,6 +15,7 @@ class PredictionTrendWidget extends StatefulWidget {
 class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final cardColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final cardBorder = isDark ? Colors.white12 : const Color(0xFFE2E8F0);
@@ -30,7 +31,7 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
         final isDesktop = constraints.maxWidth >= 1024;
 
         return Container(
-          margin: const EdgeInsets.symmetric(horizontal: 20),
+          width: double.infinity,
           padding: EdgeInsets.all(isDesktop ? 28 : 20),
           decoration: BoxDecoration(
             color: cardColor,
@@ -43,7 +44,8 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
               Row(
                 children: [
                   Text(
-                    "Tren Prediksi Emisi (${_getPeriodTitle(context.read<HomeAdminBloc>().state.selectedPeriod)})",
+                    l10n.adminTrendChartTitle(_getPeriodTitle(l10n,
+                        context.read<HomeAdminBloc>().state.selectedPeriod)),
                     style: TextStyle(
                       color: textPrimary,
                       fontSize: isDesktop ? 18 : 14,
@@ -74,7 +76,7 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
                 ),
               ),
               const SizedBox(height: 20),
-              _buildLegends(legendLabel, isDesktop),
+              _buildLegends(l10n, legendLabel, isDesktop),
               const SizedBox(height: 24),
               Stack(
                 children: [
@@ -159,21 +161,11 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
                                   while (m > 12) {
                                     m -= 12;
                                   }
-                                  const months = [
-                                    "Jan",
-                                    "Feb",
-                                    "Mar",
-                                    "Apr",
-                                    "Mei",
-                                    "Jun",
-                                    "Jul",
-                                    "Ags",
-                                    "Sep",
-                                    "Okt",
-                                    "Nov",
-                                    "Des"
-                                  ];
-                                  label = months[m - 1];
+                                  final monthDate = DateTime(now.year, m);
+                                  label = DateFormat.MMM(
+                                          Localizations.localeOf(context)
+                                              .toString())
+                                      .format(monthDate);
                                 }
 
                                 return Padding(
@@ -297,15 +289,17 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
     );
   }
 
-  Widget _buildLegends(Color labelColor, bool isDesktop) {
+  Widget _buildLegends(
+      AppLocalizations l10n, Color labelColor, bool isDesktop) {
     final state = context.read<HomeAdminBloc>().state;
     return Wrap(
       spacing: 12,
       runSpacing: 10,
       children: [
-        _legendItem("Aktual", const Color(0xFF1E2661), labelColor, isDesktop,
+        _legendItem(l10n.adminActualLegend, const Color(0xFF1E2661), labelColor,
+            isDesktop,
             isDashed: false),
-        _legendItem("Prediksi ${state.selectedModelType}",
+        _legendItem(l10n.adminPredictedModelLegend(state.selectedModelType),
             const Color(0xFF1E2661), labelColor, isDesktop,
             isDashed: true),
         _legendItem("CO₂", const Color(0xFF10B981), labelColor, isDesktop,
@@ -355,15 +349,15 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
     );
   }
 
-  String _getPeriodTitle(String period) {
+  String _getPeriodTitle(AppLocalizations l10n, String period) {
     switch (period) {
       case 'weekly':
-        return "4 Hari Kedepan";
+        return l10n.adminNext4Days;
       case 'yearly':
-        return "4 Tahun Kedepan";
+        return l10n.adminNext4Years;
       case 'monthly':
       default:
-        return "4 Bulan Kedepan";
+        return l10n.adminNext4Months;
     }
   }
 }

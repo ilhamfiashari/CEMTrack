@@ -20,15 +20,13 @@ class UpdateEcoTipParams {
   });
 }
 
-class UpdateEcoTipUseCase
-    implements UseCase<EcoTipEntity, UpdateEcoTipParams> {
+class UpdateEcoTipUseCase implements UseCase<EcoTipEntity, UpdateEcoTipParams> {
   final EcoTipRepository repository;
 
   UpdateEcoTipUseCase(this.repository);
 
   @override
-  Future<Either<Failure, EcoTipEntity>> call(
-      UpdateEcoTipParams params) async {
+  Future<Either<Failure, EcoTipEntity>> call(UpdateEcoTipParams params) async {
     return await repository.updateTip(
       id: params.id,
       title: params.title,

@@ -3,8 +3,7 @@ import '../../../../../core/error/failures.dart';
 import '../../../../../core/usecases/usecase.dart';
 import '../repositories/notification_repository.dart';
 
-class MarkAllNotificationsReadUseCase
-    implements UseCase<Unit, NoParams> {
+class MarkAllNotificationsReadUseCase implements UseCase<Unit, NoParams> {
   final NotificationRepository repository;
 
   MarkAllNotificationsReadUseCase(this.repository);

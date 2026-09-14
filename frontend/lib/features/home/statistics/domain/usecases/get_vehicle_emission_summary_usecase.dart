@@ -16,8 +16,9 @@ class GetVehicleEmissionSummaryParams {
   });
 }
 
-class GetVehicleEmissionSummaryUseCase implements UseCase<
-    VehicleEmissionSummaryEntity, GetVehicleEmissionSummaryParams> {
+class GetVehicleEmissionSummaryUseCase
+    implements
+        UseCase<VehicleEmissionSummaryEntity, GetVehicleEmissionSummaryParams> {
   final HistoryRepository repository;
 
   GetVehicleEmissionSummaryUseCase(this.repository);

@@ -17,6 +17,7 @@ class ThemeModeBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocBuilder<ThemeCubit, ThemeMode>(
       builder: (context, currentMode) {
         final isDark = ThemeCubit.isDarkActive;
@@ -31,7 +32,7 @@ class ThemeModeBottomSheet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Mode Tampilan',
+                  l10n.settingsDisplayMode,
                   style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
@@ -39,31 +40,31 @@ class ThemeModeBottomSheet extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Pilih tampilan aplikasi sesuai preferensi Anda',
+                  l10n.themeModeSheetSubtitle,
                   style: TextStyle(fontSize: 12, color: greyColor),
                 ),
                 const SizedBox(height: 16),
                 _buildOption(
                   context: context,
                   icon: Icons.light_mode_outlined,
-                  label: 'Terang',
-                  description: 'Selalu gunakan tampilan terang',
+                  label: l10n.themeModeLightLabel,
+                  description: l10n.themeModeLightDesc,
                   mode: ThemeMode.light,
                   currentMode: currentMode,
                 ),
                 _buildOption(
                   context: context,
                   icon: Icons.dark_mode_outlined,
-                  label: 'Gelap',
-                  description: 'Selalu gunakan tampilan gelap',
+                  label: l10n.themeModeDarkLabel,
+                  description: l10n.themeModeDarkDesc,
                   mode: ThemeMode.dark,
                   currentMode: currentMode,
                 ),
                 _buildOption(
                   context: context,
                   icon: Icons.brightness_auto_outlined,
-                  label: 'Ikuti Sistem',
-                  description: 'Menyesuaikan pengaturan perangkat Anda',
+                  label: l10n.themeModeSystemLabel,
+                  description: l10n.themeModeSystemDesc,
                   mode: ThemeMode.system,
                   currentMode: currentMode,
                 ),

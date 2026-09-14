@@ -11,8 +11,7 @@ class FetchTripDetailUsecase
   const FetchTripDetailUsecase({required this.repository});
 
   @override
-  Future<Either<Failure, TripDetailEntity>> call(
-      FetchTripDetailParam params) {
+  Future<Either<Failure, TripDetailEntity>> call(FetchTripDetailParam params) {
     return repository.fetchTripDetail(
       tripId: params.tripId,
       asAdmin: params.asAdmin,

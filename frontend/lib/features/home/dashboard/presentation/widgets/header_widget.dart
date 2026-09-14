@@ -31,8 +31,8 @@ class HeaderWidget extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(28, 22, 28, 18),
       color: isDark ? colorBlackSolid : colorWhite,
       child: AppHeaderBar(
-        title: 'Pengukuran Emisi',
-        subtitle: 'Siap untuk memulai perjalanan',
+        title: AppLocalizations.of(context)!.measurementTitle,
+        subtitle: AppLocalizations.of(context)!.measurementSubtitleMobile,
         notificationRefreshToken: notificationRefreshToken,
         onProfileTap: onProfileTap,
         onHistoryTap: onHistoryTap,

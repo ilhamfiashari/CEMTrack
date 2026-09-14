@@ -20,6 +20,7 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocBuilder<HomeAdminBloc, HomeAdminState>(
       builder: (context, state) {
         final chartData = state.dashboardData?.emissionsChart;
@@ -35,14 +36,14 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header & Dropdown
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: Text(
-                      'Grafik Total Emisi Diesel & Bensin Berdasarkan 3 Jenis Gas',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      l10n.adminEmissionsChartTitle,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                   ),
                   // Container(
@@ -105,6 +106,7 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
               SizedBox(
                 height: 250,
                 child: _buildBarChart(
+                  l10n: l10n,
                   chartData: chartData ?? EmissionsChart.empty(),
                 ),
               ),
@@ -116,7 +118,7 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
                 children: [
                   _buildLegend(DashboardColors.co2Green, 'Diesel'),
                   const SizedBox(width: 24),
-                  _buildLegend(DashboardColors.ch4Blue, 'Bensin'),
+                  _buildLegend(DashboardColors.ch4Blue, l10n.adminFuelGasoline),
                   // const SizedBox(width: 24),
                   // _buildLegend(DashboardColors.n2oPurple, 'N₂O'),
                 ],
@@ -209,7 +211,8 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
     return value.toInt().toString();
   }
 
-  Widget _buildBarChart({required EmissionsChart chartData}) {
+  Widget _buildBarChart(
+      {required AppLocalizations l10n, required EmissionsChart chartData}) {
     final selectedData = chartData.datasets[_selectedGas];
     double maxValue = 0;
     for (var i = 0; i < 3; i++) {
@@ -245,7 +248,8 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
                 const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             tooltipMargin: 8,
             getTooltipItem: (group, rodIndex, rod, rodShape) {
-              final gasLabel = rodIndex == 0 ? 'Diesel' : 'Bensin';
+              final gasLabel =
+                  rodIndex == 0 ? 'Diesel' : l10n.adminFuelGasoline;
               return BarTooltipItem(
                 '$gasLabel\n${rod.toY.toStringAsFixed(2)} Kg',
                 const TextStyle(

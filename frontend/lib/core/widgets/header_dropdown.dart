@@ -50,9 +50,8 @@ class _HeaderDropdownTriggerState extends State<HeaderDropdownTrigger> {
       showModalBottomSheet(
         context: context,
         isScrollControlled: true,
-        backgroundColor: ThemeCubit.isDarkActive
-            ? const Color(0xFF14162A)
-            : Colors.white,
+        backgroundColor:
+            ThemeCubit.isDarkActive ? const Color(0xFF14162A) : Colors.white,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
@@ -115,14 +114,26 @@ class _HeaderDropdownTriggerState extends State<HeaderDropdownTrigger> {
 class HeaderDropdownPanel extends StatelessWidget {
   final Widget child;
 
-  const HeaderDropdownPanel({super.key, required this.child});
+  /// Batas tinggi panel sebelum kontennya perlu scroll sendiri - default
+  /// 480 cocok untuk panel berisi daftar (notifikasi, dst.) yang memang
+  /// wajar discroll kalau isinya banyak. Panel dengan isi TETAP (mis. chip
+  /// profil - avatar, tombol, menu singkat) sebaiknya diberi nilai lebih
+  /// besar (atau [double.infinity]) supaya tidak pernah kepotong/scroll
+  /// sama sekali, karena isinya memang dimaksudkan selalu tampil utuh.
+  final double maxHeight;
+
+  const HeaderDropdownPanel({
+    super.key,
+    required this.child,
+    this.maxHeight = 480,
+  });
 
   @override
   Widget build(BuildContext context) {
     final isDark = ThemeCubit.isDarkActive;
     return Container(
       margin: const EdgeInsets.all(4),
-      constraints: const BoxConstraints(maxHeight: 480),
+      constraints: BoxConstraints(maxHeight: maxHeight),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF14162A) : Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -130,7 +141,8 @@ class HeaderDropdownPanel extends StatelessWidget {
           color: isDark ? Colors.white12 : const Color(0xFFE4EAF3),
         ),
         boxShadow: const [
-          BoxShadow(color: Colors.black26, blurRadius: 24, offset: Offset(0, 10)),
+          BoxShadow(
+              color: Colors.black26, blurRadius: 24, offset: Offset(0, 10)),
         ],
       ),
       clipBehavior: Clip.antiAlias,

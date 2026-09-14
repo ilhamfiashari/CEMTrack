@@ -20,8 +20,17 @@ class CommonConstants {
   /// Kunci untuk menyimpan preferensi mode tampilan (dark/light/system).
   static const themeMode = 'themeMode';
 
+  /// Kunci untuk menyimpan preferensi bahasa aplikasi (kode locale, mis.
+  /// 'id' atau 'en').
+  static const appLocale = 'appLocale';
+
   /// Kunci untuk menyimpan preferensi aktif/nonaktif notifikasi perjalanan.
   static const notificationPrefEnabled = 'notificationPrefEnabled';
+
+  /// Kunci untuk menyimpan daftar signature notifikasi admin yang sudah
+  /// ditandai dibaca (JSON list of String) - supaya status "sudah dibaca"
+  /// bertahan setelah hard refresh, bukan cuma tersimpan di memori.
+  static const adminNotificationsRead = 'adminNotificationsRead';
 
   /// Kunci untuk menyimpan email pengguna.
   static const email = 'email';

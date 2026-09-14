@@ -4,6 +4,7 @@ import 'package:smart_emission_tracker/features/admin/home_admin/domain/models/a
 
 import '../../../../../../imports.dart';
 import '../../../../../../shared/presentation/widgets/confirmation_dialog_widget.dart';
+import '../../../../edit_vehicle/presentation/widgets/admin_edit_vehicle_dialog.dart';
 import '../../bloc/home_admin_bloc.dart';
 import '../../bloc/home_admin_event.dart';
 import '../users/user_colors.dart';
@@ -26,6 +27,8 @@ class VehicleListItemWidget extends StatefulWidget {
 }
 
 class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
+  // Baris SELALU mulai tertutup - lihat penjelasan yang sama di
+  // UserListItemWidget.
   bool _expanded = false;
 
   VehicleData get vehicle => widget.vehicle;
@@ -33,13 +36,14 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final Color textPrimary = UserColors.textPrimary;
     final Color textSecondary = UserColors.textSecondary;
     const Color activeGreen = Color(0xFF00B050);
     const Color inactiveRed = Color(0xFFFF3B30);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: UserColors.cardBg,
@@ -54,8 +58,8 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
               ClipRRect(
                 borderRadius: BorderRadiusGeometry.circular(99),
                 child: WidgetNetworkImage(
-                  width: 56,
-                  height: 56,
+                  width: 48,
+                  height: 48,
                   imageUrl: vehicle.photo,
                 ),
               ),
@@ -103,7 +107,7 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
                         TextSpan(
                           children: [
                             TextSpan(
-                              text: 'Pemilik: ',
+                              text: l10n.adminOwnerLabel,
                               style:
                                   TextStyle(fontSize: 10, color: textSecondary),
                             ),
@@ -122,33 +126,43 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
                 ),
               ),
               const SizedBox(width: 8),
-              _buildItemStatusDropdown(activeGreen, inactiveRed),
-              const SizedBox(width: 12),
-              Padding(
-                padding: const EdgeInsets.only(top: 4.0),
-                child: InkWell(
-                  onTap: () {
-                    context
-                        .push(Routes.editVehicle, extra: vehicle.id)
-                        .then((value) {
-                      if (value != null) {
-                        widget.onImageUpdated();
-                      }
-                    });
-                  },
-                  child: const Icon(Icons.edit_outlined,
-                      color: UserColors.bluePrimary, size: 20),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Padding(
-                padding: const EdgeInsets.only(top: 4.0),
-                child: InkWell(
-                  onTap: () {
-                    _showConfirmationDialog(context: context);
-                  },
-                  child: const Icon(Icons.block, color: inactiveRed, size: 20),
-                ),
+              // Status + tombol aksi ditumpuk vertikal (bukan sebaris penuh
+              // di kanan) - disamakan dengan pola UserListItemWidget
+              // (dropdown status di atas, baris ikon di bawahnya dengan
+              // jarak 10px, jarak antar ikon 14px), sebelumnya beda sendiri
+              // (semuanya sebaris horizontal dengan padding top manual per
+              // ikon untuk menyamakan tinggi).
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  _buildItemStatusDropdown(l10n, activeGreen, inactiveRed),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          AdminEditVehicleDialog.show(context,
+                                  vehicleId: vehicle.id)
+                              .then((value) {
+                            if (value == true) {
+                              widget.onImageUpdated();
+                            }
+                          });
+                        },
+                        child: const Icon(Icons.edit_outlined,
+                            color: UserColors.bluePrimary, size: 20),
+                      ),
+                      const SizedBox(width: 14),
+                      InkWell(
+                        onTap: () {
+                          _showConfirmationDialog(context: context);
+                        },
+                        child: const Icon(Icons.block,
+                            color: inactiveRed, size: 20),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
@@ -156,52 +170,49 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
           Divider(height: 1, color: UserColors.border),
           const SizedBox(height: 16),
 
-          // Row Bawah (Metrik Kendaraan)
+          // Row Bawah (Metrik Kendaraan) - font & posisi (nilai di atas,
+          // label di bawah) disamakan dengan UserListItemWidget.
           SizedBox(
-            height: 42,
+            height: 48,
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
                 _buildMetricItem(
                   vehicle.metrics.co2Kg.toStringAsFixed(1),
-                  'CO₂',
-                  ' (g)',
+                  l10n.adminMetricCo2,
                   colorSuccess,
                 ),
                 _divider(),
                 _buildMetricItem(
                   vehicle.metrics.ch4Kg.toStringAsFixed(1),
-                  'CH₄',
-                  '(g)',
+                  l10n.adminMetricCh4,
                   colorInfo,
                 ),
                 _divider(),
                 _buildMetricItem(
                   vehicle.metrics.n2oKg.toStringAsFixed(2),
-                  'N₂O',
-                  '(g)',
+                  l10n.adminMetricN2o,
                   kPrimaryColor,
                 ),
                 _divider(),
                 _buildMetricItem(
                   vehicle.metrics.distanceKm.toStringAsFixed(2),
-                  'Jarak',
-                  '(Km)',
+                  l10n.adminMetricDistanceKm,
                   colorWarning,
                 ),
                 _divider(),
                 _buildMetricItem(
-                  vehicle.fuelType,
-                  '',
-                  'Jenis BBM',
-                  colorWarning,
+                  _fuelTypeLabel(l10n, vehicle.fuelType),
+                  l10n.adminFuelTypeLabel,
+                  UserColors.textPrimary,
+                  isCount: true,
                 ),
                 _divider(),
                 _buildMetricItem(
                   vehicle.metrics.tripCount.toString(),
-                  '',
-                  'Perjalanan',
-                  colorWarning,
+                  l10n.adminMetricTripCount,
+                  UserColors.textPrimary,
+                  isCount: true,
                 ),
               ],
             ),
@@ -212,13 +223,14 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
     );
   }
 
-  Widget _buildItemStatusDropdown(Color activeGreen, Color inactiveRed) {
+  Widget _buildItemStatusDropdown(
+      AppLocalizations l10n, Color activeGreen, Color inactiveRed) {
     final isActive = vehicle.status == 'aktif';
 
     Color bgColor =
         isActive ? activeGreen.withOpacity(0.1) : inactiveRed.withOpacity(0.1);
     Color textColor = isActive ? activeGreen : inactiveRed;
-    String text = isActive ? 'aktif' : 'non-aktif';
+    String text = isActive ? l10n.adminStatusActive : l10n.adminStatusInactive;
 
     return PopupMenuButton<bool>(
       initialValue: isActive,
@@ -226,13 +238,13 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
       itemBuilder: (context) => [
         PopupMenuItem(
             value: true,
-            child: Text('Aktif',
+            child: Text(l10n.adminStatusActive,
                 style: TextStyle(
                     color: activeGreen, fontWeight: FontWeight.bold))),
         PopupMenuItem(
             value: false,
             child: FittedBox(
-              child: Text('Non-aktif',
+              child: Text(l10n.adminStatusInactive,
                   style: TextStyle(
                       color: inactiveRed, fontWeight: FontWeight.bold)),
             )),
@@ -247,9 +259,7 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
           mainAxisSize: MainAxisSize.min,
           children: [
             FittedBox(
-              child: Text(
-                  '${text.substring(0, 1).toUpperCase()}'
-                  '${text.substring(1)}',
+              child: Text(text,
                   style: TextStyle(
                       color: textColor,
                       fontWeight: FontWeight.bold,
@@ -272,48 +282,45 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
     );
   }
 
-  Widget _buildMetricItem(
-      String value, String label, String metric, Color valueColor) {
+  // Font size & posisi (nilai di atas, label di bawah) disamakan dengan
+  // UserListItemWidget._buildMetricItem.
+  Widget _buildMetricItem(String value, String label, Color valueColor,
+      {bool isCount = false}) {
     return Column(
       children: [
-        Row(
-          children: [
-            Text(
-              '$label ',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: valueColor,
-              ),
-            ),
-            Text(
-              metric,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: UserColors.textPrimary,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
         Text(
           value,
           style: TextStyle(
+            color: valueColor,
             fontWeight: FontWeight.bold,
-            fontSize: 14,
-            color: UserColors.textPrimary,
+            fontSize: isCount ? 15 : 17,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          label,
+          style: TextStyle(
+            color: UserColors.textSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ],
     );
   }
 
+  String _fuelTypeLabel(AppLocalizations l10n, String value) => switch (value) {
+        'Bensin' => l10n.adminFuelGasoline,
+        'Solar' => l10n.adminFuelDiesel,
+        _ => value,
+      };
+
   _showConfirmationDialog({required BuildContext context}) {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (_) => ConfirmationDialogWidget(
-          content: 'Anda yakin ingin kendaraan user ini?',
+          content: l10n.adminConfirmDeleteVehicle,
           onConfirm: () {
             context.pop();
 

@@ -86,8 +86,7 @@ class _RoutePreviewMapState extends State<RoutePreviewMap> {
   Future<List<RoutePointEntity>> _fetchRoutedPath(
     List<RoutePointEntity> waypoints,
   ) async {
-    final waypointsParam =
-        waypoints.map((p) => '${p.lat},${p.lng}').join('|');
+    final waypointsParam = waypoints.map((p) => '${p.lat},${p.lng}').join('|');
 
     final response = await Dio().get<Map<String, dynamic>>(
       'https://api.geoapify.com/v1/routing',

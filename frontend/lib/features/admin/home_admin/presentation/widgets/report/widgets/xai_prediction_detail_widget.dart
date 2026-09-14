@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../../../../../imports.dart';
 import '../../../../domain/models/ai_report_model.dart';
 import '../report_colors.dart';
 
@@ -14,16 +14,15 @@ class XaiPredictionDetailWidget extends StatefulWidget {
 class _XaiPredictionDetailWidgetState extends State<XaiPredictionDetailWidget> {
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final textPrimary = ReportColors.textPrimary;
     final trackBg = ReportColors.chipBg;
 
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Segmented Control (Tabs)
-          /*
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Segmented Control (Tabs)
+        /*
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
@@ -44,68 +43,67 @@ class _XaiPredictionDetailWidgetState extends State<XaiPredictionDetailWidget> {
           const SizedBox(height: 24),
           */
 
-          // --- Section Kendaraan Bensin ---
-          Text(
-            "Tipe BBM: Bensin",
-            style: TextStyle(
-              color: textPrimary,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
+        // --- Section Kendaraan Bensin ---
+        Text(
+          l10n.adminFuelTypeBensin,
+          style: TextStyle(
+            color: textPrimary,
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
           ),
-          const SizedBox(height: 16),
-          ...widget.data.xaiBensin.map((f) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _buildFactorRow(f.feature, f.impact,
-                    const Color(0xFF10B981), textPrimary, trackBg),
-              )),
+        ),
+        const SizedBox(height: 16),
+        ...widget.data.xaiBensin.map((f) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _buildFactorRow(f.feature, f.impact,
+                  const Color(0xFF10B981), textPrimary, trackBg),
+            )),
 
-          const SizedBox(height: 32),
+        const SizedBox(height: 32),
 
-          // --- Section Kendaraan Diesel ---
-          Text(
-            "Tipe BBM: Diesel",
-            style: TextStyle(
-              color: textPrimary,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
+        // --- Section Kendaraan Diesel ---
+        Text(
+          l10n.adminFuelTypeDiesel,
+          style: TextStyle(
+            color: textPrimary,
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
           ),
-          const SizedBox(height: 16),
-          ...widget.data.xaiDiesel.map((f) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _buildFactorRow(f.feature, f.impact,
-                    const Color(0xFF10B981), textPrimary, trackBg),
-              )),
+        ),
+        const SizedBox(height: 16),
+        ...widget.data.xaiDiesel.map((f) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _buildFactorRow(f.feature, f.impact,
+                  const Color(0xFF10B981), textPrimary, trackBg),
+            )),
 
-          const SizedBox(height: 24),
+        const SizedBox(height: 24),
 
-          // Footer Link
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-            decoration: BoxDecoration(
-              color: ReportColors.iconBg(
-                  const Color(0xFF4F46E5), const Color(0xFFF8F9FB)),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Row(
-              children: [
-                Icon(Icons.description_outlined,
-                    size: 18, color: Color(0xFF4F46E5)),
-                SizedBox(width: 12),
-                Text(
-                  "Lihat analisis SHAP Value",
-                  style: TextStyle(
-                    color: Color(0xFF4F46E5),
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                  ),
+        // Footer Link
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+          decoration: BoxDecoration(
+            color: ReportColors.iconBg(
+                const Color(0xFF4F46E5), const Color(0xFFF8F9FB)),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.description_outlined,
+                  size: 18, color: Color(0xFF4F46E5)),
+              const SizedBox(width: 12),
+              Text(
+                l10n.adminViewShapAnalysis,
+                style: const TextStyle(
+                  color: Color(0xFF4F46E5),
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

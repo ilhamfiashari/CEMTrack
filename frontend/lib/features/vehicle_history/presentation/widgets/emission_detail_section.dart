@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/vehicle_history_summary_entity.dart';
 
 class EmissionDetailSection extends StatelessWidget {
@@ -12,6 +13,7 @@ class EmissionDetailSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final total =
         emissions.co2.value + emissions.ch4.value + emissions.n2o.value;
 
@@ -49,7 +51,7 @@ class EmissionDetailSection extends StatelessWidget {
                   size: 18, color: Color(0xFF2336D6)),
               const SizedBox(width: 8),
               Text(
-                'Rincian Emisi',
+                l10n.vehicleEmissionDetailTitle,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -60,7 +62,7 @@ class EmissionDetailSection extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Rata-rata harian berdasarkan periode yang dipilih',
+            l10n.vehicleEmissionDetailSubtitle,
             style: TextStyle(
               fontSize: 12,
               color: greyColor,
@@ -68,25 +70,25 @@ class EmissionDetailSection extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           _buildItem(
-            title: 'Karbon Dioksida (CO₂)',
+            title: l10n.vehicleCo2FullLabel,
             value:
-                '${emissions.co2.value.toStringAsFixed(2)} ${emissions.co2.unit}/hari',
+                '${emissions.co2.value.toStringAsFixed(2)} ${emissions.co2.unit}/${l10n.perDaySuffix}',
             percentage: co2Percent,
             color: const Color(0xFF4CAF50),
           ),
           const SizedBox(height: 20),
           _buildItem(
-            title: 'Metana (CH₄)',
+            title: l10n.vehicleCh4FullLabel,
             value:
-                '${emissions.ch4.value.toStringAsFixed(4)} ${emissions.ch4.unit}/hari',
+                '${emissions.ch4.value.toStringAsFixed(4)} ${emissions.ch4.unit}/${l10n.perDaySuffix}',
             percentage: ch4Percent,
             color: const Color(0xFF2196F3),
           ),
           const SizedBox(height: 20),
           _buildItem(
-            title: 'Dinitrogen Oksida (N₂O)',
+            title: l10n.vehicleN2oFullLabel,
             value:
-                '${emissions.n2o.value.toStringAsFixed(4)} ${emissions.n2o.unit}/hari',
+                '${emissions.n2o.value.toStringAsFixed(4)} ${emissions.n2o.unit}/${l10n.perDaySuffix}',
             percentage: n2oPercent,
             color: const Color(0xFF7E57C2),
           ),

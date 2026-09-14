@@ -18,15 +18,13 @@ class CreateEcoTipParams {
   });
 }
 
-class CreateEcoTipUseCase
-    implements UseCase<EcoTipEntity, CreateEcoTipParams> {
+class CreateEcoTipUseCase implements UseCase<EcoTipEntity, CreateEcoTipParams> {
   final EcoTipRepository repository;
 
   CreateEcoTipUseCase(this.repository);
 
   @override
-  Future<Either<Failure, EcoTipEntity>> call(
-      CreateEcoTipParams params) async {
+  Future<Either<Failure, EcoTipEntity>> call(CreateEcoTipParams params) async {
     return await repository.createTip(
       title: params.title,
       description: params.description,

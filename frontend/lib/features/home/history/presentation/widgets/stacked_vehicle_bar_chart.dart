@@ -17,7 +17,11 @@ class StackedVehicleBarChart extends StatefulWidget {
   final List<List<dynamic>> weeksData;
   final List<String> label;
   final String unit;
-  final String emptyMessage;
+
+  /// Null berarti pakai teks default terjemahan (l10n.statisticsNoData) -
+  /// dibiarkan bisa di-override eksplisit untuk pemakaian di luar konteks
+  /// ini yang butuh pesan lain.
+  final String? emptyMessage;
 
   const StackedVehicleBarChart({
     super.key,
@@ -26,7 +30,7 @@ class StackedVehicleBarChart extends StatefulWidget {
     required this.weeksData,
     required this.label,
     this.unit = 'g',
-    this.emptyMessage = 'Tidak ada data',
+    this.emptyMessage,
   });
 
   static const List<Color> defaultPalette = [
@@ -38,8 +42,7 @@ class StackedVehicleBarChart extends StatefulWidget {
   ];
 
   @override
-  State<StackedVehicleBarChart> createState() =>
-      _StackedVehicleBarChartState();
+  State<StackedVehicleBarChart> createState() => _StackedVehicleBarChartState();
 }
 
 class _StackedVehicleBarChartState extends State<StackedVehicleBarChart> {
@@ -62,6 +65,7 @@ class _StackedVehicleBarChartState extends State<StackedVehicleBarChart> {
     const double chartHeight =
         150.0; // Hanya digunakan sebagai acuan tinggi maksimum batang
 
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
     final greyColor = isDark ? Colors.white60 : Colors.grey.shade600;
@@ -73,7 +77,7 @@ class _StackedVehicleBarChartState extends State<StackedVehicleBarChart> {
         height: chartHeight,
         child: Center(
           child: Text(
-            widget.emptyMessage,
+            widget.emptyMessage ?? l10n.statisticsNoData,
             style: TextStyle(fontSize: 15, color: greyColor),
           ),
         ),
@@ -289,7 +293,8 @@ class _StackedVehicleBarChartState extends State<StackedVehicleBarChart> {
                 double.tryParse(values[index].toString()) ?? 0.0;
             final label = index < widget.vehicleNames.length
                 ? widget.vehicleNames[index]
-                : 'Kendaraan ${index + 1}';
+                : AppLocalizations.of(context)!
+                    .statisticsVehicleFallback(index + 1);
             final color = index < StackedVehicleBarChart.defaultPalette.length
                 ? StackedVehicleBarChart.defaultPalette[index]
                 : Colors.grey;

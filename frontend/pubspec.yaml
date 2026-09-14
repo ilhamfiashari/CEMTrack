@@ -101,6 +101,11 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Menjalankan flutter gen-l10n (konfigurasi di l10n.yaml) untuk
+  # menghasilkan kelas AppLocalizations dari lib/l10n/app_id.arb (bahasa
+  # utama/template) dan lib/l10n/app_en.arb (Inggris).
+  generate: true
+
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/images/

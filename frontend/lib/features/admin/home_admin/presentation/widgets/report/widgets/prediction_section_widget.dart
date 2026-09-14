@@ -17,7 +17,8 @@ class PredictionSectionWidget extends StatelessWidget {
         isDark ? Colors.grey.shade400 : const Color(0xFF64748B);
     final chipBg = isDark ? Colors.white10 : const Color(0xFFF1F5F9);
     final gridLine = isDark ? Colors.white12 : const Color(0xFFF1F5F9);
-    final summaryCardBg = isDark ? Colors.white.withAlpha(15) : const Color(0xFFF8F9FB);
+    final summaryCardBg =
+        isDark ? Colors.white.withAlpha(15) : const Color(0xFFF8F9FB);
     final summaryCardBorder = isDark ? Colors.white12 : const Color(0xFFF1F5F9);
 
     return Container(
@@ -216,9 +217,7 @@ class PredictionSectionWidget extends StatelessWidget {
             Text(
               title,
               style: TextStyle(
-                  color: labelColor,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold),
+                  color: labelColor, fontSize: 10, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(

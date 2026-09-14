@@ -3,12 +3,18 @@
 import 'package:smart_emission_tracker/imports.dart';
 
 import '../../../shared/data/model/question_model.dart';
+import '../home_admin/presentation/widgets/settings/admin_content_popup.dart';
+import 'presentation/add/add_question_screen.dart';
 import 'presentation/bloc/question_bloc.dart';
 import 'presentation/bloc/question_event.dart';
 import 'presentation/bloc/question_state.dart';
 
 class QuestionScreen extends StatefulWidget {
-  const QuestionScreen({super.key});
+  /// True kalau dibuka sebagai popup dari kartu "Kelola Konten Aplikasi" -
+  /// menyembunyikan bottomNavigationBar bawaan layar ini.
+  final bool embedded;
+
+  const QuestionScreen({super.key, this.embedded = false});
 
   @override
   State<QuestionScreen> createState() => _QuestionScreenState();
@@ -27,6 +33,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
 
@@ -39,7 +46,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Edit Bantuan & FAQ',
+          l10n.adminEditFaqTitle,
           style: TextStyle(
             color: textColor,
             fontSize: 18,
@@ -47,36 +54,42 @@ class _QuestionScreenState extends State<QuestionScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 4,
-        selectedItemColor: kPrimaryColor,
-        unselectedItemColor: Colors.grey,
-        type: BottomNavigationBarType.fixed,
-        selectedFontSize: 10,
-        unselectedFontSize: 10,
-        iconSize: 22,
-        onTap: (index) {
-          if (index == 4) {
-            // Sudah di alur Profile (layar ini dibuka dari situ) - cukup
-            // kembali ke layar Profile, tidak perlu buat instance baru.
-            context.pop();
-            return;
-          }
-          context.go(Routes.adminHome, extra: index);
-        },
-        items: const [
-          BottomNavigationBarItem(
-              icon: Icon(Icons.grid_view), label: 'Dashboard'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline), label: 'User'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.directions_car_outlined), label: 'Kendaraan'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.assignment_outlined), label: 'Laporan'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.account_circle_outlined), label: 'Profile'),
-        ],
-      ),
+      bottomNavigationBar: widget.embedded
+          ? null
+          : BottomNavigationBar(
+              currentIndex: 4,
+              selectedItemColor: kPrimaryColor,
+              unselectedItemColor: Colors.grey,
+              type: BottomNavigationBarType.fixed,
+              selectedFontSize: 10,
+              unselectedFontSize: 10,
+              iconSize: 22,
+              onTap: (index) {
+                if (index == 4) {
+                  // Sudah di alur Profile (layar ini dibuka dari situ) -
+                  // cukup kembali ke layar Profile, tidak perlu buat
+                  // instance baru.
+                  context.pop();
+                  return;
+                }
+                context.go(Routes.adminHome, extra: index);
+              },
+              items: [
+                const BottomNavigationBarItem(
+                    icon: Icon(Icons.grid_view), label: 'Dashboard'),
+                const BottomNavigationBarItem(
+                    icon: Icon(Icons.person_outline), label: 'User'),
+                BottomNavigationBarItem(
+                    icon: const Icon(Icons.directions_car_outlined),
+                    label: l10n.navKendaraanShort),
+                BottomNavigationBarItem(
+                    icon: const Icon(Icons.assignment_outlined),
+                    label: l10n.adminBottomNavLaporan),
+                BottomNavigationBarItem(
+                    icon: const Icon(Icons.account_circle_outlined),
+                    label: l10n.navProfileShort),
+              ],
+            ),
       body: SafeArea(
         child: BlocConsumer<QuestionBloc, QuestionState>(
           listener: (context, state) {
@@ -113,10 +126,10 @@ class _QuestionScreenState extends State<QuestionScreen> {
                     header: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildHeaderBanner(),
+                        _buildHeaderBanner(l10n),
                         const SizedBox(height: 24),
                         Text(
-                          'Daftar FAQ',
+                          l10n.adminFaqListTitle,
                           style: TextStyle(
                             color: textColor,
                             fontSize: 14,
@@ -166,7 +179,13 @@ class _QuestionScreenState extends State<QuestionScreen> {
                     height: 52,
                     child: OutlinedButton(
                       onPressed: () {
-                        context.push(Routes.addQuestions).then(
+                        AdminContentPopup.show<bool>(
+                          context,
+                          BlocProvider<QuestionBloc>(
+                            create: (_) => sl(),
+                            child: const AddQuestionScreen(embedded: true),
+                          ),
+                        ).then(
                           (value) {
                             if (value != null && context.mounted) {
                               context.read<QuestionBloc>().add(
@@ -183,18 +202,18 @@ class _QuestionScreenState extends State<QuestionScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.add,
                             color: Color(0xFF4C35F5),
                             size: 20,
                           ),
-                          SizedBox(width: 8),
+                          const SizedBox(width: 8),
                           Text(
-                            'Tambah FAQ Baru',
-                            style: TextStyle(
+                            l10n.adminAddFaqNew,
+                            style: const TextStyle(
                               color: Color(0xFF4C35F5),
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -213,7 +232,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
     );
   }
 
-  Widget _buildHeaderBanner() {
+  Widget _buildHeaderBanner(AppLocalizations l10n) {
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
 
@@ -251,7 +270,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Kelola pertanyaan & jawaban',
+                  l10n.adminManageFaqBannerTitle,
                   style: TextStyle(
                     color: textColor,
                     fontSize: 14,
@@ -260,7 +279,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Tambah, ubah, atau hapus FAQ yang\nsering ditanyakan pengguna.',
+                  l10n.adminManageFaqBannerDesc,
                   style: TextStyle(
                     color: isDark ? Colors.white60 : const Color(0xFF8391A1),
                     fontSize: 12,
@@ -280,6 +299,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
     required int index,
     required QuestionData faq,
   }) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
     final greyColor = isDark ? Colors.white60 : const Color(0xFF8391A1);
@@ -304,20 +324,20 @@ class _QuestionScreenState extends State<QuestionScreen> {
         return await showDialog<bool>(
               context: context,
               builder: (dialogContext) => AlertDialog(
-                title: const Text('Hapus FAQ'),
-                content: const Text(
-                  'Apakah Anda yakin ingin menghapus FAQ ini?',
+                title: Text(l10n.adminDeleteFaqTitle),
+                content: Text(
+                  l10n.adminDeleteFaqConfirmContent,
                 ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(dialogContext).pop(false),
-                    child: const Text('Batal'),
+                    child: Text(l10n.profileCancelButton),
                   ),
                   TextButton(
                     onPressed: () => Navigator.of(dialogContext).pop(true),
-                    child: const Text(
-                      'Hapus',
-                      style: TextStyle(color: colorDanger),
+                    child: Text(
+                      l10n.vehiclesDeleteButton,
+                      style: const TextStyle(color: colorDanger),
                     ),
                   ),
                 ],
@@ -335,7 +355,13 @@ class _QuestionScreenState extends State<QuestionScreen> {
       },
       child: GestureDetector(
         onTap: () async {
-          final value = await context.push(Routes.editQuestions, extra: faq);
+          final value = await AdminContentPopup.show<bool>(
+            context,
+            BlocProvider<QuestionBloc>(
+              create: (_) => sl(),
+              child: AddQuestionScreen(embedded: true, question: faq),
+            ),
+          );
           if (value != null && mounted) {
             context.read<QuestionBloc>().add(
                   const QuestionEvent.started(),

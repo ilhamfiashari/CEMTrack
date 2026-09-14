@@ -19,6 +19,7 @@ class LoginLogsBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocProvider(
       create: (context) => sl<UserLoginLogsBloc>()
         ..add(UserLoginLogsEvent.fetch(userId: userId)),
@@ -56,7 +57,7 @@ class LoginLogsBottomSheet extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Riwayat Login - $userName',
+                          l10n.adminLoginHistoryFor(userName),
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -88,7 +89,7 @@ class LoginLogsBottomSheet extends StatelessWidget {
                         if (state.page.items.isEmpty) {
                           return Center(
                             child: Text(
-                              'Belum ada riwayat login.',
+                              l10n.adminNoLoginHistory,
                               style: TextStyle(
                                   fontSize: 13,
                                   color: UserColors.textSecondary),
@@ -175,7 +176,8 @@ class LoginLogsBottomSheet extends StatelessWidget {
                                     icon: const Icon(Icons.chevron_left),
                                   ),
                                   Text(
-                                    'Halaman ${page.currentPage}/${page.lastPage}',
+                                    l10n.adminPageOfShort(
+                                        page.currentPage, page.lastPage),
                                     style: TextStyle(
                                         fontSize: 12,
                                         color: UserColors.textSecondary),

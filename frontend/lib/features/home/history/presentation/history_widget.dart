@@ -45,7 +45,8 @@ class _HistoryWidgetState extends State<HistoryWidget> {
           if (state.isDeleteSuccess) {
             CommonUtils.showSnackbar(
               context: context,
-              content: 'Kendaraan berhasil di hapus',
+              content:
+                  AppLocalizations.of(context)!.historyDeleteVehicleSuccess,
             );
 
             context.read<HistoryBloc>().add(
@@ -89,9 +90,8 @@ class _HistoryWidgetState extends State<HistoryWidget> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppHeaderBar(
-                      title: 'Riwayat Perjalanan',
-                      subtitle:
-                          'Lihat daftar perjalanan, detail rute, dan ringkasan emisi kendaraan Anda.',
+                      title: AppLocalizations.of(context)!.historyTitle,
+                      subtitle: AppLocalizations.of(context)!.historySubtitle,
                       totalTrips:
                           state.recap?.weeklyStats?.totalTrips.value.toInt(),
                       vehicleCount: state.recap?.vehicles.length,

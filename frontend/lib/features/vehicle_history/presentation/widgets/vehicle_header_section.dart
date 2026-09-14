@@ -14,8 +14,15 @@ class VehicleHeaderSection extends StatelessWidget {
     required this.onPressedChange,
   });
 
+  String _fuelTypeLabel(AppLocalizations l10n, String value) => switch (value) {
+        'Bensin' => l10n.adminFuelGasoline,
+        'Solar' => l10n.vehicleFuelSolarLabel,
+        _ => value,
+      };
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF111827);
     final greyColor = isDark ? Colors.white60 : const Color(0xFF6B7280);
@@ -72,7 +79,7 @@ class VehicleHeaderSection extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        vehicle.fuelType,
+                        _fuelTypeLabel(l10n, vehicle.fuelType),
                         style: styleTextPrimary(fontSize: 10),
                       ),
                     )
@@ -100,9 +107,9 @@ class VehicleHeaderSection extends StatelessWidget {
                   Icons.swap_horiz_rounded,
                   size: 18,
                 ),
-                label: const Text(
-                  'Ganti',
-                  style: TextStyle(
+                label: Text(
+                  l10n.vehicleChangeButton,
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -131,7 +138,9 @@ class VehicleHeaderSection extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  vehicle.status == 'aktif' ? 'Aktif' : 'Nonaktif',
+                  vehicle.status == 'aktif'
+                      ? l10n.adminStatusActive
+                      : l10n.adminStatusInactive,
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,

@@ -1,5 +1,6 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/services.dart';
+import 'package:smart_emission_tracker/core/utils/form_validators.dart';
 import 'package:smart_emission_tracker/core/utils/image_file_validator.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/data/models/add_vehicle_request_model.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/bloc/add_vehicle_bloc.dart';
@@ -65,6 +66,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
     final borderColor = isDark ? Colors.white24 : Colors.grey.shade300;
@@ -88,7 +90,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
             if (state.isAddSuccess) {
               CommonUtils.showSnackbar(
                 context: context,
-                content: 'Kendaraan berhasil ditambahkan',
+                content: l10n.vehicleAddSuccessMessage,
               );
 
               context.pop(true);
@@ -97,7 +99,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
             if (state.isEditSuccess) {
               CommonUtils.showSnackbar(
                 context: context,
-                content: 'Kendaraan berhasil diubah',
+                content: l10n.vehicleEditSuccessMessage,
               );
 
               context.pop(true);
@@ -128,13 +130,13 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            'Kelola Kendaraan',
+                            l10n.vehicleManageFormTitle,
                             style: styleTextWhite(
                                 fontSize: 20, weight: FontWeight.bold),
                           ),
                           const SizedBox(height: 4, width: double.infinity),
                           Text(
-                            'Tambahkan informasi kendaraan anda',
+                            l10n.vehicleManageFormSubtitle,
                             style: styleTextWhite(),
                             textAlign: TextAlign.center,
                           ),
@@ -156,9 +158,8 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                           children: [
                             SectionWidget(
                               no: 1,
-                              title: 'Foto Kendaraan',
-                              subtitle:
-                                  'Upload foto kendaraan untuk indentifikasi',
+                              title: l10n.vehiclePhotoSectionTitle,
+                              subtitle: l10n.vehiclePhotoSectionSubtitle,
                               children: DottedBorder(
                                 options: RoundedRectDottedBorderOptions(
                                     radius: const Radius.circular(12),
@@ -218,7 +219,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                                 ),
                                               ),
                                               Text(
-                                                'Upload Foto Kendaraan',
+                                                l10n.vehicleUploadPhotoLabel,
                                                 style: styleTextPrimary(
                                                   weight: FontWeight.bold,
                                                 ),
@@ -226,7 +227,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                               ),
                                               const SizedBox(height: 4),
                                               Text(
-                                                'JPG, PNG (maks. 1MB)',
+                                                l10n.vehiclePhotoFormatHintMax,
                                                 style:
                                                     styleTextGrey(fontSize: 12),
                                               ),
@@ -278,25 +279,20 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                             const SizedBox(height: 16),
                             SectionWidget(
                               no: 2,
-                              title: 'Nama Kendaraan',
-                              subtitle: 'Nama Kendaraan Anda',
+                              title: l10n.vehicleNameSectionTitle,
+                              subtitle: l10n.vehicleNameSectionSubtitle,
                               children: TextFormField(
                                 controller: _nameCtr,
                                 style: TextStyle(color: textColor),
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return 'field ini harus diisi';
-                                  }
-
-                                  return null;
-                                },
+                                validator: (value) =>
+                                    FormValidators.required(l10n, value),
                                 decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   contentPadding: const EdgeInsets.all(12),
                                   isDense: true,
-                                  hintText: 'Masukan Nama Kendaraan',
+                                  hintText: l10n.vehicleNameHint,
                                   hintStyle: styleTextGrey(fontSize: 12),
                                 ),
                                 onChanged: (value) {
@@ -307,25 +303,33 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                             const SizedBox(height: 16),
                             SectionWidget(
                               no: 3,
-                              title: 'Jenis Bahan Bakar',
-                              subtitle:
-                                  'Pilih jenis bahan bakar yang digunakan kendaraan anda',
+                              title: l10n.vehicleFuelSectionTitle,
+                              subtitle: l10n.vehicleFuelSectionSubtitle,
                               children: Row(
                                 children: [
-                                  ...['Bensin', 'Solar (Diesel)'].map(
-                                    (e) => Expanded(
+                                  ...[
+                                    (
+                                      id: 'Bensin',
+                                      label: l10n.adminFuelGasoline
+                                    ),
+                                    (
+                                      id: 'Solar',
+                                      label: l10n.vehicleFuelSolarLabel
+                                    ),
+                                  ].map(
+                                    (option) => Expanded(
                                       child: Container(
                                         margin: const EdgeInsets.symmetric(
                                             horizontal: 4),
                                         decoration: BoxDecoration(
                                           border: Border.all(
-                                            color: _selectedFuel == e
+                                            color: _selectedFuel == option.id
                                                 ? kSecondaryColor
                                                 : borderColor,
                                           ),
                                           borderRadius:
                                               BorderRadius.circular(16),
-                                          color: _selectedFuel == e
+                                          color: _selectedFuel == option.id
                                               ? kSecondaryColor.withAlpha(25)
                                               : (isDark
                                                   ? const Color(0xFF14162A)
@@ -341,11 +345,9 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                             }
                                           },
                                           child: RadioListTile(
-                                            value: e.contains('Solar')
-                                                ? 'Solar'
-                                                : 'Bensin',
+                                            value: option.id,
                                             title: Text(
-                                              e,
+                                              option.label,
                                               style:
                                                   TextStyle(color: textColor),
                                             ),
@@ -360,9 +362,8 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                             const SizedBox(height: 16),
                             SectionWidget(
                               no: 4,
-                              title: 'Tahun Pembuatan',
-                              subtitle:
-                                  'Tahun pembuatan mempengaruhi tingkat emisi',
+                              title: l10n.adminVehicleYearTitle,
+                              subtitle: l10n.adminVehicleYearSubtitle,
                               children: Container(
                                 width: double.infinity,
                                 padding: const EdgeInsets.symmetric(
@@ -394,7 +395,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                               ? const Color(0xFF14162A)
                                               : null,
                                           hint: Text(
-                                            'Pilih Tahun Pembuatan',
+                                            l10n.vehicleYearHint,
                                             style: styleTextGrey(),
                                           ),
                                           items: [
@@ -430,9 +431,8 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                             const SizedBox(height: 16),
                             SectionWidget(
                               no: 5,
-                              title: 'Kapasitas Mesin',
-                              subtitle:
-                                  'Kapasitas mesin berpengaruh pada emisi gas buang',
+                              title: l10n.vehicleEngineSectionTitle,
+                              subtitle: l10n.vehicleEngineSectionSubtitle,
                               children: TextFormField(
                                 controller: _ccCtr,
                                 keyboardType: TextInputType.number,
@@ -448,14 +448,15 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                 style: TextStyle(color: textColor),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
-                                    return 'field ini harus diisi';
+                                    return l10n.validatorRequiredField(
+                                        l10n.validatorThisField);
                                   }
                                   final cc = int.tryParse(value);
                                   if (cc == null) {
-                                    return 'hanya boleh menerima angka';
+                                    return l10n.vehicleEngineNotNumberError;
                                   }
                                   if (cc <= 0 || cc > 10000) {
-                                    return 'Kapasitas mesin tidak wajar (1-10000 cc)';
+                                    return l10n.vehicleEngineRangeError;
                                   }
                                   return null;
                                 },
@@ -469,7 +470,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                   ),
                                   contentPadding: const EdgeInsets.all(12),
                                   isDense: true,
-                                  hintText: 'Masukan Kapasitas Mesin',
+                                  hintText: l10n.vehicleEngineHint,
                                   hintStyle: styleTextGrey(fontSize: 12),
                                 ),
                                 onChanged: (value) {
@@ -480,25 +481,35 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                             const SizedBox(height: 16),
                             SectionWidget(
                               no: 6,
-                              title: 'Status Kendaraan',
-                              subtitle:
-                                  'Tentuka status aktif kendaraan untuk pengukuran emisi',
+                              title: l10n.vehicleStatusSectionTitle,
+                              subtitle: l10n.vehicleStatusSectionSubtitle,
                               children: Row(
                                 children: [
-                                  ...['Aktif', 'Non aktif'].map(
-                                    (e) => Expanded(
+                                  ...[
+                                    (
+                                      id: 'Aktif',
+                                      label: l10n.adminStatusActive,
+                                      subtitle: l10n.vehicleStatusInUse,
+                                    ),
+                                    (
+                                      id: 'Nonaktif',
+                                      label: l10n.adminStatusInactive,
+                                      subtitle: l10n.vehicleStatusNotInUse,
+                                    ),
+                                  ].map(
+                                    (option) => Expanded(
                                       child: Container(
                                         margin: const EdgeInsets.symmetric(
                                             horizontal: 4),
                                         decoration: BoxDecoration(
                                           border: Border.all(
-                                            color: _selectedActive == e
+                                            color: _selectedActive == option.id
                                                 ? kSecondaryColor
                                                 : borderColor,
                                           ),
                                           borderRadius:
                                               BorderRadius.circular(16),
-                                          color: _selectedActive == e
+                                          color: _selectedActive == option.id
                                               ? kSecondaryColor.withAlpha(25)
                                               : (isDark
                                                   ? const Color(0xFF14162A)
@@ -514,16 +525,14 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                             }
                                           },
                                           child: RadioListTile(
-                                            value: e,
+                                            value: option.id,
                                             title: Text(
-                                              e,
+                                              option.label,
                                               style:
                                                   TextStyle(color: textColor),
                                             ),
                                             subtitle: Text(
-                                              e == 'Aktif'
-                                                  ? 'Digunakan'
-                                                  : 'Tidak digunakan',
+                                              option.subtitle,
                                               style: TextStyle(
                                                   fontSize: 10,
                                                   color: textColor),
@@ -539,9 +548,8 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                             const SizedBox(height: 16),
                             SectionWidget(
                               no: 7,
-                              title: 'Plat Kendaraan',
-                              subtitle:
-                                  'Masukan plat kendaraan untuk memudahkan identifikasi kendaraan',
+                              title: l10n.vehiclePlateSectionTitle,
+                              subtitle: l10n.vehiclePlateSectionSubtitle,
                               children: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -567,8 +575,9 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                               style: styleTextPrimary(
                                                   fontSize: 11),
                                               children: [
-                                                const TextSpan(
-                                                  text: 'Contoh format: ',
+                                                TextSpan(
+                                                  text: l10n
+                                                      .vehiclePlateFormatExamplePrefix,
                                                 ),
                                                 TextSpan(
                                                   text: 'B1234XYZ',
@@ -577,10 +586,9 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                                     weight: FontWeight.bold,
                                                   ),
                                                 ),
-                                                const TextSpan(
-                                                  text: ' (huruf wilayah, '
-                                                      'angka, huruf sub '
-                                                      'wilayah)',
+                                                TextSpan(
+                                                  text: l10n
+                                                      .vehiclePlateFormatExampleSuffix,
                                                 ),
                                               ],
                                             ),
@@ -595,16 +603,15 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                     validator: (value) {
                                       if (value == null ||
                                           value.trim().isEmpty) {
-                                        return 'field ini harus diisi';
+                                        return l10n.validatorRequiredField(
+                                            l10n.validatorThisField);
                                       }
 
                                       final normalized = _normalizePlate(value);
 
                                       if (!_plateFormatRegex
                                           .hasMatch(normalized)) {
-                                        return 'Format plat tidak sesuai. Gunakan '
-                                            '1-2 huruf wilayah, 1-4 angka, lalu '
-                                            '1-4 huruf sub wilayah (contoh: B1234ABC)';
+                                        return l10n.vehiclePlateFormatError;
                                       }
 
                                       final isDuplicate = state.vehicles.any(
@@ -615,8 +622,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                       );
 
                                       if (isDuplicate) {
-                                        return 'Plat nomor ini sudah terdaftar '
-                                            'sebelumnya';
+                                        return l10n.vehiclePlateDuplicateError;
                                       }
 
                                       return null;
@@ -631,8 +637,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                       ),
                                       contentPadding: const EdgeInsets.all(12),
                                       isDense: true,
-                                      hintText:
-                                          'Plat Kendaraan (contoh: B1234ABC)',
+                                      hintText: l10n.vehiclePlateHint,
                                       hintStyle: styleTextGrey(fontSize: 12),
                                     ),
                                     onChanged: (value) {
@@ -652,7 +657,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                 ),
                               ),
                               child: ElevatedButtonWidget(
-                                label: 'Simpan',
+                                label: l10n.profileSaveButton,
                                 isLoading: state.isLoading,
                                 onTap: () {
                                   final hasPhoto = _selectedImage != null ||
@@ -665,7 +670,8 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                                       !hasPhoto) {
                                     CommonUtils.showSnackbar(
                                       context: context,
-                                      content: 'semua field harus diisi',
+                                      content:
+                                          l10n.adminAllFieldsRequiredSnackbar,
                                       bgColor: colorDanger,
                                     );
                                     return;

@@ -1,7 +1,10 @@
 // ignore_for_file: deprecated_member_use
 
 import '../../../../../../imports.dart';
+import '../../../../../trip_detail/presentation/cubit/trip_detail_cubit.dart';
+import '../../../../../trip_detail/presentation/cubit/trip_detail_state.dart';
 import '../../../../../trip_detail/presentation/trip_detail_dialog.dart';
+import '../../../../../trip_detail/presentation/widgets/trip_detail_panel.dart';
 import '../../../domain/models/admin_vehicle_response_model.dart';
 import '../../../domain/models/user_trip_entity.dart';
 import '../../../domain/usecases/get_vehicle_trips_usecase.dart';
@@ -9,8 +12,10 @@ import '../users/user_colors.dart';
 
 /// Detail emisi satu kendaraan, ditampilkan di bawah kartu daftar
 /// kendaraan saat plat nomornya di-tap - pola & gaya sengaja disamakan
-/// dengan detail emisi user (kartu gas, distribusi, statistik, riwayat
-/// perjalanan yang bisa dicari & dipaginasi) supaya konsisten.
+/// dengan detail emisi user (kartu distribusi gas, "Detail Rute", riwayat
+/// perjalanan yang bisa dicari & dipaginasi) supaya konsisten, termasuk
+/// layout 2 kolomnya (lihat [UserEmissionDetailWidget] untuk penjelasan
+/// yang sama persis).
 class VehicleEmissionDetailWidget extends StatefulWidget {
   final VehicleData vehicle;
 
@@ -23,7 +28,7 @@ class VehicleEmissionDetailWidget extends StatefulWidget {
 
 class _VehicleEmissionDetailWidgetState
     extends State<VehicleEmissionDetailWidget> {
-  static const int _pageSize = 10;
+  static const int _pageSize = 5;
 
   bool _isLoading = true;
   String? _errorMessage;
@@ -35,15 +40,20 @@ class _VehicleEmissionDetailWidgetState
   DateTime? _endDate;
   int _currentPage = 0;
 
+  late final TripDetailCubit _tripDetailCubit;
+  int? _selectedTripId;
+
   @override
   void initState() {
     super.initState();
+    _tripDetailCubit = sl<TripDetailCubit>();
     _load();
   }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _tripDetailCubit.close();
     super.dispose();
   }
 
@@ -60,8 +70,23 @@ class _VehicleEmissionDetailWidgetState
       (trips) => setState(() {
         _isLoading = false;
         _trips = trips;
+        if (trips.isNotEmpty) _selectTrip(trips.first.id);
       }),
     );
+  }
+
+  void _selectTrip(int tripId) {
+    setState(() => _selectedTripId = tripId);
+    _tripDetailCubit.fetchDetail(tripId, asAdmin: true);
+  }
+
+  /// Sama persis alasannya dengan
+  /// UserEmissionDetailWidget._selectedTrip - lihat penjelasan di sana.
+  UserTripEntity? get _selectedTrip {
+    for (final trip in _trips) {
+      if (trip.id == _selectedTripId) return trip;
+    }
+    return null;
   }
 
   List<UserTripEntity> get _filteredTrips {
@@ -69,7 +94,8 @@ class _VehicleEmissionDetailWidgetState
 
     return _trips.where((trip) {
       if (_startDate != null || _endDate != null) {
-        final tripDate = trip.date != null ? DateTime.tryParse(trip.date!) : null;
+        final tripDate =
+            trip.date != null ? DateTime.tryParse(trip.date!) : null;
         if (tripDate == null) return false;
 
         if (_startDate != null && tripDate.isBefore(_startDate!)) {
@@ -118,8 +144,7 @@ class _VehicleEmissionDetailWidgetState
 
   @override
   Widget build(BuildContext context) {
-    final metrics = widget.vehicle.metrics;
-
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       margin: const EdgeInsets.only(top: 16),
       padding: const EdgeInsets.all(16),
@@ -128,137 +153,57 @@ class _VehicleEmissionDetailWidgetState
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: UserColors.border),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Detail Emisi Kendaraan',
-            style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
-                color: UserColors.textPrimary),
-          ),
-          const SizedBox(height: 12),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final isNarrow = constraints.maxWidth < 480;
-              final cards = [
-                _buildStatCard('CO₂ (g)', metrics.co2Kg, Icons.cloud_outlined,
-                    UserColors.co2Green),
-                _buildStatCard('CH₄ (g)', metrics.ch4Kg,
-                    Icons.local_fire_department_outlined, UserColors.ch4Blue),
-                _buildStatCard('N₂O (g)', metrics.n2oKg, Icons.eco_outlined,
-                    UserColors.n2oPurple),
-              ];
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isWide = constraints.maxWidth >= 900;
+          final sidePanel = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildDistributionCard(l10n, widget.vehicle.metrics),
+              const SizedBox(height: 12),
+              _buildRouteDetailCard(l10n),
+            ],
+          );
+          final tripsSection = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.adminTripHistoryTitle,
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    color: UserColors.textPrimary),
+              ),
+              const SizedBox(height: 10),
+              _buildTripsSection(l10n),
+            ],
+          );
 
-              if (isNarrow) {
-                return Column(
-                  children: cards
-                      .map((c) => Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: c,
-                          ))
-                      .toList(),
-                );
-              }
-
-              return Row(
-                children: cards
-                    .map((c) => Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 5),
-                            child: c,
-                          ),
-                        ))
-                    .toList(),
-              );
-            },
-          ),
-          const SizedBox(height: 16),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final isNarrow = constraints.maxWidth < 640;
-              final distribution = _buildDistributionCard(metrics);
-              final stats = _buildVehicleStatsCard(metrics);
-
-              if (isNarrow) {
-                return Column(
-                  children: [
-                    distribution,
-                    const SizedBox(height: 12),
-                    stats,
-                  ],
-                );
-              }
-
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: distribution),
-                  const SizedBox(width: 12),
-                  Expanded(child: stats),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Riwayat Emisi Perjalanan',
-            style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
-                color: UserColors.textPrimary),
-          ),
-          const SizedBox(height: 10),
-          _buildTripsSection(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatCard(
-      String label, double valueGram, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: UserColors.cardBg,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: UserColors.border),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: color, size: 18),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
+          if (isWide) {
+            return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label,
-                    style: TextStyle(
-                        fontSize: 12, color: UserColors.textSecondary)),
-                const SizedBox(height: 2),
-                Text(
-                  valueGram.toStringAsFixed(1),
-                  style: TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.bold, color: color),
-                ),
+                Expanded(flex: 2, child: tripsSection),
+                const SizedBox(width: 16),
+                SizedBox(width: 320, child: sidePanel),
               ],
-            ),
-          ),
-        ],
+            );
+          }
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              sidePanel,
+              const SizedBox(height: 16),
+              tripsSection,
+            ],
+          );
+        },
       ),
     );
   }
 
-  Widget _buildDistributionCard(VehicleMetrics metrics) {
+  Widget _buildDistributionCard(AppLocalizations l10n, VehicleMetrics metrics) {
     final total = metrics.co2Kg + metrics.ch4Kg + metrics.n2oKg;
     final items = [
       ('CO₂', metrics.co2Kg, UserColors.co2Green),
@@ -276,8 +221,9 @@ class _VehicleEmissionDetailWidgetState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Distribusi Emisi',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+          Text(l10n.adminEmissionDistribution,
+              style:
+                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
           const SizedBox(height: 16),
           ...items.map((item) {
             final (label, value, color) = item;
@@ -320,37 +266,10 @@ class _VehicleEmissionDetailWidgetState
     );
   }
 
-  Widget _buildVehicleStatsCard(VehicleMetrics metrics) {
-    final avgCo2PerTrip =
-        metrics.tripCount > 0 ? metrics.co2Kg / metrics.tripCount : 0.0;
-
-    final entries = [
-      (
-        'Total Jarak',
-        '${metrics.distanceKm.toStringAsFixed(1)} km',
-        Icons.location_on_outlined,
-        UserColors.distanceOrange
-      ),
-      (
-        'Total Perjalanan',
-        '${metrics.tripCount}',
-        Icons.route_outlined,
-        UserColors.bluePrimary
-      ),
-      (
-        'Jenis BBM',
-        widget.vehicle.fuelType,
-        Icons.local_gas_station_outlined,
-        UserColors.n2oPurple
-      ),
-      (
-        'Rata-rata CO₂/Trip',
-        '${avgCo2PerTrip.toStringAsFixed(1)} g',
-        Icons.eco_outlined,
-        UserColors.activeGreen
-      ),
-    ];
-
+  /// Sama persis polanya dengan
+  /// UserEmissionDetailWidget._buildRouteDetailCard - lihat penjelasan di
+  /// sana.
+  Widget _buildRouteDetailCard(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -361,45 +280,77 @@ class _VehicleEmissionDetailWidgetState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Statistik Kendaraan',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+          Text(l10n.adminVehicleRouteDetailTitle,
+              style:
+                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
           const SizedBox(height: 12),
-          ...entries.map((e) {
-            final (label, value, icon, color) = e;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Row(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: color.withOpacity(0.1),
-                      shape: BoxShape.circle,
+          if (_selectedTripId == null)
+            Text(l10n.adminSelectTripHint,
+                style: TextStyle(color: UserColors.textSecondary, fontSize: 12))
+          else
+            BlocBuilder<TripDetailCubit, TripDetailState>(
+              bloc: _tripDetailCubit,
+              builder: (context, state) {
+                if (state.isLoading && state.detail == null) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                if (state.errorMessage != null && state.detail == null) {
+                  return Text(state.errorMessage!,
+                      style: const TextStyle(
+                          color: UserColors.inactiveRed, fontSize: 12));
+                }
+                if (state.detail == null) return const SizedBox.shrink();
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TripDetailPanel(
+                      detail: state.detail!,
+                      mapAspectRatio: 4 / 3,
                     ),
-                    child: Icon(icon, size: 16, color: color),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(label,
-                        style: TextStyle(
-                            fontSize: 13, color: UserColors.textSecondary)),
-                  ),
-                  Text(value,
-                      style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: color)),
-                ],
-              ),
-            );
-          }),
+                    if (_selectedTrip != null) ...[
+                      const SizedBox(height: 12),
+                      _buildExtraTripInfoRow(l10n, _selectedTrip!),
+                    ],
+                  ],
+                );
+              },
+            ),
         ],
       ),
     );
   }
 
-  Widget _buildTripsSection() {
+  /// Sama persis alasan & gayanya dengan
+  /// UserEmissionDetailWidget._buildExtraTripInfoRow - lihat penjelasan di
+  /// sana.
+  Widget _buildExtraTripInfoRow(AppLocalizations l10n, UserTripEntity trip) {
+    return Row(
+      children: [
+        Expanded(
+          child: TripInfoTile(
+            icon: Icons.directions_car_filled_rounded,
+            label: l10n.adminVehicleLabel,
+            value: trip.vehicleName ?? '-',
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: TripInfoTile(
+            icon: Icons.eco_rounded,
+            label: l10n.adminEmissionGasBreakdownLabel,
+            value: '${trip.co2Gram.toStringAsFixed(2)} g | '
+                '${trip.ch4Gram.toStringAsFixed(2)} g | '
+                '${trip.n2oGram.toStringAsFixed(2)} g',
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTripsSection(AppLocalizations l10n) {
     if (_isLoading) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
@@ -418,7 +369,7 @@ class _VehicleEmissionDetailWidgetState
     if (_trips.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 16),
-        child: Text('Belum ada riwayat perjalanan.',
+        child: Text(l10n.adminNoTripHistory,
             style: TextStyle(color: UserColors.textSecondary, fontSize: 12)),
       );
     }
@@ -445,7 +396,7 @@ class _VehicleEmissionDetailWidgetState
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildSearchAndDateFilter(isNarrow: isNarrow),
+            _buildSearchAndDateFilter(l10n, isNarrow: isNarrow),
             const SizedBox(height: 12),
             if (filtered.isEmpty)
               Container(
@@ -457,17 +408,20 @@ class _VehicleEmissionDetailWidgetState
                   border: Border.all(color: UserColors.border),
                 ),
                 child: Text(
-                  'Tidak ada perjalanan yang cocok dengan pencarian.',
+                  l10n.adminNoMatchingTripsSearch,
                   style: styleTextGrey(fontSize: 12),
                 ),
               )
             else if (isNarrow) ...[
-              ...pageItems.map(_buildTripCardMobile),
+              ...pageItems.map((t) => _buildTripCardMobile(l10n, t)),
               _buildTotalCardMobile(
-                  totalDistance, totalCo2, totalCh4, totalN2o),
+                  l10n, totalDistance, totalCo2, totalCh4, totalN2o),
               if (totalPages > 1) ...[
                 const SizedBox(height: 8),
-                _buildPagination(
+                _buildPagination(l10n,
+                    startIndex: startIndex,
+                    endIndex: endIndex,
+                    total: filtered.length,
                     currentPage: safePage,
                     totalPages: totalPages,
                     standalone: true),
@@ -482,15 +436,20 @@ class _VehicleEmissionDetailWidgetState
                 ),
                 child: Column(
                   children: [
-                    _buildTableHeader(),
+                    _buildTableHeader(l10n),
                     ...List.generate(
                       pageItems.length,
                       (i) => _buildTripRow(pageItems[i], isEven: i.isEven),
                     ),
-                    _buildTotalRow(totalDistance, totalCo2, totalCh4, totalN2o),
+                    _buildTotalRow(
+                        l10n, totalDistance, totalCo2, totalCh4, totalN2o),
                     if (totalPages > 1)
-                      _buildPagination(
-                          currentPage: safePage, totalPages: totalPages),
+                      _buildPagination(l10n,
+                          startIndex: startIndex,
+                          endIndex: endIndex,
+                          total: filtered.length,
+                          currentPage: safePage,
+                          totalPages: totalPages),
                   ],
                 ),
               ),
@@ -500,7 +459,8 @@ class _VehicleEmissionDetailWidgetState
     );
   }
 
-  Widget _buildSearchAndDateFilter({required bool isNarrow}) {
+  Widget _buildSearchAndDateFilter(AppLocalizations l10n,
+      {required bool isNarrow}) {
     final searchField = TextField(
       controller: _searchController,
       onChanged: (value) => setState(() {
@@ -510,7 +470,7 @@ class _VehicleEmissionDetailWidgetState
       style: const TextStyle(fontSize: 13),
       decoration: InputDecoration(
         isDense: true,
-        hintText: 'Cari rute...',
+        hintText: l10n.adminSearchRouteHint,
         hintStyle: const TextStyle(fontSize: 13),
         prefixIcon:
             Icon(Icons.search, size: 18, color: UserColors.textSecondary),
@@ -553,7 +513,7 @@ class _VehicleEmissionDetailWidgetState
               hasDateRange
                   ? '${DateFormat('d/M/yy').format(_startDate!)} - '
                       '${DateFormat('d/M/yy').format(_endDate!)}'
-                  : 'Semua Tanggal',
+                  : l10n.adminAllDates,
               style: TextStyle(
                 fontSize: 13,
                 color: hasDateRange ? kPrimaryColor : UserColors.textPrimary,
@@ -563,8 +523,7 @@ class _VehicleEmissionDetailWidgetState
               const SizedBox(width: 6),
               GestureDetector(
                 onTap: _clearDateRange,
-                child:
-                    const Icon(Icons.close, size: 14, color: kPrimaryColor),
+                child: const Icon(Icons.close, size: 14, color: kPrimaryColor),
               ),
             ],
           ],
@@ -591,7 +550,7 @@ class _VehicleEmissionDetailWidgetState
     );
   }
 
-  Widget _buildTripCardMobile(UserTripEntity trip) {
+  Widget _buildTripCardMobile(AppLocalizations l10n, UserTripEntity trip) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
@@ -614,15 +573,33 @@ class _VehicleEmissionDetailWidgetState
           const SizedBox(height: 12),
           Row(
             children: [
-              _mobileStat('Jarak', '${trip.distanceKm.toStringAsFixed(1)} km',
+              _mobileStat(
+                  l10n.adminMetricDistanceLabel,
+                  '${trip.distanceKm.toStringAsFixed(1)} km',
                   UserColors.textPrimary),
-              _mobileStat('CO₂ (g)', trip.co2Gram.toStringAsFixed(2),
+              _mobileStat(l10n.adminMetricCo2, trip.co2Gram.toStringAsFixed(2),
                   UserColors.co2Green),
-              _mobileStat('CH₄ (g)', trip.ch4Gram.toStringAsFixed(2),
+              _mobileStat(l10n.adminMetricCh4, trip.ch4Gram.toStringAsFixed(2),
                   UserColors.ch4Blue),
-              _mobileStat('N₂O (g)', trip.n2oGram.toStringAsFixed(2),
+              _mobileStat(l10n.adminMetricN2o, trip.n2oGram.toStringAsFixed(2),
                   UserColors.n2oPurple),
-              _viewRouteButton(trip.id),
+              InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => TripDetailDialog.show(context,
+                    tripId: trip.id, asAdmin: true),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: kPrimaryColor.withAlpha(25),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.visibility_outlined,
+                    size: 15,
+                    color: kPrimaryColor,
+                  ),
+                ),
+              ),
             ],
           ),
         ],
@@ -631,6 +608,7 @@ class _VehicleEmissionDetailWidgetState
   }
 
   Widget _buildTotalCardMobile(
+    AppLocalizations l10n,
     double totalDistance,
     double totalCo2,
     double totalCh4,
@@ -646,19 +624,22 @@ class _VehicleEmissionDetailWidgetState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('TOTAL',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+          Text(l10n.adminTotalLabel,
+              style:
+                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
           const SizedBox(height: 10),
           Row(
             children: [
-              _mobileStat('Jarak', '${totalDistance.toStringAsFixed(1)} km',
+              _mobileStat(
+                  l10n.adminMetricDistanceLabel,
+                  '${totalDistance.toStringAsFixed(1)} km',
                   UserColors.textPrimary),
-              _mobileStat(
-                  'CO₂ (g)', totalCo2.toStringAsFixed(2), UserColors.co2Green),
-              _mobileStat(
-                  'CH₄ (g)', totalCh4.toStringAsFixed(2), UserColors.ch4Blue),
-              _mobileStat(
-                  'N₂O (g)', totalN2o.toStringAsFixed(2), UserColors.n2oPurple),
+              _mobileStat(l10n.adminMetricCo2, totalCo2.toStringAsFixed(2),
+                  UserColors.co2Green),
+              _mobileStat(l10n.adminMetricCh4, totalCh4.toStringAsFixed(2),
+                  UserColors.ch4Blue),
+              _mobileStat(l10n.adminMetricN2o, totalN2o.toStringAsFixed(2),
+                  UserColors.n2oPurple),
             ],
           ),
         ],
@@ -682,7 +663,7 @@ class _VehicleEmissionDetailWidgetState
     );
   }
 
-  Widget _buildTableHeader() {
+  Widget _buildTableHeader(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
@@ -691,31 +672,34 @@ class _VehicleEmissionDetailWidgetState
       ),
       child: Row(
         children: [
-          Expanded(flex: 2, child: Text('Tanggal', style: _headerStyle)),
-          Expanded(flex: 4, child: Text('Rute', style: _headerStyle)),
+          Expanded(
+              flex: 2,
+              child: Text(l10n.overviewTableDate, style: _headerStyle)),
+          Expanded(
+              flex: 4, child: Text(l10n.adminRouteLabel, style: _headerStyle)),
           Expanded(
             flex: 1,
-            child:
-                Text('Jarak', style: _headerStyle, textAlign: TextAlign.right),
-          ),
-          Expanded(
-            flex: 1,
-            child: Text('CO₂ (g)',
+            child: Text(l10n.adminMetricDistanceLabel,
                 style: _headerStyle, textAlign: TextAlign.right),
           ),
           Expanded(
             flex: 1,
-            child: Text('CH₄ (g)',
+            child: Text(l10n.adminMetricCo2,
                 style: _headerStyle, textAlign: TextAlign.right),
           ),
           Expanded(
             flex: 1,
-            child: Text('N₂O (g)',
+            child: Text(l10n.adminMetricCh4,
+                style: _headerStyle, textAlign: TextAlign.right),
+          ),
+          Expanded(
+            flex: 1,
+            child: Text(l10n.adminMetricN2o,
                 style: _headerStyle, textAlign: TextAlign.right),
           ),
           SizedBox(
             width: 44,
-            child: Text('Aksi',
+            child: Text(l10n.overviewTableAction,
                 style: _headerStyle, textAlign: TextAlign.center),
           ),
         ],
@@ -724,10 +708,13 @@ class _VehicleEmissionDetailWidgetState
   }
 
   Widget _buildTripRow(UserTripEntity trip, {required bool isEven}) {
+    final isSelected = trip.id == _selectedTripId;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: isEven ? UserColors.background : UserColors.cardBg,
+        color: isSelected
+            ? kPrimaryColor.withAlpha(14)
+            : (isEven ? UserColors.background : UserColors.cardBg),
         border: Border(bottom: BorderSide(color: UserColors.border)),
       ),
       child: Row(
@@ -765,38 +752,34 @@ class _VehicleEmissionDetailWidgetState
           ),
           SizedBox(
             width: 44,
-            child: Center(child: _viewRouteButton(trip.id)),
+            child: Center(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => _selectTrip(trip.id),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? kPrimaryColor
+                        : kPrimaryColor.withAlpha(25),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.visibility_outlined,
+                    size: 15,
+                    color: isSelected ? Colors.white : kPrimaryColor,
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  /// Tombol "lihat rute" - buka [TripDetailDialog] yang sama dengan sisi
-  /// User (map interaktif flutter_map + timeline + stat), lewat endpoint
-  /// admin (asAdmin: true) supaya bisa melihat perjalanan milik pemilik
-  /// kendaraan ini, bukan cuma akun admin yang sedang login.
-  Widget _viewRouteButton(int tripId) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: () =>
-          TripDetailDialog.show(context, tripId: tripId, asAdmin: true),
-      child: Container(
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: kPrimaryColor.withAlpha(25),
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(
-          Icons.visibility_outlined,
-          size: 15,
-          color: kPrimaryColor,
-        ),
-      ),
-    );
-  }
-
   Widget _buildTotalRow(
+    AppLocalizations l10n,
     double totalDistance,
     double totalCo2,
     double totalCh4,
@@ -807,10 +790,11 @@ class _VehicleEmissionDetailWidgetState
       color: UserColors.activeGreen.withOpacity(0.06),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             flex: 6,
-            child: Text('TOTAL',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+            child: Text(l10n.adminTotalLabel,
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
           ),
           Expanded(
             flex: 1,
@@ -852,7 +836,11 @@ class _VehicleEmissionDetailWidgetState
     );
   }
 
-  Widget _buildPagination({
+  Widget _buildPagination(
+    AppLocalizations l10n, {
+    required int startIndex,
+    required int endIndex,
+    required int total,
     required int currentPage,
     required int totalPages,
     bool standalone = false,
@@ -872,7 +860,7 @@ class _VehicleEmissionDetailWidgetState
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            'Halaman ${currentPage + 1} dari $totalPages',
+            l10n.adminShowingRange(startIndex + 1, endIndex, total),
             style: TextStyle(fontSize: 12, color: UserColors.textSecondary),
           ),
           Row(
@@ -885,6 +873,40 @@ class _VehicleEmissionDetailWidgetState
                     ? () => setState(() => _currentPage = currentPage - 1)
                     : null,
               ),
+              for (final entry in _paginationWindow(currentPage, totalPages))
+                entry == null
+                    ? const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 4),
+                        child: Text('…', style: TextStyle(fontSize: 12)),
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(6),
+                          onTap: () => setState(() => _currentPage = entry),
+                          child: Container(
+                            width: 26,
+                            height: 26,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: entry == currentPage
+                                  ? kPrimaryColor
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              '${entry + 1}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: entry == currentPage
+                                    ? Colors.white
+                                    : UserColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
               IconButton(
                 icon: const Icon(Icons.chevron_right, size: 20),
                 visualDensity: VisualDensity.compact,
@@ -898,6 +920,30 @@ class _VehicleEmissionDetailWidgetState
         ],
       ),
     );
+  }
+
+  /// Sama persis dengan UserEmissionDetailWidget._paginationWindow - lihat
+  /// penjelasan di sana.
+  List<int?> _paginationWindow(int currentPage, int totalPages) {
+    const maxVisible = 7;
+    if (totalPages <= maxVisible) {
+      return List.generate(totalPages, (i) => i);
+    }
+
+    final pages = <int>{
+      0,
+      totalPages - 1,
+      for (var i = currentPage - 1; i <= currentPage + 1; i++)
+        if (i >= 0 && i < totalPages) i,
+    }.toList()
+      ..sort();
+
+    final result = <int?>[];
+    for (var i = 0; i < pages.length; i++) {
+      if (i > 0 && pages[i] - pages[i - 1] > 1) result.add(null);
+      result.add(pages[i]);
+    }
+    return result;
   }
 }
 

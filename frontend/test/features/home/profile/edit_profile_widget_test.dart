@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/core/widgets/textformfield.dart';
 import 'package:smart_emission_tracker/features/auth/data/models/user_model.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/bloc/profile_bloc.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/edit_profile_widget.dart';
 import 'package:smart_emission_tracker/injections.dart';
+import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 
 import '../../../helpers/widget_test_helper.dart';
 
 void main() {
   setUp(() {
     registerThemeCubit();
+    ensureLocaleCubitRegistered();
     registerProfileUseCaseStubs();
   });
 
@@ -35,15 +38,21 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: BlocProvider<ProfileBloc>(
-          create: (_) => ProfileBloc(
-            updateProfileUsecase: sl(),
-            getAboutUsecase: sl(),
-          ),
-          child: const Scaffold(
-            body: Center(
-              child: Dialog(
-                child: EditProfileWidget(user: user),
+        locale: const Locale('id'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<LocaleCubit>.value(
+          value: sl<LocaleCubit>(),
+          child: BlocProvider<ProfileBloc>(
+            create: (_) => ProfileBloc(
+              updateProfileUsecase: sl(),
+              getAboutUsecase: sl(),
+            ),
+            child: const Scaffold(
+              body: Center(
+                child: Dialog(
+                  child: EditProfileWidget(user: user),
+                ),
               ),
             ),
           ),
@@ -71,10 +80,12 @@ void main() {
       'sebelumnya', (tester) async {
     await pumpDialog(tester, const Size(1440, 900));
 
-    final materialSize = tester.getSize(find.descendant(
-      of: find.byType(Dialog),
-      matching: find.byType(Material),
-    ).first);
+    final materialSize = tester.getSize(find
+        .descendant(
+          of: find.byType(Dialog),
+          matching: find.byType(Material),
+        )
+        .first);
     expect(materialSize.width, lessThan(600),
         reason: 'Popup Edit Profil harus tetap terbatas lebarnya, bukan '
             'melebar penuh mengikuti layar desktop.');
@@ -95,7 +106,8 @@ void main() {
     expectNoOverflow(tester);
   });
 
-  testWidgets('nomor telepon menolak huruf - hanya digit yang benar-benar '
+  testWidgets(
+      'nomor telepon menolak huruf - hanya digit yang benar-benar '
       'masuk ke field', (tester) async {
     await pumpDialog(tester, const Size(390, 844));
 
@@ -103,10 +115,12 @@ void main() {
     // Telepon" (lihat LabeledTextformfield - label & field-nya satu
     // Column), supaya tidak tertukar dengan field lain (Nama Lengkap dst.).
     final phoneFieldFinder = find.descendant(
-      of: find.ancestor(
-        of: find.text('Nomor Telepon'),
-        matching: find.byType(Column),
-      ).first,
+      of: find
+          .ancestor(
+            of: find.text('Nomor Telepon'),
+            matching: find.byType(Column),
+          )
+          .first,
       matching: find.byType(TextFormField),
     );
     await tester.enterText(phoneFieldFinder, 'abc123xyz456');

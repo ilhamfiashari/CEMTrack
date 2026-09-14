@@ -10,6 +10,7 @@ class ReportFilterWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocBuilder<HomeAdminBloc, HomeAdminState>(
       builder: (context, state) {
         final cardBg = ReportColors.cardBg;
@@ -21,7 +22,7 @@ class ReportFilterWidget extends StatelessWidget {
           builder: (context, constraints) {
             final isDesktop = constraints.maxWidth >= 900;
             final title = Text(
-              "Pilih Periode Prediksi",
+              l10n.adminSelectPredictionPeriod,
               style: TextStyle(
                 color: textPrimary,
                 fontSize: isDesktop ? 16 : 14,
@@ -30,6 +31,7 @@ class ReportFilterWidget extends StatelessWidget {
             );
             final periodTabs = _buildPeriodTabs(
               context,
+              l10n,
               state,
               cardBg,
               cardBorder,
@@ -37,6 +39,7 @@ class ReportFilterWidget extends StatelessWidget {
               isDesktop,
             );
             final dateSelector = _buildDateSelector(
+              l10n,
               state,
               cardBg,
               cardBorder,
@@ -45,7 +48,6 @@ class ReportFilterWidget extends StatelessWidget {
             );
 
             return Container(
-              margin: const EdgeInsets.symmetric(horizontal: 20),
               padding: EdgeInsets.all(isDesktop ? 20 : 16),
               decoration: BoxDecoration(
                 color: cardBg,
@@ -80,6 +82,7 @@ class ReportFilterWidget extends StatelessWidget {
 
   Widget _buildPeriodTabs(
     BuildContext context,
+    AppLocalizations l10n,
     HomeAdminState state,
     Color cardBg,
     Color cardBorder,
@@ -97,7 +100,7 @@ class ReportFilterWidget extends StatelessWidget {
         children: [
           _buildTab(
             context,
-            "Minggu",
+            l10n.adminPeriodTabWeek,
             "weekly",
             state.selectedPeriod == "weekly",
             state,
@@ -106,7 +109,7 @@ class ReportFilterWidget extends StatelessWidget {
           ),
           _buildTab(
             context,
-            "Bulan",
+            l10n.adminPeriodTabMonth,
             "monthly",
             state.selectedPeriod == "monthly",
             state,
@@ -115,7 +118,7 @@ class ReportFilterWidget extends StatelessWidget {
           ),
           _buildTab(
             context,
-            "Tahun",
+            l10n.adminPeriodTabYear,
             "yearly",
             state.selectedPeriod == "yearly",
             state,
@@ -128,6 +131,7 @@ class ReportFilterWidget extends StatelessWidget {
   }
 
   Widget _buildDateSelector(
+    AppLocalizations l10n,
     HomeAdminState state,
     Color cardBg,
     Color cardBorder,
@@ -151,7 +155,7 @@ class ReportFilterWidget extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              _getDropdownText(state.selectedPeriod),
+              _getDropdownText(l10n, state.selectedPeriod),
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: textPrimary,
@@ -167,16 +171,16 @@ class ReportFilterWidget extends StatelessWidget {
     );
   }
 
-  String _getDropdownText(String period) {
+  String _getDropdownText(AppLocalizations l10n, String period) {
     switch (period) {
       case 'weekly':
-        return "7 Hari Terakhir";
+        return l10n.adminPeriodLast7Days;
       case 'monthly':
-        return "30 Hari Terakhir";
+        return l10n.adminLast30DaysDropdown;
       case 'yearly':
-        return "1 Tahun Terakhir";
+        return l10n.adminLast1YearDropdown;
       default:
-        return "30 Hari Terakhir";
+        return l10n.adminLast30DaysDropdown;
     }
   }
 

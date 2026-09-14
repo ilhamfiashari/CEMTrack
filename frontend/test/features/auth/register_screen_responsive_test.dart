@@ -91,7 +91,8 @@ void main() {
     await tester.enterText(fields.at(0), 'Budi Santoso');
     await tester.enterText(fields.at(1), 'budi@example.com');
     await tester.enterText(fields.at(2), 'budi santoso!'); // spasi & simbol
-    await tester.enterText(fields.at(3), 'lemahsaja'); // tanpa huruf besar/angka
+    await tester.enterText(
+        fields.at(3), 'lemahsaja'); // tanpa huruf besar/angka
     await tester.enterText(fields.at(4), 'lemahsaja');
 
     await tester.ensureVisible(find.text('Daftar').last);
@@ -99,8 +100,7 @@ void main() {
     await tester.pump();
 
     expect(
-        find.text(
-            'Username hanya boleh huruf, angka, titik, dan garis bawah'),
+        find.text('Username hanya boleh huruf, angka, titik, dan garis bawah'),
         findsOneWidget);
     expect(find.text('Password harus mengandung huruf besar dan kecil'),
         findsOneWidget);

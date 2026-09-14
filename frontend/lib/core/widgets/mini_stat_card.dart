@@ -8,9 +8,11 @@ import 'package:smart_emission_tracker/imports.dart';
 /// identik tapi ukuran ikon/font/padding-nya sedikit beda-beda), yang bikin
 /// tampilannya kelihatan tidak seragam padahal maksudnya sama.
 ///
-/// Tanpa `maxLines`/`overflow: ellipsis` di mana pun - teks yang kepanjangan
-/// (label kartu, satuan custom, dsb.) melebar ke baris berikutnya, bukan
-/// terpotong "...".
+/// Subjudul dibatasi SATU baris (maxLines:1 + ellipsis) atas permintaan
+/// langsung - sebelumnya sengaja dibiarkan melebar ke baris berikutnya kalau
+/// kepanjangan, tapi itu bikin tinggi kartu tidak seragam antar kartu dalam
+/// satu grid yang sama (kartu dengan subjudul panjang jadi lebih tinggi dari
+/// tetangganya).
 class MiniStatCard extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
@@ -25,6 +27,16 @@ class MiniStatCard extends StatelessWidget {
   /// dirender di bawah value/subtitle. `null` (default) berarti tidak ada
   /// indikator tren sama sekali.
   final double? trendChangePct;
+
+  /// Alternatif [trendChangePct] untuk tren yang BUKAN persentase (mis.
+  /// "+2 user baru", "-7.9 km") - dipakai kartu ringkasan admin yang
+  /// datanya selisih mentah (backend menandai `is_direct_diff: true`),
+  /// bukan persen. Kalau diisi, MENGGANTIKAN [trendChangePct] sepenuhnya
+  /// (arah panah & warna dihitung dari tanda nilai ini, bukan dari
+  /// trendChangePct); [trendFormatChange] menentukan bagaimana angkanya
+  /// dituliskan (default: dibulatkan 1 desimal apa adanya, tanpa "%").
+  final num? trendChangeValue;
+  final String Function(num change)? trendFormatChange;
 
   /// Apakah kenaikan angka ini artinya "baik" (hijau) - dipakai untuk
   /// menentukan warna indikator tren. Contoh: naik itu baik untuk "Total
@@ -45,6 +57,8 @@ class MiniStatCard extends StatelessWidget {
     this.valueColor,
     this.subtitle,
     this.trendChangePct,
+    this.trendChangeValue,
+    this.trendFormatChange,
     this.trendGoodWhenUp = true,
     this.trendLabel = 'dari minggu lalu',
   });
@@ -121,16 +135,28 @@ class MiniStatCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 14,
                       color: DashboardColors.textSecondary,
                     ),
                   ),
                 ],
-                if (trendChangePct != null) ...[
+                if (trendChangeValue != null) ...[
                   const SizedBox(height: 5),
                   _TrendRow(
-                    changePct: trendChangePct!,
+                    changeSign: trendChangeValue!,
+                    displayText: trendFormatChange?.call(trendChangeValue!) ??
+                        trendChangeValue!.toStringAsFixed(1),
+                    goodWhenUp: trendGoodWhenUp,
+                    label: trendLabel,
+                  ),
+                ] else if (trendChangePct != null) ...[
+                  const SizedBox(height: 5),
+                  _TrendRow(
+                    changeSign: trendChangePct!,
+                    displayText: '${trendChangePct!.abs().toStringAsFixed(1)}%',
                     goodWhenUp: trendGoodWhenUp,
                     label: trendLabel,
                   ),
@@ -149,19 +175,24 @@ class MiniStatCard extends StatelessWidget {
 /// warnanya (kapan hijau/merah tergantung [goodWhenUp]) konsisten di semua
 /// kartu yang memakainya, tidak ada salinan sendiri-sendiri per menu.
 class _TrendRow extends StatelessWidget {
-  final double changePct;
+  /// Cuma tandanya (positif/negatif/nol) yang dipakai, untuk menentukan
+  /// arah panah & warna - teks yang benar-benar ditampilkan datang dari
+  /// [displayText] (bisa "12.3%" atau "+2", tergantung pemanggil).
+  final num changeSign;
+  final String displayText;
   final bool goodWhenUp;
   final String label;
 
   const _TrendRow({
-    required this.changePct,
+    required this.changeSign,
+    required this.displayText,
     required this.goodWhenUp,
     required this.label,
   });
 
   @override
   Widget build(BuildContext context) {
-    final up = changePct >= 0;
+    final up = changeSign >= 0;
     final positive = up == goodWhenUp;
     final color = positive ? colorSuccess : colorDanger;
 
@@ -174,7 +205,7 @@ class _TrendRow extends StatelessWidget {
         ),
         const SizedBox(width: 2),
         Text(
-          '${changePct.abs().toStringAsFixed(1)}% ',
+          '$displayText ',
           style: TextStyle(
               color: color, fontSize: 12.5, fontWeight: FontWeight.w700),
         ),
@@ -182,8 +213,8 @@ class _TrendRow extends StatelessWidget {
           child: Text(
             label,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-                color: DashboardColors.textSecondary, fontSize: 11.5),
+            style:
+                TextStyle(color: DashboardColors.textSecondary, fontSize: 11.5),
           ),
         ),
       ],

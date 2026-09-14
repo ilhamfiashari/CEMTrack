@@ -109,8 +109,7 @@ class TrackingForegroundService {
     if (!await FlutterForegroundTask.isRunningService) return;
 
     await FlutterForegroundTask.updateService(
-      notificationTitle:
-          'Mengukur emisi • ${distance.toStringAsFixed(2)} km',
+      notificationTitle: 'Mengukur emisi • ${distance.toStringAsFixed(2)} km',
       notificationText: 'CO2 ${co2.toStringAsFixed(2)} g · '
           'CH4 ${ch4.toStringAsFixed(2)} g · '
           'N2O ${n2o.toStringAsFixed(2)} g',

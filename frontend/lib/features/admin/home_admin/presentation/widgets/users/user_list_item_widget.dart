@@ -29,6 +29,8 @@ class UserListItemWidget extends StatefulWidget {
 }
 
 class _UserListItemWidgetState extends State<UserListItemWidget> {
+  // Baris SELALU mulai tertutup - detail emisi cuma tampil kalau ikon mata
+  // ditekan langsung, bukan otomatis terbuka begitu halaman dibuka.
   bool _expanded = false;
 
   UserData get user => widget.user;
@@ -45,6 +47,7 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -106,7 +109,7 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
                             color: UserColors.textSecondary, fontSize: 12),
                       ),
                       const SizedBox(height: 6),
-                      _buildRoleBadge(),
+                      _buildRoleBadge(l10n),
                     ],
                   ),
                 ),
@@ -115,29 +118,33 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  _buildStatusDropdown(context),
+                  _buildStatusDropdown(context, l10n),
                   const SizedBox(height: 10),
                   Row(
                     children: [
+                      // Mata = lihat (buka/tutup detail emisi 2 kolom di
+                      // bawah baris ini) - sebelumnya membuka riwayat login,
+                      // sekarang riwayat login dipindah ke menu "Pengaturan
+                      // Admin" (ikon gerigi) supaya "mata" konsisten
+                      // artinya "lihat detail" di semua menu (User &
+                      // Kendaraan).
                       InkWell(
-                        onTap: () => _showLoginLogsSheet(context),
-                        child: const Icon(Icons.visibility_outlined,
+                        onTap: _canExpand
+                            ? () => setState(() => _expanded = !_expanded)
+                            : null,
+                        child: Icon(Icons.visibility_outlined,
+                            color: _canExpand
+                                ? UserColors.bluePrimary
+                                : UserColors.textSecondary.withOpacity(0.4),
+                            size: 20),
+                      ),
+                      const SizedBox(width: 14),
+                      InkWell(
+                        onTap: () => _showAdminSettingsMenu(context),
+                        child: const Icon(Icons.settings_outlined,
                             color: UserColors.bluePrimary, size: 20),
                       ),
                       const SizedBox(width: 14),
-                      if (isSuperAdminViewer) ...[
-                        InkWell(
-                          onTap: () => _showRoleChangeDialog(context),
-                          child: Icon(
-                            _isAdmin
-                                ? Icons.person_remove_outlined
-                                : Icons.admin_panel_settings_outlined,
-                            color: UserColors.bluePrimary,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                      ],
                       InkWell(
                         onTap: () => _showConfirmationDialog(context: context),
                         child: const Icon(Icons.delete_outline,
@@ -149,7 +156,9 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
+          Divider(height: 1, color: UserColors.border),
+          const SizedBox(height: 16),
 
           // Row Bawah (Metrik) dari user.stats, discroll horizontal agar rapi
           SizedBox(
@@ -157,29 +166,29 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
-                _buildMetricItem(user.stats.co2Kg.toStringAsFixed(1), 'CO₂ (g)',
-                    UserColors.co2Green),
+                _buildMetricItem(user.stats.co2Kg.toStringAsFixed(1),
+                    l10n.adminMetricCo2, UserColors.co2Green),
                 _divider(),
-                _buildMetricItem(user.stats.ch4Kg.toStringAsFixed(1), 'CH₄ (g)',
-                    UserColors.ch4Blue),
+                _buildMetricItem(user.stats.ch4Kg.toStringAsFixed(1),
+                    l10n.adminMetricCh4, UserColors.ch4Blue),
                 _divider(),
-                _buildMetricItem(user.stats.n2oKg.toStringAsFixed(1), 'N₂O (g)',
-                    UserColors.n2oPurple),
+                _buildMetricItem(user.stats.n2oKg.toStringAsFixed(1),
+                    l10n.adminMetricN2o, UserColors.n2oPurple),
                 _divider(),
                 _buildMetricItem(user.stats.distanceKm.toStringAsFixed(1),
-                    'Jarak (Km)', UserColors.distanceOrange),
+                    l10n.adminMetricDistanceKm, UserColors.distanceOrange),
                 _divider(),
                 _buildMetricItem(
                     '${user.stats.ecoScorePct.toStringAsFixed(1)}%',
-                    'Eco Score',
+                    l10n.adminMetricEcoScore,
                     UserColors.ecoScoreBlue),
                 _divider(),
                 _buildMetricItem(user.stats.vehicleCount.toString(),
-                    'Kendaraan', UserColors.textPrimary,
+                    l10n.adminMetricVehicleCount, UserColors.textPrimary,
                     isCount: true),
                 _divider(),
-                _buildMetricItem(user.stats.tripCount.toString(), 'Perjalanan',
-                    UserColors.textPrimary,
+                _buildMetricItem(user.stats.tripCount.toString(),
+                    l10n.adminMetricTripCount, UserColors.textPrimary,
                     isCount: true),
               ],
             ),
@@ -190,16 +199,16 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
     );
   }
 
-  Widget _buildRoleBadge() {
+  Widget _buildRoleBadge(AppLocalizations l10n) {
     final Color color = switch (user.role) {
       'admin' => UserColors.adminPurple,
       'superadmin' => UserColors.superadminGold,
       _ => UserColors.textSecondary,
     };
     final String label = switch (user.role) {
-      'admin' => 'Admin',
-      'superadmin' => 'Superadmin',
-      _ => 'User',
+      'admin' => l10n.adminRoleAdmin,
+      'superadmin' => l10n.adminRoleSuperadmin,
+      _ => l10n.adminRoleUser,
     };
 
     return Container(
@@ -217,13 +226,14 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
   }
 
   // Widget Status Dropdown (Popup Menu)
-  Widget _buildStatusDropdown(BuildContext context) {
+  Widget _buildStatusDropdown(BuildContext context, AppLocalizations l10n) {
     Color bgColor = user.isActive
         ? UserColors.activeGreen.withOpacity(0.1)
         : UserColors.inactiveRed.withOpacity(0.1);
     Color textColor =
         user.isActive ? UserColors.activeGreen : UserColors.inactiveRed;
-    String text = user.isActive ? 'Aktif' : 'Nonaktif';
+    String text =
+        user.isActive ? l10n.adminStatusActive : l10n.adminStatusInactive;
 
     return PopupMenuButton<bool>(
       initialValue: user.isActive,
@@ -253,8 +263,8 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Aktif',
-                  style: TextStyle(
+              Text(l10n.adminStatusActive,
+                  style: const TextStyle(
                       color: UserColors.activeGreen,
                       fontWeight: FontWeight.bold)),
               if (user.isActive)
@@ -268,8 +278,8 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Nonaktif',
-                  style: TextStyle(
+              Text(l10n.adminStatusInactive,
+                  style: const TextStyle(
                       color: UserColors.inactiveRed,
                       fontWeight: FontWeight.bold)),
               if (!user.isActive)
@@ -307,7 +317,7 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
           style: TextStyle(
             color: valueColor,
             fontWeight: FontWeight.bold,
-            fontSize: isCount ? 12 : 13,
+            fontSize: isCount ? 15 : 17,
           ),
         ),
         const SizedBox(height: 6),
@@ -315,7 +325,7 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
           label,
           style: TextStyle(
             color: UserColors.textSecondary,
-            fontSize: 9,
+            fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -323,11 +333,73 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
     );
   }
 
+  /// Menu "Pengaturan Admin" (ikon gerigi) - menggabungkan aksi yang
+  /// sebelumnya tersebar di ikon terpisah: lihat riwayat login (dulu di
+  /// ikon mata) untuk semua viewer, dan promosi/demosi role khusus
+  /// superadmin.
+  void _showAdminSettingsMenu(BuildContext context) async {
+    final box = context.findRenderObject() as RenderBox;
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromPoints(
+        box.localToGlobal(Offset.zero, ancestor: overlay),
+        box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlay),
+      ),
+      Offset.zero & overlay.size,
+    );
+
+    final l10n = AppLocalizations.of(context)!;
+    final selected = await showMenu<String>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      items: [
+        PopupMenuItem(
+          value: 'login_logs',
+          child: Row(
+            children: [
+              const Icon(Icons.history_rounded,
+                  size: 18, color: UserColors.bluePrimary),
+              const SizedBox(width: 10),
+              Text(l10n.adminLoginHistory),
+            ],
+          ),
+        ),
+        if (isSuperAdminViewer)
+          PopupMenuItem(
+            value: 'toggle_role',
+            child: Row(
+              children: [
+                Icon(
+                  _isAdmin
+                      ? Icons.person_remove_outlined
+                      : Icons.admin_panel_settings_outlined,
+                  size: 18,
+                  color: UserColors.bluePrimary,
+                ),
+                const SizedBox(width: 10),
+                Text(_isAdmin ? l10n.adminMakeUser : l10n.adminMakeAdmin),
+              ],
+            ),
+          ),
+      ],
+    );
+
+    if (!context.mounted || selected == null) return;
+    switch (selected) {
+      case 'login_logs':
+        _showLoginLogsSheet(context);
+      case 'toggle_role':
+        _showRoleChangeDialog(context);
+    }
+  }
+
   void _showRoleChangeDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final newRole = _isAdmin ? 'user' : 'admin';
     final content = _isAdmin
-        ? 'Jadikan "${user.name}" kembali menjadi user biasa?'
-        : 'Jadikan "${user.name}" sebagai admin?';
+        ? l10n.adminConfirmDemoteToUser(user.name)
+        : l10n.adminConfirmPromoteToAdmin(user.name);
 
     showDialog(
       context: context,
@@ -344,11 +416,13 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
   }
 
   void _showConfirmationDialog({required BuildContext context}) {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (_) => ConfirmationDialogWidget(
-          content:
-              'Anda yakin ingin menghapus ${_isAdmin ? "admin" : "user"} ini?',
+          content: _isAdmin
+              ? l10n.adminConfirmDeleteAdmin
+              : l10n.adminConfirmDeleteUser,
           onConfirm: () {
             context.pop();
 

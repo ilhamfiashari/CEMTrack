@@ -75,7 +75,8 @@ class TripPdfExporter {
             ),
             pw.SizedBox(height: 2),
             pw.Text('Dibuat pada $generatedAt',
-                style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
+                style:
+                    const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
             pw.SizedBox(height: 12),
           ],
         ),
@@ -97,7 +98,8 @@ class TripPdfExporter {
                   fontWeight: pw.FontWeight.bold,
                   fontSize: 9,
                   color: PdfColors.white),
-              headerDecoration: const pw.BoxDecoration(color: PdfColors.blue800),
+              headerDecoration:
+                  const pw.BoxDecoration(color: PdfColors.blue800),
               cellStyle: const pw.TextStyle(fontSize: 8),
               cellAlignment: pw.Alignment.centerLeft,
               headers: const [
@@ -140,7 +142,8 @@ class TripPdfExporter {
           pw.Text(label,
               style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
           pw.Text(value,
-              style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
+              style:
+                  pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
         ],
       );
 

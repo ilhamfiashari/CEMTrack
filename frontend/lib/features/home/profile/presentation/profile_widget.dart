@@ -75,6 +75,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
     // cuma tint tipis dari kPrimaryColor - di mode gelap tint setipis itu
     // di atas Scaffold gelap jadi nyaris hitam juga, bikin teks hitam di
     // atasnya tidak kebaca sama sekali.
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1A1A24);
 
@@ -121,8 +122,8 @@ class _ProfileWidgetState extends State<ProfileWidget> {
             padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
             children: [
               AppHeaderBar(
-                title: 'Profil',
-                subtitle: 'Kelola informasi akun dan preferensi Anda.',
+                title: AppLocalizations.of(context)!.profileTitle,
+                subtitle: AppLocalizations.of(context)!.profileSubtitle,
                 totalTrips: widget.recap?.weeklyStats?.totalTrips.value.toInt(),
                 vehicleCount: widget.recap?.vehicles.length,
                 onProfileTap: () {},
@@ -233,17 +234,17 @@ class _ProfileWidgetState extends State<ProfileWidget> {
               ),
               const SizedBox(height: 18),
               ProfileCardWidget(
-                label: 'Informasi Pribadi',
+                label: l10n.profilePersonalInfoTitle,
                 child: Column(
                   children: [
                     _MobileInfoTile(
                       icon: Icons.phone_outlined,
-                      label: 'Nomor Telepon',
+                      label: l10n.profilePhoneNumber,
                       value: profileState.userData?.phone,
                     ),
                     _MobileInfoTile(
                       icon: Icons.calendar_today_outlined,
-                      label: 'Tanggal Lahir',
+                      label: l10n.profileDateOfBirth,
                       value: profileState.userData?.dateOfBirth != null
                           ? DateFormat('d MMMM yyyy')
                               .format(profileState.userData!.dateOfBirth!)
@@ -251,12 +252,12 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                     ),
                     _MobileInfoTile(
                       icon: Icons.wc_outlined,
-                      label: 'Jenis Kelamin',
+                      label: l10n.profileGender,
                       value: profileState.userData?.gender,
                     ),
                     _MobileInfoTile(
                       icon: Icons.location_on_outlined,
-                      label: 'Alamat',
+                      label: l10n.profileAddress,
                       value: profileState.userData?.address,
                     ),
                     Padding(
@@ -264,7 +265,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       child: SizedBox(
                         width: double.infinity,
                         child: WidgetOutlinedButton(
-                          label: 'Edit Profil',
+                          label: l10n.profileEditProfileButton,
                           onPressed: () =>
                               _showEditProfileDialog(context: context),
                           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -276,7 +277,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
               ),
               const SizedBox(height: 18),
               ProfileCardWidget(
-                label: 'Akun',
+                label: l10n.profileAccountSectionLabel,
                 child: Column(
                   children: [
                     ListTile(
@@ -286,12 +287,12 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                         color: kPrimaryColor,
                       ),
                       title: Text(
-                        'Tambah Kendaraan',
+                        l10n.profileAddVehicle,
                         style: TextStyle(
                             fontWeight: FontWeight.bold, color: textColor),
                       ),
                       subtitle: Text(
-                        'Daftarkan kendaraan baru',
+                        l10n.profileAddVehicleDesc,
                         style: styleTextGrey(fontSize: 15),
                       ),
                       trailing: const Icon(
@@ -306,12 +307,12 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                         color: kSecondaryColor,
                       ),
                       title: Text(
-                        'Ubah Password',
+                        l10n.settingsChangePassword,
                         style: TextStyle(
                             fontWeight: FontWeight.bold, color: textColor),
                       ),
                       subtitle: Text(
-                        'Ganti password akun Anda',
+                        l10n.profileChangePasswordDesc,
                         style: styleTextGrey(fontSize: 15),
                       ),
                       trailing: const Icon(
@@ -324,7 +325,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
               ),
               const SizedBox(height: 18),
               ProfileCardWidget(
-                label: 'Riwayat & Data',
+                label: l10n.settingsHistoryData,
                 child: ListTile(
                   onTap: () => widget.onHistoryTap(),
                   leading: const ProfileItemLeading(
@@ -332,12 +333,12 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                     color: colorSuccess,
                   ),
                   title: Text(
-                    'Cek Histori Emisi Kendaraan',
+                    l10n.settingsCheckHistory,
                     style: TextStyle(
                         fontWeight: FontWeight.bold, color: textColor),
                   ),
                   subtitle: Text(
-                    'Lihat riwayat emisi dari setiap perjalanan',
+                    l10n.settingsCheckHistoryDesc,
                     style: styleTextGrey(fontSize: 15),
                   ),
                   trailing: const Icon(
@@ -348,7 +349,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
               ),
               const SizedBox(height: 18),
               ProfileCardWidget(
-                label: 'Lainnya',
+                label: l10n.profileOtherSectionLabel,
                 child: Column(
                   children: [
                     ListTile(
@@ -358,12 +359,12 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                         color: kPrimaryColor,
                       ),
                       title: Text(
-                        'Pengaturan',
+                        l10n.navPengaturan,
                         style: TextStyle(
                             fontWeight: FontWeight.bold, color: textColor),
                       ),
                       subtitle: Text(
-                        'Kelola preferensi akun dan aplikasi',
+                        l10n.settingsSubtitle,
                         style: styleTextGrey(fontSize: 15),
                       ),
                       trailing: const Icon(
@@ -380,12 +381,12 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                         color: colorWarning,
                       ),
                       title: Text(
-                        'Tentang Aplikasi',
+                        l10n.settingsAbout,
                         style: TextStyle(
                             fontWeight: FontWeight.bold, color: textColor),
                       ),
                       subtitle: Text(
-                        'Informasi seputar aplikasi',
+                        l10n.profileAboutDesc,
                         style: styleTextGrey(fontSize: 15),
                       ),
                       trailing: const Icon(
@@ -400,12 +401,12 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                         color: colorInfo,
                       ),
                       title: Text(
-                        'Bantuan & FAQ',
+                        l10n.settingsFaq,
                         style: TextStyle(
                             fontWeight: FontWeight.bold, color: textColor),
                       ),
                       subtitle: Text(
-                        'Pusat bantuan dan pertanyaan umum',
+                        l10n.profileFaqDesc,
                         style: styleTextGrey(fontSize: 15),
                       ),
                       trailing: const Icon(
@@ -420,12 +421,12 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                         color: kPrimaryColor,
                       ),
                       title: Text(
-                        'Mode Tampilan',
+                        l10n.settingsDisplayMode,
                         style: TextStyle(
                             fontWeight: FontWeight.bold, color: textColor),
                       ),
                       subtitle: Text(
-                        'Terang, gelap, atau ikuti sistem',
+                        l10n.profileDisplayModeDesc,
                         style: styleTextGrey(fontSize: 15),
                       ),
                       trailing: const Icon(
@@ -461,14 +462,14 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Logout',
+                            l10n.profileLogoutButton,
                             style: styleTextRed(weight: FontWeight.bold),
                           )
                         ],
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Keluar dari akun Anda',
+                        l10n.profileLogoutSubtitle,
                         style: TextStyle(fontSize: 15, color: textColor),
                       )
                     ],
@@ -497,10 +498,16 @@ class _ProfileWidgetState extends State<ProfileWidget> {
         ),
         backgroundColor:
             ThemeCubit.isDarkActive ? const Color(0xFF14162A) : Colors.white,
-        child: BlocProvider.value(
-          value: context.read<ProfileBloc>(),
-          child: EditProfileWidget(
-            user: userData,
+        // Batas lebar supaya popup tidak melebar hampir seluruh layar
+        // desktop - lihat penjelasan yang sama di sisi Admin
+        // (admin_header_controls.dart) dan ConfirmationDialogWidget.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: BlocProvider.value(
+            value: context.read<ProfileBloc>(),
+            child: EditProfileWidget(
+              user: userData,
+            ),
           ),
         ),
       ),
@@ -529,7 +536,9 @@ class _MobileInfoTile extends StatelessWidget {
       title: Text(label,
           style: TextStyle(fontWeight: FontWeight.bold, color: textColor)),
       subtitle: Text(
-        value?.isNotEmpty == true ? value! : 'Belum diisi',
+        value?.isNotEmpty == true
+            ? value!
+            : AppLocalizations.of(context)!.profileNotFilled,
         style: styleTextGrey(fontSize: 15),
       ),
     );

@@ -3,6 +3,7 @@
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/profile_widget.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/report/admin_report_widget.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/settings/admin_settings_widget.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/vehicles_widget.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_state.dart';
@@ -36,6 +37,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
     const VehiclesWidget(),
     const AdminReportWidget(),
     const AdminProfileWidget(),
+    const AdminSettingsWidget(),
   ];
 
   late int _currentIndex = widget.initialIndex;
@@ -154,6 +156,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   }
 
   Widget _buildDesktopNavigation(bool extended) {
+    final l10n = AppLocalizations.of(context)!;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: DashboardColors.cardBackground,
@@ -170,7 +173,8 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
             child: Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: IconButton(
-                tooltip: extended ? 'Ciutkan menu' : 'Perluas menu',
+                tooltip:
+                    extended ? l10n.adminCollapseMenu : l10n.adminExpandMenu,
                 onPressed: () =>
                     setState(() => _manualRailExtended = !extended),
                 icon: Icon(
@@ -210,7 +214,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                   width: 208,
                   child: Row(
                     children: [
-                      _buildBrandMark(),
+                      const AppLogo(width: 54, height: 54),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -240,83 +244,79 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                     ],
                   ),
                 )
-              : _buildBrandMark(),
+              : const AppLogo(width: 54, height: 54),
         ),
         onDestinationSelected: (value) {
           if (_currentIndex == value) return;
           setState(() => _currentIndex = value);
         },
-        destinations: const [
-          NavigationRailDestination(
+        destinations: [
+          const NavigationRailDestination(
             icon: Icon(Icons.grid_view_outlined),
             selectedIcon: Icon(Icons.grid_view_rounded),
             label: Text('Dashboard'),
           ),
           NavigationRailDestination(
-            icon: Icon(Icons.people_outline_rounded),
-            selectedIcon: Icon(Icons.people_rounded),
-            label: Text('Manajemen User'),
+            icon: const Icon(Icons.people_outline_rounded),
+            selectedIcon: const Icon(Icons.people_rounded),
+            label: Text(l10n.adminUsersTitle),
           ),
           NavigationRailDestination(
-            icon: Icon(Icons.directions_car_outlined),
-            selectedIcon: Icon(Icons.directions_car_rounded),
-            label: Text('Kendaraan'),
+            icon: const Icon(Icons.directions_car_outlined),
+            selectedIcon: const Icon(Icons.directions_car_rounded),
+            label: Text(l10n.adminVehiclesTitle),
           ),
           NavigationRailDestination(
-            icon: Icon(Icons.analytics_outlined),
-            selectedIcon: Icon(Icons.analytics_rounded),
-            label: Text('Laporan AI'),
+            icon: const Icon(Icons.analytics_outlined),
+            selectedIcon: const Icon(Icons.analytics_rounded),
+            label: Text(l10n.adminReportTitle),
           ),
           NavigationRailDestination(
-            icon: Icon(Icons.account_circle_outlined),
-            selectedIcon: Icon(Icons.account_circle_rounded),
-            label: Text('Profil'),
+            icon: const Icon(Icons.account_circle_outlined),
+            selectedIcon: const Icon(Icons.account_circle_rounded),
+            label: Text(l10n.profileTitle),
+          ),
+          NavigationRailDestination(
+            icon: const Icon(Icons.settings_outlined),
+            selectedIcon: const Icon(Icons.settings_rounded),
+            label: Text(l10n.navPengaturan),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildBrandMark() {
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: kPrimaryColor,
-        borderRadius: BorderRadius.circular(13),
-        boxShadow: [
-          BoxShadow(
-            color: kPrimaryColor.withAlpha(36),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: const Icon(Icons.eco_rounded, color: Colors.white, size: 25),
     );
   }
 
   Widget _buildMobileBottomNavigation() {
+    // Tanpa label teks (cuma ikon) - diminta langsung, sebelumnya tiap ikon
+    // dibarengi teks (Dashboard/User/Kendaraan/Laporan/Profile) yang
+    // membuat baris nav lebih padat dari perlu di layar sempit. Label di
+    // bawah tetap diisi (diterjemahkan) walau tersembunyi - dipakai
+    // pembaca layar/aksesibilitas, bukan cuma dekorasi mati.
+    final l10n = AppLocalizations.of(context)!;
     return BottomNavigationBar(
       currentIndex: _currentIndex,
       onTap: (value) => setState(() => _currentIndex = value),
       selectedItemColor: kPrimaryColor,
       unselectedItemColor: Colors.grey,
       type: BottomNavigationBarType.fixed,
-      selectedFontSize: 10,
-      unselectedFontSize: 10,
-      iconSize: 22,
-      items: const [
-        BottomNavigationBarItem(
+      showSelectedLabels: false,
+      showUnselectedLabels: false,
+      iconSize: 24,
+      items: [
+        const BottomNavigationBarItem(
             icon: Icon(Icons.grid_view), label: 'Dashboard'),
         BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline), label: 'User'),
+            icon: const Icon(Icons.person_outline),
+            label: l10n.adminUsersTitle),
         BottomNavigationBarItem(
-            icon: Icon(Icons.directions_car_outlined), label: 'Kendaraan'),
+            icon: const Icon(Icons.directions_car_outlined),
+            label: l10n.adminVehiclesTitle),
         BottomNavigationBarItem(
-            icon: Icon(Icons.assignment_outlined), label: 'Laporan'),
+            icon: const Icon(Icons.assignment_outlined),
+            label: l10n.adminReportTitle),
         BottomNavigationBarItem(
-            icon: Icon(Icons.account_circle_outlined), label: 'Profile'),
+            icon: const Icon(Icons.account_circle_outlined),
+            label: l10n.profileTitle),
       ],
     );
   }

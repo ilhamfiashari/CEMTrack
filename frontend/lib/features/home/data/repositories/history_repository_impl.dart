@@ -106,9 +106,8 @@ class HistoryRepositoryImpl implements HistoryRepository {
         endDate: endDate,
         query: query,
       );
-      final data = (response['data'] as List<dynamic>? ?? [])
-          .map(_toTripItem)
-          .toList();
+      final data =
+          (response['data'] as List<dynamic>? ?? []).map(_toTripItem).toList();
       final meta = response['meta'] as Map<String, dynamic>? ?? {};
       final totals = meta['totals'] as Map<String, dynamic>? ?? {};
 

@@ -63,6 +63,7 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : Colors.black87;
     final greyColor = isDark ? Colors.white60 : Colors.grey.shade500;
@@ -108,7 +109,7 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Riwayat Perjalanan',
+                      l10n.historyTitle,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -120,7 +121,7 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Jam mulai/selesai, jarak, dan emisi CO2/CH4/N2O per perjalanan',
+                l10n.tripHistorySubtitleDetail,
                 style: TextStyle(fontSize: 11, color: greyColor),
               ),
               const SizedBox(height: 12),
@@ -148,7 +149,7 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                               decoration: InputDecoration(
                                 isCollapsed: true,
                                 border: InputBorder.none,
-                                hintText: 'Cari tanggal (mis. 2026-08)',
+                                hintText: l10n.tripSearchDateHint,
                                 hintStyle:
                                     TextStyle(fontSize: 12, color: greyColor),
                               ),
@@ -219,13 +220,13 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                               ),
                             );
                       },
-                      child: const Row(
+                      child: Row(
                         children: [
-                          Icon(Icons.close, size: 12, color: colorDanger),
-                          SizedBox(width: 2),
-                          Text('Hapus Filter',
-                              style:
-                                  TextStyle(fontSize: 11, color: colorDanger)),
+                          const Icon(Icons.close, size: 12, color: colorDanger),
+                          const SizedBox(width: 2),
+                          Text(l10n.tripClearFilterButton,
+                              style: const TextStyle(
+                                  fontSize: 11, color: colorDanger)),
                         ],
                       ),
                     ),
@@ -236,10 +237,10 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
               const SizedBox(height: 16),
 
               // Table
-              _buildTable(state),
+              _buildTable(l10n, state),
 
               const SizedBox(height: 12),
-              _buildPagination(state),
+              _buildPagination(l10n, state),
             ],
           ),
         );
@@ -251,7 +252,7 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
   static const Color _ch4Color = Color(0xFF2D74FF);
   static const Color _n2oColor = Color(0xFF673AB7);
 
-  Widget _buildTable(VehicleTripHistoryState state) {
+  Widget _buildTable(AppLocalizations l10n, VehicleTripHistoryState state) {
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : Colors.black87;
     final greyColor = isDark ? Colors.white60 : Colors.grey.shade500;
@@ -276,11 +277,12 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                 children: [
                   Expanded(
                     flex: 3,
-                    child: Text('Tanggal & Waktu', style: _headerStyle()),
+                    child: Text(l10n.tripDateTimeColumnHeader,
+                        style: _headerStyle()),
                   ),
                   Expanded(
                     flex: 2,
-                    child: Text('Jarak (Km)',
+                    child: Text(l10n.tripDistanceColumnHeader,
                         textAlign: TextAlign.right, style: _headerStyle()),
                   ),
                 ],
@@ -291,7 +293,7 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                 padding: const EdgeInsets.symmetric(vertical: 32),
                 child: Center(
                   child: Text(
-                    'Tidak ada data perjalanan pada rentang ini.',
+                    l10n.tripNoDataInRange,
                     style: TextStyle(fontSize: 12, color: greyColor),
                   ),
                 ),
@@ -337,7 +339,7 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                                 Text(
                                   hasTimeRange
                                       ? '${trip.startTime} - ${trip.endTime}'
-                                      : 'Dicatat ${trip.recordedTime}',
+                                      : l10n.tripRecordedAt(trip.recordedTime),
                                   style:
                                       TextStyle(fontSize: 11, color: greyColor),
                                 ),
@@ -387,11 +389,11 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
                           Icon(Icons.speed_rounded, size: 13, color: greyColor),
                           const SizedBox(width: 3),
                           Text(
-                            '${trip.avgSpeedKmh.toStringAsFixed(1)} km/j',
+                            '${trip.avgSpeedKmh.toStringAsFixed(1)} ${l10n.speedUnitShort}',
                             style: TextStyle(fontSize: 11, color: grey600),
                           ),
                           const SizedBox(width: 8),
-                          _trafficBadge(trip.trafficCondition),
+                          _trafficBadge(l10n, trip.trafficCondition),
                           const Spacer(),
                           InkWell(
                             borderRadius: BorderRadius.circular(20),
@@ -451,7 +453,16 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
     }
   }
 
-  Widget _trafficBadge(String condition) {
+  String _trafficLabel(AppLocalizations l10n, String condition) =>
+      switch (condition) {
+        'Macet Parah' => l10n.measurementTrafficHeavy,
+        'Macet Sedang' => l10n.measurementTrafficMedium,
+        'Macet Rendah' => l10n.measurementTrafficLow,
+        'Tidak Macet' => l10n.measurementTrafficNone,
+        _ => condition,
+      };
+
+  Widget _trafficBadge(AppLocalizations l10n, String condition) {
     final color = _trafficColor(condition);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -460,7 +471,7 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
-        condition,
+        _trafficLabel(l10n, condition),
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w600,
@@ -488,7 +499,8 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
     );
   }
 
-  Widget _buildPagination(VehicleTripHistoryState state) {
+  Widget _buildPagination(
+      AppLocalizations l10n, VehicleTripHistoryState state) {
     final page = state.page;
     if (page.total == 0) return const SizedBox.shrink();
 
@@ -499,7 +511,8 @@ class _TripHistoryTableSectionState extends State<TripHistoryTableSection> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          '${page.total} data - Halaman ${page.currentPage}/${page.lastPage}',
+          l10n.tripPaginationSummary(
+              page.total, page.currentPage, page.lastPage),
           style: TextStyle(
               fontSize: 11,
               color: ThemeCubit.isDarkActive

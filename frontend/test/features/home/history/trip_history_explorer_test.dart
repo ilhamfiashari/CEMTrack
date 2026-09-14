@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/widgets/trip_history_explorer.dart';
+import 'package:smart_emission_tracker/injections.dart';
+import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 
 import '../../../helpers/widget_test_helper.dart';
 
 void main() {
   setUp(() {
     registerThemeCubit();
+    ensureLocaleCubitRegistered();
     // GetTripListUseCase distub lewat ini (lihat _StubHistoryRepository di
     // widget_test_helper.dart) - selalu mengembalikan TripHistoryPageEntity
     // kosong, cukup buat menguji state "tidak ada hasil" tanpa overflow.
@@ -25,12 +30,18 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: TripHistoryExplorer(vehicles: []),
+      MaterialApp(
+        locale: const Locale('id'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<LocaleCubit>.value(
+          value: sl<LocaleCubit>(),
+          child: const Scaffold(
+            body: SingleChildScrollView(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: TripHistoryExplorer(vehicles: []),
+              ),
             ),
           ),
         ),
@@ -40,7 +51,8 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('mobile menampilkan search, filter, dan state kosong tanpa overflow',
+  testWidgets(
+      'mobile menampilkan search, filter, dan state kosong tanpa overflow',
       (tester) async {
     await pumpExplorer(tester, const Size(390, 844));
 

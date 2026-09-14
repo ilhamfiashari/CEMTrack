@@ -1,0 +1,2117 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get navBeranda => 'Home';
+
+  @override
+  String get navPengukuranEmisi => 'Emission Tracking';
+
+  @override
+  String get navRiwayatPerjalanan => 'Trip History';
+
+  @override
+  String get navStatistik => 'Statistics';
+
+  @override
+  String get navKendaraanSaya => 'My Vehicles';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get navPengaturan => 'Settings';
+
+  @override
+  String get navBerandaShort => 'Home';
+
+  @override
+  String get navUkurEmisi => 'Track';
+
+  @override
+  String get navRiwayatShort => 'History';
+
+  @override
+  String get navStatistikShort => 'Stats';
+
+  @override
+  String get navKendaraanShort => 'Vehicles';
+
+  @override
+  String get navProfileShort => 'Profile';
+
+  @override
+  String get homeTitle => 'User Dashboard';
+
+  @override
+  String get homeSubtitle =>
+      'Track your trips and contribution to a cleaner environment.';
+
+  @override
+  String get measurementTitle => 'Emission Tracking';
+
+  @override
+  String get measurementSubtitle =>
+      'Monitor your trip, route, and vehicle emission estimate in real time.';
+
+  @override
+  String get measurementSubtitleMobile => 'Ready to start your trip';
+
+  @override
+  String get historyTitle => 'Trip History';
+
+  @override
+  String get historySubtitle =>
+      'View your trip list, route details, and vehicle emission summary.';
+
+  @override
+  String get statisticsTitle => 'Statistics';
+
+  @override
+  String get statisticsSubtitle =>
+      'Analyze your trip patterns, distance, speed, and vehicle emissions.';
+
+  @override
+  String get vehiclesTitle => 'My Vehicles';
+
+  @override
+  String get vehiclesSubtitle =>
+      'Manage the vehicles you use to calculate trip emissions.';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileSubtitle =>
+      'Manage your account information and preferences.';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsSubtitle => 'Manage your account and app preferences.';
+
+  @override
+  String get settingsSecurityLabel => 'Account Security';
+
+  @override
+  String get settingsSecurityValue => 'Safe';
+
+  @override
+  String get settingsSecuritySubtitle => 'Your account is well protected';
+
+  @override
+  String get settingsNotifLabel => 'Notifications';
+
+  @override
+  String get settingsNotifActive => 'Active';
+
+  @override
+  String get settingsNotifInactive => 'Off';
+
+  @override
+  String get settingsNotifSubtitleOn => 'Trip notifications are on';
+
+  @override
+  String get settingsNotifSubtitleOff => 'Trip notifications are off';
+
+  @override
+  String get settingsSyncLabel => 'Data Sync';
+
+  @override
+  String get settingsSyncValue => 'Synced';
+
+  @override
+  String get settingsSyncSubtitle => 'Updated automatically while online';
+
+  @override
+  String get settingsLanguageModeLabel => 'Language / Mode';
+
+  @override
+  String get settingsLanguageModeSubtitle => 'Based on your preference';
+
+  @override
+  String get settingsAccountSecurity => 'Account & Security';
+
+  @override
+  String get settingsChangePassword => 'Change Password';
+
+  @override
+  String get settingsChangePasswordDesc =>
+      'Update your account password regularly';
+
+  @override
+  String get settingsEmailVerif => 'Email Verification';
+
+  @override
+  String get settingsEmailVerifDesc => 'Keep your account secure';
+
+  @override
+  String get settingsVerified => 'Verified';
+
+  @override
+  String get settings2fa => 'Two-Factor Authentication';
+
+  @override
+  String get settings2faDesc => 'Add an extra layer of security';
+
+  @override
+  String get settings2faSnackbar => 'Two-factor authentication is coming soon.';
+
+  @override
+  String get settingsComingSoon => 'Coming soon';
+
+  @override
+  String get settingsAppPreferences => 'App Preferences';
+
+  @override
+  String get settingsTripNotif => 'Trip Notifications';
+
+  @override
+  String get settingsTripNotifDesc =>
+      'Important updates about your trips and emissions';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String settingsLanguageCurrent(String lang) {
+    return 'Current: $lang';
+  }
+
+  @override
+  String get settingsDisplayMode => 'Display Mode';
+
+  @override
+  String settingsDisplayModeCurrent(String mode) {
+    return 'Current: $mode';
+  }
+
+  @override
+  String get settingsUnit => 'Distance & Emission Units';
+
+  @override
+  String get settingsUnitCurrent => 'Current: km & kg CO2e';
+
+  @override
+  String get settingsUnitSnackbar =>
+      'Other units (miles, lbs) are coming soon - the app currently uses km & kg CO2e everywhere.';
+
+  @override
+  String get settingsHistoryData => 'History & Data';
+
+  @override
+  String get settingsCheckHistory => 'Check Vehicle Emission History';
+
+  @override
+  String get settingsCheckHistoryDesc =>
+      'View the emission history of every trip';
+
+  @override
+  String get settingsExport => 'Export Trip Data';
+
+  @override
+  String get settingsExportDesc =>
+      'Download your trip and emission history as PDF';
+
+  @override
+  String get settingsClearCache => 'Clear Cache';
+
+  @override
+  String get settingsClearCacheDesc =>
+      'Clean up cached data for better performance';
+
+  @override
+  String get settingsHelpInfo => 'Help & Information';
+
+  @override
+  String get settingsAbout => 'About the App';
+
+  @override
+  String get settingsAboutDesc => 'Information about the CEMTrack app';
+
+  @override
+  String get settingsFaq => 'Help & FAQ';
+
+  @override
+  String get settingsFaqDesc => 'Support and information about CEMTrack';
+
+  @override
+  String get settingsPrivacy => 'Privacy Policy';
+
+  @override
+  String get settingsPrivacyDesc => 'Data handling and privacy terms';
+
+  @override
+  String get settingsDangerZone => 'Danger Zone';
+
+  @override
+  String get settingsDangerZoneWarning => 'This action cannot be undone.';
+
+  @override
+  String get settingsLogout => 'Log Out';
+
+  @override
+  String get settingsDeleteAccount => 'Delete Account';
+
+  @override
+  String get languagePickerTitle => 'Choose Language';
+
+  @override
+  String get languageIndonesian => 'Bahasa Indonesia';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get overviewTripsLabel => 'Total Trips';
+
+  @override
+  String get overviewTripsUnit => 'trips';
+
+  @override
+  String get overviewDistanceLabel => 'Total Distance';
+
+  @override
+  String get overviewEmissionLabel => 'Total CO₂e Emission';
+
+  @override
+  String get overviewGramUnit => 'grams';
+
+  @override
+  String get overviewSpeedLabel => 'Average Speed';
+
+  @override
+  String get overviewSpeedUnit => 'km/h';
+
+  @override
+  String get overviewMapTitle => 'Today\'s Journey Map';
+
+  @override
+  String get overviewMapSubtitleEmpty =>
+      'Monitor your vehicle\'s route and location in real time';
+
+  @override
+  String get overviewMapSubtitleTrip => 'Showing your latest trip route';
+
+  @override
+  String get overviewViewRoute => 'View Route';
+
+  @override
+  String get overviewStartMeasurement => 'Start Measurement';
+
+  @override
+  String get overviewMyLocation => 'My Location';
+
+  @override
+  String get overviewCurrentLocation => 'Current Location';
+
+  @override
+  String get overviewZoomIn => 'Zoom in map';
+
+  @override
+  String get overviewZoomOut => 'Zoom out map';
+
+  @override
+  String get overviewStartLocation => 'Start Location';
+
+  @override
+  String get overviewEndLocation => 'End Location';
+
+  @override
+  String get overviewGpsStatus => 'GPS Status';
+
+  @override
+  String get overviewLocationUnknown => 'Location unknown';
+
+  @override
+  String get overviewNotStarted => 'Not started yet';
+
+  @override
+  String get overviewNotFinished => 'Not finished yet';
+
+  @override
+  String get overviewRouteSaved => 'Route saved';
+
+  @override
+  String get overviewReadyToUse => 'Ready to use';
+
+  @override
+  String get overviewWeeklyEmissionTitle => 'This Week\'s Emission';
+
+  @override
+  String get overviewWeeklyEmissionSubtitle =>
+      'Emission summary across all your trips';
+
+  @override
+  String get overviewVehicleCardTitle => 'My Vehicles';
+
+  @override
+  String get overviewManage => 'Manage';
+
+  @override
+  String get overviewNoVehicleText =>
+      'No vehicle yet. Add a vehicle to get started.';
+
+  @override
+  String get overviewActive => 'Active';
+
+  @override
+  String get overviewInactive => 'Inactive';
+
+  @override
+  String get overviewEmissionTargetTitle => 'Emission Reduction Target';
+
+  @override
+  String get overviewWeeklyTarget => 'Weekly Target';
+
+  @override
+  String get overviewTargetGoodMessage =>
+      'Great! You\'re on track to reach your target.';
+
+  @override
+  String get overviewTargetAlmostMessage =>
+      'Almost at your target. Choose more efficient trips.';
+
+  @override
+  String get overviewEcoTipsTitle => 'Eco-Friendly Tips';
+
+  @override
+  String get overviewLatestTripsTitle => 'Latest Trips';
+
+  @override
+  String get overviewViewAll => 'View All';
+
+  @override
+  String get overviewNoTripsText => 'No trips recorded yet.';
+
+  @override
+  String get overviewRecentTripsTitle => 'Recent Trips';
+
+  @override
+  String get overviewTableNo => 'No';
+
+  @override
+  String get overviewTableRoute => 'Route';
+
+  @override
+  String get overviewTableDate => 'Date';
+
+  @override
+  String get overviewTableDistance => 'Distance';
+
+  @override
+  String get overviewTableDuration => 'Duration';
+
+  @override
+  String get overviewTableEmission => 'Emission';
+
+  @override
+  String get overviewTableAvgSpeed => 'Avg. Speed';
+
+  @override
+  String get overviewTableAction => 'Action';
+
+  @override
+  String get overviewMinuteUnit => 'min';
+
+  @override
+  String get overviewViewTripDetail => 'View trip detail';
+
+  @override
+  String get adminUsersTitle => 'User Management';
+
+  @override
+  String get adminUsersSubtitleSuperadmin => 'Manage all admin & user accounts';
+
+  @override
+  String get adminUsersSubtitle => 'Manage all app users';
+
+  @override
+  String get adminTotalUsers => 'Total Users';
+
+  @override
+  String get adminActiveUsers => 'Active Users';
+
+  @override
+  String get adminInactiveUsers => 'Inactive Users';
+
+  @override
+  String get adminUsersSearchHint => 'Search user...';
+
+  @override
+  String get adminTrendThisWeek => 'this week';
+
+  @override
+  String get adminPctOfTotalUsers => 'of total users';
+
+  @override
+  String get adminVehiclesTitle => 'Vehicle Management';
+
+  @override
+  String get adminVehiclesSubtitle => 'Manage all registered vehicles';
+
+  @override
+  String get adminTotalVehicles => 'Total Vehicles';
+
+  @override
+  String get adminActiveVehicles => 'Active Vehicles';
+
+  @override
+  String get adminInactiveVehicles => 'Inactive Vehicles';
+
+  @override
+  String get adminVehiclesSearchHint => 'Search vehicle...';
+
+  @override
+  String get adminPctOfTotalVehicles => 'of total vehicles';
+
+  @override
+  String get adminTrendVsLastWeek => 'vs. last 7 days';
+
+  @override
+  String get adminFilterStatusLabel => 'Status ';
+
+  @override
+  String get adminFilterRoleLabel => 'Role ';
+
+  @override
+  String get adminFilterFuelLabel => 'Fuel ';
+
+  @override
+  String get adminFilterSortLabel => 'Sort ';
+
+  @override
+  String get adminStatusAll => 'All Status';
+
+  @override
+  String get adminStatusActive => 'Active';
+
+  @override
+  String get adminStatusInactive => 'Inactive';
+
+  @override
+  String get adminRoleAll => 'All Roles';
+
+  @override
+  String get adminRoleAdmin => 'Admin';
+
+  @override
+  String get adminRoleUser => 'User';
+
+  @override
+  String get adminRoleSuperadmin => 'Superadmin';
+
+  @override
+  String get adminFuelAll => 'All Fuel Types';
+
+  @override
+  String get adminFuelGasoline => 'Gasoline';
+
+  @override
+  String get adminFuelDiesel => 'Diesel';
+
+  @override
+  String get adminSortNone => 'Unsorted';
+
+  @override
+  String get adminSortNewestUser => 'Newest User';
+
+  @override
+  String get adminSortNewestVehicle => 'Newest Vehicle';
+
+  @override
+  String get adminSortLatestLogin => 'Latest Login';
+
+  @override
+  String get adminSortOldestLogin => 'Oldest Login';
+
+  @override
+  String get adminSortVehicleCount => 'Vehicle Count';
+
+  @override
+  String get adminSortEcoScore => 'Eco Score';
+
+  @override
+  String get adminSortDistance => 'Distance Traveled';
+
+  @override
+  String get adminSortTripCount => 'Trip Count';
+
+  @override
+  String get adminSortTotalEmission => 'Total Emission';
+
+  @override
+  String adminPageOf(int current, int total) {
+    return 'Page $current of $total';
+  }
+
+  @override
+  String get adminMetricCo2 => 'CO₂ (g)';
+
+  @override
+  String get adminMetricCh4 => 'CH₄ (g)';
+
+  @override
+  String get adminMetricN2o => 'N₂O (g)';
+
+  @override
+  String get adminMetricDistanceKm => 'Distance (Km)';
+
+  @override
+  String get adminMetricEcoScore => 'Eco Score';
+
+  @override
+  String get adminMetricVehicleCount => 'Vehicles';
+
+  @override
+  String get adminMetricTripCount => 'Trips';
+
+  @override
+  String get adminLoginHistory => 'Login History';
+
+  @override
+  String get adminMakeUser => 'Make User';
+
+  @override
+  String get adminMakeAdmin => 'Make Admin';
+
+  @override
+  String adminConfirmDemoteToUser(String name) {
+    return 'Turn \"$name\" back into a regular user?';
+  }
+
+  @override
+  String adminConfirmPromoteToAdmin(String name) {
+    return 'Make \"$name\" an admin?';
+  }
+
+  @override
+  String get adminConfirmDeleteAdmin =>
+      'Are you sure you want to delete this admin?';
+
+  @override
+  String get adminConfirmDeleteUser =>
+      'Are you sure you want to delete this user?';
+
+  @override
+  String get adminConfirmDeleteVehicle =>
+      'Are you sure you want to delete this vehicle?';
+
+  @override
+  String get adminOwnerLabel => 'Owner: ';
+
+  @override
+  String get adminMetricDistanceLabel => 'Distance';
+
+  @override
+  String get adminFuelTypeLabel => 'Fuel Type';
+
+  @override
+  String adminLoginHistoryFor(String name) {
+    return 'Login History - $name';
+  }
+
+  @override
+  String get adminNoLoginHistory => 'No login history yet.';
+
+  @override
+  String adminPageOfShort(int current, int total) {
+    return 'Page $current/$total';
+  }
+
+  @override
+  String get adminTripHistoryTitle => 'Trip Emission History';
+
+  @override
+  String get adminEmissionDistribution => 'Emission Distribution';
+
+  @override
+  String get adminUserRouteDetailTitle => 'User Route Detail';
+
+  @override
+  String get adminSelectTripHint =>
+      'Select a trip in the table to see its route.';
+
+  @override
+  String get adminVehicleLabel => 'Vehicle';
+
+  @override
+  String get adminEmissionGasBreakdownLabel => 'Emission\nCO₂ | CH₄ | N₂O';
+
+  @override
+  String get adminNoTripHistory => 'No trip history yet.';
+
+  @override
+  String get adminNoMatchingTrips => 'No trips match your search/filter.';
+
+  @override
+  String get adminSearchRouteOrVehicleHint => 'Search route or vehicle...';
+
+  @override
+  String get adminAllVehicles => 'All Vehicles';
+
+  @override
+  String get adminAllDates => 'All Dates';
+
+  @override
+  String get adminTotalLabel => 'TOTAL';
+
+  @override
+  String get adminRouteLabel => 'Route';
+
+  @override
+  String adminShowingRange(int start, int end, int total) {
+    return 'Showing $start-$end of $total entries';
+  }
+
+  @override
+  String get adminVehicleRouteDetailTitle => 'Vehicle Route Detail';
+
+  @override
+  String get adminNoMatchingTripsSearch => 'No trips match your search.';
+
+  @override
+  String get adminSearchRouteHint => 'Search route...';
+
+  @override
+  String get measurementDistanceUpdatedFromGps => 'Updated from GPS';
+
+  @override
+  String get measurementDurationLabel => 'Duration';
+
+  @override
+  String get measurementSinceStarted => 'Since the measurement started';
+
+  @override
+  String get measurementAvgSpeedLabel => 'Average Speed';
+
+  @override
+  String get measurementGpsSampleSubtitle =>
+      'GPS sample from the last 15 seconds';
+
+  @override
+  String get measurementTotalEmissionEstimate => 'Total Emission Estimate';
+
+  @override
+  String get measurementEmissionFromVehicle => 'CO₂e from the selected vehicle';
+
+  @override
+  String get measurementMapTitle => 'Trip Map';
+
+  @override
+  String get measurementMapSubtitle =>
+      'Monitor your vehicle\'s route and position in real time';
+
+  @override
+  String get measurementUseLocationHint =>
+      'Use the My Location button to load GPS';
+
+  @override
+  String get measurementSavingEllipsis => 'Saving...';
+
+  @override
+  String get measurementEndTrip => 'End Trip';
+
+  @override
+  String get measurementTracking => 'Tracking...';
+
+  @override
+  String get measurementStartTime => 'Start Time';
+
+  @override
+  String get measurementEndTime => 'End Time';
+
+  @override
+  String get measurementGpsConnectedRecording => 'Connected\nRecording trip';
+
+  @override
+  String get measurementConnectedVehicle => 'Connected Vehicle';
+
+  @override
+  String get measurementSelectAtStart => 'Select when starting';
+
+  @override
+  String get measurementCurrentEmissionTitle => 'Current Emission';
+
+  @override
+  String get measurementEmissionSubtitleTracking =>
+      'Updated live as your trip progresses';
+
+  @override
+  String get measurementEmissionSubtitleIdle =>
+      'Start a measurement to calculate actual emissions';
+
+  @override
+  String get measurementEcoTipsTitle => 'Eco-Friendly Driving Tips';
+
+  @override
+  String get measurementSavingDataEllipsis => 'Saving Data...';
+
+  @override
+  String get measurementRecorded => 'Recorded';
+
+  @override
+  String get measurementSearchingLocation => 'Searching location...';
+
+  @override
+  String get measurementEmissionTodayTitle => 'Today\'s Emission';
+
+  @override
+  String get measurementWaitGpsMessage =>
+      'Please wait for the GPS location and map to be ready.';
+
+  @override
+  String get measurementStopMeasurement => 'Stop Measurement';
+
+  @override
+  String get measurementSavingDataPlain => 'Saving data';
+
+  @override
+  String get measurementHourUnit => 'hr';
+
+  @override
+  String get measurementGramPerDayUnit => 'g/day';
+
+  @override
+  String get measurementGpsActive => 'GPS Active';
+
+  @override
+  String get measurementSearchingGps => 'Searching GPS';
+
+  @override
+  String get measurementHighAccuracy => 'High accuracy';
+
+  @override
+  String get measurementWaitingSignal => 'Waiting for signal...';
+
+  @override
+  String get measurementReadyToMonitor => 'Ready to monitor emissions';
+
+  @override
+  String get measurementTrafficNone => 'No Traffic';
+
+  @override
+  String get measurementTrafficLow => 'Light Traffic';
+
+  @override
+  String get measurementTrafficMedium => 'Moderate Traffic';
+
+  @override
+  String get measurementTrafficHeavy => 'Heavy Traffic';
+
+  @override
+  String get historyDeleteVehicleSuccess => 'Vehicle deleted successfully';
+
+  @override
+  String get historyAllPeriods => 'All periods';
+
+  @override
+  String get historySearchRouteHint =>
+      'Search route, location, or destination...';
+
+  @override
+  String get historyStatusAll => 'All Status';
+
+  @override
+  String get historyStatusDone => 'Completed';
+
+  @override
+  String get historyTotalDuration => 'Total Duration';
+
+  @override
+  String get historyListTitle => 'Trip History List';
+
+  @override
+  String get historyListSubtitle =>
+      'Click a trip to see its route details and full information.';
+
+  @override
+  String get historySortNewest => 'Newest';
+
+  @override
+  String get historySortOldest => 'Oldest';
+
+  @override
+  String historyShowingRange(int start, int end, int total) {
+    return 'Showing $start-$end of $total trips';
+  }
+
+  @override
+  String get historyViewDetailTooltip => 'View detail';
+
+  @override
+  String get historyDetailTitle => 'Trip Detail';
+
+  @override
+  String get historyRouteNotAvailable => 'Route not available for this trip.';
+
+  @override
+  String get historyViewInMaps => 'View in Maps';
+
+  @override
+  String get historyGasBreakdownTitle => 'Greenhouse Gas Emission Breakdown';
+
+  @override
+  String get historyTableEmissionCo2e => 'CO₂e Emission';
+
+  @override
+  String get historyNoMatchingTrips => 'No matching trips yet.';
+
+  @override
+  String get historyNoMatchingTripsShort => 'No matching trips.';
+
+  @override
+  String get historyStartLocationFallback => 'Start location';
+
+  @override
+  String get historyEndLocationFallback => 'End location';
+
+  @override
+  String historyDurationHoursMinutes(int h, int m) {
+    return '${h}h ${m}m';
+  }
+
+  @override
+  String historyDurationMinutesOnly(int m) {
+    return '$m min';
+  }
+
+  @override
+  String get historyStatTrips => 'Trips';
+
+  @override
+  String get historyMinutesWord => 'min';
+
+  @override
+  String get statisticsPeriodWeekly => 'Weekly';
+
+  @override
+  String get statisticsPeriodMonthly => 'Monthly';
+
+  @override
+  String get statisticsPeriodYearly => 'Yearly';
+
+  @override
+  String get statisticsEmissionSummaryTitle => 'Vehicle Emission Summary';
+
+  @override
+  String get statisticsNoEmissionData => 'No vehicle emission data yet.';
+
+  @override
+  String statisticsTotalEmissionText(String value) {
+    return 'Total emission $value kg CO₂e. ';
+  }
+
+  @override
+  String statisticsTreeEquivalentText(String trees) {
+    return 'Equivalent to the carbon absorbed by $trees trees in 1 year.';
+  }
+
+  @override
+  String statisticsTripsCount(int trips) {
+    return '$trips trips';
+  }
+
+  @override
+  String get statisticsSummaryTableTitle => 'Trip Statistics Summary';
+
+  @override
+  String get statisticsSearchHint => 'Search route, location, or date...';
+
+  @override
+  String get statisticsExportButton => 'Export';
+
+  @override
+  String get statisticsNoTripData => 'No trip data yet.';
+
+  @override
+  String get statisticsNoMatchingVehicles => 'No vehicles match your search.';
+
+  @override
+  String get statisticsColDistanceKm => 'Total Distance (km)';
+
+  @override
+  String get statisticsColAvgSpeed => 'Average Speed (km/h)';
+
+  @override
+  String get statisticsTotalRowLabel => 'Total';
+
+  @override
+  String get statisticsTravelStatsTitle => 'Travel Statistics';
+
+  @override
+  String get statisticsTabSummary => 'Summary';
+
+  @override
+  String get statisticsTabDistance => 'Distance';
+
+  @override
+  String get statisticsTabSpeed => 'Speed';
+
+  @override
+  String get statisticsTabEmission => 'Emission';
+
+  @override
+  String get statisticsChartDistanceKm => 'Distance (km)';
+
+  @override
+  String get statisticsChartAvgSpeed => 'Average Speed (km/h)';
+
+  @override
+  String get statisticsChartEfficiency => 'Vehicle Efficiency (score 1-5)';
+
+  @override
+  String get statisticsNoData => 'No data';
+
+  @override
+  String statisticsVehicleFallback(int index) {
+    return 'Vehicle $index';
+  }
+
+  @override
+  String get profileAccountStatus => 'Account Status';
+
+  @override
+  String get profileAccountGoodCondition => 'Account is in good condition';
+
+  @override
+  String get profileContactAdmin => 'Contact admin';
+
+  @override
+  String get profileAllTime => 'All time';
+
+  @override
+  String get profileRegisteredVehicles => 'Registered Vehicles';
+
+  @override
+  String get profileYourActiveVehicles => 'Your active vehicles';
+
+  @override
+  String get profileJoinedSince => 'Joined Since';
+
+  @override
+  String get profileJoinedSubtitle => 'Part of CEMTrack';
+
+  @override
+  String get profileRoleAdmin => 'Admin';
+
+  @override
+  String get profileRoleUser => 'User';
+
+  @override
+  String get profileQuote =>
+      'Every kilometer matters more for a cleaner environment.';
+
+  @override
+  String get profilePersonalInfoTitle => 'Personal Information';
+
+  @override
+  String get profileEditProfileButton => 'Edit Profile';
+
+  @override
+  String get profileFullName => 'Full Name';
+
+  @override
+  String get profileEmail => 'Email';
+
+  @override
+  String get profilePhoneNumber => 'Phone Number';
+
+  @override
+  String get profileDateOfBirth => 'Date of Birth';
+
+  @override
+  String get profileGender => 'Gender';
+
+  @override
+  String get profileAddress => 'Address';
+
+  @override
+  String get profileActivityTitle => 'Account Activity';
+
+  @override
+  String get profileLastLogin => 'Last Login';
+
+  @override
+  String get profileNoHistory => 'No history yet';
+
+  @override
+  String get profileDevice => 'Device';
+
+  @override
+  String get profileEstimatedLocation => 'Estimated Location';
+
+  @override
+  String get profileUnknown => 'Unknown';
+
+  @override
+  String get profileIpAddress => 'IP Address';
+
+  @override
+  String get profileSessionStatus => 'Session Status';
+
+  @override
+  String get profileLoginMethod => 'Login Method';
+
+  @override
+  String get profileLastActive => 'Last Active';
+
+  @override
+  String get profileNotFilled => 'Not filled in';
+
+  @override
+  String get profileAccountSectionLabel => 'Account';
+
+  @override
+  String get profileAddVehicle => 'Add Vehicle';
+
+  @override
+  String get profileAddVehicleDesc => 'Register a new vehicle';
+
+  @override
+  String get profileChangePasswordDesc => 'Change your account password';
+
+  @override
+  String get profileOtherSectionLabel => 'Other';
+
+  @override
+  String get profileAboutDesc => 'Information about the app';
+
+  @override
+  String get profileFaqDesc => 'Help center and FAQs';
+
+  @override
+  String get profileDisplayModeDesc => 'Light, dark, or follow system';
+
+  @override
+  String get profileLogoutButton => 'Logout';
+
+  @override
+  String get profileLogoutSubtitle => 'Sign out of your account';
+
+  @override
+  String get profileDefaultName => 'CEMTrack User';
+
+  @override
+  String get profileAccountActive => 'Account Active';
+
+  @override
+  String get profileViewProfile => 'View Profile';
+
+  @override
+  String get profileMyProfile => 'My Profile';
+
+  @override
+  String get profilePhotoLabel => 'Profile Photo';
+
+  @override
+  String get profilePhotoHint => 'JPG or PNG, max. 1MB';
+
+  @override
+  String get profileNameMinLength => 'Name must be at least 2 characters';
+
+  @override
+  String get profileNameMaxLength => 'Name must be at most 50 characters';
+
+  @override
+  String get profilePhoneHint => 'e.g. 0812xxxxxxx';
+
+  @override
+  String get profileSelectDateOfBirth => 'Select date of birth';
+
+  @override
+  String get profileGenderMale => 'Male';
+
+  @override
+  String get profileGenderFemale => 'Female';
+
+  @override
+  String get profileAddressHint => 'Home address';
+
+  @override
+  String get profileAddressMaxLength =>
+      'Address must be at most 200 characters';
+
+  @override
+  String get profileCancelButton => 'Cancel';
+
+  @override
+  String get profileSaveButton => 'Save';
+
+  @override
+  String get profilePhoneDigitsError => 'Phone number must be 8-15 digits.';
+
+  @override
+  String get profileUpdateSuccess => 'Profile updated successfully';
+
+  @override
+  String get profileVersionPrefix => 'Version ';
+
+  @override
+  String get profileFeaturePantauEmisiTitle => 'Monitor Vehicle Emissions';
+
+  @override
+  String get profileFeaturePantauEmisiDesc =>
+      'View average daily, weekly,\nmonthly, and yearly emissions.';
+
+  @override
+  String get profileFeatureFuelTitle => 'Fuel Comparison';
+
+  @override
+  String get profileFeatureFuelDesc =>
+      'Compare emissions between Gasoline and\nDiesel.';
+
+  @override
+  String get profileFeatureHistoryTitle => 'Trip History';
+
+  @override
+  String get profileFeatureHistoryDesc =>
+      'Check the emission history of every\ntrip you take.';
+
+  @override
+  String get profileFeatureDataTitle => 'Accurate Data';
+
+  @override
+  String get profileFeatureDataDesc =>
+      'Emission calculations based on official\nand trusted emission factors.';
+
+  @override
+  String get profileCopyrightSuffix => '. All rights reserved.';
+
+  @override
+  String get vehiclesDeleteConfirmTitle => 'Delete this vehicle?';
+
+  @override
+  String vehiclesDeleteConfirmContent(String name, String plate) {
+    return '$name ($plate) will be removed from your vehicle list.';
+  }
+
+  @override
+  String get vehiclesDeleteButton => 'Delete';
+
+  @override
+  String get vehiclesAvgEmission => 'Average Emission';
+
+  @override
+  String get vehiclesTotalEmissionThisMonth => 'Total Emission This Month';
+
+  @override
+  String get vehiclesListTitle => 'My Vehicle List';
+
+  @override
+  String get vehiclesListSubtitle =>
+      'Manage your vehicle data for more accurate emission calculations.';
+
+  @override
+  String vehiclesYearText(String year) {
+    return 'Year $year';
+  }
+
+  @override
+  String get vehiclesFuelConsumptionUnknown => 'Fuel Consumption -';
+
+  @override
+  String get vehiclesNoEmissionData => 'No emission data yet';
+
+  @override
+  String get vehiclesDetailTitle => 'Vehicle Detail';
+
+  @override
+  String get vehiclesEditButton => 'Edit';
+
+  @override
+  String get vehiclesTypeLabel => 'Vehicle Type';
+
+  @override
+  String get vehiclesFuelLabel => 'Fuel Type';
+
+  @override
+  String get vehiclesProductionYear => 'Production Year';
+
+  @override
+  String get vehiclesFuelConsumptionAvg => 'Average Fuel Consumption';
+
+  @override
+  String get vehiclesEstimatedEmission => 'Estimated Emission';
+
+  @override
+  String get vehiclesNoData => 'No data yet';
+
+  @override
+  String get vehiclesLast7Days => 'Last 7 Days';
+
+  @override
+  String get vehiclesLast30Days => 'Last 30 Days';
+
+  @override
+  String get vehiclesLast90Days => 'Last 90 Days';
+
+  @override
+  String get vehiclesUsageStatsTitle => 'Usage Statistics';
+
+  @override
+  String get vehiclesMaintenanceTipsTitle => 'Maintenance & Emission Tips';
+
+  @override
+  String get vehiclesNoTips => 'No tips yet.';
+
+  @override
+  String get vehiclesCloseButton => 'Close';
+
+  @override
+  String get vehiclesTypeMotorcycle => 'Motorcycle';
+
+  @override
+  String get vehiclesTypeGeneric => 'Vehicle';
+
+  @override
+  String vehiclesTripsWithUnit(int count) {
+    return '$count trips';
+  }
+
+  @override
+  String get vehiclesEmptyStateText => 'No vehicle yet.';
+
+  @override
+  String get adminDashboardTitle => 'Admin Dashboard';
+
+  @override
+  String get adminDashboardSubtitle =>
+      'Monitor Emission Analysis and User Activity';
+
+  @override
+  String get adminThisPeriod => 'this period';
+
+  @override
+  String get adminEmissionSummaryTitle => 'Emission Summary';
+
+  @override
+  String get adminAvgEcoScore => 'Average Eco Score';
+
+  @override
+  String get adminPointsUnit => 'points';
+
+  @override
+  String get adminTotalEmissionPerGas => 'Total Emission per Gas';
+
+  @override
+  String get adminEmissionDistributionPerGas => 'Emission Distribution per Gas';
+
+  @override
+  String adminTopVehiclesByGas(String gas) {
+    return 'Top Vehicles by $gas (Kg)';
+  }
+
+  @override
+  String adminTopUsersByGas(String gas) {
+    return 'Top Users by $gas (Kg)';
+  }
+
+  @override
+  String get adminNoUserData => 'No user data yet.';
+
+  @override
+  String get adminEmissionsChartTitle =>
+      'Total Diesel & Gasoline Emission Chart by 3 Gas Types';
+
+  @override
+  String get adminRecentActivityTitle => 'Recent Activity';
+
+  @override
+  String get adminNoSignificantChanges => 'No significant changes this period.';
+
+  @override
+  String get adminPeriodLast7Days => 'Last 7 Days';
+
+  @override
+  String get adminNotificationsTitle => 'Notifications';
+
+  @override
+  String get adminMarkAllRead => 'Mark all as read';
+
+  @override
+  String get adminViewAllNotifications => 'View All Notifications';
+
+  @override
+  String get adminReportTitle => 'AI Report';
+
+  @override
+  String get adminCollapseMenu => 'Collapse menu';
+
+  @override
+  String get adminExpandMenu => 'Expand menu';
+
+  @override
+  String get adminContactSuperadmin => 'Contact the superadmin';
+
+  @override
+  String get adminAllSystemUsers => 'All system users';
+
+  @override
+  String get adminAllSystemVehicles => 'All system vehicles';
+
+  @override
+  String get adminSinceLabel => 'Admin Since';
+
+  @override
+  String get adminProfileQuote =>
+      'Every admin decision affects the accuracy of emission data for all users.';
+
+  @override
+  String get adminRoleAccessLevel => 'Role / Access Level';
+
+  @override
+  String get adminPasswordLastChanged => 'Password Last Changed';
+
+  @override
+  String get adminNeverChanged => 'Never changed';
+
+  @override
+  String get adminEditAboutDesc => 'Edit information about the app';
+
+  @override
+  String get adminManageFaqDesc => 'Manage the help center and FAQs';
+
+  @override
+  String get adminCacheCleared => 'App cache cleared successfully.';
+
+  @override
+  String get adminNotifSystemOn => 'System notifications are on';
+
+  @override
+  String get adminNotifSystemOff => 'System notifications are off';
+
+  @override
+  String get adminSystemNotifTitle => 'System Notifications';
+
+  @override
+  String get adminSystemNotifDesc => 'Notification bell across all Admin menus';
+
+  @override
+  String get adminManageContentLabel => 'Manage App Content';
+
+  @override
+  String get adminEditAboutCemtrackDesc =>
+      'Edit information about the CEMTrack app';
+
+  @override
+  String get adminManageFaqListDesc =>
+      'Manage the list of frequently asked questions';
+
+  @override
+  String get adminEmissionInsightTitle => 'Emission Measurement Insight';
+
+  @override
+  String get adminEmissionInsightDesc =>
+      'The \"Did You Know?\" text on the user page';
+
+  @override
+  String get adminEcoTipsManageDesc =>
+      'The tip list in the \"Eco-Friendly Tips\" card';
+
+  @override
+  String get adminEditPrivacyDesc => 'Edit user data and privacy terms';
+
+  @override
+  String get adminAppDataLabel => 'App Data';
+
+  @override
+  String get adminBottomNavLaporan => 'Report';
+
+  @override
+  String get adminDataUpdateSuccess => 'Data updated successfully';
+
+  @override
+  String adminSortOrderValue(int order) {
+    return 'Order: $order';
+  }
+
+  @override
+  String get adminSortOrderFieldLabel => 'Order (lower number shows first)';
+
+  @override
+  String get adminEditAboutTitle => 'Edit About the App';
+
+  @override
+  String get adminAboutBannerTitle => 'Information about the app';
+
+  @override
+  String get adminAboutBannerDesc =>
+      'This information will be shown\non the app\'s about page.';
+
+  @override
+  String get adminAppNameLabel => 'App Name';
+
+  @override
+  String get adminAppVersionLabel => 'App Version';
+
+  @override
+  String get adminAppDescLabel => 'App Description';
+
+  @override
+  String get adminSaveChanges => 'Save Changes';
+
+  @override
+  String get adminDeleteTipConfirmTitle => 'Delete this tip?';
+
+  @override
+  String get adminTipDeleted => 'Tip deleted';
+
+  @override
+  String get adminManageEcoTipsTitle => 'Manage Eco-Friendly Tips';
+
+  @override
+  String get adminAddTip => 'Add Tip';
+
+  @override
+  String get adminEditTip => 'Edit Tip';
+
+  @override
+  String get adminNoTipsYet => 'No tips yet. Tap \"Add Tip\" to create one.';
+
+  @override
+  String get adminTipTitleLabel => 'Title';
+
+  @override
+  String get adminTipContentLabel => 'Tip Content';
+
+  @override
+  String get adminDeleteInsightConfirmTitle => 'Delete this insight?';
+
+  @override
+  String get adminInsightDeleted => 'Insight deleted';
+
+  @override
+  String get adminManageInsightTitle => 'Manage Emission Measurement Insight';
+
+  @override
+  String get adminAddInsight => 'Add Insight';
+
+  @override
+  String get adminEditInsight => 'Edit Insight';
+
+  @override
+  String get adminNoInsightsYet =>
+      'No insights yet. Tap \"Add Insight\" to create one.';
+
+  @override
+  String get adminInsightTitleLabel => 'Insight Title';
+
+  @override
+  String get adminInsightContentLabel => 'Insight Content';
+
+  @override
+  String get adminEditFaqTitle => 'Edit Help & FAQ';
+
+  @override
+  String get adminManageFaqBannerTitle => 'Manage questions & answers';
+
+  @override
+  String get adminManageFaqBannerDesc =>
+      'Add, edit, or delete FAQs that\nusers ask most often.';
+
+  @override
+  String get adminFaqListTitle => 'FAQ List';
+
+  @override
+  String get adminAddFaqNew => 'Add New FAQ';
+
+  @override
+  String get adminDeleteFaqTitle => 'Delete FAQ';
+
+  @override
+  String get adminDeleteFaqConfirmContent =>
+      'Are you sure you want to delete this FAQ?';
+
+  @override
+  String get adminEditFaqTitleShort => 'Edit FAQ';
+
+  @override
+  String get adminQuestionFieldLabel => 'Question (Title)';
+
+  @override
+  String get adminQuestionHint => 'e.g. How do I reset my password?';
+
+  @override
+  String get adminAnswerFieldLabel => 'Answer (Description)';
+
+  @override
+  String get adminAnswerHint => 'Write the full answer or description here...';
+
+  @override
+  String get adminCreateFaqBannerTitle => 'Create New FAQ';
+
+  @override
+  String get adminEditFaqBannerDesc =>
+      'Update the question and answer\nas needed.';
+
+  @override
+  String get adminCreateFaqBannerDesc =>
+      'Enter a question and answer\nto help your users.';
+
+  @override
+  String get adminSaveFaq => 'Save FAQ';
+
+  @override
+  String get adminManagePrivacyTitle => 'Manage Privacy Policy';
+
+  @override
+  String get adminPrivacyContentLabel => 'Privacy Policy Content';
+
+  @override
+  String get adminPrivacyContentHint =>
+      'Write the full privacy policy here. Separate sections with a blank line.';
+
+  @override
+  String get adminPrivacyBannerDesc =>
+      'This text will be shown in the \"Privacy Policy\" popup\nusers can open from the Settings menu.';
+
+  @override
+  String get validatorThisField => 'This field';
+
+  @override
+  String get validatorVersionLabel => 'Version';
+
+  @override
+  String validatorRequiredField(String label) {
+    return '$label must be filled in';
+  }
+
+  @override
+  String validatorMinLength(String label, int min) {
+    return '$label must be at least $min characters';
+  }
+
+  @override
+  String validatorMustBeNumber(String label) {
+    return '$label must be a number';
+  }
+
+  @override
+  String validatorMinValue(String label, int min) {
+    return '$label must be at least $min';
+  }
+
+  @override
+  String validatorVersionFormat(String label) {
+    return '$label must be in number format, e.g. 1.2.0';
+  }
+
+  @override
+  String get adminValidatorAppName => 'App name';
+
+  @override
+  String get adminValidatorAppVersion => 'App version';
+
+  @override
+  String get adminValidatorAppDesc => 'App description';
+
+  @override
+  String get adminValidatorTipContent => 'Tip content';
+
+  @override
+  String get adminValidatorOrder => 'Order';
+
+  @override
+  String get adminValidatorInsightTitle => 'Insight title';
+
+  @override
+  String get adminValidatorInsightContent => 'Insight content';
+
+  @override
+  String get adminValidatorQuestion => 'Question';
+
+  @override
+  String get adminValidatorAnswer => 'Answer';
+
+  @override
+  String get adminValidatorPrivacyContent => 'Privacy policy content';
+
+  @override
+  String get adminReportHeaderTitle => 'Emission Prediction Report';
+
+  @override
+  String get adminReportHeaderSubtitle =>
+      'AI analysis based on LSTM, N-BEATS & XAI';
+
+  @override
+  String adminReportErrorMessage(String error) {
+    return 'An error occurred: $error';
+  }
+
+  @override
+  String get adminPredictionByGasTitle => 'Prediction by Gas';
+
+  @override
+  String get adminSelectPredictionPeriod => 'Select Prediction Period';
+
+  @override
+  String get adminPeriodTabWeek => 'Week';
+
+  @override
+  String get adminPeriodTabMonth => 'Month';
+
+  @override
+  String get adminPeriodTabYear => 'Year';
+
+  @override
+  String get adminLast30DaysDropdown => 'Last 30 Days';
+
+  @override
+  String get adminLast1YearDropdown => 'Last 1 Year';
+
+  @override
+  String get adminPredictionCo2Title => 'CO₂ Prediction';
+
+  @override
+  String get adminPredictionCh4Title => 'CH₄ Prediction';
+
+  @override
+  String get adminPredictionN2oTitle => 'N₂O Prediction';
+
+  @override
+  String get adminTotalPredictedEmission => 'Total Predicted Emission';
+
+  @override
+  String get adminVsPreviousPeriod => 'vs previous period';
+
+  @override
+  String adminTrendChartTitle(String period) {
+    return 'Emission Prediction Trend ($period)';
+  }
+
+  @override
+  String get adminActualLegend => 'Actual';
+
+  @override
+  String adminPredictedModelLegend(String model) {
+    return '$model Prediction';
+  }
+
+  @override
+  String get adminNext4Days => 'Next 4 Days';
+
+  @override
+  String get adminNext4Years => 'Next 4 Years';
+
+  @override
+  String get adminNext4Months => 'Next 4 Months';
+
+  @override
+  String get adminCo2FullName => 'CO₂ (Carbon Dioxide)';
+
+  @override
+  String get adminCh4FullName => 'CH₄ (Methane)';
+
+  @override
+  String get adminN2oFullName => 'N₂O (Nitrous Oxide)';
+
+  @override
+  String get adminFuelTypeBensin => 'Fuel Type: Gasoline';
+
+  @override
+  String get adminFuelTypeDiesel => 'Fuel Type: Diesel';
+
+  @override
+  String get adminViewShapAnalysis => 'View SHAP Value analysis';
+
+  @override
+  String get adminPredictionByFuelTitle => 'Prediction by Fuel Type';
+
+  @override
+  String get adminXaiFactorsTitle => 'Most Influential Factors (XAI)';
+
+  @override
+  String get vehicleEditSuccessMessage => 'Vehicle updated successfully';
+
+  @override
+  String get vehicleManageFormTitle => 'Manage Vehicle';
+
+  @override
+  String get vehicleManageFormSubtitle => 'Add your vehicle information';
+
+  @override
+  String get vehiclePhotoSectionTitle => 'Vehicle Photo';
+
+  @override
+  String get vehiclePhotoSectionSubtitle =>
+      'Upload a vehicle photo for identification';
+
+  @override
+  String get vehicleUploadPhotoLabel => 'Upload Vehicle Photo';
+
+  @override
+  String get vehiclePhotoFormatHint => 'JPG, PNG (less than 1MB)';
+
+  @override
+  String get vehicleNameSectionTitle => 'Vehicle Name';
+
+  @override
+  String get vehicleNameSectionSubtitle => 'Your vehicle\'s name';
+
+  @override
+  String get vehicleNameHint => 'Enter Vehicle Name';
+
+  @override
+  String get vehicleFuelSectionTitle => 'Fuel Type';
+
+  @override
+  String get vehicleFuelSectionSubtitle =>
+      'Choose the fuel type your vehicle uses';
+
+  @override
+  String get vehicleFuelSolarLabel => 'Diesel';
+
+  @override
+  String get adminVehicleYearTitle => 'Production Year';
+
+  @override
+  String get adminVehicleYearSubtitle =>
+      'The production year affects emission levels';
+
+  @override
+  String get vehicleYearHint => 'Select Production Year';
+
+  @override
+  String get vehicleEngineSectionTitle => 'Engine Capacity';
+
+  @override
+  String get vehicleEngineSectionSubtitle =>
+      'Engine capacity affects exhaust gas emissions';
+
+  @override
+  String get vehicleEngineNotNumberError => 'only accepts numbers';
+
+  @override
+  String get vehicleEngineRangeError =>
+      'Unreasonable engine capacity (1-10000 cc)';
+
+  @override
+  String get vehicleEngineHint => 'Enter Engine Capacity';
+
+  @override
+  String get vehicleStatusSectionTitle => 'Vehicle Status';
+
+  @override
+  String get vehicleStatusSectionSubtitle =>
+      'Set the vehicle\'s active status for emission measurement';
+
+  @override
+  String get vehicleStatusInUse => 'In use';
+
+  @override
+  String get vehicleStatusNotInUse => 'Not in use';
+
+  @override
+  String get vehiclePlateSectionTitle => 'License Plate';
+
+  @override
+  String get vehiclePlateSectionSubtitle =>
+      'Enter the license plate to help identify the vehicle';
+
+  @override
+  String get vehiclePlateFormatExamplePrefix => 'Example format: ';
+
+  @override
+  String get vehiclePlateFormatExampleSuffix =>
+      ' (region letters, numbers, sub-region letters)';
+
+  @override
+  String get vehiclePlateFormatError =>
+      'Invalid plate format. Use 1-2 region letters, 1-4 numbers, then 1-4 sub-region letters (e.g. B1234ABC)';
+
+  @override
+  String get vehiclePlateHint => 'License Plate (e.g. B1234ABC)';
+
+  @override
+  String get adminAllFieldsRequiredSnackbar => 'all fields must be filled in';
+
+  @override
+  String get vehiclePhotoFormatHintMax => 'JPG, PNG (max. 1MB)';
+
+  @override
+  String get vehiclePlateDuplicateError =>
+      'This plate number is already registered';
+
+  @override
+  String get vehicleAddSuccessMessage => 'Vehicle added successfully';
+
+  @override
+  String get updatePasswordTitle => 'Change Password';
+
+  @override
+  String get updatePasswordSubtitle => 'Enter your old and new password';
+
+  @override
+  String get updatePasswordOldLabel => 'Old Password';
+
+  @override
+  String get updatePasswordOldHint => 'Enter old password';
+
+  @override
+  String get updatePasswordNewLabel => 'New Password';
+
+  @override
+  String get updatePasswordNewHint => 'Enter new password';
+
+  @override
+  String get updatePasswordMinLengthError =>
+      'password must be at least 8 characters';
+
+  @override
+  String get updatePasswordCaseError =>
+      'password must contain uppercase and lowercase letters';
+
+  @override
+  String get updatePasswordSymbolError =>
+      'password must contain a number or symbol';
+
+  @override
+  String get updatePasswordSameAsOldError =>
+      'new password must not be the same as the old password';
+
+  @override
+  String get updatePasswordMinLengthHint => 'At least 8 characters';
+
+  @override
+  String get updatePasswordCaseHint =>
+      'Contains uppercase and lowercase letters';
+
+  @override
+  String get updatePasswordSymbolHint => 'Contains a number and symbol';
+
+  @override
+  String get updatePasswordConfirmLabel => 'Confirm New Password';
+
+  @override
+  String get updatePasswordConfirmHint => 'Confirm new password';
+
+  @override
+  String get updatePasswordMismatchError => 'passwords do not match';
+
+  @override
+  String get updatePasswordSaveButton => 'Save Password';
+
+  @override
+  String get updatePasswordSuccessMessage => 'Password updated successfully.';
+
+  @override
+  String get tripRouteDialogTitle => 'Trip Route';
+
+  @override
+  String get tripDepartureLabel => 'Departure';
+
+  @override
+  String get tripArrivalLabel => 'Arrival';
+
+  @override
+  String get tripUnknownLocation => 'Unknown location';
+
+  @override
+  String get tripMaxSpeedLabel => 'Max Speed';
+
+  @override
+  String tripDurationMinutesOnly(int m) {
+    return '${m}m';
+  }
+
+  @override
+  String get tripOpenInGoogleMapsButton => 'Open in Google Maps';
+
+  @override
+  String get tripMapsOpenError => 'Couldn\'t open Google Maps.';
+
+  @override
+  String get vehicleAddDialogTitle => 'Add New Vehicle';
+
+  @override
+  String get vehicleEditDialogTitle => 'Edit Vehicle';
+
+  @override
+  String get vehicleDialogSubtitle => 'Complete your vehicle information';
+
+  @override
+  String get vehiclePhotoDialogSubtitle =>
+      'Upload a vehicle photo for identification (Max. 1MB, JPG/PNG)';
+
+  @override
+  String get vehicleNameDialogHint => 'Enter your vehicle\'s name';
+
+  @override
+  String get vehicleNameExampleHint =>
+      'e.g. Honda Beat 2021, Toyota Avanza, etc.';
+
+  @override
+  String get vehiclePlateDialogHint => 'Enter license plate';
+
+  @override
+  String get vehiclePlateFormatErrorShort =>
+      'Invalid plate format (e.g. B1234ABC)';
+
+  @override
+  String get vehiclePlateDuplicateErrorShort =>
+      'This plate number is already registered';
+
+  @override
+  String get vehiclePlateExampleHint =>
+      'e.g. B1234XYZ (region letters, numbers, sub-region letters)';
+
+  @override
+  String get vehicleFuelDialogSubtitle => 'Choose the fuel type used';
+
+  @override
+  String get vehicleYearDialogHint => 'Select production year';
+
+  @override
+  String get vehicleEngineDialogHint => 'Enter engine capacity';
+
+  @override
+  String get vehicleStatusDialogSubtitle =>
+      'Set the vehicle status for emission measurement';
+
+  @override
+  String get vehicleSaveButton => 'Save Vehicle';
+
+  @override
+  String get vehiclePhotoSelectedTitle => 'Vehicle photo selected';
+
+  @override
+  String get vehiclePhotoTapToChange => 'Tap to change photo';
+
+  @override
+  String get vehiclePhotoClickToUpload => 'Click to upload photo';
+
+  @override
+  String get vehiclePhotoDragDropHint => 'or drag and drop here';
+
+  @override
+  String get vehicleEngineExampleHint => 'e.g. 110, 150, 200, etc.';
+
+  @override
+  String get notificationEmptyState => 'No notifications yet.';
+
+  @override
+  String get notificationStartLocationUnknown => 'unknown start location';
+
+  @override
+  String get notificationEndLocationUnknown => 'end location not recorded';
+
+  @override
+  String get themeModeSheetSubtitle =>
+      'Choose the app\'s appearance to suit your preference';
+
+  @override
+  String get themeModeLightLabel => 'Light';
+
+  @override
+  String get themeModeLightDesc => 'Always use light appearance';
+
+  @override
+  String get themeModeDarkLabel => 'Dark';
+
+  @override
+  String get themeModeDarkDesc => 'Always use dark appearance';
+
+  @override
+  String get themeModeSystemLabel => 'Follow System';
+
+  @override
+  String get themeModeSystemDesc => 'Matches your device settings';
+
+  @override
+  String get vehicleHistoryDialogTitle => 'Emission Per Vehicle';
+
+  @override
+  String get vehicleHistoryDialogSubtitle => 'Monitor vehicle emissions';
+
+  @override
+  String get vehicleChangeButton => 'Change';
+
+  @override
+  String get vehicleHistorySummaryTitle => 'Daily Average Summary';
+
+  @override
+  String get vehicleHistoryTotalEmission => 'Total Emission';
+
+  @override
+  String get vehiclePerDayUnit => 'g/day';
+
+  @override
+  String get perDaySuffix => 'day';
+
+  @override
+  String get vehicleEmissionTrendTitle => 'Emission Trend';
+
+  @override
+  String get vehicleNoEmissionDataYet => 'No emission data yet';
+
+  @override
+  String get vehicleLast4WeeksLabel => 'Last 4 Weeks';
+
+  @override
+  String get vehicleLast6MonthsLabel => 'Last 6 Months';
+
+  @override
+  String get vehicleLast3YearsLabel => 'Last 3 Years';
+
+  @override
+  String vehicleGasFallbackLabel(int n) {
+    return 'Gas $n';
+  }
+
+  @override
+  String get vehicleEmissionDetailTitle => 'Emission Detail';
+
+  @override
+  String get vehicleEmissionDetailSubtitle =>
+      'Daily average based on the selected period';
+
+  @override
+  String get vehicleCo2FullLabel => 'Carbon Dioxide (CO₂)';
+
+  @override
+  String get vehicleCh4FullLabel => 'Methane (CH₄)';
+
+  @override
+  String get vehicleN2oFullLabel => 'Nitrous Oxide (N₂O)';
+
+  @override
+  String get tripHistorySubtitleDetail =>
+      'Start/end time, distance, and CO2/CH4/N2O emissions per trip';
+
+  @override
+  String get tripSearchDateHint => 'Search date (e.g. 2026-08)';
+
+  @override
+  String get tripClearFilterButton => 'Clear Filter';
+
+  @override
+  String get tripDateTimeColumnHeader => 'Date & Time';
+
+  @override
+  String get tripDistanceColumnHeader => 'Distance (Km)';
+
+  @override
+  String get tripNoDataInRange => 'No trip data in this range.';
+
+  @override
+  String tripRecordedAt(String time) {
+    return 'Recorded $time';
+  }
+
+  @override
+  String tripPaginationSummary(int total, int current, int last) {
+    return '$total entries - Page $current/$last';
+  }
+
+  @override
+  String get speedUnitShort => 'km/h';
+}

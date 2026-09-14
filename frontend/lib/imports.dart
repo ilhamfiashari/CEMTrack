@@ -20,3 +20,4 @@ export 'package:get_it/get_it.dart';
 export 'core/core_imports.dart';
 export './routes.dart';
 export 'injections.dart';
+export 'l10n/generated/app_localizations.dart';

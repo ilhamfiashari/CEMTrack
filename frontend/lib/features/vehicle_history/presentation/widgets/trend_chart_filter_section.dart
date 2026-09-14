@@ -51,6 +51,7 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
     final borderColor = isDark ? Colors.white24 : Colors.black12;
@@ -74,15 +75,15 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           _buildFilterChip(
-                            label: 'Minggu',
+                            label: l10n.adminPeriodTabWeek,
                             value: 'weekly',
                           ),
                           _buildFilterChip(
-                            label: 'Bulan',
+                            label: l10n.adminPeriodTabMonth,
                             value: 'monthly',
                           ),
                           _buildFilterChip(
-                            label: 'Tahun',
+                            label: l10n.adminPeriodTabYear,
                             value: 'yearly',
                           ),
                         ],
@@ -113,7 +114,7 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
                                           _customEndDate != null
                                       ? '${UtilsDate.formatFromDate(date: _customStartDate!, pattern: 'dd/MM/yy')} - '
                                           '${UtilsDate.formatFromDate(date: _customEndDate!, pattern: 'dd/MM/yy')}'
-                                      : _defaultRangeLabel(),
+                                      : _defaultRangeLabel(l10n),
                                   style:
                                       TextStyle(fontSize: 12, color: textColor),
                                   maxLines: 1,
@@ -148,9 +149,9 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 16),
-                      _buildLegend(),
+                      _buildLegend(l10n),
                       const SizedBox(height: 20),
-                      _buildStackedChart(),
+                      _buildStackedChart(l10n),
                     ],
                   ),
                 ),
@@ -208,7 +209,7 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
     );
   }
 
-  Widget _buildLegend() {
+  Widget _buildLegend(AppLocalizations l10n) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -216,7 +217,7 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
             size: 18, color: Color(0xFF2336D6)),
         const SizedBox(width: 8),
         Text(
-          'Tren Emisi',
+          l10n.vehicleEmissionTrendTitle,
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
@@ -272,7 +273,7 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
     );
   }
 
-  Widget _buildStackedChart() {
+  Widget _buildStackedChart(AppLocalizations l10n) {
     const chartHeight = 180.0;
 
     final data = widget.trendChart.data;
@@ -286,7 +287,7 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
         height: chartHeight,
         child: Center(
           child: Text(
-            'Belum ada data emisi',
+            l10n.vehicleNoEmissionDataYet,
             style: TextStyle(
               color: greyColor,
             ),
@@ -445,7 +446,7 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
               ),
               if (_touchedIndex != null && _touchedIndex! < data.length) ...[
                 const SizedBox(height: 12),
-                _buildTouchedDetail(data[_touchedIndex!]),
+                _buildTouchedDetail(l10n, data[_touchedIndex!]),
               ],
             ],
           ),
@@ -454,7 +455,7 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
     );
   }
 
-  Widget _buildTouchedDetail(TrendChartItemEntity item) {
+  Widget _buildTouchedDetail(AppLocalizations l10n, TrendChartItemEntity item) {
     const gasLabels = ['CO₂', 'CH₄', 'N₂O'];
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF111827);
@@ -482,7 +483,7 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
           ...List.generate(item.breakdown.length, (index) {
             final label = index < gasLabels.length
                 ? gasLabels[index]
-                : 'Gas ${index + 1}';
+                : l10n.vehicleGasFallbackLabel(index + 1);
             final color =
                 index < gasColors.length ? gasColors[index] : Colors.grey;
 
@@ -556,14 +557,14 @@ class _TrendChartFilterSectionState extends State<TrendChartFilterSection> {
 
   /// Label rentang default yang dipakai backend saat start_date/end_date
   /// tidak dikirim (lihat ChemTrackingController::getVehicleHistorySummary).
-  String _defaultRangeLabel() {
+  String _defaultRangeLabel(AppLocalizations l10n) {
     switch (_selectedPeriod) {
       case 'monthly':
-        return '6 Bulan Terakhir';
+        return l10n.vehicleLast6MonthsLabel;
       case 'yearly':
-        return '3 Tahun Terakhir';
+        return l10n.vehicleLast3YearsLabel;
       default:
-        return '4 Minggu Terakhir';
+        return l10n.vehicleLast4WeeksLabel;
     }
   }
 

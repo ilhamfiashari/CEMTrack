@@ -77,7 +77,8 @@ void main() {
     test('menerima angka bulat (int) dari JSON untuk field double', () {
       // total_trips hampir selalu bulat di response nyata (mis. 20, bukan
       // 20.0) padahal model-nya double.
-      final json = legacyJson()..['total_trips'] = {'value': 20, 'change_pct': 0};
+      final json = legacyJson()
+        ..['total_trips'] = {'value': 20, 'change_pct': 0};
 
       final model = WeeklyStatsModel.fromJson(json);
 

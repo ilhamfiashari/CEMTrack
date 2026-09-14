@@ -19,9 +19,8 @@ class ReportColors {
       ThemeCubit.isDarkActive ? Colors.white10 : const Color(0xFFF1F5F9);
   static Color get textPrimary =>
       ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1E2661);
-  static Color get textSecondary => ThemeCubit.isDarkActive
-      ? Colors.grey.shade400
-      : const Color(0xFF5A607F);
+  static Color get textSecondary =>
+      ThemeCubit.isDarkActive ? Colors.grey.shade400 : const Color(0xFF5A607F);
 
   /// Latar pucat untuk badge ikon berwarna (mis. hijau/biru/ungu muda) - di
   /// mode gelap dibuat versi redup dari warna aksen yang sama ([accent]),

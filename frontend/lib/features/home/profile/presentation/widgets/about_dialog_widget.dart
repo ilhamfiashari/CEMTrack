@@ -32,6 +32,7 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
     final greyColor = isDark ? Colors.white60 : const Color(0xFF4B5563);
@@ -67,7 +68,7 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                               Align(
                                 alignment: Alignment.center,
                                 child: Text(
-                                  'Tentang Aplikasi',
+                                  l10n.settingsAbout,
                                   style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w700,
@@ -108,7 +109,7 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
-                              'Versi ' '${state.aboutApp?.version}',
+                              '${l10n.profileVersionPrefix}${state.aboutApp?.version}',
                               style: TextStyle(
                                 color: isDark
                                     ? kPrimaryColor.withAlpha(220)
@@ -140,9 +141,8 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                             iconBgColor: isDark
                                 ? const Color(0xFF22C55E).withAlpha(35)
                                 : const Color(0xFFDCFCE7),
-                            title: 'Pantau Emisi Kendaraan',
-                            description:
-                                'Lihat rata-rata emisi harian, mingguan,\nbulanan, dan tahunan.',
+                            title: l10n.profileFeaturePantauEmisiTitle,
+                            description: l10n.profileFeaturePantauEmisiDesc,
                             isDark: isDark,
                           ),
                           const SizedBox(height: 12),
@@ -152,9 +152,8 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                             iconBgColor: isDark
                                 ? const Color(0xFF3B82F6).withAlpha(35)
                                 : const Color(0xFFDBEAFE),
-                            title: 'Perbandingan Bahan Bakar',
-                            description:
-                                'Bandingkan emisi antara Bensin dan\nSolar (Diesel).',
+                            title: l10n.profileFeatureFuelTitle,
+                            description: l10n.profileFeatureFuelDesc,
                             isDark: isDark,
                           ),
                           const SizedBox(height: 12),
@@ -164,9 +163,8 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                             iconBgColor: isDark
                                 ? kPrimaryColor.withAlpha(35)
                                 : const Color(0xFFF4F2FF),
-                            title: 'Histori Perjalanan',
-                            description:
-                                'Cek riwayat emisi dari setiap perjalanan\nAnda.',
+                            title: l10n.profileFeatureHistoryTitle,
+                            description: l10n.profileFeatureHistoryDesc,
                             isDark: isDark,
                           ),
                           const SizedBox(height: 12),
@@ -176,9 +174,8 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                             iconBgColor: isDark
                                 ? const Color(0xFFF59E0B).withAlpha(35)
                                 : const Color(0xFFFEF3C7),
-                            title: 'Data Akurat',
-                            description:
-                                'Perhitungan emisi berdasarkan faktor\nemisi resmi dan terpercaya.',
+                            title: l10n.profileFeatureDataTitle,
+                            description: l10n.profileFeatureDataDesc,
                             isDark: isDark,
                           ),
                           const SizedBox(height: 24),
@@ -187,7 +184,7 @@ class _AboutDialogWidgetState extends State<AboutDialogWidget> {
                           Text(
                             '© ${DateFormat('yyyy').format(DateTime.now())} '
                             '${state.aboutApp?.appName}'
-                            '. Semua hak dilindungi.',
+                            '${l10n.profileCopyrightSuffix}',
                             style: TextStyle(
                               fontSize: 13,
                               color: isDark

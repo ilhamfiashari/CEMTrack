@@ -96,9 +96,14 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           backgroundColor:
               ThemeCubit.isDarkActive ? const Color(0xFF14162A) : Colors.white,
-          child: BlocProvider<ProfileBloc>(
-            create: (_) => sl(),
-            child: EditProfileWidget(user: userModel),
+          // Batas lebar supaya popup tidak melebar hampir seluruh layar
+          // desktop - lihat penjelasan yang sama di ConfirmationDialogWidget.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: BlocProvider<ProfileBloc>(
+              create: (_) => sl(),
+              child: EditProfileWidget(user: userModel),
+            ),
           ),
         ),
       );
@@ -124,10 +129,19 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final textColor =
         ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF102044);
     final mutedColor =
         ThemeCubit.isDarkActive ? Colors.white60 : const Color(0xFF71809D);
+    // Context tombol header ini sendiri (BUKAN context di dalam panelBuilder
+    // di bawah, yang dirender lewat OverlayEntry/bottom sheet dan langsung
+    // unmount begitu close() dipanggil) - dipakai untuk _logout() karena
+    // fungsi itu punya jeda async (menunggu LogoutUseCase), dan by the time
+    // jeda itu selesai, context overlay sudah invalid (context.mounted jadi
+    // false), jadi context.go(Routes.login) tidak pernah terpanggil walau
+    // logout-nya sendiri berhasil (tombol terlihat tidak melakukan apa-apa).
+    final rootContext = context;
 
     return HeaderDropdownTrigger(
       panelWidth: 300,
@@ -145,7 +159,7 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _user?.name ?? 'Pengguna CEMTrack',
+                        _user?.name ?? l10n.profileDefaultName,
                         style: TextStyle(
                           color: textColor,
                           fontSize: 14,
@@ -153,7 +167,7 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
                         ),
                       ),
                       Text(
-                        'Pengguna',
+                        l10n.profileRoleUser,
                         style: TextStyle(color: mutedColor, fontSize: 12),
                       ),
                     ],
@@ -162,6 +176,10 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
               ),
       ),
       panelBuilder: (context, close) => HeaderDropdownPanel(
+        // Isi panel ini TETAP (avatar, tombol, statistik, menu) - bukan
+        // daftar yang wajar discroll, jadi maxHeight dilonggarkan supaya
+        // tidak kepotong/perlu digulir.
+        maxHeight: 640,
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -177,7 +195,7 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          _user?.name ?? 'Pengguna CEMTrack',
+                          _user?.name ?? l10n.profileDefaultName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -206,13 +224,13 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
                     color: colorSuccess.withAlpha(20),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.circle, size: 7, color: colorSuccess),
-                      SizedBox(width: 5),
-                      Text('Akun Aktif',
-                          style: TextStyle(
+                      const Icon(Icons.circle, size: 7, color: colorSuccess),
+                      const SizedBox(width: 5),
+                      Text(l10n.profileAccountActive,
+                          style: const TextStyle(
                               color: colorSuccess,
                               fontSize: 12,
                               fontWeight: FontWeight.w700)),
@@ -228,8 +246,8 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
                         close();
                         widget.onProfileTap();
                       },
-                      child: const Text('Lihat Profil',
-                          style: TextStyle(fontSize: 14)),
+                      child: Text(l10n.profileViewProfile,
+                          style: const TextStyle(fontSize: 14)),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -239,8 +257,8 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
                         close();
                         _editProfile(context);
                       },
-                      child: const Text('Edit Profil',
-                          style: TextStyle(fontSize: 14)),
+                      child: Text(l10n.profileEditProfileButton,
+                          style: const TextStyle(fontSize: 14)),
                     ),
                   ),
                 ],
@@ -258,7 +276,7 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
                       Expanded(
                         child: _StatItem(
                           icon: Icons.alt_route_rounded,
-                          label: 'Total Perjalanan',
+                          label: l10n.overviewTripsLabel,
                           value: '${widget.totalTrips ?? '-'}',
                         ),
                       ),
@@ -269,7 +287,7 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
                       Expanded(
                         child: _StatItem(
                           icon: Icons.directions_car_filled_rounded,
-                          label: 'Kendaraan Terdaftar',
+                          label: l10n.profileRegisteredVehicles,
                           value: '${widget.vehicleCount ?? '-'}',
                         ),
                       ),
@@ -280,7 +298,7 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
               const SizedBox(height: 6),
               _MenuTile(
                 icon: Icons.person_outline_rounded,
-                label: 'Profil Saya',
+                label: l10n.profileMyProfile,
                 onTap: () {
                   close();
                   widget.onProfileTap();
@@ -288,7 +306,7 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
               ),
               _MenuTile(
                 icon: Icons.history_rounded,
-                label: 'Riwayat Perjalanan',
+                label: l10n.navRiwayatPerjalanan,
                 onTap: () {
                   close();
                   widget.onHistoryTap();
@@ -296,7 +314,7 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
               ),
               _MenuTile(
                 icon: Icons.directions_car_filled_rounded,
-                label: 'Kendaraan Saya',
+                label: l10n.navKendaraanSaya,
                 onTap: () {
                   close();
                   widget.onVehiclesTap();
@@ -304,7 +322,7 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
               ),
               _MenuTile(
                 icon: Icons.settings_outlined,
-                label: 'Pengaturan',
+                label: l10n.navPengaturan,
                 onTap: () {
                   close();
                   widget.onProfileTap();
@@ -312,7 +330,7 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
               ),
               _MenuTile(
                 icon: Icons.help_outline_rounded,
-                label: 'Bantuan & FAQ',
+                label: l10n.settingsFaq,
                 onTap: () {
                   close();
                   FaqDialog.show(context);
@@ -321,11 +339,11 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
               const Divider(height: 18),
               _MenuTile(
                 icon: Icons.logout_rounded,
-                label: 'Keluar Akun',
+                label: l10n.settingsLogout,
                 color: colorDanger,
                 onTap: () {
                   close();
-                  _logout(context);
+                  _logout(rootContext);
                 },
               ),
             ],

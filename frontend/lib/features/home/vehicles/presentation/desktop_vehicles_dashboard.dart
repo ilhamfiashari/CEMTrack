@@ -10,6 +10,7 @@ import 'package:smart_emission_tracker/features/home/history/presentation/bloc/h
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_event.dart';
 import 'package:smart_emission_tracker/features/home/statistics/domain/entities/vehicle_emission_summary_entity.dart';
 import 'package:smart_emission_tracker/features/home/statistics/domain/usecases/get_vehicle_emission_summary_usecase.dart';
+import 'package:smart_emission_tracker/features/vehicle_history/presentation/vehicle_history_dialog.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 /// Pengelolaan kendaraan desktop. Seluruh aksi meneruskan pengguna ke alur
@@ -51,20 +52,22 @@ class _DesktopVehiclesDashboardState extends State<DesktopVehiclesDashboard> {
       n2oHarian: 0);
 
   Future<void> _confirmDelete(VehicleRecapEntity vehicle) async {
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Hapus kendaraan ini?'),
-        content: Text(
-            '${vehicle.vehicleName} (${vehicle.plateNumber ?? '-'}) akan dihapus dari daftar kendaraan Anda.'),
+        title: Text(l10n.vehiclesDeleteConfirmTitle),
+        content: Text(l10n.vehiclesDeleteConfirmContent(
+            vehicle.vehicleName, vehicle.plateNumber ?? '-')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Batal'),
+            child: Text(l10n.profileCancelButton),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Hapus', style: TextStyle(color: colorDanger)),
+            child: Text(l10n.vehiclesDeleteButton,
+                style: const TextStyle(color: colorDanger)),
           ),
         ],
       ),
@@ -89,9 +92,8 @@ class _DesktopVehiclesDashboardState extends State<DesktopVehiclesDashboard> {
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               AppHeaderBar(
-                title: 'Kendaraan Saya',
-                subtitle:
-                    'Kelola kendaraan yang Anda gunakan untuk menghitung emisi perjalanan.',
+                title: AppLocalizations.of(context)!.vehiclesTitle,
+                subtitle: AppLocalizations.of(context)!.vehiclesSubtitle,
                 vehicleCount: widget.vehicles.length,
                 onProfileTap: widget.onProfileTap,
                 onHistoryTap: widget.onHistoryTap,
@@ -137,6 +139,7 @@ class _Metrics extends StatelessWidget {
   const _Metrics({required this.vehicles, required this.emission});
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final active = vehicles.where((e) => e.isActive).length;
     final withEfficiency =
         vehicles.where((e) => e.emissionPer100kmGram != null).toList();
@@ -150,23 +153,23 @@ class _Metrics extends StatelessWidget {
       MiniStatCard(
           icon: Icons.directions_car_filled_rounded,
           iconColor: const Color(0xFF2563EB),
-          label: 'Total Kendaraan',
+          label: l10n.adminTotalVehicles,
           value: '${vehicles.length}'),
       MiniStatCard(
           icon: Icons.eco_rounded,
           iconColor: colorSuccess,
-          label: 'Kendaraan Aktif',
+          label: l10n.adminActiveVehicles,
           value: '$active'),
       MiniStatCard(
           icon: Icons.speed_rounded,
           iconColor: const Color(0xFF4F46E5),
-          label: 'Rata-rata Emisi',
+          label: l10n.vehiclesAvgEmission,
           value: avgEfficiency == null ? '-' : avgEfficiency.toStringAsFixed(1),
           unit: avgEfficiency == null ? '' : 'g/100km'),
       MiniStatCard(
           icon: Icons.eco_rounded,
           iconColor: colorSuccess,
-          label: 'Total Emisi Bulan Ini',
+          label: l10n.vehiclesTotalEmissionThisMonth,
           value: (emission / 1000).toStringAsFixed(2),
           unit: 'kg'),
     ]);
@@ -191,6 +194,7 @@ class _VehicleList extends StatelessWidget {
       decoration: _card(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         LayoutBuilder(builder: (context, constraints) {
+          final l10n = AppLocalizations.of(context)!;
           final titleRow = Row(children: [
             const _SectionIcon(
                 icon: Icons.directions_car_filled_rounded,
@@ -200,17 +204,15 @@ class _VehicleList extends StatelessWidget {
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                  Text('Daftar Kendaraan Saya', style: _sectionTitle()),
-                  Text(
-                      'Kelola data kendaraan untuk perhitungan emisi yang lebih akurat.',
-                      style: _muted(13))
+                  Text(l10n.vehiclesListTitle, style: _sectionTitle()),
+                  Text(l10n.vehiclesListSubtitle, style: _muted(13))
                 ])),
           ]);
           final addButton = FilledButton.icon(
               onPressed: () =>
                   AddVehicleDialog.show(context).then((_) => onRefresh()),
               icon: const Icon(Icons.add_rounded, size: 19),
-              label: const Text('Tambah Kendaraan'),
+              label: Text(l10n.profileAddVehicle),
               style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
                       horizontal: 16, vertical: 14)));
@@ -257,69 +259,73 @@ class _VehicleRow extends StatelessWidget {
       required this.onTap,
       required this.onRefresh,
       required this.onDelete});
-  Widget _menu(BuildContext context) => PopupMenuButton<String>(
-        icon: Icon(Icons.more_vert_rounded, color: _mutedColor(), size: 19),
-        onSelected: (value) {
-          if (value == 'hapus') onDelete();
-        },
-        itemBuilder: (context) => [
-          const PopupMenuItem(
-            value: 'hapus',
-            child: Row(children: [
-              Icon(Icons.delete_outline, color: colorDanger, size: 18),
-              SizedBox(width: 8),
-              Text('Hapus'),
-            ]),
-          ),
-        ],
-      );
+  Widget _menu(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return PopupMenuButton<String>(
+      icon: Icon(Icons.more_vert_rounded, color: _mutedColor(), size: 19),
+      onSelected: (value) {
+        if (value == 'hapus') onDelete();
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 'hapus',
+          child: Row(children: [
+            const Icon(Icons.delete_outline, color: colorDanger, size: 18),
+            const SizedBox(width: 8),
+            Text(l10n.vehiclesDeleteButton),
+          ]),
+        ),
+      ],
+    );
+  }
 
-  Widget _infoColumn(BuildContext context, {required bool showNameRow}) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (showNameRow) ...[
-            Row(children: [
-              Expanded(
-                  child: Text(vehicle.vehicleName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: _sectionTitle())),
-              const SizedBox(width: 8),
-              _Status(active: vehicle.isActive),
-              _menu(context),
-            ]),
-            const SizedBox(height: 4),
-          ],
-          _Plate(text: vehicle.plateNumber ?? '-'),
-          const SizedBox(height: 10),
-          Wrap(spacing: 16, runSpacing: 6, children: [
-            _Inline(
-                icon: Icons.directions_car_filled_rounded,
-                text: _vehicleType(vehicle)),
-            _Inline(
-                icon: Icons.local_gas_station_rounded, text: vehicle.fuelType),
-            _Inline(
-                icon: Icons.calendar_today_outlined,
-                text:
-                    vehicle.year != null ? 'Tahun ${vehicle.year}' : 'Tahun -')
+  Widget _infoColumn(BuildContext context, {required bool showNameRow}) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (showNameRow) ...[
+          Row(children: [
+            Expanded(
+                child: Text(vehicle.vehicleName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _sectionTitle())),
+            const SizedBox(width: 8),
+            _Status(active: vehicle.isActive),
+            _menu(context),
           ]),
-          const SizedBox(height: 10),
-          Wrap(spacing: 18, runSpacing: 6, children: [
-            _Inline(
-                icon: Icons.local_gas_station_outlined,
-                text: vehicle.fuelConsumptionKmPerLiter != null
-                    ? '${vehicle.fuelConsumptionKmPerLiter!.toStringAsFixed(1)} km/liter'
-                    : 'Konsumsi BBM -',
-                color: colorSuccess),
-            _Inline(
-                icon: Icons.cloud_outlined,
-                text: vehicle.emissionPer100kmGram != null
-                    ? '${_mass(vehicle.emissionPer100kmGram!)} / 100 km'
-                    : 'Belum ada data emisi')
-          ]),
+          const SizedBox(height: 4),
         ],
-      );
+        _Plate(text: vehicle.plateNumber ?? '-'),
+        const SizedBox(height: 10),
+        Wrap(spacing: 16, runSpacing: 6, children: [
+          _Inline(
+              icon: Icons.directions_car_filled_rounded,
+              text: _vehicleType(l10n, vehicle)),
+          _Inline(
+              icon: Icons.local_gas_station_rounded, text: vehicle.fuelType),
+          _Inline(
+              icon: Icons.calendar_today_outlined,
+              text: l10n.vehiclesYearText(vehicle.year?.toString() ?? '-'))
+        ]),
+        const SizedBox(height: 10),
+        Wrap(spacing: 18, runSpacing: 6, children: [
+          _Inline(
+              icon: Icons.local_gas_station_outlined,
+              text: vehicle.fuelConsumptionKmPerLiter != null
+                  ? '${vehicle.fuelConsumptionKmPerLiter!.toStringAsFixed(1)} km/liter'
+                  : l10n.vehiclesFuelConsumptionUnknown,
+              color: colorSuccess),
+          _Inline(
+              icon: Icons.cloud_outlined,
+              text: vehicle.emissionPer100kmGram != null
+                  ? '${_mass(vehicle.emissionPer100kmGram!)} / 100 km'
+                  : l10n.vehiclesNoEmissionData)
+        ]),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) => InkWell(
@@ -344,9 +350,9 @@ class _VehicleRow extends StatelessWidget {
                   icon: const Icon(Icons.edit_outlined, color: kPrimaryColor)),
               OutlinedButton.icon(
                   onPressed: () =>
-                      context.push(Routes.vehicleHistory, extra: vehicle.id),
+                      VehicleHistoryDialog.show(context, vehicleId: vehicle.id),
                   icon: const Icon(Icons.history_rounded, size: 17),
-                  label: const Text('Riwayat'))
+                  label: Text(AppLocalizations.of(context)!.navRiwayatShort))
             ];
 
             if (constraints.maxWidth < 520) {
@@ -399,6 +405,7 @@ class _Detail extends StatelessWidget {
   const _Detail({required this.vehicle, required this.onRefresh});
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (vehicle == null) {
       return Container(
           padding: const EdgeInsets.all(16),
@@ -416,7 +423,9 @@ class _Detail extends StatelessWidget {
                   icon: Icons.directions_car_filled_rounded,
                   color: Color(0xFF2563EB)),
               const SizedBox(width: 9),
-              Expanded(child: Text('Detail Kendaraan', style: _sectionTitle())),
+              Expanded(
+                  child:
+                      Text(l10n.vehiclesDetailTitle, style: _sectionTitle())),
               _Status(active: vehicle!.isActive)
             ]),
             const SizedBox(height: 18),
@@ -436,34 +445,34 @@ class _Detail extends StatelessWidget {
                       AddVehicleDialog.show(context, vehicleId: vehicle!.id)
                           .then((_) => onRefresh()),
                   icon: const Icon(Icons.edit_outlined, size: 16),
-                  label: const Text('Ubah'))
+                  label: Text(l10n.vehiclesEditButton))
             ]),
             const SizedBox(height: 16),
             const Divider(),
             _DetailLine(
                 icon: Icons.directions_car_filled_rounded,
-                label: 'Jenis Kendaraan',
-                value: _vehicleType(vehicle!)),
+                label: l10n.vehiclesTypeLabel,
+                value: _vehicleType(l10n, vehicle!)),
             _DetailLine(
                 icon: Icons.local_gas_station_rounded,
-                label: 'Bahan Bakar',
+                label: l10n.vehiclesFuelLabel,
                 value: vehicle!.fuelType),
             _DetailLine(
                 icon: Icons.calendar_today_outlined,
-                label: 'Tahun Produksi',
+                label: l10n.vehiclesProductionYear,
                 value: vehicle!.year?.toString() ?? '-'),
             _DetailLine(
                 icon: Icons.speed_rounded,
-                label: 'Konsumsi BBM (rata-rata)',
+                label: l10n.vehiclesFuelConsumptionAvg,
                 value: vehicle!.fuelConsumptionKmPerLiter != null
                     ? '${vehicle!.fuelConsumptionKmPerLiter!.toStringAsFixed(1)} km/liter'
                     : '-'),
             _DetailLine(
                 icon: Icons.eco_rounded,
-                label: 'Estimasi Emisi',
+                label: l10n.vehiclesEstimatedEmission,
                 value: vehicle!.emissionPer100kmGram != null
                     ? '${_mass(vehicle!.emissionPer100kmGram!)} / 100 km'
-                    : 'Belum ada data'),
+                    : l10n.vehiclesNoData),
           ])),
       const SizedBox(height: 18),
       _UsageStats(vehicleId: vehicle!.id),
@@ -486,11 +495,17 @@ class _UsageStats extends StatefulWidget {
 }
 
 class _UsageStatsState extends State<_UsageStats> {
-  static const _windows = [
-    {'days': 7, 'label': '7 Hari Terakhir'},
-    {'days': 30, 'label': '30 Hari Terakhir'},
-    {'days': 90, 'label': '90 Hari Terakhir'},
-  ];
+  static const _windowDays = [7, 30, 90];
+
+  /// Label ditampilkan diterjemahkan lewat fungsi ini - nilai 'days' (7/30/
+  /// 90) sendiri tetap dipakai apa adanya sebagai identifier/parameter
+  /// request, tidak perlu diterjemahkan.
+  String _windowLabel(AppLocalizations l10n, int days) => switch (days) {
+        7 => l10n.vehiclesLast7Days,
+        30 => l10n.vehiclesLast30Days,
+        90 => l10n.vehiclesLast90Days,
+        _ => '$days',
+      };
 
   int _days = 30;
   VehicleEmissionSummaryEntity _summary = VehicleEmissionSummaryEntity.empty;
@@ -531,6 +546,7 @@ class _UsageStatsState extends State<_UsageStats> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final v = _summary.vehicles.isEmpty ? null : _summary.vehicles.first;
     return Container(
         padding: const EdgeInsets.all(16),
@@ -541,7 +557,8 @@ class _UsageStatsState extends State<_UsageStats> {
                 icon: Icons.bar_chart_rounded, color: Color(0xFF4F46E5)),
             const SizedBox(width: 9),
             Expanded(
-                child: Text('Statistik Penggunaan', style: _sectionTitle())),
+                child:
+                    Text(l10n.vehiclesUsageStatsTitle, style: _sectionTitle())),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
@@ -554,10 +571,9 @@ class _UsageStatsState extends State<_UsageStats> {
                   value: _days,
                   isDense: true,
                   style: _body(13, FontWeight.w600),
-                  items: _windows
-                      .map((w) => DropdownMenuItem<int>(
-                          value: w['days'] as int,
-                          child: Text(w['label'] as String)))
+                  items: _windowDays
+                      .map((days) => DropdownMenuItem<int>(
+                          value: days, child: Text(_windowLabel(l10n, days))))
                       .toList(),
                   onChanged: (value) {
                     if (value == null) return;
@@ -579,19 +595,19 @@ class _UsageStatsState extends State<_UsageStats> {
               Expanded(
                   child: _Mini(
                       icon: Icons.alt_route_rounded,
-                      label: 'Total Perjalanan',
-                      value: '${v?.trips ?? 0} perjalanan')),
+                      label: l10n.overviewTripsLabel,
+                      value: l10n.vehiclesTripsWithUnit(v?.trips ?? 0))),
               const SizedBox(width: 10),
               Expanded(
                   child: _Mini(
                       icon: Icons.route_rounded,
-                      label: 'Total Jarak',
+                      label: l10n.overviewDistanceLabel,
                       value: '${(v?.distanceKm ?? 0).toStringAsFixed(1)} km')),
               const SizedBox(width: 10),
               Expanded(
                   child: _Mini(
                       icon: Icons.eco_rounded,
-                      label: 'Rata-rata Emisi',
+                      label: l10n.vehiclesAvgEmission,
                       value: v == null ? '-' : _mass(v.emissionGram))),
             ]),
         ]));
@@ -605,6 +621,7 @@ class _MaintenanceTips extends StatelessWidget {
   const _MaintenanceTips();
 
   Future<void> _showAll(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
     final result = await sl<GetEcoTipsUseCase>().call(NoParams());
     if (!context.mounted) return;
     result.fold(
@@ -613,11 +630,11 @@ class _MaintenanceTips extends StatelessWidget {
       (tips) => showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Tips Perawatan & Emisi'),
+          title: Text(l10n.vehiclesMaintenanceTipsTitle),
           content: SizedBox(
             width: 380,
             child: tips.isEmpty
-                ? const Text('Belum ada tips.')
+                ? Text(l10n.vehiclesNoTips)
                 : ListView.separated(
                     shrinkWrap: true,
                     itemCount: tips.length,
@@ -635,7 +652,7 @@ class _MaintenanceTips extends StatelessWidget {
           actions: [
             TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Tutup')),
+                child: Text(l10n.vehiclesCloseButton)),
           ],
         ),
       ),
@@ -644,6 +661,7 @@ class _MaintenanceTips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: _card(),
@@ -652,10 +670,11 @@ class _MaintenanceTips extends StatelessWidget {
           const _SectionIcon(icon: Icons.eco_rounded, color: colorSuccess),
           const SizedBox(width: 9),
           Expanded(
-              child: Text('Tips Perawatan & Emisi', style: _sectionTitle())),
+              child: Text(l10n.vehiclesMaintenanceTipsTitle,
+                  style: _sectionTitle())),
           TextButton(
               onPressed: () => _showAll(context),
-              child: const Text('Lihat Semua')),
+              child: Text(l10n.overviewViewAll)),
         ]),
         const SizedBox(height: 10),
         const EcoTipCarousel(),
@@ -731,7 +750,10 @@ class _Status extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.circle, color: active ? colorSuccess : colorDanger, size: 7),
         const SizedBox(width: 4),
-        Text(active ? 'Aktif' : 'Nonaktif',
+        Text(
+            active
+                ? AppLocalizations.of(context)!.adminStatusActive
+                : AppLocalizations.of(context)!.adminStatusInactive,
             style: TextStyle(
                 color: active ? colorSuccess : colorDanger,
                 fontSize: 12,
@@ -794,7 +816,8 @@ class _Empty extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.directions_car_outlined, color: _mutedColor(), size: 32),
         const SizedBox(height: 8),
-        Text('Belum ada kendaraan.', style: _muted(15))
+        Text(AppLocalizations.of(context)!.vehiclesEmptyStateText,
+            style: _muted(15))
       ])));
 }
 
@@ -802,10 +825,10 @@ IconData _vehicleIcon(VehicleRecapEntity v) =>
     v.vehicleName.toLowerCase().contains('motor')
         ? Icons.two_wheeler_rounded
         : Icons.directions_car_filled_rounded;
-String _vehicleType(VehicleRecapEntity v) =>
+String _vehicleType(AppLocalizations l10n, VehicleRecapEntity v) =>
     v.vehicleName.toLowerCase().contains('motor')
-        ? 'Sepeda Motor'
-        : 'Kendaraan';
+        ? l10n.vehiclesTypeMotorcycle
+        : l10n.vehiclesTypeGeneric;
 String _mass(double grams) => grams >= 1000
     ? '${(grams / 1000).toStringAsFixed(2)} kg CO₂e'
     : '${grams.toStringAsFixed(1)} g CO₂e';

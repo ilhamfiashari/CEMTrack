@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
@@ -10,6 +11,7 @@ import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_even
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_state.dart';
 import 'package:smart_emission_tracker/features/settings/presentation/settings_widget.dart';
 import 'package:smart_emission_tracker/injections.dart';
+import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 
 import '../../helpers/widget_test_helper.dart';
 
@@ -21,6 +23,7 @@ void main() {
 
   setUp(() {
     registerThemeCubit();
+    ensureLocaleCubitRegistered();
     notifCubit = registerNotificationPrefsCubit();
     registerHeaderWidgetUseCaseStubs();
     authBloc = MockAuthBloc();
@@ -46,16 +49,22 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('id'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: BlocProvider<ThemeCubit>.value(
           value: sl<ThemeCubit>(),
-          child: BlocProvider<AuthBloc>.value(
-            value: authBloc,
-            child: Scaffold(
-              body: SettingsWidget(
-                onBack: () {},
-                onHistoryTap: () {},
-                onProfileTap: () {},
-                onVehiclesTap: () {},
+          child: BlocProvider<LocaleCubit>.value(
+            value: sl<LocaleCubit>(),
+            child: BlocProvider<AuthBloc>.value(
+              value: authBloc,
+              child: Scaffold(
+                body: SettingsWidget(
+                  onBack: () {},
+                  onHistoryTap: () {},
+                  onProfileTap: () {},
+                  onVehiclesTap: () {},
+                ),
               ),
             ),
           ),
@@ -137,8 +146,8 @@ void main() {
     await tester.tap(find.text('Autentikasi Dua Faktor'));
     await tester.pump();
 
-    expect(find.text('Autentikasi dua faktor akan segera hadir.'),
-        findsOneWidget);
+    expect(
+        find.text('Autentikasi dua faktor akan segera hadir.'), findsOneWidget);
   });
 
   testWidgets('tap Keluar Akun memicu AuthEvent.logout', (tester) async {

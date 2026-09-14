@@ -100,7 +100,8 @@ void main() {
       final entity = TripDetailModel.fromJson(baseJson()).toEntity();
 
       expect(entity.startTime, isNotNull);
-      expect(entity.startTime!.toUtc().hour, 9); // 16:13 WIB (+07:00) = 09:13 UTC
+      expect(
+          entity.startTime!.toUtc().hour, 9); // 16:13 WIB (+07:00) = 09:13 UTC
       expect(entity.endTime, isNotNull);
       expect(
         entity.endTime!.difference(entity.startTime!).inMinutes,

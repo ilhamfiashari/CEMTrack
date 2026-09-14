@@ -1,10 +1,13 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:smart_emission_tracker/core/error/failures.dart';
+import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/core/settings/notification_prefs_cubit.dart';
 import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
+import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 import 'package:smart_emission_tracker/features/eco_tips/domain/entities/eco_tip_entity.dart';
 import 'package:smart_emission_tracker/features/eco_tips/domain/repositories/eco_tip_repository.dart';
 import 'package:smart_emission_tracker/features/eco_tips/domain/usecases/get_eco_tips_usecase.dart';
@@ -61,7 +64,8 @@ void unregisterThemeCubit() {
 /// Sama seperti [registerThemeCubit]/[TestThemeCubit] tapi untuk
 /// NotificationPrefsCubit.toggle() yang juga menulis ke secure storage
 /// lebih dulu sebelum emit.
-TestNotificationPrefsCubit registerNotificationPrefsCubit({bool enabled = true}) {
+TestNotificationPrefsCubit registerNotificationPrefsCubit(
+    {bool enabled = true}) {
   if (sl.isRegistered<NotificationPrefsCubit>()) {
     sl.unregister<NotificationPrefsCubit>();
   }
@@ -155,7 +159,7 @@ class _StubHistoryRepository implements HistoryRepository {
     String? startDate,
     String? endDate,
   }) async =>
-      const Right(VehicleEmissionSummaryEntity.empty);
+          const Right(VehicleEmissionSummaryEntity.empty);
 }
 
 class _StubNotificationRepository implements NotificationRepository {
@@ -313,6 +317,18 @@ void unregisterHeaderWidgetUseCaseStubs() {
   }
 }
 
+/// Sama seperti registrasi otomatis di [wrapForTest], dipakai berkas tes
+/// yang membangun `MaterialApp` sendiri (bukan lewat wrapForTest) - panggil
+/// sebelum `pumpWidget`, lalu tambahkan `localizationsDelegates:
+/// AppLocalizations.localizationsDelegates` + `supportedLocales:
+/// AppLocalizations.supportedLocales` pada MaterialApp-nya, dan bungkus
+/// child dengan `BlocProvider<LocaleCubit>.value(value: sl<LocaleCubit>())`.
+void ensureLocaleCubitRegistered() {
+  if (!sl.isRegistered<LocaleCubit>()) {
+    sl.registerSingleton<LocaleCubit>(LocaleCubit(const Locale('id')));
+  }
+}
+
 /// Membungkus widget yang diuji dengan MaterialApp + batas lebar tertentu.
 ///
 /// [width] sengaja bisa diatur karena hampir semua bug tampilan yang pernah
@@ -323,13 +339,36 @@ Widget wrapForTest(
   double width = 360,
   double? height,
 }) {
-  return MaterialApp(
-    home: Scaffold(
-      body: Center(
-        child: SizedBox(
-          width: width,
-          height: height,
-          child: child,
+  // Banyak widget (Settings, header/nav, dst.) sekarang membaca teks lewat
+  // AppLocalizations.of(context) dan/atau context.watch<LocaleCubit>() -
+  // tanpa delegate/BlocProvider ini, widget test yang merendernya langsung
+  // gagal ("Could not find AppLocalizations"/ProviderNotFoundError).
+  // Registrasi LocaleCubit dibuat sekali dan tidak pernah di-unregister di
+  // sini (beda dari registerThemeCubit) karena localenya tidak pernah
+  // berubah di tengah rangkaian pengujian - aman dipakai bersama semua
+  // berkas tes yang memanggil wrapForTest.
+  if (!sl.isRegistered<LocaleCubit>()) {
+    sl.registerSingleton<LocaleCubit>(LocaleCubit(const Locale('id')));
+  }
+
+  return BlocProvider<LocaleCubit>.value(
+    value: sl<LocaleCubit>(),
+    child: MaterialApp(
+      // Tanpa ini, MaterialApp menebak locale dari lingkungan sistem/tes
+      // (biasanya 'en' di CI) alih-alih ikut LocaleCubit - berbeda dari
+      // main.dart sungguhan yang meneruskan `locale: locale` dari
+      // BlocBuilder<LocaleCubit>. Tes-tes yang sudah ada semuanya menguji
+      // teks Bahasa Indonesia, jadi dikunci ke 'id' di sini.
+      locale: const Locale('id'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: width,
+            height: height,
+            child: child,
+          ),
         ),
       ),
     ),
@@ -347,6 +386,7 @@ void expectNoOverflow(WidgetTester tester, {String? reason}) {
   expect(
     exception,
     isNull,
-    reason: reason ?? 'Widget seharusnya muat tanpa overflow, tapi melempar: $exception',
+    reason: reason ??
+        'Widget seharusnya muat tanpa overflow, tapi melempar: $exception',
   );
 }

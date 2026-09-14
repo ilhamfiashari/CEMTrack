@@ -51,6 +51,7 @@ class DesktopMeasurementDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final tracking = state.trackingEntity;
     final isDark = ThemeCubit.isDarkActive;
 
@@ -62,9 +63,8 @@ class DesktopMeasurementDashboard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AppHeaderBar(
-              title: 'Pengukuran Emisi',
-              subtitle:
-                  'Pantau perjalanan, rute, dan estimasi emisi kendaraan Anda secara real-time.',
+              title: AppLocalizations.of(context)!.measurementTitle,
+              subtitle: AppLocalizations.of(context)!.measurementSubtitle,
               notificationRefreshToken: notificationRefreshToken,
               onProfileTap: onProfileTap,
               onHistoryTap: onHistoryTap,
@@ -72,6 +72,7 @@ class DesktopMeasurementDashboard extends StatelessWidget {
             ),
             const SizedBox(height: 22),
             _MeasurementMetrics(
+              l10n: l10n,
               distance: tracking.distance ?? 0,
               duration: tracking.duration ?? '00:00:00',
               speed: tracking.speed ?? 0,
@@ -79,6 +80,7 @@ class DesktopMeasurementDashboard extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             _MapCard(
+              l10n: l10n,
               mapController: mapController,
               markers: markers,
               polylines: polylines,
@@ -92,6 +94,7 @@ class DesktopMeasurementDashboard extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             _TrackingInfoRow(
+              l10n: l10n,
               startLocation: tracking.startLocationName,
               endLocation: tracking.endLocationName,
               startTime: tracking.startTime,
@@ -107,6 +110,7 @@ class DesktopMeasurementDashboard extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: _EmissionToday(
+                    l10n: l10n,
                     co2: tracking.co2 ?? 0,
                     ch4: tracking.nmvoc ?? 0,
                     n2o: tracking.n2o ?? 0,
@@ -114,13 +118,14 @@ class DesktopMeasurementDashboard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 18),
-                const Expanded(
-                  child: _EcoTip(),
+                Expanded(
+                  child: _EcoTip(l10n: l10n),
                 ),
               ],
             ),
             const SizedBox(height: 18),
             _ActionBar(
+              l10n: l10n,
               isTracking: _isTracking,
               isSaving: _isSaving,
               canStart: isMapReady && isLocationAcquired,
@@ -136,12 +141,14 @@ class DesktopMeasurementDashboard extends StatelessWidget {
 }
 
 class _MeasurementMetrics extends StatelessWidget {
+  final AppLocalizations l10n;
   final double distance;
   final String duration;
   final double speed;
   final double emission;
 
   const _MeasurementMetrics({
+    required this.l10n,
     required this.distance,
     required this.duration,
     required this.speed,
@@ -158,35 +165,36 @@ class _MeasurementMetrics extends StatelessWidget {
       MiniStatCard(
           icon: Icons.alt_route_rounded,
           iconColor: const Color(0xFF4F46E5),
-          label: 'Jarak',
+          label: l10n.adminMetricDistanceLabel,
           value: distance.toStringAsFixed(2),
           unit: 'km',
-          subtitle: 'Diperbarui dari GPS'),
+          subtitle: l10n.measurementDistanceUpdatedFromGps),
       MiniStatCard(
           icon: Icons.timer_outlined,
           iconColor: const Color(0xFF0EA5E9),
-          label: 'Durasi',
+          label: l10n.measurementDurationLabel,
           value: duration,
-          subtitle: 'Sejak pengukuran dimulai'),
+          subtitle: l10n.measurementSinceStarted),
       MiniStatCard(
           icon: Icons.speed_rounded,
           iconColor: const Color(0xFF2563EB),
-          label: 'Kecepatan Rata-rata',
+          label: l10n.measurementAvgSpeedLabel,
           value: speed.toStringAsFixed(1),
-          unit: 'km/jam',
-          subtitle: 'Sampel GPS 15 detik terakhir'),
+          unit: l10n.overviewSpeedUnit,
+          subtitle: l10n.measurementGpsSampleSubtitle),
       MiniStatCard(
           icon: Icons.eco_rounded,
           iconColor: colorSuccess,
-          label: 'Estimasi Emisi Total',
+          label: l10n.measurementTotalEmissionEstimate,
           value: emissionValue,
           unit: emissionUnit,
-          subtitle: 'CO₂e dari kendaraan terpilih'),
+          subtitle: l10n.measurementEmissionFromVehicle),
     ]);
   }
 }
 
 class _MapCard extends StatelessWidget {
+  final AppLocalizations l10n;
   final MapController mapController;
   final List<Marker> markers;
   final List<Polyline> polylines;
@@ -199,7 +207,8 @@ class _MapCard extends StatelessWidget {
   final VoidCallback onMapReady;
 
   const _MapCard(
-      {required this.mapController,
+      {required this.l10n,
+      required this.mapController,
       required this.markers,
       required this.polylines,
       required this.isLocationAcquired,
@@ -228,10 +237,9 @@ class _MapCard extends StatelessWidget {
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                      Text('Peta Perjalanan', style: _sectionTitleStyle()),
-                      Text(
-                          'Pantau rute dan posisi kendaraan Anda secara real-time',
-                          style: _mutedStyle(14))
+                      Text(l10n.measurementMapTitle,
+                          style: _sectionTitleStyle()),
+                      Text(l10n.measurementMapSubtitle, style: _mutedStyle(14))
                     ])),
                 OutlinedButton.icon(
                     onPressed: null,
@@ -284,8 +292,7 @@ class _MapCard extends StatelessWidget {
                                     const Icon(Icons.gps_off_rounded,
                                         color: kPrimaryColor, size: 36),
                                     const SizedBox(height: 8),
-                                    Text(
-                                        'Gunakan tombol Lokasi Saya untuk memuat GPS',
+                                    Text(l10n.measurementUseLocationHint,
                                         style: _titleStyle(13))
                                   ]))))),
                 Positioned(
@@ -297,7 +304,7 @@ class _MapCard extends StatelessWidget {
                     bottom: 16,
                     child: _MapButton(
                         icon: Icons.gps_fixed_rounded,
-                        label: 'Lokasi Saya',
+                        label: l10n.overviewMyLocation,
                         onTap: onLocate)),
                 Positioned(
                     right: 16,
@@ -305,7 +312,7 @@ class _MapCard extends StatelessWidget {
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       _MapButton(
                           icon: Icons.alt_route_rounded,
-                          label: 'Lihat Rute',
+                          label: l10n.overviewViewRoute,
                           onTap: onShowRoute),
                       const SizedBox(width: 10),
                       FilledButton.icon(
@@ -320,10 +327,10 @@ class _MapCard extends StatelessWidget {
                               ? Icons.stop_rounded
                               : Icons.play_arrow_rounded),
                           label: Text(isSaving
-                              ? 'Menyimpan...'
+                              ? l10n.measurementSavingEllipsis
                               : isTracking
-                                  ? 'Akhiri Perjalanan'
-                                  : 'Mulai Pengukuran')),
+                                  ? l10n.measurementEndTrip
+                                  : l10n.overviewStartMeasurement)),
                     ])),
               ],
             ),
@@ -387,6 +394,7 @@ class _MapButton extends StatelessWidget {
 }
 
 class _TrackingInfoRow extends StatelessWidget {
+  final AppLocalizations l10n;
   final String? startLocation;
   final String? endLocation;
   final DateTime? startTime;
@@ -395,7 +403,8 @@ class _TrackingInfoRow extends StatelessWidget {
   final String? vehicleName;
   final String? plateNumber;
   const _TrackingInfoRow(
-      {required this.startLocation,
+      {required this.l10n,
+      required this.startLocation,
       required this.endLocation,
       required this.startTime,
       required this.endTime,
@@ -408,40 +417,43 @@ class _TrackingInfoRow extends StatelessWidget {
       _Info(
           icon: Icons.trip_origin_rounded,
           color: colorSuccess,
-          label: 'Lokasi Awal',
-          value: startLocation ?? 'Belum dimulai'),
+          label: l10n.overviewStartLocation,
+          value: startLocation ?? l10n.overviewNotStarted),
       _Info(
           icon: Icons.location_on_rounded,
           color: colorDanger,
-          label: 'Lokasi Akhir',
+          label: l10n.overviewEndLocation,
           value: endLocation ??
-              (isTracking ? 'Sedang dilacak...' : 'Belum selesai')),
+              (isTracking
+                  ? l10n.measurementTracking
+                  : l10n.overviewNotFinished)),
       _Info(
           icon: Icons.play_circle_outline_rounded,
           color: kPrimaryColor,
-          label: 'Waktu Mulai',
+          label: l10n.measurementStartTime,
           value: startTime == null
               ? '--:--'
               : DateFormat('d MMM y\nHH:mm').format(startTime!)),
       _Info(
           icon: Icons.stop_circle_outlined,
           color: const Color(0xFF64748B),
-          label: 'Waktu Selesai',
+          label: l10n.measurementEndTime,
           value: endTime == null
               ? '--:--'
               : DateFormat('d MMM y\nHH:mm').format(endTime!)),
       _Info(
           icon: Icons.sensors_rounded,
           color: isTracking ? colorSuccess : const Color(0xFF64748B),
-          label: 'Status GPS',
-          value:
-              isTracking ? 'Terhubung\nMerekam perjalanan' : 'Siap digunakan'),
+          label: l10n.overviewGpsStatus,
+          value: isTracking
+              ? l10n.measurementGpsConnectedRecording
+              : l10n.overviewReadyToUse),
       _Info(
           icon: Icons.directions_car_filled_rounded,
           color: kPrimaryColor,
-          label: 'Kendaraan Terhubung',
+          label: l10n.measurementConnectedVehicle,
           value: vehicleName == null
-              ? 'Pilih saat mulai'
+              ? l10n.measurementSelectAtStart
               : '$vehicleName\n${plateNumber ?? ''}'),
     ];
     return Container(
@@ -493,21 +505,23 @@ class _Info extends StatelessWidget {
 }
 
 class _EmissionToday extends StatelessWidget {
+  final AppLocalizations l10n;
   final double co2;
   final double ch4;
   final double n2o;
   final bool isTracking;
   const _EmissionToday(
-      {required this.co2,
+      {required this.l10n,
+      required this.co2,
       required this.ch4,
       required this.n2o,
       required this.isTracking});
   @override
   Widget build(BuildContext context) => _Panel(
-      title: 'Emisi Saat Ini',
+      title: l10n.measurementCurrentEmissionTitle,
       subtitle: isTracking
-          ? 'Diperbarui mengikuti perjalanan yang sedang berlangsung'
-          : 'Mulai pengukuran untuk menghitung emisi aktual',
+          ? l10n.measurementEmissionSubtitleTracking
+          : l10n.measurementEmissionSubtitleIdle,
       icon: Icons.eco_rounded,
       child: Row(children: [
         Expanded(child: _Gas('CO₂', co2, colorSuccess)),
@@ -545,22 +559,25 @@ class _Gas extends StatelessWidget {
 }
 
 class _EcoTip extends StatelessWidget {
-  const _EcoTip();
+  final AppLocalizations l10n;
+  const _EcoTip({required this.l10n});
   @override
-  Widget build(BuildContext context) => const _Panel(
-      title: 'Tips Berkendara Ramah Lingkungan',
+  Widget build(BuildContext context) => _Panel(
+      title: l10n.measurementEcoTipsTitle,
       icon: Icons.lightbulb_rounded,
-      child: EcoTipCarousel());
+      child: const EcoTipCarousel());
 }
 
 class _ActionBar extends StatelessWidget {
+  final AppLocalizations l10n;
   final bool isTracking;
   final bool isSaving;
   final bool canStart;
   final VoidCallback onShowRoute;
   final VoidCallback onPrimaryAction;
   const _ActionBar(
-      {required this.isTracking,
+      {required this.l10n,
+      required this.isTracking,
       required this.isSaving,
       required this.canStart,
       required this.onShowRoute,
@@ -574,7 +591,7 @@ class _ActionBar extends StatelessWidget {
             child: OutlinedButton.icon(
                 onPressed: onShowRoute,
                 icon: const Icon(Icons.alt_route_rounded),
-                label: const Text('Lihat Rute'),
+                label: Text(l10n.overviewViewRoute),
                 style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16)))),
         const SizedBox(width: 14),
@@ -586,10 +603,10 @@ class _ActionBar extends StatelessWidget {
                 icon: Icon(
                     isTracking ? Icons.stop_rounded : Icons.play_arrow_rounded),
                 label: Text(isSaving
-                    ? 'Menyimpan Data...'
+                    ? l10n.measurementSavingDataEllipsis
                     : isTracking
-                        ? 'Akhiri Perjalanan'
-                        : 'Mulai Pengukuran'),
+                        ? l10n.measurementEndTrip
+                        : l10n.overviewStartMeasurement),
                 style: FilledButton.styleFrom(
                     backgroundColor: isTracking ? colorDanger : kPrimaryColor,
                     padding: const EdgeInsets.symmetric(vertical: 16))))

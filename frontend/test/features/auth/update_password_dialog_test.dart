@@ -1,11 +1,14 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_state.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/update_password/update_password_dialog.dart';
 import 'package:smart_emission_tracker/injections.dart';
+import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 
 import '../../helpers/widget_test_helper.dart';
 
@@ -16,6 +19,7 @@ void main() {
 
   setUp(() {
     registerThemeCubit();
+    ensureLocaleCubitRegistered();
     // UpdatePasswordDialog membuat AuthBloc sendiri lewat sl<AuthBloc>()
     // (pola yang sama seperti UpdatePasswordScreen) - daftarkan mock
     // sebagai factory-nya di sini.
@@ -42,11 +46,17 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => ElevatedButton(
-              onPressed: () => UpdatePasswordDialog.show(context),
-              child: const Text('Ubah Password'),
+        locale: const Locale('id'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<LocaleCubit>.value(
+          value: sl<LocaleCubit>(),
+          child: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => UpdatePasswordDialog.show(context),
+                child: const Text('Ubah Password'),
+              ),
             ),
           ),
         ),
@@ -56,7 +66,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('popup tampil dengan lebar terbatas, bukan selebar layar '
+  testWidgets(
+      'popup tampil dengan lebar terbatas, bukan selebar layar '
       'desktop, tanpa overflow', (tester) async {
     await pumpAndOpen(tester, const Size(1440, 900));
 
@@ -68,10 +79,12 @@ void main() {
     // Ukur permukaan Material dialog yang sebenarnya (bukan widget Dialog
     // itu sendiri - itu bisa melaporkan ukuran pembungkus/barrier yang
     // menutupi seluruh layar, bukan kotak dialog yang terlihat).
-    final materialSize = tester.getSize(find.descendant(
-      of: find.byType(Dialog),
-      matching: find.byType(Material),
-    ).first);
+    final materialSize = tester.getSize(find
+        .descendant(
+          of: find.byType(Dialog),
+          matching: find.byType(Material),
+        )
+        .first);
     expect(materialSize.width, lessThan(600),
         reason: 'Popup ubah password harus tetap terbatas lebarnya di '
             'layar desktop, bukan melebar penuh seperti sebelumnya.');

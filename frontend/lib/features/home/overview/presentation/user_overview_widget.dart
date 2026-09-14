@@ -111,9 +111,8 @@ class _UserOverviewWidgetState extends State<UserOverviewWidget> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         AppHeaderBar(
-                          title: 'Dashboard Pengguna',
-                          subtitle:
-                              'Pantau perjalanan dan kontribusi Anda untuk lingkungan yang lebih bersih.',
+                          title: AppLocalizations.of(context)!.homeTitle,
+                          subtitle: AppLocalizations.of(context)!.homeSubtitle,
                           onProfileTap: widget.onProfileTap,
                           onHistoryTap: widget.onHistoryTap,
                           onVehiclesTap: widget.onVehiclesTap,
@@ -310,21 +309,22 @@ class _MetricGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return MiniStatCardGrid(cards: [
       MiniStatCard(
         icon: Icons.alt_route_rounded,
         iconColor: const Color(0xFF4F46E5),
-        label: 'Total Perjalanan',
+        label: l10n.overviewTripsLabel,
         value: stats == null && numbers.totalTrips == 0
             ? '-'
             : numbers.totalTrips.toInt().toString(),
-        unit: 'perjalanan',
+        unit: l10n.overviewTripsUnit,
         trendChangePct: stats?.totalTrips.changePct,
       ),
       MiniStatCard(
         icon: Icons.route_rounded,
         iconColor: const Color(0xFF64748B),
-        label: 'Total Jarak',
+        label: l10n.overviewDistanceLabel,
         value: stats == null && numbers.totalDistance == 0
             ? '-'
             : numbers.totalDistance.toStringAsFixed(1),
@@ -334,11 +334,11 @@ class _MetricGrid extends StatelessWidget {
       MiniStatCard(
         icon: Icons.eco_rounded,
         iconColor: colorSuccess,
-        label: 'Total Emisi CO₂e',
+        label: l10n.overviewEmissionLabel,
         value: stats == null && numbers.totalEmission == 0
             ? '-'
             : numbers.totalEmission.toStringAsFixed(1),
-        unit: 'gram',
+        unit: l10n.overviewGramUnit,
         trendChangePct: stats?.totalEmission.changePct,
         // Emisi itu kebalikan dari metrik lain - TURUN yang baik (lebih
         // sedikit polusi), jadi harus tetap hijau saat turun, bukan merah.
@@ -347,11 +347,11 @@ class _MetricGrid extends StatelessWidget {
       MiniStatCard(
         icon: Icons.speed_rounded,
         iconColor: const Color(0xFF2563EB),
-        label: 'Rata-rata Kecepatan',
+        label: l10n.overviewSpeedLabel,
         value: stats == null && numbers.avgSpeed == 0
             ? '-'
             : numbers.avgSpeed.toStringAsFixed(1),
-        unit: 'km/jam',
+        unit: l10n.overviewSpeedUnit,
         trendChangePct: stats?.avgSpeed.changePct,
       ),
     ]);
@@ -411,6 +411,7 @@ class _JourneyMapCardState extends State<_JourneyMapCard> {
   Widget build(BuildContext context) {
     final trip = widget.latestTrip;
     final cubit = _cubit;
+    final l10n = AppLocalizations.of(context)!;
 
     return Container(
       decoration: _cardDecoration(),
@@ -429,12 +430,11 @@ class _JourneyMapCardState extends State<_JourneyMapCard> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Peta Perjalanan Hari Ini',
-                          style: _sectionTitleStyle()),
+                      Text(l10n.overviewMapTitle, style: _sectionTitleStyle()),
                       Text(
                         trip == null
-                            ? 'Pantau rute dan lokasi kendaraan secara real-time'
-                            : 'Menampilkan rute perjalanan terakhir Anda',
+                            ? l10n.overviewMapSubtitleEmpty
+                            : l10n.overviewMapSubtitleTrip,
                         style: TextStyle(color: _mutedColor(), fontSize: 13),
                       ),
                     ],
@@ -482,7 +482,7 @@ class _JourneyMapCardState extends State<_JourneyMapCard> {
                                   horizontal: 12, vertical: 14),
                             ),
                             icon: const Icon(Icons.alt_route_rounded, size: 18),
-                            label: const Text('Lihat Rute'),
+                            label: Text(l10n.overviewViewRoute),
                           ),
                         )
                       : OutlinedButton.icon(
@@ -496,7 +496,7 @@ class _JourneyMapCardState extends State<_JourneyMapCard> {
                                 horizontal: 16, vertical: 14),
                           ),
                           icon: const Icon(Icons.alt_route_rounded, size: 18),
-                          label: const Text('Lihat Rute'),
+                          label: Text(l10n.overviewViewRoute),
                         ),
                   const SizedBox(width: 10),
                 ],
@@ -511,7 +511,7 @@ class _JourneyMapCardState extends State<_JourneyMapCard> {
                                 horizontal: 12, vertical: 14),
                           ),
                           icon: const Icon(Icons.play_arrow_rounded, size: 20),
-                          label: const Text('Mulai Pengukuran'),
+                          label: Text(l10n.overviewStartMeasurement),
                         ),
                       )
                     : FilledButton.icon(
@@ -523,7 +523,7 @@ class _JourneyMapCardState extends State<_JourneyMapCard> {
                               horizontal: 18, vertical: 14),
                         ),
                         icon: const Icon(Icons.play_arrow_rounded, size: 20),
-                        label: const Text('Mulai Pengukuran'),
+                        label: Text(l10n.overviewStartMeasurement),
                       ),
               ],
             );
@@ -609,8 +609,8 @@ class _JourneyMapCardState extends State<_JourneyMapCard> {
                                 const SizedBox(width: 7),
                                 Text(
                                   widget.currentLocation == null
-                                      ? 'Lokasi Saya'
-                                      : 'Lokasi Saat Ini',
+                                      ? l10n.overviewMyLocation
+                                      : l10n.overviewCurrentLocation,
                                   style: TextStyle(
                                       color: _textColor(),
                                       fontSize: 13,
@@ -650,26 +650,28 @@ class _JourneyMapCardState extends State<_JourneyMapCard> {
                 _MapInfo(
                   icon: Icons.trip_origin_rounded,
                   color: colorSuccess,
-                  label: 'Lokasi Awal',
+                  label: l10n.overviewStartLocation,
                   value: trip?.startLocationName ??
                       (trip != null
-                          ? 'Lokasi tidak diketahui'
-                          : 'Belum dimulai'),
+                          ? l10n.overviewLocationUnknown
+                          : l10n.overviewNotStarted),
                 ),
                 _MapInfo(
                   icon: Icons.location_on_rounded,
                   color: colorDanger,
-                  label: 'Lokasi Akhir',
+                  label: l10n.overviewEndLocation,
                   value: trip?.endLocationName ??
                       (trip != null
-                          ? 'Lokasi tidak diketahui'
-                          : 'Belum selesai'),
+                          ? l10n.overviewLocationUnknown
+                          : l10n.overviewNotFinished),
                 ),
                 _MapInfo(
                   icon: Icons.sensors_rounded,
                   color: colorSuccess,
-                  label: 'Status GPS',
-                  value: trip != null ? 'Rute tersimpan' : 'Siap digunakan',
+                  label: l10n.overviewGpsStatus,
+                  value: trip != null
+                      ? l10n.overviewRouteSaved
+                      : l10n.overviewReadyToUse,
                 ),
               ];
 
@@ -786,7 +788,7 @@ class _LiveMap extends StatelessWidget {
                   height: 32,
                   child: IconButton(
                     padding: EdgeInsets.zero,
-                    tooltip: 'Perbesar peta',
+                    tooltip: AppLocalizations.of(context)!.overviewZoomIn,
                     onPressed: () => _changeZoom(true),
                     icon: const Icon(Icons.add, size: 16),
                   ),
@@ -797,7 +799,7 @@ class _LiveMap extends StatelessWidget {
                   height: 32,
                   child: IconButton(
                     padding: EdgeInsets.zero,
-                    tooltip: 'Perkecil peta',
+                    tooltip: AppLocalizations.of(context)!.overviewZoomOut,
                     onPressed: () => _changeZoom(false),
                     icon: const Icon(Icons.remove, size: 16),
                   ),
@@ -831,8 +833,8 @@ class _MapInfo extends StatelessWidget {
         Container(
           width: 34,
           height: 34,
-          decoration: BoxDecoration(
-              color: color.withAlpha(20), shape: BoxShape.circle),
+          decoration:
+              BoxDecoration(color: color.withAlpha(20), shape: BoxShape.circle),
           child: Icon(icon, color: color, size: 17),
         ),
         const SizedBox(width: 8),
@@ -840,8 +842,7 @@ class _MapInfo extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label,
-                  style: TextStyle(color: _mutedColor(), fontSize: 11)),
+              Text(label, style: TextStyle(color: _mutedColor(), fontSize: 11)),
               Text(value,
                   style: TextStyle(
                       color: _textColor(),
@@ -863,18 +864,20 @@ class _TodayEmissionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return _SectionCard(
-      title: 'Emisi Minggu Ini',
-      subtitle: 'Ringkasan emisi dari seluruh perjalanan Anda',
+      title: l10n.overviewWeeklyEmissionTitle,
+      subtitle: l10n.overviewWeeklyEmissionSubtitle,
       icon: Icons.eco_rounded,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final items = [
-            _GasCard('CO₂', stats == null ? null : numbers.co2, colorSuccess),
+            _GasCard('CO₂', stats == null ? null : numbers.co2, colorSuccess,
+                l10n.overviewGramUnit),
             _GasCard('CH₄', stats == null ? null : numbers.ch4,
-                const Color(0xFF6D28D9)),
+                const Color(0xFF6D28D9), l10n.overviewGramUnit),
             _GasCard('N₂O', stats == null ? null : numbers.n2o,
-                const Color(0xFF2563EB)),
+                const Color(0xFF2563EB), l10n.overviewGramUnit),
           ];
           return Row(
             children: [
@@ -894,8 +897,9 @@ class _GasCard extends StatelessWidget {
   final String label;
   final double? value;
   final Color color;
+  final String unit;
 
-  const _GasCard(this.label, this.value, this.color);
+  const _GasCard(this.label, this.value, this.color, this.unit);
 
   @override
   Widget build(BuildContext context) {
@@ -914,16 +918,19 @@ class _GasCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Row(
-            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.bubble_chart_rounded, color: color, size: 24),
-              const SizedBox(width: 7),
-              Text(
-                label,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
+              Icon(Icons.bubble_chart_rounded, color: color, size: 18),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ],
@@ -932,7 +939,7 @@ class _GasCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              value == null ? '-' : '${value!.toStringAsFixed(2)} gram',
+              value == null ? '-' : '${value!.toStringAsFixed(2)} $unit',
               maxLines: 1,
               style: TextStyle(
                 color: _textColor(),
@@ -954,17 +961,18 @@ class _VehicleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return _SectionCard(
-      title: 'Kendaraan Saya',
+      title: l10n.overviewVehicleCardTitle,
       icon: Icons.directions_car_filled_rounded,
       action: TextButton(
         onPressed: () => AddVehicleDialog.show(context),
-        child: const Text('Kelola'),
+        child: Text(l10n.overviewManage),
       ),
       child: vehicle == null
           ? _EmptyPanel(
               icon: Icons.add_road_rounded,
-              text: 'Belum ada kendaraan. Tambahkan kendaraan untuk mulai.',
+              text: l10n.overviewNoVehicleText,
               onTap: () => AddVehicleDialog.show(context),
             )
           : Row(
@@ -1002,7 +1010,9 @@ class _VehicleCard extends StatelessWidget {
                         children: [
                           _Pill(text: vehicle!.plateNumber ?? '-'),
                           _Pill(
-                            text: vehicle!.isActive ? 'Aktif' : 'Nonaktif',
+                            text: vehicle!.isActive
+                                ? l10n.overviewActive
+                                : l10n.overviewInactive,
                             color:
                                 vehicle!.isActive ? colorSuccess : colorDanger,
                           ),
@@ -1029,8 +1039,9 @@ class _EmissionTargetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     const target = 25000.0;
     final progress = (emissionGram / target).clamp(0.0, 1.0);
+    final l10n = AppLocalizations.of(context)!;
     return _SectionCard(
-      title: 'Target Pengurangan Emisi',
+      title: l10n.overviewEmissionTargetTitle,
       icon: Icons.eco_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1039,7 +1050,7 @@ class _EmissionTargetCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Target Mingguan',
+                  l10n.overviewWeeklyTarget,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: _mutedColor(), fontSize: 13),
@@ -1084,8 +1095,8 @@ class _EmissionTargetCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     progress <= .75
-                        ? 'Bagus! Anda berada di jalur yang tepat untuk mencapai target.'
-                        : 'Target hampir tercapai. Pilih perjalanan yang lebih efisien.',
+                        ? l10n.overviewTargetGoodMessage
+                        : l10n.overviewTargetAlmostMessage,
                     style: TextStyle(color: _textColor(), fontSize: 12),
                   ),
                 ),
@@ -1103,10 +1114,10 @@ class _EcoTipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const _SectionCard(
-      title: 'Tips Ramah Lingkungan',
+    return _SectionCard(
+      title: AppLocalizations.of(context)!.overviewEcoTipsTitle,
       icon: Icons.lightbulb_rounded,
-      child: EcoTipCarousel(),
+      child: const EcoTipCarousel(),
     );
   }
 }
@@ -1119,15 +1130,16 @@ class _LatestTripsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return _SectionCard(
-      title: 'Riwayat Perjalanan Terbaru',
+      title: l10n.overviewLatestTripsTitle,
       icon: Icons.history_rounded,
-      action:
-          TextButton(onPressed: onHistoryTap, child: const Text('Lihat Semua')),
+      action: TextButton(
+          onPressed: onHistoryTap, child: Text(l10n.overviewViewAll)),
       child: trips.isEmpty
-          ? const _EmptyPanel(
+          ? _EmptyPanel(
               icon: Icons.route_outlined,
-              text: 'Belum ada perjalanan yang tercatat.',
+              text: l10n.overviewNoTripsText,
             )
           : Column(
               children: [
@@ -1198,15 +1210,16 @@ class _RecentJourneyTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return _SectionCard(
-      title: 'Perjalanan Terakhir',
+      title: l10n.overviewRecentTripsTitle,
       icon: Icons.route_rounded,
-      action:
-          TextButton(onPressed: onHistoryTap, child: const Text('Lihat Semua')),
+      action: TextButton(
+          onPressed: onHistoryTap, child: Text(l10n.overviewViewAll)),
       child: trips.isEmpty
-          ? const _EmptyPanel(
+          ? _EmptyPanel(
               icon: Icons.route_outlined,
-              text: 'Belum ada perjalanan yang tercatat.',
+              text: l10n.overviewNoTripsText,
             )
           : Column(
               children: [
@@ -1217,16 +1230,17 @@ class _RecentJourneyTable extends StatelessWidget {
                     color: kPrimaryColor.withAlpha(8),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
-                      SizedBox(width: 34, child: Text('No')),
-                      Expanded(flex: 4, child: Text('Rute Perjalanan')),
-                      Expanded(flex: 2, child: Text('Tanggal')),
-                      Expanded(child: Text('Jarak')),
-                      Expanded(child: Text('Durasi')),
-                      Expanded(child: Text('Emisi')),
-                      Expanded(child: Text('Kecepatan Rata-rata')),
-                      SizedBox(width: 40, child: Text('Aksi')),
+                      SizedBox(width: 34, child: Text(l10n.overviewTableNo)),
+                      Expanded(flex: 4, child: Text(l10n.overviewTableRoute)),
+                      Expanded(flex: 2, child: Text(l10n.overviewTableDate)),
+                      Expanded(child: Text(l10n.overviewTableDistance)),
+                      Expanded(child: Text(l10n.overviewTableDuration)),
+                      Expanded(child: Text(l10n.overviewTableEmission)),
+                      Expanded(child: Text(l10n.overviewTableAvgSpeed)),
+                      SizedBox(
+                          width: 40, child: Text(l10n.overviewTableAction)),
                     ],
                   ),
                 ),
@@ -1246,6 +1260,7 @@ class _TableRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final style = TextStyle(color: _textColor(), fontSize: 12);
     // RecentTripEntity tidak menyimpan kecepatan rata-rata secara langsung -
     // dihitung dari jarak & durasi (sama seperti dipakai di tempat lain di
@@ -1275,19 +1290,21 @@ class _TableRow extends StatelessWidget {
           Expanded(
               child: Text('${trip.distanceKm.toStringAsFixed(1)} km',
                   style: style)),
-          Expanded(child: Text('${trip.durationMinutes} mnt', style: style)),
+          Expanded(
+              child: Text('${trip.durationMinutes} ${l10n.overviewMinuteUnit}',
+                  style: style)),
           Expanded(
               child: Text('${trip.totalEmissionGram.toStringAsFixed(1)} g',
                   style: style)),
           Expanded(
-              child: Text('${avgSpeedKmh.toStringAsFixed(0)} km/jam',
+              child: Text(
+                  '${avgSpeedKmh.toStringAsFixed(0)} ${l10n.overviewSpeedUnit}',
                   style: style)),
           SizedBox(
             width: 40,
             child: IconButton(
-              tooltip: 'Lihat detail perjalanan',
-              onPressed: () =>
-                  TripDetailDialog.show(context, tripId: trip.id),
+              tooltip: l10n.overviewViewTripDetail,
+              onPressed: () => TripDetailDialog.show(context, tripId: trip.id),
               icon: const Icon(Icons.visibility_outlined,
                   size: 18, color: kPrimaryColor),
               padding: EdgeInsets.zero,

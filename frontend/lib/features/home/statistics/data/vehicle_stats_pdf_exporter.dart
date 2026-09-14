@@ -45,9 +45,11 @@ class VehicleStatsPdfExporter {
             ),
             pw.SizedBox(height: 2),
             pw.Text('Periode: $periodLabel',
-                style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
+                style:
+                    const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
             pw.Text('Dibuat pada $generatedAt',
-                style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
+                style:
+                    const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
             pw.SizedBox(height: 12),
           ],
         ),
@@ -67,7 +69,8 @@ class VehicleStatsPdfExporter {
                   fontWeight: pw.FontWeight.bold,
                   fontSize: 9,
                   color: PdfColors.white),
-              headerDecoration: const pw.BoxDecoration(color: PdfColors.blue800),
+              headerDecoration:
+                  const pw.BoxDecoration(color: PdfColors.blue800),
               cellStyle: const pw.TextStyle(fontSize: 8),
               cellAlignment: pw.Alignment.centerLeft,
               headers: const [

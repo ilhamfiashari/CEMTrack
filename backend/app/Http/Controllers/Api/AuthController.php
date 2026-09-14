@@ -774,16 +774,20 @@ class AuthController extends Controller
     {
         if (! $time) return null;
 
-        $seconds = $time->diffInSeconds(now());
+        // diffInMinutes()/diffInHours()/diffInDays() di versi Carbon ini
+        // mengembalikan float (mis. 5.7703300166667), bukan int seperti versi
+        // lama - dibulatkan ke bawah secara eksplisit di sini supaya labelnya
+        // tidak menampilkan pecahan mentah ("5.77 menit lalu").
+        $seconds = (int) $time->diffInSeconds(now());
         if ($seconds < 60) return 'Baru saja';
 
-        $minutes = $time->diffInMinutes(now());
+        $minutes = (int) $time->diffInMinutes(now());
         if ($minutes < 60) return "{$minutes} menit lalu";
 
-        $hours = $time->diffInHours(now());
+        $hours = (int) $time->diffInHours(now());
         if ($hours < 24) return "{$hours} jam lalu";
 
-        $days = $time->diffInDays(now());
+        $days = (int) $time->diffInDays(now());
         if ($days < 30) return "{$days} hari lalu";
 
         return $time->format('d M Y');

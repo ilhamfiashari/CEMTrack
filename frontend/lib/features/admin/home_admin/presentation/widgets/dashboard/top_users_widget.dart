@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../../core/core_imports.dart';
+import '../../../../../../l10n/generated/app_localizations.dart';
 import '../../../domain/models/admin_dashboard_response_model.dart';
 import '../../dashboard_colors.dart';
 
@@ -15,12 +16,15 @@ class TopUsersSection extends StatefulWidget {
 class _TopUsersSectionState extends State<TopUsersSection> {
   String _selectedRankGas = 'total';
 
-  static const Map<String, String> _rankGasLabels = {
-    'total': 'Total Emisi',
-    'co2': 'CO₂',
-    'ch4': 'CH₄',
-    'n2o': 'N₂O',
-  };
+  static const List<String> _rankGasValues = ['total', 'co2', 'ch4', 'n2o'];
+
+  String _rankGasLabel(AppLocalizations l10n, String value) => switch (value) {
+        'total' => l10n.adminSortTotalEmission,
+        'co2' => 'CO₂',
+        'ch4' => 'CH₄',
+        'n2o' => 'N₂O',
+        _ => value,
+      };
 
   double _valueFor(TopUser user) {
     switch (_selectedRankGas) {
@@ -37,6 +41,7 @@ class _TopUsersSectionState extends State<TopUsersSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
 
     return Container(
@@ -52,8 +57,8 @@ class _TopUsersSectionState extends State<TopUsersSection> {
             children: [
               Expanded(
                 child: Text(
-                  'Top User Berdasarkan '
-                  '${_rankGasLabels[_selectedRankGas]} (Kg)',
+                  l10n.adminTopUsersByGas(
+                      _rankGasLabel(l10n, _selectedRankGas)),
                   style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
@@ -78,10 +83,10 @@ class _TopUsersSectionState extends State<TopUsersSection> {
                     dropdownColor: isDark ? const Color(0xFF14162A) : null,
                     icon: Icon(Icons.keyboard_arrow_down,
                         size: 18, color: DashboardColors.textPrimary),
-                    items: _rankGasLabels.entries
-                        .map((entry) => DropdownMenuItem<String>(
-                              value: entry.key,
-                              child: Text(entry.value,
+                    items: _rankGasValues
+                        .map((value) => DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(_rankGasLabel(l10n, value),
                                   style: TextStyle(
                                       fontSize: 12,
                                       color: DashboardColors.textPrimary)),
@@ -99,13 +104,13 @@ class _TopUsersSectionState extends State<TopUsersSection> {
             ],
           ),
           const SizedBox(height: 16),
-          ..._buildRankedUserItems(),
+          ..._buildRankedUserItems(l10n),
         ],
       ),
     );
   }
 
-  List<Widget> _buildRankedUserItems() {
+  List<Widget> _buildRankedUserItems(AppLocalizations l10n) {
     final users = [...widget.data.topUsers]
       ..sort((a, b) => _valueFor(b).compareTo(_valueFor(a)));
     final top5 = users.take(5).toList();
@@ -116,7 +121,7 @@ class _TopUsersSectionState extends State<TopUsersSection> {
       return [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Text('Belum ada data user.',
+          child: Text(l10n.adminNoUserData,
               style: TextStyle(
                   color: DashboardColors.textSecondary, fontSize: 12)),
         ),
@@ -128,7 +133,6 @@ class _TopUsersSectionState extends State<TopUsersSection> {
 
   Widget _buildUserItem(TopUser user, double scale) {
     final value = _valueFor(user);
-    final gasLabel = _rankGasLabels[_selectedRankGas] ?? 'Total Emisi';
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
@@ -137,28 +141,23 @@ class _TopUsersSectionState extends State<TopUsersSection> {
           ClipRRect(
             borderRadius: BorderRadiusGeometry.circular(99),
             child: WidgetNetworkImage(
-              width: 56,
-              height: 56,
+              width: 40,
+              height: 40,
               imageUrl: user.photo,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             flex: 2,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(user.name,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 12)),
-                Text(gasLabel,
-                    style: TextStyle(
-                        color: DashboardColors.textSecondary, fontSize: 10)),
-              ],
-            ),
+            child: Text(user.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
           ),
+          const SizedBox(width: 8),
           Expanded(
-            flex: 3,
+            flex: 2,
             child: LinearProgressIndicator(
               value: scale > 0 ? value / scale : 0,
               backgroundColor: DashboardColors.gridLine,
@@ -167,10 +166,10 @@ class _TopUsersSectionState extends State<TopUsersSection> {
               borderRadius: BorderRadius.circular(4),
             ),
           ),
-          const SizedBox(width: 12),
-          Text('${value.toStringAsFixed(2)} Kg',
+          const SizedBox(width: 10),
+          Text('${value.toStringAsFixed(1)} Kg',
               style:
-                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
         ],
       ),
     );

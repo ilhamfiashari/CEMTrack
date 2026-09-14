@@ -34,11 +34,18 @@ class DesktopStatisticsDashboard extends StatefulWidget {
 
 class _DesktopStatisticsDashboardState
     extends State<DesktopStatisticsDashboard> {
-  static const _periods = [
-    {'value': 'weekly', 'name': 'Mingguan'},
-    {'value': 'monthly', 'name': 'Bulanan'},
-    {'value': 'yearly', 'name': 'Tahunan'},
-  ];
+  static const _periodValues = ['weekly', 'monthly', 'yearly'];
+
+  /// Nilai identifier periode tetap Bahasa Inggris ('weekly'/'monthly'/
+  /// 'yearly') - dipakai sebagai state internal & dikirim ke backend -
+  /// hanya LABEL yang ditampilkan yang diterjemahkan lewat fungsi ini.
+  static String periodLabel(AppLocalizations l10n, String value) =>
+      switch (value) {
+        'weekly' => l10n.statisticsPeriodWeekly,
+        'monthly' => l10n.statisticsPeriodMonthly,
+        'yearly' => l10n.statisticsPeriodYearly,
+        _ => value,
+      };
 
   String _period = 'weekly';
   int? _vehicleId;
@@ -76,14 +83,12 @@ class _DesktopStatisticsDashboardState
     );
   }
 
-  String get _periodLabel {
+  String _periodLabel(AppLocalizations l10n) {
     if (_dateRange != null) {
       return '${DateFormat('d MMM yyyy').format(_dateRange!.start)} - '
           '${DateFormat('d MMM yyyy').format(_dateRange!.end)}';
     }
-    final match = _periods.firstWhere((p) => p['value'] == _period,
-        orElse: () => _periods.first);
-    return match['name']!;
+    return periodLabel(l10n, _period);
   }
 
   Future<void> _pickDateRange() async {
@@ -101,82 +106,84 @@ class _DesktopStatisticsDashboardState
   }
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-        color: DashboardColors.background,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AppHeaderBar(
-                title: 'Statistik',
-                subtitle:
-                    'Analisis pola perjalanan, jarak, kecepatan, dan emisi kendaraan Anda.',
-                totalTrips: widget.recap?.weeklyStats?.totalTrips.value.toInt(),
-                vehicleCount: widget.recap?.vehicles.length,
-                onProfileTap: widget.onProfileTap,
-                onHistoryTap: widget.onHistoryTap,
-                onVehiclesTap: widget.onVehiclesTap,
-              ),
-              const SizedBox(height: 22),
-              _FilterRow(
-                dateRange: _dateRange,
-                onPickDateRange: _pickDateRange,
-                vehicleId: _vehicleId,
-                vehicles: widget.recap?.vehicles ?? const [],
-                onVehicleChanged: (id) {
-                  setState(() => _vehicleId = id);
-                  _fetchSummary();
-                },
-                period: _period,
-                onPeriodChanged: (value) => setState(() => _period = value),
-              ),
-              const SizedBox(height: 18),
-              _Metrics(summary: _summary),
-              const SizedBox(height: 18),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final wide = constraints.maxWidth >= 1080;
-                  final chart = TravelStatsSection(
-                    showOwnFilters: false,
-                    externalPeriod: _period,
-                    externalVehicleId: _vehicleId?.toString() ?? 'all',
-                    externalStartDate: _dateRange?.start,
-                    externalEndDate: _dateRange?.end,
-                  );
-                  final panel = _EmissionSummaryPanel(
-                    summary: _summary,
-                    isLoading: _isLoadingSummary,
-                  );
-                  if (!wide) {
-                    return Column(
-                      children: [
-                        chart,
-                        const SizedBox(height: 18),
-                        panel,
-                      ],
-                    );
-                  }
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ColoredBox(
+      color: DashboardColors.background,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppHeaderBar(
+              title: l10n.statisticsTitle,
+              subtitle: l10n.statisticsSubtitle,
+              totalTrips: widget.recap?.weeklyStats?.totalTrips.value.toInt(),
+              vehicleCount: widget.recap?.vehicles.length,
+              onProfileTap: widget.onProfileTap,
+              onHistoryTap: widget.onHistoryTap,
+              onVehiclesTap: widget.onVehiclesTap,
+            ),
+            const SizedBox(height: 22),
+            _FilterRow(
+              dateRange: _dateRange,
+              onPickDateRange: _pickDateRange,
+              vehicleId: _vehicleId,
+              vehicles: widget.recap?.vehicles ?? const [],
+              onVehicleChanged: (id) {
+                setState(() => _vehicleId = id);
+                _fetchSummary();
+              },
+              period: _period,
+              onPeriodChanged: (value) => setState(() => _period = value),
+            ),
+            const SizedBox(height: 18),
+            _Metrics(summary: _summary),
+            const SizedBox(height: 18),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final wide = constraints.maxWidth >= 1080;
+                final chart = TravelStatsSection(
+                  showOwnFilters: false,
+                  externalPeriod: _period,
+                  externalVehicleId: _vehicleId?.toString() ?? 'all',
+                  externalStartDate: _dateRange?.start,
+                  externalEndDate: _dateRange?.end,
+                );
+                final panel = _EmissionSummaryPanel(
+                  summary: _summary,
+                  isLoading: _isLoadingSummary,
+                );
+                if (!wide) {
+                  return Column(
                     children: [
-                      Expanded(flex: 3, child: chart),
-                      const SizedBox(width: 18),
-                      Expanded(flex: 2, child: panel),
+                      chart,
+                      const SizedBox(height: 18),
+                      panel,
                     ],
                   );
-                },
-              ),
-              const SizedBox(height: 18),
-              _SummaryTable(
-                summary: _summary,
-                isLoading: _isLoadingSummary,
-                periodLabel: _periodLabel,
-              ),
-            ],
-          ),
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 3, child: chart),
+                    const SizedBox(width: 18),
+                    Expanded(flex: 2, child: panel),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 18),
+            _SummaryTable(
+              summary: _summary,
+              isLoading: _isLoadingSummary,
+              periodLabel: _periodLabel(l10n),
+            ),
+          ],
         ),
-      );
+      ),
+    );
+  }
 }
 
 class _FilterRow extends StatelessWidget {
@@ -201,7 +208,7 @@ class _FilterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dateLabel = dateRange == null
-        ? 'Semua periode'
+        ? AppLocalizations.of(context)!.historyAllPeriods
         : '${DateFormat('d MMM yyyy').format(dateRange!.start)} - ${DateFormat('d MMM yyyy').format(dateRange!.end)}';
 
     return LayoutBuilder(builder: (context, constraints) {
@@ -288,8 +295,10 @@ class _VehicleFilter extends StatelessWidget {
                 value: vehicleId,
                 style: _body(14),
                 items: [
-                  const DropdownMenuItem<int?>(
-                      value: null, child: Text('Semua Kendaraan')),
+                  DropdownMenuItem<int?>(
+                      value: null,
+                      child:
+                          Text(AppLocalizations.of(context)!.adminAllVehicles)),
                   ...vehicles.map((vehicle) => DropdownMenuItem<int?>(
                       value: vehicle.id,
                       child: Text(vehicle.vehicleName,
@@ -308,31 +317,36 @@ class _PeriodFilter extends StatelessWidget {
   final ValueChanged<String> onChanged;
   const _PeriodFilter({required this.period, required this.onChanged});
   @override
-  Widget build(BuildContext context) => Container(
-        height: 52,
-        padding: const EdgeInsets.only(left: 16, right: 8),
-        decoration: _card(radius: 11),
-        child: Row(children: [
-          Icon(Icons.bar_chart_rounded, color: _mutedColor(), size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                isExpanded: true,
-                value: period,
-                style: _body(14),
-                items: _DesktopStatisticsDashboardState._periods
-                    .map((e) => DropdownMenuItem<String>(
-                        value: e['value'], child: Text(e['name']!)))
-                    .toList(),
-                onChanged: (value) {
-                  if (value != null) onChanged(value);
-                },
-              ),
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Container(
+      height: 52,
+      padding: const EdgeInsets.only(left: 16, right: 8),
+      decoration: _card(radius: 11),
+      child: Row(children: [
+        Icon(Icons.bar_chart_rounded, color: _mutedColor(), size: 20),
+        const SizedBox(width: 10),
+        Expanded(
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              isExpanded: true,
+              value: period,
+              style: _body(14),
+              items: _DesktopStatisticsDashboardState._periodValues
+                  .map((value) => DropdownMenuItem<String>(
+                      value: value,
+                      child: Text(_DesktopStatisticsDashboardState.periodLabel(
+                          l10n, value))))
+                  .toList(),
+              onChanged: (value) {
+                if (value != null) onChanged(value);
+              },
             ),
           ),
-        ]),
-      );
+        ),
+      ]),
+    );
+  }
 }
 
 class _Metrics extends StatelessWidget {
@@ -340,29 +354,30 @@ class _Metrics extends StatelessWidget {
   const _Metrics({required this.summary});
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return MiniStatCardGrid(cards: [
       MiniStatCard(
           icon: Icons.alt_route_rounded,
           iconColor: const Color(0xFF4F46E5),
-          label: 'Total Perjalanan',
+          label: l10n.overviewTripsLabel,
           value: '${summary.totalTrips}',
-          unit: 'perjalanan'),
+          unit: l10n.overviewTripsUnit),
       MiniStatCard(
           icon: Icons.route_rounded,
           iconColor: const Color(0xFF64748B),
-          label: 'Total Jarak',
+          label: l10n.overviewDistanceLabel,
           value: summary.totalDistanceKm.toStringAsFixed(1),
           unit: 'km'),
       MiniStatCard(
           icon: Icons.speed_rounded,
           iconColor: const Color(0xFF2563EB),
-          label: 'Rata-rata Kecepatan',
+          label: l10n.overviewSpeedLabel,
           value: summary.avgSpeedKmh.toStringAsFixed(1),
-          unit: 'km/jam'),
+          unit: l10n.overviewSpeedUnit),
       MiniStatCard(
           icon: Icons.eco_rounded,
           iconColor: colorSuccess,
-          label: 'Total Emisi CO₂e',
+          label: l10n.overviewEmissionLabel,
           value: (summary.totalEmissionGram / 1000).toStringAsFixed(2),
           unit: 'kg'),
     ]);
@@ -380,6 +395,7 @@ class _EmissionSummaryPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: _card(),
@@ -390,8 +406,8 @@ class _EmissionSummaryPanel extends StatelessWidget {
             const _SectionIcon(icon: Icons.eco_rounded, color: colorSuccess),
             const SizedBox(width: 9),
             Expanded(
-                child:
-                    Text('Ringkasan Emisi Kendaraan', style: _sectionTitle())),
+                child: Text(l10n.statisticsEmissionSummaryTitle,
+                    style: _sectionTitle())),
           ]),
           const SizedBox(height: 14),
           if (isLoading && summary.vehicles.isEmpty)
@@ -403,8 +419,8 @@ class _EmissionSummaryPanel extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(20),
               child: Center(
-                  child: Text('Belum ada data emisi kendaraan.',
-                      style: _muted(15))),
+                  child:
+                      Text(l10n.statisticsNoEmissionData, style: _muted(15))),
             )
           else
             ...summary.vehicles.map((v) => Padding(
@@ -428,8 +444,9 @@ class _EmissionSummaryPanel extends StatelessWidget {
                       style: TextStyle(color: _textColor(), fontSize: 13),
                       children: [
                         TextSpan(
-                          text:
-                              'Total emisi ${(summary.totalEmissionGram / 1000).toStringAsFixed(1)} kg CO₂e. ',
+                          text: l10n.statisticsTotalEmissionText(
+                              (summary.totalEmissionGram / 1000)
+                                  .toStringAsFixed(1)),
                           style: const TextStyle(fontWeight: FontWeight.w800),
                         ),
                         TextSpan(
@@ -438,8 +455,9 @@ class _EmissionSummaryPanel extends StatelessWidget {
                           // karbon sederhana (bukan hasil pengukuran spesies
                           // tertentu), dipakai di sini cuma untuk memberi
                           // gambaran kasar/analogi, bukan klaim ilmiah presisi.
-                          text:
-                              'Setara dengan penyerapan karbon oleh ${(summary.totalEmissionGram / 1000 / 21).toStringAsFixed(1)} pohon selama 1 tahun.',
+                          text: l10n.statisticsTreeEquivalentText(
+                              (summary.totalEmissionGram / 1000 / 21)
+                                  .toStringAsFixed(1)),
                         ),
                       ],
                     ),
@@ -459,6 +477,7 @@ class _VehicleEmissionCard extends StatelessWidget {
   const _VehicleEmissionCard({required this.vehicle});
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -505,15 +524,15 @@ class _VehicleEmissionCard extends StatelessWidget {
           Row(children: [
             Expanded(
                 child: _MiniStat(
-                    label: 'Total Jarak',
+                    label: l10n.overviewDistanceLabel,
                     value: '${vehicle.distanceKm.toStringAsFixed(1)} km')),
             Expanded(
                 child: _MiniStat(
-                    label: 'Total Perjalanan',
-                    value: '${vehicle.trips} perjalanan')),
+                    label: l10n.overviewTripsLabel,
+                    value: l10n.statisticsTripsCount(vehicle.trips))),
             Expanded(
                 child: _MiniStat(
-                    label: 'Total Emisi CO₂e',
+                    label: l10n.overviewEmissionLabel,
                     value: _mass(vehicle.emissionGram))),
           ]),
         ],
@@ -589,6 +608,7 @@ class _SummaryTableState extends State<_SummaryTable> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final vehicles = _filteredVehicles;
     final totalCo2 = vehicles.fold<double>(0, (s, v) => s + v.co2Gram);
     final totalCh4 = vehicles.fold<double>(0, (s, v) => s + v.ch4Gram);
@@ -608,7 +628,7 @@ class _SummaryTableState extends State<_SummaryTable> {
                   icon: Icons.table_chart_rounded, color: Color(0xFF4F46E5)),
               const SizedBox(width: 9),
               Expanded(
-                  child: Text('Ringkasan Statistik Perjalanan',
+                  child: Text(l10n.statisticsSummaryTableTitle,
                       style: _sectionTitle())),
             ]);
             final searchBox = SizedBox(
@@ -620,7 +640,7 @@ class _SummaryTableState extends State<_SummaryTable> {
                 style: _body(13),
                 decoration: InputDecoration(
                   isDense: true,
-                  hintText: 'Cari rute, lokasi, atau tanggal...',
+                  hintText: l10n.statisticsSearchHint,
                   hintStyle: _muted(12),
                   prefixIcon: Icon(Icons.search_rounded,
                       size: 18, color: _mutedColor()),
@@ -636,8 +656,7 @@ class _SummaryTableState extends State<_SummaryTable> {
             final exportButton = SizedBox(
               height: 40,
               child: OutlinedButton.icon(
-                onPressed:
-                    (_isExporting || vehicles.isEmpty) ? null : _export,
+                onPressed: (_isExporting || vehicles.isEmpty) ? null : _export,
                 icon: _isExporting
                     ? const SizedBox(
                         width: 14,
@@ -645,7 +664,7 @@ class _SummaryTableState extends State<_SummaryTable> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.file_download_outlined, size: 18),
-                label: const Text('Export'),
+                label: Text(l10n.statisticsExportButton),
               ),
             );
 
@@ -681,8 +700,8 @@ class _SummaryTableState extends State<_SummaryTable> {
               child: Center(
                   child: Text(
                       _query.trim().isEmpty
-                          ? 'Belum ada data perjalanan.'
-                          : 'Tidak ada kendaraan yang cocok dengan pencarian.',
+                          ? l10n.statisticsNoTripData
+                          : l10n.statisticsNoMatchingVehicles,
                       style: _muted(15))),
             )
           else
@@ -692,15 +711,15 @@ class _SummaryTableState extends State<_SummaryTable> {
                 headingRowHeight: 40,
                 dataRowMinHeight: 44,
                 dataRowMaxHeight: 44,
-                columns: const [
-                  DataColumn(label: Text('No')),
-                  DataColumn(label: Text('Kendaraan')),
-                  DataColumn(label: Text('Total Perjalanan')),
-                  DataColumn(label: Text('Total Jarak (km)')),
-                  DataColumn(label: Text('Kecepatan Rata-rata (km/jam)')),
-                  DataColumn(label: Text('CO₂ (g)')),
-                  DataColumn(label: Text('CH₄ (g)')),
-                  DataColumn(label: Text('N₂O (g)')),
+                columns: [
+                  DataColumn(label: Text(l10n.overviewTableNo)),
+                  DataColumn(label: Text(l10n.adminVehicleLabel)),
+                  DataColumn(label: Text(l10n.overviewTripsLabel)),
+                  DataColumn(label: Text(l10n.statisticsColDistanceKm)),
+                  DataColumn(label: Text(l10n.statisticsColAvgSpeed)),
+                  DataColumn(label: Text(l10n.adminMetricCo2)),
+                  DataColumn(label: Text(l10n.adminMetricCh4)),
+                  DataColumn(label: Text(l10n.adminMetricN2o)),
                 ],
                 rows: [
                   for (var i = 0; i < vehicles.length; i++)
@@ -721,7 +740,7 @@ class _SummaryTableState extends State<_SummaryTable> {
                     ]),
                   DataRow(cells: [
                     const DataCell(SizedBox()),
-                    DataCell(Text('Total',
+                    DataCell(Text(l10n.statisticsTotalRowLabel,
                         style: _body(13, weight: FontWeight.w800))),
                     DataCell(Text('$totalTrips',
                         style: _body(13, weight: FontWeight.w800))),

@@ -13,6 +13,7 @@ import '../../faq/presentation/faq_dialog.dart';
 import '../../home/profile/presentation/widgets/about_dialog_widget.dart';
 import '../../home/profile/presentation/widgets/profile_card.dart';
 import '../../home/profile/presentation/widgets/profile_item_leading.dart';
+import '../../../shared/presentation/widgets/language_bottom_sheet.dart';
 import '../../../shared/presentation/widgets/theme_mode_bottom_sheet.dart';
 import '../data/trip_pdf_exporter.dart';
 import 'widgets/privacy_policy_dialog.dart';
@@ -22,6 +23,12 @@ import 'widgets/privacy_policy_dialog.dart';
 /// desktop; di HP dicapai lewat Profile > Lainnya > Pengaturan (lihat
 /// [onBack] - tab ini tidak punya slot di bottom nav supaya ikon tidak
 /// terlalu padat di layar sempit).
+///
+/// Halaman ini (+ label navigasi & header semua tab) sudah memakai
+/// [AppLocalizations] - bagian PERTAMA yang diterjemahkan ke Inggris
+/// (lihat lib/l10n/) supaya toggle "Bahasa" di sini langsung terlihat
+/// efeknya. Konten lain di aplikasi (isi form, pesan error, dst.) masih
+/// Bahasa Indonesia untuk sementara - menyusul bertahap.
 class SettingsWidget extends StatefulWidget {
   final VoidCallback onBack;
   final VoidCallback onHistoryTap;
@@ -133,6 +140,7 @@ class _SettingsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1A1A24);
     final isDesktop = MediaQuery.sizeOf(context).width >= 1024;
@@ -161,7 +169,7 @@ class _SettingsBody extends StatelessWidget {
                 ),
               ),
               Text(
-                'Pengaturan',
+                l10n.settingsTitle,
                 style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 22,
@@ -171,8 +179,8 @@ class _SettingsBody extends StatelessWidget {
           ),
         ] else ...[
           AppHeaderBar(
-            title: 'Pengaturan',
-            subtitle: 'Kelola preferensi akun dan aplikasi Anda.',
+            title: l10n.settingsTitle,
+            subtitle: l10n.settingsSubtitle,
             onProfileTap: onProfileTap,
             onHistoryTap: onHistoryTap,
             onVehiclesTap: onVehiclesTap,
@@ -183,7 +191,7 @@ class _SettingsBody extends StatelessWidget {
         // berikutnya 18 (sebelumnya 16/8, terasa lebih mepet dari menu
         // lain).
         const SizedBox(height: 22),
-        _StatusCardsRow(themeMode: themeMode, notifEnabled: notifEnabled),
+        _StatusCardsRow(notifEnabled: notifEnabled),
         const SizedBox(height: 18),
         _AdaptiveRow(
           left: const _AccountSecurityCard(),
@@ -241,54 +249,59 @@ class _AdaptiveRow extends StatelessWidget {
   }
 }
 
+/// Nama bahasa saat ini untuk ditampilkan (bukan cuma kode 'id'/'en') -
+/// dipakai kartu status ringkas & baris "Bahasa" di Preferensi Aplikasi.
+String _languageLabel(AppLocalizations l10n, Locale locale) =>
+    locale.languageCode == 'en'
+        ? l10n.languageEnglish
+        : l10n.languageIndonesian;
+
 class _StatusCardsRow extends StatelessWidget {
-  final ThemeMode themeMode;
   final bool notifEnabled;
 
-  const _StatusCardsRow({required this.themeMode, required this.notifEnabled});
-
-  String get _themeLabel => switch (themeMode) {
-        ThemeMode.light => 'Terang',
-        ThemeMode.dark => 'Gelap',
-        ThemeMode.system => 'Ikuti Sistem',
-      };
+  const _StatusCardsRow({required this.notifEnabled});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = context.watch<LocaleCubit>().state;
+
     return MiniStatCardGrid(cards: [
-      const MiniStatCard(
+      MiniStatCard(
         icon: Icons.shield_outlined,
         iconColor: kSecondaryColor,
-        label: 'Keamanan Akun',
-        value: 'Aman',
+        label: l10n.settingsSecurityLabel,
+        value: l10n.settingsSecurityValue,
         valueColor: colorSuccess,
-        subtitle: 'Akun Anda terlindungi dengan baik',
+        subtitle: l10n.settingsSecuritySubtitle,
       ),
       MiniStatCard(
         icon: Icons.notifications_none_rounded,
         iconColor: kPrimaryColor,
-        label: 'Notifikasi',
-        value: notifEnabled ? 'Aktif' : 'Nonaktif',
+        label: l10n.settingsNotifLabel,
+        value: notifEnabled
+            ? l10n.settingsNotifActive
+            : l10n.settingsNotifInactive,
         valueColor: notifEnabled ? colorSuccess : Colors.grey,
         subtitle: notifEnabled
-            ? 'Anda akan menerima notifikasi perjalanan dan emisi'
-            : 'Notifikasi perjalanan sedang dimatikan',
+            ? l10n.settingsNotifSubtitleOn
+            : l10n.settingsNotifSubtitleOff,
       ),
-      const MiniStatCard(
+      MiniStatCard(
         icon: Icons.sync_rounded,
         iconColor: colorInfo,
-        label: 'Sinkronisasi Data',
-        value: 'Tersinkron',
+        label: l10n.settingsSyncLabel,
+        value: l10n.settingsSyncValue,
         valueColor: colorSuccess,
-        subtitle: 'Data diperbarui otomatis saat online',
+        subtitle: l10n.settingsSyncSubtitle,
       ),
       MiniStatCard(
         icon: Icons.settings_outlined,
         iconColor: colorWarning,
-        label: 'Bahasa / Mode',
-        value: 'Indonesia / $_themeLabel',
+        label: l10n.settingsLanguageModeLabel,
+        value: _languageLabel(l10n, locale),
         valueColor: kPrimaryColor,
-        subtitle: 'Tampilan aplikasi sesuai preferensi Anda',
+        subtitle: l10n.settingsLanguageModeSubtitle,
       ),
     ]);
   }
@@ -306,7 +319,7 @@ class _ComingSoonBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        'Segera hadir',
+        AppLocalizations.of(context)!.settingsComingSoon,
         style: TextStyle(
             fontSize: 13.5,
             fontWeight: FontWeight.w700,
@@ -321,31 +334,32 @@ class _AccountSecurityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final textColor =
         ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1A1A24);
 
     return ProfileCardWidget(
-      label: 'Akun & Keamanan',
+      label: l10n.settingsAccountSecurity,
       child: Column(
         children: [
           ListTile(
             onTap: () => UpdatePasswordDialog.show(context),
             leading: const ProfileItemLeading(
                 icon: Icons.lock_outline, color: kSecondaryColor),
-            title: Text('Ubah Password',
+            title: Text(l10n.settingsChangePassword,
                 style:
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text('Ganti password akun Anda secara berkala',
+            subtitle: Text(l10n.settingsChangePasswordDesc,
                 style: styleTextGrey(fontSize: 15)),
             trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
           ListTile(
             leading: const ProfileItemLeading(
                 icon: Icons.mark_email_read_outlined, color: colorSuccess),
-            title: Text('Verifikasi Email',
+            title: Text(l10n.settingsEmailVerif,
                 style:
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text('Pastikan akun Anda tetap aman',
+            subtitle: Text(l10n.settingsEmailVerifDesc,
                 style: styleTextGrey(fontSize: 15)),
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -353,8 +367,8 @@ class _AccountSecurityCard extends StatelessWidget {
                 color: colorSuccess.withAlpha(30),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Text('Terverifikasi',
-                  style: TextStyle(
+              child: Text(l10n.settingsVerified,
+                  style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       color: colorSuccess)),
@@ -363,16 +377,16 @@ class _AccountSecurityCard extends StatelessWidget {
           ListTile(
             onTap: () => CommonUtils.showSnackbar(
               context: context,
-              content: 'Autentikasi dua faktor akan segera hadir.',
+              content: l10n.settings2faSnackbar,
               bgColor: colorWarning,
             ),
             leading: const ProfileItemLeading(
                 icon: Icons.phonelink_lock_outlined, color: kPrimaryColor),
-            title: Text('Autentikasi Dua Faktor',
+            title: Text(l10n.settings2fa,
                 style:
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text('Tambahkan lapisan keamanan ekstra',
-                style: styleTextGrey(fontSize: 15)),
+            subtitle:
+                Text(l10n.settings2faDesc, style: styleTextGrey(fontSize: 15)),
             trailing: const _ComingSoonBadge(),
           ),
         ],
@@ -388,29 +402,31 @@ class _AppPreferencesCard extends StatelessWidget {
   const _AppPreferencesCard(
       {required this.themeMode, required this.notifEnabled});
 
-  String get _themeLabel => switch (themeMode) {
-        ThemeMode.light => 'Terang',
-        ThemeMode.dark => 'Gelap',
-        ThemeMode.system => 'Ikuti Sistem',
-      };
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = context.watch<LocaleCubit>().state;
     final textColor =
         ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1A1A24);
+    final isEnglish = locale.languageCode == 'en';
+    final themeLabel = switch (themeMode) {
+      ThemeMode.light => isEnglish ? 'Light' : 'Terang',
+      ThemeMode.dark => isEnglish ? 'Dark' : 'Gelap',
+      ThemeMode.system => isEnglish ? 'Follow System' : 'Ikuti Sistem',
+    };
 
     return ProfileCardWidget(
-      label: 'Preferensi Aplikasi',
+      label: l10n.settingsAppPreferences,
       child: Column(
         children: [
           ListTile(
             leading: const ProfileItemLeading(
                 icon: Icons.notifications_active_outlined,
                 color: kPrimaryColor),
-            title: Text('Notifikasi Perjalanan',
+            title: Text(l10n.settingsTripNotif,
                 style:
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text('Info penting seputar perjalanan dan emisi',
+            subtitle: Text(l10n.settingsTripNotifDesc,
                 style: styleTextGrey(fontSize: 15)),
             trailing: Switch(
               value: notifEnabled,
@@ -420,46 +436,40 @@ class _AppPreferencesCard extends StatelessWidget {
             ),
           ),
           ListTile(
-            onTap: () => CommonUtils.showSnackbar(
-              context: context,
-              content: 'Dukungan multi-bahasa perlu perubahan besar dan akan '
-                  'menyusul di pembaruan berikutnya.',
-              bgColor: colorWarning,
-            ),
+            onTap: () => LanguageBottomSheet.show(context),
             leading: const ProfileItemLeading(
                 icon: Icons.language_outlined, color: colorInfo),
-            title: Text('Bahasa',
+            title: Text(l10n.settingsLanguage,
                 style:
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text('Saat ini: Bahasa Indonesia',
+            subtitle: Text(
+                l10n.settingsLanguageCurrent(_languageLabel(l10n, locale)),
                 style: styleTextGrey(fontSize: 15)),
-            trailing: const _ComingSoonBadge(),
+            trailing: const Icon(Icons.chevron_right, size: 20),
           ),
           ListTile(
             onTap: () => ThemeModeBottomSheet.show(context),
             leading: const ProfileItemLeading(
                 icon: Icons.dark_mode_outlined, color: kSecondaryColor),
-            title: Text('Mode Tampilan',
+            title: Text(l10n.settingsDisplayMode,
                 style:
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text('Saat ini: $_themeLabel',
+            subtitle: Text(l10n.settingsDisplayModeCurrent(themeLabel),
                 style: styleTextGrey(fontSize: 15)),
             trailing: const Icon(Icons.chevron_right, size: 20),
           ),
           ListTile(
             onTap: () => CommonUtils.showSnackbar(
               context: context,
-              content:
-                  'Konversi satuan lain (mil, lbs) akan menyusul - saat ini '
-                  'seluruh tampilan memakai km & kg CO2e.',
+              content: l10n.settingsUnitSnackbar,
               bgColor: colorWarning,
             ),
             leading: const ProfileItemLeading(
                 icon: Icons.straighten_outlined, color: colorWarning),
-            title: Text('Satuan Jarak & Emisi',
+            title: Text(l10n.settingsUnit,
                 style:
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text('Saat ini: km & kg CO2e',
+            subtitle: Text(l10n.settingsUnitCurrent,
                 style: styleTextGrey(fontSize: 15)),
             trailing: const _ComingSoonBadge(),
           ),
@@ -486,21 +496,22 @@ class _HistoryDataCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final textColor =
         ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1A1A24);
 
     return ProfileCardWidget(
-      label: 'Riwayat & Data',
+      label: l10n.settingsHistoryData,
       child: Column(
         children: [
           ListTile(
             onTap: onHistoryTap,
             leading: const ProfileItemLeading(
                 icon: Icons.history, color: colorSuccess),
-            title: Text('Cek Histori Emisi Kendaraan',
+            title: Text(l10n.settingsCheckHistory,
                 style:
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text('Lihat riwayat emisi dari setiap perjalanan',
+            subtitle: Text(l10n.settingsCheckHistoryDesc,
                 style: styleTextGrey(fontSize: 15)),
             trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
@@ -508,10 +519,10 @@ class _HistoryDataCard extends StatelessWidget {
             onTap: isExporting ? null : onExport,
             leading: const ProfileItemLeading(
                 icon: Icons.picture_as_pdf_outlined, color: kSecondaryColor),
-            title: Text('Ekspor Data Perjalanan',
+            title: Text(l10n.settingsExport,
                 style:
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text('Unduh riwayat perjalanan dan emisi ke PDF',
+            subtitle: Text(l10n.settingsExportDesc,
                 style: styleTextGrey(fontSize: 15)),
             trailing: isExporting
                 ? const SizedBox(
@@ -525,10 +536,10 @@ class _HistoryDataCard extends StatelessWidget {
             onTap: isClearingCache ? null : onClearCache,
             leading: const ProfileItemLeading(
                 icon: Icons.delete_sweep_outlined, color: colorDanger),
-            title: Text('Hapus Cache',
+            title: Text(l10n.settingsClearCache,
                 style:
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text('Bersihkan data cache untuk performa optimal',
+            subtitle: Text(l10n.settingsClearCacheDesc,
                 style: styleTextGrey(fontSize: 15)),
             trailing: isClearingCache
                 ? const SizedBox(
@@ -549,21 +560,22 @@ class _HelpInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final textColor =
         ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1A1A24);
 
     return ProfileCardWidget(
-      label: 'Bantuan & Informasi',
+      label: l10n.settingsHelpInfo,
       child: Column(
         children: [
           ListTile(
             onTap: () => AboutDialogWidget.show(context),
             leading: const ProfileItemLeading(
                 icon: Icons.info_outline, color: colorWarning),
-            title: Text('Tentang Aplikasi',
+            title: Text(l10n.settingsAbout,
                 style:
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text('Informasi seputar aplikasi CEMTrack',
+            subtitle: Text(l10n.settingsAboutDesc,
                 style: styleTextGrey(fontSize: 15)),
             trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
@@ -571,21 +583,21 @@ class _HelpInfoCard extends StatelessWidget {
             onTap: () => FaqDialog.show(context),
             leading: const ProfileItemLeading(
                 icon: Icons.help_outline, color: colorInfo),
-            title: Text('Bantuan & FAQ',
+            title: Text(l10n.settingsFaq,
                 style:
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text('Dukungan dan informasi seputar CEMTrack',
-                style: styleTextGrey(fontSize: 15)),
+            subtitle:
+                Text(l10n.settingsFaqDesc, style: styleTextGrey(fontSize: 15)),
             trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
           ListTile(
             onTap: () => PrivacyPolicyDialog.show(context),
             leading: const ProfileItemLeading(
                 icon: Icons.privacy_tip_outlined, color: kPrimaryColor),
-            title: Text('Kebijakan Privasi',
+            title: Text(l10n.settingsPrivacy,
                 style:
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text('Ketentuan data dan privasi pengguna',
+            subtitle: Text(l10n.settingsPrivacyDesc,
                 style: styleTextGrey(fontSize: 15)),
             trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
@@ -629,6 +641,7 @@ class _DangerZoneCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1A1A24);
     final wide = MediaQuery.sizeOf(context).width >= 640;
@@ -641,7 +654,7 @@ class _DangerZoneCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
       ),
       icon: const Icon(Icons.exit_to_app, size: 18),
-      label: const Text('Keluar Akun'),
+      label: Text(l10n.settingsLogout),
     );
 
     final deleteButton = FilledButton.icon(
@@ -651,15 +664,16 @@ class _DangerZoneCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
       ),
       icon: const Icon(Icons.delete_outline, size: 18),
-      label: const Text('Hapus Akun'),
+      label: Text(l10n.settingsDeleteAccount),
     );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 24),
-        const Text('Zona Berbahaya',
-            style: TextStyle(fontWeight: FontWeight.bold, color: colorDanger)),
+        Text(l10n.settingsDangerZone,
+            style: const TextStyle(
+                fontWeight: FontWeight.bold, color: colorDanger)),
         const SizedBox(height: 8),
         Container(
           width: double.infinity,
@@ -672,7 +686,7 @@ class _DangerZoneCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Tindakan ini tidak dapat dibatalkan.',
+              Text(l10n.settingsDangerZoneWarning,
                   style: TextStyle(color: textColor, fontSize: 15)),
               const SizedBox(height: 16),
               if (wide)

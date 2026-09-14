@@ -30,8 +30,7 @@ class NotificationBellButton extends StatefulWidget {
   });
 
   @override
-  State<NotificationBellButton> createState() =>
-      _NotificationBellButtonState();
+  State<NotificationBellButton> createState() => _NotificationBellButtonState();
 }
 
 class _NotificationBellButtonState extends State<NotificationBellButton> {
@@ -115,8 +114,7 @@ class _NotificationPanelBody extends StatefulWidget {
   const _NotificationPanelBody({required this.onOpenAll});
 
   @override
-  State<_NotificationPanelBody> createState() =>
-      _NotificationPanelBodyState();
+  State<_NotificationPanelBody> createState() => _NotificationPanelBodyState();
 }
 
 class _NotificationPanelBodyState extends State<_NotificationPanelBody> {
@@ -145,8 +143,7 @@ class _NotificationPanelBodyState extends State<_NotificationPanelBody> {
   }
 
   Future<void> _markAllRead() async {
-    final result =
-        await sl<MarkAllNotificationsReadUseCase>().call(NoParams());
+    final result = await sl<MarkAllNotificationsReadUseCase>().call(NoParams());
     if (!mounted) return;
     result.fold((_) {}, (_) {
       setState(() {
@@ -166,14 +163,16 @@ class _NotificationPanelBodyState extends State<_NotificationPanelBody> {
     await sl<MarkNotificationReadUseCase>().call(item.id);
   }
 
-  String _describe(NotificationEntity item) {
-    final start = item.startLocationName ?? 'lokasi awal tidak diketahui';
-    final end = item.endLocationName ?? 'lokasi akhir belum tercatat';
+  String _describe(AppLocalizations l10n, NotificationEntity item) {
+    final start =
+        item.startLocationName ?? l10n.notificationStartLocationUnknown;
+    final end = item.endLocationName ?? l10n.notificationEndLocationUnknown;
     return '${item.distance.toStringAsFixed(1)} km • $start → $end';
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF102044);
     final mutedColor = isDark ? Colors.white60 : const Color(0xFF71809D);
@@ -189,7 +188,7 @@ class _NotificationPanelBodyState extends State<_NotificationPanelBody> {
             children: [
               Expanded(
                 child: Text(
-                  'Notifikasi',
+                  l10n.adminNotificationsTitle,
                   style: TextStyle(
                     color: textColor,
                     fontSize: 15,
@@ -199,8 +198,8 @@ class _NotificationPanelBodyState extends State<_NotificationPanelBody> {
               ),
               TextButton(
                 onPressed: hasUnread ? _markAllRead : null,
-                child: const Text('Tandai semua sudah dibaca',
-                    style: TextStyle(fontSize: 11)),
+                child: Text(l10n.adminMarkAllRead,
+                    style: const TextStyle(fontSize: 11)),
               ),
             ],
           ),
@@ -217,7 +216,7 @@ class _NotificationPanelBodyState extends State<_NotificationPanelBody> {
                       padding: const EdgeInsets.all(24),
                       child: Center(
                         child: Text(
-                          'Belum ada notifikasi.',
+                          l10n.notificationEmptyState,
                           style: TextStyle(color: mutedColor, fontSize: 12),
                         ),
                       ),
@@ -225,8 +224,7 @@ class _NotificationPanelBodyState extends State<_NotificationPanelBody> {
                   : ListView.builder(
                       shrinkWrap: true,
                       padding: const EdgeInsets.symmetric(vertical: 4),
-                      itemCount:
-                          _notifications.take(5).length,
+                      itemCount: _notifications.take(5).length,
                       itemBuilder: (context, index) {
                         final item = _notifications[index];
                         return InkWell(
@@ -256,7 +254,7 @@ class _NotificationPanelBodyState extends State<_NotificationPanelBody> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        _describe(item),
+                                        _describe(l10n, item),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -287,7 +285,7 @@ class _NotificationPanelBodyState extends State<_NotificationPanelBody> {
         Divider(height: 1, color: mutedColor.withAlpha(40)),
         TextButton(
           onPressed: widget.onOpenAll,
-          child: const Text('Lihat Semua Notifikasi'),
+          child: Text(l10n.adminViewAllNotifications),
         ),
       ],
     );

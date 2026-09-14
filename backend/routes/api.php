@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChemTrackingController;
 use App\Http\Controllers\Api\EcoTipController;
 use App\Http\Controllers\Api\EmissionInsightController;
+use App\Http\Controllers\Api\PrivacyPolicyController;
 use App\Http\Controllers\Api\GeocodingController;
 use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\NotificationController;
@@ -117,6 +118,7 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
     Route::get('/about', [AboutController::class, 'index']);
     Route::get('/emission-insight', [EmissionInsightController::class, 'index']);
     Route::get('/eco-tips', [EcoTipController::class, 'index']);
+    Route::get('/privacy-policy', [PrivacyPolicyController::class, 'index']);
 
     Route::get('/question', [QuestionController::class, 'index']);
     // editQuestion/deleteQuestion sengaja TETAP di path '/question' (bukan
@@ -172,7 +174,12 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
             ->middleware('throttle:10,1,ai-report');
 
         Route::post('/about', [AboutController::class, 'store']);
+        Route::post('/privacy-policy', [PrivacyPolicyController::class, 'store']);
+
+        Route::get('/emission-insight', [EmissionInsightController::class, 'adminIndex']);
         Route::post('/emission-insight', [EmissionInsightController::class, 'store']);
+        Route::put('/emission-insight/{id}', [EmissionInsightController::class, 'update']);
+        Route::delete('/emission-insight/{id}', [EmissionInsightController::class, 'destroy']);
 
         Route::get('/eco-tips', [EcoTipController::class, 'adminIndex']);
         Route::post('/eco-tips', [EcoTipController::class, 'store']);
