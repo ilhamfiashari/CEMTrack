@@ -1,4 +1,4 @@
-import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
+import 'package:flutter/services.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
@@ -25,7 +25,11 @@ class InputOtpScreen extends StatefulWidget {
 }
 
 class _InputOtpScreenState extends State<InputOtpScreen> {
-  final _otpCtr = TextEditingController();
+  String _otpValue = '';
+  // Dinaikkan tiap kali "Kirim ulang" ditekan - dipakai sebagai Key supaya
+  // _OtpBoxInput dibangun ulang bersih (6 kotak kosong) untuk kode yang
+  // baru, bukan menyisakan digit dari kode lama.
+  int _otpFieldGeneration = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -103,8 +107,10 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
                           Expanded(
                             flex: 11,
                             child: _OtpCard(
+                              key: ValueKey('otp-card-$_otpFieldGeneration'),
                               email: widget.email,
-                              otpController: _otpCtr,
+                              onOtpChanged: (value) =>
+                                  setState(() => _otpValue = value),
                               state: state,
                               onSubmit: _submit,
                               onResend: _resend,
@@ -148,8 +154,10 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
                     ),
                     const SizedBox(height: 28),
                     _OtpCard(
+                      key: ValueKey('otp-card-$_otpFieldGeneration'),
                       email: widget.email,
-                      otpController: _otpCtr,
+                      onOtpChanged: (value) =>
+                          setState(() => _otpValue = value),
                       state: state,
                       onSubmit: _submit,
                       onResend: _resend,
@@ -168,7 +176,7 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
 
   void _submit() {
     final l10n = AppLocalizations.of(context)!;
-    if (_otpCtr.text.trim().isEmpty) {
+    if (_otpValue.trim().isEmpty) {
       CommonUtils.showSnackbar(
         context: context,
         content: l10n.authOtpEmptyError,
@@ -178,11 +186,15 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
     }
 
     context.read<AuthBloc>().add(
-          AuthEvent.submitOtp(email: widget.email, otp: _otpCtr.text.trim()),
+          AuthEvent.submitOtp(email: widget.email, otp: _otpValue.trim()),
         );
   }
 
   void _resend() {
+    setState(() {
+      _otpValue = '';
+      _otpFieldGeneration++;
+    });
     context.read<AuthBloc>().add(AuthEvent.requestOtp(email: widget.email));
   }
 
@@ -191,8 +203,9 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
 
 class _OtpCard extends StatelessWidget {
   const _OtpCard({
+    super.key,
     required this.email,
-    required this.otpController,
+    required this.onOtpChanged,
     required this.state,
     required this.onSubmit,
     required this.onResend,
@@ -202,7 +215,7 @@ class _OtpCard extends StatelessWidget {
   });
 
   final String email;
-  final TextEditingController otpController;
+  final ValueChanged<String> onOtpChanged;
   final AuthState state;
   final VoidCallback onSubmit;
   final VoidCallback onResend;
@@ -234,24 +247,10 @@ class _OtpCard extends StatelessWidget {
           SizedBox(height: isMobile ? 26 : (compactHeight ? 18 : 28)),
           const ResetStepProgress(activeStep: 2),
           SizedBox(height: isMobile ? 30 : (compactHeight ? 22 : 30)),
-          OtpTextField(
-            numberOfFields: 6,
-            showFieldAsBox: true,
-            fieldWidth: isMobile ? 42 : 48,
-            borderRadius: BorderRadius.circular(12),
-            borderWidth: 1,
-            enabledBorderColor: ResetFieldColors.enabled(isDark),
-            borderColor: ResetFieldColors.enabled(isDark),
-            focusedBorderColor: ResetFieldColors.focused,
-            filled: true,
-            fillColor: ResetFieldColors.fill(isDark),
-            textStyle: TextStyle(
-              color: ResetFieldColors.text(isDark),
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-            ),
-            onCodeChanged: (value) => otpController.text = value,
-            onSubmit: (value) => otpController.text = value,
+          _OtpBoxInput(
+            length: 6,
+            fieldSize: isMobile ? 42 : 48,
+            onChanged: onOtpChanged,
           ),
           SizedBox(height: compactHeight ? 22 : 30),
           ResetGradientButton(
@@ -294,6 +293,139 @@ class _OtpCard extends StatelessWidget {
           ResetBackToLoginLink(onTap: onBack),
         ],
       ),
+    );
+  }
+}
+
+/// Input OTP 6-kotak yang ditulis sendiri (BUKAN memakai package
+/// `flutter_otp_text_field` lagi) - package itu punya dua bug nyata yang
+/// bikin pengisian OTP terasa rusak:
+/// 1. `onCodeChanged` mengirim HANYA satu digit yang baru diketik (bukan
+///    kode gabungan sejauh ini), jadi kode yang tersimpan bisa salah kalau
+///    `onSubmit` (yang baru terisi lengkap) tidak sempat terpanggil.
+/// 2. State tiap kotakgampang ke-reset (kelihatan seperti "diketik lalu
+///    langsung terhapus") karena package mengatur FocusNode/Controller-nya
+///    sendiri secara internal tanpa cara yang jelas untuk menstabilkannya
+///    lewat rebuild.
+///
+/// Implementasi di bawah mengatur sendiri satu TextEditingController +
+/// FocusNode per kotak, jadi perilakunya predictable: ketik 1 digit -> maju
+/// otomatis ke kotak berikutnya; Backspace di kotak kosong -> mundur ke
+/// kotak sebelumnya (lewat KeyboardListener, karena Backspace pada field
+/// yang SUDAH kosong tidak memicu onChanged sama sekali).
+class _OtpBoxInput extends StatefulWidget {
+  const _OtpBoxInput({
+    required this.length,
+    required this.fieldSize,
+    required this.onChanged,
+  });
+
+  final int length;
+  final double fieldSize;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_OtpBoxInput> createState() => _OtpBoxInputState();
+}
+
+class _OtpBoxInputState extends State<_OtpBoxInput> {
+  late final List<TextEditingController> _controllers;
+  late final List<FocusNode> _focusNodes;
+
+  @override
+  void initState() {
+    super.initState();
+    _controllers =
+        List.generate(widget.length, (_) => TextEditingController());
+    _focusNodes = List.generate(widget.length, (_) => FocusNode());
+  }
+
+  @override
+  void dispose() {
+    for (final c in _controllers) {
+      c.dispose();
+    }
+    for (final f in _focusNodes) {
+      f.dispose();
+    }
+    super.dispose();
+  }
+
+  void _emit() {
+    widget.onChanged(_controllers.map((c) => c.text).join());
+  }
+
+  void _handleChanged(int index, String rawValue) {
+    // maxLength:1 di field sudah membatasi 1 karakter per kotak - jalur ini
+    // hanya menangani kasus normal (1 digit masuk / kotak jadi kosong lagi
+    // via clear/select-all-lalu-ketik).
+    if (rawValue.isNotEmpty && index < widget.length - 1) {
+      _focusNodes[index + 1].requestFocus();
+    }
+    _emit();
+  }
+
+  KeyEventResult _handleKeyEvent(int index, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    if (event.logicalKey == LogicalKeyboardKey.backspace &&
+        _controllers[index].text.isEmpty &&
+        index > 0) {
+      // Backspace ditekan di kotak yang SUDAH kosong - onChanged tidak
+      // pernah terpanggil untuk kasus ini (tidak ada perubahan teks),
+      // makanya harus ditangani lewat key event supaya bisa mundur &
+      // menghapus kotak sebelumnya juga (perilaku umum di input OTP).
+      _controllers[index - 1].clear();
+      _focusNodes[index - 1].requestFocus();
+      _emit();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List.generate(widget.length, (index) {
+        return Padding(
+          padding: EdgeInsets.only(right: index == widget.length - 1 ? 0 : 10),
+          child: SizedBox(
+            width: widget.fieldSize,
+            child: Focus(
+              onKeyEvent: (node, event) => _handleKeyEvent(index, event),
+              child: TextField(
+                controller: _controllers[index],
+                focusNode: _focusNodes[index],
+                textAlign: TextAlign.center,
+                maxLength: 1,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                style: TextStyle(
+                  color: ResetFieldColors.text(isDark),
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
+                decoration: InputDecoration(
+                  counterText: '',
+                  filled: true,
+                  fillColor: ResetFieldColors.fill(isDark),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                  border: resetFieldBorder(ResetFieldColors.enabled(isDark)),
+                  enabledBorder:
+                      resetFieldBorder(ResetFieldColors.enabled(isDark)),
+                  focusedBorder: resetFieldBorder(
+                    ResetFieldColors.focused,
+                    width: 1.5,
+                  ),
+                ),
+                onChanged: (value) => _handleChanged(index, value),
+              ),
+            ),
+          ),
+        );
+      }),
     );
   }
 }

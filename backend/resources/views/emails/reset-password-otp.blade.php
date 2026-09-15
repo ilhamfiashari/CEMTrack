@@ -3,6 +3,14 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {{-- Paksa email selalu dirender terang - tanpa ini, sebagian email
+         client (terutama Gmail) me-render ulang warna secara otomatis
+         saat perangkat dalam dark mode, termasuk latar putih logo yang
+         sengaja dipasang supaya logo (PNG transparan) tetap terlihat
+         jelas - kalau ikut dibalik jadi gelap, logonya terlihat hilang
+         lagi persis seperti sebelum background putih ditambahkan. --}}
+    <meta name="color-scheme" content="light">
+    <meta name="supported-color-schemes" content="light">
     <style>
         body { font-family: 'Inter', sans-serif; background: #f7f9fc; color: #111827; }
         .card { max-width: 600px; margin: 30px auto; background: #ffffff; padding: 24px; border-radius: 12px; box-shadow: 0 6px 18px rgba(15,23,42,0.06); }
