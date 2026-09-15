@@ -60,7 +60,13 @@ class MiniStatCard extends StatelessWidget {
     this.trendChangeValue,
     this.trendFormatChange,
     this.trendGoodWhenUp = true,
-    this.trendLabel = 'dari minggu lalu',
+    // Sengaja TIDAK diberi default berbahasa Indonesia - pemanggil yang
+    // menyetel trendChangePct/trendChangeValue WAJIB mengirim trendLabel
+    // dari AppLocalizations sendiri supaya ikut berubah sesuai locale (lihat
+    // insiden sebelumnya: kartu overview User & beberapa kartu admin
+    // menampilkan "dari minggu lalu"/label mentah backend walau locale
+    // sudah Inggris).
+    this.trendLabel = '',
   });
 
   @override

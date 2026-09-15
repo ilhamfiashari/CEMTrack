@@ -2005,6 +2005,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationEndLocationUnknown => 'end location not recorded';
 
   @override
+  String get notificationEmissionCompletedTitle =>
+      'Emission Measurement Completed';
+
+  @override
+  String get notificationEmptyStateEmission =>
+      'No emission measurement notifications yet.';
+
+  @override
+  String notificationTripDescription(String start, String end, String distance,
+      String startClock, String endClock) {
+    return 'Trip from $start to $end covering $distance km recorded successfully. From $startClock to $endClock.';
+  }
+
+  @override
   String get themeModeSheetSubtitle =>
       'Choose the app\'s appearance to suit your preference';
 

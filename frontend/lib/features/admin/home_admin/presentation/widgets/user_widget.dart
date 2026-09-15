@@ -268,8 +268,10 @@ class _UsersWidgetState extends State<UsersWidget> {
                           trendChangeValue: trends?['total_user']?.change,
                           trendFormatChange: (c) =>
                               '${c > 0 ? '+' : ''}${c.toInt()}',
-                          trendLabel: trends?['total_user']?.label ??
-                              l10n.adminTrendThisWeek,
+                          // trend.label mentah dari API Bahasa Indonesia
+                          // tetap, tidak ikut locale - pakai terjemahan
+                          // lokal langsung (lihat summary_widget.dart).
+                          trendLabel: l10n.adminTrendThisWeek,
                         ),
                         MiniStatCard(
                           icon: Icons.check_circle_outline,
@@ -299,8 +301,7 @@ class _UsersWidgetState extends State<UsersWidget> {
                           trendChangeValue: trends?['total_trips']?.change,
                           trendFormatChange: (c) =>
                               '${c > 0 ? '+' : c < 0 ? '-' : ''}${c.abs().toInt()}',
-                          trendLabel: trends?['total_trips']?.label ??
-                              l10n.adminTrendThisWeek,
+                          trendLabel: l10n.adminTrendThisWeek,
                         ),
                       ]);
                     }),

@@ -19,60 +19,76 @@ void main() async {
   if (!kIsWeb) {
     FlutterForegroundTask.initCommunicationPort();
   }
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  // Di web, google_sign_in_web butuh `clientId` (bukan `serverClientId`,
-  // yang memang tidak didukung di web) - nilainya sama dengan Web OAuth
-  // Client ID (client_type 3) yang juga dipakai sebagai serverClientId
-  // di Android/iOS.
-  await GoogleSignIn.instance.initialize(
-    clientId: kIsWeb ? CommonConstants.googleServerClientId : null,
-    serverClientId: kIsWeb ? null : CommonConstants.googleServerClientId,
-  );
-
-  await initializeDateFormatting('id_ID', null);
-  // 'en_US' juga diinisialisasi eksplisit (bukan cuma andalkan default
-  // bawaan intl) supaya DateFormat locale-aware (mis. nama hari/bulan di
-  // Detail Perjalanan Riwayat) tidak melempar LocaleDataException saat
-  // LocaleCubit di-set ke Bahasa Inggris.
-  await initializeDateFormatting('en_US', null);
 
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
 
+  // GetIt cuma mendaftarkan resep (registerLazySingleton/registerFactory),
+  // tidak menjalankan apa pun - murah, jadi aman dipanggil paling awal
+  // supaya sl<DioClient>() sudah siap dipakai authSession.verifyWithServer()
+  // di bawah.
   await init();
 
-  // Resolve preferensi mode tampilan dari secure storage SEBELUM runApp(),
-  // supaya build pertama seluruh widget tree (termasuk yang pakai
-  // styleTextBlack()/styleTextGrey() yang tidak reaktif terhadap
-  // Theme.of(context)) langsung dapat warna yang benar - lihat komentar di
-  // ThemeCubit untuk kenapa ini penting.
-  final initialThemeMode = await ThemeCubit.loadInitial();
-  sl.registerSingleton<ThemeCubit>(ThemeCubit(initialThemeMode));
-
-  // Sama seperti ThemeCubit di atas - resolve SEBELUM runApp() supaya build
-  // pertama langsung memakai bahasa yang benar, bukan default lalu
-  // rebuild.
-  final initialLocale = await LocaleCubit.loadInitial();
-  sl.registerSingleton<LocaleCubit>(LocaleCubit(initialLocale));
-
-  // WAJIB sebelum runApp(): penjaga rute (lihat _guard di routes.dart)
-  // membaca status login secara SINKRON, jadi statusnya harus sudah terisi
-  // sebelum frame pertama. Kalau tidak, rute yang dibuka lewat deep link
-  // akan sempat dianggap "belum login" (atau sebaliknya) pada frame awal.
+  // AuthSession WAJIB di-hydrate duluan (dan TERPISAH dari Future.wait di
+  // bawah) supaya authSession.verifyWithServer() - yang butuh token hasil
+  // hydrate() - bisa langsung jalan BERBARENGAN dengan Firebase/GoogleSignIn,
+  // bukan menunggu keduanya selesai dulu baru mulai. hydrate() sendiri cuma
+  // satu pembacaan secure storage, jadi tambahan waktunya kecil.
   final authSession = AuthSession();
   await authSession.hydrate();
   sl.registerSingleton<AuthSession>(authSession);
 
   // Role dari perangkat cuma dugaan awal - konfirmasikan ke server supaya
   // role hasil sunting localStorage (di web) tidak bisa dipakai membuka
-  // kerangka halaman admin. Diberi batas waktu singkat agar aplikasi tetap
-  // cepat terbuka (dan tetap bisa dibuka saat offline); server tetap
-  // menolak sendiri tiap request yang tidak berhak.
-  await authSession
+  // kerangka halaman admin. Timeout dibuat singkat (bukan 5 detik seperti
+  // sebelumnya) supaya jaringan lambat/offline tidak menahan splash lama;
+  // server tetap menolak sendiri tiap request yang tidak berhak.
+  final verifyFuture = authSession
       .verifyWithServer()
-      .timeout(const Duration(seconds: 5), onTimeout: () {});
+      .timeout(const Duration(seconds: 2), onTimeout: () {});
+
+  // Langkah-langkah di bawah ini saling independen (tidak ada yang butuh
+  // hasil yang lain) - dijalankan SEKALIGUS, bukan berurutan, supaya total
+  // waktu tunggu = yang paling lambat di antaranya, bukan jumlah semuanya.
+  // Ini penyebab utama splash yang lama sebelumnya.
+  final firebaseFuture =
+      Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Di web, google_sign_in_web butuh `clientId` (bukan `serverClientId`,
+  // yang memang tidak didukung di web) - nilainya sama dengan Web OAuth
+  // Client ID (client_type 3) yang juga dipakai sebagai serverClientId
+  // di Android/iOS.
+  final googleSignInFuture = GoogleSignIn.instance.initialize(
+    clientId: kIsWeb ? CommonConstants.googleServerClientId : null,
+    serverClientId: kIsWeb ? null : CommonConstants.googleServerClientId,
+  );
+  // 'en_US' juga diinisialisasi eksplisit (bukan cuma andalkan default
+  // bawaan intl) supaya DateFormat locale-aware (mis. nama hari/bulan di
+  // Detail Perjalanan Riwayat) tidak melempar LocaleDataException saat
+  // LocaleCubit di-set ke Bahasa Inggris.
+  final dateIdFuture = initializeDateFormatting('id_ID', null);
+  final dateEnFuture = initializeDateFormatting('en_US', null);
+  // Resolve preferensi mode tampilan & bahasa dari secure storage SEBELUM
+  // runApp(), supaya build pertama seluruh widget tree (termasuk yang pakai
+  // styleTextBlack()/styleTextGrey() yang tidak reaktif terhadap
+  // Theme.of(context)) langsung dapat warna/bahasa yang benar - lihat
+  // komentar di ThemeCubit/LocaleCubit untuk kenapa ini penting.
+  final themeModeFuture = ThemeCubit.loadInitial();
+  final localeFuture = LocaleCubit.loadInitial();
+
+  await Future.wait([
+    firebaseFuture,
+    googleSignInFuture,
+    dateIdFuture,
+    dateEnFuture,
+    themeModeFuture,
+    localeFuture,
+    verifyFuture,
+  ]);
+
+  sl.registerSingleton<ThemeCubit>(ThemeCubit(await themeModeFuture));
+  sl.registerSingleton<LocaleCubit>(LocaleCubit(await localeFuture));
 
   runApp(const MyApp());
 }

@@ -3824,6 +3824,25 @@ abstract class AppLocalizations {
   /// **'lokasi akhir belum tercatat'**
   String get notificationEndLocationUnknown;
 
+  /// No description provided for @notificationEmissionCompletedTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengukuran Emisi Selesai'**
+  String get notificationEmissionCompletedTitle;
+
+  /// No description provided for @notificationEmptyStateEmission.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada notifikasi pengukuran emisi.'**
+  String get notificationEmptyStateEmission;
+
+  /// No description provided for @notificationTripDescription.
+  ///
+  /// In id, this message translates to:
+  /// **'Perjalanan dari {start} ke {end} sejauh {distance} km berhasil direkam. Berlangsung pukul {startClock} - {endClock}.'**
+  String notificationTripDescription(String start, String end, String distance,
+      String startClock, String endClock);
+
   /// No description provided for @themeModeSheetSubtitle.
   ///
   /// In id, this message translates to:

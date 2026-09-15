@@ -803,6 +803,18 @@
   "notificationEmptyState": "Belum ada notifikasi.",
   "notificationStartLocationUnknown": "lokasi awal tidak diketahui",
   "notificationEndLocationUnknown": "lokasi akhir belum tercatat",
+  "notificationEmissionCompletedTitle": "Pengukuran Emisi Selesai",
+  "notificationEmptyStateEmission": "Belum ada notifikasi pengukuran emisi.",
+  "notificationTripDescription": "Perjalanan dari {start} ke {end} sejauh {distance} km berhasil direkam. Berlangsung pukul {startClock} - {endClock}.",
+  "@notificationTripDescription": {
+    "placeholders": {
+      "start": { "type": "String" },
+      "end": { "type": "String" },
+      "distance": { "type": "String" },
+      "startClock": { "type": "String" },
+      "endClock": { "type": "String" }
+    }
+  },
 
   "themeModeSheetSubtitle": "Pilih tampilan aplikasi sesuai preferensi Anda",
   "themeModeLightLabel": "Terang",

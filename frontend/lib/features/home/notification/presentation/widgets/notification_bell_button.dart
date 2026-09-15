@@ -248,6 +248,30 @@ class _NotificationPanelBodyState extends State<_NotificationPanelBody> {
                                   )
                                 else
                                   const SizedBox(width: 15),
+                                // Ikon di kiri - sebelumnya cuma dot
+                                // unread+teks tanpa ikon sama sekali, beda
+                                // dengan panel notifikasi Admin yang selalu
+                                // punya lingkaran ikon (lihat
+                                // admin_header_controls.dart). Setiap
+                                // notifikasi user sejauh ini SATU jenis saja
+                                // (trip pengukuran emisi selesai - lihat
+                                // NotificationEntity), jadi ikon & warnanya
+                                // static, sama seperti yang dipakai
+                                // NotificationScreen (halaman penuh).
+                                Container(
+                                  width: 30,
+                                  height: 30,
+                                  decoration: BoxDecoration(
+                                    color: kSecondaryColor.withAlpha(24),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.directions_car_filled_rounded,
+                                    size: 15,
+                                    color: kSecondaryColor,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:

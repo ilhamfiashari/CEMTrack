@@ -68,9 +68,10 @@ class _NotificationScreenState extends State<NotificationScreen> {
     await sl<MarkNotificationReadUseCase>().call(item.id);
   }
 
-  String _describe(NotificationEntity item) {
-    final start = item.startLocationName ?? 'lokasi awal tidak diketahui';
-    final end = item.endLocationName ?? 'lokasi akhir belum tercatat';
+  String _describe(AppLocalizations l10n, NotificationEntity item) {
+    final start =
+        item.startLocationName ?? l10n.notificationStartLocationUnknown;
+    final end = item.endLocationName ?? l10n.notificationEndLocationUnknown;
     final distance = item.distance.toStringAsFixed(1);
     final startClock = item.startTime != null
         ? DateFormat('HH:mm').format(item.startTime!)
@@ -79,12 +80,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
         ? DateFormat('HH:mm').format(item.endTime!)
         : '--:--';
 
-    return 'Perjalanan dari $start ke $end sejauh $distance km berhasil '
-        'direkam. Berlangsung pukul $startClock - $endClock.';
+    return l10n.notificationTripDescription(
+        start, end, distance, startClock, endClock);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
 
@@ -98,19 +100,19 @@ class _NotificationScreenState extends State<NotificationScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Notifikasi',
+          l10n.adminNotificationsTitle,
           style: TextStyle(
               fontWeight: FontWeight.w700, fontSize: 20, color: textColor),
         ),
       ),
       body: RefreshIndicator(
         onRefresh: _load,
-        child: _buildBody(),
+        child: _buildBody(l10n),
       ),
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(AppLocalizations l10n) {
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -137,7 +139,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
           const SizedBox(height: 12),
           Center(
             child: Text(
-              'Belum ada notifikasi pengukuran emisi.',
+              l10n.notificationEmptyStateEmission,
               style: styleTextGrey(fontSize: 13),
             ),
           ),
@@ -196,7 +198,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                'Pengukuran Emisi Selesai',
+                                l10n.notificationEmissionCompletedTitle,
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 15,
@@ -220,7 +222,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          _describe(item),
+                          _describe(l10n, item),
                           style: styleTextGrey(fontSize: 13),
                         ),
                         const SizedBox(height: 8),

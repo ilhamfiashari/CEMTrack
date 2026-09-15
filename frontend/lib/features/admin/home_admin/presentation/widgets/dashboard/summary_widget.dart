@@ -12,6 +12,11 @@ import '../../dashboard_colors.dart';
 /// Pengguna - sebelumnya admin punya SummaryCardWidget sendiri yang mirip
 /// tapi tidak sama persis (ikon lebih kecil, judul lebih kecil & abu-abu,
 /// nilai diwarnai per-kategori alih-alih hitam netral seperti sisi User).
+/// Key summary_trends yang backend isi dengan $trendPeriodLabel (mis.
+/// "minggu ini") - lihat AdminController::getDashboardStats. Key lain di
+/// luar daftar ini dapat $trendCompareLabel (mis. "dibanding 7 hari lalu").
+const _periodLabelKeys = {'total_user', 'total_vehicle', 'total_trips'};
+
 class SummarySection extends StatelessWidget {
   final AdminDashboardResponse data;
 
@@ -27,8 +32,18 @@ class SummarySection extends StatelessWidget {
         final cards = data.summaryCards;
 
         num? changeOf(String key) => trends[key]?.change;
+        // trend.label mentah dari API adalah teks Bahasa Indonesia tetap
+        // (lihat AdminController::getDashboardStats -> $trendPeriodLabel/
+        // $trendCompareLabel) yang tidak ikut berubah walau locale aplikasi
+        // Inggris - dipetakan ulang ke terjemahan lokal di sini, sama
+        // seperti pola yang sudah dipakai recent_activity_widget.dart.
+        // Key mana yang termasuk "label periode" (mis. "minggu ini") vs
+        // "label perbandingan" (mis. "dibanding 7 hari lalu") mengikuti
+        // persis pemetaan backend.
         String labelOf(String key) =>
-            trends[key]?.label ?? l10n.adminThisPeriod;
+            _periodLabelKeys.contains(key)
+                ? l10n.adminTrendThisWeek
+                : l10n.adminTrendVsLastWeek;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,

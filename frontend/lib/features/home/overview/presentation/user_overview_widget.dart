@@ -320,6 +320,7 @@ class _MetricGrid extends StatelessWidget {
             : numbers.totalTrips.toInt().toString(),
         unit: l10n.overviewTripsUnit,
         trendChangePct: stats?.totalTrips.changePct,
+        trendLabel: l10n.adminTrendVsLastWeek,
       ),
       MiniStatCard(
         icon: Icons.route_rounded,
@@ -330,6 +331,7 @@ class _MetricGrid extends StatelessWidget {
             : numbers.totalDistance.toStringAsFixed(1),
         unit: 'km',
         trendChangePct: stats?.totalDistance.changePct,
+        trendLabel: l10n.adminTrendVsLastWeek,
       ),
       MiniStatCard(
         icon: Icons.eco_rounded,
@@ -343,6 +345,7 @@ class _MetricGrid extends StatelessWidget {
         // Emisi itu kebalikan dari metrik lain - TURUN yang baik (lebih
         // sedikit polusi), jadi harus tetap hijau saat turun, bukan merah.
         trendGoodWhenUp: false,
+        trendLabel: l10n.adminTrendVsLastWeek,
       ),
       MiniStatCard(
         icon: Icons.speed_rounded,
@@ -353,6 +356,7 @@ class _MetricGrid extends StatelessWidget {
             : numbers.avgSpeed.toStringAsFixed(1),
         unit: l10n.overviewSpeedUnit,
         trendChangePct: stats?.avgSpeed.changePct,
+        trendLabel: l10n.adminTrendVsLastWeek,
       ),
     ]);
   }

@@ -24,7 +24,9 @@ class TripHistoryExplorer extends StatefulWidget {
 }
 
 class TripHistoryExplorerState extends State<TripHistoryExplorer> {
-  static const _perPage = 10;
+  // Disamakan dengan DesktopHistoryDashboard._perPage supaya jumlah item per
+  // halaman konsisten antara mobile & desktop.
+  static const _perPage = 5;
 
   String _query = '';
   int? _vehicleId;
@@ -206,34 +208,44 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
 class _FilterChip extends StatelessWidget {
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
 
-  const _FilterChip(
-      {required this.icon, required this.label, required this.onTap});
+  /// `null` kalau chip ini cuma dipakai sebagai TAMPILAN di dalam widget
+  /// lain yang sudah punya penangan tap sendiri (mis. `PopupMenuButton.
+  /// child` - lihat [_VehicleFilterChip]). Dulu selalu dibungkus `InkWell`
+  /// sendiri (onTap no-op) di kasus itu, dan dua `InkWell` bertumpuk di
+  /// posisi yang sama membuat `PopupMenuButton` KEHILANGAN gesture tap-nya
+  /// ke `InkWell` dalam yang tidak melakukan apa-apa - menu jadi tidak
+  /// pernah terbuka di HP (dropdown kendaraan terlihat diam saja).
+  final VoidCallback? onTap;
+
+  const _FilterChip({required this.icon, required this.label, this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final isDark = ThemeCubit.isDarkActive;
+    final content = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF14162A) : Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border:
+            Border.all(color: isDark ? Colors.white12 : Colors.grey.shade300),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: kPrimaryColor),
+          const SizedBox(width: 6),
+          Text(label, style: const TextStyle(fontSize: 14)),
+        ],
+      ),
+    );
+
+    if (onTap == null) return content;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF14162A) : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border:
-              Border.all(color: isDark ? Colors.white12 : Colors.grey.shade300),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 15, color: kPrimaryColor),
-            const SizedBox(width: 6),
-            Text(label, style: const TextStyle(fontSize: 14)),
-          ],
-        ),
-      ),
+      child: content,
     );
   }
 }
@@ -272,7 +284,6 @@ class _VehicleFilterChip extends StatelessWidget {
       child: _FilterChip(
         icon: Icons.directions_car_filled_rounded,
         label: label,
-        onTap: () {},
       ),
     );
   }

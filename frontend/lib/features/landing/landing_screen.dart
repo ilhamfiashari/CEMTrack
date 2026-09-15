@@ -82,6 +82,8 @@ class _LandingScreenState extends State<LandingScreen> {
                   padding: const EdgeInsets.only(left: 24, top: 32, right: 24),
                   child: WidgetElevatedButton(
                     label: 'Mulai Sekarang',
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
                     onPressed: () async {
                       await CommonUtils.writeToSecureStorage(
                           key: CommonConstants.isInit, value: 'true');

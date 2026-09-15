@@ -2010,6 +2010,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get notificationEndLocationUnknown => 'lokasi akhir belum tercatat';
 
   @override
+  String get notificationEmissionCompletedTitle => 'Pengukuran Emisi Selesai';
+
+  @override
+  String get notificationEmptyStateEmission =>
+      'Belum ada notifikasi pengukuran emisi.';
+
+  @override
+  String notificationTripDescription(String start, String end, String distance,
+      String startClock, String endClock) {
+    return 'Perjalanan dari $start ke $end sejauh $distance km berhasil direkam. Berlangsung pukul $startClock - $endClock.';
+  }
+
+  @override
   String get themeModeSheetSubtitle =>
       'Pilih tampilan aplikasi sesuai preferensi Anda';
 

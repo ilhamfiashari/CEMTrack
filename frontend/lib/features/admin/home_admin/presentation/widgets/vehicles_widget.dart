@@ -243,8 +243,10 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                           trendChangeValue: trends?['total_vehicle']?.change,
                           trendFormatChange: (c) =>
                               '${c > 0 ? '+' : ''}${c.toInt()}',
-                          trendLabel: trends?['total_vehicle']?.label ??
-                              l10n.adminTrendThisWeek,
+                          // trend.label mentah dari API Bahasa Indonesia
+                          // tetap, tidak ikut locale - pakai terjemahan
+                          // lokal langsung (lihat summary_widget.dart).
+                          trendLabel: l10n.adminTrendThisWeek,
                         ),
                         MiniStatCard(
                           icon: Icons.check_circle_outline,
@@ -274,8 +276,7 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                               trends?['total_distance_km']?.change,
                           trendFormatChange: (c) =>
                               '${c > 0 ? '+' : c < 0 ? '-' : ''}${c.abs().toStringAsFixed(1)} km',
-                          trendLabel: trends?['total_distance_km']?.label ??
-                              l10n.adminTrendVsLastWeek,
+                          trendLabel: l10n.adminTrendVsLastWeek,
                         ),
                       ]);
                     }),

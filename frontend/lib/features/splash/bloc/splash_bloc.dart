@@ -10,9 +10,6 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
         //Mengambil semua event yang tersedia untuk diberikan action ketika dipanggil
         await event.map(
           checkIsLogin: (value) async {
-            //Delay 3 detik untuk splash
-            await Future.delayed(const Duration(seconds: 3));
-
             //Ambil data yang tersimpan di local storage
             final isInit = await CommonUtils.readFromSecureStorage(
                 key: CommonConstants.isInit);
@@ -22,17 +19,15 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
               return;
             }
 
-            //Ambil token yang tersimpan di local storage
-            final token = await CommonUtils.readFromSecureStorage(
-                key: CommonConstants.token);
-
-            if (token.isEmpty) {
+            // Token & role sudah dibaca AuthSession.hydrate() sebelum
+            // runApp() (lihat main.dart) - pakai nilai in-memory itu, bukan
+            // baca ulang secure storage (lebih cepat & tidak redundan).
+            final authSession = sl<AuthSession>();
+            if (!authSession.isLoggedIn) {
               //Jka belum ada token tersimpan kirim state belum login
               emit(const SplashState.notLoggedIn());
             } else {
-              final role = await CommonUtils.readFromSecureStorage(
-                  key: CommonConstants.role);
-              emit(SplashState.loggedIn(role: role));
+              emit(SplashState.loggedIn(role: authSession.role));
             }
           },
         );

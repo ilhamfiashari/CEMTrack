@@ -803,6 +803,18 @@
   "notificationEmptyState": "No notifications yet.",
   "notificationStartLocationUnknown": "unknown start location",
   "notificationEndLocationUnknown": "end location not recorded",
+  "notificationEmissionCompletedTitle": "Emission Measurement Completed",
+  "notificationEmptyStateEmission": "No emission measurement notifications yet.",
+  "notificationTripDescription": "Trip from {start} to {end} covering {distance} km recorded successfully. From {startClock} to {endClock}.",
+  "@notificationTripDescription": {
+    "placeholders": {
+      "start": { "type": "String" },
+      "end": { "type": "String" },
+      "distance": { "type": "String" },
+      "startClock": { "type": "String" },
+      "endClock": { "type": "String" }
+    }
+  },
 
   "themeModeSheetSubtitle": "Choose the app's appearance to suit your preference",
   "themeModeLightLabel": "Light",
