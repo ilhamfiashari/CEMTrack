@@ -104,7 +104,8 @@ class _SettingsBody extends StatelessWidget {
               children: [
                 if (isMobile && onBack != null) ...[
                   IconButton(
-                    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                    tooltip:
+                        MaterialLocalizations.of(context).backButtonTooltip,
                     onPressed: onBack,
                     icon: const Icon(Icons.arrow_back),
                   ),
