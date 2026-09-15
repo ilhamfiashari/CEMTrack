@@ -56,9 +56,11 @@ class WhiteBoxEndpointCoverageTest extends TestCase
         $this->assertDatabaseCount((new EmissionInsight)->getTable(), $initialInsightCount + 1);
         $this->actingAs($this->user)->getJson('/api/about')
             ->assertJsonPath('data.version', '1.0.0');
+        // index() mengembalikan koleksi (daftar), bukan satu objek - jadi
+        // strukturnya diperiksa per-elemen lewat '*'.
         $this->actingAs($this->user)->getJson('/api/emission-insight')
             ->assertSuccessful()
-            ->assertJsonStructure(['data' => ['id', 'title', 'description']]);
+            ->assertJsonStructure(['data' => ['*' => ['id', 'title', 'description']]]);
     }
 
     public function test_content_admin_validation_rejects_incomplete_payloads(): void

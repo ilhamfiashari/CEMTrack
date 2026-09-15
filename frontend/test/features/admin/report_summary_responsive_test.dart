@@ -10,6 +10,14 @@ import 'package:smart_emission_tracker/features/admin/home_admin/presentation/wi
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_state.dart';
+import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
+import 'package:smart_emission_tracker/core/settings/notification_prefs_cubit.dart';
+import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/header/admin_notification_dismiss_controller.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/bloc/admin_profile_bloc.dart';
+import 'package:smart_emission_tracker/shared/domain/usecase/update_profile_usecase.dart';
+import 'package:smart_emission_tracker/injections.dart';
+import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../helpers/widget_test_helper.dart';
@@ -20,8 +28,24 @@ class MockHomeAdminBloc extends MockBloc<HomeAdminEvent, HomeAdminState>
 class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
 void main() {
-  setUp(() => registerThemeCubit());
-  tearDown(unregisterThemeCubit);
+  setUp(() {
+    registerThemeCubit();
+    registerNotificationPrefsCubit();
+    registerHeaderWidgetUseCaseStubs();
+    registerProfileUseCaseStubs();
+    if (!sl.isRegistered<AdminNotificationDismissController>()) {
+      sl.registerLazySingleton(() => AdminNotificationDismissController());
+    }
+  });
+  tearDown(() {
+    unregisterThemeCubit();
+    unregisterNotificationPrefsCubit();
+    unregisterHeaderWidgetUseCaseStubs();
+    unregisterProfileUseCaseStubs();
+    if (sl.isRegistered<AdminNotificationDismissController>()) {
+      sl.unregister<AdminNotificationDismissController>();
+    }
+  });
 
   // ReportSummaryGridWidget memakai gaya kartu ASLI (ikon+judul+nilai+tren
   // "0%" statis, bukan MiniStatCard) TAPI grid pembungkusnya sekarang Wrap
@@ -86,12 +110,26 @@ void main() {
     addTearDown(homeBloc.close);
     addTearDown(authBloc.close);
 
+    ensureLocaleCubitRegistered();
+
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('id'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: MultiBlocProvider(
           providers: [
+            BlocProvider<LocaleCubit>.value(value: sl<LocaleCubit>()),
+            BlocProvider<ThemeCubit>.value(value: sl<ThemeCubit>()),
+            BlocProvider<NotificationPrefsCubit>.value(
+                value: sl<NotificationPrefsCubit>()),
             BlocProvider<HomeAdminBloc>.value(value: homeBloc),
             BlocProvider<AuthBloc>.value(value: authBloc),
+            BlocProvider<AdminProfileBloc>(
+              create: (_) => AdminProfileBloc(
+                updateProfileUsecase: sl<UpdateProfileUsecase>(),
+              ),
+            ),
           ],
           child: const HomeAdminScreen(initialIndex: 3),
         ),

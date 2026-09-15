@@ -129,11 +129,14 @@ class GasPredictionDetailWidget extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    Text(
-                      vsLabel,
-                      style: TextStyle(
-                        color: textSecondary,
-                        fontSize: 12,
+                    Flexible(
+                      child: Text(
+                        vsLabel,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: textSecondary,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ],
