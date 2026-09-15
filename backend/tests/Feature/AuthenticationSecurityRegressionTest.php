@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Api\AuthController;
 use App\Models\User;
 use App\Services\GoogleIdTokenVerifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -108,7 +109,14 @@ class AuthenticationSecurityRegressionTest extends TestCase
         ]);
         $oldHash = $user->password;
 
-        $this->insertVerifiedOtp($user->email, now()->subMinute());
+        // Yang membatasi reset setelah OTP lolos adalah grant dari waktu
+        // verifikasi, bukan lagi expires_at kode awal. Simulasikan grant
+        // yang sudah lewat 15 menit.
+        $this->insertVerifiedOtp(
+            $user->email,
+            now()->subMinute(),
+            now()->subMinutes(AuthController::PASSWORD_RESET_GRANT_TTL_MINUTES + 1),
+        );
 
         $this->postJson('/api/reset-password-otp', [
             'email' => $user->email,
@@ -164,13 +172,14 @@ class AuthenticationSecurityRegressionTest extends TestCase
         $this->app->instance(GoogleIdTokenVerifier::class, $verifier);
     }
 
-    private function insertVerifiedOtp(string $email, mixed $expiresAt): void
+    private function insertVerifiedOtp(string $email, mixed $expiresAt, mixed $verifiedAt = null): void
     {
         DB::table('password_otps')->insert([
             'email' => $email,
             'otp_hash' => Hash::make('123456'),
             'expires_at' => $expiresAt,
             'verified' => true,
+            'verified_at' => $verifiedAt ?? now(),
             'used' => false,
             'created_at' => now(),
             'updated_at' => now(),

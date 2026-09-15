@@ -30,6 +30,21 @@ class AuthController extends Controller
     const EMAIL_VERIFICATION_TTL_HOURS = 24;
 
     /**
+     * Masa berlaku kode yang dikirim ke email. Setelah kode ini berhasil
+     * diverifikasi, pengguna mendapat jendela terpisah untuk menyimpan
+     * password baru (lihat PASSWORD_RESET_GRANT_TTL_MINUTES).
+     */
+    const PASSWORD_OTP_TTL_MINUTES = 15;
+
+    /**
+     * Masa berlaku otorisasi reset SETELAH OTP dinyatakan benar. Ini tidak
+     * memakai sisa masa OTP dari saat email dikirim: pengguna yang memasukkan
+     * OTP dengan benar tepat sebelum menit ke-15 tetap punya waktu wajar untuk
+     * mengisi dan menyimpan password baru.
+     */
+    const PASSWORD_RESET_GRANT_TTL_MINUTES = 15;
+
+    /**
      * Berapa kali satu OTP boleh salah ditebak sebelum dianggap hangus.
      * Menempel pada baris OTP-nya, jadi tidak bisa diakali dengan berganti
      * IP seperti throttle di route - lihat verifyOtp().
@@ -112,7 +127,12 @@ class AuthController extends Controller
         // urlencode wajib - token base64 dari Crypt::encrypt() bisa
         // mengandung '/' yang akan merusak routing kalau ditaruh mentah
         // di path URL (dianggap pemisah segmen tambahan oleh Laravel).
-        $verifyUrl = url('/verify-email/'.urlencode($token));
+        // Jangan membangun URL dari host request atau APP_URL yang kebetulan
+        // masih berupa IP VPS. Sertifikat TLS diterbitkan untuk domain
+        // cemtrack.id, bukan untuk 103.247.10.78; link HTTPS ke IP akan
+        // selalu ditolak browser dengan ERR_CERT_COMMON_NAME_INVALID.
+        $verifyUrl = rtrim((string) config('app.email_verification_url'), '/')
+            .'/verify-email/'.rawurlencode($token);
 
         Mail::to($user->email)->send(new VerifyEmailMail($verifyUrl, $user->name));
     }
@@ -415,7 +435,7 @@ class AuthController extends Controller
         // server mengirim email tanpa henti.
         $recentOtpCount = DB::table('password_otps')
             ->where('email', $user->email)
-            ->where('created_at', '>', Carbon::now()->subMinutes(15))
+            ->where('created_at', '>', Carbon::now()->subMinutes(self::PASSWORD_OTP_TTL_MINUTES))
             ->count();
 
         if ($recentOtpCount >= self::MAX_OTP_REQUESTS_PER_EMAIL) {
@@ -431,12 +451,12 @@ class AuthController extends Controller
         // Generate numeric 6-digit OTP
         $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
-        // Store hashed OTP with expiry (15 minutes)
+        // Store hashed OTP with expiry. Masa OTP dihitung sejak dikirim.
         DB::table('password_otps')->insert([
             'email' => $user->email,
             'otp_hash' => Hash::make($otp),
             'attempts' => 0,
-            'expires_at' => Carbon::now()->addMinutes(15),
+            'expires_at' => Carbon::now()->addMinutes(self::PASSWORD_OTP_TTL_MINUTES),
             'verified' => false,
             'used' => false,
             'created_at' => Carbon::now(),
@@ -445,7 +465,11 @@ class AuthController extends Controller
 
         // Send OTP email
         try {
-            Mail::to($user->email)->send(new PasswordOtpMail($otp, $user->name, 15));
+            Mail::to($user->email)->send(new PasswordOtpMail(
+                $otp,
+                $user->name,
+                self::PASSWORD_OTP_TTL_MINUTES,
+            ));
         } catch (\Throwable $e) {
             Log::warning('Failed to send password OTP email', [
                 'email' => $user->email,
@@ -511,9 +535,18 @@ class AuthController extends Controller
             return response()->json(['message' => 'OTP salah.'], 422);
         }
 
-        DB::table('password_otps')->where('id', $record->id)->update(['verified' => true, 'updated_at' => Carbon::now()]);
+        $verifiedAt = Carbon::now();
 
-        return response()->json(['message' => 'OTP terverifikasi. Anda dapat mengganti password sekarang.']);
+        DB::table('password_otps')->where('id', $record->id)->update([
+            'verified' => true,
+            'verified_at' => $verifiedAt,
+            'updated_at' => $verifiedAt,
+        ]);
+
+        return response()->json([
+            'message' => 'OTP terverifikasi. Anda dapat mengganti password sekarang.',
+            'reset_grant_expires_in_minutes' => self::PASSWORD_RESET_GRANT_TTL_MINUTES,
+        ]);
     }
 
     public function resetPasswordWithOtp(Request $request)
@@ -544,7 +577,11 @@ class AuthController extends Controller
                 ->where('email', $request->email)
                 ->where('used', false)
                 ->where('verified', true)
-                ->where('expires_at', '>', Carbon::now())
+                // OTP telah dicek saat verifyOtp(). Dari titik itu yang
+                // berlaku adalah jendela otorisasi reset, bukan sisa masa
+                // kode yang mungkin tinggal beberapa detik saat pengguna
+                // berpindah ke layar password baru.
+                ->where('verified_at', '>', Carbon::now()->subMinutes(self::PASSWORD_RESET_GRANT_TTL_MINUTES))
                 ->orderByDesc('created_at')
                 ->lockForUpdate()
                 ->first();

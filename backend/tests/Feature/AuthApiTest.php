@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Mail\VerifyEmailMail;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -42,6 +45,70 @@ class AuthApiTest extends TestCase
 
         $response->assertStatus(201);
         $this->assertDatabaseHas('users', ['email' => 'budi@example.com']);
+    }
+
+    public function test_link_verifikasi_email_selalu_memakai_domain_https_kanonis(): void
+    {
+        // APP_URL dapat dipakai banyak layanan Laravel dan pada server lama
+        // pernah terisi IP VPS. Link verifikasi tidak boleh ikut menjadi URL
+        // HTTPS ke IP karena sertifikat hanya berlaku untuk cemtrack.id.
+        config()->set('app.email_verification_url', 'https://cemtrack.id');
+
+        $this->postJson('/api/register', [
+            'name' => 'Link Aman',
+            'user_name' => 'linkaman',
+            'email' => 'link.aman@example.com',
+            'password' => 'Password123',
+            'password_confirmation' => 'Password123',
+        ])->assertCreated();
+
+        Mail::assertSent(VerifyEmailMail::class, function (VerifyEmailMail $mail): bool {
+            return str_starts_with($mail->verifyUrl, 'https://cemtrack.id/verify-email/');
+        });
+    }
+
+    public function test_otp_yang_baru_diverifikasi_tetap_bisa_menyimpan_password_meski_kode_aslinya_baru_kedaluwarsa(): void
+    {
+        $user = User::factory()->create(['email' => 'otp.grant@example.com']);
+        $sentAt = Carbon::parse('2026-09-16 10:00:00');
+
+        DB::table('password_otps')->insert([
+            'email' => $user->email,
+            'otp_hash' => Hash::make('123456'),
+            'attempts' => 0,
+            'expires_at' => $sentAt->copy()->addMinutes(15),
+            'verified' => false,
+            'verified_at' => null,
+            'used' => false,
+            'created_at' => $sentAt,
+            'updated_at' => $sentAt,
+        ]);
+
+        try {
+            // OTP dimasukkan sah tepat sebelum masa 15 menitnya habis.
+            Carbon::setTestNow($sentAt->copy()->addMinutes(14)->addSeconds(59));
+            $this->postJson('/api/verify-otp', [
+                'email' => $user->email,
+                'otp' => '123456',
+            ])->assertSuccessful()
+                ->assertJsonPath('reset_grant_expires_in_minutes', 15);
+
+            // Saat form password dikirim, masa kode asal sudah habis. Reset
+            // tetap sah karena jendela 15 menit dihitung sejak verifikasi.
+            Carbon::setTestNow($sentAt->copy()->addMinutes(15)->addSeconds(1));
+            $this->postJson('/api/reset-password-otp', [
+                'email' => $user->email,
+                'password' => 'PasswordBaru123',
+            ])->assertSuccessful();
+        } finally {
+            Carbon::setTestNow();
+        }
+
+        $this->assertTrue(Hash::check('PasswordBaru123', $user->fresh()->password));
+        $this->assertDatabaseHas('password_otps', [
+            'email' => $user->email,
+            'used' => true,
+        ]);
     }
 
     public function test_pendaftaran_tidak_langsung_menerbitkan_token(): void

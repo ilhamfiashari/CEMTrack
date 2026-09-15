@@ -56,6 +56,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Canonical URL for email verification
+    |--------------------------------------------------------------------------
+    |
+    | Verification links must always use the TLS domain, never the VPS IP.
+    | An installation on another domain can override this explicitly without
+    | changing the URL used by other Laravel services.
+    |
+    */
+
+    'email_verification_url' => env('EMAIL_VERIFICATION_URL', 'https://cemtrack.id'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |
