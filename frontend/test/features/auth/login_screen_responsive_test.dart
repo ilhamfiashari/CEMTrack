@@ -70,6 +70,18 @@ void main() {
     expect(find.text('Selamat Datang Kembali'), findsOneWidget);
     expect(find.text('12.450+'), findsOneWidget);
     expect(find.byKey(const ValueKey('auth-theme-button')), findsOneWidget);
+    // Sama seperti register/forgot-password - desktop TIDAK BOLEH pernah
+    // bisa di-scroll, kolom story menyusut (compact) untuk selalu muat.
+    expect(find.byType(SingleChildScrollView), findsNothing);
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('desktop pendek tetap satu layar tanpa scroll', (tester) async {
+    await pumpLogin(tester, const Size(1366, 768));
+
+    expect(find.text('Selamat Datang Kembali'), findsOneWidget);
+    expect(find.text('12.450+'), findsOneWidget);
+    expect(find.byType(SingleChildScrollView), findsNothing);
     expectNoOverflow(tester);
   });
 

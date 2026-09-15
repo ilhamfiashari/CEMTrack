@@ -272,6 +272,14 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _buildDesktopLayout(AuthState state, BoxConstraints constraints) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final horizontalPadding = constraints.maxWidth >= 1440 ? 64.0 : 40.0;
+    // Sama seperti register/forgot-password: layar desktop TIDAK boleh
+    // scroll sama sekali. 'compact' menyusutkan jarak & ukuran font story
+    // supaya kolom kiri selalu muat dalam tinggi yang tersisa (Expanded),
+    // bukan mengandalkan SingleChildScrollView seperti sebelumnya - yang
+    // di beberapa ukuran layar (terutama setelah AuthDisplayControls
+    // ditambahkan) membuat halaman ini sedikit bisa di-scroll padahal
+    // dua halaman auth lainnya tidak pernah bisa.
+    final compact = constraints.maxHeight < 960;
 
     return Stack(
       children: [
@@ -308,38 +316,49 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
         ),
-        SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: horizontalPadding,
-                vertical: 32,
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1580),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Align(
-                        alignment: Alignment.topRight,
-                        child: AuthDisplayControls(),
-                      ),
-                      const SizedBox(height: 20),
-                      Row(
+        SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: horizontalPadding,
+              vertical: compact ? 16 : 24,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1580),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: CemTrackBrand(compact: true),
+                        ),
+                        SizedBox(width: 16),
+                        AuthDisplayControls(),
+                      ],
+                    ),
+                    SizedBox(height: compact ? 12 : 20),
+                    Expanded(
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Expanded(child: _buildDesktopStory()),
+                          Expanded(
+                            child: _buildDesktopStory(compact: compact),
+                          ),
                           const SizedBox(width: 36),
                           SizedBox(
                             width: constraints.maxWidth >= 1280 ? 500 : 440,
-                            child: _buildAuthCard(state, isMobile: false),
+                            child: _buildAuthCard(
+                              state,
+                              isMobile: false,
+                              compact: compact,
+                            ),
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -349,7 +368,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildDesktopStory() {
+  Widget _buildDesktopStory({required bool compact}) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -359,10 +378,8 @@ class _LoginScreenState extends State<LoginScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const CemTrackBrand(),
-          const SizedBox(height: 56),
           const _EcoBadge(),
-          const SizedBox(height: 24),
+          SizedBox(height: compact ? 14 : 24),
           Text.rich(
             TextSpan(
               children: [
@@ -375,13 +392,13 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             style: TextStyle(
               color: isDark ? const Color(0xFFF4F7FF) : const Color(0xFF071B45),
-              fontSize: 54,
+              fontSize: compact ? 36 : 54,
               height: 1.12,
               fontWeight: FontWeight.w800,
               letterSpacing: -1.6,
             ),
           ),
-          const SizedBox(height: 22),
+          SizedBox(height: compact ? 12 : 22),
           SizedBox(
             width: 570,
             child: Text(
@@ -389,12 +406,12 @@ class _LoginScreenState extends State<LoginScreen> {
               style: TextStyle(
                 color:
                     isDark ? const Color(0xFFC5D2E8) : const Color(0xFF1A315F),
-                fontSize: 19,
-                height: 1.55,
+                fontSize: compact ? 15 : 19,
+                height: 1.5,
               ),
             ),
           ),
-          const SizedBox(height: 34),
+          SizedBox(height: compact ? 18 : 34),
           SizedBox(
             width: 570,
             child: Row(
@@ -430,9 +447,9 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 32),
+          SizedBox(height: compact ? 18 : 32),
           const _StatsBar(),
-          const SizedBox(height: 24),
+          SizedBox(height: compact ? 14 : 24),
           const _Quote(),
         ],
       ),
@@ -565,14 +582,18 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildAuthCard(AuthState state, {required bool isMobile}) {
+  Widget _buildAuthCard(
+    AuthState state, {
+    required bool isMobile,
+    bool compact = false,
+  }) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: isMobile ? 22 : 38,
-        vertical: isMobile ? 36 : 42,
+        vertical: isMobile ? 36 : (compact ? 24 : 42),
       ),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xF216263F) : Colors.white.withAlpha(247),
