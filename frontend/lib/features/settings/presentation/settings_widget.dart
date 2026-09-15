@@ -59,7 +59,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
         listener: (context, authState) {
           if (authState.logoutSuccess) {
             context.go(Routes.login);
-            CommonUtils.clearSecureStorage();
+            sl<AuthSession>().signOut();
           }
           if (authState.errorMessage != null) {
             CommonUtils.showSnackbar(

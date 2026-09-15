@@ -326,8 +326,22 @@ class DioClient {
   }
 
   /// Menghapus kredensial yang tersimpan dan mengarahkan aplikasi ke layar login.
+  ///
+  /// Lewat [AuthSession.signOut] (bukan clearSecureStorage langsung) supaya
+  /// status login in-memory ikut dikosongkan - penjaga rute lalu langsung
+  /// menendang halaman mana pun yang sedang terbuka, termasuk area admin.
   void _moveToLogin() async {
-    await CommonUtils.clearSecureStorage();
+    // Jalur penanganan error tidak boleh ikut melempar error. AuthSession
+    // baru terdaftar setelah bootstrap di main() (dan sengaja tidak
+    // didaftarkan di sebagian widget test), jadi kalau 401 datang sebelum
+    // itu, kredensialnya tetap harus terhapus - cukup tanpa pembaruan
+    // status in-memory yang memang belum ada pembacanya.
+    if (sl.isRegistered<AuthSession>()) {
+      await sl<AuthSession>().signOut();
+    } else {
+      await CommonUtils.clearSecureStorage();
+    }
+
     final context = rootNavigatorKey.currentContext;
     if (context != null && context.mounted) {
       context.go(Routes.login);

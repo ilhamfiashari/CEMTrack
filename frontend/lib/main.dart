@@ -57,6 +57,23 @@ void main() async {
   final initialLocale = await LocaleCubit.loadInitial();
   sl.registerSingleton<LocaleCubit>(LocaleCubit(initialLocale));
 
+  // WAJIB sebelum runApp(): penjaga rute (lihat _guard di routes.dart)
+  // membaca status login secara SINKRON, jadi statusnya harus sudah terisi
+  // sebelum frame pertama. Kalau tidak, rute yang dibuka lewat deep link
+  // akan sempat dianggap "belum login" (atau sebaliknya) pada frame awal.
+  final authSession = AuthSession();
+  await authSession.hydrate();
+  sl.registerSingleton<AuthSession>(authSession);
+
+  // Role dari perangkat cuma dugaan awal - konfirmasikan ke server supaya
+  // role hasil sunting localStorage (di web) tidak bisa dipakai membuka
+  // kerangka halaman admin. Diberi batas waktu singkat agar aplikasi tetap
+  // cepat terbuka (dan tetap bisa dibuka saat offline); server tetap
+  // menolak sendiri tiap request yang tidak berhak.
+  await authSession
+      .verifyWithServer()
+      .timeout(const Duration(seconds: 5), onTimeout: () {});
+
   runApp(const MyApp());
 }
 

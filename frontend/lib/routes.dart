@@ -94,12 +94,102 @@ class Routes {
   static const privacyPolicy = '/admin/privacy-policy';
 }
 
+/// Rute yang boleh dibuka TANPA login (layar splash, onboarding, dan
+/// seluruh alur autentikasi). Semua path selain ini wajib login.
+///
+/// Sengaja daftar-izin (allowlist), bukan daftar-blokir: rute baru yang
+/// nanti ditambahkan otomatis ikut terjaga, bukan otomatis terbuka.
+const _publicRoutes = <String>{
+  Routes.splash,
+  Routes.landing,
+  Routes.login,
+  Routes.register,
+  Routes.forgotPassword,
+  Routes.inputOtp,
+  Routes.changePassword,
+};
+
+/// Halaman alur autentikasi yang TIDAK boleh lagi dibuka kalau pengguna
+/// sudah login (mencegah layar login sempat tampil di atas sesi aktif).
+/// [Routes.splash] tidak masuk sini - layar itu memang pintu masuk yang
+/// mengarahkan ulang berdasarkan role.
+const _authOnlyRoutes = <String>{
+  Routes.landing,
+  Routes.login,
+  Routes.register,
+  Routes.forgotPassword,
+  Routes.inputOtp,
+  Routes.changePassword,
+};
+
+/// Keputusan penjaga rute dalam bentuk fungsi MURNI (tanpa GetIt/BuildContext)
+/// supaya aturannya bisa diuji langsung - lihat test/core/route_guard_test.dart.
+///
+/// Mengembalikan path tujuan pengalihan, atau null kalau [path] memang boleh
+/// dibuka oleh pengunjung dengan status tersebut.
+///
+/// Ini BUKAN pengganti otorisasi server: backend tetap menolak sendiri lewat
+/// `auth:sanctum` + middleware `admin`/`superadmin`. Fungsinya mencegah
+/// antarmuka yang tidak berhak ikut ter-render, dan memastikan pengguna
+/// langsung dilempar ke tempat yang benar.
+@visibleForTesting
+String? guardRedirect({
+  required bool isLoggedIn,
+  required bool isAdmin,
+  required String path,
+}) {
+  final isAdminArea = path == Routes.adminHome || path.startsWith('/admin/');
+
+  if (!isLoggedIn) {
+    // Belum login: hanya alur autentikasi yang boleh dibuka. Path lain -
+    // termasuk deep link '/admin/home' atau '/home' yang diketik langsung -
+    // dipotong ke login sebelum layarnya dibangun.
+    return _publicRoutes.contains(path) ? null : Routes.login;
+  }
+
+  // Sudah login: kembalikan ke beranda sesuai role kalau mencoba membuka
+  // layar login/registrasi lagi.
+  final home = isAdmin ? Routes.adminHome : Routes.home;
+  if (_authOnlyRoutes.contains(path)) return home;
+
+  // Batas hak akses antar-role. Pengguna biasa yang mengetik '/admin/...'
+  // tidak pernah melihat kerangka halaman admin, dan sebaliknya - inilah
+  // yang sebelumnya bocor saat berpindah akun admin <-> user.
+  if (isAdminArea && !isAdmin) return Routes.home;
+  if (!isAdminArea && !_publicRoutes.contains(path) && isAdmin) {
+    return Routes.adminHome;
+  }
+
+  return null;
+}
+
+/// Penjaga rute sisi klien.
+///
+/// Dijalankan GoRouter SEBELUM builder rute dipanggil, jadi halaman yang
+/// tidak berhak tidak pernah sempat ter-render sama sekali - beda dengan
+/// perilaku sebelumnya yang membiarkan halaman tampil dulu lalu baru gagal
+/// saat request API balas 401/403 (halaman "kebuka sekilas").
+String? _guard(BuildContext context, GoRouterState state) {
+  final session = sl<AuthSession>();
+
+  return guardRedirect(
+    isLoggedIn: session.isLoggedIn,
+    isAdmin: session.isAdmin,
+    path: state.uri.path,
+  );
+}
+
 /// Konfigurasi router untuk seluruh aplikasi.
 ///
 /// Memetakan path rute ke widget layar dan memasang BLoC yang diperlukan.
 final routes = GoRouter(
     navigatorKey: rootNavigatorKey,
     errorBuilder: (context, state) => const NotFoundScreen(),
+    // Dievaluasi ulang setiap kali status login berubah (login/logout/sesi
+    // ditolak server), supaya halaman yang sedang terbuka ikut ditendang
+    // saat itu juga - bukan menunggu navigasi berikutnya.
+    refreshListenable: sl<AuthSession>(),
+    redirect: _guard,
     routes: [
       GoRoute(
         path: Routes.splash,

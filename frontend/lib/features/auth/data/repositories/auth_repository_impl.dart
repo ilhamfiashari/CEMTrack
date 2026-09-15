@@ -1,9 +1,11 @@
 import 'dart:convert';
 
 import 'package:fpdart/fpdart.dart';
+import '../../../../core/auth/auth_session.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/utils/common_utils.dart';
 import '../../../../core/constants/common_constants.dart';
+import '../../../../injections.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
@@ -45,17 +47,13 @@ class AuthRepositoryImpl implements AuthRepository {
         );
       }
 
-      await CommonUtils.writeToSecureStorage(
-        key: CommonConstants.token,
-        value: authResponseModel.accessToken,
+      // Lewat AuthSession (bukan tulis storage langsung) supaya status
+      // login in-memory yang dibaca penjaga rute ikut diperbarui saat itu
+      // juga - lihat _guard di routes.dart.
+      await sl<AuthSession>().signIn(
+        token: authResponseModel.accessToken,
+        role: authResponseModel.user.role ?? '',
       );
-
-      if (authResponseModel.user.role != null) {
-        await CommonUtils.writeToSecureStorage(
-          key: CommonConstants.role,
-          value: authResponseModel.user.role!,
-        );
-      }
 
       await CommonUtils.writeToSecureStorage(
         key: CommonConstants.userData,
@@ -117,7 +115,7 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Either<Failure, Unit>> logout() async {
     try {
       await remoteDataSource.logout();
-      await CommonUtils.clearSecureStorage();
+      await sl<AuthSession>().signOut();
       return const Right(unit);
     } catch (e) {
       return Left(ServerFailure(e.toString()));

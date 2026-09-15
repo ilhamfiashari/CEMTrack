@@ -2,6 +2,7 @@ export 'colors.dart';
 export 'theme.dart';
 export 'theme/theme_cubit.dart';
 export 'locale/locale_cubit.dart';
+export 'auth/auth_session.dart';
 export 'images.dart';
 export 'icons.dart';
 export 'style_text.dart';

@@ -108,7 +108,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
           listener: (context, state) {
             if (state.logoutSuccess) {
               context.go(Routes.login);
-              CommonUtils.clearSecureStorage();
+              sl<AuthSession>().signOut();
             } else if (state.errorMessage != null) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(state.errorMessage!)),
