@@ -4027,6 +4027,606 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'km/j'**
   String get speedUnitShort;
+
+  /// No description provided for @splashSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Monitor emisi kendaraan pintar anda'**
+  String get splashSubtitle;
+
+  /// No description provided for @authGoogleSignInFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal masuk dengan Google: {error}'**
+  String authGoogleSignInFailed(String error);
+
+  /// No description provided for @authGoogleTokenInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'Google tidak mengembalikan ID token yang valid.'**
+  String get authGoogleTokenInvalid;
+
+  /// No description provided for @authEmailRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Email harus diisi'**
+  String get authEmailRequired;
+
+  /// No description provided for @authEmailInvalidFormat.
+  ///
+  /// In id, this message translates to:
+  /// **'Format email tidak valid'**
+  String get authEmailInvalidFormat;
+
+  /// No description provided for @authPasswordRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Password harus diisi'**
+  String get authPasswordRequired;
+
+  /// No description provided for @authPasswordMinLength.
+  ///
+  /// In id, this message translates to:
+  /// **'Password minimal 8 karakter'**
+  String get authPasswordMinLength;
+
+  /// No description provided for @authHidePassword.
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan password'**
+  String get authHidePassword;
+
+  /// No description provided for @authShowPassword.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat password'**
+  String get authShowPassword;
+
+  /// No description provided for @authFillAllFieldsRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua field harus diisi dengan benar'**
+  String get authFillAllFieldsRequired;
+
+  /// No description provided for @authEmailHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan email Anda'**
+  String get authEmailHint;
+
+  /// No description provided for @authEmailLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Email'**
+  String get authEmailLabel;
+
+  /// No description provided for @authSignInLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk'**
+  String get authSignInLabel;
+
+  /// No description provided for @authFeatureTrackTripsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lacak Perjalanan'**
+  String get authFeatureTrackTripsTitle;
+
+  /// No description provided for @authFeatureViewStatsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Statistik'**
+  String get authFeatureViewStatsTitle;
+
+  /// No description provided for @authOperationCancelled.
+  ///
+  /// In id, this message translates to:
+  /// **'Operasi Dibatalkan'**
+  String get authOperationCancelled;
+
+  /// No description provided for @loginHeroTitleLine1.
+  ///
+  /// In id, this message translates to:
+  /// **'Pantau Perjalanan,'**
+  String get loginHeroTitleLine1;
+
+  /// No description provided for @loginHeroTitleLine2.
+  ///
+  /// In id, this message translates to:
+  /// **'Kurangi Emisi'**
+  String get loginHeroTitleLine2;
+
+  /// No description provided for @loginHeroDescription.
+  ///
+  /// In id, this message translates to:
+  /// **'CEMTrack membantu Anda mencatat perjalanan, mengukur emisi kendaraan, dan berkontribusi untuk masa depan yang lebih hijau.'**
+  String get loginHeroDescription;
+
+  /// No description provided for @loginFeatureMeasureTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ukur Emisi'**
+  String get loginFeatureMeasureTitle;
+
+  /// No description provided for @loginFeatureMeasureSubtitleDesktop.
+  ///
+  /// In id, this message translates to:
+  /// **'Secara real-time'**
+  String get loginFeatureMeasureSubtitleDesktop;
+
+  /// No description provided for @loginFeatureTrackSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Dengan GPS'**
+  String get loginFeatureTrackSubtitle;
+
+  /// No description provided for @loginFeatureStatsSubtitleDesktop.
+  ///
+  /// In id, this message translates to:
+  /// **'Analisis yang mudah'**
+  String get loginFeatureStatsSubtitleDesktop;
+
+  /// No description provided for @loginMobileHeroLine1.
+  ///
+  /// In id, this message translates to:
+  /// **'Bersama menuju lingkungan\nyang lebih bersih'**
+  String get loginMobileHeroLine1;
+
+  /// No description provided for @loginMobileHeroLine2.
+  ///
+  /// In id, this message translates to:
+  /// **'Perjalanan kecil\nuntuk masa depan\nyang lebih hijau.'**
+  String get loginMobileHeroLine2;
+
+  /// No description provided for @loginWelcomeBackTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Selamat Datang Kembali'**
+  String get loginWelcomeBackTitle;
+
+  /// No description provided for @loginWelcomeBackSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk ke akun Anda untuk melanjutkan'**
+  String get loginWelcomeBackSubtitle;
+
+  /// No description provided for @loginPasswordHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan password Anda'**
+  String get loginPasswordHint;
+
+  /// No description provided for @loginForgotPasswordLink.
+  ///
+  /// In id, this message translates to:
+  /// **'Lupa password?'**
+  String get loginForgotPasswordLink;
+
+  /// No description provided for @loginEmailNotVerified.
+  ///
+  /// In id, this message translates to:
+  /// **'Email belum diverifikasi'**
+  String get loginEmailNotVerified;
+
+  /// No description provided for @loginResendVerification.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim ulang'**
+  String get loginResendVerification;
+
+  /// No description provided for @loginOrSignInWith.
+  ///
+  /// In id, this message translates to:
+  /// **'atau masuk dengan'**
+  String get loginOrSignInWith;
+
+  /// No description provided for @loginWithGoogle.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dengan Google'**
+  String get loginWithGoogle;
+
+  /// No description provided for @loginNoAccountYet.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum punya akun? '**
+  String get loginNoAccountYet;
+
+  /// No description provided for @loginRegisterNow.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar sekarang'**
+  String get loginRegisterNow;
+
+  /// No description provided for @loginEcoBadgeText.
+  ///
+  /// In id, this message translates to:
+  /// **'Bersama menuju lingkungan yang lebih bersih'**
+  String get loginEcoBadgeText;
+
+  /// No description provided for @loginMobileFeatureMeasureSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Real-time'**
+  String get loginMobileFeatureMeasureSubtitle;
+
+  /// No description provided for @loginMobileFeatureTrackTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lacak'**
+  String get loginMobileFeatureTrackTitle;
+
+  /// No description provided for @loginMobileFeatureStatsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Statistik'**
+  String get loginMobileFeatureStatsTitle;
+
+  /// No description provided for @loginMobileFeatureStatsSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Mudah dibaca'**
+  String get loginMobileFeatureStatsSubtitle;
+
+  /// No description provided for @loginStatTripsValue.
+  ///
+  /// In id, this message translates to:
+  /// **'12.450+'**
+  String get loginStatTripsValue;
+
+  /// No description provided for @loginStatTripsLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Perjalanan'**
+  String get loginStatTripsLabel;
+
+  /// No description provided for @loginStatCo2Value.
+  ///
+  /// In id, this message translates to:
+  /// **'8,6 ton'**
+  String get loginStatCo2Value;
+
+  /// No description provided for @loginStatCo2Label.
+  ///
+  /// In id, this message translates to:
+  /// **'CO₂ dipantau'**
+  String get loginStatCo2Label;
+
+  /// No description provided for @loginStatUsersValue.
+  ///
+  /// In id, this message translates to:
+  /// **'1.200+'**
+  String get loginStatUsersValue;
+
+  /// No description provided for @loginStatUsersLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna aktif'**
+  String get loginStatUsersLabel;
+
+  /// No description provided for @loginStatTreesValue.
+  ///
+  /// In id, this message translates to:
+  /// **'100+'**
+  String get loginStatTreesValue;
+
+  /// No description provided for @loginStatTreesLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Pohon setara'**
+  String get loginStatTreesLabel;
+
+  /// No description provided for @loginQuoteText.
+  ///
+  /// In id, this message translates to:
+  /// **'Setiap perjalanan kecil\nmemberi dampak besar untuk lingkungan.'**
+  String get loginQuoteText;
+
+  /// No description provided for @registerHeaderTagline.
+  ///
+  /// In id, this message translates to:
+  /// **'Menuju Transportasi yang Lebih Bersih'**
+  String get registerHeaderTagline;
+
+  /// No description provided for @registerTitleHeroLine1.
+  ///
+  /// In id, this message translates to:
+  /// **'Perjalanan Lebih Cerdas\nuntuk '**
+  String get registerTitleHeroLine1;
+
+  /// No description provided for @registerTitleHeroLine2.
+  ///
+  /// In id, this message translates to:
+  /// **'Bumi yang Lebih Bersih'**
+  String get registerTitleHeroLine2;
+
+  /// No description provided for @registerMobileSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pantau perjalanan dan emisi kendaraan Anda dalam satu aplikasi.'**
+  String get registerMobileSubtitle;
+
+  /// No description provided for @registerDesktopSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'CEMTrack membantu Anda memantau perjalanan, mengukur emisi, dan berkontribusi pada lingkungan yang lebih hijau melalui teknologi.'**
+  String get registerDesktopSubtitle;
+
+  /// No description provided for @registerFeatureEmisiTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pantau Emisi'**
+  String get registerFeatureEmisiTitle;
+
+  /// No description provided for @registerFeatureEmisiSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketahui jejak karbon dari setiap perjalanan kendaraan Anda.'**
+  String get registerFeatureEmisiSubtitle;
+
+  /// No description provided for @registerFeatureTrackSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan dan kelola riwayat perjalanan dengan mudah.'**
+  String get registerFeatureTrackSubtitle;
+
+  /// No description provided for @registerFeatureStatsSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Dapatkan insight untuk berkendara lebih efisien dan ramah lingkungan.'**
+  String get registerFeatureStatsSubtitle;
+
+  /// No description provided for @registerTogetherBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Bersama CEMTrack'**
+  String get registerTogetherBadge;
+
+  /// No description provided for @registerCardTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar Akun'**
+  String get registerCardTitle;
+
+  /// No description provided for @registerCardSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat akun untuk mulai memantau perjalanan\ndan emisi kendaraan Anda.'**
+  String get registerCardSubtitle;
+
+  /// No description provided for @registerNameLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama Lengkap'**
+  String get registerNameLabel;
+
+  /// No description provided for @registerNameHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan nama lengkap Anda'**
+  String get registerNameHint;
+
+  /// No description provided for @registerUsernameLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Username'**
+  String get registerUsernameLabel;
+
+  /// No description provided for @registerUsernameHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan username Anda'**
+  String get registerUsernameHint;
+
+  /// No description provided for @registerPasswordLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Password'**
+  String get registerPasswordLabel;
+
+  /// No description provided for @registerConfirmPasswordLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi Password'**
+  String get registerConfirmPasswordLabel;
+
+  /// No description provided for @registerConfirmPasswordHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan konfirmasi password'**
+  String get registerConfirmPasswordHint;
+
+  /// No description provided for @registerConfirmPasswordRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi password harus diisi'**
+  String get registerConfirmPasswordRequired;
+
+  /// No description provided for @registerConfirmPasswordMismatch.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi password tidak sesuai'**
+  String get registerConfirmPasswordMismatch;
+
+  /// No description provided for @registerWithGoogle.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar dengan Google'**
+  String get registerWithGoogle;
+
+  /// No description provided for @registerAlreadyHaveAccount.
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah punya akun? '**
+  String get registerAlreadyHaveAccount;
+
+  /// No description provided for @registerNameRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama lengkap harus diisi'**
+  String get registerNameRequired;
+
+  /// No description provided for @registerNameTooShort.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama lengkap minimal 2 karakter'**
+  String get registerNameTooShort;
+
+  /// No description provided for @registerNameTooLong.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama lengkap maksimal 50 karakter'**
+  String get registerNameTooLong;
+
+  /// No description provided for @registerUsernameRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Username harus diisi'**
+  String get registerUsernameRequired;
+
+  /// No description provided for @registerUsernameTooShort.
+  ///
+  /// In id, this message translates to:
+  /// **'Username minimal 4 karakter'**
+  String get registerUsernameTooShort;
+
+  /// No description provided for @registerUsernameTooLong.
+  ///
+  /// In id, this message translates to:
+  /// **'Username maksimal 30 karakter'**
+  String get registerUsernameTooLong;
+
+  /// No description provided for @registerUsernameInvalidChars.
+  ///
+  /// In id, this message translates to:
+  /// **'Username hanya boleh huruf, angka, titik, dan garis bawah'**
+  String get registerUsernameInvalidChars;
+
+  /// No description provided for @registerPasswordCaseError.
+  ///
+  /// In id, this message translates to:
+  /// **'Password harus mengandung huruf besar dan kecil'**
+  String get registerPasswordCaseError;
+
+  /// No description provided for @registerPasswordSymbolError.
+  ///
+  /// In id, this message translates to:
+  /// **'Password harus mengandung angka atau simbol'**
+  String get registerPasswordSymbolError;
+
+  /// No description provided for @registerOrSignUpWith.
+  ///
+  /// In id, this message translates to:
+  /// **'atau daftar dengan'**
+  String get registerOrSignUpWith;
+
+  /// No description provided for @registerSubmitButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar'**
+  String get registerSubmitButton;
+
+  /// No description provided for @forgotPasswordHeaderTagline.
+  ///
+  /// In id, this message translates to:
+  /// **'Menuju Masa Depan yang Lebih Bersih'**
+  String get forgotPasswordHeaderTagline;
+
+  /// No description provided for @forgotPasswordMobileHeroLine1.
+  ///
+  /// In id, this message translates to:
+  /// **'Bersama Menuju\nLingkungan '**
+  String get forgotPasswordMobileHeroLine1;
+
+  /// No description provided for @forgotPasswordDesktopHeroLine1.
+  ///
+  /// In id, this message translates to:
+  /// **'Bersama\nMenuju Lingkungan\n'**
+  String get forgotPasswordDesktopHeroLine1;
+
+  /// No description provided for @forgotPasswordHeroHighlight.
+  ///
+  /// In id, this message translates to:
+  /// **'Yang Lebih Baik'**
+  String get forgotPasswordHeroHighlight;
+
+  /// No description provided for @forgotPasswordSubtitleMobile.
+  ///
+  /// In id, this message translates to:
+  /// **'Pantau emisi, ambil aksi, wujudkan masa depan yang lebih bersih.'**
+  String get forgotPasswordSubtitleMobile;
+
+  /// No description provided for @forgotPasswordDesktopSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pantau emisi, ambil aksi, wujudkan masa depan yang lebih bersih dan berkelanjutan.'**
+  String get forgotPasswordDesktopSubtitle;
+
+  /// No description provided for @forgotPasswordQuote.
+  ///
+  /// In id, this message translates to:
+  /// **'Langkah kecil hari ini,\nberdampak besar untuk bumi esok hari.'**
+  String get forgotPasswordQuote;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lupa Password'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordCardSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan email terdaftar untuk menerima kode OTP reset password.'**
+  String get forgotPasswordCardSubtitle;
+
+  /// No description provided for @forgotPasswordStepVerifyOtp.
+  ///
+  /// In id, this message translates to:
+  /// **'Verifikasi OTP'**
+  String get forgotPasswordStepVerifyOtp;
+
+  /// No description provided for @forgotPasswordStepNewPassword.
+  ///
+  /// In id, this message translates to:
+  /// **'Password Baru'**
+  String get forgotPasswordStepNewPassword;
+
+  /// No description provided for @forgotPasswordOtpButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim kode OTP'**
+  String get forgotPasswordOtpButton;
+
+  /// No description provided for @forgotPasswordOtpHelperText.
+  ///
+  /// In id, this message translates to:
+  /// **'Kami akan mengirimkan kode OTP ke email Anda\nuntuk mengatur ulang password secara aman.'**
+  String get forgotPasswordOtpHelperText;
+
+  /// No description provided for @forgotPasswordOrDivider.
+  ///
+  /// In id, this message translates to:
+  /// **'atau'**
+  String get forgotPasswordOrDivider;
+
+  /// No description provided for @forgotPasswordBackToLogin.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali ke login'**
+  String get forgotPasswordBackToLogin;
+
+  /// No description provided for @forgotPasswordInfoTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pastikan email yang Anda masukkan aktif dan terdaftar di sistem.'**
+  String get forgotPasswordInfoTitle;
+
+  /// No description provided for @forgotPasswordInfoSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Jika tidak menerima email, periksa folder spam atau hubungi administrator.'**
+  String get forgotPasswordInfoSubtitle;
 }
 
 class _AppLocalizationsDelegate

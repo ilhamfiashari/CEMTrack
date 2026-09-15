@@ -3,6 +3,7 @@ import 'package:smart_emission_tracker/imports.dart';
 
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_state.dart';
+import '../widgets/auth_language_button.dart';
 import '../widgets/cemtrack_brand.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -109,6 +110,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Widget _buildMobile(AuthState state) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Stack(
       children: [
         const Positioned.fill(child: _ForgotPasswordBackground()),
@@ -121,19 +124,26 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const CemTrackBrand(compact: true),
+                    const Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(child: CemTrackBrand(compact: true)),
+                        SizedBox(width: 12),
+                        AuthLanguageButton(compact: true),
+                      ],
+                    ),
                     const SizedBox(height: 28),
-                    const Text.rich(
+                    Text.rich(
                       TextSpan(
                         children: [
-                          TextSpan(text: 'Bersama Menuju\nLingkungan '),
+                          TextSpan(text: l10n.forgotPasswordMobileHeroLine1),
                           TextSpan(
-                            text: 'Yang Lebih Baik',
-                            style: TextStyle(color: Color(0xFF179A28)),
+                            text: l10n.forgotPasswordHeroHighlight,
+                            style: const TextStyle(color: Color(0xFF179A28)),
                           ),
                         ],
                       ),
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: Color(0xFF09234D),
                         fontSize: 30,
                         height: 1.14,
@@ -142,9 +152,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Pantau emisi, ambil aksi, wujudkan masa depan yang lebih bersih.',
-                      style: TextStyle(
+                    Text(
+                      l10n.forgotPasswordSubtitleMobile,
+                      style: const TextStyle(
                         color: Color(0xFF53647E),
                         fontSize: 14,
                         height: 1.45,
@@ -192,13 +202,16 @@ class _AuthHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    final l10n = AppLocalizations.of(context)!;
+
+    return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        CemTrackBrand(compact: true),
-        AuthTagline(
-          label: 'Menuju Masa Depan yang Lebih Bersih',
-        ),
+        const Expanded(child: CemTrackBrand(compact: true)),
+        const SizedBox(width: 16),
+        AuthTagline(label: l10n.forgotPasswordHeaderTagline),
+        const SizedBox(width: 12),
+        const AuthLanguageButton(),
       ],
     );
   }
@@ -273,17 +286,19 @@ class _ForgotPasswordStory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text.rich(
-          const TextSpan(
+          TextSpan(
             children: [
-              TextSpan(text: 'Bersama\nMenuju Lingkungan\n'),
+              TextSpan(text: l10n.forgotPasswordDesktopHeroLine1),
               TextSpan(
-                text: 'Yang Lebih Baik',
-                style: TextStyle(color: Color(0xFF159A26)),
+                text: l10n.forgotPasswordHeroHighlight,
+                style: const TextStyle(color: Color(0xFF159A26)),
               ),
             ],
           ),
@@ -299,7 +314,7 @@ class _ForgotPasswordStory extends StatelessWidget {
         SizedBox(
           width: 390,
           child: Text(
-            'Pantau emisi, ambil aksi, wujudkan masa depan yang lebih bersih dan berkelanjutan.',
+            l10n.forgotPasswordDesktopSubtitle,
             style: TextStyle(
               color: const Color(0xFF53647E),
               fontSize: compactHeight ? 14 : 17,
@@ -335,7 +350,7 @@ class _ForgotPasswordStory extends StatelessWidget {
               const SizedBox(width: 10),
               Flexible(
                 child: Text(
-                  'Langkah kecil hari ini,\nberdampak besar untuk bumi esok hari.',
+                  l10n.forgotPasswordQuote,
                   style: TextStyle(
                     color: const Color(0xFF63728B),
                     fontSize: compactHeight ? 12 : 14,
@@ -374,6 +389,8 @@ class _ForgotPasswordCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
@@ -402,7 +419,7 @@ class _ForgotPasswordCard extends StatelessWidget {
               SizedBox(height: isMobile ? 24 : 20),
             ],
             Text(
-              'Lupa Password',
+              l10n.forgotPasswordTitle,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: const Color(0xFF0A1833),
@@ -412,10 +429,10 @@ class _ForgotPasswordCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Masukkan email terdaftar untuk menerima kode OTP reset password.',
+            Text(
+              l10n.forgotPasswordCardSubtitle,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 color: Color(0xFF637088),
                 fontSize: 14,
                 height: 1.45,
@@ -424,11 +441,11 @@ class _ForgotPasswordCard extends StatelessWidget {
             SizedBox(height: isMobile ? 26 : (compactHeight ? 18 : 28)),
             const _ResetProgress(),
             SizedBox(height: isMobile ? 30 : (compactHeight ? 22 : 30)),
-            const Align(
+            Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Email',
-                style: TextStyle(
+                l10n.authEmailLabel,
+                style: const TextStyle(
                   color: Color(0xFF1A2944),
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -442,14 +459,14 @@ class _ForgotPasswordCard extends StatelessWidget {
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.email],
               onFieldSubmitted: state.isLoading ? null : (_) => onSubmit(),
-              validator: _validateEmail,
+              validator: (value) => _validateEmail(value, l10n),
               style: const TextStyle(
                 color: Color(0xFF10254A),
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
               ),
               decoration: InputDecoration(
-                hintText: 'Masukkan email Anda',
+                hintText: l10n.authEmailHint,
                 hintStyle: const TextStyle(
                   color: Color(0xFF8D9AB0),
                   fontSize: 14,
@@ -481,10 +498,10 @@ class _ForgotPasswordCard extends StatelessWidget {
               compact: compactHeight,
             ),
             SizedBox(height: compactHeight ? 10 : 16),
-            const Text(
-              'Kami akan mengirimkan kode OTP ke email Anda\nuntuk mengatur ulang password secara aman.',
+            Text(
+              l10n.forgotPasswordOtpHelperText,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 color: Color(0xFF68758B),
                 fontSize: 13,
                 height: 1.45,
@@ -496,7 +513,7 @@ class _ForgotPasswordCard extends StatelessWidget {
             TextButton.icon(
               onPressed: onBack,
               icon: const Icon(Icons.arrow_back_rounded, size: 20),
-              label: const Text('Kembali ke login'),
+              label: Text(l10n.forgotPasswordBackToLogin),
               style: TextButton.styleFrom(
                 foregroundColor: const Color(0xFF1688F4),
                 textStyle: const TextStyle(
@@ -513,13 +530,13 @@ class _ForgotPasswordCard extends StatelessWidget {
     );
   }
 
-  static String? _validateEmail(String? value) {
+  static String? _validateEmail(String? value, AppLocalizations l10n) {
     final email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Email harus diisi';
+    if (email.isEmpty) return l10n.authEmailRequired;
     if (!RegExp(
       r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+\-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+$",
     ).hasMatch(email)) {
-      return 'Format email tidak valid';
+      return l10n.authEmailInvalidFormat;
     }
     return null;
   }
@@ -537,6 +554,8 @@ class _ResetProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final sideInset = constraints.maxWidth / 6;
@@ -550,26 +569,26 @@ class _ResetProgress extends StatelessWidget {
                 right: sideInset,
                 child: Container(height: 1.5, color: const Color(0xFFD4DCE6)),
               ),
-              const Positioned.fill(
+              Positioned.fill(
                 child: Row(
                   children: [
                     Expanded(
                       child: _StepItem(
                         number: '1',
-                        label: 'Email',
+                        label: l10n.authEmailLabel,
                         active: true,
                       ),
                     ),
                     Expanded(
                       child: _StepItem(
                         number: '2',
-                        label: 'Verifikasi OTP',
+                        label: l10n.forgotPasswordStepVerifyOtp,
                       ),
                     ),
                     Expanded(
                       child: _StepItem(
                         number: '3',
-                        label: 'Password Baru',
+                        label: l10n.forgotPasswordStepNewPassword,
                       ),
                     ),
                   ],
@@ -725,17 +744,17 @@ class _OrDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       children: [
-        Expanded(child: Divider(color: Color(0xFFD8E0E9))),
+        const Expanded(child: Divider(color: Color(0xFFD8E0E9))),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Text(
-            'atau',
-            style: TextStyle(color: Color(0xFF7A879A), fontSize: 12),
+            AppLocalizations.of(context)!.forgotPasswordOrDivider,
+            style: const TextStyle(color: Color(0xFF7A879A), fontSize: 12),
           ),
         ),
-        Expanded(child: Divider(color: Color(0xFFD8E0E9))),
+        const Expanded(child: Divider(color: Color(0xFFD8E0E9))),
       ],
     );
   }
@@ -748,6 +767,8 @@ class _EmailInfoBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(compact ? 11 : 15),
@@ -772,9 +793,9 @@ class _EmailInfoBox extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Pastikan email yang Anda masukkan aktif dan terdaftar di sistem.',
-                  style: TextStyle(
+                Text(
+                  l10n.forgotPasswordInfoTitle,
+                  style: const TextStyle(
                     color: Color(0xFF15813B),
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -783,9 +804,9 @@ class _EmailInfoBox extends StatelessWidget {
                 ),
                 if (!compact) ...[
                   const SizedBox(height: 3),
-                  const Text(
-                    'Jika tidak menerima email, periksa folder spam atau hubungi administrator.',
-                    style: TextStyle(
+                  Text(
+                    l10n.forgotPasswordInfoSubtitle,
+                    style: const TextStyle(
                       color: Color(0xFF66768A),
                       fontSize: 11.5,
                       height: 1.35,

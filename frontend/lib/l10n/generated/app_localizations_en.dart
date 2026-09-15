@@ -2114,4 +2114,330 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speedUnitShort => 'km/h';
+
+  @override
+  String get splashSubtitle => 'Monitor your vehicle emissions smartly';
+
+  @override
+  String authGoogleSignInFailed(String error) {
+    return 'Failed to sign in with Google: $error';
+  }
+
+  @override
+  String get authGoogleTokenInvalid =>
+      'Google did not return a valid ID token.';
+
+  @override
+  String get authEmailRequired => 'Email is required';
+
+  @override
+  String get authEmailInvalidFormat => 'Invalid email format';
+
+  @override
+  String get authPasswordRequired => 'Password is required';
+
+  @override
+  String get authPasswordMinLength => 'Password must be at least 8 characters';
+
+  @override
+  String get authHidePassword => 'Hide password';
+
+  @override
+  String get authShowPassword => 'Show password';
+
+  @override
+  String get authFillAllFieldsRequired =>
+      'All fields must be filled in correctly';
+
+  @override
+  String get authEmailHint => 'Enter your email';
+
+  @override
+  String get authEmailLabel => 'Email';
+
+  @override
+  String get authSignInLabel => 'Sign In';
+
+  @override
+  String get authFeatureTrackTripsTitle => 'Track Trips';
+
+  @override
+  String get authFeatureViewStatsTitle => 'View Statistics';
+
+  @override
+  String get authOperationCancelled => 'Operation Cancelled';
+
+  @override
+  String get loginHeroTitleLine1 => 'Track Your Trips,';
+
+  @override
+  String get loginHeroTitleLine2 => 'Reduce Emissions';
+
+  @override
+  String get loginHeroDescription =>
+      'CEMTrack helps you log trips, measure vehicle emissions, and contribute to a greener future.';
+
+  @override
+  String get loginFeatureMeasureTitle => 'Measure Emissions';
+
+  @override
+  String get loginFeatureMeasureSubtitleDesktop => 'In real time';
+
+  @override
+  String get loginFeatureTrackSubtitle => 'With GPS';
+
+  @override
+  String get loginFeatureStatsSubtitleDesktop => 'Easy analytics';
+
+  @override
+  String get loginMobileHeroLine1 => 'Together towards a\ncleaner environment';
+
+  @override
+  String get loginMobileHeroLine2 => 'Small journeys\nfor a greener\nfuture.';
+
+  @override
+  String get loginWelcomeBackTitle => 'Welcome Back';
+
+  @override
+  String get loginWelcomeBackSubtitle => 'Sign in to your account to continue';
+
+  @override
+  String get loginPasswordHint => 'Enter your password';
+
+  @override
+  String get loginForgotPasswordLink => 'Forgot password?';
+
+  @override
+  String get loginEmailNotVerified => 'Email not verified yet';
+
+  @override
+  String get loginResendVerification => 'Resend';
+
+  @override
+  String get loginOrSignInWith => 'or sign in with';
+
+  @override
+  String get loginWithGoogle => 'Sign in with Google';
+
+  @override
+  String get loginNoAccountYet => 'Don\'t have an account? ';
+
+  @override
+  String get loginRegisterNow => 'Register now';
+
+  @override
+  String get loginEcoBadgeText => 'Together towards a cleaner environment';
+
+  @override
+  String get loginMobileFeatureMeasureSubtitle => 'Real-time';
+
+  @override
+  String get loginMobileFeatureTrackTitle => 'Track';
+
+  @override
+  String get loginMobileFeatureStatsTitle => 'Stats';
+
+  @override
+  String get loginMobileFeatureStatsSubtitle => 'Easy to read';
+
+  @override
+  String get loginStatTripsValue => '12,450+';
+
+  @override
+  String get loginStatTripsLabel => 'Trips';
+
+  @override
+  String get loginStatCo2Value => '8.6 tons';
+
+  @override
+  String get loginStatCo2Label => 'CO₂ tracked';
+
+  @override
+  String get loginStatUsersValue => '1,200+';
+
+  @override
+  String get loginStatUsersLabel => 'Active users';
+
+  @override
+  String get loginStatTreesValue => '100+';
+
+  @override
+  String get loginStatTreesLabel => 'Trees equivalent';
+
+  @override
+  String get loginQuoteText =>
+      'Every small trip\nmakes a big impact on the environment.';
+
+  @override
+  String get registerHeaderTagline => 'Towards Cleaner Transportation';
+
+  @override
+  String get registerTitleHeroLine1 => 'Smarter Trips\nfor ';
+
+  @override
+  String get registerTitleHeroLine2 => 'a Cleaner Earth';
+
+  @override
+  String get registerMobileSubtitle =>
+      'Track your trips and vehicle emissions in one app.';
+
+  @override
+  String get registerDesktopSubtitle =>
+      'CEMTrack helps you monitor trips, measure emissions, and contribute to a greener environment through technology.';
+
+  @override
+  String get registerFeatureEmisiTitle => 'Monitor Emissions';
+
+  @override
+  String get registerFeatureEmisiSubtitle =>
+      'Know the carbon footprint of every trip your vehicle makes.';
+
+  @override
+  String get registerFeatureTrackSubtitle =>
+      'Save and manage your trip history with ease.';
+
+  @override
+  String get registerFeatureStatsSubtitle =>
+      'Get insights to drive more efficiently and eco-consciously.';
+
+  @override
+  String get registerTogetherBadge => 'Together with CEMTrack';
+
+  @override
+  String get registerCardTitle => 'Create Account';
+
+  @override
+  String get registerCardSubtitle =>
+      'Create an account to start tracking your trips\nand vehicle emissions.';
+
+  @override
+  String get registerNameLabel => 'Full Name';
+
+  @override
+  String get registerNameHint => 'Enter your full name';
+
+  @override
+  String get registerUsernameLabel => 'Username';
+
+  @override
+  String get registerUsernameHint => 'Enter your username';
+
+  @override
+  String get registerPasswordLabel => 'Password';
+
+  @override
+  String get registerConfirmPasswordLabel => 'Confirm Password';
+
+  @override
+  String get registerConfirmPasswordHint => 'Re-enter your password';
+
+  @override
+  String get registerConfirmPasswordRequired =>
+      'Password confirmation is required';
+
+  @override
+  String get registerConfirmPasswordMismatch =>
+      'Password confirmation does not match';
+
+  @override
+  String get registerWithGoogle => 'Sign up with Google';
+
+  @override
+  String get registerAlreadyHaveAccount => 'Already have an account? ';
+
+  @override
+  String get registerNameRequired => 'Full name is required';
+
+  @override
+  String get registerNameTooShort => 'Full name must be at least 2 characters';
+
+  @override
+  String get registerNameTooLong => 'Full name must be at most 50 characters';
+
+  @override
+  String get registerUsernameRequired => 'Username is required';
+
+  @override
+  String get registerUsernameTooShort =>
+      'Username must be at least 4 characters';
+
+  @override
+  String get registerUsernameTooLong =>
+      'Username must be at most 30 characters';
+
+  @override
+  String get registerUsernameInvalidChars =>
+      'Username may only contain letters, numbers, dots, and underscores';
+
+  @override
+  String get registerPasswordCaseError =>
+      'Password must contain both uppercase and lowercase letters';
+
+  @override
+  String get registerPasswordSymbolError =>
+      'Password must contain a number or symbol';
+
+  @override
+  String get registerOrSignUpWith => 'or sign up with';
+
+  @override
+  String get registerSubmitButton => 'Register';
+
+  @override
+  String get forgotPasswordHeaderTagline => 'Towards a Cleaner Future';
+
+  @override
+  String get forgotPasswordMobileHeroLine1 => 'Together Towards a\n';
+
+  @override
+  String get forgotPasswordDesktopHeroLine1 => 'Together\nTowards a\n';
+
+  @override
+  String get forgotPasswordHeroHighlight => 'Better Environment';
+
+  @override
+  String get forgotPasswordSubtitleMobile =>
+      'Track emissions, take action, build a cleaner future.';
+
+  @override
+  String get forgotPasswordDesktopSubtitle =>
+      'Track emissions, take action, and build a cleaner, more sustainable future.';
+
+  @override
+  String get forgotPasswordQuote =>
+      'A small step today,\na big impact for tomorrow\'s earth.';
+
+  @override
+  String get forgotPasswordTitle => 'Forgot Password';
+
+  @override
+  String get forgotPasswordCardSubtitle =>
+      'Enter your registered email to receive a password reset OTP code.';
+
+  @override
+  String get forgotPasswordStepVerifyOtp => 'Verify OTP';
+
+  @override
+  String get forgotPasswordStepNewPassword => 'New Password';
+
+  @override
+  String get forgotPasswordOtpButton => 'Send OTP code';
+
+  @override
+  String get forgotPasswordOtpHelperText =>
+      'We\'ll send an OTP code to your email\nso you can reset your password securely.';
+
+  @override
+  String get forgotPasswordOrDivider => 'or';
+
+  @override
+  String get forgotPasswordBackToLogin => 'Back to login';
+
+  @override
+  String get forgotPasswordInfoTitle =>
+      'Make sure the email you enter is active and registered in the system.';
+
+  @override
+  String get forgotPasswordInfoSubtitle =>
+      'If you don\'t receive the email, check your spam folder or contact an administrator.';
 }

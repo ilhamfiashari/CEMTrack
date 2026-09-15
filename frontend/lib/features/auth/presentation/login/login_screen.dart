@@ -9,6 +9,7 @@ import 'package:smart_emission_tracker/imports.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import '../widgets/auth_language_button.dart';
 import '../widgets/cemtrack_brand.dart';
 import 'google_signin_button_stub.dart'
     if (dart.library.js_interop) 'google_signin_button_web.dart';
@@ -57,7 +58,8 @@ class _LoginScreenState extends State<LoginScreen> {
           if (mounted) {
             CommonUtils.showSnackbar(
               context: context,
-              content: 'Gagal masuk dengan Google: $e',
+              content: AppLocalizations.of(context)!
+                  .authGoogleSignInFailed(e.toString()),
               bgColor: Colors.red,
             );
           }
@@ -112,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) {
         debugPrint('Google Sign In Error $e');
         final message = e.code.name.contains('canceled')
-            ? 'Operasi Dibatalkan'
+            ? AppLocalizations.of(context)!.authOperationCancelled
             : e.description;
 
         if (message != null) {
@@ -142,7 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
       final String? googleIdToken = googleAuth.idToken;
 
       if (googleIdToken == null || googleIdToken.isEmpty) {
-        throw StateError('Google tidak mengembalikan ID token yang valid.');
+        throw StateError(AppLocalizations.of(context)!.authGoogleTokenInvalid);
       }
 
       final AuthCredential credential = GoogleAuthProvider.credential(
@@ -174,7 +176,8 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) {
         CommonUtils.showSnackbar(
           context: context,
-          content: 'Gagal masuk dengan Google: $e',
+          content: AppLocalizations.of(context)!
+              .authGoogleSignInFailed(e.toString()),
           bgColor: Colors.red,
         );
       }
@@ -303,14 +306,24 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 1580),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(child: _buildDesktopStory()),
-                      const SizedBox(width: 36),
-                      SizedBox(
-                        width: constraints.maxWidth >= 1280 ? 500 : 440,
-                        child: _buildAuthCard(state, isMobile: false),
+                      const Align(
+                        alignment: Alignment.topRight,
+                        child: AuthLanguageButton(),
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(child: _buildDesktopStory()),
+                          const SizedBox(width: 36),
+                          SizedBox(
+                            width: constraints.maxWidth >= 1280 ? 500 : 440,
+                            child: _buildAuthCard(state, isMobile: false),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -324,27 +337,29 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildDesktopStory() {
+    final l10n = AppLocalizations.of(context)!;
+
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 900),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CemTrackBrand(),
-          SizedBox(height: 56),
-          _EcoBadge(),
-          SizedBox(height: 24),
+          const CemTrackBrand(),
+          const SizedBox(height: 56),
+          const _EcoBadge(),
+          const SizedBox(height: 24),
           Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: 'Pantau Perjalanan,\n'),
+                TextSpan(text: '${l10n.loginHeroTitleLine1}\n'),
                 TextSpan(
-                  text: 'Kurangi Emisi',
-                  style: TextStyle(color: Color(0xFF079447)),
+                  text: l10n.loginHeroTitleLine2,
+                  style: const TextStyle(color: Color(0xFF079447)),
                 ),
               ],
             ),
-            style: TextStyle(
+            style: const TextStyle(
               color: Color(0xFF071B45),
               fontSize: 54,
               height: 1.12,
@@ -352,20 +367,19 @@ class _LoginScreenState extends State<LoginScreen> {
               letterSpacing: -1.6,
             ),
           ),
-          SizedBox(height: 22),
+          const SizedBox(height: 22),
           SizedBox(
             width: 570,
             child: Text(
-              'CEMTrack membantu Anda mencatat perjalanan, mengukur emisi '
-              'kendaraan, dan berkontribusi untuk masa depan yang lebih hijau.',
-              style: TextStyle(
+              l10n.loginHeroDescription,
+              style: const TextStyle(
                 color: Color(0xFF1A315F),
                 fontSize: 19,
                 height: 1.55,
               ),
             ),
           ),
-          SizedBox(height: 34),
+          const SizedBox(height: 34),
           SizedBox(
             width: 570,
             child: Row(
@@ -374,43 +388,45 @@ class _LoginScreenState extends State<LoginScreen> {
                 Expanded(
                   child: _FeatureItem(
                     icon: Icons.eco_outlined,
-                    color: Color(0xFF09B86B),
-                    background: Color(0xFFE7FAF1),
-                    title: 'Ukur Emisi',
-                    subtitle: 'Secara real-time',
+                    color: const Color(0xFF09B86B),
+                    background: const Color(0xFFE7FAF1),
+                    title: l10n.loginFeatureMeasureTitle,
+                    subtitle: l10n.loginFeatureMeasureSubtitleDesktop,
                   ),
                 ),
                 Expanded(
                   child: _FeatureItem(
                     icon: Icons.location_on_rounded,
-                    color: Color(0xFF377AF5),
-                    background: Color(0xFFEAF2FF),
-                    title: 'Lacak Perjalanan',
-                    subtitle: 'Dengan GPS',
+                    color: const Color(0xFF377AF5),
+                    background: const Color(0xFFEAF2FF),
+                    title: l10n.authFeatureTrackTripsTitle,
+                    subtitle: l10n.loginFeatureTrackSubtitle,
                   ),
                 ),
                 Expanded(
                   child: _FeatureItem(
                     icon: Icons.bar_chart_rounded,
-                    color: Color(0xFF8157E9),
-                    background: Color(0xFFF2EDFF),
-                    title: 'Lihat Statistik',
-                    subtitle: 'Analisis yang mudah',
+                    color: const Color(0xFF8157E9),
+                    background: const Color(0xFFF2EDFF),
+                    title: l10n.authFeatureViewStatsTitle,
+                    subtitle: l10n.loginFeatureStatsSubtitleDesktop,
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(height: 32),
-          _StatsBar(),
-          SizedBox(height: 24),
-          _Quote(),
+          const SizedBox(height: 32),
+          const _StatsBar(),
+          const SizedBox(height: 24),
+          const _Quote(),
         ],
       ),
     );
   }
 
   Widget _buildMobileLayout(AuthState state) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Stack(
       children: [
         Positioned(
@@ -468,13 +484,20 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const CemTrackBrand(compact: true),
+                    const Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(child: CemTrackBrand(compact: true)),
+                        SizedBox(width: 12),
+                        AuthLanguageButton(compact: true),
+                      ],
+                    ),
                     const SizedBox(height: 52),
-                    const Padding(
-                      padding: EdgeInsets.only(left: 16),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 16),
                       child: Text(
-                        'Bersama menuju lingkungan\nyang lebih bersih',
-                        style: TextStyle(
+                        l10n.loginMobileHeroLine1,
+                        style: const TextStyle(
                           color: Color(0xFF078B43),
                           fontSize: 24,
                           height: 1.28,
@@ -484,11 +507,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 42),
-                    const Padding(
-                      padding: EdgeInsets.only(left: 16),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 16),
                       child: Text(
-                        'Perjalanan kecil\nuntuk masa depan\nyang lebih hijau.',
-                        style: TextStyle(
+                        l10n.loginMobileHeroLine2,
+                        style: const TextStyle(
                           color: Color(0xFF112A5A),
                           fontSize: 21,
                           height: 1.45,
@@ -513,6 +536,8 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildAuthCard(AuthState state, {required bool isMobile}) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: isMobile ? 22 : 38,
@@ -536,7 +561,7 @@ class _LoginScreenState extends State<LoginScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Selamat Datang Kembali',
+              l10n.loginWelcomeBackTitle,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: const Color(0xFF071B45),
@@ -547,7 +572,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Masuk ke akun Anda untuk melanjutkan',
+              l10n.loginWelcomeBackSubtitle,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: const Color(0xFF35466C),
@@ -557,17 +582,17 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 30),
             _LoginTextField(
               controller: _usernameCtr,
-              hint: 'Masukkan email Anda',
+              hint: l10n.authEmailHint,
               icon: Icons.email_outlined,
               keyboardType: TextInputType.emailAddress,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Email harus diisi';
+                  return l10n.authEmailRequired;
                 }
                 if (!RegExp(
                   r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+\-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+",
                 ).hasMatch(value.trim())) {
-                  return 'Format email tidak valid';
+                  return l10n.authEmailInvalidFormat;
                 }
                 return null;
               },
@@ -575,21 +600,22 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 16),
             _LoginTextField(
               controller: _passwordCtr,
-              hint: 'Masukkan password Anda',
+              hint: l10n.loginPasswordHint,
               icon: Icons.lock_outline_rounded,
               obscureText: !_showPassword,
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return 'Password harus diisi';
+                  return l10n.authPasswordRequired;
                 }
                 if (value.length < 8) {
-                  return 'Password minimal 8 karakter';
+                  return l10n.authPasswordMinLength;
                 }
                 return null;
               },
               suffix: IconButton(
-                tooltip:
-                    _showPassword ? 'Sembunyikan password' : 'Lihat password',
+                tooltip: _showPassword
+                    ? l10n.authHidePassword
+                    : l10n.authShowPassword,
                 onPressed: () => setState(() => _showPassword = !_showPassword),
                 icon: Icon(
                   _showPassword
@@ -610,9 +636,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text(
-                  'Lupa password?',
-                  style: TextStyle(
+                child: Text(
+                  l10n.loginForgotPasswordLink,
+                  style: const TextStyle(
                     color: Color(0xFF0877EE),
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -636,10 +662,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: Colors.orange,
                     ),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Email belum diverifikasi',
-                        style: TextStyle(
+                        l10n.loginEmailNotVerified,
+                        style: const TextStyle(
                           fontSize: 12,
                           color: Color(0xFF324465),
                         ),
@@ -653,9 +679,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                   email: _usernameCtr.text,
                                 ),
                               ),
-                      child: const Text(
-                        'Kirim ulang',
-                        style: TextStyle(fontSize: 12),
+                      child: Text(
+                        l10n.loginResendVerification,
+                        style: const TextStyle(fontSize: 12),
                       ),
                     ),
                   ],
@@ -700,9 +726,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             strokeWidth: 2,
                           ),
                         )
-                      : const Text(
-                          'Masuk',
-                          style: TextStyle(
+                      : Text(
+                          l10n.authSignInLabel,
+                          style: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
                           ),
@@ -711,7 +737,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
             const SizedBox(height: 25),
-            const _LoginDivider(),
+            _LoginDivider(text: l10n.loginOrSignInWith),
             const SizedBox(height: 22),
             if (kIsWeb)
               SizedBox(
@@ -738,11 +764,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       Image.asset('assets/images/google.webp', height: 23),
                       const SizedBox(width: 14),
-                      const Flexible(
+                      Flexible(
                         child: Text(
-                          'Masuk dengan Google',
+                          l10n.loginWithGoogle,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
                           ),
@@ -757,20 +783,20 @@ class _LoginScreenState extends State<LoginScreen> {
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                const Text(
-                  'Belum punya akun? ',
-                  style: TextStyle(
+                Text(
+                  l10n.loginNoAccountYet,
+                  style: const TextStyle(
                     color: Color(0xFF35466C),
                     fontSize: 14,
                   ),
                 ),
                 InkWell(
                   onTap: () => context.push(Routes.register),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 4),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Text(
-                      'Daftar sekarang',
-                      style: TextStyle(
+                      l10n.loginRegisterNow,
+                      style: const TextStyle(
                         color: Color(0xFF0877EE),
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -790,7 +816,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) {
       CommonUtils.showSnackbar(
         context: context,
-        content: 'Semua field harus diisi dengan benar',
+        content: AppLocalizations.of(context)!.authFillAllFieldsRequired,
         bgColor: Colors.red,
       );
       return;
@@ -881,20 +907,22 @@ class _EcoBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
       decoration: BoxDecoration(
         color: const Color(0xFFDFF8ED),
         borderRadius: BorderRadius.circular(30),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.eco_rounded, color: Color(0xFF05A34A), size: 20),
-          SizedBox(width: 10),
+          const Icon(Icons.eco_rounded, color: Color(0xFF05A34A), size: 20),
+          const SizedBox(width: 10),
           Text(
-            'Bersama menuju lingkungan yang lebih bersih',
-            style: TextStyle(
+            l10n.loginEcoBadgeText,
+            style: const TextStyle(
               color: Color(0xFF078B43),
               fontSize: 14,
               fontWeight: FontWeight.w500,
@@ -958,6 +986,8 @@ class _MobileFeatureBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
@@ -966,37 +996,37 @@ class _MobileFeatureBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: const Color(0xFFDDEAF7)),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Expanded(
             child: _FeatureItem(
               icon: Icons.eco_outlined,
-              color: Color(0xFF09B86B),
-              background: Color(0xFFE7FAF1),
-              title: 'Ukur Emisi',
-              subtitle: 'Real-time',
+              color: const Color(0xFF09B86B),
+              background: const Color(0xFFE7FAF1),
+              title: l10n.loginFeatureMeasureTitle,
+              subtitle: l10n.loginMobileFeatureMeasureSubtitle,
             ),
           ),
-          SizedBox(
+          const SizedBox(
               height: 82, child: VerticalDivider(color: Color(0xFFD3DFED))),
           Expanded(
             child: _FeatureItem(
               icon: Icons.location_on_rounded,
-              color: Color(0xFF377AF5),
-              background: Color(0xFFEAF2FF),
-              title: 'Lacak',
-              subtitle: 'Dengan GPS',
+              color: const Color(0xFF377AF5),
+              background: const Color(0xFFEAF2FF),
+              title: l10n.loginMobileFeatureTrackTitle,
+              subtitle: l10n.loginFeatureTrackSubtitle,
             ),
           ),
-          SizedBox(
+          const SizedBox(
               height: 82, child: VerticalDivider(color: Color(0xFFD3DFED))),
           Expanded(
             child: _FeatureItem(
               icon: Icons.bar_chart_rounded,
-              color: Color(0xFF8157E9),
-              background: Color(0xFFF2EDFF),
-              title: 'Statistik',
-              subtitle: 'Mudah dibaca',
+              color: const Color(0xFF8157E9),
+              background: const Color(0xFFF2EDFF),
+              title: l10n.loginMobileFeatureStatsTitle,
+              subtitle: l10n.loginMobileFeatureStatsSubtitle,
             ),
           ),
         ],
@@ -1010,6 +1040,8 @@ class _StatsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Container(
       constraints: const BoxConstraints(maxWidth: 780),
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
@@ -1018,31 +1050,31 @@ class _StatsBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFDCE8F4)),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Expanded(
               child: _Stat(
                   icon: Icons.eco_rounded,
-                  value: '12.450+',
-                  label: 'Perjalanan')),
-          _StatDivider(),
+                  value: l10n.loginStatTripsValue,
+                  label: l10n.loginStatTripsLabel)),
+          const _StatDivider(),
           Expanded(
               child: _Stat(
                   icon: Icons.cloud_outlined,
-                  value: '8,6 ton',
-                  label: 'CO₂ dipantau')),
-          _StatDivider(),
+                  value: l10n.loginStatCo2Value,
+                  label: l10n.loginStatCo2Label)),
+          const _StatDivider(),
           Expanded(
               child: _Stat(
                   icon: Icons.groups_rounded,
-                  value: '1.200+',
-                  label: 'Pengguna aktif')),
-          _StatDivider(),
+                  value: l10n.loginStatUsersValue,
+                  label: l10n.loginStatUsersLabel)),
+          const _StatDivider(),
           Expanded(
               child: _Stat(
                   icon: Icons.park_rounded,
-                  value: '100+',
-                  label: 'Pohon setara')),
+                  value: l10n.loginStatTreesValue,
+                  label: l10n.loginStatTreesLabel)),
         ],
       ),
     );
@@ -1103,25 +1135,27 @@ class _Stat extends StatelessWidget {
 }
 
 class _LoginDivider extends StatelessWidget {
-  const _LoginDivider();
+  const _LoginDivider({required this.text});
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       children: [
-        Expanded(child: Divider(color: Color(0xFFD7DFEA))),
+        const Expanded(child: Divider(color: Color(0xFFD7DFEA))),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 15),
+          padding: const EdgeInsets.symmetric(horizontal: 15),
           child: Text(
-            'atau masuk dengan',
-            style: TextStyle(
+            text,
+            style: const TextStyle(
               color: Color(0xFF425477),
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
           ),
         ),
-        Expanded(child: Divider(color: Color(0xFFD7DFEA))),
+        const Expanded(child: Divider(color: Color(0xFFD7DFEA))),
       ],
     );
   }
@@ -1132,10 +1166,12 @@ class _Quote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    final l10n = AppLocalizations.of(context)!;
+
+    return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
+        const Text(
           '“',
           style: TextStyle(
             color: Color(0xFF6C88F6),
@@ -1144,11 +1180,11 @@ class _Quote extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        SizedBox(width: 8),
+        const SizedBox(width: 8),
         Flexible(
           child: Text(
-            '“Setiap perjalanan kecil\nmemberi dampak besar untuk lingkungan.”',
-            style: TextStyle(
+            '“${l10n.loginQuoteText}”',
+            style: const TextStyle(
               color: Color(0xFF17325F),
               fontSize: 14,
               height: 1.35,

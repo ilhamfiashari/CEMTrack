@@ -11,6 +11,7 @@ import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
 import '../login/google_signin_button_stub.dart'
     if (dart.library.js_interop) '../login/google_signin_button_web.dart';
+import '../widgets/auth_language_button.dart';
 import '../widgets/cemtrack_brand.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -189,7 +190,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const CemTrackBrand(compact: true),
+                    const Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(child: CemTrackBrand(compact: true)),
+                        SizedBox(width: 12),
+                        AuthLanguageButton(compact: true),
+                      ],
+                    ),
                     const SizedBox(height: 34),
                     const _RegisterStory(mobile: true),
                     const SizedBox(height: 28),
@@ -235,7 +243,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) {
       CommonUtils.showSnackbar(
         context: context,
-        content: 'Semua field harus diisi dengan benar',
+        content: AppLocalizations.of(context)!.authFillAllFieldsRequired,
         bgColor: Colors.red,
       );
       return;
@@ -285,7 +293,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final googleAuth = account.authentication;
       final idToken = googleAuth.idToken;
       if (idToken == null || idToken.isEmpty) {
-        throw StateError('Google tidak mengembalikan ID token yang valid.');
+        throw StateError(AppLocalizations.of(context)!.authGoogleTokenInvalid);
       }
 
       final credential = GoogleAuthProvider.credential(idToken: idToken);
@@ -317,7 +325,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!mounted) return;
     CommonUtils.showSnackbar(
       context: context,
-      content: 'Gagal masuk dengan Google: $error',
+      content: AppLocalizations.of(context)!
+          .authGoogleSignInFailed(error.toString()),
       bgColor: Colors.red,
     );
   }
@@ -351,13 +360,16 @@ class _RegisterHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    final l10n = AppLocalizations.of(context)!;
+
+    return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        CemTrackBrand(compact: true),
-        AuthTagline(
-          label: 'Menuju Transportasi yang Lebih Bersih',
-        ),
+        const Expanded(child: CemTrackBrand(compact: true)),
+        const SizedBox(width: 16),
+        AuthTagline(label: l10n.registerHeaderTagline),
+        const SizedBox(width: 12),
+        const AuthLanguageButton(),
       ],
     );
   }
@@ -371,6 +383,7 @@ class _RegisterStory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final titleSize = mobile ? 30.0 : (compact ? 36.0 : 43.0);
     if (mobile) {
       return Column(
@@ -379,12 +392,12 @@ class _RegisterStory extends StatelessWidget {
           const _TogetherBadge(),
           const SizedBox(height: 14),
           Text.rich(
-            const TextSpan(
+            TextSpan(
               children: [
-                TextSpan(text: 'Perjalanan Lebih Cerdas\nuntuk '),
+                TextSpan(text: l10n.registerTitleHeroLine1),
                 TextSpan(
-                  text: 'Bumi yang Lebih Bersih',
-                  style: TextStyle(color: Color(0xFF138F48)),
+                  text: l10n.registerTitleHeroLine2,
+                  style: const TextStyle(color: Color(0xFF138F48)),
                 ),
               ],
             ),
@@ -397,9 +410,9 @@ class _RegisterStory extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Pantau perjalanan dan emisi kendaraan Anda dalam satu aplikasi.',
-            style: TextStyle(
+          Text(
+            l10n.registerMobileSubtitle,
+            style: const TextStyle(
               color: Color(0xFF506281),
               fontSize: 14,
               height: 1.45,
@@ -416,12 +429,12 @@ class _RegisterStory extends StatelessWidget {
         const _TogetherBadge(),
         SizedBox(height: compact ? 14 : 22),
         Text.rich(
-          const TextSpan(
+          TextSpan(
             children: [
-              TextSpan(text: 'Perjalanan Lebih Cerdas\nuntuk '),
+              TextSpan(text: l10n.registerTitleHeroLine1),
               TextSpan(
-                text: 'Bumi yang Lebih Bersih',
-                style: TextStyle(color: Color(0xFF138F48)),
+                text: l10n.registerTitleHeroLine2,
+                style: const TextStyle(color: Color(0xFF138F48)),
               ),
             ],
           ),
@@ -437,8 +450,7 @@ class _RegisterStory extends StatelessWidget {
         SizedBox(
           width: 540,
           child: Text(
-            'CEMTrack membantu Anda memantau perjalanan, mengukur emisi, dan '
-            'berkontribusi pada lingkungan yang lebih hijau melalui teknologi.',
+            l10n.registerDesktopSubtitle,
             style: TextStyle(
               color: const Color(0xFF526482),
               fontSize: compact ? 14 : 17,
@@ -451,9 +463,8 @@ class _RegisterStory extends StatelessWidget {
           icon: Icons.eco_rounded,
           color: const Color(0xFF2DA64E),
           background: const Color(0xFFE5F7E9),
-          title: 'Pantau Emisi',
-          subtitle:
-              'Ketahui jejak karbon dari setiap perjalanan kendaraan Anda.',
+          title: l10n.registerFeatureEmisiTitle,
+          subtitle: l10n.registerFeatureEmisiSubtitle,
           compact: compact,
         ),
         SizedBox(height: compact ? 12 : 22),
@@ -461,8 +472,8 @@ class _RegisterStory extends StatelessWidget {
           icon: Icons.location_on_rounded,
           color: const Color(0xFF2E7CF3),
           background: const Color(0xFFE6F2FF),
-          title: 'Lacak Perjalanan',
-          subtitle: 'Simpan dan kelola riwayat perjalanan dengan mudah.',
+          title: l10n.authFeatureTrackTripsTitle,
+          subtitle: l10n.registerFeatureTrackSubtitle,
           compact: compact,
         ),
         SizedBox(height: compact ? 12 : 22),
@@ -470,9 +481,8 @@ class _RegisterStory extends StatelessWidget {
           icon: Icons.bar_chart_rounded,
           color: const Color(0xFF2DA64E),
           background: const Color(0xFFE5F7E9),
-          title: 'Lihat Statistik',
-          subtitle:
-              'Dapatkan insight untuk berkendara lebih efisien dan ramah lingkungan.',
+          title: l10n.authFeatureViewStatsTitle,
+          subtitle: l10n.registerFeatureStatsSubtitle,
           compact: compact,
         ),
       ],
@@ -485,20 +495,22 @@ class _TogetherBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
       decoration: BoxDecoration(
         color: const Color(0xFFE5F8EC),
         borderRadius: BorderRadius.circular(24),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.eco_rounded, color: Color(0xFF26A659), size: 19),
-          SizedBox(width: 8),
+          const Icon(Icons.eco_rounded, color: Color(0xFF26A659), size: 19),
+          const SizedBox(width: 8),
           Text(
-            'Bersama CEMTrack',
-            style: TextStyle(
+            l10n.registerTogetherBadge,
+            style: const TextStyle(
               color: Color(0xFF319B55),
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -606,6 +618,7 @@ class _RegisterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final fieldGap = compact ? 7.0 : 11.0;
     return Container(
       width: double.infinity,
@@ -635,7 +648,7 @@ class _RegisterCard extends StatelessWidget {
               const SizedBox(height: 5),
             ],
             Text(
-              'Daftar Akun',
+              l10n.registerCardTitle,
               style: TextStyle(
                 color: const Color(0xFF091A3A),
                 fontSize: mobile ? 29 : (compact ? 27 : 31),
@@ -645,7 +658,7 @@ class _RegisterCard extends StatelessWidget {
             ),
             const SizedBox(height: 5),
             Text(
-              'Buat akun untuk mulai memantau perjalanan\ndan emisi kendaraan Anda.',
+              l10n.registerCardSubtitle,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: const Color(0xFF64728A),
@@ -655,38 +668,38 @@ class _RegisterCard extends StatelessWidget {
             ),
             SizedBox(height: compact ? 12 : 20),
             _RegisterField(
-              label: 'Nama Lengkap',
+              label: l10n.registerNameLabel,
               controller: nameController,
-              hint: 'Masukkan nama lengkap Anda',
+              hint: l10n.registerNameHint,
               icon: Icons.person_outline_rounded,
               keyboardType: TextInputType.name,
               compact: compact,
-              validator: _validateName,
+              validator: (value) => _validateName(value, l10n),
             ),
             SizedBox(height: fieldGap),
             _RegisterField(
-              label: 'Email',
+              label: l10n.authEmailLabel,
               controller: emailController,
-              hint: 'Masukkan email Anda',
+              hint: l10n.authEmailHint,
               icon: Icons.email_outlined,
               keyboardType: TextInputType.emailAddress,
               compact: compact,
-              validator: _validateEmail,
+              validator: (value) => _validateEmail(value, l10n),
             ),
             SizedBox(height: fieldGap),
             _RegisterField(
-              label: 'Username',
+              label: l10n.registerUsernameLabel,
               controller: usernameController,
-              hint: 'Masukkan username Anda',
+              hint: l10n.registerUsernameHint,
               icon: Icons.alternate_email_rounded,
               compact: compact,
-              validator: _validateUsername,
+              validator: (value) => _validateUsername(value, l10n),
             ),
             SizedBox(height: fieldGap),
             _RegisterField(
-              label: 'Password',
+              label: l10n.registerPasswordLabel,
               controller: passwordController,
-              hint: 'Masukkan password Anda',
+              hint: l10n.loginPasswordHint,
               icon: Icons.lock_outline_rounded,
               compact: compact,
               obscureText: !showPassword,
@@ -694,13 +707,13 @@ class _RegisterCard extends StatelessWidget {
                 visible: showPassword,
                 onPressed: onTogglePassword,
               ),
-              validator: _validatePassword,
+              validator: (value) => _validatePassword(value, l10n),
             ),
             SizedBox(height: fieldGap),
             _RegisterField(
-              label: 'Konfirmasi Password',
+              label: l10n.registerConfirmPasswordLabel,
               controller: confirmPasswordController,
-              hint: 'Masukkan konfirmasi password',
+              hint: l10n.registerConfirmPasswordHint,
               icon: Icons.lock_outline_rounded,
               compact: compact,
               obscureText: !showConfirmPassword,
@@ -709,10 +722,11 @@ class _RegisterCard extends StatelessWidget {
                 onPressed: onToggleConfirmPassword,
               ),
               validator: (value) {
-                final error = _required(value, 'Konfirmasi password');
-                if (error != null) return error;
+                if (value == null || value.trim().isEmpty) {
+                  return l10n.registerConfirmPasswordRequired;
+                }
                 if (value != passwordController.text) {
-                  return 'Konfirmasi password tidak sesuai';
+                  return l10n.registerConfirmPasswordMismatch;
                 }
                 return null;
               },
@@ -724,7 +738,7 @@ class _RegisterCard extends StatelessWidget {
               onPressed: state.isLoading ? null : onSubmit,
             ),
             SizedBox(height: compact ? 10 : 14),
-            const _RegisterDivider(),
+            _RegisterDivider(text: l10n.registerOrSignUpWith),
             SizedBox(height: compact ? 9 : 13),
             if (kIsWeb)
               SizedBox(
@@ -751,11 +765,11 @@ class _RegisterCard extends StatelessWidget {
                     children: [
                       Image.asset('assets/images/google.webp', height: 21),
                       const SizedBox(width: 12),
-                      const Flexible(
+                      Flexible(
                         child: Text(
-                          'Daftar dengan Google',
+                          l10n.registerWithGoogle,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
@@ -770,17 +784,18 @@ class _RegisterCard extends StatelessWidget {
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                const Text(
-                  'Sudah punya akun? ',
-                  style: TextStyle(color: Color(0xFF6B7890), fontSize: 13),
+                Text(
+                  l10n.registerAlreadyHaveAccount,
+                  style:
+                      const TextStyle(color: Color(0xFF6B7890), fontSize: 13),
                 ),
                 InkWell(
                   onTap: onLogin,
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 4),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Text(
-                      'Masuk',
-                      style: TextStyle(
+                      l10n.authSignInLabel,
+                      style: const TextStyle(
                         color: Color(0xFF1687F2),
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -796,59 +811,58 @@ class _RegisterCard extends StatelessWidget {
     );
   }
 
-  static String? _required(String? value, String label) {
-    if (value == null || value.trim().isEmpty) return '$label harus diisi';
+  static String? _validateName(String? value, AppLocalizations l10n) {
+    if (value == null || value.trim().isEmpty) {
+      return l10n.registerNameRequired;
+    }
+    final trimmed = value.trim();
+    if (trimmed.length < 2) return l10n.registerNameTooShort;
+    if (trimmed.length > 50) return l10n.registerNameTooLong;
     return null;
   }
 
-  static String? _validateName(String? value) {
-    final required = _required(value, 'Nama lengkap');
-    if (required != null) return required;
-    final trimmed = value!.trim();
-    if (trimmed.length < 2) return 'Nama lengkap minimal 2 karakter';
-    if (trimmed.length > 50) return 'Nama lengkap maksimal 50 karakter';
-    return null;
-  }
-
-  static String? _validateEmail(String? value) {
-    final required = _required(value, 'Email');
-    if (required != null) return required;
+  static String? _validateEmail(String? value, AppLocalizations l10n) {
+    if (value == null || value.trim().isEmpty) {
+      return l10n.authEmailRequired;
+    }
     if (!RegExp(
       r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+\-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+$",
-    ).hasMatch(value!.trim())) {
-      return 'Format email tidak valid';
+    ).hasMatch(value.trim())) {
+      return l10n.authEmailInvalidFormat;
     }
     return null;
   }
 
-  static String? _validatePassword(String? value) {
-    final required = _required(value, 'Password');
-    if (required != null) return required;
+  static String? _validatePassword(String? value, AppLocalizations l10n) {
+    if (value == null || value.isEmpty) {
+      return l10n.authPasswordRequired;
+    }
     // Disamakan dengan aturan di Ubah Password (lihat
     // update_password_screen.dart) - sebelumnya di sini cuma dicek panjang
     // minimal, jadi password baru saat daftar bisa lebih lemah daripada
     // yang diperbolehkan saat ganti password nanti.
-    if (value!.length < 8) return 'Password minimal 8 karakter';
+    if (value.length < 8) return l10n.authPasswordMinLength;
     if (!RegExp(r'[A-Z]').hasMatch(value) ||
         !RegExp(r'[a-z]').hasMatch(value)) {
-      return 'Password harus mengandung huruf besar dan kecil';
+      return l10n.registerPasswordCaseError;
     }
     if (!RegExp(r'[\d\W]').hasMatch(value)) {
-      return 'Password harus mengandung angka atau simbol';
+      return l10n.registerPasswordSymbolError;
     }
     return null;
   }
 
   static final _usernameRegex = RegExp(r'^[a-zA-Z0-9._]+$');
 
-  static String? _validateUsername(String? value) {
-    final required = _required(value, 'Username');
-    if (required != null) return required;
-    final trimmed = value!.trim();
-    if (trimmed.length < 4) return 'Username minimal 4 karakter';
-    if (trimmed.length > 30) return 'Username maksimal 30 karakter';
+  static String? _validateUsername(String? value, AppLocalizations l10n) {
+    if (value == null || value.trim().isEmpty) {
+      return l10n.registerUsernameRequired;
+    }
+    final trimmed = value.trim();
+    if (trimmed.length < 4) return l10n.registerUsernameTooShort;
+    if (trimmed.length > 30) return l10n.registerUsernameTooLong;
     if (!_usernameRegex.hasMatch(trimmed)) {
-      return 'Username hanya boleh huruf, angka, titik, dan garis bawah';
+      return l10n.registerUsernameInvalidChars;
     }
     return null;
   }
@@ -941,8 +955,10 @@ class _VisibilityButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return IconButton(
-      tooltip: visible ? 'Sembunyikan password' : 'Lihat password',
+      tooltip: visible ? l10n.authHidePassword : l10n.authShowPassword,
       onPressed: onPressed,
       icon: Icon(
         visible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
@@ -1003,18 +1019,18 @@ class _RegisterButton extends StatelessWidget {
                     strokeWidth: 2,
                   ),
                 )
-              : const Row(
+              : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Daftar',
-                      style: TextStyle(
+                      AppLocalizations.of(context)!.registerSubmitButton,
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    SizedBox(width: 14),
-                    Icon(Icons.arrow_forward_rounded, size: 21),
+                    const SizedBox(width: 14),
+                    const Icon(Icons.arrow_forward_rounded, size: 21),
                   ],
                 ),
         ),
@@ -1024,25 +1040,27 @@ class _RegisterButton extends StatelessWidget {
 }
 
 class _RegisterDivider extends StatelessWidget {
-  const _RegisterDivider();
+  const _RegisterDivider({required this.text});
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       children: [
-        Expanded(child: Divider(color: Color(0xFFD5DEE9))),
+        const Expanded(child: Divider(color: Color(0xFFD5DEE9))),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 13),
           child: Text(
-            'atau daftar dengan',
-            style: TextStyle(
+            text,
+            style: const TextStyle(
               color: Color(0xFF66758D),
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
             ),
           ),
         ),
-        Expanded(child: Divider(color: Color(0xFFD5DEE9))),
+        const Expanded(child: Divider(color: Color(0xFFD5DEE9))),
       ],
     );
   }

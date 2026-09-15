@@ -2119,4 +2119,331 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get speedUnitShort => 'km/j';
+
+  @override
+  String get splashSubtitle => 'Monitor emisi kendaraan pintar anda';
+
+  @override
+  String authGoogleSignInFailed(String error) {
+    return 'Gagal masuk dengan Google: $error';
+  }
+
+  @override
+  String get authGoogleTokenInvalid =>
+      'Google tidak mengembalikan ID token yang valid.';
+
+  @override
+  String get authEmailRequired => 'Email harus diisi';
+
+  @override
+  String get authEmailInvalidFormat => 'Format email tidak valid';
+
+  @override
+  String get authPasswordRequired => 'Password harus diisi';
+
+  @override
+  String get authPasswordMinLength => 'Password minimal 8 karakter';
+
+  @override
+  String get authHidePassword => 'Sembunyikan password';
+
+  @override
+  String get authShowPassword => 'Lihat password';
+
+  @override
+  String get authFillAllFieldsRequired =>
+      'Semua field harus diisi dengan benar';
+
+  @override
+  String get authEmailHint => 'Masukkan email Anda';
+
+  @override
+  String get authEmailLabel => 'Email';
+
+  @override
+  String get authSignInLabel => 'Masuk';
+
+  @override
+  String get authFeatureTrackTripsTitle => 'Lacak Perjalanan';
+
+  @override
+  String get authFeatureViewStatsTitle => 'Lihat Statistik';
+
+  @override
+  String get authOperationCancelled => 'Operasi Dibatalkan';
+
+  @override
+  String get loginHeroTitleLine1 => 'Pantau Perjalanan,';
+
+  @override
+  String get loginHeroTitleLine2 => 'Kurangi Emisi';
+
+  @override
+  String get loginHeroDescription =>
+      'CEMTrack membantu Anda mencatat perjalanan, mengukur emisi kendaraan, dan berkontribusi untuk masa depan yang lebih hijau.';
+
+  @override
+  String get loginFeatureMeasureTitle => 'Ukur Emisi';
+
+  @override
+  String get loginFeatureMeasureSubtitleDesktop => 'Secara real-time';
+
+  @override
+  String get loginFeatureTrackSubtitle => 'Dengan GPS';
+
+  @override
+  String get loginFeatureStatsSubtitleDesktop => 'Analisis yang mudah';
+
+  @override
+  String get loginMobileHeroLine1 =>
+      'Bersama menuju lingkungan\nyang lebih bersih';
+
+  @override
+  String get loginMobileHeroLine2 =>
+      'Perjalanan kecil\nuntuk masa depan\nyang lebih hijau.';
+
+  @override
+  String get loginWelcomeBackTitle => 'Selamat Datang Kembali';
+
+  @override
+  String get loginWelcomeBackSubtitle => 'Masuk ke akun Anda untuk melanjutkan';
+
+  @override
+  String get loginPasswordHint => 'Masukkan password Anda';
+
+  @override
+  String get loginForgotPasswordLink => 'Lupa password?';
+
+  @override
+  String get loginEmailNotVerified => 'Email belum diverifikasi';
+
+  @override
+  String get loginResendVerification => 'Kirim ulang';
+
+  @override
+  String get loginOrSignInWith => 'atau masuk dengan';
+
+  @override
+  String get loginWithGoogle => 'Masuk dengan Google';
+
+  @override
+  String get loginNoAccountYet => 'Belum punya akun? ';
+
+  @override
+  String get loginRegisterNow => 'Daftar sekarang';
+
+  @override
+  String get loginEcoBadgeText => 'Bersama menuju lingkungan yang lebih bersih';
+
+  @override
+  String get loginMobileFeatureMeasureSubtitle => 'Real-time';
+
+  @override
+  String get loginMobileFeatureTrackTitle => 'Lacak';
+
+  @override
+  String get loginMobileFeatureStatsTitle => 'Statistik';
+
+  @override
+  String get loginMobileFeatureStatsSubtitle => 'Mudah dibaca';
+
+  @override
+  String get loginStatTripsValue => '12.450+';
+
+  @override
+  String get loginStatTripsLabel => 'Perjalanan';
+
+  @override
+  String get loginStatCo2Value => '8,6 ton';
+
+  @override
+  String get loginStatCo2Label => 'CO₂ dipantau';
+
+  @override
+  String get loginStatUsersValue => '1.200+';
+
+  @override
+  String get loginStatUsersLabel => 'Pengguna aktif';
+
+  @override
+  String get loginStatTreesValue => '100+';
+
+  @override
+  String get loginStatTreesLabel => 'Pohon setara';
+
+  @override
+  String get loginQuoteText =>
+      'Setiap perjalanan kecil\nmemberi dampak besar untuk lingkungan.';
+
+  @override
+  String get registerHeaderTagline => 'Menuju Transportasi yang Lebih Bersih';
+
+  @override
+  String get registerTitleHeroLine1 => 'Perjalanan Lebih Cerdas\nuntuk ';
+
+  @override
+  String get registerTitleHeroLine2 => 'Bumi yang Lebih Bersih';
+
+  @override
+  String get registerMobileSubtitle =>
+      'Pantau perjalanan dan emisi kendaraan Anda dalam satu aplikasi.';
+
+  @override
+  String get registerDesktopSubtitle =>
+      'CEMTrack membantu Anda memantau perjalanan, mengukur emisi, dan berkontribusi pada lingkungan yang lebih hijau melalui teknologi.';
+
+  @override
+  String get registerFeatureEmisiTitle => 'Pantau Emisi';
+
+  @override
+  String get registerFeatureEmisiSubtitle =>
+      'Ketahui jejak karbon dari setiap perjalanan kendaraan Anda.';
+
+  @override
+  String get registerFeatureTrackSubtitle =>
+      'Simpan dan kelola riwayat perjalanan dengan mudah.';
+
+  @override
+  String get registerFeatureStatsSubtitle =>
+      'Dapatkan insight untuk berkendara lebih efisien dan ramah lingkungan.';
+
+  @override
+  String get registerTogetherBadge => 'Bersama CEMTrack';
+
+  @override
+  String get registerCardTitle => 'Daftar Akun';
+
+  @override
+  String get registerCardSubtitle =>
+      'Buat akun untuk mulai memantau perjalanan\ndan emisi kendaraan Anda.';
+
+  @override
+  String get registerNameLabel => 'Nama Lengkap';
+
+  @override
+  String get registerNameHint => 'Masukkan nama lengkap Anda';
+
+  @override
+  String get registerUsernameLabel => 'Username';
+
+  @override
+  String get registerUsernameHint => 'Masukkan username Anda';
+
+  @override
+  String get registerPasswordLabel => 'Password';
+
+  @override
+  String get registerConfirmPasswordLabel => 'Konfirmasi Password';
+
+  @override
+  String get registerConfirmPasswordHint => 'Masukkan konfirmasi password';
+
+  @override
+  String get registerConfirmPasswordRequired =>
+      'Konfirmasi password harus diisi';
+
+  @override
+  String get registerConfirmPasswordMismatch =>
+      'Konfirmasi password tidak sesuai';
+
+  @override
+  String get registerWithGoogle => 'Daftar dengan Google';
+
+  @override
+  String get registerAlreadyHaveAccount => 'Sudah punya akun? ';
+
+  @override
+  String get registerNameRequired => 'Nama lengkap harus diisi';
+
+  @override
+  String get registerNameTooShort => 'Nama lengkap minimal 2 karakter';
+
+  @override
+  String get registerNameTooLong => 'Nama lengkap maksimal 50 karakter';
+
+  @override
+  String get registerUsernameRequired => 'Username harus diisi';
+
+  @override
+  String get registerUsernameTooShort => 'Username minimal 4 karakter';
+
+  @override
+  String get registerUsernameTooLong => 'Username maksimal 30 karakter';
+
+  @override
+  String get registerUsernameInvalidChars =>
+      'Username hanya boleh huruf, angka, titik, dan garis bawah';
+
+  @override
+  String get registerPasswordCaseError =>
+      'Password harus mengandung huruf besar dan kecil';
+
+  @override
+  String get registerPasswordSymbolError =>
+      'Password harus mengandung angka atau simbol';
+
+  @override
+  String get registerOrSignUpWith => 'atau daftar dengan';
+
+  @override
+  String get registerSubmitButton => 'Daftar';
+
+  @override
+  String get forgotPasswordHeaderTagline =>
+      'Menuju Masa Depan yang Lebih Bersih';
+
+  @override
+  String get forgotPasswordMobileHeroLine1 => 'Bersama Menuju\nLingkungan ';
+
+  @override
+  String get forgotPasswordDesktopHeroLine1 => 'Bersama\nMenuju Lingkungan\n';
+
+  @override
+  String get forgotPasswordHeroHighlight => 'Yang Lebih Baik';
+
+  @override
+  String get forgotPasswordSubtitleMobile =>
+      'Pantau emisi, ambil aksi, wujudkan masa depan yang lebih bersih.';
+
+  @override
+  String get forgotPasswordDesktopSubtitle =>
+      'Pantau emisi, ambil aksi, wujudkan masa depan yang lebih bersih dan berkelanjutan.';
+
+  @override
+  String get forgotPasswordQuote =>
+      'Langkah kecil hari ini,\nberdampak besar untuk bumi esok hari.';
+
+  @override
+  String get forgotPasswordTitle => 'Lupa Password';
+
+  @override
+  String get forgotPasswordCardSubtitle =>
+      'Masukkan email terdaftar untuk menerima kode OTP reset password.';
+
+  @override
+  String get forgotPasswordStepVerifyOtp => 'Verifikasi OTP';
+
+  @override
+  String get forgotPasswordStepNewPassword => 'Password Baru';
+
+  @override
+  String get forgotPasswordOtpButton => 'Kirim kode OTP';
+
+  @override
+  String get forgotPasswordOtpHelperText =>
+      'Kami akan mengirimkan kode OTP ke email Anda\nuntuk mengatur ulang password secara aman.';
+
+  @override
+  String get forgotPasswordOrDivider => 'atau';
+
+  @override
+  String get forgotPasswordBackToLogin => 'Kembali ke login';
+
+  @override
+  String get forgotPasswordInfoTitle =>
+      'Pastikan email yang Anda masukkan aktif dan terdaftar di sistem.';
+
+  @override
+  String get forgotPasswordInfoSubtitle =>
+      'Jika tidak menerima email, periksa folder spam atau hubungi administrator.';
 }

@@ -7,6 +7,9 @@ import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_state.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/register/register_screen.dart';
+import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
+import 'package:smart_emission_tracker/injections.dart';
+import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 
 import '../../helpers/widget_test_helper.dart';
 
@@ -21,6 +24,7 @@ void main() {
 
   setUp(() {
     registerThemeCubit();
+    ensureLocaleCubitRegistered();
     authBloc = MockAuthBloc();
     whenListen(
       authBloc,
@@ -42,8 +46,14 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: BlocProvider<AuthBloc>.value(
-          value: authBloc,
+        locale: const Locale('id'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: authBloc),
+            BlocProvider<LocaleCubit>.value(value: sl<LocaleCubit>()),
+          ],
           child: const RegisterScreen(),
         ),
       ),
