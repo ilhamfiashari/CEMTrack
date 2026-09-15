@@ -30,7 +30,9 @@ import 'admin_content_popup.dart';
 /// untuk admin (bukan preferensi trip pribadi) - lihat komentar di tiap
 /// kartu untuk alasannya masing-masing.
 class AdminSettingsWidget extends StatefulWidget {
-  const AdminSettingsWidget({super.key});
+  final VoidCallback? onBack;
+
+  const AdminSettingsWidget({super.key, this.onBack});
 
   @override
   State<AdminSettingsWidget> createState() => _AdminSettingsWidgetState();
@@ -63,6 +65,7 @@ class _AdminSettingsWidgetState extends State<AdminSettingsWidget> {
     return BlocProvider<NotificationPrefsCubit>.value(
       value: sl<NotificationPrefsCubit>(),
       child: _SettingsBody(
+        onBack: widget.onBack,
         isClearingCache: _isClearingCache,
         onClearCache: _clearCache,
       ),
@@ -71,10 +74,12 @@ class _AdminSettingsWidgetState extends State<AdminSettingsWidget> {
 }
 
 class _SettingsBody extends StatelessWidget {
+  final VoidCallback? onBack;
   final bool isClearingCache;
   final Future<void> Function() onClearCache;
 
   const _SettingsBody({
+    required this.onBack,
     required this.isClearingCache,
     required this.onClearCache,
   });
@@ -83,17 +88,35 @@ class _SettingsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final notifEnabled = context.watch<NotificationPrefsCubit>().state;
+    final isMobile = MediaQuery.sizeOf(context).width < 1024;
 
     return ColoredBox(
       color: DashboardColors.background,
       child: SingleChildScrollView(
+        // Tetap bisa ditarik pada seluruh tinggi layar, termasuk saat
+        // konten pendek atau dashboard sedang refresh di belakang layar.
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AdminPageHeader(
-              title: l10n.navPengaturan,
-              subtitle: l10n.settingsSubtitle,
+            Row(
+              children: [
+                if (isMobile && onBack != null) ...[
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                    onPressed: onBack,
+                    icon: const Icon(Icons.arrow_back),
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                Expanded(
+                  child: AdminPageHeader(
+                    title: l10n.navPengaturan,
+                    subtitle: l10n.settingsSubtitle,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 22),
             _StatusCardsRow(notifEnabled: notifEnabled),

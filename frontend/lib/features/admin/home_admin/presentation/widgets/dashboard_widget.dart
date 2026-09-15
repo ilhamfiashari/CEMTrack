@@ -34,38 +34,44 @@ class _DashboardWidgetState extends State<DashboardWidget> {
         builder: (context, state) {
           final data = state.dashboardData ?? dummy;
 
-          return SingleChildScrollView(
-            // Sama persis dengan padding luar Manajemen User/Kendaraan/
-            // Laporan AI dan sisi User (28 kiri-kanan, 22 atas, 28 bawah) -
-            // sebelumnya 24 rata di semua sisi, beda sendiri dari 3 menu
-            // admin lainnya.
-            padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const HeaderSection(),
-                const SizedBox(height: 24),
-                SummarySection(data: data),
-                const SizedBox(height: 24),
-                // Baris grafik: tren emisi (lebih lebar) | distribusi per
-                // gas | total emisi per gas - sejajar 3 kolom seperti
-                // mockup, bukan ditumpuk vertikal seperti sebelumnya.
-                _ThreeColumnRow(
-                  first: const EmissionsChartSection(),
-                  firstFlex: 2,
-                  second: EmissionDistributionPieCard(data: data),
-                  third: TotalEmissionsSection(data: data),
-                ),
-                const SizedBox(height: 24),
-                // Baris peringkat: top kendaraan | top user | aktivitas
-                // terbaru - sama-sama sejajar 3 kolom.
-                _ThreeColumnRow(
-                  first: TopVehiclesRankCard(data: data),
-                  second: TopUsersSection(data: data),
-                  third: RecentActivityCard(data: data),
-                ),
-                const SizedBox(height: 40),
-              ],
+          // Skeleton hanya berlaku pada dashboard. Pointer tetap diterima
+          // agar daftar bisa digulir sewaktu refresh sedang berlangsung.
+          return Skeletonizer(
+            enabled: state.isLoading,
+            ignorePointers: false,
+            child: SingleChildScrollView(
+              // Sama persis dengan padding luar Manajemen User/Kendaraan/
+              // Laporan AI dan sisi User (28 kiri-kanan, 22 atas, 28 bawah) -
+              // sebelumnya 24 rata di semua sisi, beda sendiri dari 3 menu
+              // admin lainnya.
+              padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const HeaderSection(),
+                  const SizedBox(height: 24),
+                  SummarySection(data: data),
+                  const SizedBox(height: 24),
+                  // Baris grafik: tren emisi (lebih lebar) | distribusi per
+                  // gas | total emisi per gas - sejajar 3 kolom seperti
+                  // mockup, bukan ditumpuk vertikal seperti sebelumnya.
+                  _ThreeColumnRow(
+                    first: const EmissionsChartSection(),
+                    firstFlex: 2,
+                    second: EmissionDistributionPieCard(data: data),
+                    third: TotalEmissionsSection(data: data),
+                  ),
+                  const SizedBox(height: 24),
+                  // Baris peringkat: top kendaraan | top user | aktivitas
+                  // terbaru - sama-sama sejajar 3 kolom.
+                  _ThreeColumnRow(
+                    first: TopVehiclesRankCard(data: data),
+                    second: TopUsersSection(data: data),
+                    third: RecentActivityCard(data: data),
+                  ),
+                  const SizedBox(height: 40),
+                ],
+              ),
             ),
           );
         },

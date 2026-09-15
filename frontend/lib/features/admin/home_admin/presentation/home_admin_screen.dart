@@ -31,13 +31,18 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
     context.read<HomeAdminBloc>().add(const HomeAdminEvent.getDashboardData());
   }
 
-  final _widgets = <Widget>[
+  // Seluruh tab dipertahankan oleh IndexedStack agar data/form tidak hilang
+  // saat admin berpindah menu. Pengaturan index 5 hanya ada di rail desktop;
+  // di mobile dibuka dari Profil dan harus punya jalan kembali sendiri.
+  late final _widgets = <Widget>[
     const DashboardWidget(),
     const UsersWidget(),
     const VehiclesWidget(),
     const AdminReportWidget(),
     const AdminProfileWidget(),
-    const AdminSettingsWidget(),
+    AdminSettingsWidget(
+      onBack: () => setState(() => _currentIndex = 4),
+    ),
   ];
 
   late int _currentIndex = widget.initialIndex;
@@ -94,8 +99,13 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                   ],
                 )
               : pageContent,
-          bottomNavigationBar:
-              isDesktop ? null : _buildMobileBottomNavigation(),
+          // Bottom navigation mobile hanya memiliki tab 0-4. Pengaturan
+          // (index 5) dibuka dari Profil, jadi nav harus disembunyikan saat
+          // tab itu aktif; sebelumnya currentIndex=5 dipakai terhadap lima
+          // item dan membuat state navigasi/gesture tidak valid.
+          bottomNavigationBar: (isDesktop || _currentIndex == 5)
+              ? null
+              : _buildMobileBottomNavigation(),
         );
       },
     );
@@ -127,28 +137,15 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
             );
           }
         },
-        builder: (context, state) {
-          return RefreshIndicator(
-            onRefresh: () async => context
-                .read<HomeAdminBloc>()
-                .add(const HomeAdminEvent.getDashboardData()),
-            child: Skeletonizer(
-              enabled: state.isLoading,
-              // IndexedStack (bukan _widgets[_currentIndex] langsung) -
-              // sebelumnya setiap pindah tab (mis. Dashboard -> Manajemen
-              // User) me-unmount widget tab lama sepenuhnya, jadi
-              // initState() tab yang dituju SELALU jalan ulang dari nol
-              // (fetch users/vehicles dari server lagi) walau baru saja
-              // dibuka sebelumnya. IndexedStack menjaga kelima widget tab
-              // tetap hidup di memori sekaligus, cuma menyembunyikan yang
-              // tidak aktif - jadi fetch data cuma sekali per sesi kecuali
-              // ditarik-refresh manual, sama seperti pola di HomeScreen
-              // (sisi User).
-              child: IndexedStack(
-                index: _currentIndex,
-                children: _widgets,
-              ),
-            ),
+        builder: (_, __) {
+          // Jangan bungkus IndexedStack dengan RefreshIndicator/Skeletonizer
+          // global. Skeletonizer secara default mengabaikan pointer saat
+          // loading; akibatnya request dashboard yang masih berjalan ikut
+          // mengunci scroll, tombol, dan nav Pengaturan. Refresh/skeleton
+          // untuk dashboard ditangani oleh DashboardWidget saja.
+          return IndexedStack(
+            index: _currentIndex,
+            children: _widgets,
           );
         },
       ),
