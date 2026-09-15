@@ -1,18 +1,18 @@
 class NetworkConsts {
   // Testing lokal (Chrome/web, backend `php artisan serve` di :8000):
-  static const baseUrl = 'http://127.0.0.1:8000/api';
-  static const baseUrlStorage = 'http://127.0.0.1:8000';
+  // static const baseUrl = 'http://127.0.0.1:8000/api';
+  // static const baseUrlStorage = 'http://127.0.0.1:8000';
 
   // Testing lokal dari emulator Android (10.0.2.2 = alias loopback host):
   // static const baseUrl = 'http://10.0.2.2:8000/api';
   // static const baseUrlStorage = 'http://10.0.2.2:8000';
 
-  // Produksi - WAJIB diaktifkan lagi (dan dua baris di atas dikomentari)
+  // Produksi - WAJIB diaktifkan (dan dua baris di atas dikomentari)
   // sebelum deploy/build rilis mana pun.
   // Semua platform memakai HTTPS agar token dan data perjalanan tidak
   // dikirim melalui koneksi HTTP yang tidak terenkripsi.
-  // static const baseUrl = 'https://cemtrack.id/api';
-  // static const baseUrlStorage = 'https://cemtrack.id';
+  static const baseUrl = 'https://cemtrack.id/api';
+  static const baseUrlStorage = 'https://cemtrack.id';
 
   static const connectionTimeout = Duration(minutes: 1);
   static const receiveTimeout = Duration(minutes: 1);
