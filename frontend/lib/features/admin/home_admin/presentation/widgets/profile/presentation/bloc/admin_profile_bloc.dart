@@ -36,6 +36,10 @@ class AdminProfileBloc extends Bloc<AdminProfileEvent, AdminProfileState> {
               UpdateProfileParam(
                 name: value.name,
                 photo: value.photo,
+                phone: value.phone,
+                dateOfBirth: value.dateOfBirth,
+                gender: value.gender,
+                address: value.address,
               ),
             );
 

@@ -8,6 +8,7 @@ import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
 import 'package:smart_emission_tracker/features/faq/presentation/faq_dialog.dart';
 import 'package:smart_emission_tracker/imports.dart';
+import 'package:smart_emission_tracker/shared/presentation/widgets/language_bottom_sheet.dart';
 
 import '../../bloc/home_admin_bloc.dart';
 import '../../bloc/home_admin_event.dart';
@@ -695,6 +696,14 @@ class _AdminProfileChipState extends State<AdminProfileChip> {
                 onTap: () {
                   close();
                   FaqDialog.show(context);
+                },
+              ),
+              _MenuTile(
+                icon: Icons.language_rounded,
+                label: l10n.settingsLanguage,
+                onTap: () {
+                  close();
+                  LanguageBottomSheet.show(context);
                 },
               ),
               const Divider(height: 18),

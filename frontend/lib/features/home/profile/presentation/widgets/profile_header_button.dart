@@ -10,6 +10,7 @@ import 'package:smart_emission_tracker/features/home/profile/presentation/bloc/p
 import 'package:smart_emission_tracker/features/home/profile/presentation/profile_refresh_controller.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/edit_profile_widget.dart';
 import 'package:smart_emission_tracker/imports.dart';
+import 'package:smart_emission_tracker/shared/presentation/widgets/language_bottom_sheet.dart';
 
 /// Avatar profil di header yang membuka panel dropdown (desktop) / bottom
 /// sheet (mobile) berisi ringkasan akun, pintasan "Lihat Profil"/"Edit
@@ -334,6 +335,14 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
                 onTap: () {
                   close();
                   FaqDialog.show(context);
+                },
+              ),
+              _MenuTile(
+                icon: Icons.language_rounded,
+                label: l10n.settingsLanguage,
+                onTap: () {
+                  close();
+                  LanguageBottomSheet.show(context);
                 },
               ),
               const Divider(height: 18),

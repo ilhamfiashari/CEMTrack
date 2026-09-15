@@ -138,7 +138,9 @@ extension AdminProfileEventPatterns on AdminProfileEvent {
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? getUserData,
-    TResult Function(String name, XFile? photo)? updateProfile,
+    TResult Function(String name, XFile? photo, String? phone,
+            String? dateOfBirth, String? gender, String? address)?
+        updateProfile,
     required TResult orElse(),
   }) {
     final _that = this;
@@ -146,7 +148,8 @@ extension AdminProfileEventPatterns on AdminProfileEvent {
       case _GetUserData() when getUserData != null:
         return getUserData();
       case _UpdateProfile() when updateProfile != null:
-        return updateProfile(_that.name, _that.photo);
+        return updateProfile(_that.name, _that.photo, _that.phone,
+            _that.dateOfBirth, _that.gender, _that.address);
       case _:
         return orElse();
     }
@@ -168,14 +171,17 @@ extension AdminProfileEventPatterns on AdminProfileEvent {
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
     required TResult Function() getUserData,
-    required TResult Function(String name, XFile? photo) updateProfile,
+    required TResult Function(String name, XFile? photo, String? phone,
+            String? dateOfBirth, String? gender, String? address)
+        updateProfile,
   }) {
     final _that = this;
     switch (_that) {
       case _GetUserData():
         return getUserData();
       case _UpdateProfile():
-        return updateProfile(_that.name, _that.photo);
+        return updateProfile(_that.name, _that.photo, _that.phone,
+            _that.dateOfBirth, _that.gender, _that.address);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -196,14 +202,17 @@ extension AdminProfileEventPatterns on AdminProfileEvent {
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? getUserData,
-    TResult? Function(String name, XFile? photo)? updateProfile,
+    TResult? Function(String name, XFile? photo, String? phone,
+            String? dateOfBirth, String? gender, String? address)?
+        updateProfile,
   }) {
     final _that = this;
     switch (_that) {
       case _GetUserData() when getUserData != null:
         return getUserData();
       case _UpdateProfile() when updateProfile != null:
-        return updateProfile(_that.name, _that.photo);
+        return updateProfile(_that.name, _that.photo, _that.phone,
+            _that.dateOfBirth, _that.gender, _that.address);
       case _:
         return null;
     }
@@ -233,10 +242,20 @@ class _GetUserData implements AdminProfileEvent {
 /// @nodoc
 
 class _UpdateProfile implements AdminProfileEvent {
-  const _UpdateProfile({required this.name, this.photo});
+  const _UpdateProfile(
+      {required this.name,
+      this.photo,
+      this.phone,
+      this.dateOfBirth,
+      this.gender,
+      this.address});
 
   final String name;
   final XFile? photo;
+  final String? phone;
+  final String? dateOfBirth;
+  final String? gender;
+  final String? address;
 
   /// Create a copy of AdminProfileEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -251,15 +270,21 @@ class _UpdateProfile implements AdminProfileEvent {
         (other.runtimeType == runtimeType &&
             other is _UpdateProfile &&
             (identical(other.name, name) || other.name == name) &&
-            (identical(other.photo, photo) || other.photo == photo));
+            (identical(other.photo, photo) || other.photo == photo) &&
+            (identical(other.phone, phone) || other.phone == phone) &&
+            (identical(other.dateOfBirth, dateOfBirth) ||
+                other.dateOfBirth == dateOfBirth) &&
+            (identical(other.gender, gender) || other.gender == gender) &&
+            (identical(other.address, address) || other.address == address));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, name, photo);
+  int get hashCode => Object.hash(
+      runtimeType, name, photo, phone, dateOfBirth, gender, address);
 
   @override
   String toString() {
-    return 'AdminProfileEvent.updateProfile(name: $name, photo: $photo)';
+    return 'AdminProfileEvent.updateProfile(name: $name, photo: $photo, phone: $phone, dateOfBirth: $dateOfBirth, gender: $gender, address: $address)';
   }
 }
 
@@ -270,7 +295,13 @@ abstract mixin class _$UpdateProfileCopyWith<$Res>
           _UpdateProfile value, $Res Function(_UpdateProfile) _then) =
       __$UpdateProfileCopyWithImpl;
   @useResult
-  $Res call({String name, XFile? photo});
+  $Res call(
+      {String name,
+      XFile? photo,
+      String? phone,
+      String? dateOfBirth,
+      String? gender,
+      String? address});
 }
 
 /// @nodoc
@@ -287,6 +318,10 @@ class __$UpdateProfileCopyWithImpl<$Res>
   $Res call({
     Object? name = null,
     Object? photo = freezed,
+    Object? phone = freezed,
+    Object? dateOfBirth = freezed,
+    Object? gender = freezed,
+    Object? address = freezed,
   }) {
     return _then(_UpdateProfile(
       name: null == name
@@ -297,6 +332,22 @@ class __$UpdateProfileCopyWithImpl<$Res>
           ? _self.photo
           : photo // ignore: cast_nullable_to_non_nullable
               as XFile?,
+      phone: freezed == phone
+          ? _self.phone
+          : phone // ignore: cast_nullable_to_non_nullable
+              as String?,
+      dateOfBirth: freezed == dateOfBirth
+          ? _self.dateOfBirth
+          : dateOfBirth // ignore: cast_nullable_to_non_nullable
+              as String?,
+      gender: freezed == gender
+          ? _self.gender
+          : gender // ignore: cast_nullable_to_non_nullable
+              as String?,
+      address: freezed == address
+          ? _self.address
+          : address // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
