@@ -221,8 +221,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF9FCFF),
+      backgroundColor:
+          isDark ? const Color(0xFF081426) : const Color(0xFFF9FCFF),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state.user != null) {
@@ -267,30 +270,40 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildDesktopLayout(AuthState state, BoxConstraints constraints) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final horizontalPadding = constraints.maxWidth >= 1440 ? 64.0 : 40.0;
 
     return Stack(
       children: [
         Positioned.fill(
           child: Image.asset(
-            'assets/images/login_eco_city.webp',
+            isDark
+                ? 'assets/images/login_eco_city_dark.webp'
+                : 'assets/images/login_eco_city.webp',
             fit: BoxFit.cover,
             alignment: Alignment.centerRight,
           ),
         ),
-        const Positioned.fill(
+        Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
-                colors: [
-                  Color(0xFFFDFEFF),
-                  Color(0xF7FDFEFF),
-                  Color(0xA8FDFEFF),
-                  Color(0x12FFFFFF),
-                ],
-                stops: [0, .31, .55, .76],
+                colors: isDark
+                    ? const [
+                        Color(0xFF081426),
+                        Color(0xF7081426),
+                        Color(0xB3081426),
+                        Color(0x28081426),
+                      ]
+                    : const [
+                        Color(0xFFFDFEFF),
+                        Color(0xF7FDFEFF),
+                        Color(0xA8FDFEFF),
+                        Color(0x12FFFFFF),
+                      ],
+                stops: const [0, .31, .55, .76],
               ),
             ),
           ),
@@ -311,7 +324,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       const Align(
                         alignment: Alignment.topRight,
-                        child: AuthLanguageButton(),
+                        child: AuthDisplayControls(),
                       ),
                       const SizedBox(height: 20),
                       Row(
@@ -338,6 +351,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildDesktopStory() {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 900),
@@ -359,8 +373,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ],
             ),
-            style: const TextStyle(
-              color: Color(0xFF071B45),
+            style: TextStyle(
+              color: isDark ? const Color(0xFFF4F7FF) : const Color(0xFF071B45),
               fontSize: 54,
               height: 1.12,
               fontWeight: FontWeight.w800,
@@ -372,8 +386,9 @@ class _LoginScreenState extends State<LoginScreen> {
             width: 570,
             child: Text(
               l10n.loginHeroDescription,
-              style: const TextStyle(
-                color: Color(0xFF1A315F),
+              style: TextStyle(
+                color:
+                    isDark ? const Color(0xFFC5D2E8) : const Color(0xFF1A315F),
                 fontSize: 19,
                 height: 1.55,
               ),
@@ -426,6 +441,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildMobileLayout(AuthState state) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Stack(
       children: [
@@ -435,12 +451,14 @@ class _LoginScreenState extends State<LoginScreen> {
           right: 0,
           height: 500,
           child: Image.asset(
-            'assets/images/login_eco_city.webp',
+            isDark
+                ? 'assets/images/login_eco_city_dark.webp'
+                : 'assets/images/login_eco_city.webp',
             fit: BoxFit.cover,
             alignment: const Alignment(.72, -.1),
           ),
         ),
-        const Positioned(
+        Positioned(
           top: 0,
           left: 0,
           right: 0,
@@ -450,17 +468,23 @@ class _LoginScreenState extends State<LoginScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Color(0xF9FFFFFF),
-                  Color(0xA8FFFFFF),
-                  Color(0x16FFFFFF),
-                ],
-                stops: [0, .43, .78],
+                colors: isDark
+                    ? const [
+                        Color(0xF2081426),
+                        Color(0xB0081426),
+                        Color(0x24081426),
+                      ]
+                    : const [
+                        Color(0xF9FFFFFF),
+                        Color(0xA8FFFFFF),
+                        Color(0x16FFFFFF),
+                      ],
+                stops: const [0, .43, .78],
               ),
             ),
           ),
         ),
-        const Positioned(
+        Positioned(
           top: 350,
           left: 0,
           right: 0,
@@ -470,7 +494,9 @@ class _LoginScreenState extends State<LoginScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x00FFFFFF), Color(0xFFF9FCFF)],
+                colors: isDark
+                    ? const [Color(0x00081426), Color(0xFF081426)]
+                    : const [Color(0x00FFFFFF), Color(0xFFF9FCFF)],
               ),
             ),
           ),
@@ -489,7 +515,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         Expanded(child: CemTrackBrand(compact: true)),
                         SizedBox(width: 12),
-                        AuthLanguageButton(compact: true),
+                        AuthDisplayControls(compact: true),
                       ],
                     ),
                     const SizedBox(height: 52),
@@ -497,8 +523,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       padding: const EdgeInsets.only(left: 16),
                       child: Text(
                         l10n.loginMobileHeroLine1,
-                        style: const TextStyle(
-                          color: Color(0xFF078B43),
+                        style: TextStyle(
+                          color: isDark
+                              ? const Color(0xFF63D99A)
+                              : const Color(0xFF078B43),
                           fontSize: 24,
                           height: 1.28,
                           fontWeight: FontWeight.w600,
@@ -511,8 +539,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       padding: const EdgeInsets.only(left: 16),
                       child: Text(
                         l10n.loginMobileHeroLine2,
-                        style: const TextStyle(
-                          color: Color(0xFF112A5A),
+                        style: TextStyle(
+                          color: isDark
+                              ? const Color(0xFFE6ECF8)
+                              : const Color(0xFF112A5A),
                           fontSize: 21,
                           height: 1.45,
                           fontWeight: FontWeight.w500,
@@ -537,6 +567,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildAuthCard(AuthState state, {required bool isMobile}) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -544,14 +575,16 @@ class _LoginScreenState extends State<LoginScreen> {
         vertical: isMobile ? 36 : 42,
       ),
       decoration: BoxDecoration(
-        color: Colors.white.withAlpha(247),
+        color: isDark ? const Color(0xF216263F) : Colors.white.withAlpha(247),
         borderRadius: BorderRadius.circular(isMobile ? 24 : 22),
-        border: Border.all(color: const Color(0xFFE2EBF5)),
-        boxShadow: const [
+        border: Border.all(
+          color: isDark ? const Color(0xFF354965) : const Color(0xFFE2EBF5),
+        ),
+        boxShadow: [
           BoxShadow(
-            color: Color(0x1A3B6E9E),
+            color: isDark ? const Color(0x66000000) : const Color(0x1A3B6E9E),
             blurRadius: 34,
-            offset: Offset(0, 12),
+            offset: const Offset(0, 12),
           ),
         ],
       ),
@@ -564,7 +597,8 @@ class _LoginScreenState extends State<LoginScreen> {
               l10n.loginWelcomeBackTitle,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: const Color(0xFF071B45),
+                color:
+                    isDark ? const Color(0xFFF4F7FF) : const Color(0xFF071B45),
                 fontWeight: FontWeight.w800,
                 fontSize: isMobile ? 28 : 29,
                 letterSpacing: -.5,
@@ -575,7 +609,8 @@ class _LoginScreenState extends State<LoginScreen> {
               l10n.loginWelcomeBackSubtitle,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: const Color(0xFF35466C),
+                color:
+                    isDark ? const Color(0xFFB8C7DE) : const Color(0xFF35466C),
                 fontSize: isMobile ? 15 : 16,
               ),
             ),
@@ -621,7 +656,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   _showPassword
                       ? Icons.visibility_off_outlined
                       : Icons.visibility_outlined,
-                  color: const Color(0xFF40547C),
+                  color: isDark
+                      ? const Color(0xFFAFC0DB)
+                      : const Color(0xFF40547C),
                   size: 22,
                 ),
               ),
@@ -753,8 +790,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   onPressed:
                       state.isLoading ? null : () => _handleGoogleSignIn(),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF0C214C),
-                    side: const BorderSide(color: Color(0xFFCFD9E8)),
+                    foregroundColor: isDark
+                        ? const Color(0xFFE5ECF8)
+                        : const Color(0xFF0C214C),
+                    side: BorderSide(
+                      color: isDark
+                          ? const Color(0xFF4B5E7A)
+                          : const Color(0xFFCFD9E8),
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(13),
                     ),
@@ -785,8 +828,10 @@ class _LoginScreenState extends State<LoginScreen> {
               children: [
                 Text(
                   l10n.loginNoAccountYet,
-                  style: const TextStyle(
-                    color: Color(0xFF35466C),
+                  style: TextStyle(
+                    color: isDark
+                        ? const Color(0xFFB8C7DE)
+                        : const Color(0xFF35466C),
                     fontSize: 14,
                   ),
                 ),
@@ -856,38 +901,44 @@ class _LoginTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const borderColor = Color(0xFFCFD9E8);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final borderColor =
+        isDark ? const Color(0xFF4B5E7A) : const Color(0xFFCFD9E8);
 
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
       obscureText: obscureText,
       validator: validator,
-      style: const TextStyle(
-        color: Color(0xFF0C214C),
+      style: TextStyle(
+        color: isDark ? const Color(0xFFF1F5FC) : const Color(0xFF0C214C),
         fontSize: 15,
         fontWeight: FontWeight.w500,
       ),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(
-          color: Color(0xFF8B99B5),
+        hintStyle: TextStyle(
+          color: isDark ? const Color(0xFF8FA2BF) : const Color(0xFF8B99B5),
           fontSize: 15,
           fontWeight: FontWeight.w400,
         ),
-        prefixIcon: Icon(icon, color: const Color(0xFF40547C), size: 22),
+        prefixIcon: Icon(
+          icon,
+          color: isDark ? const Color(0xFFAFC0DB) : const Color(0xFF40547C),
+          size: 22,
+        ),
         suffixIcon: suffix,
         filled: true,
-        fillColor: const Color(0xFCFFFFFF),
+        fillColor: isDark ? const Color(0xFF0E1C31) : const Color(0xFCFFFFFF),
         contentPadding:
             const EdgeInsets.symmetric(vertical: 19, horizontal: 18),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
-          borderSide: const BorderSide(color: borderColor),
+          borderSide: BorderSide(color: borderColor),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
-          borderSide: const BorderSide(color: borderColor),
+          borderSide: BorderSide(color: borderColor),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
@@ -908,11 +959,12 @@ class _EcoBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
       decoration: BoxDecoration(
-        color: const Color(0xFFDFF8ED),
+        color: isDark ? const Color(0xFF143B36) : const Color(0xFFDFF8ED),
         borderRadius: BorderRadius.circular(30),
       ),
       child: Row(
@@ -922,8 +974,8 @@ class _EcoBadge extends StatelessWidget {
           const SizedBox(width: 10),
           Text(
             l10n.loginEcoBadgeText,
-            style: const TextStyle(
-              color: Color(0xFF078B43),
+            style: TextStyle(
+              color: isDark ? const Color(0xFF68DEA1) : const Color(0xFF078B43),
               fontSize: 14,
               fontWeight: FontWeight.w500,
             ),
@@ -951,21 +1003,26 @@ class _FeatureItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           width: 64,
           height: 64,
-          decoration: BoxDecoration(color: background, shape: BoxShape.circle),
+          decoration: BoxDecoration(
+            color: isDark ? color.withAlpha(38) : background,
+            shape: BoxShape.circle,
+          ),
           child: Icon(icon, color: color, size: 34),
         ),
         const SizedBox(height: 10),
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Color(0xFF071B45),
+          style: TextStyle(
+            color: isDark ? const Color(0xFFF0F4FC) : const Color(0xFF071B45),
             fontSize: 14,
             fontWeight: FontWeight.w700,
           ),
@@ -974,7 +1031,10 @@ class _FeatureItem extends StatelessWidget {
         Text(
           subtitle,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Color(0xFF53668F), fontSize: 12),
+          style: TextStyle(
+            color: isDark ? const Color(0xFFAFC0DB) : const Color(0xFF53668F),
+            fontSize: 12,
+          ),
         ),
       ],
     );
@@ -987,14 +1047,17 @@ class _MobileFeatureBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
       decoration: BoxDecoration(
-        color: const Color(0xF2FFFFFF),
+        color: isDark ? const Color(0xEB16263F) : const Color(0xF2FFFFFF),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFDDEAF7)),
+        border: Border.all(
+          color: isDark ? const Color(0xFF354965) : const Color(0xFFDDEAF7),
+        ),
       ),
       child: Row(
         children: [
@@ -1041,14 +1104,17 @@ class _StatsBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       constraints: const BoxConstraints(maxWidth: 780),
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
       decoration: BoxDecoration(
-        color: const Color(0xEFFFFFFF),
+        color: isDark ? const Color(0xEB16263F) : const Color(0xEFFFFFFF),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFDCE8F4)),
+        border: Border.all(
+          color: isDark ? const Color(0xFF354965) : const Color(0xFFDCE8F4),
+        ),
       ),
       child: Row(
         children: [
@@ -1086,9 +1152,12 @@ class _StatDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return SizedBox(
       height: 44,
-      child: VerticalDivider(color: Color(0xFFD2DEEB)),
+      child: VerticalDivider(
+        color: isDark ? const Color(0xFF40516D) : const Color(0xFFD2DEEB),
+      ),
     );
   }
 }
@@ -1102,6 +1171,8 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -1114,8 +1185,10 @@ class _Stat extends StatelessWidget {
             children: [
               Text(
                 value,
-                style: const TextStyle(
-                  color: Color(0xFF071B45),
+                style: TextStyle(
+                  color: isDark
+                      ? const Color(0xFFF0F4FC)
+                      : const Color(0xFF071B45),
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
                 ),
@@ -1123,8 +1196,12 @@ class _Stat extends StatelessWidget {
               Text(
                 label,
                 overflow: TextOverflow.ellipsis,
-                style:
-                    const TextStyle(color: Color(0xFF566A93), fontSize: 10.5),
+                style: TextStyle(
+                  color: isDark
+                      ? const Color(0xFFAFC0DB)
+                      : const Color(0xFF566A93),
+                  fontSize: 10.5,
+                ),
               ),
             ],
           ),
@@ -1141,21 +1218,31 @@ class _LoginDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       children: [
-        const Expanded(child: Divider(color: Color(0xFFD7DFEA))),
+        Expanded(
+          child: Divider(
+            color: isDark ? const Color(0xFF40516D) : const Color(0xFFD7DFEA),
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15),
           child: Text(
             text,
-            style: const TextStyle(
-              color: Color(0xFF425477),
+            style: TextStyle(
+              color: isDark ? const Color(0xFFAFC0DB) : const Color(0xFF425477),
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
           ),
         ),
-        const Expanded(child: Divider(color: Color(0xFFD7DFEA))),
+        Expanded(
+          child: Divider(
+            color: isDark ? const Color(0xFF40516D) : const Color(0xFFD7DFEA),
+          ),
+        ),
       ],
     );
   }
@@ -1167,6 +1254,7 @@ class _Quote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -1184,8 +1272,8 @@ class _Quote extends StatelessWidget {
         Flexible(
           child: Text(
             '“${l10n.loginQuoteText}”',
-            style: const TextStyle(
-              color: Color(0xFF17325F),
+            style: TextStyle(
+              color: isDark ? const Color(0xFFC5D2E8) : const Color(0xFF17325F),
               fontSize: 14,
               height: 1.35,
               fontWeight: FontWeight.w500,

@@ -33,7 +33,11 @@ void main() {
     unregisterThemeCubit();
   });
 
-  Future<void> pumpScreen(WidgetTester tester, Size size) async {
+  Future<void> pumpScreen(
+    WidgetTester tester,
+    Size size, {
+    bool dark = false,
+  }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -41,6 +45,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData.light(),
+        darkTheme: ThemeData.dark(),
+        themeMode: dark ? ThemeMode.dark : ThemeMode.light,
         locale: const Locale('id'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -64,6 +71,7 @@ void main() {
     expect(find.text('Verifikasi OTP'), findsOneWidget);
     expect(find.text('Kirim kode OTP'), findsOneWidget);
     expect(find.byType(SingleChildScrollView), findsNothing);
+    expect(find.byKey(const ValueKey('auth-theme-button')), findsOneWidget);
 
     for (final step in ['1', '2', '3']) {
       final circleCenter = tester.getCenter(
@@ -91,6 +99,23 @@ void main() {
     expect(find.text('Lupa Password'), findsOneWidget);
     expect(find.text('Email'), findsNWidgets(2));
     expect(find.text('Kembali ke login'), findsOneWidget);
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('dark mode memakai ilustrasi reset malam', (tester) async {
+    await pumpScreen(tester, const Size(390, 844), dark: true);
+
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/images/forgot_password_hero_dark.webp',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('auth-theme-button')), findsOneWidget);
     expectNoOverflow(tester);
   });
 }

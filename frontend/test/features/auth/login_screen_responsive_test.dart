@@ -33,7 +33,11 @@ void main() {
     unregisterThemeCubit();
   });
 
-  Future<void> pumpLogin(WidgetTester tester, Size size) async {
+  Future<void> pumpLogin(
+    WidgetTester tester,
+    Size size, {
+    bool dark = false,
+  }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -41,6 +45,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData.light(),
+        darkTheme: ThemeData.dark(),
+        themeMode: dark ? ThemeMode.dark : ThemeMode.light,
         locale: const Locale('id'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -62,6 +69,7 @@ void main() {
     expect(find.text('Pantau Perjalanan,\nKurangi Emisi'), findsOneWidget);
     expect(find.text('Selamat Datang Kembali'), findsOneWidget);
     expect(find.text('12.450+'), findsOneWidget);
+    expect(find.byKey(const ValueKey('auth-theme-button')), findsOneWidget);
     expectNoOverflow(tester);
   });
 
@@ -76,5 +84,29 @@ void main() {
     expect(find.text('Selamat Datang Kembali'), findsOneWidget);
     expect(find.text('Ukur Emisi'), findsOneWidget);
     expectNoOverflow(tester);
+  });
+
+  testWidgets('dark mode memakai hero malam dan membuka pengaturan tampilan',
+      (tester) async {
+    await pumpLogin(tester, const Size(390, 844), dark: true);
+
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/images/login_eco_city_dark.webp',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('auth-theme-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mode Tampilan'), findsOneWidget);
+    expect(find.text('Terang'), findsOneWidget);
+    expect(find.text('Gelap'), findsOneWidget);
+    expect(find.text('Ikuti Sistem'), findsOneWidget);
   });
 }

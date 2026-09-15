@@ -61,8 +61,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF7FBFF),
+      backgroundColor:
+          isDark ? const Color(0xFF081426) : const Color(0xFFF7FBFF),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state.user != null) {
@@ -98,13 +101,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Widget _buildDesktop(AuthState state, BoxConstraints constraints) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final compact = constraints.maxHeight < 960;
 
     return Stack(
       children: [
         Positioned.fill(
           child: Image.asset(
-            'assets/images/login_eco_city.webp',
+            isDark
+                ? 'assets/images/login_eco_city_dark.webp'
+                : 'assets/images/login_eco_city.webp',
             fit: BoxFit.cover,
             alignment: Alignment.centerRight,
           ),
@@ -149,6 +155,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Widget _buildMobile(AuthState state) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Stack(
       children: [
         Positioned(
@@ -157,12 +165,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
           right: 0,
           height: 430,
           child: Image.asset(
-            'assets/images/login_eco_city.webp',
+            isDark
+                ? 'assets/images/login_eco_city_dark.webp'
+                : 'assets/images/login_eco_city.webp',
             fit: BoxFit.cover,
             alignment: const Alignment(.7, -.25),
           ),
         ),
-        const Positioned(
+        Positioned(
           top: 0,
           left: 0,
           right: 0,
@@ -172,11 +182,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFAFFFFFF),
-                  Color(0xC7FFFFFF),
-                  Color(0x45FFFFFF),
-                ],
+                colors: isDark
+                    ? const [
+                        Color(0xF2081426),
+                        Color(0xC7081426),
+                        Color(0x4D081426),
+                      ]
+                    : const [
+                        Color(0xFAFFFFFF),
+                        Color(0xC7FFFFFF),
+                        Color(0x45FFFFFF),
+                      ],
               ),
             ),
           ),
@@ -195,7 +211,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       children: [
                         Expanded(child: CemTrackBrand(compact: true)),
                         SizedBox(width: 12),
-                        AuthLanguageButton(compact: true),
+                        AuthDisplayControls(compact: true),
                       ],
                     ),
                     const SizedBox(height: 34),
@@ -337,18 +353,27 @@ class _RegisterDesktopOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const DecoratedBox(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
-          colors: [
-            Color(0xFFFBFDFE),
-            Color(0xF8FBFDFE),
-            Color(0xCFF4FAFF),
-            Color(0x39FFFFFF),
-          ],
-          stops: [0, .38, .58, .82],
+          colors: isDark
+              ? const [
+                  Color(0xFF081426),
+                  Color(0xF7081426),
+                  Color(0xD10B1B31),
+                  Color(0x3D081426),
+                ]
+              : const [
+                  Color(0xFFFBFDFE),
+                  Color(0xF8FBFDFE),
+                  Color(0xCFF4FAFF),
+                  Color(0x39FFFFFF),
+                ],
+          stops: const [0, .38, .58, .82],
         ),
       ),
     );
@@ -369,7 +394,7 @@ class _RegisterHeader extends StatelessWidget {
         const SizedBox(width: 16),
         AuthTagline(label: l10n.registerHeaderTagline),
         const SizedBox(width: 12),
-        const AuthLanguageButton(),
+        const AuthDisplayControls(),
       ],
     );
   }
@@ -384,6 +409,7 @@ class _RegisterStory extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final titleSize = mobile ? 30.0 : (compact ? 36.0 : 43.0);
     if (mobile) {
       return Column(
@@ -402,7 +428,7 @@ class _RegisterStory extends StatelessWidget {
               ],
             ),
             style: TextStyle(
-              color: const Color(0xFF081C43),
+              color: isDark ? const Color(0xFFF4F7FF) : const Color(0xFF081C43),
               fontSize: titleSize,
               height: 1.15,
               fontWeight: FontWeight.w800,
@@ -412,8 +438,8 @@ class _RegisterStory extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             l10n.registerMobileSubtitle,
-            style: const TextStyle(
-              color: Color(0xFF506281),
+            style: TextStyle(
+              color: isDark ? const Color(0xFFC0CEE3) : const Color(0xFF506281),
               fontSize: 14,
               height: 1.45,
             ),
@@ -439,7 +465,7 @@ class _RegisterStory extends StatelessWidget {
             ],
           ),
           style: TextStyle(
-            color: const Color(0xFF081C43),
+            color: isDark ? const Color(0xFFF4F7FF) : const Color(0xFF081C43),
             fontSize: titleSize,
             height: 1.16,
             fontWeight: FontWeight.w800,
@@ -452,7 +478,7 @@ class _RegisterStory extends StatelessWidget {
           child: Text(
             l10n.registerDesktopSubtitle,
             style: TextStyle(
-              color: const Color(0xFF526482),
+              color: isDark ? const Color(0xFFC0CEE3) : const Color(0xFF526482),
               fontSize: compact ? 14 : 17,
               height: 1.5,
             ),
@@ -496,11 +522,12 @@ class _TogetherBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFE5F8EC),
+        color: isDark ? const Color(0xFF143B36) : const Color(0xFFE5F8EC),
         borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
@@ -510,8 +537,8 @@ class _TogetherBadge extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             l10n.registerTogetherBadge,
-            style: const TextStyle(
-              color: Color(0xFF319B55),
+            style: TextStyle(
+              color: isDark ? const Color(0xFF68DEA1) : const Color(0xFF319B55),
               fontSize: 13,
               fontWeight: FontWeight.w700,
             ),
@@ -541,12 +568,17 @@ class _StoryFeature extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       children: [
         Container(
           width: compact ? 54 : 64,
           height: compact ? 54 : 64,
-          decoration: BoxDecoration(color: background, shape: BoxShape.circle),
+          decoration: BoxDecoration(
+            color: isDark ? color.withAlpha(38) : background,
+            shape: BoxShape.circle,
+          ),
           child: Icon(icon, color: color, size: compact ? 29 : 35),
         ),
         const SizedBox(width: 18),
@@ -557,7 +589,9 @@ class _StoryFeature extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
-                  color: const Color(0xFF0A2148),
+                  color: isDark
+                      ? const Color(0xFFF0F4FC)
+                      : const Color(0xFF0A2148),
                   fontSize: compact ? 14 : 16,
                   fontWeight: FontWeight.w800,
                 ),
@@ -566,7 +600,9 @@ class _StoryFeature extends StatelessWidget {
               Text(
                 subtitle,
                 style: TextStyle(
-                  color: const Color(0xFF566987),
+                  color: isDark
+                      ? const Color(0xFFAFC0DB)
+                      : const Color(0xFF566987),
                   fontSize: compact ? 11.5 : 13,
                   height: 1.4,
                 ),
@@ -619,6 +655,7 @@ class _RegisterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final fieldGap = compact ? 7.0 : 11.0;
     return Container(
       width: double.infinity,
@@ -627,14 +664,16 @@ class _RegisterCard extends StatelessWidget {
         vertical: mobile ? 30 : (compact ? 18 : 26),
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFAFFFFFF),
+        color: isDark ? const Color(0xF216263F) : const Color(0xFAFFFFFF),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFDDE7F0)),
-        boxShadow: const [
+        border: Border.all(
+          color: isDark ? const Color(0xFF354965) : const Color(0xFFDDE7F0),
+        ),
+        boxShadow: [
           BoxShadow(
-            color: Color(0x1A294F75),
+            color: isDark ? const Color(0x66000000) : const Color(0x1A294F75),
             blurRadius: 35,
-            offset: Offset(0, 12),
+            offset: const Offset(0, 12),
           ),
         ],
       ),
@@ -650,7 +689,8 @@ class _RegisterCard extends StatelessWidget {
             Text(
               l10n.registerCardTitle,
               style: TextStyle(
-                color: const Color(0xFF091A3A),
+                color:
+                    isDark ? const Color(0xFFF4F7FF) : const Color(0xFF091A3A),
                 fontSize: mobile ? 29 : (compact ? 27 : 31),
                 fontWeight: FontWeight.w800,
                 letterSpacing: -.5,
@@ -661,7 +701,8 @@ class _RegisterCard extends StatelessWidget {
               l10n.registerCardSubtitle,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: const Color(0xFF64728A),
+                color:
+                    isDark ? const Color(0xFFB8C7DE) : const Color(0xFF64728A),
                 fontSize: compact ? 11.5 : 13,
                 height: 1.35,
               ),
@@ -754,8 +795,14 @@ class _RegisterCard extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: state.isLoading ? null : onGoogle,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF203451),
-                    side: const BorderSide(color: Color(0xFFD0D9E5)),
+                    foregroundColor: isDark
+                        ? const Color(0xFFE5ECF8)
+                        : const Color(0xFF203451),
+                    side: BorderSide(
+                      color: isDark
+                          ? const Color(0xFF4B5E7A)
+                          : const Color(0xFFD0D9E5),
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(11),
                     ),
@@ -786,8 +833,12 @@ class _RegisterCard extends StatelessWidget {
               children: [
                 Text(
                   l10n.registerAlreadyHaveAccount,
-                  style:
-                      const TextStyle(color: Color(0xFF6B7890), fontSize: 13),
+                  style: TextStyle(
+                    color: isDark
+                        ? const Color(0xFFB8C7DE)
+                        : const Color(0xFF6B7890),
+                    fontSize: 13,
+                  ),
                 ),
                 InkWell(
                   onTap: onLogin,
@@ -893,7 +944,9 @@ class _RegisterField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const borderColor = Color(0xFFCBD5E1);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final borderColor =
+        isDark ? const Color(0xFF4B5E7A) : const Color(0xFFCBD5E1);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -901,7 +954,7 @@ class _RegisterField extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            color: const Color(0xFF17263F),
+            color: isDark ? const Color(0xFFE6ECF8) : const Color(0xFF17263F),
             fontSize: compact ? 11.5 : 12.5,
             fontWeight: FontWeight.w700,
           ),
@@ -912,18 +965,25 @@ class _RegisterField extends StatelessWidget {
           keyboardType: keyboardType,
           obscureText: obscureText,
           validator: validator,
-          style: const TextStyle(
-            color: Color(0xFF12264A),
+          style: TextStyle(
+            color: isDark ? const Color(0xFFF1F5FC) : const Color(0xFF12264A),
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: Color(0xFF95A1B5), fontSize: 13),
-            prefixIcon: Icon(icon, color: const Color(0xFF405779), size: 21),
+            hintStyle: TextStyle(
+              color: isDark ? const Color(0xFF8FA2BF) : const Color(0xFF95A1B5),
+              fontSize: 13,
+            ),
+            prefixIcon: Icon(
+              icon,
+              color: isDark ? const Color(0xFFAFC0DB) : const Color(0xFF405779),
+              size: 21,
+            ),
             suffixIcon: suffix,
             filled: true,
-            fillColor: Colors.white,
+            fillColor: isDark ? const Color(0xFF0E1C31) : Colors.white,
             isDense: true,
             contentPadding: EdgeInsets.symmetric(
               horizontal: 15,
@@ -956,13 +1016,14 @@ class _VisibilityButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return IconButton(
       tooltip: visible ? l10n.authHidePassword : l10n.authShowPassword,
       onPressed: onPressed,
       icon: Icon(
         visible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-        color: const Color(0xFF526683),
+        color: isDark ? const Color(0xFFAFC0DB) : const Color(0xFF526683),
         size: 21,
       ),
     );
@@ -1046,21 +1107,31 @@ class _RegisterDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       children: [
-        const Expanded(child: Divider(color: Color(0xFFD5DEE9))),
+        Expanded(
+          child: Divider(
+            color: isDark ? const Color(0xFF40516D) : const Color(0xFFD5DEE9),
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 13),
           child: Text(
             text,
-            style: const TextStyle(
-              color: Color(0xFF66758D),
+            style: TextStyle(
+              color: isDark ? const Color(0xFFAFC0DB) : const Color(0xFF66758D),
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
             ),
           ),
         ),
-        const Expanded(child: Divider(color: Color(0xFFD5DEE9))),
+        Expanded(
+          child: Divider(
+            color: isDark ? const Color(0xFF40516D) : const Color(0xFFD5DEE9),
+          ),
+        ),
       ],
     );
   }

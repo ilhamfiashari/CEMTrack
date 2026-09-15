@@ -13,6 +13,7 @@ class CemTrackBrand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final logoSize = compact ? 58.0 : 78.0;
     final wordmark = Row(
       mainAxisSize: MainAxisSize.min,
@@ -24,15 +25,19 @@ class CemTrackBrand extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text.rich(
-              const TextSpan(
+              TextSpan(
                 children: [
-                  TextSpan(
+                  const TextSpan(
                     text: 'CEM',
                     style: TextStyle(color: Color(0xFF24A51F)),
                   ),
                   TextSpan(
                     text: 'Track',
-                    style: TextStyle(color: Color(0xFF071B45)),
+                    style: TextStyle(
+                      color: isDark
+                          ? const Color(0xFFF2F6FF)
+                          : const Color(0xFF071B45),
+                    ),
                   ),
                 ],
               ),
@@ -55,7 +60,9 @@ class CemTrackBrand extends StatelessWidget {
                 Text(
                   'Carbon Emission Track',
                   style: TextStyle(
-                    color: const Color(0xFF17325F),
+                    color: isDark
+                        ? const Color(0xFFC5D2E8)
+                        : const Color(0xFF17325F),
                     fontSize: compact ? 10 : 11.5,
                     fontWeight: FontWeight.w500,
                   ),
@@ -91,23 +98,41 @@ class CemTrackLogoMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return AnimatedContainer(
       key: const ValueKey('cemtrack-logo-safe-area'),
       width: size,
       height: size,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          size * .01,
-          size * .01,
-          size * .01,
-          size * .02,
-        ),
-        child: Image.asset(
-          'assets/images/new_logo_safe.png',
-          key: const ValueKey('cemtrack-logo-image'),
-          fit: BoxFit.contain,
-          filterQuality: FilterQuality.high,
-        ),
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
+      padding: isDark
+          ? EdgeInsets.all(size * .055)
+          : EdgeInsets.fromLTRB(
+              size * .01,
+              size * .01,
+              size * .01,
+              size * .02,
+            ),
+      decoration: isDark
+          ? BoxDecoration(
+              color: const Color(0xFFF8FBFF),
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0xFFB8E4D1)),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x52000000),
+                  blurRadius: 14,
+                  offset: Offset(0, 5),
+                ),
+              ],
+            )
+          : null,
+      child: Image.asset(
+        'assets/images/new_logo_safe.png',
+        key: const ValueKey('cemtrack-logo-image'),
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
       ),
     );
   }
@@ -121,17 +146,21 @@ class AuthTagline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xF2FFFFFF),
+        color: isDark ? const Color(0xEB16263F) : const Color(0xF2FFFFFF),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFDDE9E3)),
-        boxShadow: const [
+        border: Border.all(
+          color: isDark ? const Color(0xFF40516D) : const Color(0xFFDDE9E3),
+        ),
+        boxShadow: [
           BoxShadow(
-            color: Color(0x16304E65),
+            color: isDark ? const Color(0x42000000) : const Color(0x16304E65),
             blurRadius: 14,
-            offset: Offset(0, 4),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -142,8 +171,8 @@ class AuthTagline extends StatelessWidget {
           const SizedBox(width: 9),
           Text(
             label,
-            style: const TextStyle(
-              color: Color(0xFF3C4E6D),
+            style: TextStyle(
+              color: isDark ? const Color(0xFFD3DDF0) : const Color(0xFF3C4E6D),
               fontSize: 14,
               fontWeight: FontWeight.w700,
             ),

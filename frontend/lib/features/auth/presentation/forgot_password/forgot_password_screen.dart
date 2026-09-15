@@ -25,8 +25,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF7FBFF),
+      backgroundColor:
+          isDark ? const Color(0xFF081426) : const Color(0xFFF7FBFF),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state.requestOtpSuccess) {
@@ -111,6 +114,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   Widget _buildMobile(AuthState state) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Stack(
       children: [
@@ -129,7 +133,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       children: [
                         Expanded(child: CemTrackBrand(compact: true)),
                         SizedBox(width: 12),
-                        AuthLanguageButton(compact: true),
+                        AuthDisplayControls(compact: true),
                       ],
                     ),
                     const SizedBox(height: 28),
@@ -143,8 +147,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           ),
                         ],
                       ),
-                      style: const TextStyle(
-                        color: Color(0xFF09234D),
+                      style: TextStyle(
+                        color: isDark
+                            ? const Color(0xFFF4F7FF)
+                            : const Color(0xFF09234D),
                         fontSize: 30,
                         height: 1.14,
                         fontWeight: FontWeight.w800,
@@ -154,15 +160,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     const SizedBox(height: 8),
                     Text(
                       l10n.forgotPasswordSubtitleMobile,
-                      style: const TextStyle(
-                        color: Color(0xFF53647E),
+                      style: TextStyle(
+                        color: isDark
+                            ? const Color(0xFFC0CEE3)
+                            : const Color(0xFF53647E),
                         fontSize: 14,
                         height: 1.45,
                       ),
                     ),
                     Center(
                       child: Image.asset(
-                        'assets/images/forgot_password_hero.webp',
+                        isDark
+                            ? 'assets/images/forgot_password_hero_dark.webp'
+                            : 'assets/images/forgot_password_hero.webp',
                         height: 205,
                         fit: BoxFit.contain,
                         filterQuality: FilterQuality.high,
@@ -211,7 +221,7 @@ class _AuthHeader extends StatelessWidget {
         const SizedBox(width: 16),
         AuthTagline(label: l10n.forgotPasswordHeaderTagline),
         const SizedBox(width: 12),
-        const AuthLanguageButton(),
+        const AuthDisplayControls(),
       ],
     );
   }
@@ -222,21 +232,29 @@ class _ForgotPasswordBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Stack(
       children: [
-        const DecoratedBox(
+        DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFFFFFFFF),
-                Color(0xFFF2F9FF),
-                Color(0xFFF7FFF9),
-              ],
+              colors: isDark
+                  ? const [
+                      Color(0xFF081426),
+                      Color(0xFF0C1B31),
+                      Color(0xFF0C241F),
+                    ]
+                  : const [
+                      Color(0xFFFFFFFF),
+                      Color(0xFFF2F9FF),
+                      Color(0xFFF7FFF9),
+                    ],
             ),
           ),
-          child: SizedBox.expand(),
+          child: const SizedBox.expand(),
         ),
         Positioned(
           right: -110,
@@ -244,22 +262,22 @@ class _ForgotPasswordBackground extends StatelessWidget {
           child: Container(
             width: 260,
             height: 420,
-            decoration: const BoxDecoration(
-              color: Color(0x1838C878),
-              borderRadius: BorderRadius.only(
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0x2638C878) : const Color(0x1838C878),
+              borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(220),
                 bottomLeft: Radius.circular(220),
               ),
             ),
           ),
         ),
-        const Positioned(
+        Positioned(
           right: 18,
           bottom: 10,
           child: Icon(
             Icons.eco_rounded,
             size: 180,
-            color: Color(0x1749B84B),
+            color: isDark ? const Color(0x2249B84B) : const Color(0x1749B84B),
           ),
         ),
         Positioned(
@@ -268,9 +286,9 @@ class _ForgotPasswordBackground extends StatelessWidget {
           child: Container(
             width: 720,
             height: 310,
-            decoration: const BoxDecoration(
-              color: Color(0x1752C97C),
-              borderRadius: BorderRadius.all(Radius.elliptical(450, 180)),
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0x2252C97C) : const Color(0x1752C97C),
+              borderRadius: const BorderRadius.all(Radius.elliptical(450, 180)),
             ),
           ),
         ),
@@ -287,6 +305,7 @@ class _ForgotPasswordStory extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -303,7 +322,7 @@ class _ForgotPasswordStory extends StatelessWidget {
             ],
           ),
           style: TextStyle(
-            color: const Color(0xFF09234D),
+            color: isDark ? const Color(0xFFF4F7FF) : const Color(0xFF09234D),
             fontSize: compactHeight ? 34 : 42,
             height: 1.16,
             fontWeight: FontWeight.w800,
@@ -316,7 +335,7 @@ class _ForgotPasswordStory extends StatelessWidget {
           child: Text(
             l10n.forgotPasswordDesktopSubtitle,
             style: TextStyle(
-              color: const Color(0xFF53647E),
+              color: isDark ? const Color(0xFFC0CEE3) : const Color(0xFF53647E),
               fontSize: compactHeight ? 14 : 17,
               height: 1.5,
             ),
@@ -325,7 +344,9 @@ class _ForgotPasswordStory extends StatelessWidget {
         SizedBox(height: compactHeight ? 0 : 4),
         Center(
           child: Image.asset(
-            'assets/images/forgot_password_hero.webp',
+            isDark
+                ? 'assets/images/forgot_password_hero_dark.webp'
+                : 'assets/images/forgot_password_hero.webp',
             width: 650,
             height: compactHeight ? 250 : 330,
             fit: BoxFit.contain,
@@ -352,7 +373,9 @@ class _ForgotPasswordStory extends StatelessWidget {
                 child: Text(
                   l10n.forgotPasswordQuote,
                   style: TextStyle(
-                    color: const Color(0xFF63728B),
+                    color: isDark
+                        ? const Color(0xFFB7C5DA)
+                        : const Color(0xFF63728B),
                     fontSize: compactHeight ? 12 : 14,
                     height: 1.45,
                     fontStyle: FontStyle.italic,
@@ -390,6 +413,7 @@ class _ForgotPasswordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       width: double.infinity,
@@ -398,14 +422,16 @@ class _ForgotPasswordCard extends StatelessWidget {
         vertical: isMobile ? 30 : (compactHeight ? 20 : 30),
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFAFFFFFF),
+        color: isDark ? const Color(0xF216263F) : const Color(0xFAFFFFFF),
         borderRadius: BorderRadius.circular(isMobile ? 24 : 22),
-        border: Border.all(color: const Color(0xFFDDE7F0)),
-        boxShadow: const [
+        border: Border.all(
+          color: isDark ? const Color(0xFF354965) : const Color(0xFFDDE7F0),
+        ),
+        boxShadow: [
           BoxShadow(
-            color: Color(0x18365375),
+            color: isDark ? const Color(0x66000000) : const Color(0x18365375),
             blurRadius: 34,
-            offset: Offset(0, 12),
+            offset: const Offset(0, 12),
           ),
         ],
       ),
@@ -422,7 +448,8 @@ class _ForgotPasswordCard extends StatelessWidget {
               l10n.forgotPasswordTitle,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: const Color(0xFF0A1833),
+                color:
+                    isDark ? const Color(0xFFF4F7FF) : const Color(0xFF0A1833),
                 fontSize: isMobile ? 30 : (compactHeight ? 30 : 34),
                 fontWeight: FontWeight.w800,
                 letterSpacing: -.6,
@@ -432,8 +459,9 @@ class _ForgotPasswordCard extends StatelessWidget {
             Text(
               l10n.forgotPasswordCardSubtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Color(0xFF637088),
+              style: TextStyle(
+                color:
+                    isDark ? const Color(0xFFB8C7DE) : const Color(0xFF637088),
                 fontSize: 14,
                 height: 1.45,
               ),
@@ -445,8 +473,10 @@ class _ForgotPasswordCard extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text(
                 l10n.authEmailLabel,
-                style: const TextStyle(
-                  color: Color(0xFF1A2944),
+                style: TextStyle(
+                  color: isDark
+                      ? const Color(0xFFE6ECF8)
+                      : const Color(0xFF1A2944),
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
@@ -460,30 +490,39 @@ class _ForgotPasswordCard extends StatelessWidget {
               autofillHints: const [AutofillHints.email],
               onFieldSubmitted: state.isLoading ? null : (_) => onSubmit(),
               validator: (value) => _validateEmail(value, l10n),
-              style: const TextStyle(
-                color: Color(0xFF10254A),
+              style: TextStyle(
+                color:
+                    isDark ? const Color(0xFFF1F5FC) : const Color(0xFF10254A),
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
               ),
               decoration: InputDecoration(
                 hintText: l10n.authEmailHint,
-                hintStyle: const TextStyle(
-                  color: Color(0xFF8D9AB0),
+                hintStyle: TextStyle(
+                  color: isDark
+                      ? const Color(0xFF8FA2BF)
+                      : const Color(0xFF8D9AB0),
                   fontSize: 14,
                 ),
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.email_outlined,
-                  color: Color(0xFF354C72),
+                  color: isDark
+                      ? const Color(0xFFAFC0DB)
+                      : const Color(0xFF354C72),
                   size: 23,
                 ),
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: isDark ? const Color(0xFF0E1C31) : Colors.white,
                 contentPadding: EdgeInsets.symmetric(
                   horizontal: 18,
                   vertical: compactHeight ? 14 : 18,
                 ),
-                border: _fieldBorder(const Color(0xFFC9D3DF)),
-                enabledBorder: _fieldBorder(const Color(0xFFC9D3DF)),
+                border: _fieldBorder(
+                  isDark ? const Color(0xFF4B5E7A) : const Color(0xFFC9D3DF),
+                ),
+                enabledBorder: _fieldBorder(
+                  isDark ? const Color(0xFF4B5E7A) : const Color(0xFFC9D3DF),
+                ),
                 focusedBorder: _fieldBorder(
                   const Color(0xFF4A63EE),
                   width: 1.5,
@@ -501,8 +540,9 @@ class _ForgotPasswordCard extends StatelessWidget {
             Text(
               l10n.forgotPasswordOtpHelperText,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Color(0xFF68758B),
+              style: TextStyle(
+                color:
+                    isDark ? const Color(0xFFAFC0DB) : const Color(0xFF68758B),
                 fontSize: 13,
                 height: 1.45,
               ),
@@ -555,6 +595,7 @@ class _ResetProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -567,7 +608,12 @@ class _ResetProgress extends StatelessWidget {
                 top: 20,
                 left: sideInset,
                 right: sideInset,
-                child: Container(height: 1.5, color: const Color(0xFFD4DCE6)),
+                child: Container(
+                  height: 1.5,
+                  color: isDark
+                      ? const Color(0xFF40516D)
+                      : const Color(0xFFD4DCE6),
+                ),
               ),
               Positioned.fill(
                 child: Row(
@@ -615,6 +661,8 @@ class _StepItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       children: [
         Container(
@@ -623,10 +671,16 @@ class _StepItem extends StatelessWidget {
           height: 42,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: active ? const Color(0xFF159A26) : Colors.white,
+            color: active
+                ? const Color(0xFF159A26)
+                : (isDark ? const Color(0xFF0E1C31) : Colors.white),
             shape: BoxShape.circle,
             border: Border.all(
-              color: active ? const Color(0xFF159A26) : const Color(0xFFD4DCE6),
+              color: active
+                  ? const Color(0xFF159A26)
+                  : (isDark
+                      ? const Color(0xFF4B5E7A)
+                      : const Color(0xFFD4DCE6)),
               width: 1.5,
             ),
             boxShadow: active
@@ -642,7 +696,11 @@ class _StepItem extends StatelessWidget {
           child: Text(
             number,
             style: TextStyle(
-              color: active ? Colors.white : const Color(0xFF758198),
+              color: active
+                  ? Colors.white
+                  : (isDark
+                      ? const Color(0xFFAFC0DB)
+                      : const Color(0xFF758198)),
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
@@ -656,7 +714,9 @@ class _StepItem extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: active ? const Color(0xFF1B2941) : const Color(0xFF768299),
+            color: active
+                ? (isDark ? const Color(0xFFF0F4FC) : const Color(0xFF1B2941))
+                : (isDark ? const Color(0xFF96A8C3) : const Color(0xFF768299)),
             fontSize: 12,
             fontWeight: active ? FontWeight.w700 : FontWeight.w500,
           ),
@@ -744,17 +804,30 @@ class _OrDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       children: [
-        const Expanded(child: Divider(color: Color(0xFFD8E0E9))),
+        Expanded(
+          child: Divider(
+            color: isDark ? const Color(0xFF40516D) : const Color(0xFFD8E0E9),
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Text(
             AppLocalizations.of(context)!.forgotPasswordOrDivider,
-            style: const TextStyle(color: Color(0xFF7A879A), fontSize: 12),
+            style: TextStyle(
+              color: isDark ? const Color(0xFFAFC0DB) : const Color(0xFF7A879A),
+              fontSize: 12,
+            ),
           ),
         ),
-        const Expanded(child: Divider(color: Color(0xFFD8E0E9))),
+        Expanded(
+          child: Divider(
+            color: isDark ? const Color(0xFF40516D) : const Color(0xFFD8E0E9),
+          ),
+        ),
       ],
     );
   }
@@ -768,12 +841,13 @@ class _EmailInfoBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(compact ? 11 : 15),
       decoration: BoxDecoration(
-        color: const Color(0xFFEAF8F2),
+        color: isDark ? const Color(0xFF133A36) : const Color(0xFFEAF8F2),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -795,8 +869,10 @@ class _EmailInfoBox extends StatelessWidget {
               children: [
                 Text(
                   l10n.forgotPasswordInfoTitle,
-                  style: const TextStyle(
-                    color: Color(0xFF15813B),
+                  style: TextStyle(
+                    color: isDark
+                        ? const Color(0xFF68DEA1)
+                        : const Color(0xFF15813B),
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     height: 1.35,
@@ -806,8 +882,10 @@ class _EmailInfoBox extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     l10n.forgotPasswordInfoSubtitle,
-                    style: const TextStyle(
-                      color: Color(0xFF66768A),
+                    style: TextStyle(
+                      color: isDark
+                          ? const Color(0xFFB7C5DA)
+                          : const Color(0xFF66768A),
                       fontSize: 11.5,
                       height: 1.35,
                     ),

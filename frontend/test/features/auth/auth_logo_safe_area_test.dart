@@ -27,6 +27,27 @@ void main() {
     expect(safeArea.bottom - image.bottom, greaterThanOrEqualTo(1.5));
   });
 
+  testWidgets('logo mark memakai plate putih berbentuk lingkaran saat gelap',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData.light(),
+        darkTheme: ThemeData.dark(),
+        themeMode: ThemeMode.dark,
+        home: const Center(child: CemTrackLogoMark(size: 80)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final logoPlate = tester.widget<AnimatedContainer>(
+      find.byKey(const ValueKey('cemtrack-logo-safe-area')),
+    );
+    final decoration = logoPlate.decoration! as BoxDecoration;
+
+    expect(decoration.color, const Color(0xFFF8FBFF));
+    expect(decoration.shape, BoxShape.circle);
+  });
+
   testWidgets('logo lengkap tidak memakai crop dan memiliki padding bawah',
       (tester) async {
     await tester.pumpWidget(

@@ -19,6 +19,7 @@ class ThemeModeBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return BlocBuilder<ThemeCubit, ThemeMode>(
+      bloc: sl<ThemeCubit>(),
       builder: (context, currentMode) {
         final isDark = ThemeCubit.isDarkActive;
         final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
@@ -95,7 +96,7 @@ class ThemeModeBottomSheet extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () {
-        context.read<ThemeCubit>().changeTheme(mode);
+        sl<ThemeCubit>().changeTheme(mode);
         context.pop();
       },
       child: Container(

@@ -38,7 +38,11 @@ void main() {
     unregisterThemeCubit();
   });
 
-  Future<void> pumpScreen(WidgetTester tester, Size size) async {
+  Future<void> pumpScreen(
+    WidgetTester tester,
+    Size size, {
+    bool dark = false,
+  }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -46,6 +50,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData.light(),
+        darkTheme: ThemeData.dark(),
+        themeMode: dark ? ThemeMode.dark : ThemeMode.light,
         locale: const Locale('id'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -68,6 +75,7 @@ void main() {
     expect(find.text('Nama Lengkap'), findsOneWidget);
     expect(find.text('Konfirmasi Password'), findsOneWidget);
     expect(find.byType(SingleChildScrollView), findsNothing);
+    expect(find.byKey(const ValueKey('auth-theme-button')), findsOneWidget);
     expectNoOverflow(tester);
   });
 
@@ -87,6 +95,23 @@ void main() {
     expect(find.text('Daftar Akun'), findsOneWidget);
     expect(find.byType(TextFormField), findsNWidgets(5));
     expect(find.text('Daftar dengan Google'), findsOneWidget);
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('dark mode memakai hero kota malam', (tester) async {
+    await pumpScreen(tester, const Size(390, 844), dark: true);
+
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/images/login_eco_city_dark.webp',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('auth-theme-button')), findsOneWidget);
     expectNoOverflow(tester);
   });
 
