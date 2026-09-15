@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#ffffff",
     "theme_color": "#0A369D",
-    "description": "CEMTrack - Carbon Emission Track, pantau emisi kendaraan pintar Anda.",
+    "description": "CEMTrack (Carbon Emission Tracking Application) - pantau emisi kendaraan pintar Anda.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

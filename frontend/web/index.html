@@ -19,7 +19,7 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="CEMTrack - Carbon Emission Track, pantau emisi kendaraan pintar Anda.">
+  <meta name="description" content="CEMTrack (Carbon Emission Tracking Application) - pantau emisi kendaraan pintar Anda.">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -30,10 +30,27 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>CEMTrack</title>
+  <title>CEMTrack (Carbon Emission Tracking Application)</title>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <!--
+    Seluruh UI CEMTrack digambar di <canvas> oleh Flutter (renderer
+    CanvasKit) - artinya TIDAK ADA teks nyata di DOM untuk dibaca crawler
+    mesin pencari. Tanpa fallback ini, satu-satunya node teks yang mungkin
+    ditemukan crawler adalah elemen pengukuran tipografi internal milik
+    engine Flutter sendiri ("flutter typography measurement") - yang
+    beberapa kali muncul salah dijadikan cuplikan hasil pencarian karena
+    itulah satu-satunya teks yang ada di halaman saat crawler mengambil
+    snapshot.
+
+    <noscript> ini murni sebagai sinyal SEO/fallback (hanya tampil kalau
+    JavaScript benar-benar mati) - tidak pernah terlihat pengguna biasa.
+  -->
+  <noscript>
+    <h1>CEMTrack (Carbon Emission Tracking Application)</h1>
+    <p>CEMTrack membantu Anda memantau perjalanan dan mengukur emisi kendaraan secara real-time untuk mendukung transportasi yang lebih ramah lingkungan.</p>
+  </noscript>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
