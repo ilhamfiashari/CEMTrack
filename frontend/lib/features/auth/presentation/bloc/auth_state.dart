@@ -8,6 +8,12 @@ abstract class AuthState with _$AuthState {
   const factory AuthState({
     @Default(false) bool isLoading,
     @Default(false) bool requestOtpSuccess,
+    // Diisi setelah submitOtp() berhasil (kode OTP terverifikasi) - DIPISAH
+    // dari requestOtpSuccess supaya tombol "Kirim ulang OTP" di layar
+    // verifikasi (yang memanggil ULANG event requestOtp) tidak salah
+    // ditangkap sebagai "OTP sudah diverifikasi" lalu memaksa pindah ke
+    // layar password baru sebelum pengguna benar-benar submit OTP.
+    @Default(false) bool otpVerifiedSuccess,
     @Default(false) bool changePasswordSuccess,
     @Default(false) bool passwordUpdateSuccess,
     String? errorMessage,

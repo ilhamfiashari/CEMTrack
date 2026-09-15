@@ -4646,6 +4646,90 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Jika tidak menerima email, periksa folder spam atau hubungi administrator.'**
   String get forgotPasswordInfoSubtitle;
+
+  /// No description provided for @authOtpTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Verifikasi OTP'**
+  String get authOtpTitle;
+
+  /// No description provided for @authOtpSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kami telah mengirim kode 6 digit ke {email}'**
+  String authOtpSubtitle(String email);
+
+  /// No description provided for @authOtpEmptyError.
+  ///
+  /// In id, this message translates to:
+  /// **'Silakan isi kode OTP'**
+  String get authOtpEmptyError;
+
+  /// No description provided for @authOtpVerifyButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Verifikasi Kode OTP'**
+  String get authOtpVerifyButton;
+
+  /// No description provided for @authOtpResendHelper.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum menerima kodenya?'**
+  String get authOtpResendHelper;
+
+  /// No description provided for @authOtpResendAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim ulang'**
+  String get authOtpResendAction;
+
+  /// No description provided for @authOtpResendSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode OTP dikirim ulang. Cek email Anda.'**
+  String get authOtpResendSuccess;
+
+  /// No description provided for @authNewPasswordTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Atur Password Baru'**
+  String get authNewPasswordTitle;
+
+  /// No description provided for @authNewPasswordSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat password baru yang kuat dan mudah Anda ingat'**
+  String get authNewPasswordSubtitle;
+
+  /// No description provided for @authNewPasswordHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukan password baru'**
+  String get authNewPasswordHint;
+
+  /// No description provided for @authConfirmPasswordHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi password baru Anda'**
+  String get authConfirmPasswordHint;
+
+  /// No description provided for @authSavePasswordButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan Password'**
+  String get authSavePasswordButton;
+
+  /// No description provided for @authPasswordUpdatedSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Password berhasil diperbarui.'**
+  String get authPasswordUpdatedSuccess;
+
+  /// No description provided for @authPasswordRuleMinLength.
+  ///
+  /// In id, this message translates to:
+  /// **'Minimal 8 karakter'**
+  String get authPasswordRuleMinLength;
 }
 
 class _AppLocalizationsDelegate

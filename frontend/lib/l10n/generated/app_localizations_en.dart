@@ -2454,4 +2454,49 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get forgotPasswordInfoSubtitle =>
       'If you don\'t receive the email, check your spam folder or contact an administrator.';
+
+  @override
+  String get authOtpTitle => 'Verify OTP';
+
+  @override
+  String authOtpSubtitle(String email) {
+    return 'We\'ve sent a 6-digit code to $email';
+  }
+
+  @override
+  String get authOtpEmptyError => 'Please enter the OTP code';
+
+  @override
+  String get authOtpVerifyButton => 'Verify OTP Code';
+
+  @override
+  String get authOtpResendHelper => 'Didn\'t get the code?';
+
+  @override
+  String get authOtpResendAction => 'Resend';
+
+  @override
+  String get authOtpResendSuccess => 'OTP code resent. Check your email.';
+
+  @override
+  String get authNewPasswordTitle => 'Set New Password';
+
+  @override
+  String get authNewPasswordSubtitle =>
+      'Create a strong new password you\'ll remember';
+
+  @override
+  String get authNewPasswordHint => 'Enter new password';
+
+  @override
+  String get authConfirmPasswordHint => 'Confirm your new password';
+
+  @override
+  String get authSavePasswordButton => 'Save Password';
+
+  @override
+  String get authPasswordUpdatedSuccess => 'Password updated successfully.';
+
+  @override
+  String get authPasswordRuleMinLength => 'At least 8 characters';
 }

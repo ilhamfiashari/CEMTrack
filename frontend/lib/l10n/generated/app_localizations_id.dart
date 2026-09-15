@@ -2459,4 +2459,49 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get forgotPasswordInfoSubtitle =>
       'Jika tidak menerima email, periksa folder spam atau hubungi administrator.';
+
+  @override
+  String get authOtpTitle => 'Verifikasi OTP';
+
+  @override
+  String authOtpSubtitle(String email) {
+    return 'Kami telah mengirim kode 6 digit ke $email';
+  }
+
+  @override
+  String get authOtpEmptyError => 'Silakan isi kode OTP';
+
+  @override
+  String get authOtpVerifyButton => 'Verifikasi Kode OTP';
+
+  @override
+  String get authOtpResendHelper => 'Belum menerima kodenya?';
+
+  @override
+  String get authOtpResendAction => 'Kirim ulang';
+
+  @override
+  String get authOtpResendSuccess => 'Kode OTP dikirim ulang. Cek email Anda.';
+
+  @override
+  String get authNewPasswordTitle => 'Atur Password Baru';
+
+  @override
+  String get authNewPasswordSubtitle =>
+      'Buat password baru yang kuat dan mudah Anda ingat';
+
+  @override
+  String get authNewPasswordHint => 'Masukan password baru';
+
+  @override
+  String get authConfirmPasswordHint => 'Konfirmasi password baru Anda';
+
+  @override
+  String get authSavePasswordButton => 'Simpan Password';
+
+  @override
+  String get authPasswordUpdatedSuccess => 'Password berhasil diperbarui.';
+
+  @override
+  String get authPasswordRuleMinLength => 'Minimal 8 karakter';
 }

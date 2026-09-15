@@ -972,5 +972,23 @@
   "forgotPasswordOrDivider": "atau",
   "forgotPasswordBackToLogin": "Kembali ke login",
   "forgotPasswordInfoTitle": "Pastikan email yang Anda masukkan aktif dan terdaftar di sistem.",
-  "forgotPasswordInfoSubtitle": "Jika tidak menerima email, periksa folder spam atau hubungi administrator."
+  "forgotPasswordInfoSubtitle": "Jika tidak menerima email, periksa folder spam atau hubungi administrator.",
+
+  "authOtpTitle": "Verifikasi OTP",
+  "authOtpSubtitle": "Kami telah mengirim kode 6 digit ke {email}",
+  "@authOtpSubtitle": {
+    "placeholders": { "email": { "type": "String" } }
+  },
+  "authOtpEmptyError": "Silakan isi kode OTP",
+  "authOtpVerifyButton": "Verifikasi Kode OTP",
+  "authOtpResendHelper": "Belum menerima kodenya?",
+  "authOtpResendAction": "Kirim ulang",
+  "authOtpResendSuccess": "Kode OTP dikirim ulang. Cek email Anda.",
+  "authNewPasswordTitle": "Atur Password Baru",
+  "authNewPasswordSubtitle": "Buat password baru yang kuat dan mudah Anda ingat",
+  "authNewPasswordHint": "Masukan password baru",
+  "authConfirmPasswordHint": "Konfirmasi password baru Anda",
+  "authSavePasswordButton": "Simpan Password",
+  "authPasswordUpdatedSuccess": "Password berhasil diperbarui.",
+  "authPasswordRuleMinLength": "Minimal 8 karakter"
 }

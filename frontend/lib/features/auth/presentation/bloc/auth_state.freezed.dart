@@ -15,7 +15,13 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthState {
   bool get isLoading;
-  bool get requestOtpSuccess;
+  bool
+      get requestOtpSuccess; // Diisi setelah submitOtp() berhasil (kode OTP terverifikasi) - DIPISAH
+// dari requestOtpSuccess supaya tombol "Kirim ulang OTP" di layar
+// verifikasi (yang memanggil ULANG event requestOtp) tidak salah
+// ditangkap sebagai "OTP sudah diverifikasi" lalu memaksa pindah ke
+// layar password baru sebelum pengguna benar-benar submit OTP.
+  bool get otpVerifiedSuccess;
   bool get changePasswordSuccess;
   bool get passwordUpdateSuccess;
   String? get errorMessage;
@@ -43,6 +49,8 @@ mixin _$AuthState {
                 other.isLoading == isLoading) &&
             (identical(other.requestOtpSuccess, requestOtpSuccess) ||
                 other.requestOtpSuccess == requestOtpSuccess) &&
+            (identical(other.otpVerifiedSuccess, otpVerifiedSuccess) ||
+                other.otpVerifiedSuccess == otpVerifiedSuccess) &&
             (identical(other.changePasswordSuccess, changePasswordSuccess) ||
                 other.changePasswordSuccess == changePasswordSuccess) &&
             (identical(other.passwordUpdateSuccess, passwordUpdateSuccess) ||
@@ -64,6 +72,7 @@ mixin _$AuthState {
       runtimeType,
       isLoading,
       requestOtpSuccess,
+      otpVerifiedSuccess,
       changePasswordSuccess,
       passwordUpdateSuccess,
       errorMessage,
@@ -74,7 +83,7 @@ mixin _$AuthState {
 
   @override
   String toString() {
-    return 'AuthState(isLoading: $isLoading, requestOtpSuccess: $requestOtpSuccess, changePasswordSuccess: $changePasswordSuccess, passwordUpdateSuccess: $passwordUpdateSuccess, errorMessage: $errorMessage, user: $user, logoutSuccess: $logoutSuccess, registerSuccessMessage: $registerSuccessMessage, resendVerificationMessage: $resendVerificationMessage)';
+    return 'AuthState(isLoading: $isLoading, requestOtpSuccess: $requestOtpSuccess, otpVerifiedSuccess: $otpVerifiedSuccess, changePasswordSuccess: $changePasswordSuccess, passwordUpdateSuccess: $passwordUpdateSuccess, errorMessage: $errorMessage, user: $user, logoutSuccess: $logoutSuccess, registerSuccessMessage: $registerSuccessMessage, resendVerificationMessage: $resendVerificationMessage)';
   }
 }
 
@@ -86,6 +95,7 @@ abstract mixin class $AuthStateCopyWith<$Res> {
   $Res call(
       {bool isLoading,
       bool requestOtpSuccess,
+      bool otpVerifiedSuccess,
       bool changePasswordSuccess,
       bool passwordUpdateSuccess,
       String? errorMessage,
@@ -109,6 +119,7 @@ class _$AuthStateCopyWithImpl<$Res> implements $AuthStateCopyWith<$Res> {
   $Res call({
     Object? isLoading = null,
     Object? requestOtpSuccess = null,
+    Object? otpVerifiedSuccess = null,
     Object? changePasswordSuccess = null,
     Object? passwordUpdateSuccess = null,
     Object? errorMessage = freezed,
@@ -125,6 +136,10 @@ class _$AuthStateCopyWithImpl<$Res> implements $AuthStateCopyWith<$Res> {
       requestOtpSuccess: null == requestOtpSuccess
           ? _self.requestOtpSuccess
           : requestOtpSuccess // ignore: cast_nullable_to_non_nullable
+              as bool,
+      otpVerifiedSuccess: null == otpVerifiedSuccess
+          ? _self.otpVerifiedSuccess
+          : otpVerifiedSuccess // ignore: cast_nullable_to_non_nullable
               as bool,
       changePasswordSuccess: null == changePasswordSuccess
           ? _self.changePasswordSuccess
@@ -254,6 +269,7 @@ extension AuthStatePatterns on AuthState {
     TResult Function(
             bool isLoading,
             bool requestOtpSuccess,
+            bool otpVerifiedSuccess,
             bool changePasswordSuccess,
             bool passwordUpdateSuccess,
             String? errorMessage,
@@ -270,6 +286,7 @@ extension AuthStatePatterns on AuthState {
         return $default(
             _that.isLoading,
             _that.requestOtpSuccess,
+            _that.otpVerifiedSuccess,
             _that.changePasswordSuccess,
             _that.passwordUpdateSuccess,
             _that.errorMessage,
@@ -300,6 +317,7 @@ extension AuthStatePatterns on AuthState {
     TResult Function(
             bool isLoading,
             bool requestOtpSuccess,
+            bool otpVerifiedSuccess,
             bool changePasswordSuccess,
             bool passwordUpdateSuccess,
             String? errorMessage,
@@ -315,6 +333,7 @@ extension AuthStatePatterns on AuthState {
         return $default(
             _that.isLoading,
             _that.requestOtpSuccess,
+            _that.otpVerifiedSuccess,
             _that.changePasswordSuccess,
             _that.passwordUpdateSuccess,
             _that.errorMessage,
@@ -344,6 +363,7 @@ extension AuthStatePatterns on AuthState {
     TResult? Function(
             bool isLoading,
             bool requestOtpSuccess,
+            bool otpVerifiedSuccess,
             bool changePasswordSuccess,
             bool passwordUpdateSuccess,
             String? errorMessage,
@@ -359,6 +379,7 @@ extension AuthStatePatterns on AuthState {
         return $default(
             _that.isLoading,
             _that.requestOtpSuccess,
+            _that.otpVerifiedSuccess,
             _that.changePasswordSuccess,
             _that.passwordUpdateSuccess,
             _that.errorMessage,
@@ -378,6 +399,7 @@ class _AuthState implements AuthState {
   const _AuthState(
       {this.isLoading = false,
       this.requestOtpSuccess = false,
+      this.otpVerifiedSuccess = false,
       this.changePasswordSuccess = false,
       this.passwordUpdateSuccess = false,
       this.errorMessage,
@@ -392,6 +414,14 @@ class _AuthState implements AuthState {
   @override
   @JsonKey()
   final bool requestOtpSuccess;
+// Diisi setelah submitOtp() berhasil (kode OTP terverifikasi) - DIPISAH
+// dari requestOtpSuccess supaya tombol "Kirim ulang OTP" di layar
+// verifikasi (yang memanggil ULANG event requestOtp) tidak salah
+// ditangkap sebagai "OTP sudah diverifikasi" lalu memaksa pindah ke
+// layar password baru sebelum pengguna benar-benar submit OTP.
+  @override
+  @JsonKey()
+  final bool otpVerifiedSuccess;
   @override
   @JsonKey()
   final bool changePasswordSuccess;
@@ -430,6 +460,8 @@ class _AuthState implements AuthState {
                 other.isLoading == isLoading) &&
             (identical(other.requestOtpSuccess, requestOtpSuccess) ||
                 other.requestOtpSuccess == requestOtpSuccess) &&
+            (identical(other.otpVerifiedSuccess, otpVerifiedSuccess) ||
+                other.otpVerifiedSuccess == otpVerifiedSuccess) &&
             (identical(other.changePasswordSuccess, changePasswordSuccess) ||
                 other.changePasswordSuccess == changePasswordSuccess) &&
             (identical(other.passwordUpdateSuccess, passwordUpdateSuccess) ||
@@ -451,6 +483,7 @@ class _AuthState implements AuthState {
       runtimeType,
       isLoading,
       requestOtpSuccess,
+      otpVerifiedSuccess,
       changePasswordSuccess,
       passwordUpdateSuccess,
       errorMessage,
@@ -461,7 +494,7 @@ class _AuthState implements AuthState {
 
   @override
   String toString() {
-    return 'AuthState(isLoading: $isLoading, requestOtpSuccess: $requestOtpSuccess, changePasswordSuccess: $changePasswordSuccess, passwordUpdateSuccess: $passwordUpdateSuccess, errorMessage: $errorMessage, user: $user, logoutSuccess: $logoutSuccess, registerSuccessMessage: $registerSuccessMessage, resendVerificationMessage: $resendVerificationMessage)';
+    return 'AuthState(isLoading: $isLoading, requestOtpSuccess: $requestOtpSuccess, otpVerifiedSuccess: $otpVerifiedSuccess, changePasswordSuccess: $changePasswordSuccess, passwordUpdateSuccess: $passwordUpdateSuccess, errorMessage: $errorMessage, user: $user, logoutSuccess: $logoutSuccess, registerSuccessMessage: $registerSuccessMessage, resendVerificationMessage: $resendVerificationMessage)';
   }
 }
 
@@ -476,6 +509,7 @@ abstract mixin class _$AuthStateCopyWith<$Res>
   $Res call(
       {bool isLoading,
       bool requestOtpSuccess,
+      bool otpVerifiedSuccess,
       bool changePasswordSuccess,
       bool passwordUpdateSuccess,
       String? errorMessage,
@@ -499,6 +533,7 @@ class __$AuthStateCopyWithImpl<$Res> implements _$AuthStateCopyWith<$Res> {
   $Res call({
     Object? isLoading = null,
     Object? requestOtpSuccess = null,
+    Object? otpVerifiedSuccess = null,
     Object? changePasswordSuccess = null,
     Object? passwordUpdateSuccess = null,
     Object? errorMessage = freezed,
@@ -515,6 +550,10 @@ class __$AuthStateCopyWithImpl<$Res> implements _$AuthStateCopyWith<$Res> {
       requestOtpSuccess: null == requestOtpSuccess
           ? _self.requestOtpSuccess
           : requestOtpSuccess // ignore: cast_nullable_to_non_nullable
+              as bool,
+      otpVerifiedSuccess: null == otpVerifiedSuccess
+          ? _self.otpVerifiedSuccess
+          : otpVerifiedSuccess // ignore: cast_nullable_to_non_nullable
               as bool,
       changePasswordSuccess: null == changePasswordSuccess
           ? _self.changePasswordSuccess

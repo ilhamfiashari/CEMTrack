@@ -81,10 +81,15 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
                     children: [
                       Row(
                         children: [
+                          // maxLines 2 (bukan 1) - nama panjang sebelumnya
+                          // langsung terpotong "..." walau baris sebenarnya
+                          // masih cukup ruang untuk turun ke baris kedua.
+                          // Ellipsis dipertahankan sebagai jaring pengaman
+                          // untuk nama yang benar-benar ekstrem panjangnya.
                           Expanded(
                             child: Text(
                               user.name,
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                   fontWeight: FontWeight.bold, fontSize: 14),

@@ -972,5 +972,23 @@
   "forgotPasswordOrDivider": "or",
   "forgotPasswordBackToLogin": "Back to login",
   "forgotPasswordInfoTitle": "Make sure the email you enter is active and registered in the system.",
-  "forgotPasswordInfoSubtitle": "If you don't receive the email, check your spam folder or contact an administrator."
+  "forgotPasswordInfoSubtitle": "If you don't receive the email, check your spam folder or contact an administrator.",
+
+  "authOtpTitle": "Verify OTP",
+  "authOtpSubtitle": "We've sent a 6-digit code to {email}",
+  "@authOtpSubtitle": {
+    "placeholders": { "email": { "type": "String" } }
+  },
+  "authOtpEmptyError": "Please enter the OTP code",
+  "authOtpVerifyButton": "Verify OTP Code",
+  "authOtpResendHelper": "Didn't get the code?",
+  "authOtpResendAction": "Resend",
+  "authOtpResendSuccess": "OTP code resent. Check your email.",
+  "authNewPasswordTitle": "Set New Password",
+  "authNewPasswordSubtitle": "Create a strong new password you'll remember",
+  "authNewPasswordHint": "Enter new password",
+  "authConfirmPasswordHint": "Confirm your new password",
+  "authSavePasswordButton": "Save Password",
+  "authPasswordUpdatedSuccess": "Password updated successfully.",
+  "authPasswordRuleMinLength": "At least 8 characters"
 }

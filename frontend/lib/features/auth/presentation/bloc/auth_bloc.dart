@@ -122,6 +122,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
               state.copyWith(
                 isLoading: true,
                 changePasswordSuccess: false,
+                otpVerifiedSuccess: false,
                 logoutSuccess: false,
                 errorMessage: null,
                 requestOtpSuccess: false,
@@ -150,6 +151,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
               state.copyWith(
                 isLoading: true,
                 changePasswordSuccess: false,
+                otpVerifiedSuccess: false,
                 logoutSuccess: false,
                 errorMessage: null,
                 requestOtpSuccess: false,
@@ -169,7 +171,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
               (r) {
                 emit(state.copyWith(
                   isLoading: false,
-                  requestOtpSuccess: true,
+                  otpVerifiedSuccess: true,
                 ));
               },
             );
@@ -179,6 +181,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
               state.copyWith(
                 isLoading: true,
                 changePasswordSuccess: false,
+                otpVerifiedSuccess: false,
                 logoutSuccess: false,
                 errorMessage: null,
                 requestOtpSuccess: false,
@@ -203,7 +206,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
               (r) {
                 emit(state.copyWith(
                   isLoading: false,
-                  requestOtpSuccess: true,
+                  changePasswordSuccess: true,
                 ));
               },
             );
