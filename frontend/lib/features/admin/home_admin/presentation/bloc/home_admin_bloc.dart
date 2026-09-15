@@ -26,8 +26,8 @@ class HomeAdminBloc extends Bloc<HomeAdminEvent, HomeAdminState> {
   final DeleteAdminVehicleUseCase deleteVehicleUseCase;
   final GetAiReportUseCase getAiReportUseCase;
 
-  Timer? _debounceTimer;
   CancelToken? _searchCancelToken;
+  CancelToken? _vehiclesCancelToken;
 
   HomeAdminBloc({
     required this.getAdminDashboardUseCase,
@@ -102,28 +102,46 @@ class HomeAdminBloc extends Bloc<HomeAdminEvent, HomeAdminState> {
           );
         },
         getVehicles: (GetVehicle value) async {
+          // Batalkan request pencarian sebelumnya yang masih berjalan -
+          // sama seperti _onSearchUsers, supaya balasan yang telat dari
+          // keystroke lama tidak menimpa hasil dari keystroke yang lebih
+          // baru (event ini juga yang dipakai search kendaraan, lihat
+          // vehicles_widget.dart _fetchVehicles()).
+          _vehiclesCancelToken?.cancel("New vehicles request");
+          _vehiclesCancelToken = CancelToken();
+
           emit(
             state.copyWith(isLoadingVehicle: true, errorMessage: null),
           );
 
-          final response = await getAdminVehiclesUseCase.call(
-            name: value.name,
-            status: value.status,
-          );
+          try {
+            final response = await getAdminVehiclesUseCase.call(
+              name: value.name,
+              status: value.status,
+              cancelToken: _vehiclesCancelToken,
+            );
 
-          response.fold(
-            (l) {
-              emit(
-                state.copyWith(
-                    isLoadingVehicle: false, errorMessage: l.message),
-              );
-            },
-            (r) {
-              emit(
-                state.copyWith(isLoadingVehicle: false, vehicleData: r),
-              );
-            },
-          );
+            response.fold(
+              (l) {
+                emit(
+                  state.copyWith(
+                      isLoadingVehicle: false, errorMessage: l.message),
+                );
+              },
+              (r) {
+                emit(
+                  state.copyWith(isLoadingVehicle: false, vehicleData: r),
+                );
+              },
+            );
+          } on DioException catch (e) {
+            if (e.type != DioExceptionType.cancel) {
+              emit(state.copyWith(
+                isLoadingVehicle: false,
+                errorMessage: e.toString(),
+              ));
+            }
+          }
         },
         changeStatusVehicle: (ChangeStatusVehicle value) async {
           emit(state.copyWith(isLoadingVehicle: true, errorMessage: null));
@@ -223,26 +241,14 @@ class HomeAdminBloc extends Bloc<HomeAdminEvent, HomeAdminState> {
     );
   }
 
-  String? _latestSearchQuery;
-
   Future<void> _onSearchUsers(
     SearchUsers event,
     Emitter<HomeAdminState> emit,
   ) async {
-    _latestSearchQuery = event.query;
-
-    _debounceTimer?.cancel();
-
-    final completer = Completer<void>();
-    _debounceTimer = Timer(const Duration(seconds: 2), () {
-      completer.complete();
-    });
-
-    await completer.future;
-
-    // After 2 seconds, check if this query is still the latest one
-    if (_latestSearchQuery != event.query) return;
-
+    // Debounce pengetikan sudah dilakukan di UI (user_widget.dart, 400ms)
+    // sebelum event ini di-dispatch - TIDAK perlu debounce kedua di sini.
+    // Request lama tetap dibatalkan lewat CancelToken di bawah supaya
+    // balasan yang telat tidak menimpa hasil pencarian yang lebih baru.
     _searchCancelToken?.cancel("New search request");
     _searchCancelToken = CancelToken();
 
@@ -315,8 +321,8 @@ class HomeAdminBloc extends Bloc<HomeAdminEvent, HomeAdminState> {
 
   @override
   Future<void> close() {
-    _debounceTimer?.cancel();
     _searchCancelToken?.cancel();
+    _vehiclesCancelToken?.cancel();
     return super.close();
   }
 }

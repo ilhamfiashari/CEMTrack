@@ -219,142 +219,182 @@ class _UsersWidgetState extends State<UsersWidget> {
                     .toList(),
               );
 
-              return Skeletonizer(
-                enabled: state.isLoadingUser,
-                child: ListView(
-                  children: [
-                    // --- Header Section ---
-                    AdminPageHeader(
-                      title: l10n.adminUsersTitle,
-                      subtitle: _isSuperAdminViewer
-                          ? l10n.adminUsersSubtitleSuperadmin
-                          : l10n.adminUsersSubtitle,
-                    ),
-                    const SizedBox(height: 24),
+              return ListView(
+                children: [
+                  // --- Header Section ---
+                  AdminPageHeader(
+                    title: l10n.adminUsersTitle,
+                    subtitle: _isSuperAdminViewer
+                        ? l10n.adminUsersSubtitleSuperadmin
+                        : l10n.adminUsersSubtitle,
+                  ),
+                  const SizedBox(height: 24),
 
-                    // --- Summary Cards Section --- (di atas pencarian,
-                    // pakai MiniStatCard yang sama dengan Dashboard supaya
-                    // ukuran/margin/font-nya benar-benar identik. Baris tren
-                    // dipakai ulang dari data Dashboard (summaryTrends,
-                    // sudah diambil sekali oleh HomeAdminBloc yang sama) -
-                    // "User Aktif"/"User Nonaktif" sengaja TANPA tren karena
-                    // tidak ada angka pembanding periode sebelumnya yang
-                    // benar-benar ada untuk keduanya, supaya tidak
-                    // mengarang.
-                    Builder(builder: (context) {
-                      final trends = state.dashboardData?.summaryTrends;
-                      final totalUsers = state.usersData?.data.length ?? 0;
-                      final activeCount = state.usersData?.data
-                              .where((u) => u.isActive)
-                              .length ??
-                          0;
-                      final inactiveCount = totalUsers - activeCount;
-                      // "User Aktif"/"User Nonaktif" tidak punya tren
-                      // periode sebelumnya yang benar-benar dihitung, jadi
-                      // baris di bawah nilainya diisi persentase dari total
-                      // (data asli, bukan karangan) supaya kartunya tetap
-                      // setinggi kartu lain di baris yang sama.
-                      final activePct =
-                          totalUsers > 0 ? activeCount / totalUsers * 100 : 0.0;
-                      final inactivePct = totalUsers > 0
-                          ? inactiveCount / totalUsers * 100
-                          : 0.0;
-                      return MiniStatCardGrid(cards: [
-                        MiniStatCard(
-                          icon: Icons.person,
-                          iconColor: UserColors.bluePrimary,
-                          label: l10n.adminTotalUsers,
-                          value: '$totalUsers',
-                          trendChangeValue: trends?['total_user']?.change,
-                          trendFormatChange: (c) =>
-                              '${c > 0 ? '+' : ''}${c.toInt()}',
-                          // trend.label mentah dari API Bahasa Indonesia
-                          // tetap, tidak ikut locale - pakai terjemahan
-                          // lokal langsung (lihat summary_widget.dart).
-                          trendLabel: l10n.adminTrendThisWeek,
-                        ),
-                        MiniStatCard(
-                          icon: Icons.check_circle_outline,
-                          iconColor: UserColors.activeGreen,
-                          label: l10n.adminActiveUsers,
-                          value: '$activeCount',
-                          trendChangeValue: activePct,
-                          trendFormatChange: (c) => '${c.toStringAsFixed(0)}%',
-                          trendLabel: l10n.adminPctOfTotalUsers,
-                        ),
-                        MiniStatCard(
-                          icon: Icons.do_not_disturb_alt,
-                          iconColor: UserColors.inactiveRed,
-                          label: l10n.adminInactiveUsers,
-                          value: '$inactiveCount',
-                          trendChangeValue: inactivePct,
-                          trendFormatChange: (c) => '${c.toStringAsFixed(0)}%',
-                          trendLabel: l10n.adminPctOfTotalUsers,
-                        ),
-                        MiniStatCard(
-                          icon: Icons.alt_route_rounded,
-                          iconColor: UserColors.n2oPurple,
-                          label: l10n.overviewTripsLabel,
-                          value:
-                              '${(state.usersData?.data ?? []).fold<int>(0, (sum, u) => sum + u.stats.tripCount)}',
-                          unit: l10n.overviewTripsUnit,
-                          trendChangeValue: trends?['total_trips']?.change,
-                          trendFormatChange: (c) =>
-                              '${c > 0 ? '+' : c < 0 ? '-' : ''}${c.abs().toInt()}',
-                          trendLabel: l10n.adminTrendThisWeek,
-                        ),
-                      ]);
-                    }),
-                    const SizedBox(height: 24),
-
-                    // --- Search & Filter Section ---
-                    // Satu ikon kaca pembesar saja (sebelumnya dobel: satu
-                    // dekoratif di dalam field, satu lagi tombol persegi
-                    // terpisah di sampingnya) - sekarang ikonnya SEKALIGUS
-                    // jadi tombolnya sendiri (bisa ditekan), field juga bisa
-                    // langsung dicari dengan Enter.
-                    Container(
-                      height: 48,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(
-                        color: UserColors.cardBg,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.shade300),
+                  // --- Summary Cards Section --- (di atas pencarian,
+                  // pakai MiniStatCard yang sama dengan Dashboard supaya
+                  // ukuran/margin/font-nya benar-benar identik. Baris tren
+                  // dipakai ulang dari data Dashboard (summaryTrends,
+                  // sudah diambil sekali oleh HomeAdminBloc yang sama) -
+                  // "User Aktif"/"User Nonaktif" sengaja TANPA tren karena
+                  // tidak ada angka pembanding periode sebelumnya yang
+                  // benar-benar ada untuk keduanya, supaya tidak
+                  // mengarang.
+                  Builder(builder: (context) {
+                    final trends = state.dashboardData?.summaryTrends;
+                    final totalUsers = state.usersData?.data.length ?? 0;
+                    final activeCount =
+                        state.usersData?.data.where((u) => u.isActive).length ??
+                            0;
+                    final inactiveCount = totalUsers - activeCount;
+                    // "User Aktif"/"User Nonaktif" tidak punya tren
+                    // periode sebelumnya yang benar-benar dihitung, jadi
+                    // baris di bawah nilainya diisi persentase dari total
+                    // (data asli, bukan karangan) supaya kartunya tetap
+                    // setinggi kartu lain di baris yang sama.
+                    final activePct =
+                        totalUsers > 0 ? activeCount / totalUsers * 100 : 0.0;
+                    final inactivePct =
+                        totalUsers > 0 ? inactiveCount / totalUsers * 100 : 0.0;
+                    return MiniStatCardGrid(cards: [
+                      MiniStatCard(
+                        icon: Icons.person,
+                        iconColor: UserColors.bluePrimary,
+                        label: l10n.adminTotalUsers,
+                        value: '$totalUsers',
+                        trendChangeValue: trends?['total_user']?.change,
+                        trendFormatChange: (c) =>
+                            '${c > 0 ? '+' : ''}${c.toInt()}',
+                        // trend.label mentah dari API Bahasa Indonesia
+                        // tetap, tidak ikut locale - pakai terjemahan
+                        // lokal langsung (lihat summary_widget.dart).
+                        trendLabel: l10n.adminTrendThisWeek,
                       ),
-                      child: Row(
-                        children: [
-                          InkWell(
-                            borderRadius: BorderRadius.circular(8),
-                            onTap: _submitSearch,
-                            child: const Icon(Icons.search,
-                                color: UserColors.bluePrimary),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: TextField(
-                              controller: _searchQuery,
-                              onChanged: _onSearchChanged,
-                              onSubmitted: (_) => _submitSearch(),
-                              decoration: InputDecoration(
-                                hintText: l10n.adminUsersSearchHint,
-                                hintStyle: TextStyle(
-                                    color: UserColors.textSecondary,
-                                    fontSize: 14),
-                                border: InputBorder.none,
-                                isDense: true,
-                              ),
+                      MiniStatCard(
+                        icon: Icons.check_circle_outline,
+                        iconColor: UserColors.activeGreen,
+                        label: l10n.adminActiveUsers,
+                        value: '$activeCount',
+                        trendChangeValue: activePct,
+                        trendFormatChange: (c) => '${c.toStringAsFixed(0)}%',
+                        trendLabel: l10n.adminPctOfTotalUsers,
+                      ),
+                      MiniStatCard(
+                        icon: Icons.do_not_disturb_alt,
+                        iconColor: UserColors.inactiveRed,
+                        label: l10n.adminInactiveUsers,
+                        value: '$inactiveCount',
+                        trendChangeValue: inactivePct,
+                        trendFormatChange: (c) => '${c.toStringAsFixed(0)}%',
+                        trendLabel: l10n.adminPctOfTotalUsers,
+                      ),
+                      MiniStatCard(
+                        icon: Icons.alt_route_rounded,
+                        iconColor: UserColors.n2oPurple,
+                        label: l10n.overviewTripsLabel,
+                        value:
+                            '${(state.usersData?.data ?? []).fold<int>(0, (sum, u) => sum + u.stats.tripCount)}',
+                        unit: l10n.overviewTripsUnit,
+                        trendChangeValue: trends?['total_trips']?.change,
+                        trendFormatChange: (c) =>
+                            '${c > 0 ? '+' : c < 0 ? '-' : ''}${c.abs().toInt()}',
+                        trendLabel: l10n.adminTrendThisWeek,
+                      ),
+                    ]);
+                  }),
+                  const SizedBox(height: 24),
+
+                  // --- Search & Filter Section ---
+                  // Satu ikon kaca pembesar saja (sebelumnya dobel: satu
+                  // dekoratif di dalam field, satu lagi tombol persegi
+                  // terpisah di sampingnya) - sekarang ikonnya SEKALIGUS
+                  // jadi tombolnya sendiri (bisa ditekan), field juga bisa
+                  // langsung dicari dengan Enter.
+                  Container(
+                    height: 48,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: UserColors.cardBg,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey.shade300),
+                    ),
+                    child: Row(
+                      children: [
+                        InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: _submitSearch,
+                          child: const Icon(Icons.search,
+                              color: UserColors.bluePrimary),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextField(
+                            controller: _searchQuery,
+                            onChanged: _onSearchChanged,
+                            onSubmitted: (_) => _submitSearch(),
+                            decoration: InputDecoration(
+                              hintText: l10n.adminUsersSearchHint,
+                              hintStyle: TextStyle(
+                                  color: UserColors.textSecondary,
+                                  fontSize: 14),
+                              border: InputBorder.none,
+                              isDense: true,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
+                  ),
+                  const SizedBox(height: 8),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        Text(
+                          l10n.adminFilterStatusLabel,
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: UserColors.textPrimary),
+                        ),
+                        Container(
+                          height: 48,
+                          margin: const EdgeInsets.only(left: 16),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: UserColors.cardBg,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey.shade300),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<String>(
+                              value: selectedFilter,
+                              isExpanded: false,
+                              icon: Icon(Icons.keyboard_arrow_down,
+                                  color: UserColors.textSecondary),
+                              items: ['Semua Status', 'Aktif', 'Nonaktif']
+                                  .map((String value) {
+                                return DropdownMenuItem<String>(
+                                  value: value,
+                                  child: Text(_statusLabel(l10n, value),
+                                      style: TextStyle(
+                                          fontSize: 13,
+                                          color: UserColors.textPrimary)),
+                                );
+                              }).toList(),
+                              onChanged: (newValue) {
+                                if (newValue != null) {
+                                  setState(() {
+                                    selectedFilter = newValue;
+                                    _currentPage = 0;
+                                  });
+                                }
+                              },
+                            ),
+                          ),
+                        ),
+                        if (_isSuperAdminViewer) ...[
+                          const SizedBox(width: 16),
                           Text(
-                            l10n.adminFilterStatusLabel,
+                            l10n.adminFilterRoleLabel,
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: UserColors.textPrimary),
@@ -370,15 +410,15 @@ class _UsersWidgetState extends State<UsersWidget> {
                             ),
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton<String>(
-                                value: selectedFilter,
+                                value: selectedRoleFilter,
                                 isExpanded: false,
                                 icon: Icon(Icons.keyboard_arrow_down,
                                     color: UserColors.textSecondary),
-                                items: ['Semua Status', 'Aktif', 'Nonaktif']
+                                items: ['Semua Role', 'Admin', 'User']
                                     .map((String value) {
                                   return DropdownMenuItem<String>(
                                     value: value,
-                                    child: Text(_statusLabel(l10n, value),
+                                    child: Text(_roleLabel(l10n, value),
                                         style: TextStyle(
                                             fontSize: 13,
                                             color: UserColors.textPrimary)),
@@ -387,95 +427,7 @@ class _UsersWidgetState extends State<UsersWidget> {
                                 onChanged: (newValue) {
                                   if (newValue != null) {
                                     setState(() {
-                                      selectedFilter = newValue;
-                                      _currentPage = 0;
-                                    });
-                                  }
-                                },
-                              ),
-                            ),
-                          ),
-                          if (_isSuperAdminViewer) ...[
-                            const SizedBox(width: 16),
-                            Text(
-                              l10n.adminFilterRoleLabel,
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: UserColors.textPrimary),
-                            ),
-                            Container(
-                              height: 48,
-                              margin: const EdgeInsets.only(left: 16),
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 12),
-                              decoration: BoxDecoration(
-                                color: UserColors.cardBg,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: Colors.grey.shade300),
-                              ),
-                              child: DropdownButtonHideUnderline(
-                                child: DropdownButton<String>(
-                                  value: selectedRoleFilter,
-                                  isExpanded: false,
-                                  icon: Icon(Icons.keyboard_arrow_down,
-                                      color: UserColors.textSecondary),
-                                  items: ['Semua Role', 'Admin', 'User']
-                                      .map((String value) {
-                                    return DropdownMenuItem<String>(
-                                      value: value,
-                                      child: Text(_roleLabel(l10n, value),
-                                          style: TextStyle(
-                                              fontSize: 13,
-                                              color: UserColors.textPrimary)),
-                                    );
-                                  }).toList(),
-                                  onChanged: (newValue) {
-                                    if (newValue != null) {
-                                      setState(() {
-                                        selectedRoleFilter = newValue;
-                                        _currentPage = 0;
-                                      });
-                                    }
-                                  },
-                                ),
-                              ),
-                            ),
-                          ],
-                          const SizedBox(width: 16),
-                          Text(
-                            l10n.adminFilterSortLabel,
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: UserColors.textPrimary),
-                          ),
-                          Container(
-                            height: 48,
-                            margin: const EdgeInsets.only(left: 16),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              color: UserColors.cardBg,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.grey.shade300),
-                            ),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<String>(
-                                value: selectedSort,
-                                isExpanded: false,
-                                icon: Icon(Icons.keyboard_arrow_down,
-                                    color: UserColors.textSecondary),
-                                items: _sortOptions.map((String value) {
-                                  return DropdownMenuItem<String>(
-                                    value: value,
-                                    child: Text(_sortLabel(l10n, value),
-                                        style: TextStyle(
-                                            fontSize: 13,
-                                            color: UserColors.textPrimary)),
-                                  );
-                                }).toList(),
-                                onChanged: (newValue) {
-                                  if (newValue != null) {
-                                    setState(() {
-                                      selectedSort = newValue;
+                                      selectedRoleFilter = newValue;
                                       _currentPage = 0;
                                     });
                                   }
@@ -484,22 +436,76 @@ class _UsersWidgetState extends State<UsersWidget> {
                             ),
                           ),
                         ],
-                      ),
+                        const SizedBox(width: 16),
+                        Text(
+                          l10n.adminFilterSortLabel,
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: UserColors.textPrimary),
+                        ),
+                        Container(
+                          height: 48,
+                          margin: const EdgeInsets.only(left: 16),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: UserColors.cardBg,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey.shade300),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<String>(
+                              value: selectedSort,
+                              isExpanded: false,
+                              icon: Icon(Icons.keyboard_arrow_down,
+                                  color: UserColors.textSecondary),
+                              items: _sortOptions.map((String value) {
+                                return DropdownMenuItem<String>(
+                                  value: value,
+                                  child: Text(_sortLabel(l10n, value),
+                                      style: TextStyle(
+                                          fontSize: 13,
+                                          color: UserColors.textPrimary)),
+                                );
+                              }).toList(),
+                              onChanged: (newValue) {
+                                if (newValue != null) {
+                                  setState(() {
+                                    selectedSort = newValue;
+                                    _currentPage = 0;
+                                  });
+                                }
+                              },
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 24),
-                    Builder(builder: (context) {
-                      // totalPages minimal 1 supaya "Halaman 1 dari 1" tetap
-                      // masuk akal saat filteredUsers kosong, alih-alih
-                      // "Halaman 1 dari 0".
+                  ),
+                  const SizedBox(height: 24),
+                  // Skeleton loading DIBATASI ke daftar hasil saja (bukan
+                  // seluruh halaman seperti sebelumnya) - kartu ringkasan,
+                  // kolom pencarian, dan filter di atas sengaja TIDAK ikut
+                  // ke-skeleton supaya tidak "berkedip"/berhenti merespons
+                  // tap setiap kali pencarian jalan (Skeletonizer
+                  // mengabaikan sentuhan pada subtree yang di-skeleton -
+                  // kalau kolom pencarian ikut dibungkus, ia jadi terasa
+                  // macet setiap kali hasil sedang dimuat).
+                  Skeletonizer(
+                    enabled: state.isLoadingUser,
+                    child: Builder(builder: (context) {
+                      // totalPages minimal 1 supaya "Halaman 1 dari 1"
+                      // tetap masuk akal saat filteredUsers kosong,
+                      // alih-alih "Halaman 1 dari 0".
                       final totalPages = filteredUsers.isEmpty
                           ? 1
                           : (filteredUsers.length / _pageSize).ceil();
-                      // Filter/pencarian baru bisa mengecilkan totalPages di
-                      // bawah _currentPage yang sudah kepencet sebelumnya
-                      // (mis. dari halaman 3 lalu difilter jadi cuma 1
-                      // halaman) - clamp SETIAP build, bukan cuma di
-                      // titik-titik perubahan filter yang sudah ditangani,
-                      // supaya tidak pernah nampilkan halaman kosong.
+                      // Filter/pencarian baru bisa mengecilkan totalPages
+                      // di bawah _currentPage yang sudah kepencet
+                      // sebelumnya (mis. dari halaman 3 lalu difilter jadi
+                      // cuma 1 halaman) - clamp SETIAP build, bukan cuma
+                      // di titik-titik perubahan filter yang sudah
+                      // ditangani, supaya tidak pernah nampilkan halaman
+                      // kosong.
                       final page = _currentPage.clamp(0, totalPages - 1);
                       final pagedUsers = filteredUsers
                           .skip(page * _pageSize)
@@ -532,8 +538,8 @@ class _UsersWidgetState extends State<UsersWidget> {
                         ],
                       );
                     }),
-                  ],
-                ),
+                  ),
+                ],
               );
             },
           ),

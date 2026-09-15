@@ -36,7 +36,11 @@ abstract class AdminRemoteDataSource {
 
   Future<dynamic> getUserTrips({required int id});
 
-  Future<dynamic> getVehicles({String? name, String? status});
+  Future<dynamic> getVehicles({
+    String? name,
+    String? status,
+    CancelToken? cancelToken,
+  });
 
   Future<dynamic> getVehicleTrips({required int id});
 
@@ -168,9 +172,22 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
   }
 
   @override
-  Future<dynamic> getVehicles({String? name, String? status}) async {
+  Future<dynamic> getVehicles({
+    String? name,
+    String? status,
+    CancelToken? cancelToken,
+  }) async {
+    // Sebelumnya string query digabung manual ke URL ("?q=$name&..."),
+    // yang tidak meng-encode karakter spesial (spasi, "&", dsb.) di nama
+    // kendaraan yang dicari - dipindah ke queryParameters supaya Dio yang
+    // meng-encode-nya, sama seperti endpoint admin lain.
     final response = await _dioClient.get(
-      endpoint: '/admin/vehicles?q=$name&status=$status',
+      endpoint: '/admin/vehicles',
+      queryParameters: {
+        if (name != null) 'q': name,
+        if (status != null) 'status': status,
+      },
+      cancelToken: cancelToken,
     );
 
     return response;

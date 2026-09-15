@@ -11,10 +11,12 @@ class GetAdminVehiclesUseCase {
   Future<Either<Failure, AdminVehicleResponseModel>> call({
     String? name,
     String? status,
+    CancelToken? cancelToken,
   }) {
     return _repository.getVehicles(
       name: name,
       status: status,
+      cancelToken: cancelToken,
     );
   }
 }

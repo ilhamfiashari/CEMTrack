@@ -201,11 +201,9 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                       0, (sum, v) => (sum ?? 0) + v.metrics.distanceKm) ??
                   0;
 
-              return Skeletonizer(
-                enabled: state.isLoadingVehicle,
-                child: ListView(
-                  children: [
-                    AdminPageHeader(
+              return ListView(
+                children: [
+                  AdminPageHeader(
                       title: l10n.adminVehiclesTitle,
                       subtitle: l10n.adminVehiclesSubtitle,
                     ),
@@ -456,61 +454,67 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    Builder(builder: (_) {
-                      final displayVehicles =
-                          _applyFuelFilterAndSort(vehicleData ?? []);
+                    // Skeleton loading DIBATASI ke daftar hasil saja - lihat
+                    // penjelasan yang sama di UsersWidget (kolom pencarian
+                    // & kartu ringkasan sengaja TIDAK ikut ke-skeleton
+                    // supaya tidak "macet" setiap kali pencarian jalan).
+                    Skeletonizer(
+                      enabled: state.isLoadingVehicle,
+                      child: Builder(builder: (_) {
+                        final displayVehicles =
+                            _applyFuelFilterAndSort(vehicleData ?? []);
 
-                      // totalPages minimal 1 - lihat penjelasan yang sama di
-                      // UsersWidget.
-                      final totalPages = displayVehicles.isEmpty
-                          ? 1
-                          : (displayVehicles.length / _pageSize).ceil();
-                      final page = _currentPage.clamp(0, totalPages - 1);
-                      final pagedVehicles = displayVehicles
-                          .skip(page * _pageSize)
-                          .take(_pageSize)
-                          .toList();
+                        // totalPages minimal 1 - lihat penjelasan yang sama
+                        // di UsersWidget.
+                        final totalPages = displayVehicles.isEmpty
+                            ? 1
+                            : (displayVehicles.length / _pageSize).ceil();
+                        final page = _currentPage.clamp(0, totalPages - 1);
+                        final pagedVehicles = displayVehicles
+                            .skip(page * _pageSize)
+                            .take(_pageSize)
+                            .toList();
 
-                      return Column(
-                        children: [
-                          ListView.builder(
-                            physics: const NeverScrollableScrollPhysics(),
-                            shrinkWrap: true,
-                            itemCount: pagedVehicles.length,
-                            itemBuilder: (_, index) {
-                              final vehicle = pagedVehicles[index];
+                        return Column(
+                          children: [
+                            ListView.builder(
+                              physics: const NeverScrollableScrollPhysics(),
+                              shrinkWrap: true,
+                              itemCount: pagedVehicles.length,
+                              itemBuilder: (_, index) {
+                                final vehicle = pagedVehicles[index];
 
-                              return VehicleListItemWidget(
-                                vehicle: vehicle,
-                                onImageUpdated: () {
-                                  _fetchVehicles();
-                                },
-                                onStatusChanged: (newStatus, id) {
-                                  setState(() {
-                                    context.read<HomeAdminBloc>().add(
-                                          HomeAdminEvent.changeStatusVehicle(
-                                            id: id,
-                                            isActive: newStatus,
-                                          ),
-                                        );
-                                  });
-                                },
-                              );
-                            },
-                          ),
-                          if (displayVehicles.length > _pageSize) ...[
-                            const SizedBox(height: 16),
-                            _buildPager(
-                                context: context,
-                                currentPage: page,
-                                totalPages: totalPages),
+                                return VehicleListItemWidget(
+                                  vehicle: vehicle,
+                                  onImageUpdated: () {
+                                    _fetchVehicles();
+                                  },
+                                  onStatusChanged: (newStatus, id) {
+                                    setState(() {
+                                      context.read<HomeAdminBloc>().add(
+                                            HomeAdminEvent.changeStatusVehicle(
+                                              id: id,
+                                              isActive: newStatus,
+                                            ),
+                                          );
+                                    });
+                                  },
+                                );
+                              },
+                            ),
+                            if (displayVehicles.length > _pageSize) ...[
+                              const SizedBox(height: 16),
+                              _buildPager(
+                                  context: context,
+                                  currentPage: page,
+                                  totalPages: totalPages),
+                            ],
                           ],
-                        ],
-                      );
-                    }),
+                        );
+                      }),
+                    ),
                   ],
-                ),
-              );
+                );
             },
           ),
         ),

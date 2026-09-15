@@ -52,8 +52,11 @@ abstract class AdminRepository {
     required int id,
   });
 
-  Future<Either<Failure, AdminVehicleResponseModel>> getVehicles(
-      {required String? name, required String? status});
+  Future<Either<Failure, AdminVehicleResponseModel>> getVehicles({
+    required String? name,
+    required String? status,
+    CancelToken? cancelToken,
+  });
 
   Future<Either<Failure, AdminVehicleResponseModel>> updateStatusVehicle({
     required int id,

@@ -206,11 +206,17 @@ class AdminRepositoryImpl implements AdminRepository {
   }
 
   @override
-  Future<Either<Failure, AdminVehicleResponseModel>> getVehicles(
-      {required String? name, required String? status}) async {
+  Future<Either<Failure, AdminVehicleResponseModel>> getVehicles({
+    required String? name,
+    required String? status,
+    CancelToken? cancelToken,
+  }) async {
     try {
-      final response =
-          await _remoteDataSource.getVehicles(name: name, status: status);
+      final response = await _remoteDataSource.getVehicles(
+        name: name,
+        status: status,
+        cancelToken: cancelToken,
+      );
       return Right(AdminVehicleResponseModel.fromJson(response));
     } on DioException catch (e) {
       if (e.type == DioExceptionType.cancel) {
