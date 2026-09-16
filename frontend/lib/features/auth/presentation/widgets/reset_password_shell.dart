@@ -445,6 +445,10 @@ class ResetGradientButton extends StatelessWidget {
             disabledBackgroundColor: Colors.transparent,
             shadowColor: Colors.transparent,
             foregroundColor: Colors.white,
+            // Gradient tetap terlihat saat validasi password belum lengkap;
+            // maka teks dan ikon tidak boleh berubah gelap oleh warna
+            // disabled bawaan ElevatedButton.
+            disabledForegroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -466,6 +470,7 @@ class ResetGradientButton extends StatelessWidget {
                         label,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
+                          color: Colors.white,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
