@@ -984,6 +984,20 @@
   "authOtpResendHelper": "Didn't get the code?",
   "authOtpResendAction": "Resend",
   "authOtpResendSuccess": "OTP code resent. Check your email.",
+  "authOtpExpiresIn": "OTP expires in {time}",
+  "@authOtpExpiresIn": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "authOtpExpired": "The OTP has expired. Please request a new OTP.",
+  "authOtpResendAfterExpiry": "You can request another code after the OTP expires.",
+  "authOtpRequestLimitCountdown": "The 3-request limit has been reached. Try again in {time}",
+  "@authOtpRequestLimitCountdown": {
+    "placeholders": {
+      "time": {}
+    }
+  },
   "authNewPasswordTitle": "Set New Password",
   "authNewPasswordSubtitle": "Create a strong new password you'll remember",
   "authNewPasswordHint": "Enter new password",

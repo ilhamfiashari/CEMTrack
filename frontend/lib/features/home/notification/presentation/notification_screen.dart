@@ -65,7 +65,25 @@ class _NotificationScreenState extends State<NotificationScreen> {
       _notifications.where((n) => !n.isRead).length,
     );
 
-    await sl<MarkNotificationReadUseCase>().call(item.id);
+    final result = await sl<MarkNotificationReadUseCase>().call(item.id);
+    if (!mounted) return;
+
+    // Jika server tidak menerima penandaan, pulihkan item dan badge. Ini
+    // mencegah status optimistis palsu yang akan terlihat muncul kembali
+    // setelah pengguna logout lalu login ulang.
+    result.fold((failure) {
+      setState(() {
+        _notifications[index] = item;
+      });
+      sl<NotificationBadgeController>().set(
+        _notifications.where((n) => !n.isRead).length,
+      );
+      CommonUtils.showSnackbar(
+        context: context,
+        content: failure.message,
+        bgColor: colorDanger,
+      );
+    }, (_) {});
   }
 
   String _describe(AppLocalizations l10n, NotificationEntity item) {

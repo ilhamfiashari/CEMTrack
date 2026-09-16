@@ -7,6 +7,7 @@ import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_even
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_state.dart';
 import 'package:smart_emission_tracker/imports.dart';
 import '../../../../core/usecases/usecase.dart';
+import '../../../../core/error/failures.dart';
 import '../../domain/usecases/change_password_usecase.dart';
 import '../../domain/usecases/request_otp_usecase.dart';
 import '../../domain/usecases/update_password_usecase.dart';
@@ -126,6 +127,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
                 logoutSuccess: false,
                 errorMessage: null,
                 requestOtpSuccess: false,
+                otpRequest: null,
+                otpRequestCooldownUntil: null,
                 user: null,
               ),
             );
@@ -136,12 +139,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
                 emit(state.copyWith(
                   isLoading: false,
                   errorMessage: l.message,
+                  otpRequestCooldownUntil: l is OtpRequestLimitFailure
+                      ? DateTime.now().add(
+                          Duration(seconds: l.retryAfterSeconds),
+                        )
+                      : null,
                 ));
               },
               (r) {
                 emit(state.copyWith(
                   isLoading: false,
                   requestOtpSuccess: true,
+                  otpRequest: r,
                 ));
               },
             );

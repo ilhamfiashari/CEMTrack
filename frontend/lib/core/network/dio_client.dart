@@ -1,5 +1,23 @@
 import '../../imports.dart';
 
+/// Detail error HTTP yang diperlukan alur tertentu, misalnya waktu tunggu
+/// request OTP. [toString] tetap hanya mengembalikan pesan agar pemanggil lama
+/// tidak berubah perilakunya.
+class ApiException implements Exception {
+  const ApiException({
+    required this.message,
+    this.statusCode,
+    this.data,
+  });
+
+  final String message;
+  final int? statusCode;
+  final dynamic data;
+
+  @override
+  String toString() => message;
+}
+
 /// Wrapper klien HTTP untuk permintaan jaringan.
 ///
 /// Memusatkan panggilan API, manajemen token, dan penanganan error dasar.
@@ -88,7 +106,11 @@ class DioClient {
         return;
       }
 
-      throw _getExceptionMessage(e: e);
+      throw ApiException(
+        message: _getExceptionMessage(e: e),
+        statusCode: e.response?.statusCode,
+        data: e.response?.data,
+      );
     } catch (e) {
       throw Exception(e.toString());
     }

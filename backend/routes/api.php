@@ -41,7 +41,10 @@ Route::post('/login', [AuthController::class, 'login'])
 Route::post('/resend-verification', [AuthController::class, 'resendVerification'])
     ->middleware('throttle:3,1,resend-verification');
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])
-    ->middleware('throttle:3,1,forgot-password');
+    // Per-email dibatasi tepat 3 kali/jam oleh AuthController agar API dapat
+    // mengirim retry_at yang sama dengan countdown UI. Batas per-IP ini
+    // tetap menjadi lapisan tambahan untuk menahan spam lintas email.
+    ->middleware('throttle:10,60,forgot-password');
 Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])
     ->middleware('throttle:10,1,verify-otp');
 Route::post('/reset-password-otp', [AuthController::class, 'resetPasswordWithOtp'])

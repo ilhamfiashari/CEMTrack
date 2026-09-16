@@ -111,6 +111,7 @@ class SecurityHardeningTest extends TestCase
 
         $this->assertSame($terdaftar->status(), $tidakTerdaftar->status());
         $this->assertSame($terdaftar->json('message'), $tidakTerdaftar->json('message'));
+        $terdaftar->assertJsonPath('otp_expires_in_seconds', 60);
     }
 
     public function test_email_tidak_terdaftar_tidak_membuat_baris_otp(): void
@@ -142,10 +143,12 @@ class SecurityHardeningTest extends TestCase
                 ->assertSuccessful();
         }
 
-        // Permintaan ke-4 tetap dijawab netral (tidak boleh membocorkan
-        // bahwa email ini ada), tapi tidak lagi mengirim email/membuat OTP.
+        // Permintaan ke-4 memberi waktu tunggu yang dapat dipakai UI untuk
+        // countdown, dan tidak lagi mengirim email/membuat OTP.
         $this->postJson('/api/forgot-password', ['email' => $user->email])
-            ->assertSuccessful();
+            ->assertStatus(429)
+            ->assertJsonPath('code', 'otp_request_limit_reached')
+            ->assertJsonStructure(['retry_at', 'retry_after_seconds']);
 
         $this->assertDatabaseCount('password_otps', AuthController::MAX_OTP_REQUESTS_PER_EMAIL);
         Mail::assertSentTimes(\App\Mail\PasswordOtpMail::class, AuthController::MAX_OTP_REQUESTS_PER_EMAIL);

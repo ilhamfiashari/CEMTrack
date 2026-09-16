@@ -4689,6 +4689,30 @@ abstract class AppLocalizations {
   /// **'Kode OTP dikirim ulang. Cek email Anda.'**
   String get authOtpResendSuccess;
 
+  /// No description provided for @authOtpExpiresIn.
+  ///
+  /// In id, this message translates to:
+  /// **'OTP berlaku selama {time}'**
+  String authOtpExpiresIn(Object time);
+
+  /// No description provided for @authOtpExpired.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu OTP telah habis. Silakan minta OTP lagi.'**
+  String get authOtpExpired;
+
+  /// No description provided for @authOtpResendAfterExpiry.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode dapat diminta ulang setelah waktu OTP habis.'**
+  String get authOtpResendAfterExpiry;
+
+  /// No description provided for @authOtpRequestLimitCountdown.
+  ///
+  /// In id, this message translates to:
+  /// **'Batas 3 permintaan tercapai. Coba lagi dalam {time}'**
+  String authOtpRequestLimitCountdown(Object time);
+
   /// No description provided for @authNewPasswordTitle.
   ///
   /// In id, this message translates to:

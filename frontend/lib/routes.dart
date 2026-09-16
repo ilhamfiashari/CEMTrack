@@ -11,6 +11,7 @@ import 'package:smart_emission_tracker/features/admin/question/presentation/bloc
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/forgot_password/forgot_password_screen.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/input_otp/input_otp_screen.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/input_otp/input_otp_route_args.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/login/login_screen.dart';
 import 'package:smart_emission_tracker/features/choose_vehicle/choose_vehicle_screen.dart';
 import 'package:smart_emission_tracker/features/faq/presentation/faq_screen.dart';
@@ -227,11 +228,14 @@ final routes = GoRouter(
       GoRoute(
         path: Routes.inputOtp,
         builder: (context, state) {
-          final email = state.extra as String;
+          final args = state.extra as InputOtpRouteArgs;
 
           return BlocProvider(
             create: (context) => sl<AuthBloc>(),
-            child: _themed(() => InputOtpScreen(email: email)),
+            child: _themed(() => InputOtpScreen(
+                  email: args.email,
+                  otpRequest: args.otpRequest,
+                )),
           );
         },
       ),

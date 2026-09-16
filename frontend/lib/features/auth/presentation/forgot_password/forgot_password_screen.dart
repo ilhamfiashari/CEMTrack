@@ -6,6 +6,7 @@ import '../bloc/auth_state.dart';
 import '../widgets/auth_language_button.dart';
 import '../widgets/cemtrack_brand.dart';
 import '../widgets/reset_password_shell.dart';
+import '../input_otp/input_otp_route_args.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -33,8 +34,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           isDark ? const Color(0xFF081426) : const Color(0xFFF7FBFF),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
-          if (state.requestOtpSuccess) {
-            context.push(Routes.inputOtp, extra: _emailCtr.text.trim());
+          if (state.requestOtpSuccess && state.otpRequest != null) {
+            context.push(
+              Routes.inputOtp,
+              extra: InputOtpRouteArgs(
+                email: _emailCtr.text.trim(),
+                otpRequest: state.otpRequest!,
+              ),
+            );
           } else if (state.errorMessage != null) {
             CommonUtils.showSnackbar(
               context: context,

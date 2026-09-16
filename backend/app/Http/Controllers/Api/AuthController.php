@@ -34,7 +34,7 @@ class AuthController extends Controller
      * diverifikasi, pengguna mendapat jendela terpisah untuk menyimpan
      * password baru (lihat PASSWORD_RESET_GRANT_TTL_MINUTES).
      */
-    const PASSWORD_OTP_TTL_MINUTES = 15;
+    const PASSWORD_OTP_TTL_MINUTES = 1;
 
     /**
      * Masa berlaku otorisasi reset SETELAH OTP dinyatakan benar. Ini tidak
@@ -52,11 +52,13 @@ class AuthController extends Controller
     const MAX_OTP_VERIFY_ATTEMPTS = 5;
 
     /**
-     * Berapa OTP yang boleh diminta untuk SATU email dalam 15 menit
-     * terakhir. Menahan pembanjiran inbox korban dari banyak IP - lihat
-     * forgotPassword().
+     * Berapa OTP yang boleh diminta untuk satu email dalam satu jam. Setelah
+     * jatah ini habis, waktu tunggu dihitung dari request tertua di jendela
+     * tersebut dan dikirim ke aplikasi untuk ditampilkan sebagai countdown.
      */
     const MAX_OTP_REQUESTS_PER_EMAIL = 3;
+
+    const OTP_REQUEST_COOLDOWN_MINUTES = 60;
 
     public function __construct(
         private readonly GoogleIdTokenVerifier $googleIdTokens,
@@ -419,9 +421,13 @@ class AuthController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $neutralResponse = response()->json([
-            'message' => 'OTP terkirim ke email jika terdaftar.',
-        ]);
+        $now = Carbon::now();
+        $expiresAt = $now->copy()->addMinutes(self::PASSWORD_OTP_TTL_MINUTES);
+        $neutralResponse = response()->json($this->otpRequestResponse(
+            $now,
+            $expiresAt,
+            self::MAX_OTP_REQUESTS_PER_EMAIL,
+        ));
 
         $user = User::where('email', $request->email)->first();
 
@@ -433,34 +439,43 @@ class AuthController extends Controller
         // Tanpa ini, penyerang berganti-ganti IP bisa membanjiri inbox satu
         // korban dengan OTP terus-menerus (mail bombing) sekaligus memaksa
         // server mengirim email tanpa henti.
-        $recentOtpCount = DB::table('password_otps')
+        $recentOtps = DB::table('password_otps')
             ->where('email', $user->email)
-            ->where('created_at', '>', Carbon::now()->subMinutes(self::PASSWORD_OTP_TTL_MINUTES))
-            ->count();
+            ->where('created_at', '>', $now->copy()->subMinutes(self::OTP_REQUEST_COOLDOWN_MINUTES))
+            ->orderBy('created_at')
+            ->get(['id', 'created_at']);
 
-        if ($recentOtpCount >= self::MAX_OTP_REQUESTS_PER_EMAIL) {
-            // Tetap balas netral: pemanggil tidak boleh bisa membedakan
-            // "kena batas" (berarti email ini ada) dari "email tidak ada".
+        if ($recentOtps->count() >= self::MAX_OTP_REQUESTS_PER_EMAIL) {
+            $retryAt = Carbon::parse($recentOtps->first()->created_at)
+                ->addMinutes(self::OTP_REQUEST_COOLDOWN_MINUTES);
+            $retryAfterSeconds = max(0, (int) $now->diffInSeconds($retryAt, false));
+
             Log::info('Password OTP request throttled per email', [
                 'email' => $user->email,
             ]);
 
-            return $neutralResponse;
+            return response()->json([
+                'message' => 'Batas 3 permintaan OTP telah tercapai. Silakan coba lagi setelah waktu tunggu berakhir.',
+                'code' => 'otp_request_limit_reached',
+                'retry_at' => $retryAt->toIso8601String(),
+                'retry_after_seconds' => $retryAfterSeconds,
+                'request_limit' => self::MAX_OTP_REQUESTS_PER_EMAIL,
+            ], 429);
         }
 
         // Generate numeric 6-digit OTP
         $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
         // Store hashed OTP with expiry. Masa OTP dihitung sejak dikirim.
-        DB::table('password_otps')->insert([
+        $otpId = DB::table('password_otps')->insertGetId([
             'email' => $user->email,
             'otp_hash' => Hash::make($otp),
             'attempts' => 0,
-            'expires_at' => Carbon::now()->addMinutes(self::PASSWORD_OTP_TTL_MINUTES),
+            'expires_at' => $expiresAt,
             'verified' => false,
             'used' => false,
-            'created_at' => Carbon::now(),
-            'updated_at' => Carbon::now(),
+            'created_at' => $now,
+            'updated_at' => $now,
         ]);
 
         // Send OTP email
@@ -476,12 +491,36 @@ class AuthController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
+            // Jangan menghabiskan jatah request jika email gagal dikirim.
+            DB::table('password_otps')->where('id', $otpId)->delete();
+
             return response()->json([
                 'message' => 'Gagal mengirim OTP saat ini. Silakan coba lagi beberapa saat lagi.',
             ], 503);
         }
 
-        return $neutralResponse;
+        return response()->json($this->otpRequestResponse(
+            $now,
+            $expiresAt,
+            max(0, self::MAX_OTP_REQUESTS_PER_EMAIL - $recentOtps->count() - 1),
+        ));
+    }
+
+    /**
+     * Payload satu sumber waktu untuk UI OTP. Selisih expires_at dan
+     * server_time dipakai aplikasi sehingga jam perangkat tidak mengubah
+     * durasi countdown yang tampil.
+     */
+    private function otpRequestResponse(Carbon $serverTime, Carbon $expiresAt, int $remainingRequests): array
+    {
+        return [
+            'message' => 'OTP terkirim ke email jika terdaftar.',
+            'server_time' => $serverTime->toIso8601String(),
+            'otp_expires_at' => $expiresAt->toIso8601String(),
+            'otp_expires_in_seconds' => self::PASSWORD_OTP_TTL_MINUTES * 60,
+            'remaining_requests' => $remainingRequests,
+            'request_limit' => self::MAX_OTP_REQUESTS_PER_EMAIL,
+        ];
     }
 
     public function verifyOtp(Request $request)
@@ -511,7 +550,10 @@ class AuthController extends Controller
         }
 
         if (Carbon::now()->gt(Carbon::parse($record->expires_at))) {
-            return response()->json(['message' => 'OTP sudah kadaluarsa.'], 422);
+            return response()->json([
+                'message' => 'Waktu OTP telah habis. Silakan minta OTP lagi.',
+                'code' => 'otp_expired',
+            ], 422);
         }
 
         // Batas salah-tebak yang menempel pada OTP-nya sendiri. Throttle di

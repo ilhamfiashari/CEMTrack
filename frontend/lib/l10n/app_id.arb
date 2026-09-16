@@ -984,6 +984,20 @@
   "authOtpResendHelper": "Belum menerima kodenya?",
   "authOtpResendAction": "Kirim ulang",
   "authOtpResendSuccess": "Kode OTP dikirim ulang. Cek email Anda.",
+  "authOtpExpiresIn": "OTP berlaku selama {time}",
+  "@authOtpExpiresIn": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "authOtpExpired": "Waktu OTP telah habis. Silakan minta OTP lagi.",
+  "authOtpResendAfterExpiry": "Kode dapat diminta ulang setelah waktu OTP habis.",
+  "authOtpRequestLimitCountdown": "Batas 3 permintaan tercapai. Coba lagi dalam {time}",
+  "@authOtpRequestLimitCountdown": {
+    "placeholders": {
+      "time": {}
+    }
+  },
   "authNewPasswordTitle": "Atur Password Baru",
   "authNewPasswordSubtitle": "Buat password baru yang kuat dan mudah Anda ingat",
   "authNewPasswordHint": "Masukan password baru",

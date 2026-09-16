@@ -2484,6 +2484,23 @@ class AppLocalizationsId extends AppLocalizations {
   String get authOtpResendSuccess => 'Kode OTP dikirim ulang. Cek email Anda.';
 
   @override
+  String authOtpExpiresIn(Object time) {
+    return 'OTP berlaku selama $time';
+  }
+
+  @override
+  String get authOtpExpired => 'Waktu OTP telah habis. Silakan minta OTP lagi.';
+
+  @override
+  String get authOtpResendAfterExpiry =>
+      'Kode dapat diminta ulang setelah waktu OTP habis.';
+
+  @override
+  String authOtpRequestLimitCountdown(Object time) {
+    return 'Batas 3 permintaan tercapai. Coba lagi dalam $time';
+  }
+
+  @override
   String get authNewPasswordTitle => 'Atur Password Baru';
 
   @override

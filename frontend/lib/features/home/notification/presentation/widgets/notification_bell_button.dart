@@ -160,7 +160,23 @@ class _NotificationPanelBodyState extends State<_NotificationPanelBody> {
     sl<NotificationBadgeController>().set(
       _notifications.where((n) => !n.isRead).length,
     );
-    await sl<MarkNotificationReadUseCase>().call(item.id);
+    final result = await sl<MarkNotificationReadUseCase>().call(item.id);
+    if (!mounted) return;
+
+    // Jangan biarkan UI menampilkan status lokal yang berbeda dengan server.
+    // Tanpa rollback ini, request yang gagal (mis. koneksi terputus) membuat
+    // notifikasi tampak sudah dibaca, lalu muncul lagi ketika login ulang.
+    result.fold((failure) {
+      setState(() => _notifications[index] = item);
+      sl<NotificationBadgeController>().set(
+        _notifications.where((n) => !n.isRead).length,
+      );
+      CommonUtils.showSnackbar(
+        context: context,
+        content: failure.message,
+        bgColor: colorDanger,
+      );
+    }, (_) {});
   }
 
   String _describe(AppLocalizations l10n, NotificationEntity item) {

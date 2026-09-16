@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 import '../../../../core/error/failures.dart';
+import '../entities/otp_request_result.dart';
 import '../entities/user_entity.dart';
 
 abstract class AuthRepository {
@@ -25,7 +26,7 @@ abstract class AuthRepository {
     required String password,
   });
 
-  Future<Either<Failure, String>> requestOtp({required String email});
+  Future<Either<Failure, OtpRequestResult>> requestOtp({required String email});
 
   Future<Either<Failure, String>> resendVerificationEmail({
     required String email,

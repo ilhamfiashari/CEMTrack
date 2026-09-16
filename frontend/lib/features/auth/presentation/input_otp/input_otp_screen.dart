@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
+import 'package:smart_emission_tracker/features/auth/domain/entities/otp_request_result.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
@@ -14,10 +17,12 @@ import '../widgets/reset_password_shell.dart';
 /// langkah yang sama, bukan lagi tampilan lama yang polos/berbeda sendiri.
 class InputOtpScreen extends StatefulWidget {
   final String email;
+  final OtpRequestResult otpRequest;
 
   const InputOtpScreen({
     super.key,
     required this.email,
+    required this.otpRequest,
   });
 
   @override
@@ -26,10 +31,71 @@ class InputOtpScreen extends StatefulWidget {
 
 class _InputOtpScreenState extends State<InputOtpScreen> {
   String _otpValue = '';
+  Timer? _countdownTimer;
+  DateTime? _otpExpiresOnDevice;
+  DateTime? _requestCooldownUntil;
   // Dinaikkan tiap kali "Kirim ulang" ditekan - dipakai sebagai Key supaya
   // _OtpBoxInput dibangun ulang bersih (6 kotak kosong) untuk kode yang
   // baru, bukan menyisakan digit dari kode lama.
   int _otpFieldGeneration = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _applyOtpRequest(widget.otpRequest);
+  }
+
+  @override
+  void dispose() {
+    _countdownTimer?.cancel();
+    super.dispose();
+  }
+
+  int get _otpRemainingSeconds => _secondsUntil(_otpExpiresOnDevice);
+  int get _requestCooldownSeconds => _secondsUntil(_requestCooldownUntil);
+  bool get _isOtpExpired => _otpRemainingSeconds == 0;
+  bool get _isRequestLimited => _requestCooldownSeconds > 0;
+
+  int _secondsUntil(DateTime? deadline) {
+    if (deadline == null) return 0;
+    final seconds = deadline.difference(DateTime.now()).inSeconds;
+    return seconds < 0 ? 0 : seconds;
+  }
+
+  void _applyOtpRequest(OtpRequestResult request) {
+    // Backend mengirim dua timestamp. Durasi dihitung dari keduanya, lalu
+    // dijalankan dari waktu perangkat saat respons diterima. Dengan begitu
+    // jam perangkat yang maju/mundur tidak membuat UI berbeda dari
+    // masa berlaku sebenarnya di backend.
+    final duration = request.expiresAt.difference(request.serverTime);
+    _otpExpiresOnDevice = DateTime.now().add(
+      duration.isNegative ? Duration.zero : duration,
+    );
+    _requestCooldownUntil = null;
+    _ensureCountdownTimer();
+  }
+
+  void _applyRequestCooldown(DateTime retryAt) {
+    _requestCooldownUntil = retryAt;
+    _ensureCountdownTimer();
+  }
+
+  void _ensureCountdownTimer() {
+    _countdownTimer ??= Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() {});
+      if (_otpRemainingSeconds == 0 && _requestCooldownSeconds == 0) {
+        _countdownTimer?.cancel();
+        _countdownTimer = null;
+      }
+    });
+  }
+
+  String _formatCountdown(int seconds) {
+    final minutes = seconds ~/ 60;
+    final remainder = seconds % 60;
+    return '${minutes.toString().padLeft(2, '0')}:${remainder.toString().padLeft(2, '0')}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,17 +103,37 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state.otpVerifiedSuccess) {
+            if (_isOtpExpired) {
+              CommonUtils.showSnackbar(
+                context: context,
+                content: AppLocalizations.of(context)!.authOtpExpired,
+                bgColor: colorDanger,
+              );
+              return;
+            }
             context.push(Routes.changePassword, extra: widget.email);
           } else if (state.requestOtpSuccess) {
             // Hasil dari tombol "Kirim ulang" di layar ini, BUKAN dari
             // submitOtp - jangan ikut pindah layar, cukup beri tahu kode
             // baru sudah dikirim (lihat catatan di AuthState.
             // otpVerifiedSuccess kenapa dua flag ini sengaja dipisah).
+            if (state.otpRequest != null) {
+              setState(() {
+                _applyOtpRequest(state.otpRequest!);
+                _otpValue = '';
+                _otpFieldGeneration++;
+              });
+            }
             CommonUtils.showSnackbar(
               context: context,
               content: AppLocalizations.of(context)!.authOtpResendSuccess,
             );
           } else if (state.errorMessage != null) {
+            if (state.otpRequestCooldownUntil != null) {
+              setState(() => _applyRequestCooldown(
+                    state.otpRequestCooldownUntil!,
+                  ));
+            }
             CommonUtils.showSnackbar(
               context: context,
               content: state.errorMessage!,
@@ -115,6 +201,10 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
                               onSubmit: _submit,
                               onResend: _resend,
                               onBack: _backToLogin,
+                              otpRemainingSeconds: _otpRemainingSeconds,
+                              requestCooldownSeconds: _requestCooldownSeconds,
+                              isOtpExpired: _isOtpExpired,
+                              formatCountdown: _formatCountdown,
                               compactHeight: compactHeight,
                             ),
                           ),
@@ -162,6 +252,10 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
                       onSubmit: _submit,
                       onResend: _resend,
                       onBack: _backToLogin,
+                      otpRemainingSeconds: _otpRemainingSeconds,
+                      requestCooldownSeconds: _requestCooldownSeconds,
+                      isOtpExpired: _isOtpExpired,
+                      formatCountdown: _formatCountdown,
                       isMobile: true,
                     ),
                   ],
@@ -176,6 +270,14 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
 
   void _submit() {
     final l10n = AppLocalizations.of(context)!;
+    if (_isOtpExpired) {
+      CommonUtils.showSnackbar(
+        context: context,
+        content: l10n.authOtpExpired,
+        bgColor: colorDanger,
+      );
+      return;
+    }
     if (_otpValue.trim().isEmpty) {
       CommonUtils.showSnackbar(
         context: context,
@@ -191,6 +293,7 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
   }
 
   void _resend() {
+    if (!_isOtpExpired || _isRequestLimited) return;
     setState(() {
       _otpValue = '';
       _otpFieldGeneration++;
@@ -210,6 +313,10 @@ class _OtpCard extends StatelessWidget {
     required this.onSubmit,
     required this.onResend,
     required this.onBack,
+    required this.otpRemainingSeconds,
+    required this.requestCooldownSeconds,
+    required this.isOtpExpired,
+    required this.formatCountdown,
     this.isMobile = false,
     this.compactHeight = false,
   });
@@ -220,6 +327,10 @@ class _OtpCard extends StatelessWidget {
   final VoidCallback onSubmit;
   final VoidCallback onResend;
   final VoidCallback onBack;
+  final int otpRemainingSeconds;
+  final int requestCooldownSeconds;
+  final bool isOtpExpired;
+  final String Function(int seconds) formatCountdown;
   final bool isMobile;
   final bool compactHeight;
 
@@ -251,12 +362,29 @@ class _OtpCard extends StatelessWidget {
             length: 6,
             fieldSize: isMobile ? 42 : 48,
             onChanged: onOtpChanged,
+            enabled: !isOtpExpired && !state.isLoading,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            isOtpExpired
+                ? l10n.authOtpExpired
+                : l10n.authOtpExpiresIn(formatCountdown(otpRemainingSeconds)),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: isOtpExpired
+                  ? colorDanger
+                  : (isDark
+                      ? const Color(0xFFAFC0DB)
+                      : const Color(0xFF68758B)),
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           SizedBox(height: compactHeight ? 22 : 30),
           ResetGradientButton(
             label: l10n.authOtpVerifyButton,
             isLoading: state.isLoading,
-            onPressed: state.isLoading ? null : onSubmit,
+            onPressed: state.isLoading || isOtpExpired ? null : onSubmit,
             icon: Icons.verified_rounded,
             compact: compactHeight,
           ),
@@ -266,7 +394,13 @@ class _OtpCard extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
-                '${l10n.authOtpResendHelper} ',
+                requestCooldownSeconds > 0
+                    ? l10n.authOtpRequestLimitCountdown(
+                        formatCountdown(requestCooldownSeconds),
+                      )
+                    : isOtpExpired
+                        ? '${l10n.authOtpResendHelper} '
+                        : l10n.authOtpResendAfterExpiry,
                 style: TextStyle(
                   color: isDark
                       ? const Color(0xFFAFC0DB)
@@ -274,17 +408,18 @@ class _OtpCard extends StatelessWidget {
                   fontSize: 13,
                 ),
               ),
-              InkWell(
-                onTap: state.isLoading ? null : onResend,
-                child: Text(
-                  l10n.authOtpResendAction,
-                  style: const TextStyle(
-                    color: Color(0xFF1688F4),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+              if (isOtpExpired && requestCooldownSeconds == 0)
+                InkWell(
+                  onTap: state.isLoading ? null : onResend,
+                  child: Text(
+                    l10n.authOtpResendAction,
+                    style: const TextStyle(
+                      color: Color(0xFF1688F4),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
           SizedBox(height: compactHeight ? 12 : 18),
@@ -318,11 +453,13 @@ class _OtpBoxInput extends StatefulWidget {
     required this.length,
     required this.fieldSize,
     required this.onChanged,
+    required this.enabled,
   });
 
   final int length;
   final double fieldSize;
   final ValueChanged<String> onChanged;
+  final bool enabled;
 
   @override
   State<_OtpBoxInput> createState() => _OtpBoxInputState();
@@ -335,8 +472,7 @@ class _OtpBoxInputState extends State<_OtpBoxInput> {
   @override
   void initState() {
     super.initState();
-    _controllers =
-        List.generate(widget.length, (_) => TextEditingController());
+    _controllers = List.generate(widget.length, (_) => TextEditingController());
     _focusNodes = List.generate(widget.length, (_) => FocusNode());
   }
 
@@ -421,6 +557,7 @@ class _OtpBoxInputState extends State<_OtpBoxInput> {
                   ),
                 ),
                 onChanged: (value) => _handleChanged(index, value),
+                enabled: widget.enabled,
               ),
             ),
           ),

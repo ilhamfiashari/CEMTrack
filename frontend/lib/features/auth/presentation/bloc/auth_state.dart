@@ -1,5 +1,6 @@
 import 'package:smart_emission_tracker/imports.dart';
 import '../../domain/entities/user_entity.dart';
+import '../../domain/entities/otp_request_result.dart';
 
 part 'auth_state.freezed.dart';
 
@@ -8,6 +9,8 @@ abstract class AuthState with _$AuthState {
   const factory AuthState({
     @Default(false) bool isLoading,
     @Default(false) bool requestOtpSuccess,
+    OtpRequestResult? otpRequest,
+    DateTime? otpRequestCooldownUntil,
     // Diisi setelah submitOtp() berhasil (kode OTP terverifikasi) - DIPISAH
     // dari requestOtpSuccess supaya tombol "Kirim ulang OTP" di layar
     // verifikasi (yang memanggil ULANG event requestOtp) tidak salah

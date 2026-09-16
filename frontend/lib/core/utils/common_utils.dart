@@ -70,16 +70,25 @@ class CommonUtils {
   }
 
   /// Menghapus semua nilai yang tersimpan di secure storage (dipanggil saat
-  /// logout), kecuali preferensi mode tampilan - itu preferensi perangkat,
-  /// bukan data akun, jadi harus tetap tersimpan walau user logout.
+  /// logout), kecuali preferensi perangkat dan status notifikasi admin yang
+  /// sudah dibaca. Status itu sengaja dipertahankan agar tidak muncul lagi
+  /// setelah admin logout lalu login kembali.
   static Future clearSecureStorage() async {
     const storage = FlutterSecureStorage();
     final themeMode = await storage.read(key: CommonConstants.themeMode);
+    final adminNotificationsRead =
+        await storage.read(key: CommonConstants.adminNotificationsRead);
 
     await storage.deleteAll();
 
     if (themeMode != null) {
       await storage.write(key: CommonConstants.themeMode, value: themeMode);
+    }
+    if (adminNotificationsRead != null) {
+      await storage.write(
+        key: CommonConstants.adminNotificationsRead,
+        value: adminNotificationsRead,
+      );
     }
   }
 

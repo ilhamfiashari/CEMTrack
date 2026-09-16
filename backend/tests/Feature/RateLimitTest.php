@@ -97,7 +97,7 @@ class RateLimitTest extends TestCase
         ])->assertStatus(429);
     }
 
-    public function test_lupa_password_dibatasi_tiga_kali_per_menit(): void
+    public function test_lupa_password_dibatasi_tiga_kali_per_jam(): void
     {
         User::factory()->create(['email' => 'lupa.rate@example.com']);
 

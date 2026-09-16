@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'package:fpdart/fpdart.dart';
 import '../../../../core/auth/auth_session.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/network/dio_client.dart';
 import '../../../../core/utils/common_utils.dart';
 import '../../../../core/constants/common_constants.dart';
 import '../../../../injections.dart';
 import '../../domain/entities/user_entity.dart';
+import '../../domain/entities/otp_request_result.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
 import '../models/auth_response_model.dart';
@@ -159,11 +161,26 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Either<Failure, String>> requestOtp({required String email}) async {
+  Future<Either<Failure, OtpRequestResult>> requestOtp(
+      {required String email}) async {
     try {
-      await remoteDataSource.requestOtp(email: email);
-      return const Right('Success');
+      final response = await remoteDataSource.requestOtp(email: email);
+      final data = response is Map<String, dynamic>
+          ? response
+          : Map<String, dynamic>.from(response as Map);
+      return Right(OtpRequestResult.fromJson(data));
     } catch (e) {
+      if (e is ApiException && e.statusCode == 429 && e.data is Map) {
+        final data = Map<String, dynamic>.from(e.data as Map);
+        final retryAfterSeconds =
+            (data['retry_after_seconds'] as num?)?.toInt();
+        if (retryAfterSeconds != null) {
+          return Left(OtpRequestLimitFailure(
+            message: e.message,
+            retryAfterSeconds: retryAfterSeconds,
+          ));
+        }
+      }
       final message = e.toString().replaceFirst('Exception: ', '');
       return Left(ServerFailure(message));
     }
@@ -176,7 +193,7 @@ class AuthRepositoryImpl implements AuthRepository {
       await remoteDataSource.submitOtp(email: email, otp: otp);
       return const Right('Success');
     } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      return Left(ServerFailure(e.toString().replaceFirst('Exception: ', '')));
     }
   }
 }

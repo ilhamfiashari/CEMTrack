@@ -2479,6 +2479,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authOtpResendSuccess => 'OTP code resent. Check your email.';
 
   @override
+  String authOtpExpiresIn(Object time) {
+    return 'OTP expires in $time';
+  }
+
+  @override
+  String get authOtpExpired => 'The OTP has expired. Please request a new OTP.';
+
+  @override
+  String get authOtpResendAfterExpiry =>
+      'You can request another code after the OTP expires.';
+
+  @override
+  String authOtpRequestLimitCountdown(Object time) {
+    return 'The 3-request limit has been reached. Try again in $time';
+  }
+
+  @override
   String get authNewPasswordTitle => 'Set New Password';
 
   @override
