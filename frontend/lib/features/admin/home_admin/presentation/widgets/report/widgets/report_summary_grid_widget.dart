@@ -196,6 +196,7 @@ class ReportSummaryGridWidget extends StatelessWidget {
                     Expanded(
                       child: Text(
                         vsLabel,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: textSecondary, fontSize: 11.5),
                       ),

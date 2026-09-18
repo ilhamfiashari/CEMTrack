@@ -118,6 +118,8 @@ class MiniStatCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text.rich(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   TextSpan(
                     children: [
                       TextSpan(
@@ -221,6 +223,7 @@ class _TrendRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style:
                 TextStyle(color: DashboardColors.textSecondary, fontSize: 11.5),
