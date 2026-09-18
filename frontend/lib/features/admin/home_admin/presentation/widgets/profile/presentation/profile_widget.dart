@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:smart_emission_tracker/core/usecases/usecase.dart';
 import 'package:smart_emission_tracker/core/widgets/mini_stat_card.dart';
 import 'package:smart_emission_tracker/features/admin/about/presentation/about_screen.dart';
 import 'package:smart_emission_tracker/features/admin/about/presentation/bloc/about_bloc.dart';
@@ -15,8 +14,7 @@ import 'package:smart_emission_tracker/features/admin/question/presentation/bloc
 import 'package:smart_emission_tracker/features/admin/question/questions_screen.dart';
 import 'package:smart_emission_tracker/features/auth/data/models/user_model.dart';
 import 'package:smart_emission_tracker/features/auth/domain/entities/user_entity.dart';
-import 'package:smart_emission_tracker/features/home/profile/domain/entities/login_activity_entity.dart';
-import 'package:smart_emission_tracker/features/home/profile/domain/usecases/get_my_login_activity_usecase.dart';
+import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/login_history_card.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_card.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_item_leading.dart';
 import 'package:smart_emission_tracker/imports.dart';
@@ -45,26 +43,10 @@ class AdminProfileWidget extends StatefulWidget {
 }
 
 class _AdminProfileWidgetState extends State<AdminProfileWidget> {
-  LoginActivityEntity? _activity;
-  bool _isLoadingActivity = true;
-
   @override
   void initState() {
     super.initState();
     context.read<AdminProfileBloc>().add(const AdminProfileEvent.getUserData());
-    _loadActivity();
-  }
-
-  Future<void> _loadActivity() async {
-    final result = await sl<GetMyLoginActivityUseCase>().call(NoParams());
-    if (!mounted) return;
-    result.fold(
-      (_) => setState(() => _isLoadingActivity = false),
-      (activity) => setState(() {
-        _isLoadingActivity = false;
-        _activity = activity;
-      }),
-    );
   }
 
   @override
@@ -111,10 +93,7 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
                               _showEditProfileDialog(context: context),
                         ),
                         const SizedBox(height: 18),
-                        _ActivityCard(
-                          activity: _activity,
-                          isLoadingActivity: _isLoadingActivity,
-                        ),
+                        const LoginHistoryCard(),
                       ],
                     );
                     final right = _PersonalInfoCard(
@@ -542,130 +521,6 @@ class _InfoRow extends StatelessWidget {
                         fontSize: 16.5,
                         color: textColor)),
               ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ActivityCard extends StatelessWidget {
-  final LoginActivityEntity? activity;
-  final bool isLoadingActivity;
-
-  const _ActivityCard({
-    required this.activity,
-    required this.isLoadingActivity,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return ProfileCardWidget(
-      label: l10n.profileActivityTitle,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: isLoadingActivity
-            ? const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            : Column(
-                children: [
-                  _ActivityRow(
-                    icon: Icons.login_rounded,
-                    label: l10n.profileLastLogin,
-                    value: activity?.loggedInAt != null
-                        ? '${DateFormat('d MMM yyyy, HH:mm').format(activity!.loggedInAt!.toLocal())} WIB'
-                        : l10n.profileNoHistory,
-                  ),
-                  _ActivityRow(
-                    icon: Icons.devices_outlined,
-                    label: l10n.profileDevice,
-                    value: activity?.deviceLabel ?? '-',
-                  ),
-                  _ActivityRow(
-                    icon: Icons.location_on_outlined,
-                    label: l10n.profileEstimatedLocation,
-                    value: activity?.location ?? l10n.profileUnknown,
-                  ),
-                  _ActivityRow(
-                    icon: Icons.wifi_outlined,
-                    label: l10n.profileIpAddress,
-                    value: activity?.ipAddress ?? '-',
-                  ),
-                  _ActivityRow(
-                    icon: Icons.circle,
-                    iconColor: colorSuccess,
-                    label: l10n.profileSessionStatus,
-                    value: activity?.sessionStatus ?? '-',
-                  ),
-                  _ActivityRow(
-                    icon: Icons.key_outlined,
-                    label: l10n.profileLoginMethod,
-                    value: activity?.loginMethod ?? '-',
-                  ),
-                  _ActivityRow(
-                    icon: Icons.access_time_rounded,
-                    label: l10n.profileLastActive,
-                    value: activity?.lastActive ?? '-',
-                    isLast: true,
-                  ),
-                ],
-              ),
-      ),
-    );
-  }
-}
-
-class _ActivityRow extends StatelessWidget {
-  final IconData icon;
-  final Color? iconColor;
-  final String label;
-  final String value;
-  final bool isLast;
-
-  const _ActivityRow({
-    required this.icon,
-    this.iconColor,
-    required this.label,
-    required this.value,
-    this.isLast = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = ThemeCubit.isDarkActive;
-    final textColor = isDark ? Colors.white : const Color(0xFF1A1A24);
-    final greyColor = isDark ? Colors.white60 : Colors.grey.shade600;
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: isLast ? 8 : 14),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 16,
-            height: 16,
-            child: Center(
-              child: Icon(icon,
-                  size: iconColor != null ? 10 : 16,
-                  color: iconColor ?? greyColor),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child:
-                Text(label, style: TextStyle(fontSize: 15.5, color: greyColor)),
-          ),
-          Flexible(
-            child: Text(
-              value,
-              style: TextStyle(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w600,
-                  color: textColor),
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

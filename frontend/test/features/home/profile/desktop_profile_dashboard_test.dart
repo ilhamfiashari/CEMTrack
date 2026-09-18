@@ -1,9 +1,45 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_emission_tracker/core/error/failures.dart';
 import 'package:smart_emission_tracker/features/auth/domain/entities/user_entity.dart';
+import 'package:smart_emission_tracker/features/home/data/models/about_app_model_response.dart';
+import 'package:smart_emission_tracker/features/home/profile/domain/entities/login_history_entity.dart';
+import 'package:smart_emission_tracker/features/home/profile/domain/usecases/get_my_login_history_usecase.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/desktop_profile_dashboard.dart';
 import 'package:smart_emission_tracker/imports.dart';
+import 'package:smart_emission_tracker/shared/domain/repository/profile_repository.dart';
 
 import '../../../helpers/widget_test_helper.dart';
+
+class _FakeHistoryProfileRepository extends _StubProfileRepositoryBase {
+  final LoginHistoryPageEntity page;
+  _FakeHistoryProfileRepository(this.page);
+
+  @override
+  Future<Either<Failure, LoginHistoryPageEntity>> getMyLoginHistory({
+    int? page,
+  }) async =>
+      Right(this.page);
+}
+
+/// Stub minimal untuk method [ProfileRepository] yang TIDAK dipakai test di
+/// berkas ini - dibuat abstrak supaya subclass di atas cukup override
+/// getMyLoginHistory() saja.
+abstract class _StubProfileRepositoryBase implements ProfileRepository {
+  @override
+  Future<Either<Failure, UserEntity>> updateProfile({
+    required String name,
+    XFile? photo,
+    String? phone,
+    String? dateOfBirth,
+    String? gender,
+    String? address,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, AboutAppData>> getAbout() async =>
+      throw UnimplementedError();
+}
 
 void main() {
   setUp(() {
@@ -137,16 +173,52 @@ void main() {
   });
 
   testWidgets(
-      'kartu Aktivitas Akun menampilkan lokasi, status sesi, metode login, '
-      'dan terakhir aktif', (tester) async {
+      'kartu Aktivitas Akun menampilkan tabel riwayat login (waktu, '
+      'perangkat, lokasi, IP, status)', (tester) async {
+    if (sl.isRegistered<GetMyLoginHistoryUseCase>()) {
+      sl.unregister<GetMyLoginHistoryUseCase>();
+    }
+    sl.registerFactory<GetMyLoginHistoryUseCase>(
+      () => GetMyLoginHistoryUseCase(_FakeHistoryProfileRepository(
+        LoginHistoryPageEntity(
+          items: [
+            LoginHistoryEntryEntity(
+              id: 1,
+              ipAddress: '182.3.xxx.xxx',
+              userAgent:
+                  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0',
+              loggedInAt: DateTime(2026, 9, 18, 16, 12),
+              location: 'Jakarta, Indonesia',
+              isCurrentSession: true,
+            ),
+          ],
+          currentPage: 1,
+          lastPage: 1,
+          total: 1,
+        ),
+      )),
+    );
+
     await pumpDashboard(tester, const Size(1440, 1400), withUser: user);
-    expect(find.text('Login Terakhir'), findsOneWidget);
+
+    expect(find.text('Waktu'), findsOneWidget);
     expect(find.text('Perangkat'), findsOneWidget);
+    expect(find.text('Lokasi'), findsOneWidget);
     expect(find.text('Alamat IP'), findsOneWidget);
-    expect(find.text('Lokasi Perkiraan'), findsOneWidget);
-    expect(find.text('Status Sesi'), findsOneWidget);
-    expect(find.text('Metode Login'), findsOneWidget);
-    expect(find.text('Terakhir Aktif'), findsOneWidget);
+    expect(find.text('Status'), findsOneWidget);
+    expect(find.text('Chrome di Windows'), findsOneWidget);
+    expect(find.text('Jakarta, Indonesia'), findsOneWidget);
+    expect(find.text('182.3.xxx.xxx'), findsOneWidget);
+    expect(find.text('Aktif sekarang'), findsOneWidget);
+  });
+
+  testWidgets(
+      'kartu Aktivitas Akun menampilkan pesan kosong kalau belum ada riwayat',
+      (tester) async {
+    // registerProfileUseCaseStubs() (dipanggil di setUp) default
+    // mengembalikan riwayat login kosong.
+    await pumpDashboard(tester, const Size(1440, 1400), withUser: user);
+    expect(find.text('Belum ada riwayat'), findsOneWidget);
   });
 
   testWidgets('tanpa data user (belum termuat) tetap aman tanpa overflow',

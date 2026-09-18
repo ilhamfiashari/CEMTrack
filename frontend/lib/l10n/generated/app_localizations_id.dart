@@ -1067,6 +1067,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get profileLastActive => 'Terakhir Aktif';
 
   @override
+  String get profileColumnTime => 'Waktu';
+
+  @override
+  String get profileColumnDevice => 'Perangkat';
+
+  @override
+  String get profileColumnLocation => 'Lokasi';
+
+  @override
+  String get profileColumnIp => 'Alamat IP';
+
+  @override
+  String get profileColumnStatus => 'Status';
+
+  @override
+  String get profileSessionActiveBadge => 'Aktif sekarang';
+
+  @override
   String get profileNotFilled => 'Belum diisi';
 
   @override

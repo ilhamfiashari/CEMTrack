@@ -2090,6 +2090,42 @@ abstract class AppLocalizations {
   /// **'Terakhir Aktif'**
   String get profileLastActive;
 
+  /// No description provided for @profileColumnTime.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu'**
+  String get profileColumnTime;
+
+  /// No description provided for @profileColumnDevice.
+  ///
+  /// In id, this message translates to:
+  /// **'Perangkat'**
+  String get profileColumnDevice;
+
+  /// No description provided for @profileColumnLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi'**
+  String get profileColumnLocation;
+
+  /// No description provided for @profileColumnIp.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat IP'**
+  String get profileColumnIp;
+
+  /// No description provided for @profileColumnStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Status'**
+  String get profileColumnStatus;
+
+  /// No description provided for @profileSessionActiveBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktif sekarang'**
+  String get profileSessionActiveBadge;
+
   /// No description provided for @profileNotFilled.
   ///
   /// In id, this message translates to:

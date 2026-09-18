@@ -1065,6 +1065,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileLastActive => 'Last Active';
 
   @override
+  String get profileColumnTime => 'Time';
+
+  @override
+  String get profileColumnDevice => 'Device';
+
+  @override
+  String get profileColumnLocation => 'Location';
+
+  @override
+  String get profileColumnIp => 'IP Address';
+
+  @override
+  String get profileColumnStatus => 'Status';
+
+  @override
+  String get profileSessionActiveBadge => 'Active now';
+
+  @override
   String get profileNotFilled => 'Not filled in';
 
   @override

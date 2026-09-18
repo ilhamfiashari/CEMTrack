@@ -77,7 +77,7 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
     // itu di perangkat lain, bukan cuma di sesi yang sudah dibajak.
     Route::post('/update-password', [AuthController::class, 'updatePassword'])
         ->middleware('throttle:5,1,update-password');
-    Route::get('/login-logs/me', [AuthController::class, 'myLoginLog']);
+    Route::get('/login-logs/me/history', [AuthController::class, 'myLoginLogs']);
 
     // Menyimpan trip memicu reverse-geocoding ke layanan eksternal
     // (Nominatim) yang punya batas pemakaiannya sendiri - jangan biarkan

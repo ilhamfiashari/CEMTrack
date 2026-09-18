@@ -430,6 +430,12 @@
   "profileSessionStatus": "Status Sesi",
   "profileLoginMethod": "Metode Login",
   "profileLastActive": "Terakhir Aktif",
+  "profileColumnTime": "Waktu",
+  "profileColumnDevice": "Perangkat",
+  "profileColumnLocation": "Lokasi",
+  "profileColumnIp": "Alamat IP",
+  "profileColumnStatus": "Status",
+  "profileSessionActiveBadge": "Aktif sekarang",
 
   "profileNotFilled": "Belum diisi",
   "profileAccountSectionLabel": "Akun",

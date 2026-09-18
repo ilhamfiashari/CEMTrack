@@ -781,34 +781,55 @@ class AuthController extends Controller
     }
 
     /**
-     * Aktivitas login TERBARU milik pengguna yang sedang login sendiri -
-     * versi self-service dari AdminController::userLoginLogs() (yang cuma
-     * bisa dipakai admin untuk melihat riwayat user lain). Dipakai kartu
-     * "Aktivitas Akun" di layar Profil.
+     * Riwayat login (multi-baris, dipaginasi) milik pengguna yang sedang
+     * login sendiri - versi self-service dari AdminController::
+     * userLoginLogs() (yang cuma bisa dipakai admin untuk melihat riwayat
+     * user lain). Dipakai tabel "Aktivitas Akun" di layar Profil.
      */
-    public function myLoginLog(Request $request)
+    public function myLoginLogs(Request $request)
     {
         $user = $request->user();
-        $log = LoginLog::where('user_id', $user->id)
-            ->latest('logged_in_at')
-            ->first();
+        $perPage = $request->input('per_page', 10);
 
-        return response()->json([
-            'data' => $log ? [
-                'ip_address' => $this->maskIp($log->ip_address),
+        $paginated = LoginLog::where('user_id', $user->id)
+            ->orderByDesc('logged_in_at')
+            ->paginate($perPage);
+
+        // Cache lookup lokasi per alamat IP UNIK dalam satu request - riwayat
+        // login satu pengguna biasanya berulang dari jaringan yang sama
+        // (rumah/kantor), jadi ini biasanya cuma memanggil ipapi.co sekali,
+        // bukan sekali per baris (yang bisa bikin request ini lambat kalau
+        // per_page besar, karena lookupIpLocation timeout 2 detik per
+        // panggilan).
+        $locationCache = [];
+
+        $data = collect($paginated->items())->values()->map(function ($log, $index) use (&$locationCache) {
+            $ip = $log->ip_address;
+            if ($ip !== null && !array_key_exists($ip, $locationCache)) {
+                $locationCache[$ip] = $this->lookupIpLocation($ip);
+            }
+
+            return [
+                'id' => $log->id,
+                'ip_address' => $this->maskIp($ip),
                 'user_agent' => $log->user_agent,
                 'logged_in_at' => $log->logged_in_at,
-                'location' => $this->lookupIpLocation($log->ip_address),
-                // Permintaan ini sendiri baru bisa sampai ke sini kalau
-                // token Sanctum yang dipakai masih valid - jadi benar bahwa
-                // sesi saat ini aktif setiap kali endpoint ini berhasil
-                // merespons.
-                'session_status' => 'Aktif sekarang',
-                'login_method' => $user->provider === 'google'
-                    ? 'Google'
-                    : 'Email & Password',
-                'last_active' => $this->relativeTimeLabel($log->logged_in_at),
-            ] : null,
+                'location' => $ip !== null ? $locationCache[$ip] : null,
+                // Cuma baris PALING BARU (index 0 di halaman pertama) yang
+                // benar-benar berarti "sesi ini masih aktif sekarang" - lihat
+                // penjelasan yang sama di myLoginLog().
+                'is_current_session' => $index === 0 && $paginated->currentPage() === 1,
+            ];
+        });
+
+        return response()->json([
+            'data' => $data,
+            'pagination' => [
+                'current_page' => $paginated->currentPage(),
+                'per_page' => $paginated->perPage(),
+                'total' => $paginated->total(),
+                'last_page' => $paginated->lastPage(),
+            ],
         ]);
     }
 
@@ -840,36 +861,6 @@ class AuthController extends Controller
         }
 
         return $ip;
-    }
-
-    /**
-     * Label relatif Bahasa Indonesia ("Baru saja", "5 menit lalu", dst.) -
-     * TIDAK memakai Carbon::diffForHumans() bawaan karena locale app ini
-     * default-nya 'en' (lihat config/app.php) dan tidak ada
-     * Carbon::setLocale('id') global di manapun - mengubahnya di sini akan
-     * jadi efek samping global yang tidak terduga untuk request lain.
-     */
-    private function relativeTimeLabel(?Carbon $time): ?string
-    {
-        if (! $time) return null;
-
-        // diffInMinutes()/diffInHours()/diffInDays() di versi Carbon ini
-        // mengembalikan float (mis. 5.7703300166667), bukan int seperti versi
-        // lama - dibulatkan ke bawah secara eksplisit di sini supaya labelnya
-        // tidak menampilkan pecahan mentah ("5.77 menit lalu").
-        $seconds = (int) $time->diffInSeconds(now());
-        if ($seconds < 60) return 'Baru saja';
-
-        $minutes = (int) $time->diffInMinutes(now());
-        if ($minutes < 60) return "{$minutes} menit lalu";
-
-        $hours = (int) $time->diffInHours(now());
-        if ($hours < 24) return "{$hours} jam lalu";
-
-        $days = (int) $time->diffInDays(now());
-        if ($days < 30) return "{$days} hari lalu";
-
-        return $time->format('d M Y');
     }
 
     /**

@@ -85,7 +85,7 @@ import 'package:smart_emission_tracker/features/privacy_policy/domain/usecases/u
 
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_bloc.dart';
 import 'package:smart_emission_tracker/features/home/profile/domain/usecases/get_about_usecase.dart';
-import 'package:smart_emission_tracker/features/home/profile/domain/usecases/get_my_login_activity_usecase.dart';
+import 'package:smart_emission_tracker/features/home/profile/domain/usecases/get_my_login_history_usecase.dart';
 import 'package:smart_emission_tracker/shared/data/datasource/profile_remote_datasource.dart';
 import 'package:smart_emission_tracker/shared/data/repository/profile_repository_impl.dart';
 import 'package:smart_emission_tracker/shared/domain/repository/profile_repository.dart';
@@ -222,7 +222,7 @@ Future init() async {
   sl.registerLazySingleton(() => SearchAdminUsersUseCase(sl()));
   sl.registerLazySingleton(() => UpdateProfileUsecase(sl()));
   sl.registerLazySingleton(() => GetAboutUsecase(repository: sl()));
-  sl.registerLazySingleton(() => GetMyLoginActivityUseCase(sl()));
+  sl.registerLazySingleton(() => GetMyLoginHistoryUseCase(sl()));
   sl.registerLazySingleton(() => GetRecapUseCase(sl()));
   sl.registerLazySingleton(() => GetTripListUseCase(sl()));
   sl.registerLazySingleton(() => GetVehicleEmissionSummaryUseCase(sl()));

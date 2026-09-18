@@ -13,7 +13,7 @@ abstract class ProfileRemoteDataSource {
 
   Future<dynamic> getAbout();
 
-  Future<dynamic> getMyLoginActivity();
+  Future<dynamic> getMyLoginHistory({int? page});
 }
 
 class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
@@ -65,8 +65,11 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   }
 
   @override
-  Future<dynamic> getMyLoginActivity() async {
-    final response = await client.get(endpoint: '/login-logs/me');
+  Future<dynamic> getMyLoginHistory({int? page}) async {
+    final response = await client.get(
+      endpoint: '/login-logs/me/history',
+      queryParameters: page != null ? {'page': page} : null,
+    );
     return response;
   }
 }

@@ -430,6 +430,12 @@
   "profileSessionStatus": "Session Status",
   "profileLoginMethod": "Login Method",
   "profileLastActive": "Last Active",
+  "profileColumnTime": "Time",
+  "profileColumnDevice": "Device",
+  "profileColumnLocation": "Location",
+  "profileColumnIp": "IP Address",
+  "profileColumnStatus": "Status",
+  "profileSessionActiveBadge": "Active now",
 
   "profileNotFilled": "Not filled in",
   "profileAccountSectionLabel": "Account",

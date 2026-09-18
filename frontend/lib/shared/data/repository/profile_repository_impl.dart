@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:smart_emission_tracker/features/auth/data/models/user_model.dart';
 import 'package:smart_emission_tracker/features/auth/domain/entities/user_entity.dart';
 import 'package:smart_emission_tracker/features/home/data/models/about_app_model_response.dart';
-import 'package:smart_emission_tracker/features/home/profile/domain/entities/login_activity_entity.dart';
+import 'package:smart_emission_tracker/features/home/profile/domain/entities/login_history_entity.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 import '../../../core/error/failures.dart';
@@ -70,22 +70,33 @@ class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   @override
-  Future<Either<Failure, LoginActivityEntity?>> getMyLoginActivity() async {
+  Future<Either<Failure, LoginHistoryPageEntity>> getMyLoginHistory({
+    int? page,
+  }) async {
     try {
-      final response = await remoteDataSource.getMyLoginActivity();
-      final data = response['data'] as Map<String, dynamic>?;
-      if (data == null) return const Right(null);
+      final response = await remoteDataSource.getMyLoginHistory(page: page);
+      final items = (response['data'] as List? ?? [])
+          .map((raw) {
+            final row = raw as Map<String, dynamic>;
+            return LoginHistoryEntryEntity(
+              id: row['id'] as int,
+              ipAddress: row['ip_address'] as String?,
+              userAgent: row['user_agent'] as String?,
+              loggedInAt: row['logged_in_at'] != null
+                  ? DateTime.tryParse(row['logged_in_at'] as String)
+                  : null,
+              location: row['location'] as String?,
+              isCurrentSession: row['is_current_session'] as bool? ?? false,
+            );
+          })
+          .toList();
 
-      return Right(LoginActivityEntity(
-        ipAddress: data['ip_address'] as String?,
-        userAgent: data['user_agent'] as String?,
-        loggedInAt: data['logged_in_at'] != null
-            ? DateTime.tryParse(data['logged_in_at'] as String)
-            : null,
-        location: data['location'] as String?,
-        sessionStatus: data['session_status'] as String?,
-        loginMethod: data['login_method'] as String?,
-        lastActive: data['last_active'] as String?,
+      final pagination = response['pagination'] as Map<String, dynamic>?;
+      return Right(LoginHistoryPageEntity(
+        items: items,
+        currentPage: pagination?['current_page'] as int? ?? 1,
+        lastPage: pagination?['last_page'] as int? ?? 1,
+        total: pagination?['total'] as int? ?? items.length,
       ));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
