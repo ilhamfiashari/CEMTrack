@@ -8,11 +8,12 @@ import 'package:smart_emission_tracker/imports.dart';
 /// identik tapi ukuran ikon/font/padding-nya sedikit beda-beda), yang bikin
 /// tampilannya kelihatan tidak seragam padahal maksudnya sama.
 ///
-/// Subjudul dibatasi SATU baris (maxLines:1 + ellipsis) atas permintaan
-/// langsung - sebelumnya sengaja dibiarkan melebar ke baris berikutnya kalau
-/// kepanjangan, tapi itu bikin tinggi kartu tidak seragam antar kartu dalam
-/// satu grid yang sama (kartu dengan subjudul panjang jadi lebih tinggi dari
-/// tetangganya).
+/// Label DAN subjudul dibatasi SATU baris (maxLines:1 + ellipsis) - kalau
+/// dibiarkan melebar ke baris berikutnya saat teksnya kepanjangan (mis.
+/// "Kendaraan Nonaktif" di kolom sempit), kartu itu jadi lebih tinggi dari
+/// tetangganya dalam grid yang sama, dan juga lebih tinggi dari kartu
+/// ringkasan Laporan AI (ReportSummaryGridWidget) yang judulnya sudah
+/// dibatasi satu baris sejak awal.
 class MiniStatCard extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
@@ -107,6 +108,8 @@ class MiniStatCard extends StatelessWidget {
               children: [
                 Text(
                   label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
