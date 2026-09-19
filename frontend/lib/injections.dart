@@ -1,4 +1,5 @@
 import 'package:smart_emission_tracker/features/admin/about/data/datasources/about_remote_data_source.dart';
+import 'package:smart_emission_tracker/core/settings/unit_prefs_cubit.dart';
 import 'package:smart_emission_tracker/features/admin/about/data/repositories/about_repository_impl.dart';
 import 'package:smart_emission_tracker/features/admin/about/domain/repositories/about_repository.dart';
 import 'package:smart_emission_tracker/features/admin/about/presentation/bloc/about_bloc.dart';
@@ -231,6 +232,7 @@ Future init() async {
   sl.registerLazySingleton(() => ProfileRefreshController());
   sl.registerLazySingleton(() => VehicleRefreshController());
   sl.registerLazySingleton(() => NotificationPrefsCubit()..load());
+  sl.registerLazySingleton(() => UnitPrefsCubit()..load());
   sl.registerLazySingleton(() => DeleteVehicleUseCase(sl()));
   sl.registerLazySingleton(() => FetchVehicleHistoryUsecase(repository: sl()));
   sl.registerLazySingleton(() => FetchTripDetailUsecase(repository: sl()));

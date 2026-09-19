@@ -1,6 +1,7 @@
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 import 'package:smart_emission_tracker/core/settings/notification_prefs_cubit.dart';
+import 'package:smart_emission_tracker/core/settings/unit_prefs_cubit.dart';
 import 'package:smart_emission_tracker/core/widgets/mini_stat_card.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
 import 'package:smart_emission_tracker/features/admin/about/presentation/about_screen.dart';
@@ -19,6 +20,7 @@ import 'package:smart_emission_tracker/features/home/profile/presentation/widget
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_item_leading.dart';
 import 'package:smart_emission_tracker/imports.dart';
 import 'package:smart_emission_tracker/shared/presentation/widgets/language_bottom_sheet.dart';
+import 'package:smart_emission_tracker/shared/presentation/widgets/measurement_unit_bottom_sheet.dart';
 import 'package:smart_emission_tracker/shared/presentation/widgets/theme_mode_bottom_sheet.dart';
 
 import 'admin_content_popup.dart';
@@ -225,28 +227,6 @@ class _StatusCardsRow extends StatelessWidget {
   }
 }
 
-class _ComingSoonBadge extends StatelessWidget {
-  const _ComingSoonBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: colorWarning.withAlpha(30),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        AppLocalizations.of(context)!.settingsComingSoon,
-        style: TextStyle(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w700,
-            color: colorWarning.withAlpha(220)),
-      ),
-    );
-  }
-}
-
 class _AccountSecurityCard extends StatelessWidget {
   const _AccountSecurityCard();
 
@@ -327,6 +307,7 @@ class _AppPreferencesCard extends StatelessWidget {
     final themeMode = context.watch<ThemeCubit>().state;
     final notifEnabled = context.watch<NotificationPrefsCubit>().state;
     final locale = context.watch<LocaleCubit>().state;
+    final unit = context.watch<UnitPrefsCubit>().state;
     final isEnglish = locale.languageCode == 'en';
     final languageLabel =
         isEnglish ? l10n.languageEnglish : l10n.languageIndonesian;
@@ -379,19 +360,18 @@ class _AppPreferencesCard extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right, size: 20),
           ),
           ListTile(
-            onTap: () => CommonUtils.showSnackbar(
-              context: context,
-              content: l10n.settingsUnitSnackbar,
-              bgColor: colorWarning,
-            ),
+            onTap: () => MeasurementUnitBottomSheet.show(context),
             leading: const ProfileItemLeading(
                 icon: Icons.straighten_outlined, color: colorWarning),
             title: Text(l10n.settingsUnit,
                 style:
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text(l10n.settingsUnitCurrent,
+            subtitle: Text(
+                unit == MeasurementUnit.metric
+                    ? l10n.settingsUnitCurrentMetric
+                    : l10n.settingsUnitCurrentImperial,
                 style: styleTextGrey(fontSize: 15)),
-            trailing: const _ComingSoonBadge(),
+            trailing: const Icon(Icons.chevron_right, size: 20),
           ),
         ],
       ),

@@ -27,6 +27,9 @@ class CommonConstants {
   /// Kunci untuk menyimpan preferensi aktif/nonaktif notifikasi perjalanan.
   static const notificationPrefEnabled = 'notificationPrefEnabled';
 
+  /// Kunci preferensi satuan tampilan (metric / imperial).
+  static const measurementUnit = 'measurementUnit';
+
   /// Kunci untuk menyimpan daftar signature notifikasi admin yang sudah
   /// ditandai dibaca (JSON list of String) - supaya status "sudah dibaca"
   /// bertahan setelah hard refresh, bukan cuma tersimpan di memori.

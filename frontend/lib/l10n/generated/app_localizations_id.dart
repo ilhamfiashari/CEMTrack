@@ -200,11 +200,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsUnit => 'Satuan Jarak & Emisi';
 
   @override
-  String get settingsUnitCurrent => 'Saat ini: km & kg CO2e';
+  String get settingsUnitCurrentMetric => 'Saat ini: km & kg CO2e';
 
   @override
-  String get settingsUnitSnackbar =>
-      'Konversi satuan lain (mil, lbs) akan menyusul - saat ini seluruh tampilan memakai km & kg CO2e.';
+  String get settingsUnitCurrentImperial => 'Saat ini: mi & lb CO2e';
+
+  @override
+  String get settingsUnitSheetSubtitle =>
+      'Pilih satuan tampilan yang disimpan untuk perangkat ini.';
+
+  @override
+  String get settingsUnitMetricLabel => 'Metrik';
+
+  @override
+  String get settingsUnitMetricDesc => 'Kilometer (km) dan kilogram CO2e (kg)';
+
+  @override
+  String get settingsUnitImperialLabel => 'Imperial';
+
+  @override
+  String get settingsUnitImperialDesc => 'Mil (mi) dan pound CO2e (lb)';
 
   @override
   String get settingsHistoryData => 'Riwayat & Data';

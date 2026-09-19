@@ -72,8 +72,13 @@
     "placeholders": { "mode": { "type": "String" } }
   },
   "settingsUnit": "Satuan Jarak & Emisi",
-  "settingsUnitCurrent": "Saat ini: km & kg CO2e",
-  "settingsUnitSnackbar": "Konversi satuan lain (mil, lbs) akan menyusul - saat ini seluruh tampilan memakai km & kg CO2e.",
+  "settingsUnitCurrentMetric": "Saat ini: km & kg CO2e",
+  "settingsUnitCurrentImperial": "Saat ini: mi & lb CO2e",
+  "settingsUnitSheetSubtitle": "Pilih satuan tampilan yang disimpan untuk perangkat ini.",
+  "settingsUnitMetricLabel": "Metrik",
+  "settingsUnitMetricDesc": "Kilometer (km) dan kilogram CO2e (kg)",
+  "settingsUnitImperialLabel": "Imperial",
+  "settingsUnitImperialDesc": "Mil (mi) dan pound CO2e (lb)",
 
   "settingsHistoryData": "Riwayat & Data",
   "settingsCheckHistory": "Cek Histori Emisi Kendaraan",

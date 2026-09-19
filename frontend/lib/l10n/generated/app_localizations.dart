@@ -458,17 +458,47 @@ abstract class AppLocalizations {
   /// **'Satuan Jarak & Emisi'**
   String get settingsUnit;
 
-  /// No description provided for @settingsUnitCurrent.
+  /// No description provided for @settingsUnitCurrentMetric.
   ///
   /// In id, this message translates to:
   /// **'Saat ini: km & kg CO2e'**
-  String get settingsUnitCurrent;
+  String get settingsUnitCurrentMetric;
 
-  /// No description provided for @settingsUnitSnackbar.
+  /// No description provided for @settingsUnitCurrentImperial.
   ///
   /// In id, this message translates to:
-  /// **'Konversi satuan lain (mil, lbs) akan menyusul - saat ini seluruh tampilan memakai km & kg CO2e.'**
-  String get settingsUnitSnackbar;
+  /// **'Saat ini: mi & lb CO2e'**
+  String get settingsUnitCurrentImperial;
+
+  /// No description provided for @settingsUnitSheetSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih satuan tampilan yang disimpan untuk perangkat ini.'**
+  String get settingsUnitSheetSubtitle;
+
+  /// No description provided for @settingsUnitMetricLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Metrik'**
+  String get settingsUnitMetricLabel;
+
+  /// No description provided for @settingsUnitMetricDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Kilometer (km) dan kilogram CO2e (kg)'**
+  String get settingsUnitMetricDesc;
+
+  /// No description provided for @settingsUnitImperialLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Imperial'**
+  String get settingsUnitImperialLabel;
+
+  /// No description provided for @settingsUnitImperialDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Mil (mi) dan pound CO2e (lb)'**
+  String get settingsUnitImperialDesc;
 
   /// No description provided for @settingsHistoryData.
   ///

@@ -201,11 +201,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsUnit => 'Distance & Emission Units';
 
   @override
-  String get settingsUnitCurrent => 'Current: km & kg CO2e';
+  String get settingsUnitCurrentMetric => 'Current: km & kg CO2e';
 
   @override
-  String get settingsUnitSnackbar =>
-      'Other units (miles, lbs) are coming soon - the app currently uses km & kg CO2e everywhere.';
+  String get settingsUnitCurrentImperial => 'Current: mi & lb CO2e';
+
+  @override
+  String get settingsUnitSheetSubtitle =>
+      'Choose the display units saved for this device.';
+
+  @override
+  String get settingsUnitMetricLabel => 'Metric';
+
+  @override
+  String get settingsUnitMetricDesc =>
+      'Kilometres (km) and kilograms CO2e (kg)';
+
+  @override
+  String get settingsUnitImperialLabel => 'Imperial';
+
+  @override
+  String get settingsUnitImperialDesc => 'Miles (mi) and pounds CO2e (lb)';
 
   @override
   String get settingsHistoryData => 'History & Data';

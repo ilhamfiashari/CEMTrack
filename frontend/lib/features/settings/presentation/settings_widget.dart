@@ -1,10 +1,7 @@
-import 'dart:convert';
-
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../core/settings/notification_prefs_cubit.dart';
-import '../../../core/security/passkey_platform.dart';
+import '../../../core/settings/unit_prefs_cubit.dart';
 import '../../../core/widgets/app_header_bar.dart';
 import '../../../core/widgets/mini_stat_card.dart';
 import '../../admin/home_admin/presentation/dashboard_colors.dart';
@@ -12,13 +9,14 @@ import '../../../imports.dart';
 import '../../auth/presentation/bloc/auth_bloc.dart';
 import '../../auth/presentation/bloc/auth_event.dart';
 import '../../auth/presentation/bloc/auth_state.dart';
-import '../../auth/data/models/user_model.dart';
 import '../../auth/presentation/update_password/update_password_dialog.dart';
+import '../../auth/presentation/passkey/passkey_enrollment_dialog.dart';
 import '../../faq/presentation/faq_dialog.dart';
 import '../../home/profile/presentation/widgets/about_dialog_widget.dart';
 import '../../home/profile/presentation/widgets/profile_card.dart';
 import '../../home/profile/presentation/widgets/profile_item_leading.dart';
 import '../../../shared/presentation/widgets/theme_mode_bottom_sheet.dart';
+import '../../../shared/presentation/widgets/measurement_unit_bottom_sheet.dart';
 import '../data/trip_pdf_exporter.dart';
 import 'widgets/privacy_policy_dialog.dart';
 
@@ -310,28 +308,6 @@ class _StatusCardsRow extends StatelessWidget {
   }
 }
 
-class _ComingSoonBadge extends StatelessWidget {
-  const _ComingSoonBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: colorWarning.withAlpha(30),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        AppLocalizations.of(context)!.settingsComingSoon,
-        style: TextStyle(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w700,
-            color: colorWarning.withAlpha(220)),
-      ),
-    );
-  }
-}
-
 class _AccountSecurityCard extends StatelessWidget {
   const _AccountSecurityCard();
 
@@ -378,7 +354,7 @@ class _AccountSecurityCard extends StatelessWidget {
             ),
           ),
           ListTile(
-            onTap: () => _PasskeyEnrollmentDialog.show(context),
+            onTap: () => PasskeyEnrollmentDialog.show(context),
             leading: const ProfileItemLeading(
                 icon: Icons.phonelink_lock_outlined, color: kPrimaryColor),
             title: Text(l10n.settings2fa,
@@ -394,172 +370,6 @@ class _AccountSecurityCard extends StatelessWidget {
   }
 }
 
-class _PasskeyEnrollmentDialog {
-  static Future<void> show(BuildContext context) async {
-    if (!PasskeyPlatform.isSupported) {
-      CommonUtils.showSnackbar(
-        context: context,
-        content: 'Passkey tersedia di CEMTrack Web pada browser modern.',
-        bgColor: colorWarning,
-      );
-      return;
-    }
-
-    final isGoogleAccount = await _isGoogleAccount();
-    if (!context.mounted) return;
-    final passwordController = TextEditingController();
-    var isLoading = false;
-    try {
-      await showDialog<void>(
-        context: context,
-        builder: (dialogContext) => StatefulBuilder(
-          builder: (dialogContext, setDialogState) => AlertDialog(
-            title: const Text('Aktifkan Passkey'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  isGoogleAccount
-                      ? 'Konfirmasi akun Google yang sama, lalu gunakan Face ID, Touch ID, sidik jari, atau PIN perangkat. Data biometrik tidak pernah dikirim ke CEMTrack.'
-                      : 'Gunakan Face ID, Touch ID, sidik jari, atau PIN perangkat. Data biometrik tidak pernah dikirim ke CEMTrack.',
-                ),
-                const SizedBox(height: 16),
-                if (isGoogleAccount)
-                  const Row(
-                    children: [
-                      Icon(Icons.verified_user_outlined, color: kPrimaryColor),
-                      SizedBox(width: 10),
-                      Expanded(
-                        child: Text('Re-autentikasi Google diperlukan.'),
-                      ),
-                    ],
-                  )
-                else
-                  TextField(
-                    controller: passwordController,
-                    obscureText: true,
-                    enabled: !isLoading,
-                    decoration: const InputDecoration(
-                      labelText: 'Password saat ini',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed:
-                    isLoading ? null : () => Navigator.pop(dialogContext),
-                child: const Text('Batal'),
-              ),
-              FilledButton(
-                onPressed: isLoading
-                    ? null
-                    : () async {
-                        if (!isGoogleAccount &&
-                            passwordController.text.isEmpty) {
-                          CommonUtils.showSnackbar(
-                            context: dialogContext,
-                            content: 'Masukkan password saat ini.',
-                            bgColor: colorDanger,
-                          );
-                          return;
-                        }
-                        setDialogState(() => isLoading = true);
-                        try {
-                          final api = sl<DioClient>();
-                          final reauthentication = isGoogleAccount
-                              ? await _googleReauthentication()
-                              : <String, dynamic>{
-                                  'current_password': passwordController.text,
-                                };
-                          final optionsResult = await api.post(
-                            endpoint: '/passkeys/registration/options',
-                            body: reauthentication,
-                          );
-                          if (optionsResult is! Map ||
-                              optionsResult['publicKey'] is! Map) {
-                            throw Exception('Pilihan passkey tidak valid.');
-                          }
-                          final credential = await PasskeyPlatform.create(
-                            Map<String, dynamic>.from(
-                              optionsResult['publicKey'] as Map,
-                            ),
-                          );
-                          await api.post(
-                            endpoint: '/passkeys',
-                            body: {
-                              'credential': credential,
-                              'name': 'Passkey perangkat ini',
-                            },
-                          );
-                          if (dialogContext.mounted) {
-                            Navigator.pop(dialogContext);
-                          }
-                          if (context.mounted) {
-                            CommonUtils.showSnackbar(
-                              context: context,
-                              content:
-                                  'Passkey aktif. Login berikutnya memerlukan verifikasi perangkat.',
-                              bgColor: colorSuccess,
-                            );
-                          }
-                        } catch (error) {
-                          if (dialogContext.mounted) {
-                            CommonUtils.showSnackbar(
-                              context: dialogContext,
-                              content: error
-                                  .toString()
-                                  .replaceFirst('Exception: ', ''),
-                              bgColor: colorDanger,
-                            );
-                          }
-                        } finally {
-                          if (dialogContext.mounted) {
-                            setDialogState(() => isLoading = false);
-                          }
-                        }
-                      },
-                child: isLoading
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Aktifkan'),
-              ),
-            ],
-          ),
-        ),
-      );
-    } finally {
-      passwordController.dispose();
-    }
-  }
-
-  static Future<bool> _isGoogleAccount() async {
-    try {
-      final saved = await CommonUtils.readFromSecureStorage(
-        key: CommonConstants.userData,
-      );
-      if (saved.isEmpty) return false;
-      return UserModel.fromJson(jsonDecode(saved)).provider == 'google';
-    } catch (_) {
-      return false;
-    }
-  }
-
-  static Future<Map<String, dynamic>> _googleReauthentication() async {
-    final account = await GoogleSignIn.instance.authenticate();
-    final idToken = account.authentication.idToken;
-    if (idToken == null || idToken.isEmpty) {
-      throw StateError('Google tidak mengembalikan token verifikasi.');
-    }
-    return {'oauth_id_token': idToken};
-  }
-}
-
 class _AppPreferencesCard extends StatelessWidget {
   final ThemeMode themeMode;
   final bool notifEnabled;
@@ -571,6 +381,7 @@ class _AppPreferencesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final locale = context.watch<LocaleCubit>().state;
+    final unit = context.watch<UnitPrefsCubit>().state;
     final textColor =
         ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1A1A24);
     final isEnglish = locale.languageCode == 'en';
@@ -612,19 +423,18 @@ class _AppPreferencesCard extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right, size: 20),
           ),
           ListTile(
-            onTap: () => CommonUtils.showSnackbar(
-              context: context,
-              content: l10n.settingsUnitSnackbar,
-              bgColor: colorWarning,
-            ),
+            onTap: () => MeasurementUnitBottomSheet.show(context),
             leading: const ProfileItemLeading(
                 icon: Icons.straighten_outlined, color: colorWarning),
             title: Text(l10n.settingsUnit,
                 style:
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text(l10n.settingsUnitCurrent,
+            subtitle: Text(
+                unit == MeasurementUnit.metric
+                    ? l10n.settingsUnitCurrentMetric
+                    : l10n.settingsUnitCurrentImperial,
                 style: styleTextGrey(fontSize: 15)),
-            trailing: const _ComingSoonBadge(),
+            trailing: const Icon(Icons.chevron_right, size: 20),
           ),
         ],
       ),

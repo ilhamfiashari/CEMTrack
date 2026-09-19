@@ -72,8 +72,13 @@
     "placeholders": { "mode": { "type": "String" } }
   },
   "settingsUnit": "Distance & Emission Units",
-  "settingsUnitCurrent": "Current: km & kg CO2e",
-  "settingsUnitSnackbar": "Other units (miles, lbs) are coming soon - the app currently uses km & kg CO2e everywhere.",
+  "settingsUnitCurrentMetric": "Current: km & kg CO2e",
+  "settingsUnitCurrentImperial": "Current: mi & lb CO2e",
+  "settingsUnitSheetSubtitle": "Choose the display units saved for this device.",
+  "settingsUnitMetricLabel": "Metric",
+  "settingsUnitMetricDesc": "Kilometres (km) and kilograms CO2e (kg)",
+  "settingsUnitImperialLabel": "Imperial",
+  "settingsUnitImperialDesc": "Miles (mi) and pounds CO2e (lb)",
 
   "settingsHistoryData": "History & Data",
   "settingsCheckHistory": "Check Vehicle Emission History",
