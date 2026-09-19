@@ -14,7 +14,6 @@ import '../../faq/presentation/faq_dialog.dart';
 import '../../home/profile/presentation/widgets/about_dialog_widget.dart';
 import '../../home/profile/presentation/widgets/profile_card.dart';
 import '../../home/profile/presentation/widgets/profile_item_leading.dart';
-import '../../../shared/presentation/widgets/language_bottom_sheet.dart';
 import '../../../shared/presentation/widgets/theme_mode_bottom_sheet.dart';
 import '../data/trip_pdf_exporter.dart';
 import 'widgets/privacy_policy_dialog.dart';
@@ -557,18 +556,6 @@ class _AppPreferencesCard extends StatelessWidget {
               onChanged: (value) =>
                   context.read<NotificationPrefsCubit>().toggle(value),
             ),
-          ),
-          ListTile(
-            onTap: () => LanguageBottomSheet.show(context),
-            leading: const ProfileItemLeading(
-                icon: Icons.language_outlined, color: colorInfo),
-            title: Text(l10n.settingsLanguage,
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text(
-                l10n.settingsLanguageCurrent(_languageLabel(l10n, locale)),
-                style: styleTextGrey(fontSize: 15)),
-            trailing: const Icon(Icons.chevron_right, size: 20),
           ),
           ListTile(
             onTap: () => ThemeModeBottomSheet.show(context),

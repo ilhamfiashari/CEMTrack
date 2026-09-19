@@ -1,6 +1,7 @@
 import 'package:smart_emission_tracker/features/home/notification/presentation/notification_screen.dart';
 import 'package:smart_emission_tracker/features/home/notification/presentation/widgets/notification_bell_button.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_header_button.dart';
+import 'package:smart_emission_tracker/core/widgets/header_quick_preferences.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 /// Header satu-satunya (judul+subjudul, lonceng notifikasi, avatar profil)
@@ -96,6 +97,10 @@ class AppHeaderBar extends StatelessWidget {
               Expanded(child: titleColumn),
               const SizedBox(width: 10),
               bell,
+              const SizedBox(width: 2),
+              const HeaderThemeModeButton(compact: true),
+              const SizedBox(width: 2),
+              const HeaderLanguageButton(compact: true),
               const SizedBox(width: 8),
               profile,
             ],
@@ -107,6 +112,10 @@ class AppHeaderBar extends StatelessWidget {
             Expanded(child: titleColumn),
             const SizedBox(width: 12),
             bell,
+            const SizedBox(width: 4),
+            const HeaderThemeModeButton(),
+            const SizedBox(width: 4),
+            const HeaderLanguageButton(),
             const SizedBox(width: 10),
             profile,
           ],

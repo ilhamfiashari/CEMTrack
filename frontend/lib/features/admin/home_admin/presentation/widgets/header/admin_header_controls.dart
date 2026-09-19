@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:smart_emission_tracker/core/settings/notification_prefs_cubit.dart';
+import 'package:smart_emission_tracker/core/widgets/header_quick_preferences.dart';
 import 'package:smart_emission_tracker/core/widgets/header_dropdown.dart';
 import 'package:smart_emission_tracker/features/auth/data/models/user_model.dart';
 import 'package:smart_emission_tracker/features/auth/domain/entities/user_entity.dart';
@@ -8,7 +9,6 @@ import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
 import 'package:smart_emission_tracker/features/faq/presentation/faq_dialog.dart';
 import 'package:smart_emission_tracker/imports.dart';
-import 'package:smart_emission_tracker/shared/presentation/widgets/language_bottom_sheet.dart';
 
 import '../../bloc/home_admin_bloc.dart';
 import '../../bloc/home_admin_event.dart';
@@ -56,6 +56,10 @@ class AdminHeaderTrailing extends StatelessWidget {
           const SizedBox(width: 12),
         ],
         const AdminNotificationBell(),
+        SizedBox(width: compact ? 2 : 4),
+        HeaderThemeModeButton(compact: compact),
+        SizedBox(width: compact ? 2 : 4),
+        HeaderLanguageButton(compact: compact),
         SizedBox(width: compact ? 8 : 10),
         AdminProfileChip(compact: compact),
       ],
@@ -707,14 +711,6 @@ class _AdminProfileChipState extends State<AdminProfileChip> {
                 onTap: () {
                   close();
                   FaqDialog.show(context);
-                },
-              ),
-              _MenuTile(
-                icon: Icons.language_rounded,
-                label: l10n.settingsLanguage,
-                onTap: () {
-                  close();
-                  LanguageBottomSheet.show(context);
                 },
               ),
               const Divider(height: 18),
