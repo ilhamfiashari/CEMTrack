@@ -143,7 +143,16 @@ class LoginLogsBottomSheet extends StatelessWidget {
                                               ),
                                               const SizedBox(height: 2),
                                               Text(
-                                                log.ipAddress ?? '-',
+                                                'Lokasi: ${log.location ?? 'Tidak dapat ditentukan'}',
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  color:
+                                                      UserColors.textSecondary,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                'IP: ${log.ipAddress ?? '-'}',
                                                 style: TextStyle(
                                                   fontSize: 11,
                                                   color:

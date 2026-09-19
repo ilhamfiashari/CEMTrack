@@ -192,7 +192,8 @@ class AdminDashboardTest extends TestCase
             ->getJson("/api/admin/users/{$user->id}/login-logs")
             ->assertSuccessful()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.ip_address', '127.0.0.1');
+            ->assertJsonPath('data.0.ip_address', '127.0.0.1')
+            ->assertJsonPath('data.0.location', 'Jaringan lokal / pengembangan');
     }
 
     public function test_admin_tidak_bisa_melihat_riwayat_perjalanan_admin_lain(): void

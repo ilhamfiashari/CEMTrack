@@ -8,13 +8,13 @@ use App\Mail\VerifyEmailMail;
 use App\Models\LoginLog;
 use App\Models\User;
 use App\Services\GoogleIdTokenVerifier;
+use App\Services\LoginActivityLocationService;
 use App\Support\PhotoUpload;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
@@ -62,6 +62,7 @@ class AuthController extends Controller
 
     public function __construct(
         private readonly GoogleIdTokenVerifier $googleIdTokens,
+        private readonly LoginActivityLocationService $loginActivityLocations,
     ) {}
 
     public function register(Request $request)
@@ -385,6 +386,7 @@ class AuthController extends Controller
         LoginLog::create([
             'user_id' => $user->id,
             'ip_address' => $request->ip(),
+            'location' => $this->loginActivityLocations->initialLocation($request->ip()),
             'user_agent' => $request->userAgent(),
             'logged_in_at' => Carbon::now(),
         ]);
@@ -799,22 +801,22 @@ class AuthController extends Controller
         // login satu pengguna biasanya berulang dari jaringan yang sama
         // (rumah/kantor), jadi ini biasanya cuma memanggil ipapi.co sekali,
         // bukan sekali per baris (yang bisa bikin request ini lambat kalau
-        // per_page besar, karena lookupIpLocation timeout 2 detik per
-        // panggilan).
+        // per_page besar, karena lookup lokasi IP memiliki timeout 2 detik
+        // per panggilan).
         $locationCache = [];
 
         $data = collect($paginated->items())->values()->map(function ($log, $index) use (&$locationCache, $paginated) {
             $ip = $log->ip_address;
             if ($ip !== null && !array_key_exists($ip, $locationCache)) {
-                $locationCache[$ip] = $this->lookupIpLocation($ip);
+                $locationCache[$ip] = $this->locationForLoginLog($log);
             }
 
             return [
                 'id' => $log->id,
-                'ip_address' => $this->maskIp($ip),
+                'ip_address' => $ip,
                 'user_agent' => $log->user_agent,
                 'logged_in_at' => $log->logged_in_at,
-                'location' => $ip !== null ? $locationCache[$ip] : null,
+                'location' => $ip !== null ? $locationCache[$ip] : $log->location,
                 // Cuma baris PALING BARU (index 0 di halaman pertama) yang
                 // benar-benar berarti "sesi ini masih aktif sekarang" - lihat
                 // penjelasan yang sama di myLoginLog().
@@ -833,64 +835,19 @@ class AuthController extends Controller
         ]);
     }
 
-    /**
-     * Sensor sebagian alamat IP sebelum dikirim ke client (mis.
-     * "182.3.45.67" -> "182.3.xxx.xxx") - kartu "Aktivitas Akun" cuma perlu
-     * meyakinkan pengguna dari kota/jaringan mana login terakhir terjadi,
-     * bukan menampilkan alamat IP penuh yang bisa jadi info sensitif kalau
-     * layar ini kebetulan terlihat orang lain (mis. screen share/screenshot).
-     * Lokasi geografis tetap dihitung dari IP ASLI (lihat lookupIpLocation)
-     * sebelum disensor di sini - hanya representasi yang dikirim ke
-     * frontend yang disamarkan.
-     */
-    private function maskIp(?string $ip): ?string
+    /** Resolve once, then persist it so subsequent user/admin reads agree. */
+    private function locationForLoginLog(LoginLog $log): ?string
     {
-        if (! $ip) return null;
-
-        if (str_contains($ip, '.')) {
-            $parts = explode('.', $ip);
-            if (count($parts) === 4) {
-                return "{$parts[0]}.{$parts[1]}.xxx.xxx";
-            }
+        if ($log->location !== null) {
+            return $log->location;
         }
 
-        if (str_contains($ip, ':')) {
-            $parts = explode(':', $ip);
-            $visible = array_slice($parts, 0, 2);
-            return implode(':', $visible) . ':xxxx:xxxx';
+        $location = $this->loginActivityLocations->resolve($log->ip_address);
+        if ($location !== null) {
+            $log->forceFill(['location' => $location])->save();
         }
 
-        return $ip;
-    }
-
-    /**
-     * Kota/negara dari alamat IP login terakhir, dipakai kartu "Aktivitas
-     * Akun" di layar Profil. Null (bukan error) kalau IP-nya privat/lokal
-     * (127.0.0.1, 192.168.x, dst. - selalu terjadi saat dev lokal, tidak
-     * bisa digeolokasi) atau layanan lookup-nya gagal/timeout - fitur ini
-     * murni tambahan kosmetik, jadi kegagalannya TIDAK BOLEH sampai
-     * menggagalkan seluruh respons Aktivitas Akun.
-     */
-    private function lookupIpLocation(?string $ip): ?string
-    {
-        if (! $ip || ! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-            return null;
-        }
-
-        try {
-            $response = Http::timeout(2)->get("https://ipapi.co/{$ip}/json/");
-            if (! $response->successful()) return null;
-
-            $data = $response->json();
-            if (! is_array($data) || isset($data['error'])) return null;
-
-            $city = $data['city'] ?? null;
-            $country = $data['country_name'] ?? null;
-            if ($city && $country) return "{$city}, {$country}";
-            return $country ?? $city;
-        } catch (\Throwable $e) {
-            return null;
-        }
+        return $location;
     }
 
     /**

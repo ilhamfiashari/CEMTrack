@@ -268,7 +268,11 @@ class AuthApiTest extends TestCase
             'password' => 'Password123',
         ])->assertStatus(200);
 
-        $this->assertDatabaseHas('login_logs', ['user_id' => $user->id]);
+        $this->assertDatabaseHas('login_logs', [
+            'user_id' => $user->id,
+            'ip_address' => '127.0.0.1',
+            'location' => 'Jaringan lokal / pengembangan',
+        ]);
     }
 
     /**
@@ -297,6 +301,8 @@ class AuthApiTest extends TestCase
         $response->assertStatus(200);
         $response->assertJsonCount(1, 'data');
         $response->assertJsonPath('data.0.is_current_session', true);
+        $response->assertJsonPath('data.0.ip_address', '127.0.0.1');
+        $response->assertJsonPath('data.0.location', 'Jaringan lokal / pengembangan');
         $response->assertJsonPath('pagination.total', 1);
     }
 

@@ -9,6 +9,7 @@ class LoginLog extends Model
     protected $fillable = [
         'user_id',
         'ip_address',
+        'location',
         'user_agent',
         'logged_in_at',
     ];

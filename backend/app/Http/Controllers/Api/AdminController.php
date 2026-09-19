@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ChemTracking;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Services\LoginActivityLocationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,10 @@ class AdminController extends Controller
 
     // Batas emisi tinggi (dalam gram) untuk klasifikasi high emission user.
     const HIGH_EMISSION_THRESHOLD = 50000; // 50kg dalam gram
+
+    public function __construct(
+        private readonly LoginActivityLocationService $loginActivityLocations,
+    ) {}
 
     public function dashboard(Request $request)
     {
@@ -714,10 +719,17 @@ class AdminController extends Controller
             ->orderByDesc('logged_in_at')
             ->paginate($perPage);
 
-        $data = collect($paginated->items())->map(function ($log) {
+        $locationCache = [];
+        $data = collect($paginated->items())->map(function ($log) use (&$locationCache) {
+            $ip = $log->ip_address;
+            if ($ip !== null && ! array_key_exists($ip, $locationCache)) {
+                $locationCache[$ip] = $this->locationForLoginLog($log);
+            }
+
             return [
                 'id' => $log->id,
-                'ip_address' => $log->ip_address,
+                'ip_address' => $ip,
+                'location' => $ip !== null ? $locationCache[$ip] : $log->location,
                 'user_agent' => $log->user_agent,
                 'logged_in_at' => $log->logged_in_at->toIso8601String(),
                 'logged_in_at_label' => $log->logged_in_at->format('d M Y, H:i'),
@@ -738,6 +750,21 @@ class AdminController extends Controller
                 'last_page' => $paginated->lastPage(),
             ],
         ]);
+    }
+
+    /** Keep the admin response aligned with the account owner's history. */
+    private function locationForLoginLog(\App\Models\LoginLog $log): ?string
+    {
+        if ($log->location !== null) {
+            return $log->location;
+        }
+
+        $location = $this->loginActivityLocations->resolve($log->ip_address);
+        if ($location !== null) {
+            $log->forceFill(['location' => $location])->save();
+        }
+
+        return $location;
     }
 
     /**

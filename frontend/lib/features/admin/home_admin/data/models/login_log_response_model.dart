@@ -12,6 +12,7 @@ abstract class LoginLogModel with _$LoginLogModel {
   const factory LoginLogModel({
     required int id,
     @JsonKey(name: 'ip_address') String? ipAddress,
+    String? location,
     @JsonKey(name: 'user_agent') String? userAgent,
     @JsonKey(name: 'logged_in_at_label') required String loggedInAtLabel,
   }) = _LoginLogModel;
@@ -22,6 +23,7 @@ abstract class LoginLogModel with _$LoginLogModel {
   LoginLogEntity toEntity() => LoginLogEntity(
         id: id,
         ipAddress: ipAddress,
+        location: location,
         userAgent: userAgent,
         loggedInAtLabel: loggedInAtLabel,
       );

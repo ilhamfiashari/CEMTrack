@@ -17,6 +17,7 @@ mixin _$LoginLogModel {
   int get id;
   @JsonKey(name: 'ip_address')
   String? get ipAddress;
+  String? get location;
   @JsonKey(name: 'user_agent')
   String? get userAgent;
   @JsonKey(name: 'logged_in_at_label')
@@ -41,6 +42,7 @@ mixin _$LoginLogModel {
             (identical(other.id, id) || other.id == id) &&
             (identical(other.ipAddress, ipAddress) ||
                 other.ipAddress == ipAddress) &&
+            (identical(other.location, location) || other.location == location) &&
             (identical(other.userAgent, userAgent) ||
                 other.userAgent == userAgent) &&
             (identical(other.loggedInAtLabel, loggedInAtLabel) ||
@@ -50,11 +52,11 @@ mixin _$LoginLogModel {
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode =>
-      Object.hash(runtimeType, id, ipAddress, userAgent, loggedInAtLabel);
+      Object.hash(runtimeType, id, ipAddress, location, userAgent, loggedInAtLabel);
 
   @override
   String toString() {
-    return 'LoginLogModel(id: $id, ipAddress: $ipAddress, userAgent: $userAgent, loggedInAtLabel: $loggedInAtLabel)';
+    return 'LoginLogModel(id: $id, ipAddress: $ipAddress, location: $location, userAgent: $userAgent, loggedInAtLabel: $loggedInAtLabel)';
   }
 }
 
@@ -67,6 +69,7 @@ abstract mixin class $LoginLogModelCopyWith<$Res> {
   $Res call(
       {int id,
       @JsonKey(name: 'ip_address') String? ipAddress,
+      String? location,
       @JsonKey(name: 'user_agent') String? userAgent,
       @JsonKey(name: 'logged_in_at_label') String loggedInAtLabel});
 }
@@ -86,6 +89,7 @@ class _$LoginLogModelCopyWithImpl<$Res>
   $Res call({
     Object? id = null,
     Object? ipAddress = freezed,
+    Object? location = freezed,
     Object? userAgent = freezed,
     Object? loggedInAtLabel = null,
   }) {
@@ -97,6 +101,10 @@ class _$LoginLogModelCopyWithImpl<$Res>
       ipAddress: freezed == ipAddress
           ? _self.ipAddress
           : ipAddress // ignore: cast_nullable_to_non_nullable
+              as String?,
+      location: freezed == location
+          ? _self.location
+          : location // ignore: cast_nullable_to_non_nullable
               as String?,
       userAgent: freezed == userAgent
           ? _self.userAgent
@@ -206,6 +214,7 @@ extension LoginLogModelPatterns on LoginLogModel {
     TResult Function(
             int id,
             @JsonKey(name: 'ip_address') String? ipAddress,
+            String? location,
             @JsonKey(name: 'user_agent') String? userAgent,
             @JsonKey(name: 'logged_in_at_label') String loggedInAtLabel)?
         $default, {
@@ -215,7 +224,7 @@ extension LoginLogModelPatterns on LoginLogModel {
     switch (_that) {
       case _LoginLogModel() when $default != null:
         return $default(
-            _that.id, _that.ipAddress, _that.userAgent, _that.loggedInAtLabel);
+            _that.id, _that.ipAddress, _that.location, _that.userAgent, _that.loggedInAtLabel);
       case _:
         return orElse();
     }
@@ -239,6 +248,7 @@ extension LoginLogModelPatterns on LoginLogModel {
     TResult Function(
             int id,
             @JsonKey(name: 'ip_address') String? ipAddress,
+            String? location,
             @JsonKey(name: 'user_agent') String? userAgent,
             @JsonKey(name: 'logged_in_at_label') String loggedInAtLabel)
         $default,
@@ -247,7 +257,7 @@ extension LoginLogModelPatterns on LoginLogModel {
     switch (_that) {
       case _LoginLogModel():
         return $default(
-            _that.id, _that.ipAddress, _that.userAgent, _that.loggedInAtLabel);
+            _that.id, _that.ipAddress, _that.location, _that.userAgent, _that.loggedInAtLabel);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -270,6 +280,7 @@ extension LoginLogModelPatterns on LoginLogModel {
     TResult? Function(
             int id,
             @JsonKey(name: 'ip_address') String? ipAddress,
+            String? location,
             @JsonKey(name: 'user_agent') String? userAgent,
             @JsonKey(name: 'logged_in_at_label') String loggedInAtLabel)?
         $default,
@@ -278,7 +289,7 @@ extension LoginLogModelPatterns on LoginLogModel {
     switch (_that) {
       case _LoginLogModel() when $default != null:
         return $default(
-            _that.id, _that.ipAddress, _that.userAgent, _that.loggedInAtLabel);
+            _that.id, _that.ipAddress, _that.location, _that.userAgent, _that.loggedInAtLabel);
       case _:
         return null;
     }
@@ -291,6 +302,7 @@ class _LoginLogModel extends LoginLogModel {
   const _LoginLogModel(
       {required this.id,
       @JsonKey(name: 'ip_address') this.ipAddress,
+      this.location,
       @JsonKey(name: 'user_agent') this.userAgent,
       @JsonKey(name: 'logged_in_at_label') required this.loggedInAtLabel})
       : super._();
@@ -302,6 +314,8 @@ class _LoginLogModel extends LoginLogModel {
   @override
   @JsonKey(name: 'ip_address')
   final String? ipAddress;
+  @override
+  final String? location;
   @override
   @JsonKey(name: 'user_agent')
   final String? userAgent;
@@ -332,6 +346,7 @@ class _LoginLogModel extends LoginLogModel {
             (identical(other.id, id) || other.id == id) &&
             (identical(other.ipAddress, ipAddress) ||
                 other.ipAddress == ipAddress) &&
+            (identical(other.location, location) || other.location == location) &&
             (identical(other.userAgent, userAgent) ||
                 other.userAgent == userAgent) &&
             (identical(other.loggedInAtLabel, loggedInAtLabel) ||
@@ -341,11 +356,11 @@ class _LoginLogModel extends LoginLogModel {
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode =>
-      Object.hash(runtimeType, id, ipAddress, userAgent, loggedInAtLabel);
+      Object.hash(runtimeType, id, ipAddress, location, userAgent, loggedInAtLabel);
 
   @override
   String toString() {
-    return 'LoginLogModel(id: $id, ipAddress: $ipAddress, userAgent: $userAgent, loggedInAtLabel: $loggedInAtLabel)';
+    return 'LoginLogModel(id: $id, ipAddress: $ipAddress, location: $location, userAgent: $userAgent, loggedInAtLabel: $loggedInAtLabel)';
   }
 }
 
@@ -360,6 +375,7 @@ abstract mixin class _$LoginLogModelCopyWith<$Res>
   $Res call(
       {int id,
       @JsonKey(name: 'ip_address') String? ipAddress,
+      String? location,
       @JsonKey(name: 'user_agent') String? userAgent,
       @JsonKey(name: 'logged_in_at_label') String loggedInAtLabel});
 }
@@ -379,6 +395,7 @@ class __$LoginLogModelCopyWithImpl<$Res>
   $Res call({
     Object? id = null,
     Object? ipAddress = freezed,
+    Object? location = freezed,
     Object? userAgent = freezed,
     Object? loggedInAtLabel = null,
   }) {
@@ -390,6 +407,10 @@ class __$LoginLogModelCopyWithImpl<$Res>
       ipAddress: freezed == ipAddress
           ? _self.ipAddress
           : ipAddress // ignore: cast_nullable_to_non_nullable
+              as String?,
+      location: freezed == location
+          ? _self.location
+          : location // ignore: cast_nullable_to_non_nullable
               as String?,
       userAgent: freezed == userAgent
           ? _self.userAgent

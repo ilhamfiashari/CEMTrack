@@ -1,12 +1,14 @@
 class LoginLogEntity {
   final int id;
   final String? ipAddress;
+  final String? location;
   final String? userAgent;
   final String loggedInAtLabel;
 
   const LoginLogEntity({
     required this.id,
     this.ipAddress,
+    this.location,
     this.userAgent,
     required this.loggedInAtLabel,
   });

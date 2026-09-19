@@ -10,6 +10,7 @@ _LoginLogModel _$LoginLogModelFromJson(Map<String, dynamic> json) =>
     _LoginLogModel(
       id: (json['id'] as num).toInt(),
       ipAddress: json['ip_address'] as String?,
+      location: json['location'] as String?,
       userAgent: json['user_agent'] as String?,
       loggedInAtLabel: json['logged_in_at_label'] as String,
     );
@@ -18,6 +19,7 @@ Map<String, dynamic> _$LoginLogModelToJson(_LoginLogModel instance) =>
     <String, dynamic>{
       'id': instance.id,
       'ip_address': instance.ipAddress,
+      'location': instance.location,
       'user_agent': instance.userAgent,
       'logged_in_at_label': instance.loggedInAtLabel,
     };
