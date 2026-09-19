@@ -131,6 +131,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsSyncSubtitle => 'Diperbarui otomatis saat online';
 
   @override
+  String get settingsSyncAutomatic => 'Diperbaharui Otomatis';
+
+  @override
   String get settingsLanguageModeLabel => 'Bahasa / Mode';
 
   @override

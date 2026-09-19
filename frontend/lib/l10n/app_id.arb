@@ -43,6 +43,7 @@
   "settingsSyncLabel": "Sinkronisasi Data",
   "settingsSyncValue": "Tersinkron",
   "settingsSyncSubtitle": "Diperbarui otomatis saat online",
+  "settingsSyncAutomatic": "Diperbaharui Otomatis",
   "settingsLanguageModeLabel": "Bahasa / Mode",
   "settingsLanguageModeSubtitle": "Sesuai preferensi Anda",
 

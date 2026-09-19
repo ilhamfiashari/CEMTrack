@@ -332,6 +332,12 @@ abstract class AppLocalizations {
   /// **'Diperbarui otomatis saat online'**
   String get settingsSyncSubtitle;
 
+  /// No description provided for @settingsSyncAutomatic.
+  ///
+  /// In id, this message translates to:
+  /// **'Diperbaharui Otomatis'**
+  String get settingsSyncAutomatic;
+
   /// No description provided for @settingsLanguageModeLabel.
   ///
   /// In id, this message translates to:

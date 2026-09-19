@@ -17,6 +17,11 @@ class AdminNotificationsScreen extends StatelessWidget {
     context.go(Routes.adminHome, extra: item.destinationTab);
   }
 
+  void _markAllRead(Iterable<AdminActivityItem> items) {
+    sl<AdminNotificationDismissController>()
+        .markAllRead(items.map((item) => item.dismissSignature));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -36,10 +41,7 @@ class AdminNotificationsScreen extends StatelessWidget {
         title: Text(
           l10n.adminNotificationsTitle,
           style: TextStyle(
-            color: textColor,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-          ),
+              color: textColor, fontSize: 20, fontWeight: FontWeight.w700),
         ),
       ),
       body: BlocBuilder<HomeAdminBloc, HomeAdminState>(
@@ -49,77 +51,115 @@ class AdminNotificationsScreen extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
 
-          return RefreshIndicator(
-            onRefresh: () async => context
-                .read<HomeAdminBloc>()
-                .add(const HomeAdminEvent.getDashboardData()),
-            child: items.isEmpty
-                ? ListView(
-                    children: [
-                      const SizedBox(height: 120),
-                      Icon(Icons.notifications_none_rounded,
-                          size: 48, color: mutedColor),
-                      const SizedBox(height: 12),
-                      Center(
-                        child: Text(l10n.adminNoSignificantChanges,
-                            style: TextStyle(color: mutedColor)),
-                      ),
-                    ],
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: items.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final item = items[index];
-                      return InkWell(
-                        borderRadius: BorderRadius.circular(14),
-                        onTap: () => _openItem(context, item),
-                        child: Ink(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color:
-                                isDark ? const Color(0xFF14162A) : Colors.white,
+          return ValueListenableBuilder<Set<String>>(
+            valueListenable: sl<AdminNotificationDismissController>(),
+            builder: (context, dismissed, _) {
+              final hasUnread = items.any(
+                (item) => !dismissed.contains(item.dismissSignature),
+              );
+              return RefreshIndicator(
+                onRefresh: () async => context
+                    .read<HomeAdminBloc>()
+                    .add(const HomeAdminEvent.getDashboardData()),
+                child: items.isEmpty
+                    ? ListView(
+                        children: [
+                          const SizedBox(height: 120),
+                          Icon(Icons.notifications_none_rounded,
+                              size: 48, color: mutedColor),
+                          const SizedBox(height: 12),
+                          Center(
+                            child: Text(l10n.adminNoSignificantChanges,
+                                style: TextStyle(color: mutedColor)),
+                          ),
+                        ],
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                        itemCount: items.length + 1,
+                        separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          if (index == 0) {
+                            return Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton.icon(
+                                onPressed: hasUnread
+                                    ? () => _markAllRead(items)
+                                    : null,
+                                icon: const Icon(Icons.done_all_rounded,
+                                    size: 18),
+                                label: Text(l10n.adminMarkAllRead),
+                              ),
+                            );
+                          }
+                          final item = items[index - 1];
+                          final unread =
+                              !dismissed.contains(item.dismissSignature);
+                          return InkWell(
                             borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 42,
-                                height: 42,
-                                decoration: BoxDecoration(
-                                  color: item.color.withAlpha(24),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(item.icon, color: item.color),
+                            onTap: () => _openItem(context, item),
+                            child: Ink(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? const Color(0xFF14162A)
+                                    : Colors.white,
+                                borderRadius: BorderRadius.circular(14),
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(item.title,
-                                        style: TextStyle(
-                                            color: textColor,
-                                            fontWeight: FontWeight.w700)),
-                                    const SizedBox(height: 3),
-                                    Text(item.subtitle,
-                                        style: TextStyle(color: mutedColor)),
-                                    const SizedBox(height: 3),
-                                    Text(item.trailing,
-                                        style: TextStyle(
-                                            color: mutedColor, fontSize: 12)),
-                                  ],
-                                ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 42,
+                                    height: 42,
+                                    decoration: BoxDecoration(
+                                      color: item.color.withAlpha(24),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(item.icon, color: item.color),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(item.title,
+                                            style: TextStyle(
+                                                color: textColor,
+                                                fontWeight: FontWeight.w700)),
+                                        const SizedBox(height: 3),
+                                        Text(item.subtitle,
+                                            style:
+                                                TextStyle(color: mutedColor)),
+                                        const SizedBox(height: 3),
+                                        Text(item.trailing,
+                                            style: TextStyle(
+                                                color: mutedColor,
+                                                fontSize: 12)),
+                                      ],
+                                    ),
+                                  ),
+                                  Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (unread)
+                                        const Padding(
+                                          padding: EdgeInsets.only(bottom: 6),
+                                          child: Icon(Icons.circle,
+                                              size: 8, color: colorDanger),
+                                        ),
+                                      Icon(Icons.chevron_right_rounded,
+                                          color: mutedColor),
+                                    ],
+                                  ),
+                                ],
                               ),
-                              Icon(Icons.chevron_right_rounded,
-                                  color: mutedColor),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                            ),
+                          );
+                        },
+                      ),
+              );
+            },
           );
         },
       ),

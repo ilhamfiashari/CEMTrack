@@ -4,14 +4,22 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Passkey;
+use App\Models\User;
+use App\Services\GoogleIdTokenVerifier;
 use App\Services\PasskeyService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class PasskeyController extends Controller
 {
-    public function __construct(private readonly PasskeyService $passkeys) {}
+    private const OAUTH_REAUTH_MAX_AGE_SECONDS = 300;
+
+    public function __construct(
+        private readonly PasskeyService $passkeys,
+        private readonly GoogleIdTokenVerifier $googleIdTokens,
+    ) {}
 
     public function index(Request $request)
     {
@@ -21,17 +29,15 @@ class PasskeyController extends Controller
         ]);
     }
 
-    /** Mulai pendaftaran; password saat ini mencegah token curian menambah MFA penyerang. */
+    /**
+     * Mulai pendaftaran. Aksi ini perlu re-autentikasi agar token Sanctum
+     * curian tidak dapat menambah passkey milik penyerang.
+     */
     public function registrationOptions(Request $request)
     {
-        $validator = Validator::make($request->all(), ['current_password' => 'required|string']);
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
         $user = $request->user();
-        if (! $user->password || ! Hash::check($request->string('current_password')->toString(), $user->password)) {
-            return response()->json(['message' => 'Password saat ini salah.'], 422);
+        if ($response = $this->verifySensitiveAction($request, $user)) {
+            return $response;
         }
 
         return response()->json(['publicKey' => $this->passkeys->registrationOptions($user)]);
@@ -74,12 +80,8 @@ class PasskeyController extends Controller
     {
         abort_unless($passkey->user_id === $request->user()->id, 404);
 
-        $validator = Validator::make($request->all(), ['current_password' => 'required|string']);
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-        if (! $request->user()->password || ! Hash::check($request->string('current_password')->toString(), $request->user()->password)) {
-            return response()->json(['message' => 'Password saat ini salah.'], 422);
+        if ($response = $this->verifySensitiveAction($request, $request->user())) {
+            return $response;
         }
 
         $passkey->delete();
@@ -133,5 +135,51 @@ class PasskeyController extends Controller
         }
 
         return $auth->completeLogin($user, $request);
+    }
+
+    /**
+     * Password hanya dipakai oleh akun password. Akun Google harus membawa
+     * ID token Google yang BARU, terverifikasi signature/audience/issuer-nya,
+     * dan subject-nya harus sama dengan binding OAuth milik akun ini.
+     */
+    private function verifySensitiveAction(Request $request, User $user): ?\Illuminate\Http\JsonResponse
+    {
+        if ($user->provider === 'google' && ! $user->password) {
+            $validator = Validator::make($request->all(), [
+                'oauth_id_token' => 'required|string|max:8192',
+            ]);
+            if ($validator->fails()) {
+                return response()->json(['errors' => $validator->errors()], 422);
+            }
+
+            try {
+                $claims = $this->googleIdTokens->verify($request->string('oauth_id_token')->toString());
+            } catch (\Throwable) {
+                return response()->json(['message' => 'Re-autentikasi Google tidak tersedia saat ini.'], 503);
+            }
+
+            $issuedAt = isset($claims['iat']) && is_numeric($claims['iat']) ? (int) $claims['iat'] : 0;
+            $sameIdentity = $claims
+                && hash_equals((string) $user->provider_id, (string) ($claims['sub'] ?? ''))
+                && Str::lower((string) $user->email) === Str::lower((string) ($claims['email'] ?? ''));
+
+            if (! $sameIdentity || $issuedAt < now()->subSeconds(self::OAUTH_REAUTH_MAX_AGE_SECONDS)->timestamp) {
+                return response()->json([
+                    'message' => 'Silakan verifikasi ulang dengan akun Google yang sama untuk melanjutkan.',
+                ], 422);
+            }
+
+            return null;
+        }
+
+        $validator = Validator::make($request->all(), ['current_password' => 'required|string']);
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+        if (! $user->password || ! Hash::check($request->string('current_password')->toString(), $user->password)) {
+            return response()->json(['message' => 'Password saat ini salah.'], 422);
+        }
+
+        return null;
     }
 }

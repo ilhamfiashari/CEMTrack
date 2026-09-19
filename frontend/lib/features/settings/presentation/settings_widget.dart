@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../core/settings/notification_prefs_cubit.dart';
 import '../../../core/security/passkey_platform.dart';
@@ -9,6 +12,7 @@ import '../../../imports.dart';
 import '../../auth/presentation/bloc/auth_bloc.dart';
 import '../../auth/presentation/bloc/auth_event.dart';
 import '../../auth/presentation/bloc/auth_state.dart';
+import '../../auth/data/models/user_model.dart';
 import '../../auth/presentation/update_password/update_password_dialog.dart';
 import '../../faq/presentation/faq_dialog.dart';
 import '../../home/profile/presentation/widgets/about_dialog_widget.dart';
@@ -291,9 +295,8 @@ class _StatusCardsRow extends StatelessWidget {
         icon: Icons.sync_rounded,
         iconColor: colorInfo,
         label: l10n.settingsSyncLabel,
-        value: l10n.settingsSyncValue,
+        value: l10n.settingsSyncAutomatic,
         valueColor: colorSuccess,
-        subtitle: l10n.settingsSyncSubtitle,
       ),
       MiniStatCard(
         icon: Icons.settings_outlined,
@@ -402,6 +405,8 @@ class _PasskeyEnrollmentDialog {
       return;
     }
 
+    final isGoogleAccount = await _isGoogleAccount();
+    if (!context.mounted) return;
     final passwordController = TextEditingController();
     var isLoading = false;
     try {
@@ -414,19 +419,32 @@ class _PasskeyEnrollmentDialog {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Gunakan Face ID, Touch ID, sidik jari, atau PIN perangkat. Data biometrik tidak pernah dikirim ke CEMTrack.',
+                Text(
+                  isGoogleAccount
+                      ? 'Konfirmasi akun Google yang sama, lalu gunakan Face ID, Touch ID, sidik jari, atau PIN perangkat. Data biometrik tidak pernah dikirim ke CEMTrack.'
+                      : 'Gunakan Face ID, Touch ID, sidik jari, atau PIN perangkat. Data biometrik tidak pernah dikirim ke CEMTrack.',
                 ),
                 const SizedBox(height: 16),
-                TextField(
-                  controller: passwordController,
-                  obscureText: true,
-                  enabled: !isLoading,
-                  decoration: const InputDecoration(
-                    labelText: 'Password saat ini',
-                    border: OutlineInputBorder(),
+                if (isGoogleAccount)
+                  const Row(
+                    children: [
+                      Icon(Icons.verified_user_outlined, color: kPrimaryColor),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text('Re-autentikasi Google diperlukan.'),
+                      ),
+                    ],
+                  )
+                else
+                  TextField(
+                    controller: passwordController,
+                    obscureText: true,
+                    enabled: !isLoading,
+                    decoration: const InputDecoration(
+                      labelText: 'Password saat ini',
+                      border: OutlineInputBorder(),
+                    ),
                   ),
-                ),
               ],
             ),
             actions: [
@@ -439,7 +457,8 @@ class _PasskeyEnrollmentDialog {
                 onPressed: isLoading
                     ? null
                     : () async {
-                        if (passwordController.text.isEmpty) {
+                        if (!isGoogleAccount &&
+                            passwordController.text.isEmpty) {
                           CommonUtils.showSnackbar(
                             context: dialogContext,
                             content: 'Masukkan password saat ini.',
@@ -450,11 +469,14 @@ class _PasskeyEnrollmentDialog {
                         setDialogState(() => isLoading = true);
                         try {
                           final api = sl<DioClient>();
+                          final reauthentication = isGoogleAccount
+                              ? await _googleReauthentication()
+                              : <String, dynamic>{
+                                  'current_password': passwordController.text,
+                                };
                           final optionsResult = await api.post(
                             endpoint: '/passkeys/registration/options',
-                            body: {
-                              'current_password': passwordController.text,
-                            },
+                            body: reauthentication,
                           );
                           if (optionsResult is! Map ||
                               optionsResult['publicKey'] is! Map) {
@@ -514,6 +536,27 @@ class _PasskeyEnrollmentDialog {
     } finally {
       passwordController.dispose();
     }
+  }
+
+  static Future<bool> _isGoogleAccount() async {
+    try {
+      final saved = await CommonUtils.readFromSecureStorage(
+        key: CommonConstants.userData,
+      );
+      if (saved.isEmpty) return false;
+      return UserModel.fromJson(jsonDecode(saved)).provider == 'google';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<Map<String, dynamic>> _googleReauthentication() async {
+    final account = await GoogleSignIn.instance.authenticate();
+    final idToken = account.authentication.idToken;
+    if (idToken == null || idToken.isEmpty) {
+      throw StateError('Google tidak mengembalikan token verifikasi.');
+    }
+    return {'oauth_id_token': idToken};
   }
 }
 

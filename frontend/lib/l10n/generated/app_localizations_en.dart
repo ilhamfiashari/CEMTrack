@@ -132,6 +132,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSyncSubtitle => 'Updated automatically while online';
 
   @override
+  String get settingsSyncAutomatic => 'Updated Automatically';
+
+  @override
   String get settingsLanguageModeLabel => 'Language / Mode';
 
   @override

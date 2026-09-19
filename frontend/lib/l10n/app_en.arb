@@ -43,6 +43,7 @@
   "settingsSyncLabel": "Data Sync",
   "settingsSyncValue": "Synced",
   "settingsSyncSubtitle": "Updated automatically while online",
+  "settingsSyncAutomatic": "Updated Automatically",
   "settingsLanguageModeLabel": "Language / Mode",
   "settingsLanguageModeSubtitle": "Based on your preference",
 

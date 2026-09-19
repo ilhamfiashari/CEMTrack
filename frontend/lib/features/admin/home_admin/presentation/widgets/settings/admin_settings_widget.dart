@@ -13,6 +13,7 @@ import 'package:smart_emission_tracker/features/admin/question/presentation/bloc
 import 'package:smart_emission_tracker/features/admin/question/questions_screen.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/passkey/passkey_enrollment_dialog.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/update_password/update_password_dialog.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_card.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_item_leading.dart';
@@ -209,9 +210,8 @@ class _StatusCardsRow extends StatelessWidget {
         icon: Icons.sync_rounded,
         iconColor: colorInfo,
         label: l10n.settingsSyncLabel,
-        value: l10n.settingsSyncValue,
+        value: l10n.settingsSyncAutomatic,
         valueColor: colorSuccess,
-        subtitle: l10n.settingsSyncSubtitle,
       ),
       MiniStatCard(
         icon: Icons.settings_outlined,
@@ -293,11 +293,7 @@ class _AccountSecurityCard extends StatelessWidget {
             ),
           ),
           ListTile(
-            onTap: () => CommonUtils.showSnackbar(
-              context: context,
-              content: l10n.settings2faSnackbar,
-              bgColor: colorWarning,
-            ),
+            onTap: () => PasskeyEnrollmentDialog.show(context),
             leading: const ProfileItemLeading(
                 icon: Icons.phonelink_lock_outlined, color: kPrimaryColor),
             title: Text(l10n.settings2fa,
@@ -305,7 +301,7 @@ class _AccountSecurityCard extends StatelessWidget {
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
             subtitle:
                 Text(l10n.settings2faDesc, style: styleTextGrey(fontSize: 15)),
-            trailing: const _ComingSoonBadge(),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
         ],
       ),

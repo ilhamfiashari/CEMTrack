@@ -18,7 +18,6 @@ class NotificationController extends Controller
         $trackings = $request->user()
             ->chemTrackings()
             ->latest('created_at')
-            ->limit(50)
             ->get([
                 'id',
                 'start_time',

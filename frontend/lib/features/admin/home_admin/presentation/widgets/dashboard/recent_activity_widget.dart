@@ -117,6 +117,46 @@ List<AdminActivityItem> buildAdminActivityItems(
         colorSuccess, true, 0),
     item('total_distance_km', l10n.overviewDistanceLabel, Icons.route_rounded,
         const Color(0xFF2D74FF), false, 0),
+    item(
+      'avg_eco_score_pct',
+      l10n.adminAvgEcoScore,
+      Icons.eco_rounded,
+      colorSuccess,
+      false,
+      0,
+    ),
+    item(
+      'avg_co2_kg',
+      l10n.adminMetricCo2,
+      Icons.cloud_outlined,
+      const Color(0xFF6777EF),
+      false,
+      0,
+    ),
+    item(
+      'avg_ch4_kg',
+      l10n.adminMetricCh4,
+      Icons.bubble_chart_outlined,
+      const Color(0xFFF59E0B),
+      false,
+      0,
+    ),
+    item(
+      'avg_n2o_kg',
+      l10n.adminMetricN2o,
+      Icons.science_outlined,
+      const Color(0xFF8B5CF6),
+      false,
+      0,
+    ),
+    item(
+      'total_co2e_kg',
+      l10n.overviewEmissionLabel,
+      Icons.co2_rounded,
+      const Color(0xFFE45757),
+      false,
+      0,
+    ),
   ].whereType<AdminActivityItem>().toList();
 }
 
