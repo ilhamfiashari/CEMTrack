@@ -16,6 +16,10 @@ class AdminActivityItem {
   final String title;
   final String subtitle;
 
+  /// Tab tujuan saat ringkasan ini dipilih dari panel notifikasi admin.
+  /// Indeks mengikuti urutan [HomeAdminScreen]: Dashboard, User, Kendaraan.
+  final int destinationTab;
+
   /// Label periode ("minggu ini", dst.) - ditaruh di posisi yang sama
   /// dengan jam pada notifikasi bergaya sisi User (mis. "14:32"), meski
   /// isinya beda (di sini benar-benar label periode, bukan jam kejadian
@@ -34,6 +38,7 @@ class AdminActivityItem {
     required this.color,
     required this.title,
     required this.subtitle,
+    required this.destinationTab,
     required this.trailing,
     required this.dismissKey,
   });
@@ -62,8 +67,14 @@ List<AdminActivityItem> buildAdminActivityItems(
   // di-set ke Inggris. isPeriodLabel membedakan dua jenis label ("minggu
   // ini" vs "dibanding 7 hari lalu") persis seperti field mana yang
   // dipakai backend per metrik (lihat AdminController::getDashboardStats).
-  AdminActivityItem? item(String key, String title, IconData icon, Color color,
-      bool isPeriodLabel) {
+  AdminActivityItem? item(
+    String key,
+    String title,
+    IconData icon,
+    Color color,
+    bool isPeriodLabel,
+    int destinationTab,
+  ) {
     final trend = trends[key];
     if (trend == null) return null;
     final change = trend.change;
@@ -78,6 +89,7 @@ List<AdminActivityItem> buildAdminActivityItems(
       color: color,
       title: title,
       subtitle: '${value ?? '-'} · $changeLabel',
+      destinationTab: destinationTab,
       trailing:
           isPeriodLabel ? l10n.adminTrendThisWeek : l10n.adminTrendVsLastWeek,
       dismissKey: key,
@@ -85,14 +97,26 @@ List<AdminActivityItem> buildAdminActivityItems(
   }
 
   return [
-    item('total_user', l10n.adminTotalUsers, Icons.person_add_alt_1_rounded,
-        const Color(0xFF3B41E3), true),
-    item('total_vehicle', l10n.adminTotalVehicles, Icons.directions_car_rounded,
-        const Color(0xFFFF9800), true),
+    item(
+      'total_user',
+      l10n.adminTotalUsers,
+      Icons.person_add_alt_1_rounded,
+      const Color(0xFF3B41E3),
+      true,
+      1,
+    ),
+    item(
+      'total_vehicle',
+      l10n.adminTotalVehicles,
+      Icons.directions_car_rounded,
+      const Color(0xFFFF9800),
+      true,
+      2,
+    ),
     item('total_trips', l10n.overviewTripsLabel, Icons.alt_route_rounded,
-        colorSuccess, true),
+        colorSuccess, true, 0),
     item('total_distance_km', l10n.overviewDistanceLabel, Icons.route_rounded,
-        const Color(0xFF2D74FF), false),
+        const Color(0xFF2D74FF), false, 0),
   ].whereType<AdminActivityItem>().toList();
 }
 

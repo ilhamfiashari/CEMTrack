@@ -9,6 +9,7 @@ use App\Models\LoginLog;
 use App\Models\User;
 use App\Services\GoogleIdTokenVerifier;
 use App\Services\LoginActivityLocationService;
+use App\Services\PasskeyService;
 use App\Support\PhotoUpload;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -63,6 +64,7 @@ class AuthController extends Controller
     public function __construct(
         private readonly GoogleIdTokenVerifier $googleIdTokens,
         private readonly LoginActivityLocationService $loginActivityLocations,
+        private readonly PasskeyService $passkeys,
     ) {}
 
     public function register(Request $request)
@@ -381,6 +383,24 @@ class AuthController extends Controller
             ], 403);
         }
 
+        if ($this->passkeys->hasCredentials($user)) {
+            return response()->json([
+                'mfa_required' => true,
+                'mfa_token' => $this->passkeys->issueMfaGrant($user),
+                'message' => 'Verifikasi passkey diperlukan untuk menyelesaikan login.',
+            ], 202);
+        }
+
+        return $this->completeLogin($user, $request);
+    }
+
+    /**
+     * Satu-satunya jalur penerbitan token setelah seluruh faktor login lolos.
+     * Dipakai login biasa dan endpoint verifikasi passkey, agar audit login
+     * selalu tercatat hanya setelah autentikasi lengkap.
+     */
+    public function completeLogin(User $user, Request $request)
+    {
         $token = $user->createToken('auth_token')->plainTextToken;
 
         LoginLog::create([

@@ -251,6 +251,13 @@ class _NotificationPanelBody extends StatelessWidget {
     required this.onClose,
   });
 
+  void _openItem(BuildContext context, AdminActivityItem item) {
+    sl<AdminNotificationDismissController>()
+        .markAllRead([item.dismissSignature]);
+    onClose();
+    context.go(Routes.adminHome, extra: item.destinationTab);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -313,57 +320,61 @@ class _NotificationPanelBody extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final item = items[index];
                     final unread = isUnread(item);
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (unread)
+                    return InkWell(
+                      onTap: () => _openItem(context, item),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (unread)
+                              Container(
+                                width: 7,
+                                height: 7,
+                                margin: const EdgeInsets.only(top: 5, right: 8),
+                                decoration: const BoxDecoration(
+                                  color: colorDanger,
+                                  shape: BoxShape.circle,
+                                ),
+                              )
+                            else
+                              const SizedBox(width: 15),
                             Container(
-                              width: 7,
-                              height: 7,
-                              margin: const EdgeInsets.only(top: 5, right: 8),
-                              decoration: const BoxDecoration(
-                                color: colorDanger,
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                color: item.color.withAlpha(24),
                                 shape: BoxShape.circle,
                               ),
-                            )
-                          else
-                            const SizedBox(width: 15),
-                          Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: item.color.withAlpha(24),
-                              shape: BoxShape.circle,
+                              child:
+                                  Icon(item.icon, size: 15, color: item.color),
                             ),
-                            child: Icon(item.icon, size: 15, color: item.color),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(item.title,
-                                    style: TextStyle(
-                                        color: textColor,
-                                        fontSize: 12,
-                                        fontWeight: unread
-                                            ? FontWeight.w700
-                                            : FontWeight.w500)),
-                                const SizedBox(height: 2),
-                                Text(item.subtitle,
-                                    style: TextStyle(
-                                        color: mutedColor, fontSize: 11)),
-                              ],
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(item.title,
+                                      style: TextStyle(
+                                          color: textColor,
+                                          fontSize: 12,
+                                          fontWeight: unread
+                                              ? FontWeight.w700
+                                              : FontWeight.w500)),
+                                  const SizedBox(height: 2),
+                                  Text(item.subtitle,
+                                      style: TextStyle(
+                                          color: mutedColor, fontSize: 11)),
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(item.trailing,
-                              style:
-                                  TextStyle(color: mutedColor, fontSize: 10)),
-                        ],
+                            const SizedBox(width: 8),
+                            Text(item.trailing,
+                                style:
+                                    TextStyle(color: mutedColor, fontSize: 10)),
+                          ],
+                        ),
                       ),
                     );
                   },
@@ -373,7 +384,7 @@ class _NotificationPanelBody extends StatelessWidget {
             TextButton(
               onPressed: () {
                 onClose();
-                context.go(Routes.adminHome, extra: 0);
+                context.go(Routes.adminNotifications);
               },
               child: Text(l10n.adminViewAllNotifications),
             ),

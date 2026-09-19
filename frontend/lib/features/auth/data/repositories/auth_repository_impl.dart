@@ -6,6 +6,7 @@ import '../../../../core/error/failures.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/utils/common_utils.dart';
 import '../../../../core/constants/common_constants.dart';
+import '../../../../core/security/passkey_platform.dart';
 import '../../../../injections.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/entities/otp_request_result.dart';
@@ -30,7 +31,7 @@ class AuthRepositoryImpl implements AuthRepository {
     String? userName,
   }) async {
     try {
-      final response = await remoteDataSource.login(
+      dynamic response = await remoteDataSource.login(
         email: email,
         password: password,
         authType: authType,
@@ -41,7 +42,37 @@ class AuthRepositoryImpl implements AuthRepository {
         userName: userName,
       );
 
-      final authResponseModel = AuthResponseModel.fromJson(response);
+      // Password/Google identity sudah diverifikasi oleh server. Bila akun
+      // mengaktifkan passkey, token Sanctum baru boleh diterbitkan setelah
+      // assertion WebAuthn ini berhasil.
+      if (response is Map && response['mfa_required'] == true) {
+        if (!PasskeyPlatform.isSupported) {
+          return Left(ServerFailure(
+            'Akun ini memerlukan passkey. Selesaikan login melalui CEMTrack Web pada browser modern.',
+          ));
+        }
+        final mfaToken = response['mfa_token'];
+        if (mfaToken is! String || mfaToken.isEmpty) {
+          return Left(ServerFailure('Sesi verifikasi passkey tidak valid.'));
+        }
+        final optionsResponse = await remoteDataSource.passkeyLoginOptions(
+          mfaToken: mfaToken,
+        );
+        if (optionsResponse is! Map || optionsResponse['publicKey'] is! Map) {
+          return Left(ServerFailure('Pilihan verifikasi passkey tidak valid.'));
+        }
+        final credential = await PasskeyPlatform.get(
+          Map<String, dynamic>.from(optionsResponse['publicKey'] as Map),
+        );
+        response = await remoteDataSource.verifyPasskeyLogin(
+          mfaToken: mfaToken,
+          credential: credential,
+        );
+      }
+
+      final authResponseModel = AuthResponseModel.fromJson(
+        Map<String, dynamic>.from(response as Map),
+      );
 
       if (!authResponseModel.user.isActive) {
         return Left(

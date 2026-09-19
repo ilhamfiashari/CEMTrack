@@ -38,6 +38,13 @@ abstract class AuthRemoteDataSource {
     required String newPassword,
     required String confirmPassword,
   });
+
+  Future<dynamic> passkeyLoginOptions({required String mfaToken});
+
+  Future<dynamic> verifyPasskeyLogin({
+    required String mfaToken,
+    required Map<String, dynamic> credential,
+  });
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -141,6 +148,25 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     );
 
     return response;
+  }
+
+  @override
+  Future<dynamic> passkeyLoginOptions({required String mfaToken}) {
+    return client.post(
+      endpoint: '/passkeys/login/options',
+      body: {'mfa_token': mfaToken},
+    );
+  }
+
+  @override
+  Future<dynamic> verifyPasskeyLogin({
+    required String mfaToken,
+    required Map<String, dynamic> credential,
+  }) {
+    return client.post(
+      endpoint: '/passkeys/login/verify',
+      body: {'mfa_token': mfaToken, 'credential': credential},
+    );
   }
 
   @override

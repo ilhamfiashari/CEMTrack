@@ -62,4 +62,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(LoginLog::class);
     }
+
+    public function passkeys()
+    {
+        return $this->hasMany(Passkey::class);
+    }
 }

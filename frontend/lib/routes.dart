@@ -5,7 +5,9 @@ import 'package:smart_emission_tracker/features/admin/emission_insight/presentat
 import 'package:smart_emission_tracker/features/admin/eco_tips/presentation/eco_tips_screen.dart';
 import 'package:smart_emission_tracker/features/admin/privacy_policy/presentation/privacy_policy_screen.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_bloc.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_event.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/home_admin_screen.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/presentation/admin_notifications_screen.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/bloc/admin_profile_bloc.dart';
 import 'package:smart_emission_tracker/features/admin/question/presentation/bloc/question_bloc.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
@@ -86,6 +88,7 @@ class Routes {
   static const userQuestions = '/user-question';
 
   static const adminHome = '/admin/home';
+  static const adminNotifications = '/admin/notifications';
   static const about = '/admin/about';
   static const questions = '/admin/questions';
   static const addQuestions = '/admin/questions/add';
@@ -356,6 +359,16 @@ final routes = GoRouter(
             ],
             child: _themed(
                 () => HomeAdminScreen(initialIndex: state.extra as int? ?? 0)),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.adminNotifications,
+        builder: (context, state) {
+          return BlocProvider<HomeAdminBloc>(
+            create: (context) => sl<HomeAdminBloc>()
+              ..add(const HomeAdminEvent.getDashboardData()),
+            child: _themed(() => const AdminNotificationsScreen()),
           );
         },
       ),

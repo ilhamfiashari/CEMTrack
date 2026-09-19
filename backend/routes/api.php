@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\GeocodingController;
 use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PredictionController;
+use App\Http\Controllers\Api\PasskeyController;
 use App\Http\Controllers\Api\QuestionController;
 use App\Http\Controllers\Api\SessionController;
 use App\Http\Controllers\Api\VehicleController;
@@ -38,6 +39,10 @@ Route::post('/register', [AuthController::class, 'register'])
     ->middleware('throttle:5,1,register');
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:5,1,login');
+Route::post('/passkeys/login/options', [PasskeyController::class, 'assertionOptions'])
+    ->middleware('throttle:10,1,passkey-login');
+Route::post('/passkeys/login/verify', [PasskeyController::class, 'verifyAssertion'])
+    ->middleware('throttle:10,1,passkey-login');
 Route::post('/resend-verification', [AuthController::class, 'resendVerification'])
     ->middleware('throttle:3,1,resend-verification');
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])
@@ -78,6 +83,13 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
     Route::post('/update-password', [AuthController::class, 'updatePassword'])
         ->middleware('throttle:5,1,update-password');
     Route::get('/login-logs/me/history', [AuthController::class, 'myLoginLogs']);
+    Route::get('/passkeys', [PasskeyController::class, 'index']);
+    Route::post('/passkeys/registration/options', [PasskeyController::class, 'registrationOptions'])
+        ->middleware('throttle:5,1,passkey-write');
+    Route::post('/passkeys', [PasskeyController::class, 'store'])
+        ->middleware('throttle:5,1,passkey-write');
+    Route::delete('/passkeys/{passkey}', [PasskeyController::class, 'destroy'])
+        ->middleware('throttle:5,1,passkey-write');
 
     // Menyimpan trip memicu reverse-geocoding ke layanan eksternal
     // (Nominatim) yang punya batas pemakaiannya sendiri - jangan biarkan

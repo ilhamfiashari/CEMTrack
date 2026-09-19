@@ -1,6 +1,7 @@
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 import '../../../core/settings/notification_prefs_cubit.dart';
+import '../../../core/security/passkey_platform.dart';
 import '../../../core/widgets/app_header_bar.dart';
 import '../../../core/widgets/mini_stat_card.dart';
 import '../../admin/home_admin/presentation/dashboard_colors.dart';
@@ -375,11 +376,7 @@ class _AccountSecurityCard extends StatelessWidget {
             ),
           ),
           ListTile(
-            onTap: () => CommonUtils.showSnackbar(
-              context: context,
-              content: l10n.settings2faSnackbar,
-              bgColor: colorWarning,
-            ),
+            onTap: () => _PasskeyEnrollmentDialog.show(context),
             leading: const ProfileItemLeading(
                 icon: Icons.phonelink_lock_outlined, color: kPrimaryColor),
             title: Text(l10n.settings2fa,
@@ -387,11 +384,137 @@ class _AccountSecurityCard extends StatelessWidget {
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
             subtitle:
                 Text(l10n.settings2faDesc, style: styleTextGrey(fontSize: 15)),
-            trailing: const _ComingSoonBadge(),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
         ],
       ),
     );
+  }
+}
+
+class _PasskeyEnrollmentDialog {
+  static Future<void> show(BuildContext context) async {
+    if (!PasskeyPlatform.isSupported) {
+      CommonUtils.showSnackbar(
+        context: context,
+        content: 'Passkey tersedia di CEMTrack Web pada browser modern.',
+        bgColor: colorWarning,
+      );
+      return;
+    }
+
+    final passwordController = TextEditingController();
+    var isLoading = false;
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            title: const Text('Aktifkan Passkey'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Gunakan Face ID, Touch ID, sidik jari, atau PIN perangkat. Data biometrik tidak pernah dikirim ke CEMTrack.',
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: passwordController,
+                  obscureText: true,
+                  enabled: !isLoading,
+                  decoration: const InputDecoration(
+                    labelText: 'Password saat ini',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed:
+                    isLoading ? null : () => Navigator.pop(dialogContext),
+                child: const Text('Batal'),
+              ),
+              FilledButton(
+                onPressed: isLoading
+                    ? null
+                    : () async {
+                        if (passwordController.text.isEmpty) {
+                          CommonUtils.showSnackbar(
+                            context: dialogContext,
+                            content: 'Masukkan password saat ini.',
+                            bgColor: colorDanger,
+                          );
+                          return;
+                        }
+                        setDialogState(() => isLoading = true);
+                        try {
+                          final api = sl<DioClient>();
+                          final optionsResult = await api.post(
+                            endpoint: '/passkeys/registration/options',
+                            body: {
+                              'current_password': passwordController.text,
+                            },
+                          );
+                          if (optionsResult is! Map ||
+                              optionsResult['publicKey'] is! Map) {
+                            throw Exception('Pilihan passkey tidak valid.');
+                          }
+                          final credential = await PasskeyPlatform.create(
+                            Map<String, dynamic>.from(
+                              optionsResult['publicKey'] as Map,
+                            ),
+                          );
+                          await api.post(
+                            endpoint: '/passkeys',
+                            body: {
+                              'credential': credential,
+                              'name': 'Passkey perangkat ini',
+                            },
+                          );
+                          if (dialogContext.mounted) {
+                            Navigator.pop(dialogContext);
+                          }
+                          if (context.mounted) {
+                            CommonUtils.showSnackbar(
+                              context: context,
+                              content:
+                                  'Passkey aktif. Login berikutnya memerlukan verifikasi perangkat.',
+                              bgColor: colorSuccess,
+                            );
+                          }
+                        } catch (error) {
+                          if (dialogContext.mounted) {
+                            CommonUtils.showSnackbar(
+                              context: dialogContext,
+                              content: error
+                                  .toString()
+                                  .replaceFirst('Exception: ', ''),
+                              bgColor: colorDanger,
+                            );
+                          }
+                        } finally {
+                          if (dialogContext.mounted) {
+                            setDialogState(() => isLoading = false);
+                          }
+                        }
+                      },
+                child: isLoading
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Aktifkan'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } finally {
+      passwordController.dispose();
+    }
   }
 }
 
