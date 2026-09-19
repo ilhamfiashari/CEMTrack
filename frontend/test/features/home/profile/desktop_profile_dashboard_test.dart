@@ -21,6 +21,14 @@ class _FakeHistoryProfileRepository extends _StubProfileRepositoryBase {
       Right(this.page);
 }
 
+class _FailingHistoryProfileRepository extends _StubProfileRepositoryBase {
+  @override
+  Future<Either<Failure, LoginHistoryPageEntity>> getMyLoginHistory({
+    int? page,
+  }) async =>
+      Left(ServerFailure('boom'));
+}
+
 /// Stub minimal untuk method [ProfileRepository] yang TIDAK dipakai test di
 /// berkas ini - dibuat abstrak supaya subclass di atas cukup override
 /// getMyLoginHistory() saja.
@@ -219,6 +227,25 @@ void main() {
     // mengembalikan riwayat login kosong.
     await pumpDashboard(tester, const Size(1440, 1400), withUser: user);
     expect(find.text('Belum ada riwayat'), findsOneWidget);
+  });
+
+  testWidgets(
+      'kartu Aktivitas Akun menampilkan pesan error+tombol coba lagi (BUKAN '
+      'pesan kosong) kalau request-nya gagal - regresi bug myLoginLogs() '
+      'yang sempat balas error tapi UI-nya kelihatan sama seperti kosong',
+      (tester) async {
+    if (sl.isRegistered<GetMyLoginHistoryUseCase>()) {
+      sl.unregister<GetMyLoginHistoryUseCase>();
+    }
+    sl.registerFactory<GetMyLoginHistoryUseCase>(
+      () => GetMyLoginHistoryUseCase(_FailingHistoryProfileRepository()),
+    );
+
+    await pumpDashboard(tester, const Size(1440, 1400), withUser: user);
+
+    expect(find.text('Gagal memuat riwayat login.'), findsOneWidget);
+    expect(find.text('Coba lagi'), findsOneWidget);
+    expect(find.text('Belum ada riwayat'), findsNothing);
   });
 
   testWidgets('tanpa data user (belum termuat) tetap aman tanpa overflow',

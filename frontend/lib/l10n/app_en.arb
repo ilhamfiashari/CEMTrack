@@ -436,6 +436,8 @@
   "profileColumnIp": "IP Address",
   "profileColumnStatus": "Status",
   "profileSessionActiveBadge": "Active now",
+  "profileHistoryLoadError": "Failed to load login history.",
+  "profileRetryButton": "Try again",
 
   "profileNotFilled": "Not filled in",
   "profileAccountSectionLabel": "Account",

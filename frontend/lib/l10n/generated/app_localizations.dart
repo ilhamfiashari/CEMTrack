@@ -2126,6 +2126,18 @@ abstract class AppLocalizations {
   /// **'Aktif sekarang'**
   String get profileSessionActiveBadge;
 
+  /// No description provided for @profileHistoryLoadError.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat riwayat login.'**
+  String get profileHistoryLoadError;
+
+  /// No description provided for @profileRetryButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get profileRetryButton;
+
   /// No description provided for @profileNotFilled.
   ///
   /// In id, this message translates to:

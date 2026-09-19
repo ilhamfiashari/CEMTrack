@@ -803,7 +803,7 @@ class AuthController extends Controller
         // panggilan).
         $locationCache = [];
 
-        $data = collect($paginated->items())->values()->map(function ($log, $index) use (&$locationCache) {
+        $data = collect($paginated->items())->values()->map(function ($log, $index) use (&$locationCache, $paginated) {
             $ip = $log->ip_address;
             if ($ip !== null && !array_key_exists($ip, $locationCache)) {
                 $locationCache[$ip] = $this->lookupIpLocation($ip);

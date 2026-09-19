@@ -436,6 +436,8 @@
   "profileColumnIp": "Alamat IP",
   "profileColumnStatus": "Status",
   "profileSessionActiveBadge": "Aktif sekarang",
+  "profileHistoryLoadError": "Gagal memuat riwayat login.",
+  "profileRetryButton": "Coba lagi",
 
   "profileNotFilled": "Belum diisi",
   "profileAccountSectionLabel": "Akun",

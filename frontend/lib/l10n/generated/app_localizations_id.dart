@@ -1085,6 +1085,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get profileSessionActiveBadge => 'Aktif sekarang';
 
   @override
+  String get profileHistoryLoadError => 'Gagal memuat riwayat login.';
+
+  @override
+  String get profileRetryButton => 'Coba lagi';
+
+  @override
   String get profileNotFilled => 'Belum diisi';
 
   @override

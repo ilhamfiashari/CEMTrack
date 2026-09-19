@@ -271,6 +271,35 @@ class AuthApiTest extends TestCase
         $this->assertDatabaseHas('login_logs', ['user_id' => $user->id]);
     }
 
+    /**
+     * Regresi: myLoginLogs() sempat melempar "Undefined variable $paginated"
+     * di production (closure map() pakai $paginated->currentPage() tanpa
+     * meng-capture-nya lewat `use`) - endpoint-nya balas error, dan sisi
+     * Flutter menangkap error itu sebagai "Belum ada riwayat" yang identik
+     * dengan kondisi kosong asli, jadi bug-nya tidak kelihatan sampai
+     * dilaporkan pengguna nyata.
+     */
+    public function test_login_logs_me_history_mengembalikan_riwayat_yang_dicatat(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'riwayat@example.com',
+            'password' => Hash::make('Password123'),
+        ]);
+
+        $this->postJson('/api/login', [
+            'email' => 'riwayat@example.com',
+            'password' => 'Password123',
+        ])->assertStatus(200);
+
+        $response = $this->actingAs($user, 'sanctum')
+            ->getJson('/api/login-logs/me/history');
+
+        $response->assertStatus(200);
+        $response->assertJsonCount(1, 'data');
+        $response->assertJsonPath('data.0.is_current_session', true);
+        $response->assertJsonPath('pagination.total', 1);
+    }
+
     // ================================================================
     // Endpoint yang butuh login
     // ================================================================

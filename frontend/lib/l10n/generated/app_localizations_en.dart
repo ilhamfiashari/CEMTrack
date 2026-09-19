@@ -1083,6 +1083,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSessionActiveBadge => 'Active now';
 
   @override
+  String get profileHistoryLoadError => 'Failed to load login history.';
+
+  @override
+  String get profileRetryButton => 'Try again';
+
+  @override
   String get profileNotFilled => 'Not filled in';
 
   @override

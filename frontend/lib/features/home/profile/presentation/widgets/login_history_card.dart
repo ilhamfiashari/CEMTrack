@@ -18,6 +18,13 @@ class LoginHistoryCard extends StatefulWidget {
 
 class _LoginHistoryCardState extends State<LoginHistoryCard> {
   bool _isLoading = true;
+  // Dibedakan dari "riwayat kosong" (_page.items.isEmpty) - kalau
+  // digabung jadi satu kondisi, kegagalan request (mis. bug server) akan
+  // kelihatan identik dengan pengguna yang memang belum pernah login,
+  // sehingga bug baru ketahuan dari laporan pengguna, bukan dari UI-nya
+  // sendiri (lihat regresi myLoginLogs() - AuthApiTest::
+  // test_login_logs_me_history_mengembalikan_riwayat_yang_dicatat).
+  bool _hasError = false;
   LoginHistoryPageEntity _page = LoginHistoryPageEntity.empty();
 
   @override
@@ -27,11 +34,17 @@ class _LoginHistoryCardState extends State<LoginHistoryCard> {
   }
 
   Future<void> _load(int page) async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _hasError = false;
+    });
     final result = await sl<GetMyLoginHistoryUseCase>().call(page: page);
     if (!mounted) return;
     result.fold(
-      (_) => setState(() => _isLoading = false),
+      (_) => setState(() {
+        _isLoading = false;
+        _hasError = true;
+      }),
       (page) => setState(() {
         _isLoading = false;
         _page = page;
@@ -51,29 +64,45 @@ class _LoginHistoryCardState extends State<LoginHistoryCard> {
                 padding: EdgeInsets.symmetric(vertical: 16),
                 child: Center(child: CircularProgressIndicator()),
               )
-            : _page.items.isEmpty
+            : _hasError
                 ? Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Text(l10n.profileNoHistory,
-                        style: styleTextGrey(fontSize: 14)),
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: _LoginHistoryTable(page: _page, l10n: l10n),
-                      ),
-                      if (_page.lastPage > 1) ...[
-                        const SizedBox(height: 12),
-                        _Pager(
-                          page: _page,
-                          l10n: l10n,
-                          onPageChanged: _load,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.profileHistoryLoadError,
+                            style: styleTextGrey(fontSize: 14)),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: () => _load(_page.currentPage),
+                          child: Text(l10n.profileRetryButton),
                         ),
                       ],
-                    ],
-                  ),
+                    ),
+                  )
+                : _page.items.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Text(l10n.profileNoHistory,
+                            style: styleTextGrey(fontSize: 14)),
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: _LoginHistoryTable(page: _page, l10n: l10n),
+                          ),
+                          if (_page.lastPage > 1) ...[
+                            const SizedBox(height: 12),
+                            _Pager(
+                              page: _page,
+                              l10n: l10n,
+                              onPageChanged: _load,
+                            ),
+                          ],
+                        ],
+                      ),
       ),
     );
   }
@@ -101,8 +130,8 @@ class _LoginHistoryTable extends StatelessWidget {
       },
       children: [
         TableRow(
-          decoration:
-              BoxDecoration(border: Border(bottom: BorderSide(color: borderColor))),
+          decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: borderColor))),
           children: [
             _HeaderCell(l10n.profileColumnTime, greyColor),
             _HeaderCell(l10n.profileColumnDevice, greyColor),
@@ -148,8 +177,8 @@ class _HeaderCell extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       child: Text(
         text,
-        style: TextStyle(
-            fontSize: 13, fontWeight: FontWeight.w700, color: color),
+        style:
+            TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color),
       ),
     );
   }
