@@ -596,13 +596,25 @@ class _SummaryTableState extends State<_SummaryTable> {
 
   Future<void> _export() async {
     setState(() => _isExporting = true);
+    var exported = false;
     try {
-      await VehicleStatsPdfExporter.export(
+      exported = await VehicleStatsPdfExporter.export(
         vehicles: _filteredVehicles,
         periodLabel: widget.periodLabel,
       );
+    } catch (_) {
+      exported = false;
     } finally {
-      if (mounted) setState(() => _isExporting = false);
+      if (mounted) {
+        setState(() => _isExporting = false);
+        CommonUtils.showSnackbar(
+          context: context,
+          content: exported
+              ? 'PDF ringkasan statistik sedang diunduh.'
+              : 'Gagal mengekspor PDF. Silakan coba lagi.',
+          bgColor: exported ? colorSuccess : colorDanger,
+        );
+      }
     }
   }
 

@@ -11,14 +11,20 @@ import '../domain/entities/vehicle_emission_summary_entity.dart';
 /// pencarian tabel ini sendiri kalau sedang dipakai), bukan menarik ulang
 /// data terpisah.
 class VehicleStatsPdfExporter {
-  static Future<void> export({
+  /// Mengunduh PDF di web dan membuka lembar bagikan di aplikasi native.
+  ///
+  /// [Printing.layoutPdf] hanya membuka dialog cetak. Di browser dialog itu
+  /// dapat diblokir atau tersembunyi sehingga tombol Export terlihat seperti
+  /// tidak melakukan apa-apa. [Printing.sharePdf] menggunakan anchor dengan
+  /// atribut `download` pada web, jadi file PDF langsung diunduh.
+  static Future<bool> export({
     required List<VehicleEmissionItemEntity> vehicles,
     required String periodLabel,
   }) async {
     final document = _buildDocument(vehicles, periodLabel);
-    await Printing.layoutPdf(
-      onLayout: (_) => document.save(),
-      name: 'ringkasan-statistik-cemtrack.pdf',
+    return Printing.sharePdf(
+      bytes: await document.save(),
+      filename: 'ringkasan-statistik-cemtrack.pdf',
     );
   }
 
