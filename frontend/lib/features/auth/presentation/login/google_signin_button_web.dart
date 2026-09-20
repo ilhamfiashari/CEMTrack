@@ -1,5 +1,6 @@
 import 'dart:js_interop';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:google_sign_in_web/web_only.dart' as gis;
 
@@ -52,9 +53,34 @@ Widget buildGoogleRedirectWebButton({
   );
 }
 
-/// Tombol GIS popup standar, hanya untuk re-autentikasi passkey yang masih
-/// memakai stream `google_sign_in_web`. Login/daftar publik wajib memakai
-/// [buildGoogleRedirectWebButton] agar tidak terikat status focus browser.
+/// Browser di HP/tablet (Android, iOS). Popup Google sering gagal di sini
+/// ("document is not focused" di Chrome Android, popup diblokir di Safari),
+/// jadi wajib memakai alur redirect.
+bool get _isMobileBrowser =>
+    defaultTargetPlatform == TargetPlatform.android ||
+    defaultTargetPlatform == TargetPlatform.iOS ||
+    defaultTargetPlatform == TargetPlatform.fuchsia;
+
+/// Tombol Google untuk halaman login/daftar, menyesuaikan perangkat:
+///
+/// - HP/tablet: tombol Flutter yang membuka popup berisi tombol Google resmi
+///   dalam mode redirect ([buildGoogleRedirectWebButton]).
+/// - Desktop: tombol Google resmi langsung di halaman, satu klik lalu
+///   memilih akun di popup Google ([buildGoogleSignInWebButton]). Hasilnya
+///   datang lewat `GoogleSignIn.instance.authenticationEvents`.
+Widget buildGoogleWebButton({
+  bool signUp = false,
+  required String label,
+}) {
+  if (_isMobileBrowser) {
+    return buildGoogleRedirectWebButton(signUp: signUp, label: label);
+  }
+  return Center(child: buildGoogleSignInWebButton(signUp: signUp));
+}
+
+/// Tombol GIS popup standar (hasil lewat stream `google_sign_in_web`). Dipakai
+/// login/daftar di desktop dan re-autentikasi passkey. Jangan dipakai di
+/// browser HP - lihat [buildGoogleWebButton].
 Widget buildGoogleSignInWebButton({bool signUp = false}) {
   return gis.renderButton(
     configuration: gis.GSIButtonConfiguration(

@@ -785,7 +785,7 @@ class _RegisterCard extends StatelessWidget {
               SizedBox(
                 height: 44,
                 child: Center(
-                  child: buildGoogleRedirectWebButton(
+                  child: buildGoogleWebButton(
                     signUp: true,
                     label: l10n.registerWithGoogle,
                   ),

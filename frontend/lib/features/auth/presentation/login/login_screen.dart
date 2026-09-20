@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:geolocator/geolocator.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -39,15 +41,40 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _hasConsumedGoogleRedirect = false;
 
+  // Tombol Google resmi di desktop (popup) tidak mengembalikan hasil lewat
+  // Future, hanya lewat stream ini. Di browser HP alurnya redirect, jadi
+  // stream ini tidak pernah menerima apa pun.
+  StreamSubscription<GoogleSignInAuthenticationEvent>? _googleAuthSub;
+
   @override
   void initState() {
     super.initState();
 
-    if (kIsWeb) _consumeGoogleRedirect();
+    if (kIsWeb) {
+      _consumeGoogleRedirect();
+      _googleAuthSub = GoogleSignIn.instance.authenticationEvents.listen(
+        (event) {
+          if (event is GoogleSignInAuthenticationEventSignIn) {
+            _completeGoogleSignIn(event.user);
+          }
+        },
+        onError: (Object e) {
+          if (mounted) {
+            CommonUtils.showSnackbar(
+              context: context,
+              content: AppLocalizations.of(context)!
+                  .authGoogleSignInFailed(e.toString()),
+              bgColor: Colors.red,
+            );
+          }
+        },
+      );
+    }
   }
 
   @override
   void dispose() {
+    _googleAuthSub?.cancel();
     _usernameCtr.dispose();
     _passwordCtr.dispose();
     super.dispose();
@@ -798,8 +825,7 @@ class _LoginScreenState extends State<LoginScreen> {
               SizedBox(
                 width: double.infinity,
                 height: 44,
-                child:
-                    buildGoogleRedirectWebButton(label: l10n.loginWithGoogle),
+                child: buildGoogleWebButton(label: l10n.loginWithGoogle),
               )
             else
               SizedBox(

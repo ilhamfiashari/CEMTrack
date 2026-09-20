@@ -12,3 +12,9 @@ Widget buildGoogleRedirectWebButton({
   required String label,
 }) =>
     const SizedBox.shrink();
+
+Widget buildGoogleWebButton({
+  bool signUp = false,
+  required String label,
+}) =>
+    const SizedBox.shrink();
