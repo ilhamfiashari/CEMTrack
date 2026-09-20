@@ -7,5 +7,8 @@ import 'package:flutter/widgets.dart';
 Widget buildGoogleSignInWebButton({bool signUp = false}) =>
     const SizedBox.shrink();
 
-Widget buildGoogleRedirectWebButton({bool signUp = false}) =>
+Widget buildGoogleRedirectWebButton({
+  bool signUp = false,
+  required String label,
+}) =>
     const SizedBox.shrink();

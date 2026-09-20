@@ -60,12 +60,13 @@
   -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script>
-    window.cemtrackRenderGoogleRedirectButton = function (elementId, signUp) {
-      const render = function () {
-        const container = document.getElementById(elementId);
-        if (!container) return;
+    window.cemtrackStartGoogleRedirect = function (signUp) {
+      const start = function () {
         if (!window.google || !window.google.accounts || !window.google.accounts.id) {
-          window.setTimeout(render, 50);
+          // Jangan memanggil ulang lewat timer: browser akan menganggapnya
+          // bukan lagi aksi pengguna dan dapat menolak dialog OAuth. Tombol
+          // tetap bisa disentuh lagi begitu script GIS selesai dimuat.
+          console.warn('Google Identity Services belum siap. Coba lagi.');
           return;
         }
 
@@ -76,15 +77,12 @@
           itp_support: true,
           cancel_on_tap_outside: false
         });
-        window.google.accounts.id.renderButton(container, {
-          type: 'standard',
-          theme: 'outline',
-          size: 'large',
-          text: signUp ? 'signup_with' : 'signin_with',
-          shape: 'pill'
-        });
+        // Dipanggil langsung dari onPressed tombol Flutter, bukan dari timer
+        // atau callback sesudahnya. Ini mempertahankan user activation pada
+        // Chrome Android/iOS dan mencegah NotAllowedError karena focus.
+        window.google.accounts.id.prompt();
       };
-      render();
+      start();
     };
   </script>
   <script src="passkey.js"></script>

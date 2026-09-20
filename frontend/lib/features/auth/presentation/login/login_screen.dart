@@ -793,7 +793,7 @@ class _LoginScreenState extends State<LoginScreen> {
               SizedBox(
                 width: double.infinity,
                 height: 44,
-                child: Center(child: buildGoogleRedirectWebButton()),
+                child: buildGoogleRedirectWebButton(label: l10n.loginWithGoogle),
               )
             else
               SizedBox(

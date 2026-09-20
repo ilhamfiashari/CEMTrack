@@ -1,22 +1,55 @@
-import 'dart:async';
 import 'dart:js_interop';
-import 'dart:ui_web' as ui_web;
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:google_sign_in_web/web_only.dart' as gis;
-import 'package:web/web.dart' as web;
 
-@JS('cemtrackRenderGoogleRedirectButton')
-external void _renderGoogleRedirectButton(JSString elementId, JSBoolean signUp);
+@JS('cemtrackStartGoogleRedirect')
+external void _startGoogleRedirect(JSBoolean signUp);
 
 /// Tombol Google resmi dalam mode redirect.
 ///
 /// Tidak menggunakan popup/FedCM yang dapat gagal dengan `NotAllowedError:
 /// The document is not focused` pada Chrome mobile. Google mengembalikan
 /// credential ke endpoint same-origin, lalu aplikasi menerima kode satu kali
-/// pakai yang aman di URL.
-Widget buildGoogleRedirectWebButton({bool signUp = false}) {
-  return _GoogleRedirectButton(signUp: signUp);
+/// pakai yang aman di URL. Tombolnya murni widget Flutter, bukan HtmlElementView
+/// - elemen DOM yang ditumpangkan CanvasKit dapat hilang di Chrome Android dan
+/// meninggalkan bidang abu-abu pada halaman setelah navigasi.
+Widget buildGoogleRedirectWebButton({
+  bool signUp = false,
+  required String label,
+}) {
+  return Builder(
+    builder: (context) {
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+      return OutlinedButton(
+        onPressed: () => _startGoogleRedirect(signUp.toJS),
+        style: OutlinedButton.styleFrom(
+          foregroundColor:
+              isDark ? const Color(0xFFE5ECF8) : const Color(0xFF0C214C),
+          side: BorderSide(
+            color: isDark ? const Color(0xFF4B5E7A) : const Color(0xFFCFD9E8),
+          ),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset('assets/images/google.webp', height: 23),
+            const SizedBox(width: 14),
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// Tombol GIS popup standar, hanya untuk re-autentikasi passkey yang masih
@@ -33,40 +66,4 @@ Widget buildGoogleSignInWebButton({bool signUp = false}) {
       shape: gis.GSIButtonShape.pill,
     ),
   );
-}
-
-class _GoogleRedirectButton extends StatefulWidget {
-  const _GoogleRedirectButton({required this.signUp});
-
-  final bool signUp;
-
-  @override
-  State<_GoogleRedirectButton> createState() => _GoogleRedirectButtonState();
-}
-
-class _GoogleRedirectButtonState extends State<_GoogleRedirectButton> {
-  static var _viewSequence = 0;
-  late final String _viewType;
-
-  @override
-  void initState() {
-    super.initState();
-    _viewType = 'cemtrack-google-redirect-button-${_viewSequence++}';
-    ui_web.platformViewRegistry.registerViewFactory(_viewType, (viewId) {
-      final element = web.HTMLDivElement()
-        ..id = '$_viewType-$viewId'
-        ..style.width = '100%'
-        ..style.height = '44px';
-
-      // Factory dipanggil sebelum node ditempel ke DOM. Menunda satu microtask
-      // memastikan GIS menerima container yang sudah hidup di dokumen.
-      scheduleMicrotask(
-        () => _renderGoogleRedirectButton(element.id.toJS, widget.signUp.toJS),
-      );
-      return element;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => HtmlElementView(viewType: _viewType);
 }
