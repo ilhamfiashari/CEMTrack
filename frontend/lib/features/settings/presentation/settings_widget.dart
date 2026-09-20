@@ -166,7 +166,10 @@ class _SettingsBody extends StatelessWidget {
     // DashboardColors) supaya margin tidak lagi terasa beda sendiri di
     // menu ini.
     final content = ListView(
-      padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
+      // + inset bawah sistem: tab ini tanpa bottom nav, jadi tanpa ini ujung
+      // daftar tertutup tombol navigasi Android.
+      padding: EdgeInsets.fromLTRB(
+          28, 22, 28, 28 + MediaQuery.paddingOf(context).bottom),
       children: [
         if (!isDesktop) ...[
           // Subjudul sengaja tidak ditampilkan di mobile - sama seperti

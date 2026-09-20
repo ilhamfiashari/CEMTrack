@@ -104,7 +104,10 @@ class _SettingsBody extends StatelessWidget {
         // Tetap bisa ditarik pada seluruh tinggi layar, termasuk saat
         // konten pendek atau dashboard sedang refresh di belakang layar.
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
+        // + inset bawah sistem: tab ini tanpa bottom nav, jadi tanpa ini
+        // ujung daftar tertutup tombol navigasi Android.
+        padding: EdgeInsets.fromLTRB(
+            28, 22, 28, 28 + MediaQuery.paddingOf(context).bottom),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
