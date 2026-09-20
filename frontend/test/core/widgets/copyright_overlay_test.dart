@@ -19,9 +19,10 @@ void main() {
     expect(CopyrightOverlay.label(DateTime(2027, 1, 1)), '© 2027 CEMTrack');
   });
 
-  testWidgets('label berada di pojok kiri bawah layar', (tester) async {
+  testWidgets('desktop: label berada di pojok kiri bawah layar',
+      (tester) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(400, 800);
+    tester.view.physicalSize = const Size(1400, 900);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
 
@@ -31,8 +32,18 @@ void main() {
     expect(finder, findsOneWidget);
     final rect = tester.getRect(finder);
     expect(rect.left, lessThan(24));
-    expect(rect.bottom, greaterThan(760));
-    expect(rect.bottom, lessThanOrEqualTo(800));
+    expect(rect.bottom, greaterThan(860));
+    expect(rect.bottom, lessThanOrEqualTo(900));
+  });
+
+  testWidgets('HP: label tidak ditampilkan', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 800);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(app(home: const Scaffold(body: SizedBox.expand())));
+    expect(find.text(CopyrightOverlay.label()), findsNothing);
   });
 
   testWidgets('desktop: tidak menghalangi tombol di bawahnya', (tester) async {
@@ -65,6 +76,10 @@ void main() {
   });
 
   testWidgets('tetap terbaca di mode gelap', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1400, 900);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(app(
         home: const Scaffold(body: SizedBox.expand()), mode: ThemeMode.dark));
     final text = tester.widget<Text>(find.text(CopyrightOverlay.label()));
@@ -72,69 +87,13 @@ void main() {
   });
 
   testWidgets('tidak dibacakan pembaca layar', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1400, 900);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(app(home: const Scaffold(body: SizedBox.expand())));
     expect(find.bySemanticsLabel(CopyrightOverlay.label()), findsNothing);
     handle.dispose();
-  });
-
-  group('pita bawah untuk label', () {
-    // Isi yang memakai SafeArea harus berhenti di atas label di layout HP.
-    Future<double> safeAreaBottom(WidgetTester tester, Size size,
-        {double keyboard = 0}) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = size;
-      tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetViewInsets);
-
-      final key = GlobalKey();
-      await tester.pumpWidget(app(
-        home: Scaffold(
-          body: SafeArea(child: SizedBox.expand(key: key)),
-        ),
-      ));
-      return tester.getRect(find.byKey(key)).bottom;
-    }
-
-    testWidgets('HP: SafeArea naik setinggi pita', (tester) async {
-      final bottom = await safeAreaBottom(tester, const Size(400, 800));
-      expect(bottom, 800 - CopyrightOverlay.bandHeight);
-    });
-
-    testWidgets('HP: ListView ber-padding sendiri tidak menembus label',
-        (tester) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(400, 800);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
-
-      final key = GlobalKey();
-      await tester.pumpWidget(app(
-        home: Scaffold(
-          body: ListView(
-            padding: const EdgeInsets.all(28),
-            children: [SizedBox(key: key, height: 3000)],
-          ),
-        ),
-      ));
-      final label = tester.getRect(find.text(CopyrightOverlay.label()));
-      final body = tester.getRect(find.byType(ListView));
-      expect(body.bottom, lessThanOrEqualTo(label.top));
-    });
-
-    testWidgets('desktop: tidak ada pita (label di sudut sidebar)',
-        (tester) async {
-      final bottom = await safeAreaBottom(tester, const Size(1400, 900));
-      expect(bottom, 900);
-    });
-
-    testWidgets('keyboard terbuka: pita dimatikan', (tester) async {
-      final bottom =
-          await safeAreaBottom(tester, const Size(400, 800), keyboard: 300);
-      // Scaffold sudah mengecilkan isi untuk keyboard; tidak ada tambahan 22px.
-      expect(bottom, 500);
-    });
   });
 }

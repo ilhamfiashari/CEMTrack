@@ -121,7 +121,8 @@ class _MyAppState extends State<MyApp> {
                   darkTheme: appTheme(isDark: true),
                   themeMode: themeMode,
                   routerConfig: routes,
-                  // Label "© <tahun> CEMTrack" di pojok kiri bawah semua layar.
+                  // Label "© <tahun> CEMTrack" di pojok kiri bawah layar desktop
+                  // (di HP hanya tampil di halaman login).
                   // Skala teks sistem dibatasi maks. 1,2x: pengaturan "ukuran
                   // font" besar di sebagian HP Android membuat judul header
                   // dan kartu terpotong/berantakan.

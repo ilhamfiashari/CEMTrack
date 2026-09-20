@@ -41,7 +41,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
     const AdminReportWidget(),
     const AdminProfileWidget(),
     AdminSettingsWidget(
-      onBack: () => setState(() => _currentIndex = 4),
+      onBack: () => _goToTab(4),
     ),
   ];
 
@@ -71,8 +71,15 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   /// Tombol back Android: tab hidup di satu rute (IndexedStack), jadi tanpa
   /// ini back langsung menutup aplikasi. Pengaturan kembali ke Profil, tab
   /// lain kembali ke Dashboard; baru dari Dashboard aplikasi boleh keluar.
-  void _onBackPressed() {
-    setState(() => _currentIndex = _currentIndex == 5 ? 4 : 0);
+  void _onBackPressed() => _goToTab(_currentIndex == 5 ? 4 : 0);
+
+  /// Pindah tab sekaligus menyinkronkan `extra` GoRouter. Tanpa itu, `extra`
+  /// lama (mis. 5 dari tombol Pengaturan) tertinggal, sehingga
+  /// `context.go(Routes.adminHome, extra: 5)` berikutnya dianggap tidak
+  /// berubah oleh GoRouter dan tombol Pengaturan tidak bereaksi.
+  void _goToTab(int index) {
+    setState(() => _currentIndex = index);
+    context.go(Routes.adminHome, extra: index);
   }
 
   @override
@@ -258,7 +265,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
         ),
         onDestinationSelected: (value) {
           if (_currentIndex == value) return;
-          setState(() => _currentIndex = value);
+          _goToTab(value);
         },
         destinations: [
           const NavigationRailDestination(
@@ -305,7 +312,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
     final l10n = AppLocalizations.of(context)!;
     return BottomNavigationBar(
       currentIndex: _currentIndex,
-      onTap: (value) => setState(() => _currentIndex = value),
+      onTap: _goToTab,
       selectedItemColor: kPrimaryColor,
       unselectedItemColor: Colors.grey,
       type: BottomNavigationBarType.fixed,

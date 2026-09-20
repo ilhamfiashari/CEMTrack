@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:smart_emission_tracker/core/widgets/copyright_overlay.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 import '../bloc/auth_bloc.dart';
@@ -597,6 +598,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     const _MobileFeatureBar(),
                     const SizedBox(height: 24),
                     const Center(child: _Quote()),
+                    const SizedBox(height: 20),
+                    Center(
+                      child: Text(
+                        CopyrightOverlay.label(),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: isDark ? Colors.white54 : Colors.black45,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
