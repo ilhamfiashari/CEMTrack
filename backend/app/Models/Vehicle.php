@@ -22,6 +22,20 @@ class Vehicle extends Model
         'plate_number',
     ];
 
+    /**
+     * Aplikasi mengirim tahun dan kapasitas mesin sebagai form multipart
+     * (teks). Tanpa cast ini, respons setelah menyimpan menggemakan "2016"
+     * apa adanya sementara daftar kendaraan (dibaca dari DB) berupa angka,
+     * dan klien gagal mem-parse-nya sebagai num.
+     */
+    protected function casts(): array
+    {
+        return [
+            'year' => 'integer',
+            'engine_capacity' => 'integer',
+        ];
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

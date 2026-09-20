@@ -20,8 +20,9 @@ mixin _$VehicleEntity {
   String? get photo;
   @JsonKey(name: 'fuel_type')
   String get fuelType;
+  @JsonKey(fromJson: _intFromJson)
   int get year;
-  @JsonKey(name: 'engine_capacity')
+  @JsonKey(name: 'engine_capacity', fromJson: _intFromJson)
   int get engineCapacity;
   String get status;
   @JsonKey(name: 'plate_number')
@@ -79,8 +80,9 @@ abstract mixin class $VehicleEntityCopyWith<$Res> {
       @JsonKey(name: 'vehicle_name') String vehicleName,
       String? photo,
       @JsonKey(name: 'fuel_type') String fuelType,
-      int year,
-      @JsonKey(name: 'engine_capacity') int engineCapacity,
+      @JsonKey(fromJson: _intFromJson) int year,
+      @JsonKey(name: 'engine_capacity', fromJson: _intFromJson)
+      int engineCapacity,
       String status,
       @JsonKey(name: 'plate_number') String plateNumber});
 }
@@ -242,8 +244,9 @@ extension VehicleEntityPatterns on VehicleEntity {
             @JsonKey(name: 'vehicle_name') String vehicleName,
             String? photo,
             @JsonKey(name: 'fuel_type') String fuelType,
-            int year,
-            @JsonKey(name: 'engine_capacity') int engineCapacity,
+            @JsonKey(fromJson: _intFromJson) int year,
+            @JsonKey(name: 'engine_capacity', fromJson: _intFromJson)
+            int engineCapacity,
             String status,
             @JsonKey(name: 'plate_number') String plateNumber)?
         $default, {
@@ -286,8 +289,9 @@ extension VehicleEntityPatterns on VehicleEntity {
             @JsonKey(name: 'vehicle_name') String vehicleName,
             String? photo,
             @JsonKey(name: 'fuel_type') String fuelType,
-            int year,
-            @JsonKey(name: 'engine_capacity') int engineCapacity,
+            @JsonKey(fromJson: _intFromJson) int year,
+            @JsonKey(name: 'engine_capacity', fromJson: _intFromJson)
+            int engineCapacity,
             String status,
             @JsonKey(name: 'plate_number') String plateNumber)
         $default,
@@ -328,8 +332,9 @@ extension VehicleEntityPatterns on VehicleEntity {
             @JsonKey(name: 'vehicle_name') String vehicleName,
             String? photo,
             @JsonKey(name: 'fuel_type') String fuelType,
-            int year,
-            @JsonKey(name: 'engine_capacity') int engineCapacity,
+            @JsonKey(fromJson: _intFromJson) int year,
+            @JsonKey(name: 'engine_capacity', fromJson: _intFromJson)
+            int engineCapacity,
             String status,
             @JsonKey(name: 'plate_number') String plateNumber)?
         $default,
@@ -360,8 +365,9 @@ class _VehicleEntity implements VehicleEntity {
       @JsonKey(name: 'vehicle_name') required this.vehicleName,
       required this.photo,
       @JsonKey(name: 'fuel_type') required this.fuelType,
-      required this.year,
-      @JsonKey(name: 'engine_capacity') required this.engineCapacity,
+      @JsonKey(fromJson: _intFromJson) required this.year,
+      @JsonKey(name: 'engine_capacity', fromJson: _intFromJson)
+      required this.engineCapacity,
       required this.status,
       @JsonKey(name: 'plate_number') required this.plateNumber});
   factory _VehicleEntity.fromJson(Map<String, dynamic> json) =>
@@ -378,9 +384,10 @@ class _VehicleEntity implements VehicleEntity {
   @JsonKey(name: 'fuel_type')
   final String fuelType;
   @override
+  @JsonKey(fromJson: _intFromJson)
   final int year;
   @override
-  @JsonKey(name: 'engine_capacity')
+  @JsonKey(name: 'engine_capacity', fromJson: _intFromJson)
   final int engineCapacity;
   @override
   final String status;
@@ -446,8 +453,9 @@ abstract mixin class _$VehicleEntityCopyWith<$Res>
       @JsonKey(name: 'vehicle_name') String vehicleName,
       String? photo,
       @JsonKey(name: 'fuel_type') String fuelType,
-      int year,
-      @JsonKey(name: 'engine_capacity') int engineCapacity,
+      @JsonKey(fromJson: _intFromJson) int year,
+      @JsonKey(name: 'engine_capacity', fromJson: _intFromJson)
+      int engineCapacity,
       String status,
       @JsonKey(name: 'plate_number') String plateNumber});
 }

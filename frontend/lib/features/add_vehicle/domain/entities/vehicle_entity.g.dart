@@ -12,8 +12,8 @@ _VehicleEntity _$VehicleEntityFromJson(Map<String, dynamic> json) =>
       vehicleName: json['vehicle_name'] as String,
       photo: json['photo'] as String?,
       fuelType: json['fuel_type'] as String,
-      year: (json['year'] as num).toInt(),
-      engineCapacity: (json['engine_capacity'] as num).toInt(),
+      year: _intFromJson(json['year']),
+      engineCapacity: _intFromJson(json['engine_capacity']),
       status: json['status'] as String,
       plateNumber: json['plate_number'] as String,
     );
