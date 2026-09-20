@@ -160,6 +160,12 @@ class PasskeyService
         return $token;
     }
 
+    /** Hanguskan grant setelah faktor kedua terpenuhi (sekali pakai). */
+    public function consumeMfaGrant(string $token): void
+    {
+        Cache::forget($this->mfaGrantKey($token));
+    }
+
     public function verifyGrantUser(string $token): User
     {
         $grant = $this->mfaGrantUser($token);

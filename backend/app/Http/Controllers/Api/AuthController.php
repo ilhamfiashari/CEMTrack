@@ -9,6 +9,7 @@ use App\Models\LoginLog;
 use App\Models\User;
 use App\Services\GoogleIdTokenVerifier;
 use App\Services\LoginActivityLocationService;
+use App\Services\MfaService;
 use App\Services\PasskeyService;
 use App\Support\PhotoUpload;
 use Carbon\Carbon;
@@ -66,6 +67,7 @@ class AuthController extends Controller
         private readonly GoogleIdTokenVerifier $googleIdTokens,
         private readonly LoginActivityLocationService $loginActivityLocations,
         private readonly PasskeyService $passkeys,
+        private readonly MfaService $mfa,
     ) {}
 
     public function register(Request $request)
@@ -409,12 +411,17 @@ class AuthController extends Controller
             ], 403);
         }
 
-        if ($this->passkeys->hasCredentials($user)) {
+        // Faktor kedua hanya berlaku bagi akun yang memilihnya (mfa_method).
+        try {
+            $challenge = $this->mfa->loginChallenge($user);
+        } catch (\RuntimeException) {
             return response()->json([
-                'mfa_required' => true,
-                'mfa_token' => $this->passkeys->issueMfaGrant($user),
-                'message' => 'Verifikasi passkey diperlukan untuk menyelesaikan login.',
-            ], 202);
+                'message' => 'Kode verifikasi tidak dapat dikirim ke email Anda. Silakan coba lagi.',
+            ], 503);
+        }
+
+        if ($challenge !== null) {
+            return response()->json($challenge, 202);
         }
 
         return $this->completeLogin($user, $request);

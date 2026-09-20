@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\GeocodingController;
 use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PredictionController;
+use App\Http\Controllers\Api\MfaController;
 use App\Http\Controllers\Api\PasskeyController;
 use App\Http\Controllers\Api\QuestionController;
 use App\Http\Controllers\Api\SessionController;
@@ -47,6 +48,10 @@ Route::post('/passkeys/login/options', [PasskeyController::class, 'assertionOpti
     ->middleware('throttle:10,1,passkey-login');
 Route::post('/passkeys/login/verify', [PasskeyController::class, 'verifyAssertion'])
     ->middleware('throttle:10,1,passkey-login');
+Route::post('/mfa/email/resend', [MfaController::class, 'resendLoginCode'])
+    ->middleware('throttle:10,1,mfa-email-resend');
+Route::post('/mfa/email/verify', [MfaController::class, 'verifyLoginCode'])
+    ->middleware('throttle:10,1,mfa-email-verify');
 Route::post('/resend-verification', [AuthController::class, 'resendVerification'])
     ->middleware('throttle:3,1,resend-verification');
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])
@@ -94,6 +99,11 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
         ->middleware('throttle:5,1,passkey-write');
     Route::delete('/passkeys/{passkey}', [PasskeyController::class, 'destroy'])
         ->middleware('throttle:5,1,passkey-write');
+    Route::get('/mfa', [MfaController::class, 'show']);
+    Route::post('/mfa/code', [MfaController::class, 'sendCode'])
+        ->middleware('throttle:5,1,mfa-code');
+    Route::post('/mfa/method', [MfaController::class, 'update'])
+        ->middleware('throttle:10,1,mfa-method');
 
     // Menyimpan trip memicu reverse-geocoding ke layanan eksternal
     // (Nominatim) yang punya batas pemakaiannya sendiri - jangan biarkan

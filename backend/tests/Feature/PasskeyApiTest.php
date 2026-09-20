@@ -18,6 +18,7 @@ class PasskeyApiTest extends TestCase
             'email' => 'passkey@example.com',
             'password' => Hash::make('Password123'),
         ]);
+        $user->forceFill(['mfa_method' => 'passkey'])->save();
         $user->passkeys()->create([
             'credential_id' => 'credential-test-yang-sengaja-valid-sebagai-id',
             'credential_data' => '{}',

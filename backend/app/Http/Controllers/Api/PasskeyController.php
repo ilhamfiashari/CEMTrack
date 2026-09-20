@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Passkey;
 use App\Models\User;
 use App\Services\GoogleIdTokenVerifier;
+use App\Services\MfaService;
 use App\Services\PasskeyService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -70,8 +71,14 @@ class PasskeyController extends Controller
             'name' => $request->string('name')->trim()->toString() ?: 'Passkey',
         ]);
 
+        // Mendaftarkan passkey adalah pilihan eksplisit. Bila akun sedang
+        // memakai metode lain (mis. OTP email), jangan diganti diam-diam.
+        if ($request->user()->mfa_method === null) {
+            $request->user()->forceFill(['mfa_method' => MfaService::METHOD_PASSKEY])->save();
+        }
+
         return response()->json([
-            'message' => 'Passkey berhasil diaktifkan. Login berikutnya memerlukan verifikasi perangkat.',
+            'message' => 'Passkey berhasil didaftarkan.',
             'passkey' => $passkey->only(['id', 'name', 'last_used_at', 'created_at']),
         ], 201);
     }
@@ -85,6 +92,12 @@ class PasskeyController extends Controller
         }
 
         $passkey->delete();
+
+        // Tanpa passkey tersisa, metode passkey tidak punya faktor lagi.
+        $user = $request->user();
+        if ($user->mfa_method === MfaService::METHOD_PASSKEY && ! $user->passkeys()->exists()) {
+            $user->forceFill(['mfa_method' => null])->save();
+        }
 
         return response()->json(['message' => 'Passkey dihapus.']);
     }
