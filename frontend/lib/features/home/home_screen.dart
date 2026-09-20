@@ -99,6 +99,13 @@ class _HomeScreenState extends State<HomeScreen> {
     _onTabChanged(widget.initialIndex);
   }
 
+  /// Tombol back Android: semua tab hidup di satu rute (IndexedStack), jadi
+  /// tanpa ini back langsung menutup aplikasi. Pengaturan kembali ke Profil,
+  /// tab lain kembali ke Beranda; baru dari Beranda aplikasi boleh keluar.
+  void _onBackPressed() {
+    _onTabChanged(_index == 6 ? 5 : 0);
+  }
+
   @override
   void dispose() {
     _historyBloc.close();
@@ -114,40 +121,46 @@ class _HomeScreenState extends State<HomeScreen> {
             (constraints.maxWidth >= _extendedRailBreakpoint);
         final pageContent = _buildPageContent();
 
-        return Scaffold(
-          backgroundColor: isDesktop ? DashboardColors.background : null,
-          appBar: PreferredSize(
-            preferredSize: Size.zero,
-            child: AppBar(),
-          ),
-          body: isDesktop
-              ? Row(
-                  children: [
-                    _buildDesktopNavigation(useExtendedRail),
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            maxWidth: _desktopMaxContentWidth,
-                          ),
-                          child: MediaQuery(
-                            data: MediaQuery.of(context).copyWith(
-                              textScaler: TextScaler.noScaling,
+        return PopScope(
+          canPop: _index == 0,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _onBackPressed();
+          },
+          child: Scaffold(
+            backgroundColor: isDesktop ? DashboardColors.background : null,
+            appBar: PreferredSize(
+              preferredSize: Size.zero,
+              child: AppBar(),
+            ),
+            body: isDesktop
+                ? Row(
+                    children: [
+                      _buildDesktopNavigation(useExtendedRail),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: _desktopMaxContentWidth,
                             ),
-                            child: pageContent,
+                            child: MediaQuery(
+                              data: MediaQuery.of(context).copyWith(
+                                textScaler: TextScaler.noScaling,
+                              ),
+                              child: pageContent,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                )
-              : pageContent,
-          // Bottom nav cuma punya 6 item (index 0-5) - Pengaturan (index 6)
-          // sengaja tidak dapat slot supaya ikon tidak padat di layar
-          // sempit (lihat SettingsWidget.onBack untuk cara kembali).
-          bottomNavigationBar:
-              (isDesktop || _index > 5) ? null : _buildMobileBottomNav(),
+                    ],
+                  )
+                : pageContent,
+            // Bottom nav cuma punya 6 item (index 0-5) - Pengaturan (index 6)
+            // sengaja tidak dapat slot supaya ikon tidak padat di layar
+            // sempit (lihat SettingsWidget.onBack untuk cara kembali).
+            bottomNavigationBar:
+                (isDesktop || _index > 5) ? null : _buildMobileBottomNav(),
+          ),
         );
       },
     );

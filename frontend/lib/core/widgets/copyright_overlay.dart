@@ -9,9 +9,9 @@ import 'package:flutter/material.dart';
 /// dan disembunyikan dari pembaca layar agar tidak dibacakan di tiap layar.
 ///
 /// Di layout HP (lebar < [mobileBreakpoint]) sebuah pita setinggi [bandHeight]
-/// disisihkan di dasar layar lewat `MediaQuery.padding`, sehingga SafeArea,
-/// bar navigasi bawah, dan isi yang menghormati inset otomatis naik dan label
-/// tidak menimpa teks/tombol. Pita itu dimatikan saat keyboard terbuka.
+/// (ditambah inset sistem) disisihkan di dasar layar dengan mengecilkan area
+/// isi, sehingga label tidak pernah menimpa teks/tombol apa pun. Pita itu
+/// dimatikan saat keyboard terbuka.
 class CopyrightOverlay extends StatelessWidget {
   final Widget child;
 
@@ -38,16 +38,31 @@ class CopyrightOverlay extends StatelessWidget {
     final reserveBand =
         media.size.width < mobileBreakpoint && media.viewInsets.bottom == 0;
 
+    // Pita disisihkan SECARA FISIK (bukan sekadar MediaQuery.padding): layar
+    // yang punya padding sendiri (mis. ListView Pengaturan) mengabaikan
+    // MediaQuery sehingga isinya menembus label. Inset sistem ikut masuk ke
+    // pita, jadi isi di atasnya melihat padding bawah 0.
     Widget content = child;
     if (reserveBand) {
-      content = MediaQuery(
-        data: media.copyWith(
-          padding:
-              media.padding.copyWith(bottom: media.padding.bottom + bandHeight),
-          viewPadding: media.viewPadding
-              .copyWith(bottom: media.viewPadding.bottom + bandHeight),
-        ),
-        child: child,
+      content = Column(
+        children: [
+          Expanded(
+            child: MediaQuery(
+              data: media.copyWith(
+                padding: media.padding.copyWith(bottom: 0),
+                viewPadding: media.viewPadding.copyWith(bottom: 0),
+              ),
+              child: child,
+            ),
+          ),
+          ColoredBox(
+            color: theme.scaffoldBackgroundColor,
+            child: SizedBox(
+              width: double.infinity,
+              height: bandHeight + bottomInset,
+            ),
+          ),
+        ],
       );
     }
 

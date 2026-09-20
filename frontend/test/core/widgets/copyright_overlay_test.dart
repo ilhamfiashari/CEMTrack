@@ -35,9 +35,9 @@ void main() {
     expect(rect.bottom, lessThanOrEqualTo(800));
   });
 
-  testWidgets('tidak menghalangi tombol di bawahnya', (tester) async {
+  testWidgets('desktop: tidak menghalangi tombol di bawahnya', (tester) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(400, 800);
+    tester.view.physicalSize = const Size(1400, 900);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
 
@@ -101,6 +101,27 @@ void main() {
     testWidgets('HP: SafeArea naik setinggi pita', (tester) async {
       final bottom = await safeAreaBottom(tester, const Size(400, 800));
       expect(bottom, 800 - CopyrightOverlay.bandHeight);
+    });
+
+    testWidgets('HP: ListView ber-padding sendiri tidak menembus label',
+        (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(400, 800);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final key = GlobalKey();
+      await tester.pumpWidget(app(
+        home: Scaffold(
+          body: ListView(
+            padding: const EdgeInsets.all(28),
+            children: [SizedBox(key: key, height: 3000)],
+          ),
+        ),
+      ));
+      final label = tester.getRect(find.text(CopyrightOverlay.label()));
+      final body = tester.getRect(find.byType(ListView));
+      expect(body.bottom, lessThanOrEqualTo(label.top));
     });
 
     testWidgets('desktop: tidak ada pita (label di sudut sidebar)',

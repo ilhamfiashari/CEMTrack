@@ -68,6 +68,13 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
     _currentIndex = widget.initialIndex;
   }
 
+  /// Tombol back Android: tab hidup di satu rute (IndexedStack), jadi tanpa
+  /// ini back langsung menutup aplikasi. Pengaturan kembali ke Profil, tab
+  /// lain kembali ke Dashboard; baru dari Dashboard aplikasi boleh keluar.
+  void _onBackPressed() {
+    setState(() => _currentIndex = _currentIndex == 5 ? 4 : 0);
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -77,35 +84,41 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
             _manualRailExtended ?? (constraints.maxWidth >= 1440);
         final pageContent = _buildPageContent();
 
-        return Scaffold(
-          backgroundColor: DashboardColors.background,
-          appBar: PreferredSize(
-            preferredSize: Size.zero,
-            child: AppBar(),
-          ),
-          body: isDesktop
-              ? Row(
-                  children: [
-                    _buildDesktopNavigation(useExtendedNavigation),
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 1680),
-                          child: pageContent,
+        return PopScope(
+          canPop: _currentIndex == 0,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _onBackPressed();
+          },
+          child: Scaffold(
+            backgroundColor: DashboardColors.background,
+            appBar: PreferredSize(
+              preferredSize: Size.zero,
+              child: AppBar(),
+            ),
+            body: isDesktop
+                ? Row(
+                    children: [
+                      _buildDesktopNavigation(useExtendedNavigation),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 1680),
+                            child: pageContent,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                )
-              : pageContent,
-          // Bottom navigation mobile hanya memiliki tab 0-4. Pengaturan
-          // (index 5) dibuka dari Profil, jadi nav harus disembunyikan saat
-          // tab itu aktif; sebelumnya currentIndex=5 dipakai terhadap lima
-          // item dan membuat state navigasi/gesture tidak valid.
-          bottomNavigationBar: (isDesktop || _currentIndex == 5)
-              ? null
-              : _buildMobileBottomNavigation(),
+                    ],
+                  )
+                : pageContent,
+            // Bottom navigation mobile hanya memiliki tab 0-4. Pengaturan
+            // (index 5) dibuka dari Profil, jadi nav harus disembunyikan saat
+            // tab itu aktif; sebelumnya currentIndex=5 dipakai terhadap lima
+            // item dan membuat state navigasi/gesture tidak valid.
+            bottomNavigationBar: (isDesktop || _currentIndex == 5)
+                ? null
+                : _buildMobileBottomNavigation(),
+          ),
         );
       },
     );
