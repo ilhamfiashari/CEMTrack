@@ -61,28 +61,65 @@
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script>
     window.cemtrackStartGoogleRedirect = function (signUp) {
-      const start = function () {
-        if (!window.google || !window.google.accounts || !window.google.accounts.id) {
-          // Jangan memanggil ulang lewat timer: browser akan menganggapnya
-          // bukan lagi aksi pengguna dan dapat menolak dialog OAuth. Tombol
-          // tetap bisa disentuh lagi begitu script GIS selesai dimuat.
-          console.warn('Google Identity Services belum siap. Coba lagi.');
-          return;
-        }
+      if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+        // Jangan memanggil ulang lewat timer: browser akan menganggapnya
+        // bukan lagi aksi pengguna dan dapat menolak dialog OAuth. Tombol
+        // tetap bisa disentuh lagi begitu script GIS selesai dimuat.
+        console.warn('Google Identity Services belum siap. Coba lagi.');
+        return;
+      }
 
-        window.google.accounts.id.initialize({
-          client_id: '417808207068-9jtpmah2s1bsfvpf8fb6t9dq0cd2t52p.apps.googleusercontent.com',
-          ux_mode: 'redirect',
-          login_uri: 'https://cemtrack.id/api/google/redirect',
-          itp_support: true,
-          cancel_on_tap_outside: false
-        });
-        // Dipanggil langsung dari onPressed tombol Flutter, bukan dari timer
-        // atau callback sesudahnya. Ini mempertahankan user activation pada
-        // Chrome Android/iOS dan mencegah NotAllowedError karena focus.
-        window.google.accounts.id.prompt();
-      };
-      start();
+      // `HtmlElementView` di dalam CanvasKit terlihat kosong di Chrome
+      // Android dan dapat menyisakan layer abu-abu setelah pindah halaman.
+      // Sebagai gantinya, tombol GIS resmi dipasang dalam overlay DOM yang
+      // berdiri sendiri dan dihapus saat dibatalkan. Klik pada tombol resmi
+      // tetap berupa user gesture nyata, sehingga redirect berfungsi di iOS,
+      // Android, Edge, dan Firefox.
+      const previousOverlay = document.getElementById('cemtrack-google-overlay');
+      if (previousOverlay) previousOverlay.remove();
+      const overlay = document.createElement('div');
+      overlay.id = 'cemtrack-google-overlay';
+      overlay.style.cssText = [
+        'position:fixed', 'inset:0', 'z-index:2147483647',
+        'display:flex', 'align-items:center', 'justify-content:center',
+        'padding:24px', 'background:rgba(3,12,28,.62)'
+      ].join(';');
+      const panel = document.createElement('div');
+      panel.style.cssText = [
+        'width:min(360px,100%)', 'box-sizing:border-box', 'padding:24px',
+        'border-radius:20px', 'background:#fff', 'box-shadow:0 20px 56px rgba(0,0,0,.32)',
+        'font-family:Arial,sans-serif', 'text-align:center', 'color:#202124'
+      ].join(';');
+      const title = document.createElement('div');
+      title.textContent = signUp ? 'Daftar dengan Google' : 'Masuk dengan Google';
+      title.style.cssText = 'font-size:20px;font-weight:700;margin:0 32px 10px';
+      const description = document.createElement('div');
+      description.textContent = 'Pilih akun untuk melanjutkan ke CEMTrack.';
+      description.style.cssText = 'font-size:14px;line-height:1.45;color:#5f6368;margin-bottom:20px';
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.textContent = '×';
+      close.setAttribute('aria-label', 'Tutup');
+      close.style.cssText = 'position:absolute;margin:-14px 0 0 142px;border:0;background:transparent;font-size:28px;line-height:1;color:#5f6368;cursor:pointer';
+      const button = document.createElement('div');
+      button.style.cssText = 'display:flex;justify-content:center;min-height:44px';
+      close.onclick = function () { overlay.remove(); };
+      overlay.onclick = function (event) { if (event.target === overlay) overlay.remove(); };
+      panel.append(close, title, description, button);
+      overlay.append(panel);
+      document.body.append(overlay);
+
+      window.google.accounts.id.initialize({
+        client_id: '417808207068-9jtpmah2s1bsfvpf8fb6t9dq0cd2t52p.apps.googleusercontent.com',
+        ux_mode: 'redirect',
+        login_uri: 'https://cemtrack.id/api/google/redirect',
+        itp_support: true,
+        cancel_on_tap_outside: false
+      });
+      window.google.accounts.id.renderButton(button, {
+        type: 'standard', theme: 'outline', size: 'large',
+        text: signUp ? 'signup_with' : 'signin_with', shape: 'pill', width: 280
+      });
     };
   </script>
   <script src="passkey.js"></script>
