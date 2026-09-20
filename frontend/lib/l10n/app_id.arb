@@ -1090,5 +1090,9 @@
   "authApkDialogBody": "File APK akan diunduh ke ponsel Anda. Setelah selesai, buka file tersebut dan izinkan \"Instal dari sumber ini\" saat Android memintanya. Aplikasi ini tidak dibagikan lewat Google Play, jadi pasang hanya dari cemtrack.id.",
   "authApkDialogConfirm": "Unduh APK",
   "authApkDialogCancel": "Batal",
-  "authApkDownloadFailed": "Tautan unduhan tidak bisa dibuka. Silakan coba lagi."
+  "authApkDownloadFailed": "Tautan unduhan tidak bisa dibuka. Silakan coba lagi.",
+  "authApkHashTitle": "Verifikasi keaslian file (SHA-256)",
+  "authApkHashCopy": "Salin hash",
+  "authApkHashCopied": "Hash disalin",
+  "authApkHashHint": "Setelah diunduh, hash file harus sama dengan nilai ini. Jika berbeda, jangan dipasang."
 }

@@ -2774,4 +2774,17 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get authApkDownloadFailed =>
       'Tautan unduhan tidak bisa dibuka. Silakan coba lagi.';
+
+  @override
+  String get authApkHashTitle => 'Verifikasi keaslian file (SHA-256)';
+
+  @override
+  String get authApkHashCopy => 'Salin hash';
+
+  @override
+  String get authApkHashCopied => 'Hash disalin';
+
+  @override
+  String get authApkHashHint =>
+      'Setelah diunduh, hash file harus sama dengan nilai ini. Jika berbeda, jangan dipasang.';
 }

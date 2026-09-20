@@ -5204,6 +5204,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tautan unduhan tidak bisa dibuka. Silakan coba lagi.'**
   String get authApkDownloadFailed;
+
+  /// No description provided for @authApkHashTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Verifikasi keaslian file (SHA-256)'**
+  String get authApkHashTitle;
+
+  /// No description provided for @authApkHashCopy.
+  ///
+  /// In id, this message translates to:
+  /// **'Salin hash'**
+  String get authApkHashCopy;
+
+  /// No description provided for @authApkHashCopied.
+  ///
+  /// In id, this message translates to:
+  /// **'Hash disalin'**
+  String get authApkHashCopied;
+
+  /// No description provided for @authApkHashHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Setelah diunduh, hash file harus sama dengan nilai ini. Jika berbeda, jangan dipasang.'**
+  String get authApkHashHint;
 }
 
 class _AppLocalizationsDelegate

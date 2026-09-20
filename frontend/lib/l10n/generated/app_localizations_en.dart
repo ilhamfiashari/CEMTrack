@@ -2770,4 +2770,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authApkDownloadFailed =>
       'Could not open the download link. Please try again.';
+
+  @override
+  String get authApkHashTitle => 'Verify file integrity (SHA-256)';
+
+  @override
+  String get authApkHashCopy => 'Copy hash';
+
+  @override
+  String get authApkHashCopied => 'Hash copied';
+
+  @override
+  String get authApkHashHint =>
+      'After downloading, the file\'s hash must match this value. If it differs, do not install it.';
 }

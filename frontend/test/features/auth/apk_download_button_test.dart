@@ -4,12 +4,25 @@ import 'package:smart_emission_tracker/core/constants/network_conts.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/auth_language_button.dart';
 import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 
-Future<void> _pump(WidgetTester tester, {Locale locale = const Locale('id')}) {
+const _hash =
+    '6691361c99f2c019def77d67ea4d0a8fb2e7333cf75ed32ac0635bb2dd995065';
+
+Future<void> _pump(
+  WidgetTester tester, {
+  Locale locale = const Locale('id'),
+  Future<String?> Function()? hashLoader,
+}) {
   return tester.pumpWidget(MaterialApp(
     locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: const Scaffold(body: Center(child: AuthApkDownloadButton())),
+    home: Scaffold(
+      body: Center(
+        child: AuthApkDownloadButton(
+          hashLoader: hashLoader ?? () async => null,
+        ),
+      ),
+    ),
   ));
 }
 
@@ -79,5 +92,23 @@ void main() {
     ));
     expect(find.byIcon(Icons.android), findsOneWidget);
     expect(find.text('Aplikasi Android'), findsNothing);
+  });
+
+  testWidgets('dialog menampilkan hash SHA-256 dari server', (tester) async {
+    await _pump(tester, hashLoader: () async => _hash);
+    await tester.tap(find.byKey(const ValueKey('auth-apk-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('auth-apk-hash')), findsOneWidget);
+    expect(find.text(_hash), findsOneWidget);
+    expect(find.text('Verifikasi keaslian file (SHA-256)'), findsOneWidget);
+  });
+
+  testWidgets('dialog tetap jalan tanpa hash bila gagal dimuat',
+      (tester) async {
+    await _pump(tester, hashLoader: () async => null);
+    await tester.tap(find.byKey(const ValueKey('auth-apk-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('auth-apk-hash')), findsNothing);
+    expect(find.byKey(const ValueKey('auth-apk-confirm')), findsOneWidget);
   });
 }
