@@ -1,3 +1,5 @@
+import 'package:smart_emission_tracker/core/widgets/mini_stat_card.dart';
+
 import '../../../../../../../imports.dart';
 import '../../../../domain/models/ai_report_model.dart';
 import '../report_colors.dart';
@@ -12,7 +14,8 @@ import '../report_colors.dart';
 /// juga memakai mekanisme Wrap self-sizing yang sama seperti
 /// [MiniStatCardGrid] (bukan GridView.count(mainAxisExtent: ...) dengan
 /// angka tinggi tetap yang harus ditebak manual) supaya tingginya otomatis
-/// mengikuti isi, sama seperti kartu lain.
+/// mengikuti isi, sama seperti kartu lain. Teks boleh membungkus (tidak
+/// dipotong "..."), dan tinggi kartu disamakan per baris lewat [StatCardGrid].
 class ReportSummaryGridWidget extends StatelessWidget {
   final AiReportModel data;
   const ReportSummaryGridWidget({super.key, required this.data});
@@ -88,25 +91,7 @@ class ReportSummaryGridWidget extends StatelessWidget {
       ),
     ];
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 900
-            ? 4
-            : constraints.maxWidth >= 560
-                ? 2
-                : 1;
-        const gap = 14.0;
-        final itemWidth =
-            (constraints.maxWidth - gap * (columns - 1)) / columns;
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: [
-            for (final card in cards) SizedBox(width: itemWidth, child: card),
-          ],
-        );
-      },
-    );
+    return StatCardGrid(children: cards);
   }
 
   Widget _buildSummaryCard({
@@ -146,8 +131,6 @@ class ReportSummaryGridWidget extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: titleColor,
                     fontSize: 15,
@@ -156,8 +139,6 @@ class ReportSummaryGridWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 RichText(
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   text: TextSpan(
                     children: [
                       TextSpan(
@@ -181,9 +162,13 @@ class ReportSummaryGridWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 5),
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.arrow_upward_rounded,
-                        color: Color(0xFF10B981), size: 15),
+                    const Padding(
+                      padding: EdgeInsets.only(top: 1),
+                      child: Icon(Icons.arrow_upward_rounded,
+                          color: Color(0xFF10B981), size: 15),
+                    ),
                     const SizedBox(width: 2),
                     Text(
                       '$percentage ',
@@ -196,8 +181,6 @@ class ReportSummaryGridWidget extends StatelessWidget {
                     Expanded(
                       child: Text(
                         vsLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: textSecondary, fontSize: 11.5),
                       ),
                     ),

@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_emission_tracker/core/widgets/mini_stat_card.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/domain/models/ai_report_model.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_bloc.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_event.dart';
@@ -48,8 +49,8 @@ void main() {
   });
 
   // ReportSummaryGridWidget memakai gaya kartu ASLI (ikon+judul+nilai+tren
-  // "0%" statis, bukan MiniStatCard) TAPI grid pembungkusnya sekarang Wrap
-  // self-sizing sama seperti MiniStatCardGrid (bukan GridView.count lagi) -
+  // "0%" statis, bukan MiniStatCard) TAPI grid pembungkusnya sekarang
+  // StatCardGrid yang sama dengan MiniStatCardGrid (bukan GridView.count) -
   // jadi yang diverifikasi di sini cukup: keempat kartu benar-benar
   // ter-render dan tidak overflow di lebar desktop maupun mobile.
   testWidgets('desktop menampilkan empat kartu ringkas tanpa overflow',
@@ -67,7 +68,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(Wrap), findsOneWidget);
+    expect(find.byType(StatCardGrid), findsOneWidget);
     expect(find.text('Prediksi CO₂'), findsOneWidget);
     expect(find.text('Total Emisi Prediksi'), findsOneWidget);
     expectNoOverflow(tester);
@@ -83,7 +84,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(Wrap), findsOneWidget);
+    expect(find.byType(StatCardGrid), findsOneWidget);
     expect(find.text('Prediksi CO₂'), findsOneWidget);
     expectNoOverflow(tester);
   });

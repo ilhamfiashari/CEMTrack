@@ -8,12 +8,12 @@ import 'package:smart_emission_tracker/imports.dart';
 /// identik tapi ukuran ikon/font/padding-nya sedikit beda-beda), yang bikin
 /// tampilannya kelihatan tidak seragam padahal maksudnya sama.
 ///
-/// Label DAN subjudul dibatasi SATU baris (maxLines:1 + ellipsis) - kalau
-/// dibiarkan melebar ke baris berikutnya saat teksnya kepanjangan (mis.
-/// "Kendaraan Nonaktif" di kolom sempit), kartu itu jadi lebih tinggi dari
-/// tetangganya dalam grid yang sama, dan juga lebih tinggi dari kartu
-/// ringkasan Laporan AI (ReportSummaryGridWidget) yang judulnya sudah
-/// dibatasi satu baris sejak awal.
+/// Semua teks (label, nilai, subjudul, label tren) BOLEH membungkus ke baris
+/// berikutnya - tidak pernah dipotong dengan "..." karena teks Indonesia/
+/// Inggris yang panjang (mis. "Diperbarui Otomatis", "Total Emission
+/// Estimate") tidak boleh menjadi tidak terbaca di kolom sempit. Supaya
+/// kartu yang membungkus tidak membuat barisnya berantakan, [StatCardGrid]
+/// menyamakan tinggi semua kartu dalam satu baris.
 class MiniStatCard extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
@@ -108,8 +108,6 @@ class MiniStatCard extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -118,8 +116,6 @@ class MiniStatCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text.rich(
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   TextSpan(
                     children: [
                       TextSpan(
@@ -146,8 +142,6 @@ class MiniStatCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     subtitle!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 14,
                       color: DashboardColors.textSecondary,
@@ -208,11 +202,15 @@ class _TrendRow extends StatelessWidget {
     final color = positive ? colorSuccess : colorDanger;
 
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          up ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-          color: color,
-          size: 15,
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: Icon(
+            up ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+            color: color,
+            size: 15,
+          ),
         ),
         const SizedBox(width: 2),
         Text(
@@ -223,8 +221,6 @@ class _TrendRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style:
                 TextStyle(color: DashboardColors.textSecondary, fontSize: 11.5),
           ),
@@ -234,14 +230,16 @@ class _TrendRow extends StatelessWidget {
   }
 }
 
-/// Susunan Wrap+LayoutBuilder yang sama untuk grid kartu [MiniStatCard] -
-/// 4 kolom di layar lebar, turun ke 2 lalu 1 kolom di layar sempit, dipakai
-/// bersama supaya perilaku reflow-nya identik di semua menu (sebelumnya ada
-/// yang pakai Row+Expanded kaku tanpa reflow sama sekali).
-class MiniStatCardGrid extends StatelessWidget {
-  final List<MiniStatCard> cards;
+/// Grid kartu statistik: 4 kolom di layar lebar, turun ke 2 lalu 1 kolom di
+/// layar sempit. Setiap baris memakai tinggi kartu TERTINGGI di baris itu
+/// (IntrinsicHeight), jadi kartu yang teksnya membungkus tidak membuat
+/// tetangganya terlihat lebih pendek. Dipakai bersama oleh [MiniStatCardGrid]
+/// dan kartu ringkasan Laporan AI supaya perilaku reflow-nya identik.
+class StatCardGrid extends StatelessWidget {
+  final List<Widget> children;
+  final double gap;
 
-  const MiniStatCardGrid({super.key, required this.cards});
+  const StatCardGrid({super.key, required this.children, this.gap = 14});
 
   @override
   Widget build(BuildContext context) {
@@ -252,17 +250,43 @@ class MiniStatCardGrid extends StatelessWidget {
             : constraints.maxWidth >= 560
                 ? 2
                 : 1;
-        const gap = 14.0;
-        final itemWidth =
-            (constraints.maxWidth - gap * (columns - 1)) / columns;
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: [
-            for (final card in cards) SizedBox(width: itemWidth, child: card),
-          ],
+        final rows = <Widget>[];
+        for (var start = 0; start < children.length; start += columns) {
+          if (rows.isNotEmpty) rows.add(SizedBox(height: gap));
+          rows.add(
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < columns; i++) ...[
+                    if (i > 0) SizedBox(width: gap),
+                    Expanded(
+                      child: start + i < children.length
+                          ? children[start + i]
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: rows,
         );
       },
     );
   }
+}
+
+/// Grid kartu [MiniStatCard] - lihat [StatCardGrid].
+class MiniStatCardGrid extends StatelessWidget {
+  final List<MiniStatCard> cards;
+
+  const MiniStatCardGrid({super.key, required this.cards});
+
+  @override
+  Widget build(BuildContext context) => StatCardGrid(children: cards);
 }

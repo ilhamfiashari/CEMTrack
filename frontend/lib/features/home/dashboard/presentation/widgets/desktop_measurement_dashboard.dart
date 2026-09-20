@@ -493,8 +493,6 @@ class _Info extends StatelessWidget {
                   color: color, fontSize: 12, fontWeight: FontWeight.w700)),
           const SizedBox(height: 3),
           Text(value,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                   color: _textColor(),
                   fontSize: 13,

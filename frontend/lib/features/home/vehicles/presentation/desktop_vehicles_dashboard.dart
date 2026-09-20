@@ -697,10 +697,7 @@ class _Mini extends StatelessWidget {
         Icon(icon, color: kPrimaryColor, size: 18),
         const SizedBox(height: 6),
         Text(label, style: _muted(12)),
-        Text(value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _body(13, FontWeight.w800))
+        Text(value, style: _body(13, FontWeight.w800))
       ]));
 }
 

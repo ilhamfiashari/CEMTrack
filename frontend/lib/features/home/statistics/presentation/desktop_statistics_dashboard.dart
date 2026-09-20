@@ -551,10 +551,7 @@ class _MiniStat extends StatelessWidget {
         children: [
           Text(label, style: _muted(12)),
           const SizedBox(height: 2),
-          Text(value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _body(13, weight: FontWeight.w700)),
+          Text(value, style: _body(13, weight: FontWeight.w700)),
         ],
       );
 }

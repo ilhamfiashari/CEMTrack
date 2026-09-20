@@ -89,9 +89,25 @@ class _LoginHistoryCardState extends State<LoginHistoryCard> {
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: _LoginHistoryTable(page: _page, l10n: l10n),
+                          // Cukup lebar: kolom mengisi kartu dan teks membungkus,
+                          // jadi kolom Status tidak terpotong di tepi. Hanya
+                          // layar sangat sempit yang memakai geser horizontal.
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              if (constraints.maxWidth >=
+                                  _LoginHistoryTable.minFillWidth) {
+                                return _LoginHistoryTable(
+                                  page: _page,
+                                  l10n: l10n,
+                                  fillWidth: true,
+                                );
+                              }
+                              return SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child:
+                                    _LoginHistoryTable(page: _page, l10n: l10n),
+                              );
+                            },
                           ),
                           if (_page.lastPage > 1) ...[
                             const SizedBox(height: 12),
@@ -112,9 +128,19 @@ class _LoginHistoryTable extends StatelessWidget {
   final LoginHistoryPageEntity page;
   final AppLocalizations l10n;
 
-  const _LoginHistoryTable({required this.page, required this.l10n});
+  /// Mengisi lebar yang tersedia (kolom fleksibel) alih-alih lebar tetap.
+  final bool fillWidth;
+
+  const _LoginHistoryTable({
+    required this.page,
+    required this.l10n,
+    this.fillWidth = false,
+  });
 
   static const List<double> _columnWidths = [170, 150, 170, 130, 160];
+
+  /// Lebar minimum kartu agar kolom fleksibel masih terbaca (teks membungkus).
+  static const double minFillWidth = 520;
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +152,9 @@ class _LoginHistoryTable extends StatelessWidget {
     return Table(
       columnWidths: {
         for (var i = 0; i < _columnWidths.length; i++)
-          i: FixedColumnWidth(_columnWidths[i]),
+          i: fillWidth
+              ? FlexColumnWidth(_columnWidths[i])
+              : FixedColumnWidth(_columnWidths[i]),
       },
       children: [
         TableRow(
@@ -196,8 +224,6 @@ class _Cell extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       child: Text(
         text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
         style: TextStyle(fontSize: 13.5, color: color),
       ),
     );
@@ -226,8 +252,6 @@ class _StatusBadge extends StatelessWidget {
             Flexible(
               child: Text(
                 text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,

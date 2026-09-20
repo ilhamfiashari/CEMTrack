@@ -928,8 +928,6 @@ class _GasCard extends StatelessWidget {
               Flexible(
                 child: Text(
                   label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: color,
                     fontSize: 13,
@@ -1055,8 +1053,6 @@ class _EmissionTargetCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   l10n.overviewWeeklyTarget,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: _mutedColor(), fontSize: 13),
                 ),
               ),
@@ -1064,8 +1060,6 @@ class _EmissionTargetCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   '${(emissionGram / 1000).toStringAsFixed(1)} / 25 kg CO₂e',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
                   style: TextStyle(
                       color: _textColor(),

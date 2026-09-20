@@ -909,10 +909,7 @@ class _GasTile extends StatelessWidget {
             style: TextStyle(
                 color: color, fontSize: 13, fontWeight: FontWeight.w800)),
         const SizedBox(height: 3),
-        Text(_mass(value),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _body(13, weight: FontWeight.w800)),
+        Text(_mass(value), style: _body(13, weight: FontWeight.w800)),
       ]));
 }
 
@@ -932,10 +929,7 @@ class _DetailMetric extends StatelessWidget {
         Icon(icon, color: kPrimaryColor, size: 18),
         const SizedBox(height: 5),
         Text(label, style: _muted(12)),
-        Text(value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _body(13, weight: FontWeight.w800))
+        Text(value, style: _body(13, weight: FontWeight.w800))
       ]));
 }
 
@@ -967,10 +961,7 @@ class _InfoBox extends StatelessWidget {
                   fontSize: 11,
                   fontWeight:
                       labelColor != null ? FontWeight.w700 : FontWeight.w400)),
-          Text(value,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: _body(12, weight: FontWeight.w700))
+          Text(value, style: _body(12, weight: FontWeight.w700))
         ]))
       ]));
 }
