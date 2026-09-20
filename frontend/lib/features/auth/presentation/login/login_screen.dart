@@ -8,6 +8,7 @@ import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
 import '../widgets/auth_language_button.dart';
 import '../widgets/cemtrack_brand.dart';
+import '../../../../core/security/google_redirect.dart';
 import 'google_signin_button_stub.dart'
     if (dart.library.js_interop) 'google_signin_button_web.dart';
 
@@ -53,9 +54,13 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _consumeGoogleRedirect() {
-    final code = Uri.base.queryParameters['google_redirect_code'];
-    if (code == null || code.isEmpty || _hasConsumedGoogleRedirect) return;
+    final code = pendingGoogleRedirectCode();
+    if (code == null || _hasConsumedGoogleRedirect) return;
     _hasConsumedGoogleRedirect = true;
+    // Kode sudah di tangan: buang dari URL agar tidak terpakai ulang saat
+    // refresh/logout (router akan menganggapnya masih menunggu) dan tidak
+    // tertinggal di riwayat browser.
+    clearGoogleRedirectCode();
 
     // Kode ini bukan token Google maupun token sesi; backend menyimpannya
     // maksimal dua menit dan menghapusnya setelah satu kali pemakaian.
@@ -793,7 +798,8 @@ class _LoginScreenState extends State<LoginScreen> {
               SizedBox(
                 width: double.infinity,
                 height: 44,
-                child: buildGoogleRedirectWebButton(label: l10n.loginWithGoogle),
+                child:
+                    buildGoogleRedirectWebButton(label: l10n.loginWithGoogle),
               )
             else
               SizedBox(

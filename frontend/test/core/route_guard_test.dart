@@ -7,6 +7,38 @@ import 'package:smart_emission_tracker/routes.dart';
 /// user biasa) tetap merender halaman admin sampai request API-nya gagal.
 void main() {
   group('belum login', () {
+    test(
+        'kembalian redirect Google (?google_redirect_code) tidak boleh berhenti '
+        'di splash/landing, harus ke login supaya kodenya ditukar jadi sesi',
+        () {
+      for (final path in [Routes.splash, Routes.landing]) {
+        expect(
+          guardRedirect(
+            isLoggedIn: false,
+            isAdmin: false,
+            path: path,
+            hasGoogleRedirectCode: true,
+          ),
+          Routes.login,
+        );
+      }
+      // Tanpa kode, splash/landing tetap terbuka seperti biasa.
+      expect(
+        guardRedirect(isLoggedIn: false, isAdmin: false, path: Routes.landing),
+        isNull,
+      );
+      // Kode tidak mengubah aturan untuk pengguna yang sudah login.
+      expect(
+        guardRedirect(
+          isLoggedIn: true,
+          isAdmin: false,
+          path: Routes.landing,
+          hasGoogleRedirectCode: true,
+        ),
+        Routes.home,
+      );
+    });
+
     test('semua halaman terlindungi dialihkan ke login', () {
       for (final path in [
         Routes.home,

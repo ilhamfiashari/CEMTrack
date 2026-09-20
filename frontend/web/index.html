@@ -129,6 +129,15 @@
         text: signUp ? 'signup_with' : 'signin_with', shape: 'pill', width: 280
       });
     };
+
+    // Membuang kode sekali-pakai dari address bar/history begitu sudah dibaca
+    // aplikasi (lihat core/security/google_redirect_web.dart).
+    window.cemtrackClearGoogleRedirectCode = function () {
+      const url = new URL(window.location.href);
+      if (!url.searchParams.has('google_redirect_code')) return;
+      url.searchParams.delete('google_redirect_code');
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    };
   </script>
   <script src="passkey.js"></script>
   <script src="flutter_bootstrap.js" async></script>

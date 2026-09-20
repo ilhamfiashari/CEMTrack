@@ -33,6 +33,7 @@ import 'features/auth/presentation/register/register_screen.dart';
 import 'features/faq/presentation/bloc/question_bloc.dart';
 import 'features/home/home_screen.dart';
 import 'features/landing/landing_screen.dart';
+import 'core/security/google_redirect.dart';
 import 'features/not_found/not_found_screen.dart';
 import 'features/weekly_report/presentation/weekly_report_screen.dart';
 import 'imports.dart';
@@ -141,10 +142,20 @@ String? guardRedirect({
   required bool isLoggedIn,
   required bool isAdmin,
   required String path,
+  bool hasGoogleRedirectCode = false,
 }) {
   final isAdminArea = path == Routes.adminHome || path.startsWith('/admin/');
 
   if (!isLoggedIn) {
+    // Google mengembalikan browser ke '/login?google_redirect_code=...'.
+    // Kode itu hanya ditukar menjadi sesi oleh LoginScreen dan kedaluwarsa
+    // dalam dua menit, jadi jangan sampai splash/onboarding (yang memutuskan
+    // lewat penyimpanan browser yang bisa saja kosong) menyimpangkannya.
+    if (hasGoogleRedirectCode &&
+        (path == Routes.splash || path == Routes.landing)) {
+      return Routes.login;
+    }
+
     // Belum login: hanya alur autentikasi yang boleh dibuka. Path lain -
     // termasuk deep link '/admin/home' atau '/home' yang diketik langsung -
     // dipotong ke login sebelum layarnya dibangun.
@@ -180,6 +191,7 @@ String? _guard(BuildContext context, GoRouterState state) {
     isLoggedIn: session.isLoggedIn,
     isAdmin: session.isAdmin,
     path: state.uri.path,
+    hasGoogleRedirectCode: pendingGoogleRedirectCode() != null,
   );
 }
 
