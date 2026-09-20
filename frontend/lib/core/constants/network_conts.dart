@@ -14,6 +14,10 @@ class NetworkConsts {
   static const baseUrl = 'https://cemtrack.id/api';
   static const baseUrlStorage = 'https://cemtrack.id';
 
+  /// APK rilis Android yang dihosting di server (lihat scripts/publish_apk.sh).
+  static const androidApkUrl =
+      'https://cemtrack.id/storage/downloads/cemtrack.apk';
+
   static const connectionTimeout = Duration(minutes: 1);
   static const receiveTimeout = Duration(minutes: 1);
 

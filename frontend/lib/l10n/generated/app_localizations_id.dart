@@ -2751,4 +2751,27 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get historyExportFailed => 'Gagal mengekspor PDF. Silakan coba lagi.';
+
+  @override
+  String get authApkDownloadLabel => 'Aplikasi Android';
+
+  @override
+  String get authApkDownloadTooltip => 'Unduh aplikasi Android (APK)';
+
+  @override
+  String get authApkDialogTitle => 'Unduh CEMTrack untuk Android';
+
+  @override
+  String get authApkDialogBody =>
+      'File APK akan diunduh ke ponsel Anda. Setelah selesai, buka file tersebut dan izinkan \"Instal dari sumber ini\" saat Android memintanya. Aplikasi ini tidak dibagikan lewat Google Play, jadi pasang hanya dari cemtrack.id.';
+
+  @override
+  String get authApkDialogConfirm => 'Unduh APK';
+
+  @override
+  String get authApkDialogCancel => 'Batal';
+
+  @override
+  String get authApkDownloadFailed =>
+      'Tautan unduhan tidak bisa dibuka. Silakan coba lagi.';
 }

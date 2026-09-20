@@ -5162,6 +5162,48 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal mengekspor PDF. Silakan coba lagi.'**
   String get historyExportFailed;
+
+  /// No description provided for @authApkDownloadLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Aplikasi Android'**
+  String get authApkDownloadLabel;
+
+  /// No description provided for @authApkDownloadTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh aplikasi Android (APK)'**
+  String get authApkDownloadTooltip;
+
+  /// No description provided for @authApkDialogTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh CEMTrack untuk Android'**
+  String get authApkDialogTitle;
+
+  /// No description provided for @authApkDialogBody.
+  ///
+  /// In id, this message translates to:
+  /// **'File APK akan diunduh ke ponsel Anda. Setelah selesai, buka file tersebut dan izinkan \"Instal dari sumber ini\" saat Android memintanya. Aplikasi ini tidak dibagikan lewat Google Play, jadi pasang hanya dari cemtrack.id.'**
+  String get authApkDialogBody;
+
+  /// No description provided for @authApkDialogConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh APK'**
+  String get authApkDialogConfirm;
+
+  /// No description provided for @authApkDialogCancel.
+  ///
+  /// In id, this message translates to:
+  /// **'Batal'**
+  String get authApkDialogCancel;
+
+  /// No description provided for @authApkDownloadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Tautan unduhan tidak bisa dibuka. Silakan coba lagi.'**
+  String get authApkDownloadFailed;
 }
 
 class _AppLocalizationsDelegate

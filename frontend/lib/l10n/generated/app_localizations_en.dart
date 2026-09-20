@@ -2747,4 +2747,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyExportFailed => 'Failed to export PDF. Please try again.';
+
+  @override
+  String get authApkDownloadLabel => 'Android App';
+
+  @override
+  String get authApkDownloadTooltip => 'Download the Android app (APK)';
+
+  @override
+  String get authApkDialogTitle => 'Download CEMTrack for Android';
+
+  @override
+  String get authApkDialogBody =>
+      'The APK file will be downloaded to your phone. After it finishes, open the file and allow \"Install from this source\" when Android asks. The app is not distributed through Google Play, so install it only from cemtrack.id.';
+
+  @override
+  String get authApkDialogConfirm => 'Download APK';
+
+  @override
+  String get authApkDialogCancel => 'Cancel';
+
+  @override
+  String get authApkDownloadFailed =>
+      'Could not open the download link. Please try again.';
 }

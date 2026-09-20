@@ -1082,5 +1082,13 @@
 
   "historyExportPdf": "Export PDF",
   "historyExportSuccess": "Trip history PDF is being downloaded.",
-  "historyExportFailed": "Failed to export PDF. Please try again."
+  "historyExportFailed": "Failed to export PDF. Please try again.",
+
+  "authApkDownloadLabel": "Android App",
+  "authApkDownloadTooltip": "Download the Android app (APK)",
+  "authApkDialogTitle": "Download CEMTrack for Android",
+  "authApkDialogBody": "The APK file will be downloaded to your phone. After it finishes, open the file and allow \"Install from this source\" when Android asks. The app is not distributed through Google Play, so install it only from cemtrack.id.",
+  "authApkDialogConfirm": "Download APK",
+  "authApkDialogCancel": "Cancel",
+  "authApkDownloadFailed": "Could not open the download link. Please try again."
 }

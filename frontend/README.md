@@ -139,6 +139,17 @@ flutter build web --release
 flutter build ios --release
 ```
 
+### Unduh APK dari Halaman Login
+
+Halaman login (khusus web, disembunyikan di iOS dan di aplikasi native) memiliki tombol **Aplikasi Android** yang membuka dialog petunjuk lalu mengunduh `https://cemtrack.id/storage/downloads/cemtrack.apk` (`NetworkConsts.androidApkUrl`).
+
+```bash
+./scripts/publish_apk.sh               # build rilis (obfuscated) + unggah ke server
+./scripts/publish_apk.sh --skip-build  # unggah APK yang sudah dibuat
+```
+
+Skrip mengunggah `cemtrack.apk` dan `cemtrack.apk.sha256` ke `backend/storage/app/public/downloads/` di server (tidak lewat git). Folder `build/debug-symbols/` tidak pernah diunggah. Catatan: build rilis saat ini masih ditandatangani dengan debug keystore (`android/app/build.gradle.kts`); pengguna hanya bisa memperbarui APK di atas instalasi lama jika keystore yang sama dipakai, dan APK ini belum layak untuk Google Play sebelum keystore rilis dibuat.
+
 ## Deploy Web ke Produksi
 
 ```bash

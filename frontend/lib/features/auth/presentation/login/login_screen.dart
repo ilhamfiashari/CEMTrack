@@ -359,7 +359,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: CemTrackBrand(compact: true),
                         ),
                         SizedBox(width: 16),
-                        AuthDisplayControls(),
+                        AuthDisplayControls(showApkDownload: true),
                       ],
                     ),
                     SizedBox(height: compact ? 12 : 20),
@@ -556,7 +556,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         Expanded(child: CemTrackBrand(compact: true)),
                         SizedBox(width: 12),
-                        AuthDisplayControls(compact: true),
+                        AuthDisplayControls(
+                            compact: true, showApkDownload: true),
                       ],
                     ),
                     const SizedBox(height: 52),
