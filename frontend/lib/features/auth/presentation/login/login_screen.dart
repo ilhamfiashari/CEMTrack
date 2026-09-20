@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -147,31 +146,27 @@ class _LoginScreenState extends State<LoginScreen> {
         throw StateError(AppLocalizations.of(context)!.authGoogleTokenInvalid);
       }
 
-      final AuthCredential credential = GoogleAuthProvider.credential(
-        idToken: googleIdToken,
-      );
+      // ID token dan profil ini berasal langsung dari Google Sign-In. Server
+      // memverifikasi signature/audience/issuer token tersebut dan memakai
+      // claim-nya sendiri; login Firebase tambahan tidak diperlukan. Di
+      // Safari mobile, langkah Firebase itu dapat gagal karena dokumen sudah
+      // tidak lagi dianggap focus setelah popup Google ditutup.
+      // Jangan meminta izin GPS dari callback popup Google. Safari mobile
+      // mensyaratkan dokumen kembali fokus untuk izin tersebut; pengukuran
+      // tetap meminta izin lokasi saat pengguna benar-benar memulai tracking.
+      if (!mounted) return;
 
-      final UserCredential userCredential =
-          await FirebaseAuth.instance.signInWithCredential(credential);
-      final User? user = userCredential.user;
-
-      if (user != null && mounted) {
-        await _requestGpsPermission();
-
-        if (!mounted) return;
-
-        context.read<AuthBloc>().add(
-              AuthEvent.login(
-                email: user.email ?? '',
-                authType: 'google',
-                idToken: googleIdToken,
-                provider: 'google',
-                providerId: user.uid,
-                name: user.displayName ?? '',
-                userName: user.email?.split('@')[0] ?? '',
-              ),
-            );
-      }
+      context.read<AuthBloc>().add(
+            AuthEvent.login(
+              email: googleUser.email,
+              authType: 'google',
+              idToken: googleIdToken,
+              provider: 'google',
+              providerId: googleUser.id,
+              name: googleUser.displayName ?? '',
+              userName: googleUser.email.split('@')[0],
+            ),
+          );
     } catch (e) {
       if (mounted) {
         CommonUtils.showSnackbar(
