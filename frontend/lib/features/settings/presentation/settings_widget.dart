@@ -55,8 +55,13 @@ class _SettingsWidgetState extends State<SettingsWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<NotificationPrefsCubit>.value(
-      value: sl<NotificationPrefsCubit>(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<NotificationPrefsCubit>.value(
+          value: sl<NotificationPrefsCubit>(),
+        ),
+        BlocProvider<UnitPrefsCubit>.value(value: sl<UnitPrefsCubit>()),
+      ],
       child: BlocListener<AuthBloc, AuthState>(
         listener: (context, authState) {
           if (authState.logoutSuccess) {

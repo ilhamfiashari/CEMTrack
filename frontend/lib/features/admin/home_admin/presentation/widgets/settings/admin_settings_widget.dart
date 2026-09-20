@@ -65,8 +65,13 @@ class _AdminSettingsWidgetState extends State<AdminSettingsWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<NotificationPrefsCubit>.value(
-      value: sl<NotificationPrefsCubit>(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<NotificationPrefsCubit>.value(
+          value: sl<NotificationPrefsCubit>(),
+        ),
+        BlocProvider<UnitPrefsCubit>.value(value: sl<UnitPrefsCubit>()),
+      ],
       child: _SettingsBody(
         onBack: widget.onBack,
         isClearingCache: _isClearingCache,
