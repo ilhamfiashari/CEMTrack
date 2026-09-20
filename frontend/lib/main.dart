@@ -122,8 +122,15 @@ class _MyAppState extends State<MyApp> {
                   themeMode: themeMode,
                   routerConfig: routes,
                   // Label "© <tahun> CEMTrack" di pojok kiri bawah semua layar.
-                  builder: (context, child) => CopyrightOverlay(
-                    child: child ?? const SizedBox.shrink(),
+                  // Skala teks sistem dibatasi maks. 1,2x: pengaturan "ukuran
+                  // font" besar di sebagian HP Android membuat judul header
+                  // dan kartu terpotong/berantakan.
+                  builder: (context, child) =>
+                      MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.2,
+                    child: CopyrightOverlay(
+                      child: child ?? const SizedBox.shrink(),
+                    ),
                   ),
                   debugShowCheckedModeBanner: false,
                   locale: locale,

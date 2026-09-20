@@ -1,3 +1,4 @@
+import 'package:smart_emission_tracker/core/widgets/fit_title.dart';
 import '../../../../../../imports.dart';
 import 'admin_header_controls.dart';
 
@@ -34,11 +35,11 @@ class AdminPageHeader extends StatelessWidget {
         final titleColumn = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            FitTitle(
               title,
               style: TextStyle(
                 color: textColor,
-                fontSize: wide ? 28 : 22,
+                fontSize: wide ? 28 : 20,
                 height: 1.05,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.6,

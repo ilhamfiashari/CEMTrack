@@ -17,6 +17,26 @@ class ThemeCubit extends Cubit<ThemeMode> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
   }
 
+  /// Banyak layar membaca [isDarkActive] (static) saat build, jadi tidak ikut
+  /// dibangun ulang ketika MaterialApp hanya mengganti ThemeData - akibatnya
+  /// setelah memilih Terang/Gelap sebagian layar tetap memakai warna lama
+  /// (mis. halaman Pengaturan tetap gelap sementara sheet-nya sudah terang).
+  /// Tandai seluruh pohon widget kotor setelah state berganti supaya semua
+  /// layar dibangun ulang dengan mode yang baru.
+  @override
+  void onChange(Change<ThemeMode> change) {
+    super.onChange(change);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      void mark(Element element) {
+        element.markNeedsBuild();
+        element.visitChildren(mark);
+      }
+
+      WidgetsBinding.instance.rootElement?.visitChildren(mark);
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
   @override
   Future<void> close() {
     WidgetsBinding.instance.removeObserver(this);

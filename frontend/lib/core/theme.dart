@@ -1,5 +1,8 @@
 import '../imports.dart';
 
+/// Font bawaan aplikasi (dibundel di assets/google_fonts, lihat pubspec.yaml).
+const kAppFontFamily = 'Inter';
+
 /// Membangun tema aplikasi bersama.
 ///
 /// Cakupan saat ini: chrome inti Material (Scaffold, AppBar, BottomNavigationBar,
@@ -19,6 +22,7 @@ ThemeData appTheme({required bool isDark}) {
 
   return ThemeData(
     useMaterial3: true,
+    fontFamily: kAppFontFamily,
     brightness: isDark ? Brightness.dark : Brightness.light,
     colorScheme: colorScheme,
     primarySwatch: getPrimarySwatch(),
@@ -60,6 +64,7 @@ ThemeData appTheme({required bool isDark}) {
     textTheme:
         (isDark ? Typography.whiteMountainView : Typography.blackMountainView)
             .apply(
+      fontFamily: kAppFontFamily,
       bodyColor: onSurface,
       displayColor: onSurface,
     ),

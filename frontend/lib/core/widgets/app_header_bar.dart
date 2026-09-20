@@ -1,3 +1,4 @@
+import 'package:smart_emission_tracker/core/widgets/fit_title.dart';
 import 'package:smart_emission_tracker/features/home/notification/presentation/notification_screen.dart';
 import 'package:smart_emission_tracker/features/home/notification/presentation/widgets/notification_bell_button.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_header_button.dart';
@@ -53,11 +54,11 @@ class AppHeaderBar extends StatelessWidget {
         final titleColumn = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            FitTitle(
               title,
               style: TextStyle(
                 color: textColor,
-                fontSize: wide ? 28 : 22,
+                fontSize: wide ? 28 : 20,
                 height: 1.05,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.6,

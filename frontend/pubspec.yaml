@@ -109,6 +109,24 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/google_fonts/
+
+  # Inter dibundel (bukan mengandalkan font sistem) supaya tampilan sama di
+  # semua HP. Android memetakan 'Roboto' ke font kustom pabrikan (mis. MIUI),
+  # yang lebih lebar dan membuat judul terpotong. Folder google_fonts/ juga
+  # dibaca paket google_fonts sehingga GoogleFonts.inter tidak perlu unduh.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/google_fonts/Inter-Regular.ttf
+        - asset: assets/google_fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/google_fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/google_fonts/Inter-Bold.ttf
+          weight: 700
+        - asset: assets/google_fonts/Inter-ExtraBold.ttf
+          weight: 800
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
