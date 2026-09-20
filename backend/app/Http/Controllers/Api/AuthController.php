@@ -13,6 +13,7 @@ use App\Services\MfaService;
 use App\Services\PasskeyService;
 use App\Support\PhotoUpload;
 use Carbon\Carbon;
+use App\Support\Pagination;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Cache;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -53,6 +55,15 @@ class AuthController extends Controller
      * IP seperti throttle di route - lihat verifyOtp().
      */
     const MAX_OTP_VERIFY_ATTEMPTS = 5;
+
+    /**
+     * Percobaan login salah yang diizinkan per AKUN sebelum dikunci
+     * sementara, terlepas dari alamat IP asalnya.
+     */
+    const MAX_LOGIN_ATTEMPTS_PER_ACCOUNT = 10;
+
+    /** Lama jendela hitung (dan penguncian) percobaan login per akun, detik. */
+    const LOGIN_LOCK_SECONDS = 900;
 
     /**
      * Berapa OTP yang boleh diminta untuk satu email dalam satu jam. Setelah
@@ -146,6 +157,36 @@ class AuthController extends Controller
     }
 
     /**
+     * Membaca token email/reset yang dibuat dengan Crypt::encrypt(array).
+     *
+     * Crypt::decrypt() bawaan otomatis memanggil unserialize() tanpa batasan
+     * kelas. Payload sudah terautentikasi (MAC) sehingga tidak bisa dipalsukan
+     * tanpa APP_KEY, tetapi di sini deserialisasi dibatasi TANPA objek
+     * (CWE-502), dan hasilnya wajib berupa array {user_id, expires}. Nilai
+     * terenkripsi lain dari aplikasi (mis. cookie milik penyerang sendiri)
+     * yang dikirim sebagai token ditolak sebagai token tidak valid, bukan
+     * memicu error 500 (CWE-20/CWE-476).
+     *
+     * @return array{user_id: int, expires: int}
+     *
+     * @throws \Illuminate\Contracts\Encryption\DecryptException
+     */
+    private function decodeSignedToken(string $token): array
+    {
+        $raw = Crypt::decrypt($token, false);
+        $data = is_string($raw) ? @unserialize($raw, ['allowed_classes' => false]) : null;
+
+        if (! is_array($data)
+            || ! isset($data['user_id'], $data['expires'])
+            || ! is_numeric($data['user_id'])
+            || ! is_numeric($data['expires'])) {
+            throw new \Illuminate\Contracts\Encryption\DecryptException('Token tidak valid.');
+        }
+
+        return ['user_id' => (int) $data['user_id'], 'expires' => (int) $data['expires']];
+    }
+
+    /**
      * Dibuka lewat link di email verifikasi (web, bukan API) - menandai
      * email pengguna terverifikasi lalu menampilkan halaman konfirmasi
      * yang mengarahkan mereka kembali ke aplikasi untuk login.
@@ -153,7 +194,7 @@ class AuthController extends Controller
     public function verifyEmail(Request $request, $token)
     {
         try {
-            $data = Crypt::decrypt($token);
+            $data = $this->decodeSignedToken($token);
 
             if (Carbon::now()->timestamp > $data['expires']) {
                 return view('auth.verify-email-result', [
@@ -276,12 +317,26 @@ class AuthController extends Controller
 
         if ($authType === 'normal') {
             $validator = Validator::make($request->all(), [
-                'email' => 'required|string|email',
-                'password' => 'required|string',
+                'email' => 'required|string|email|max:255',
+                'password' => 'required|string|max:255',
             ]);
 
             if ($validator->fails()) {
                 return response()->json(['errors' => $validator->errors()], 422);
+            }
+
+            // Pembatas PER AKUN (selain throttle per-IP di route): penyerang dengan
+            // banyak IP tetap tidak bisa menebak password satu akun (CWE-307).
+            // Email tidak terdaftar dihitung sama, jadi tidak membocorkan mana
+            // email yang ada.
+            $accountKey = 'login-account:'.sha1(Str::lower($request->string('email')->toString()));
+            if (RateLimiter::tooManyAttempts($accountKey, self::MAX_LOGIN_ATTEMPTS_PER_ACCOUNT)) {
+                $seconds = RateLimiter::availableIn($accountKey);
+
+                return response()->json([
+                    'message' => 'Terlalu banyak percobaan login untuk akun ini. Coba lagi dalam '.max(1, (int) ceil($seconds / 60)).' menit.',
+                    'retry_after' => $seconds,
+                ], 429)->header('Retry-After', (string) $seconds);
             }
 
             $user = User::where('email', $request->email)
@@ -289,10 +344,14 @@ class AuthController extends Controller
                 ->first();
 
             if (! $user || ! $user->password || ! Hash::check($request->password, $user->password)) {
+                RateLimiter::hit($accountKey, self::LOGIN_LOCK_SECONDS);
+
                 return response()->json([
                     'message' => 'Email atau password salah',
                 ], 401);
             }
+
+            RateLimiter::clear($accountKey);
 
             // Akun manual (bukan social login) wajib verifikasi email dulu
             // sebelum bisa login - memastikan email yang didaftarkan benar
@@ -495,7 +554,9 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        $request->user()->currentAccessToken()->delete();
+        // currentAccessToken() bisa null (mis. autentikasi berbasis sesi):
+        // memanggil delete() pada null menyebabkan 500 (CWE-476).
+        $request->user()->currentAccessToken()?->delete();
 
         return response()->json([
             'message' => 'Logged out successfully',
@@ -511,7 +572,7 @@ class AuthController extends Controller
         // kasus dijawab sama persis, dan pesannya sudah netral sejak awal
         // ("jika terdaftar").
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email',
+            'email' => 'required|email|max:255',
         ]);
 
         if ($validator->fails()) {
@@ -628,8 +689,8 @@ class AuthController extends Controller
         // tidak punya baris OTP, jadi jatuh ke cabang "OTP tidak ditemukan"
         // yang sama dengan email terdaftar yang belum meminta OTP.
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email',
-            'otp' => 'required|string',
+            'email' => 'required|email|max:255',
+            'otp' => 'required|string|max:12',
         ]);
 
         if ($validator->fails()) {
@@ -694,7 +755,7 @@ class AuthController extends Controller
         // forgotPassword()). Email tanpa OTP terverifikasi akan gagal di
         // pencarian record di bawah dan dijawab pesan generik yang sama.
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email',
+            'email' => 'required|email|max:255',
             'password' => [
                 'required',
                 'string',
@@ -788,7 +849,7 @@ class AuthController extends Controller
         // ditolak di dua jalur lain - kebijakan yang paling longgar
         // menentukan keamanan sebenarnya, jadi tidak boleh ada yang bocor.
         $validator = Validator::make($request->all(), [
-            'token' => 'required',
+            'token' => 'required|string|max:2048',
             'password' => [
                 'required',
                 'string',
@@ -805,7 +866,7 @@ class AuthController extends Controller
         }
 
         try {
-            $data = Crypt::decrypt($request->token);
+            $data = $this->decodeSignedToken($request->token);
 
             // Cek kadaluarsa manual (tambahan selain signed route)
             if (Carbon::now()->timestamp > $data['expires']) {
@@ -845,7 +906,7 @@ class AuthController extends Controller
     public function changeProfile(Request $request)
     {
         $request->validate([
-            'name' => 'required|string',
+            'name' => 'required|string|max:255',
             'photo' => PhotoUpload::rules(),
             'phone' => 'nullable|string|max:30',
             'date_of_birth' => 'nullable|date',
@@ -886,7 +947,7 @@ class AuthController extends Controller
     public function myLoginLogs(Request $request)
     {
         $user = $request->user();
-        $perPage = $request->input('per_page', 10);
+        $perPage = Pagination::perPage($request);
 
         $paginated = LoginLog::where('user_id', $user->id)
             ->orderByDesc('logged_in_at')
@@ -953,7 +1014,7 @@ class AuthController extends Controller
     public function updatePassword(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'current_password' => 'required|string',
+            'current_password' => 'required|string|max:255',
             'new_password' => [
                 'required',
                 'string',

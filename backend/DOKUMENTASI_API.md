@@ -1,56 +1,38 @@
-# Dokumentasi API Backend ChemTack
+# Dokumentasi API Backend CEMTrack
 
-Dokumen ini berisi spesifikasi lengkap API backend untuk proyek **ChemTack**. Dokumentasi ini ditujukan bagi pengembang (backend/frontend/mobile) yang ingin melakukan integrasi atau berkontribusi pada codebase.
+Spesifikasi API backend **CEMTrack (Carbon Emission Track)** untuk pengembang yang mengintegrasikan atau berkontribusi pada codebase. Tabel endpoint di bagian 5 dibangkitkan dari daftar route sebenarnya (`php artisan route:list`, 87 route), jadi selalu sinkron dengan kode.
+
+- Produksi: **https://cemtrack.id/api**
+- Ringkasan keamanan dan hasil audit: [`../SECURITY.md`](../SECURITY.md)
 
 ---
 
 ## 1. Stack Teknologi & Persyaratan Sistem
 
-- **Framework**: Laravel 11/13
-- **Autentikasi**: Laravel Sanctum (Bearer Token)
-- **Database**: SQLite / MySQL
+- **Framework**: Laravel 13, PHP ^8.3
+- **Autentikasi**: Laravel Sanctum (Bearer token) + MFA opsional (passkey WebAuthn atau OTP email)
+- **Database**: MySQL (produksi dan test) / SQLite (bawaan lokal)
 - **Timezone**: `Asia/Jakarta` (WIB)
-- **Base URL**: `http://localhost:8000` (atau sesuai konfigurasi host Anda)
+- **Base URL lokal**: `http://127.0.0.1:8000` (produksi `https://cemtrack.id`)
 
 ---
 
 ## 2. Setup & Instalasi Lokal
 
-1. **Clone repository & masuk ke direktori**:
-   ```bash
-   git clone <repository_url>
-   cd chem_track
-   ```
-2. **Instal dependensi PHP**:
-   ```bash
-   composer install
-   ```
-3. **Salin file lingkungan (.env)**:
-   ```bash
-   cp .env.example .env
-   ```
-4. **Generate App Key**:
-   ```bash
-   php artisan key:generate
-   ```
-5. **Jalankan Migrasi Database & Seeder**:
-   ```bash
-   php artisan migrate --seed
-   ```
-6. **Hubungkan storage (untuk berkas foto)**:
-   ```bash
-   php artisan storage:link
-   ```
-7. **Jalankan local development server**:
-   ```bash
-   php artisan serve
-   ```
+1. Masuk ke direktori backend: `cd backend`
+2. `composer install`
+3. `cp .env.example .env && php artisan key:generate`
+4. `php artisan migrate --seed` (SQLite: `touch database/database.sqlite` dulu)
+5. `php artisan storage:link` (berkas foto)
+6. `php artisan serve`
+
+Variabel lingkungan penting (lihat `.env.example`): `SANCTUM_EXPIRATION_MINUTES` (umur token, bawaan 30 hari), `SANCTUM_IDLE_TIMEOUT_MINUTES` (batas menganggur, bawaan 120), `GOOGLE_CLIENT_ID`, `WEBAUTHN_RP_ID` / `WEBAUTHN_ORIGINS`, `AI_INFERENCE_URL` / `AI_INFERENCE_TOKEN`, dan `MAIL_*`.
 
 ---
 
 ## 3. Mekanisme Autentikasi
 
-Autentikasi menggunakan **Laravel Sanctum**. Endpoint yang membutuhkan login harus menyertakan header berikut pada setiap request:
+Endpoint terproteksi menerima header:
 
 ```http
 Authorization: Bearer <access_token>
@@ -58,17 +40,58 @@ Accept: application/json
 Content-Type: application/json
 ```
 
+Token berlaku 30 hari dan dicabut otomatis setelah menganggur melebihi batas idle (klien menjaga sesi dengan `POST /api/session/heartbeat`).
+
+### 3.1 Login
+
+- **Email/password**: `auth_type: normal` (bawaan).
+- **Google**: `auth_type: google` dengan `id_token` Google. Server memverifikasi tanda tangan, audience, issuer, dan kedaluwarsa; email dan identitas TIDAK dipercaya dari body.
+- **Web browser HP**: tombol Google memakai mode redirect. Google memanggil `POST /api/google/redirect` (dilindungi double-submit cookie `g_csrf_token`), lalu browser diarahkan ke `/login?google_redirect_code=<kode 64 karakter>`. Kode hanya berlaku 2 menit dan sekali pakai; klien menukarnya lewat `POST /api/login` dengan `id_token: "redirect.<kode>"`.
+
+### 3.2 MFA opsional (langkah kedua login)
+
+MFA hanya berlaku bagi akun yang memilihnya (`mfa_method` di tabel `users`; kosong = tidak ada MFA). Bila akun memakai MFA, `POST /api/login` (dan penukaran kode redirect Google) membalas **HTTP 202**, bukan token:
+
+```json
+{
+  "mfa_required": true,
+  "mfa_method": "email_otp",
+  "mfa_token": "<43 karakter, berlaku sesuai WEBAUTHN_CHALLENGE_TTL_SECONDS>",
+  "email_hint": "il**@gmail.com",
+  "resend_after_seconds": 60,
+  "message": "Masukkan kode verifikasi yang dikirim ke email Anda."
+}
+```
+
+- `mfa_method: "email_otp"`: `POST /api/mfa/email/verify` `{"mfa_token", "code"}` (kode 6 digit, berlaku 10 menit, 5 kali salah menghanguskan kode); kirim ulang lewat `POST /api/mfa/email/resend` `{"mfa_token"}` (jeda 60 detik). Sukses membalas objek login biasa (`access_token`, `user`).
+- `mfa_method: "passkey"`: `POST /api/passkeys/login/options` `{"mfa_token"}` lalu `POST /api/passkeys/login/verify` `{"mfa_token", "credential"}` (WebAuthn, user verification wajib).
+
+### 3.3 Mengatur MFA (akun sudah login)
+
+| Aksi | Request |
+| :--- | :--- |
+| Lihat status | `GET /api/mfa` -> `{method: off|passkey|email_otp, passkey_count, email_hint, has_password}` |
+| Kirim kode konfirmasi | `POST /api/mfa/code` (batas 5/menit; jeda 60 detik antar kode) |
+| Aktifkan OTP email | `POST /api/mfa/method` `{"method": "email_otp", "code": "123456"}` |
+| Pilih passkey | daftarkan passkey dulu (`/api/passkeys/registration/options` lalu `POST /api/passkeys`), kemudian `{"method": "passkey"}` |
+| Nonaktifkan | `{"method": "off", "current_password": "..."}` atau `{"method": "off", "code": "..."}` (akun Google memakai kode email) |
+
+Mendaftarkan atau menghapus passkey membutuhkan re-autentikasi: `current_password` (akun password) atau `oauth_id_token` Google yang baru (akun Google).
+
+### 3.4 Pembatasan percobaan
+
+Selain `throttle` per IP di tiap route publik (kolom "Batas"), login juga dibatasi **per akun**: 10 kegagalan dalam 15 menit membuat login akun itu dijawab `429` (`message`, `retry_after` detik, header `Retry-After`) dari IP mana pun, dan hitungan direset saat login berhasil.
+
 ---
 
 ## 4. Format Angka & Logika K-Notation
 
-Pada API Admin dan statistik tertentu, nilai angka diformat menggunakan aturan **K-Notation**:
-- Jika nilai `< 1000`: Ditampilkan dengan 1 desimal. Contoh: `12.5`, `999.0`
-- Jika nilai `≥ 1000`: Dibagi 1000, 1 desimal, ditambah akhiran "K". Contoh: `1.2K`, `12.8K`
+Pada API Admin dan statistik tertentu, angka diformat dengan **K-Notation**:
+- `< 1000`: 1 desimal. Contoh: `12.5`, `999.0`
+- `>= 1000`: dibagi 1000, 1 desimal, akhiran "K". Contoh: `1.2K`, `12.8K`
 
-**Skor Ramah Lingkungan (Eco Score)** dihitung dengan rumus:
+**Skor Ramah Lingkungan (Eco Score)**:
 $$EcoScore = 100 \times \left(1 - \frac{E_{total}}{E_{baseline}}\right)$$
-*Dimana:*
 - $E_{total} = (CH_4 \times 27.2) + (N_2O \times 273) + (CO_2 \times 0.1)$
 - $E_{baseline} = Jarak \times (5.83\text{ jika Diesel, }2.11\text{ jika Bensin})$
 
@@ -76,85 +99,149 @@ $$EcoScore = 100 \times \left(1 - \frac{E_{total}}{E_{baseline}}\right)$$
 
 ## 5. Ringkasan Endpoint API
 
-### A. Endpoint Publik (Tanpa Login)
+Kolom **Batas** adalah `throttle` khusus route itu (per IP untuk publik, per pengguna untuk terproteksi). Seluruh grup terproteksi juga dibatasi 120 permintaan/menit/pengguna.
 
-| Method | Endpoint | Deskripsi |
+### A. Publik (tanpa login)
+
+| Method | Endpoint | Deskripsi | Batas |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/forgot-password` | Meminta OTP reset password via email | 10/jam |
+| `POST` | `/api/google/redirect` | Callback Google Identity Services (mode redirect untuk browser HP); mengalihkan ke `/login?google_redirect_code=...` | 10/mnt |
+| `POST` | `/api/login` | Login email/password (`auth_type: normal`) atau Google (`auth_type: google`); dapat membalas 202 bila akun memakai MFA | 5/mnt |
+| `GET` | `/api/media/{directory}/{filename}` | Foto publik JPG/PNG dari direktori `users`, `vehicles`, `branding` | 300/mnt |
+| `POST` | `/api/mfa/email/resend` | Kirim ulang kode OTP email pada langkah kedua login | 10/mnt |
+| `POST` | `/api/mfa/email/verify` | Verifikasi kode OTP email; sukses = token akses diterbitkan | 10/mnt |
+| `POST` | `/api/passkeys/login/options` | Opsi verifikasi passkey pada login (butuh `mfa_token`) | 10/mnt |
+| `POST` | `/api/passkeys/login/verify` | Verifikasi passkey pada login; sukses = token akses diterbitkan | 10/mnt |
+| `POST` | `/api/register` | Mendaftarkan akun baru; email verifikasi dikirim (tidak ada token sebelum email diverifikasi) | 5/mnt |
+| `POST` | `/api/resend-verification` | Kirim ulang email verifikasi | 3/mnt |
+| `POST` | `/api/reset-password-otp` | Mengganti password memakai OTP terverifikasi | 5/mnt |
+| `POST` | `/api/verify-otp` | Memverifikasi OTP reset password | 10/mnt |
+
+### B. Terproteksi (Bearer token)
+
+#### Akun & sesi
+| Method | Endpoint | Deskripsi | Batas |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/login-logs/me/history` | Riwayat login akun sendiri (dipaginasi) | - |
+| `POST` | `/api/logout` | Mencabut token akses saat ini | - |
+| `POST` | `/api/session/heartbeat` | Penanda sesi masih aktif (menahan batas idle) | 60/mnt |
+| `POST` | `/api/update-password` | Ganti password (butuh password saat ini) | 5/mnt |
+| `GET` | `/api/user` | Profil akun yang sedang login | - |
+| `POST` | `/api/user` | Memperbarui profil (nama, foto, telepon, tanggal lahir, gender, alamat) | 20/mnt |
+
+#### MFA & passkey
+| Method | Endpoint | Deskripsi | Batas |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/mfa` | Status MFA akun: metode aktif, jumlah passkey, email tersamar | - |
+| `POST` | `/api/mfa/code` | Kirim kode konfirmasi ke email untuk mengubah pengaturan MFA | 5/mnt |
+| `POST` | `/api/mfa/method` | Pilih metode MFA: `off`, `passkey`, atau `email_otp` | 10/mnt |
+| `GET` | `/api/passkeys` | Daftar passkey milik akun | - |
+| `POST` | `/api/passkeys` | Simpan passkey hasil pendaftaran | 5/mnt |
+| `POST` | `/api/passkeys/registration/options` | Opsi pendaftaran WebAuthn (butuh re-autentikasi) | 5/mnt |
+| `DELETE` | `/api/passkeys/{passkey}` | Hapus passkey (butuh re-autentikasi) | 5/mnt |
+
+#### Pelacakan emisi
+| Method | Endpoint | Deskripsi | Batas |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/chem-track` | Menyimpan hasil pelacakan satu perjalanan | 20/mnt |
+| `GET` | `/api/chem-track/{id}` | Detail satu perjalanan milik sendiri (termasuk titik rute) | - |
+| `GET` | `/api/daily-recap` | Rekap harian dan tren emisi | - |
+| `GET` | `/api/history` | Riwayat emisi (harian/mingguan/bulanan/tahunan) | - |
+| `GET` | `/api/trips` | Daftar perjalanan berpaginasi (filter kendaraan, tanggal, pencarian, urutan; `per_page` maks. 50) | - |
+| `GET` | `/api/vehicle-emission-summary` | Ringkasan emisi per kendaraan | - |
+| `GET` | `/api/vehicle-history-detail` | Tabel riwayat perjalanan satu kendaraan (dipaginasi) | - |
+| `POST` | `/api/vehicle-history-summary` | Rangkuman statistik satu kendaraan | - |
+
+#### Kendaraan
+| Method | Endpoint | Deskripsi | Batas |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/vehicles` | Daftar kendaraan milik sendiri (dipaginasi) | - |
+| `POST` | `/api/vehicles` | Menambah kendaraan (multipart; foto JPG/PNG < 1 MB) | 20/mnt |
+| `DELETE` | `/api/vehicles/{id}` | Menghapus kendaraan milik sendiri | 20/mnt |
+| `GET` | `/api/vehicles/{vehicle}` | Detail satu kendaraan milik sendiri | - |
+| `POST` | `/api/vehicles/{vehicle}` | Mengubah kendaraan (POST karena multipart) | 20/mnt |
+
+#### Notifikasi
+| Method | Endpoint | Deskripsi | Batas |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/notifications` | Daftar notifikasi (berbasis riwayat perjalanan) | - |
+| `POST` | `/api/notifications/mark-all-read` | Tandai semua dibaca | - |
+| `GET` | `/api/notifications/unread-count` | Jumlah notifikasi belum dibaca | - |
+| `POST` | `/api/notifications/{id}/read` | Tandai satu notifikasi dibaca | - |
+
+#### Konten & utilitas
+| Method | Endpoint | Deskripsi | Batas |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/about` | Informasi aplikasi; baris `abouts` TERBARU dipakai (versi saat ini 1.3.0) | - |
+| `GET` | `/api/eco-tips` | Tips ramah lingkungan (aktif) | - |
+| `GET` | `/api/emission-insight` | Insight emisi (aktif) | - |
+| `GET` | `/api/geocode/reverse` | Reverse-geocode satu koordinat (throttle ketat, kuota Nominatim) | 20/mnt |
+| `GET` | `/api/privacy-policy` | Kebijakan privasi | - |
+| `GET` | `/api/question` | Daftar FAQ | - |
+| `POST` | `/api/question` | Mengubah FAQ (khusus peran admin) | - |
+| `DELETE` | `/api/question` | Menghapus FAQ (khusus peran admin) | - |
+
+### C. Admin (Bearer token + peran `admin`/`superadmin`)
+
+Pengguna biasa dan pengunjung selalu ditolak (403/401) SEBELUM parameter route diproses, sehingga ID tidak bisa ditebak lewat perbedaan 404/403.
+
+#### Dashboard, laporan AI, dan detail perjalanan
+| Method | Endpoint | Deskripsi | Batas |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/admin/ai-report` | Laporan prediksi emisi (LSTM/N-BEATS via AI service) | 10/mnt |
+| `GET` | `/api/admin/ai-report/raw` | Data mentah 24 bin + penjelasan XAI | 10/mnt |
+| `GET` | `/api/admin/chem-track/{id}` | Detail perjalanan siapa pun | - |
+| `GET` | `/api/admin/dashboard` | Dashboard admin: ringkasan, statistik, grafik, top kendaraan | - |
+
+#### Pengguna
+| Method | Endpoint | Deskripsi | Batas |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/admin/users` | Daftar pengguna (dipaginasi) | - |
+| `DELETE` | `/api/admin/users` | Menghapus pengguna (body `id`; throttle ketat) | 10/mnt |
+| `GET` | `/api/admin/users/search` | Cari pengguna (nama/email) | - |
+| `GET` | `/api/admin/users/{id}/login-logs` | Riwayat login satu pengguna | - |
+| `PATCH` | `/api/admin/users/{id}/role` | Ubah peran user/admin (khusus superadmin) | - |
+| `PATCH` | `/api/admin/users/{id}/status` | Aktif/nonaktifkan pengguna | - |
+| `GET` | `/api/admin/users/{id}/trips` | Perjalanan satu pengguna | - |
+
+#### Kendaraan
+| Method | Endpoint | Deskripsi | Batas |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/admin/vehicles` | Semua kendaraan | - |
+| `GET` | `/api/admin/vehicles/{id}` | Detail kendaraan | - |
+| `DELETE` | `/api/admin/vehicles/{id}` | Hapus kendaraan | - |
+| `PATCH` | `/api/admin/vehicles/{id}/status` | Aktif/nonaktifkan kendaraan | - |
+| `GET` | `/api/admin/vehicles/{id}/trips` | Perjalanan satu kendaraan | - |
+| `POST` | `/api/admin/vehicles/{vehicle}` | Ubah kendaraan | - |
+
+#### Konten (About, FAQ, tips, insight, kebijakan privasi)
+| Method | Endpoint | Deskripsi | Batas |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/admin/about` | Membuat baris informasi aplikasi baru (versi, deskripsi) | - |
+| `GET` | `/api/admin/eco-tips` | Semua tips (termasuk nonaktif) | - |
+| `POST` | `/api/admin/eco-tips` | Membuat tips | - |
+| `PUT` | `/api/admin/eco-tips/{id}` | Mengubah tips | - |
+| `DELETE` | `/api/admin/eco-tips/{id}` | Menghapus tips | - |
+| `GET` | `/api/admin/emission-insight` | Semua insight (termasuk nonaktif) | - |
+| `POST` | `/api/admin/emission-insight` | Membuat insight | - |
+| `PUT` | `/api/admin/emission-insight/{id}` | Mengubah insight | - |
+| `DELETE` | `/api/admin/emission-insight/{id}` | Menghapus insight | - |
+| `POST` | `/api/admin/privacy-policy` | Menyimpan kebijakan privasi | - |
+| `POST` | `/api/admin/question` | Membuat FAQ | - |
+| `POST` | `/api/admin/question/edit-position` | Mengubah urutan FAQ | - |
+
+Catatan: `POST/DELETE /api/question` (ubah/hapus FAQ) ada di tabel "Konten & utilitas" di atas, tetapi hanya menerima peran admin.
+
+### D. Halaman web (di luar `/api`)
+
+| Method | Path | Deskripsi |
 | :--- | :--- | :--- |
-| `POST` | `/api/register` | Mendaftarkan akun pengguna baru |
-| `POST` | `/api/login` | Login dengan email/password biasa ATAU social login |
-| `POST` | `/api/forgot-password` | Meminta kode OTP untuk reset password via email |
-| `POST` | `/api/verify-otp` | Memverifikasi kode OTP yang dikirim ke email |
-| `POST` | `/api/reset-password-otp` | Mengganti password baru menggunakan OTP terverifikasi |
-
----
-
-### B. Endpoint Terproteksi (Memerlukan Bearer Token)
-
-#### 1. Pengguna (Me & Profile)
-| Method | Endpoint | Deskripsi |
-| :--- | :--- | :--- |
-| `GET` | `/api/user` | Mendapatkan informasi profil user yang sedang login |
-| `POST` | `/api/user` | Memperbarui profil (nama & foto profil) |
-| `POST` | `/api/logout` | Logout dan menghapus access token saat ini |
-
-#### 2. Pelacakan Emisi (Chem Tracking)
-| Method | Endpoint | Deskripsi |
-| :--- | :--- | :--- |
-| `POST` | `/api/chem-track` | Menyimpan data pelacakan emisi perjalanan baru |
-| `GET` | `/api/history` | Mengambil riwayat emisi (harian/mingguan/bulanan/tahunan) |
-| `GET` | `/api/daily-recap` | Mengambil rekapitulasi harian & tren emisi modular |
-| `POST` | `/api/vehicle-history-summary` | Mengambil rangkuman statistik untuk satu kendaraan tertentu |
-
-#### 3. Manajemen Kendaraan (User Vehicles)
-| Method | Endpoint | Deskripsi |
-| :--- | :--- | :--- |
-| `GET` | `/api/vehicles` | Mengambil daftar kendaraan aktif milik user |
-| `GET` | `/api/vehicles/{vehicle}` | Detail satu kendaraan berdasarkan ID |
-| `POST` | `/api/vehicles` | Menambahkan kendaraan baru (mendukung upload foto) |
-| `POST` | `/api/vehicles/{vehicle}` | Memperbarui data kendaraan (menggunakan method POST karena upload file) |
-| `DELETE` | `/api/vehicles/{id}` | Menghapus kendaraan berdasarkan ID |
-
-#### 4. Informasi Tambahan
-| Method | Endpoint | Deskripsi |
-| :--- | :--- | :--- |
-| `GET` | `/api/about` | Mengambil informasi tentang aplikasi |
-| `GET` | `/api/question` | Mengambil daftar Frequently Asked Questions (FAQ) |
-
----
-
-### C. Endpoint Admin (Memerlukan Bearer Token & Role Admin)
-
-Semua endpoint berikut berawalan `/api/admin/...`
-
-#### 1. Dashboard & Statistik
-| Method | Endpoint | Deskripsi |
-| :--- | :--- | :--- |
-| `GET` | `/api/admin/dashboard` | Mengambil data dashboard admin (ringkasan, stats, grafik, & top vehicles) |
-| `GET` | `/api/admin/ai-report/raw` | Mengambil data mentah (24 bin) & penjelasan XAI untuk prediksi AI emisi |
-
-#### 2. Manajemen Pengguna (User Management)
-| Method | Endpoint | Deskripsi |
-| :--- | :--- | :--- |
-| `GET` | `/api/admin/users` | Mengambil daftar semua pengguna terdaftar |
-| `GET` | `/api/admin/users/search` | Mencari pengguna berdasarkan nama atau email |
-| `PATCH` | `/api/admin/users/{id}/status` | Mengaktifkan atau menonaktifkan pengguna |
-| `DELETE` | `/api/admin/users` | Menghapus pengguna berdasarkan ID (body parameter: `id`) |
-
-#### 3. Manajemen Kendaraan Seluruh Pengguna
-| Method | Endpoint | Deskripsi |
-| :--- | :--- | :--- |
-| `GET` | `/api/admin/vehicles` | Mengambil daftar semua kendaraan dengan ringkasan status |
-| `GET` | `/api/admin/vehicles/{id}` | Mengambil detail kendaraan berdasarkan ID |
-| `POST` | `/api/admin/vehicles/{vehicle}` | Memperbarui kendaraan dari sisi admin |
-| `PATCH` | `/api/admin/vehicles/{id}/status` | Mengaktifkan/menonaktifkan kendaraan |
-| `DELETE` | `/api/admin/vehicles/{id}` | Menghapus kendaraan dari database |
-
-#### 4. Konfigurasi Konten & FAQ
-| Method | Endpoint | Deskripsi |
-| :--- | :--- | :--- |
-| `POST` | `/api/admin/about` | Membuat atau memperbarui informasi aplikasi |
-| `POST` | `/api/admin/question` | Membuat FAQ baru |
-| `POST` | `/api/admin/question/edit-position` | Mengubah susunan/urutan posisi FAQ |
+| `GET` | `//` | Bawaan framework |
+| `GET` | `/password/reset/{token}` | Form reset password (halaman web) |
+| `POST` | `/password/update` | Kirim password baru dari form web |
+| `GET` | `/up` | Health check |
+| `GET` | `/verify-email/{token}` | Tautan verifikasi email (halaman web) |
 
 ---
 
@@ -171,58 +258,26 @@ Semua endpoint berikut berawalan `/api/admin/...`
   "password_confirmation": "Password123!"
 }
 ```
-**Response (201 Created):**
-```json
-{
-  "message": "Registrasi behasil! Silahkan login.",
-  "access_token": "1|PlaintextTokenHere...",
-  "token_type": "Bearer",
-  "user": {
-    "id": 2,
-    "name": "Budi Santoso",
-    "user_name": "budi_s",
-    "email": "budi@test.com",
-    "role": "user",
-    "created_at": "2026-06-29T22:00:00.000000Z",
-    "updated_at": "2026-06-29T22:00:00.000000Z"
-  }
-}
-```
+**Response (201 Created):** pesan yang meminta pengguna memeriksa email verifikasi. Token TIDAK diterbitkan sampai email diverifikasi.
 
 ### POST `/api/login`
-Mendukung login biasa dan social login (Google/Facebook).
-**Request Body (Normal - JSON):**
+**Email/password:**
 ```json
-{
-  "email": "budi@test.com",
-  "password": "Password123!"
-}
+{ "email": "budi@test.com", "password": "Password123!" }
 ```
-**Request Body (Social Login - JSON):**
+**Google:**
 ```json
-{
-  "email": "budi@test.com",
-  "name": "Budi Santoso",
-  "user_name": "budi_s",
-  "provider": "google",
-  "provider_id": "google_oauth_id_12345",
-  "auth_type": "social"
-}
+{ "auth_type": "google", "id_token": "<ID token Google>" }
 ```
 **Response (200 OK):**
 ```json
 {
   "access_token": "2|PlaintextTokenHere...",
   "token_type": "Bearer",
-  "user": {
-    "id": 2,
-    "name": "Budi Santoso",
-    "user_name": "budi_s",
-    "email": "budi@test.com",
-    "role": "user"
-  }
+  "user": { "id": 2, "name": "Budi Santoso", "user_name": "budi_s", "email": "budi@test.com", "role": "user", "mfa_method": null }
 }
 ```
+**202** = langkah kedua MFA diperlukan (lihat 3.2). **401** kredensial salah, **403** email belum diverifikasi atau akun nonaktif, **429** terlalu banyak percobaan.
 
 ### POST `/api/chem-track`
 Menyimpan riwayat emisi perjalanan.
@@ -351,6 +406,9 @@ Mengambil data riwayat berdasarkan parameter filter.
 
 ## 7. Catatan Pengembang Mobile / Frontend
 
-1. **Upload Gambar / Foto**: Saat menambahkan kendaraan (`POST /api/vehicles`) atau memperbarui profil (`POST /api/user`), gunakan format `multipart/form-data`.
-2. **Error Validasi**: Jika ada kegagalan validasi form, API akan mengembalikan HTTP Code `422 Unprocessable Entity` dengan rincian pesan error pada key `errors`.
-3. **Penanganan Token Expired**: Bila menerima response HTTP Code `401 Unauthenticated`, hapus token lokal di penyimpanan perangkat Anda dan arahkan pengguna kembali ke halaman Login.
+1. **Upload gambar**: `POST /api/vehicles`, `POST /api/vehicles/{vehicle}`, dan `POST /api/user` memakai `multipart/form-data`. Foto JPG/PNG, kurang dari 1 MB, isi berkas dicek (bukan hanya ekstensi). Karena multipart mengirim semua nilai sebagai teks, respons selalu mengembalikan `year` dan `engine_capacity` sebagai **angka** (model men-cast keduanya ke integer).
+2. **Error validasi**: HTTP `422` dengan rincian di key `errors` (atau `message`). Semua field teks punya batas panjang; input yang terlalu panjang ditolak 422, bukan 500.
+3. **Token kedaluwarsa**: bila menerima `401`, hapus token lokal dan arahkan pengguna ke Login.
+4. **Pagination**: parameter `per_page` selalu dijepit ke rentang 1-100 (daftar perjalanan `/api/trips` maksimal 50); nilai non-angka memakai bawaan.
+5. **Foto publik**: gunakan `/api/media/{directory}/{filename}` (bukan `/storage/...`) agar respons gambar melewati middleware CORS. Nama file hanya `[A-Za-z0-9_-]+.(jpg|jpeg|png)`.
+6. **Header respons**: semua respons API membawa `X-Content-Type-Options: nosniff` dan CSP `default-src 'none'`; data pengguna dikirim `Cache-Control: no-store`.

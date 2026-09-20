@@ -7,6 +7,7 @@ use App\Models\ChemTracking;
 use App\Models\Vehicle;
 use App\Services\GeocodingService;
 use Carbon\Carbon;
+use App\Support\Pagination;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -30,7 +31,7 @@ class ChemTrackingController extends Controller
         $validator = Validator::make($request->all(), [
             'vehicle_id' => 'required|exists:vehicles,id',
             'distance' => 'required|numeric|min:0|max:100000',
-            'duration' => 'required|string', // HH:MM:SS
+            'duration' => 'required|string|max:20', // HH:MM:SS
             'start_time' => 'nullable|date',
             'end_time' => 'nullable|date|after_or_equal:start_time',
             'avg_speed' => 'nullable|numeric|min:0|max:300',
@@ -38,7 +39,7 @@ class ChemTrackingController extends Controller
             'co2' => 'required|numeric|min:0|max:100000',
             'ch4' => 'required|numeric|min:0|max:100000',
             'n2o' => 'required|numeric|min:0|max:100000',
-            'traffic_condition' => 'required|string',
+            'traffic_condition' => 'required|string|max:50',
             'start_lat' => 'nullable|numeric|between:-90,90',
             'start_lng' => 'nullable|numeric|between:-180,180',
             'end_lat' => 'nullable|numeric|between:-90,90',
@@ -1571,7 +1572,7 @@ class ChemTrackingController extends Controller
             $query->whereRaw('DATE(COALESCE(start_time, created_at)) LIKE ?', ['%' . $request->input('search') . '%']);
         }
 
-        $perPage = $request->input('per_page', 10);
+        $perPage = Pagination::perPage($request);
 
         $paginated = $query
             ->orderByRaw('COALESCE(start_time, created_at) DESC')

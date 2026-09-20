@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\Vehicle;
 use App\Services\LoginActivityLocationService;
 use Carbon\Carbon;
+use App\Support\Pagination;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -713,7 +714,7 @@ class AdminController extends Controller
             ], 403);
         }
 
-        $perPage = $request->input('per_page', 10);
+        $perPage = Pagination::perPage($request);
 
         $paginated = \App\Models\LoginLog::where('user_id', $target->id)
             ->orderByDesc('logged_in_at')

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Vehicle;
 use App\Support\PhotoUpload;
+use App\Support\Pagination;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -96,7 +97,7 @@ class VehicleController extends Controller
     {
         $vehicles = Vehicle::with('user')
             ->latest()
-            ->paginate($request->query('per_page', 10));
+            ->paginate(Pagination::perPage($request));
 
         return response()->json([
             'message' => 'Vehicle list fetched successfully.',

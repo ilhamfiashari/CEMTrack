@@ -21,8 +21,8 @@ class QuestionController extends Controller
     function store(Request $request)
     {
         $request->validate([
-            'title' => 'required',
-            'description' => 'required'
+            'title' => 'required|string|max:255',
+            'description' => 'required|string|max:5000',
         ]);
 
         $question = Question::create([
@@ -61,9 +61,9 @@ class QuestionController extends Controller
     function editQuestion(Request $request)
     {
         $request->validate([
-            'id' => 'required',
-            'title' => 'required',
-            'description' => 'required'
+            'id' => 'required|integer',
+            'title' => 'required|string|max:255',
+            'description' => 'required|string|max:5000',
         ]);
 
         $question = Question::find($request->id);
@@ -89,7 +89,7 @@ class QuestionController extends Controller
     function deleteQuestion(Request $request)
     {
         $request->validate([
-            'id' => 'required'
+            'id' => 'required|integer',
         ]);
 
         $question = Question::find($request->id);

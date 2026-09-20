@@ -74,7 +74,13 @@ python3 scripts/export_tflite_weights.py
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Hasil verifikasi terakhir: **5 test lulus**, meliputi bentuk output LSTM/N-BEATS, recursive forecast, fail-closed saat token server kosong, penolakan token salah, dan penerimaan token benar. Test HTTP endpoint dan line coverage masih perlu ditambahkan.
+Hasil verifikasi terakhir: **13 test lulus** di tiga berkas:
+
+- `tests/test_inference.py` — bentuk output LSTM/N-BEATS (tiga nilai hingga), recursive forecast sesuai bentuk respons mobile, denormalisasi scaler independen per gas, dan `sigmoid` stabil pada nilai ekstrem.
+- `tests/test_api_contract.py` — kontrak HTTP: `/health` tidak membuka dokumentasi/state, model tidak dikenal ditolak, tepat 24 timestep x 23 fitur, dan kedua jendela bahan bakar dijalankan dengan model dan scaler yang sama.
+- `tests/test_security.py` — fail-closed (503) saat token server kosong, 401 untuk token klien kosong/salah, dan token benar diterima.
+
+Line coverage belum diukur.
 
 ## Produksi
 

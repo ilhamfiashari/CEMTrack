@@ -19,9 +19,12 @@ use App\Http\Controllers\Api\VehicleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+// Publik (foto profil/kendaraan dimuat sebagai <img>), tapi tetap dibatasi per IP
+// supaya tidak bisa dipakai menyedot file atau menghabiskan I/O disk (CWE-770).
 Route::get('/media/{directory}/{filename}', [MediaController::class, 'show'])
     ->whereIn('directory', ['users', 'vehicles', 'branding'])
-    ->where('filename', '[A-Za-z0-9_-]+\.(?i:jpg|jpeg|png)');
+    ->where('filename', '[A-Za-z0-9_-]+\.(?i:jpg|jpeg|png)')
+    ->middleware('throttle:300,1,media');
 
 // Public routes - throttle per IP (trustProxies sudah dikonfigurasi di
 // bootstrap/app.php supaya $request->ip() terbaca IP klien asli, bukan

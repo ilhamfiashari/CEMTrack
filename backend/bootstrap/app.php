@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SuperAdminMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -26,6 +28,16 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => AdminMiddleware::class,
             'superadmin' => SuperAdminMiddleware::class,
         ]);
+
+        // Header keamanan untuk semua respons (lihat kelasnya).
+        $middleware->append(SecurityHeaders::class);
+
+        // Otorisasi peran HARUS berjalan sebelum route-model binding. Tanpa ini,
+        // POST /api/admin/vehicles/{vehicle} dijawab 404 untuk ID yang tidak ada
+        // dan 403 untuk ID yang ada - user biasa bisa memetakan ID kendaraan
+        // (CWE-200/CWE-639) alih-alih selalu mendapat 403.
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: AdminMiddleware::class);
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SuperAdminMiddleware::class);
 
         // Nginx cemtrack.id memproxy /api ke Laravel lewat loopback
         // (127.0.0.1), sehingga tanpa ini $request->ip() selalu terbaca

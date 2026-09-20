@@ -20,9 +20,9 @@ class AboutController extends Controller
     function store(Request $request)
     {
         $request->validate([
-            'appName' => 'required',
-            'version' => 'required',
-            'description' => 'required'
+            'appName' => 'required|string|max:255',
+            'version' => 'required|string|max:50',
+            'description' => 'required|string|max:5000',
         ]);
 
         $about = About::create([

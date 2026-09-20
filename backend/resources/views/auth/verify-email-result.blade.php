@@ -79,7 +79,7 @@
             <p>{{ $message }}</p>
             <p style="margin-top: 1rem;">Anda akan diarahkan ke halaman login dalam beberapa detik...</p>
             <a href="{{ $loginUrl }}" class="btn">Buka Halaman Login</a>
-            <script>
+            <script nonce="{{ $cspNonce ?? '' }}">
                 setTimeout(function () {
                     window.location.href = @json($loginUrl);
                 }, 3000);

@@ -1,15 +1,17 @@
-# 📚 Dokumentasi Pengembangan - Smart Emission Tracker (ChemTack)
+# 📚 Dokumentasi Pengembangan - CEMTrack (Carbon Emission Track)
 
-Dokumen ini ditujukan sebagai panduan teknis bagi developer lain yang akan mengembangkan, merawat, atau mengintegrasikan aplikasi **Smart Emission Tracker (ChemTack)**.
+Dokumen ini ditujukan sebagai panduan teknis bagi developer lain yang akan mengembangkan, merawat, atau mengintegrasikan aplikasi **CEMTrack** (versi 1.3.0; nama paket Dart `smart_emission_tracker`). Ringkasan cepat, setup, dan prosedur deploy ada di [README.md](README.md); daftar endpoint di [../backend/DOKUMENTASI_API.md](../backend/DOKUMENTASI_API.md).
 
 ---
 
 ## 1. Ringkasan Proyek
 
-**Smart Emission Tracker (ChemTack)** adalah aplikasi mobile berbasis Flutter yang dirancang untuk memantau, mencatat, dan menganalisis emisi gas buang kendaraan (CO2, CH4, N2O). Aplikasi ini menyediakan fitur pelaporan mingguan dengan visualisasi grafik, manajemen data kendaraan, integrasi model prediksi kecerdasan buatan (AI/ML), serta modul administrasi khusus untuk memantau status pengguna dan armada kendaraan secara keseluruhan.
+**CEMTrack** adalah aplikasi berbasis Flutter (Android, iOS, dan Web) yang dirancang untuk memantau, mencatat, dan menganalisis emisi gas buang kendaraan (CO2, CH4, N2O). Aplikasi ini menyediakan fitur pelaporan mingguan dengan visualisasi grafik, manajemen data kendaraan, integrasi model prediksi kecerdasan buatan (AI/ML), serta modul administrasi khusus untuk memantau status pengguna dan armada kendaraan secara keseluruhan.
 
 ### Fitur Utama:
-- **Autentikasi & Otorisasi:** Registrasi, login, reset sandi via OTP, dan pemisahan peran (User & Admin) menggunakan Laravel Sanctum.
+- **Autentikasi & Otorisasi:** Registrasi, login email/password dan Google, reset sandi via OTP, **MFA opsional** (passkey WebAuthn atau OTP email), dan pemisahan peran (User, Admin, Superadmin) menggunakan Laravel Sanctum.
+- **Ekspor PDF:** ringkasan statistik dan riwayat perjalanan (sesuai filter aktif).
+- **Dua bahasa:** Indonesia dan Inggris (`lib/l10n/`, regenerasi dengan `flutter gen-l10n`).
 - **Trip & Emission Input:** Fitur pelacakan emisi berdasarkan jenis kendaraan, kapasitas mesin, jarak tempuh, durasi perjalanan, serta kondisi lalu lintas.
 - **Visualisasi Laporan:** Grafik mingguan menggunakan package `fl_chart` untuk melacak tren emisi CO2.
 - **Admin Dashboard:** Ringkasan statistik emisi, manajemen user (aktif/nonaktif/hapus), manajemen kendaraan, serta laporan prediksi AI/ML raw data.
@@ -56,15 +58,19 @@ graph TD
 Berikut adalah peta struktur folder utama di dalam direktori `lib/`:
 
 *   **`lib/core/`**
-    *   `network/`: Berisi [dio_client.dart](file:///c:/Work/Freelance/smart_emission_tracker/lib/core/network/dio_client.dart) sebagai wrapper HTTP client utama (Dilengkapi logging `pretty_dio_logger` dan auto-redirect 401 ke login screen).
+    *   `network/`: Berisi [dio_client.dart](lib/core/network/dio_client.dart) sebagai wrapper HTTP client utama (Dilengkapi logging `pretty_dio_logger` dan auto-redirect 401 ke login screen).
     *   `constants/`: Nilai konstanta global seperti token key dan konfigurasi API.
     *   `utils/`: Utilitas umum seperti akses `flutter_secure_storage` untuk menyimpan data sensitif secara aman.
     *   `theme.dart` & `colors.dart`: Pengaturan palet warna dan tema aplikasi.
+    *   `security/`: Jembatan platform untuk passkey (WebAuthn) dan kode redirect Google; implementasi web memakai `dart:js_interop` dengan stub untuk platform lain.
+    *   `widgets/`: Komponen bersama, mis. `MiniStatCard`/`StatCardGrid` dan `CopyrightOverlay`.
+    *   `utils/`: Utilitas umum, termasuk `paginationItems` (pager ringkas).
 *   **`lib/features/`**
     *   `splash/`: Halaman awal (Splash screen) untuk inisialisasi session.
     *   `landing/`: Halaman onboarding/landing.
-    *   `auth/`: Logika registrasi, login, pengiriman OTP, dan ganti password.
-    *   `home/`: Layar utama user dengan sistem navigasi 3 tab (Dashboard untuk input tracking, Riwayat emisi, dan Profil pengguna).
+    *   `auth/`: Logika registrasi, login (termasuk Google dan langkah kedua MFA), pengiriman OTP, ganti password, pengaturan MFA (`presentation/mfa`), dan pendaftaran passkey (`presentation/passkey`).
+    *   `home/`: Layar utama user (`dashboard`/`overview`, `history`, `statistics`, `vehicles`, `profile`, `notification`); layout HP memakai bar navigasi bawah, desktop memakai sidebar.
+    *   `settings/`: Layar Pengaturan (akun, MFA, preferensi, ekspor riwayat, tentang aplikasi).
     *   `add_vehicle/`: Menambahkan atau mengedit profil kendaraan user.
     *   `choose_vehicle/` & `input_vehicle_data/`: Form input perjalanan & emisi kendaraan terpilih.
     *   `vehicle_history/`: Ringkasan histori performa per kendaraan.
@@ -86,7 +92,7 @@ Berikut adalah peta struktur folder utama di dalam direktori `lib/`:
 
 ## 4. Manajemen State & Navigasi
 
-### A. Dependency Injection ([injections.dart](file:///c:/Work/Freelance/smart_emission_tracker/lib/injections.dart))
+### A. Dependency Injection ([injections.dart](lib/injections.dart))
 Aplikasi menggunakan **GetIt** (`sl`) sebagai service locator. Pendaftaran dibagi menjadi beberapa kategori:
 *   **Core:** Singleton untuk `DioClient`.
 *   **Data Sources:** Kelas akses API jarak jauh (`LazySingleton`).
@@ -94,7 +100,7 @@ Aplikasi menggunakan **GetIt** (`sl`) sebagai service locator. Pendaftaran dibag
 *   **Use Cases:** Kelas logika bisnis tunggal (`LazySingleton`).
 *   **BLoCs:** Didaftarkan menggunakan `registerFactory` agar instance BLoC baru selalu dibuat setiap kali halaman dibuka (mencegah kebocoran state).
 
-### B. Routing ([routes.dart](file:///c:/Work/Freelance/smart_emission_tracker/lib/routes.dart))
+### B. Routing ([routes.dart](lib/routes.dart))
 Navigasi dikelola oleh **GoRouter** dengan rute bernama (Named Routes). 
 - **Root Navigator Key (`rootNavigatorKey`):** Memungkinkan navigasi di luar pohon widget (misalnya, redirect otomatis ke halaman login dari `DioClient` ketika token kedaluwarsa / error 401).
 - **Passing Data:** Data kompleks antarhalaman dikirim menggunakan parameter `extra` pada GoRouter.
@@ -103,7 +109,7 @@ Navigasi dikelola oleh **GoRouter** dengan rute bernama (Named Routes).
 
 ## 5. Integrasi Jaringan & API Client
 
-Semua request jaringan wajib menggunakan kelas [DioClient](file:///c:/Work/Freelance/smart_emission_tracker/lib/core/network/dio_client.dart). Kelas ini mengotomatiskan:
+Semua request jaringan wajib menggunakan kelas [DioClient](lib/core/network/dio_client.dart). Kelas ini mengotomatiskan:
 1.  **Bearer Token Injection:** Membaca token autentikasi dari `flutter_secure_storage` secara otomatis pada header request `Authorization`.
 2.  **Penanganan Error Sentral:** Jika server mengembalikan status code `401 Unauthorized` (kecuali pada endpoint `/login`), aplikasi akan otomatis:
     - Menghapus local secure storage.
@@ -144,7 +150,7 @@ Data yang dikirimkan wajib berupa array berisi **tepat 24 objek** (24 timestep/b
 ## 7. Cara Memulai Pengembangan (Quick Start)
 
 ### Prasyarat:
-- Flutter SDK (Versi yang mendukung spesifikasi proyek, disarankan `>=3.22.x`)
+- Flutter SDK (diuji dengan 3.41.x; batas minimum di `pubspec.yaml`). Untuk web/desktop/test aktifkan `flutter config --enable-native-assets`; untuk build iOS matikan (lihat README.md).
 - Android Studio / VS Code dengan ekstensi Dart & Flutter terpasang.
 - Emulator Android/iOS atau perangkat fisik untuk pengujian.
 
@@ -159,8 +165,9 @@ Data yang dikirimkan wajib berupa array berisi **tepat 24 objek** (24 timestep/b
     dart run build_runner build --delete-conflicting-outputs
     ```
 4.  **Konfigurasi API Endpoint:**
-    Sesuaikan variabel baseUrl pada file `lib/core/constants/network_constants.dart` (atau file konstanta terkait) agar mengarah ke endpoint API lokal atau staging Anda.
-5.  **Jalankan Aplikasi:**
+    `baseUrl` ada di `lib/core/constants/network_conts.dart` dan bawaannya `https://cemtrack.id/api`. Arahkan sementara ke backend lokal untuk pengujian, lalu **kembalikan sebelum commit/deploy**.
+5.  **Terjemahan:** setelah mengubah `lib/l10n/app_id.arb` / `app_en.arb`, jalankan `flutter gen-l10n`.
+6.  **Jalankan Aplikasi:**
     ```bash
     flutter run
     ```
@@ -202,9 +209,9 @@ Untuk memastikan konsistensi kode di masa mendatang, silakan ikuti petunjuk beri
         ├── bloc/
         └── screens/
     ```
-2.  **Daftarkan di Dependency Injection ([injections.dart](file:///c:/Work/Freelance/smart_emission_tracker/lib/injections.dart))**:
+2.  **Daftarkan di Dependency Injection ([injections.dart](lib/injections.dart))**:
     - Daftarkan Data Source, Repository, Use Case, dan BLoC baru di dalam fungsi `init()`.
-3.  **Daftarkan Rute Navigasi ([routes.dart](file:///c:/Work/Freelance/smart_emission_tracker/lib/routes.dart))**:
+3.  **Daftarkan Rute Navigasi ([routes.dart](lib/routes.dart))**:
     - Tambahkan konstanta rute baru di kelas `Routes`.
     - Buat entitas `GoRoute` baru di dalam list rute, bungkus screen dengan `BlocProvider` agar lifecycle state terkelola dengan baik.
 4.  **Gunakan Komentar DartDoc**:
