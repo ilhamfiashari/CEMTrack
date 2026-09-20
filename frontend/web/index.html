@@ -103,8 +103,16 @@
       close.style.cssText = 'position:absolute;margin:-14px 0 0 142px;border:0;background:transparent;font-size:28px;line-height:1;color:#5f6368;cursor:pointer';
       const button = document.createElement('div');
       button.style.cssText = 'display:flex;justify-content:center;min-height:44px';
+      // Overlay dibuka dari pointerup tombol Flutter. Browser lalu membuat
+      // "click" susulan pada titik sentuh yang sama; karena overlay sudah
+      // ada, klik itu jatuh ke latar dan langsung menutupnya (di Chrome
+      // Android tampak seperti tombol tidak bereaksi). Latar baru boleh
+      // menutup overlay setelah jeda singkat.
+      const closableAfter = Date.now() + 600;
       close.onclick = function () { overlay.remove(); };
-      overlay.onclick = function (event) { if (event.target === overlay) overlay.remove(); };
+      overlay.onclick = function (event) {
+        if (event.target === overlay && Date.now() > closableAfter) overlay.remove();
+      };
       panel.append(close, title, description, button);
       overlay.append(panel);
       document.body.append(overlay);
