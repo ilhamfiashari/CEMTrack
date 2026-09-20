@@ -2742,4 +2742,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get mfaGoogleNoToken => 'Google tidak mengembalikan token verifikasi.';
+
+  @override
+  String get historyExportPdf => 'Export PDF';
+
+  @override
+  String get historyExportSuccess => 'PDF riwayat perjalanan sedang diunduh.';
+
+  @override
+  String get historyExportFailed => 'Gagal mengekspor PDF. Silakan coba lagi.';
 }

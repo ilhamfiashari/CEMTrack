@@ -5144,6 +5144,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Google tidak mengembalikan token verifikasi.'**
   String get mfaGoogleNoToken;
+
+  /// No description provided for @historyExportPdf.
+  ///
+  /// In id, this message translates to:
+  /// **'Export PDF'**
+  String get historyExportPdf;
+
+  /// No description provided for @historyExportSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'PDF riwayat perjalanan sedang diunduh.'**
+  String get historyExportSuccess;
+
+  /// No description provided for @historyExportFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengekspor PDF. Silakan coba lagi.'**
+  String get historyExportFailed;
 }
 
 class _AppLocalizationsDelegate

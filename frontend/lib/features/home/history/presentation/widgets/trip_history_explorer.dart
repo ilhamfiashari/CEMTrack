@@ -3,6 +3,7 @@ import '../../../../trip_detail/presentation/trip_detail_dialog.dart';
 import '../../domain/entities/history_recap_entity.dart';
 import '../../domain/entities/trip_history_entity.dart';
 import '../../domain/usecases/get_trip_list_usecase.dart';
+import '../trip_history_export.dart';
 
 /// Pencarian/filter/daftar riwayat perjalanan bergaya kartu - versi mobile
 /// dari isi [DesktopHistoryDashboard] (search box, filter tanggal/kendaraan/
@@ -36,6 +37,7 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
 
   TripHistoryPageEntity _pageData = TripHistoryPageEntity.empty;
   bool _isLoading = true;
+  bool _isExporting = false;
   String? _errorMessage;
 
   @override
@@ -110,6 +112,25 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
     if (picked != null) _applyFilters(dateRange: picked, dateChanged: true);
   }
 
+  Future<void> _export() async {
+    setState(() => _isExporting = true);
+    final vehicleLabel = _vehicleId == null
+        ? null
+        : widget.vehicles
+            .where((v) => v.id == _vehicleId)
+            .firstOrNull
+            ?.vehicleName;
+    await TripHistoryExport.run(
+      context,
+      newestFirst: _newestFirst,
+      vehicleId: _vehicleId,
+      vehicleLabel: vehicleLabel,
+      dateRange: _dateRange,
+      query: _query,
+    );
+    if (mounted) setState(() => _isExporting = false);
+  }
+
   /// Dipanggil dari luar (mis. RefreshIndicator tab Riwayat) supaya daftar
   /// ikut segar tanpa widget ini perlu tahu soal HistoryBloc induknya.
   Future<void> refresh() => _fetch();
@@ -120,43 +141,47 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              _FilterChip(
-                icon: Icons.calendar_today_outlined,
-                label: _dateRange == null
-                    ? l10n.historyAllPeriods
-                    : '${DateFormat('d MMM').format(_dateRange!.start)} - '
-                        '${DateFormat('d MMM yyyy').format(_dateRange!.end)}',
-                onTap: _pickDateRange,
-              ),
-              const SizedBox(width: 8),
-              _VehicleFilterChip(
-                vehicleId: _vehicleId,
-                vehicles: widget.vehicles,
-                onChanged: (id) =>
-                    _applyFilters(vehicleId: id, vehicleChanged: true),
-              ),
-              const SizedBox(width: 8),
-              _FilterChip(
-                icon: _newestFirst
-                    ? Icons.arrow_downward_rounded
-                    : Icons.arrow_upward_rounded,
-                label: _newestFirst
-                    ? l10n.historySortNewest
-                    : l10n.historySortOldest,
-                onTap: () {
-                  setState(() {
-                    _newestFirst = !_newestFirst;
-                    _page = 1;
-                  });
-                  _fetch();
-                },
-              ),
-            ],
-          ),
+        // Wrap (bukan geser horizontal): semua chip, termasuk Export PDF, selalu
+        // terlihat dan turun ke baris berikutnya di layar sempit.
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _FilterChip(
+              icon: Icons.calendar_today_outlined,
+              label: _dateRange == null
+                  ? l10n.historyAllPeriods
+                  : '${DateFormat('d MMM').format(_dateRange!.start)} - '
+                      '${DateFormat('d MMM yyyy').format(_dateRange!.end)}',
+              onTap: _pickDateRange,
+            ),
+            _VehicleFilterChip(
+              vehicleId: _vehicleId,
+              vehicles: widget.vehicles,
+              onChanged: (id) =>
+                  _applyFilters(vehicleId: id, vehicleChanged: true),
+            ),
+            _FilterChip(
+              icon: _newestFirst
+                  ? Icons.arrow_downward_rounded
+                  : Icons.arrow_upward_rounded,
+              label: _newestFirst
+                  ? l10n.historySortNewest
+                  : l10n.historySortOldest,
+              onTap: () {
+                setState(() {
+                  _newestFirst = !_newestFirst;
+                  _page = 1;
+                });
+                _fetch();
+              },
+            ),
+            _FilterChip(
+              icon: Icons.download_rounded,
+              label: l10n.historyExportPdf,
+              onTap: _isExporting || _pageData.total == 0 ? null : _export,
+            ),
+          ],
         ),
         const SizedBox(height: 14),
         _TotalsRow(l10n: l10n, totals: _pageData.totals),
@@ -369,12 +394,11 @@ class _TripTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: Text(
                       '${trip.startLocationName ?? '-'} → ${trip.endLocationName ?? '-'}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 15,

@@ -1078,5 +1078,9 @@
   "mfaPasskeyOptionsInvalid": "Invalid passkey options.",
   "mfaPasskeyRegistered": "Passkey registered successfully.",
   "mfaGoogleConfirmFirst": "Choose and confirm your Google account first.",
-  "mfaGoogleNoToken": "Google did not return a verification token."
+  "mfaGoogleNoToken": "Google did not return a verification token.",
+
+  "historyExportPdf": "Export PDF",
+  "historyExportSuccess": "Trip history PDF is being downloaded.",
+  "historyExportFailed": "Failed to export PDF. Please try again."
 }

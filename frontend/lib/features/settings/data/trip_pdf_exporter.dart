@@ -15,11 +15,27 @@ import '../../home/history/domain/usecases/get_trip_list_usecase.dart';
 /// supaya tidak menarik data tanpa batas kalau riwayat pengguna sangat
 /// panjang).
 class TripPdfExporter {
-  static Future<bool> export() async {
-    final page = await _fetchAllTrips();
+  /// Tanpa argumen: seluruh riwayat, terbaru dulu (menu Pengaturan). Dari layar
+  /// Riwayat Perjalanan, teruskan filter yang sedang aktif supaya PDF-nya sama
+  /// dengan daftar yang dilihat pengguna; [filterSummary] dicetak di kepala PDF.
+  static Future<bool> export({
+    String sort = 'desc',
+    String? vehicleId,
+    String? startDate,
+    String? endDate,
+    String? query,
+    String? filterSummary,
+  }) async {
+    final page = await _fetchAllTrips(
+      sort: sort,
+      vehicleId: vehicleId,
+      startDate: startDate,
+      endDate: endDate,
+      query: query,
+    );
     if (page == null) return false;
 
-    final document = _buildDocument(page);
+    final document = _buildDocument(page, filterSummary);
     // sharePdf mengunduh file di web (anchor `download`) dan membuka lembar
     // bagikan di aplikasi native. layoutPdf hanya membuka dialog cetak yang
     // di browser HP mudah diblokir sehingga tombol terlihat tidak bereaksi.
@@ -29,7 +45,13 @@ class TripPdfExporter {
     );
   }
 
-  static Future<TripHistoryPageEntity?> _fetchAllTrips() async {
+  static Future<TripHistoryPageEntity?> _fetchAllTrips({
+    required String sort,
+    String? vehicleId,
+    String? startDate,
+    String? endDate,
+    String? query,
+  }) async {
     final items = <TripHistoryItemEntity>[];
     var totals = const TripHistoryTotalsEntity();
     var page = 1;
@@ -37,7 +59,15 @@ class TripPdfExporter {
 
     do {
       final result = await sl<GetTripListUseCase>().call(
-        GetTripListParams(page: page, perPage: 50, sort: 'desc'),
+        GetTripListParams(
+          page: page,
+          perPage: 50,
+          sort: sort,
+          vehicleId: vehicleId,
+          startDate: startDate,
+          endDate: endDate,
+          query: query,
+        ),
       );
 
       TripHistoryPageEntity? fetched;
@@ -60,7 +90,8 @@ class TripPdfExporter {
     );
   }
 
-  static pw.Document _buildDocument(TripHistoryPageEntity page) {
+  static pw.Document _buildDocument(
+      TripHistoryPageEntity page, String? filterSummary) {
     final document = pw.Document();
     final generatedAt = DateFormat('d MMMM yyyy, HH:mm').format(DateTime.now());
     final dateFormat = DateFormat('d MMM yyyy HH:mm');
@@ -79,6 +110,10 @@ class TripPdfExporter {
             pw.Text('Dibuat pada $generatedAt',
                 style:
                     const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
+            if (filterSummary != null && filterSummary.isNotEmpty)
+              pw.Text('Filter: $filterSummary',
+                  style: const pw.TextStyle(
+                      fontSize: 9, color: PdfColors.grey700)),
             pw.SizedBox(height: 12),
           ],
         ),

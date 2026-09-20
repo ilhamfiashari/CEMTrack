@@ -2738,4 +2738,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mfaGoogleNoToken => 'Google did not return a verification token.';
+
+  @override
+  String get historyExportPdf => 'Export PDF';
+
+  @override
+  String get historyExportSuccess => 'Trip history PDF is being downloaded.';
+
+  @override
+  String get historyExportFailed => 'Failed to export PDF. Please try again.';
 }

@@ -1,5 +1,6 @@
 import 'package:url_launcher/url_launcher.dart';
 import 'package:smart_emission_tracker/core/widgets/app_header_bar.dart';
+import 'package:smart_emission_tracker/core/utils/pagination_items.dart';
 import 'package:smart_emission_tracker/core/widgets/mini_stat_card.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
 import 'package:smart_emission_tracker/features/eco_tips/presentation/widgets/eco_tip_carousel.dart';
@@ -12,6 +13,7 @@ import 'package:smart_emission_tracker/features/trip_detail/presentation/widgets
 import 'package:smart_emission_tracker/imports.dart';
 
 import '../../../../trip_detail/presentation/trip_detail_dialog.dart';
+import '../trip_history_export.dart';
 
 /// Riwayat desktop. Daftar perjalanan, paginasi, filter tanggal/kendaraan,
 /// pencarian, dan urutan SEMUANYA menyaring lewat [GetTripListUseCase] di
@@ -51,6 +53,7 @@ class _DesktopHistoryDashboardState extends State<DesktopHistoryDashboard> {
 
   TripHistoryPageEntity _pageData = TripHistoryPageEntity.empty;
   bool _isLoadingTrips = true;
+  bool _isExporting = false;
   String? _errorMessage;
 
   @override
@@ -123,6 +126,23 @@ class _DesktopHistoryDashboardState extends State<DesktopHistoryDashboard> {
     }
   }
 
+  Future<void> _export() async {
+    setState(() => _isExporting = true);
+    final vehicles = widget.recap?.vehicles ?? const <VehicleRecapEntity>[];
+    final vehicleLabel = _vehicleId == null
+        ? null
+        : vehicles.where((v) => v.id == _vehicleId).firstOrNull?.vehicleName;
+    await TripHistoryExport.run(
+      context,
+      newestFirst: _newestFirst,
+      vehicleId: _vehicleId,
+      vehicleLabel: vehicleLabel,
+      dateRange: _dateRange,
+      query: _query,
+    );
+    if (mounted) setState(() => _isExporting = false);
+  }
+
   TripHistoryItemEntity? get _selectedTrip {
     final items = _pageData.items;
     if (items.isEmpty) return null;
@@ -177,6 +197,8 @@ class _DesktopHistoryDashboardState extends State<DesktopHistoryDashboard> {
                     errorMessage: _errorMessage,
                     selectedId: selected?.id,
                     newestFirst: _newestFirst,
+                    isExporting: _isExporting,
+                    onExport: _export,
                     onSortChanged: () {
                       setState(() => _newestFirst = !_newestFirst);
                       _fetch();
@@ -454,6 +476,8 @@ class _TripList extends StatelessWidget {
   final String? errorMessage;
   final int? selectedId;
   final bool newestFirst;
+  final bool isExporting;
+  final VoidCallback onExport;
   final VoidCallback onSortChanged;
   final ValueChanged<int> onPageChanged;
   final ValueChanged<TripHistoryItemEntity> onSelected;
@@ -463,6 +487,8 @@ class _TripList extends StatelessWidget {
     required this.errorMessage,
     required this.selectedId,
     required this.newestFirst,
+    required this.isExporting,
+    required this.onExport,
     required this.onSortChanged,
     required this.onPageChanged,
     required this.onSelected,
@@ -490,12 +516,31 @@ class _TripList extends StatelessWidget {
                 Text(l10n.historyListTitle, style: _sectionTitle()),
                 Text(l10n.historyListSubtitle, style: _muted(13))
               ])),
-          TextButton.icon(
-              onPressed: onSortChanged,
-              icon: const Icon(Icons.swap_vert_rounded, size: 17),
-              label: Text(newestFirst
-                  ? l10n.historySortNewest
-                  : l10n.historySortOldest)),
+          // Wrap: di kolom sempit tombol turun ke baris berikutnya, bukan
+          // menyempitkan judul atau overflow.
+          Flexible(
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                TextButton.icon(
+                    onPressed: isExporting || page.total == 0 ? null : onExport,
+                    icon: isExporting
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.download_rounded, size: 17),
+                    label: Text(l10n.historyExportPdf)),
+                TextButton.icon(
+                    onPressed: onSortChanged,
+                    icon: const Icon(Icons.swap_vert_rounded, size: 17),
+                    label: Text(newestFirst
+                        ? l10n.historySortNewest
+                        : l10n.historySortOldest)),
+              ],
+            ),
+          ),
         ]),
         const SizedBox(height: 14),
         if (isLoading && page.items.isEmpty)
@@ -538,17 +583,70 @@ class _TripList extends StatelessWidget {
 }
 
 class _TripRow extends StatelessWidget {
+  /// Di bawah lebar ini baris disusun dua tingkat (info di atas, kendaraan dan
+  /// aksi di bawah) - lebar kolom daftar ikut menyempit saat panel detail
+  /// tampil berdampingan, dan susunan satu baris membuat teks meluap.
+  static const double _wideMinWidth = 760;
+
   final TripHistoryItemEntity trip;
   final bool selected;
   final VoidCallback onTap;
   const _TripRow(
       {required this.trip, required this.selected, required this.onTap});
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final timeRange = trip.startTime != null && trip.endTime != null
         ? '${DateFormat('HH:mm').format(trip.startTime!)} - ${DateFormat('HH:mm').format(trip.endTime!)}'
         : null;
+
+    final dateTile = _DateTile(
+        label: trip.startTime != null
+            ? DateFormat('d MMM yyyy').format(trip.startTime!)
+            : '-');
+
+    // Judul rute boleh membungkus (alamat panjang tidak lagi dipotong "...").
+    final info =
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(_routeOf(l10n, trip), style: _body(14, weight: FontWeight.w700)),
+      const SizedBox(height: 7),
+      Wrap(spacing: 14, runSpacing: 4, children: [
+        if (timeRange != null)
+          _Inline(icon: Icons.access_time_rounded, text: timeRange),
+        _Inline(
+            icon: Icons.route_rounded,
+            text: '${trip.distanceKm.toStringAsFixed(1)} km'),
+        _Inline(
+            icon: Icons.timer_outlined,
+            text: _duration(l10n, trip.durationMinutes)),
+        _Inline(
+            icon: Icons.speed_rounded,
+            text: '${trip.avgSpeedKmh.toStringAsFixed(0)} km/jam'),
+      ]),
+    ]);
+
+    final vehicle = Wrap(spacing: 14, runSpacing: 6, children: [
+      _Inline(
+          icon: Icons.directions_car_filled_rounded,
+          text: trip.vehicleName ?? l10n.adminVehicleLabel),
+      _Inline(
+          icon: Icons.eco_rounded,
+          text: _mass(trip.totalEmissionGram),
+          color: colorSuccess),
+    ]);
+
+    final actions = Row(mainAxisSize: MainAxisSize.min, children: [
+      const _StatusPill(),
+      const SizedBox(width: 5),
+      IconButton(
+        tooltip: l10n.historyViewDetailTooltip,
+        icon: const Icon(Icons.visibility_outlined,
+            color: kPrimaryColor, size: 20),
+        onPressed: () => TripDetailDialog.show(context, tripId: trip.id),
+      ),
+      const Icon(Icons.chevron_right_rounded, color: kPrimaryColor),
+    ]);
 
     return InkWell(
       onTap: onTap,
@@ -563,65 +661,37 @@ class _TripRow extends StatelessWidget {
                 color:
                     selected ? kPrimaryColor.withAlpha(130) : _borderColor()),
             borderRadius: BorderRadius.circular(11)),
-        child: Row(children: [
-          _DateTile(
-              label: trip.startTime != null
-                  ? DateFormat('d MMM yyyy').format(trip.startTime!)
-                  : '-'),
-          const SizedBox(width: 12),
-          Expanded(
-              flex: 4,
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(_routeOf(l10n, trip),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _body(14, weight: FontWeight.w700)),
-                    const SizedBox(height: 7),
-                    Wrap(spacing: 14, runSpacing: 4, children: [
-                      if (timeRange != null)
-                        _Inline(
-                            icon: Icons.access_time_rounded, text: timeRange),
-                      _Inline(
-                          icon: Icons.route_rounded,
-                          text: '${trip.distanceKm.toStringAsFixed(1)} km'),
-                      _Inline(
-                          icon: Icons.timer_outlined,
-                          text: _duration(l10n, trip.durationMinutes)),
-                      _Inline(
-                          icon: Icons.speed_rounded,
-                          text:
-                              '${trip.avgSpeedKmh.toStringAsFixed(0)} km/jam'),
-                    ]),
-                  ])),
-          Container(width: 1, height: 48, color: _borderColor()),
-          const SizedBox(width: 14),
-          Expanded(
-              flex: 2,
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _Inline(
-                        icon: Icons.directions_car_filled_rounded,
-                        text: trip.vehicleName ?? l10n.adminVehicleLabel),
-                    const SizedBox(height: 6),
-                    _Inline(
-                        icon: Icons.eco_rounded,
-                        text: _mass(trip.totalEmissionGram),
-                        color: colorSuccess),
-                  ])),
-          const SizedBox(width: 8),
-          const _StatusPill(),
-          const SizedBox(width: 5),
-          IconButton(
-            tooltip: l10n.historyViewDetailTooltip,
-            icon: const Icon(Icons.visibility_outlined,
-                color: kPrimaryColor, size: 20),
-            onPressed: () => TripDetailDialog.show(context, tripId: trip.id),
-          ),
-          const Icon(Icons.chevron_right_rounded, color: kPrimaryColor),
-        ]),
+        child: LayoutBuilder(builder: (context, constraints) {
+          if (constraints.maxWidth >= _wideMinWidth) {
+            return Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  dateTile,
+                  const SizedBox(width: 12),
+                  Expanded(flex: 4, child: info),
+                  Container(width: 1, height: 48, color: _borderColor()),
+                  const SizedBox(width: 14),
+                  Expanded(flex: 2, child: vehicle),
+                  const SizedBox(width: 8),
+                  actions,
+                ]);
+          }
+          return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  dateTile,
+                  const SizedBox(width: 12),
+                  Expanded(child: info),
+                ]),
+                const SizedBox(height: 10),
+                Row(children: [
+                  Expanded(child: vehicle),
+                  const SizedBox(width: 8),
+                  actions,
+                ]),
+              ]);
+        }),
       ),
     );
   }
@@ -993,11 +1063,12 @@ class _Inline extends StatelessWidget {
       Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, color: color ?? kPrimaryColor, size: 14),
         const SizedBox(width: 5),
-        Text(text,
-            style: TextStyle(
-                color: color ?? _mutedColor(),
-                fontSize: 12,
-                fontWeight: FontWeight.w600))
+        Flexible(
+            child: Text(text,
+                style: TextStyle(
+                    color: color ?? _mutedColor(),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600)))
       ]);
 }
 
@@ -1024,32 +1095,49 @@ class _Pager extends StatelessWidget {
   final ValueChanged<int> onChanged;
   const _Pager(
       {required this.page, required this.pageCount, required this.onChanged});
+
+  Widget _pageButton(int index) => FilledButton(
+      onPressed: () => onChanged(index),
+      style: FilledButton.styleFrom(
+          minimumSize: const Size(34, 34),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          backgroundColor:
+              index == page ? kPrimaryColor : DashboardColors.cardBackground,
+          foregroundColor: index == page ? Colors.white : _textColor()),
+      child: Text('${index + 1}'));
+
   @override
-  Widget build(BuildContext context) => Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-        IconButton(
-            onPressed: page == 0 ? null : () => onChanged(page - 1),
-            icon: const Icon(Icons.chevron_left_rounded)),
-        ...List.generate(
-            pageCount,
-            (index) => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: FilledButton(
-                    onPressed: () => onChanged(index),
-                    style: FilledButton.styleFrom(
-                        minimumSize: const Size(32, 32),
-                        padding: EdgeInsets.zero,
-                        backgroundColor: index == page
-                            ? kPrimaryColor
-                            : DashboardColors.cardBackground,
-                        foregroundColor:
-                            index == page ? Colors.white : _textColor()),
-                    child: Text('${index + 1}')))),
-        IconButton(
-            onPressed: page >= pageCount - 1 ? null : () => onChanged(page + 1),
-            icon: const Icon(Icons.chevron_right_rounded))
-      ]));
+  Widget build(BuildContext context) {
+    // Daftar ringkas (1 2 3 4 5 ... 27) supaya tidak melebar keluar kartu
+    // walau halamannya puluhan; Wrap menjaga tetap muat di kolom sempit.
+    final items = paginationItems(current: page + 1, total: pageCount);
+    return Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Wrap(
+            alignment: WrapAlignment.end,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 4,
+            runSpacing: 6,
+            children: [
+              IconButton(
+                  tooltip:
+                      MaterialLocalizations.of(context).previousPageTooltip,
+                  onPressed: page == 0 ? null : () => onChanged(page - 1),
+                  icon: const Icon(Icons.chevron_left_rounded)),
+              for (final item in items)
+                if (item == null)
+                  Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Text('…', style: _muted(15)))
+                else
+                  _pageButton(item - 1),
+              IconButton(
+                  tooltip: MaterialLocalizations.of(context).nextPageTooltip,
+                  onPressed:
+                      page >= pageCount - 1 ? null : () => onChanged(page + 1),
+                  icon: const Icon(Icons.chevron_right_rounded))
+            ]));
+  }
 }
 
 /// Tabel ringkas "Riwayat Perjalanan Terbaru" di bawah daftar utama -
@@ -1118,46 +1206,44 @@ class _RecentTripsTable extends StatelessWidget {
                 decoration: BoxDecoration(
                   border: Border(bottom: BorderSide(color: _borderColor())),
                 ),
-                child: Row(children: [
-                  SizedBox(
-                      width: 28, child: Text('${i + 1}', style: _body(12))),
-                  Expanded(
-                      flex: 2,
-                      child: Text(
-                          trips[i].startTime != null
-                              ? DateFormat('d MMM yyyy')
-                                  .format(trips[i].startTime!)
-                              : '-',
-                          style: _body(12))),
-                  Expanded(
-                      flex: 4,
-                      child: Text(_routeOf(l10n, trips[i]),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: _body(12))),
-                  Expanded(
-                      child: Text(
-                          '${trips[i].distanceKm.toStringAsFixed(1)} km',
-                          style: _body(12))),
-                  Expanded(
-                      child: Text(_duration(l10n, trips[i].durationMinutes),
-                          style: _body(12))),
-                  Expanded(
-                      child: Text(_mass(trips[i].totalEmissionGram),
-                          style: _body(12))),
-                  Expanded(
-                      flex: 2,
-                      child: Text(trips[i].vehicleName ?? '-',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: _body(12))),
-                  Expanded(
-                      child: Text(l10n.historyStatusDone,
-                          style: const TextStyle(
-                              color: colorSuccess,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700))),
-                ]),
+                child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                          width: 28, child: Text('${i + 1}', style: _body(12))),
+                      Expanded(
+                          flex: 2,
+                          child: Text(
+                              trips[i].startTime != null
+                                  ? DateFormat('d MMM yyyy')
+                                      .format(trips[i].startTime!)
+                                  : '-',
+                              style: _body(12))),
+                      Expanded(
+                          flex: 4,
+                          child:
+                              Text(_routeOf(l10n, trips[i]), style: _body(12))),
+                      Expanded(
+                          child: Text(
+                              '${trips[i].distanceKm.toStringAsFixed(1)} km',
+                              style: _body(12))),
+                      Expanded(
+                          child: Text(_duration(l10n, trips[i].durationMinutes),
+                              style: _body(12))),
+                      Expanded(
+                          child: Text(_mass(trips[i].totalEmissionGram),
+                              style: _body(12))),
+                      Expanded(
+                          flex: 2,
+                          child: Text(trips[i].vehicleName ?? '-',
+                              style: _body(12))),
+                      Expanded(
+                          child: Text(l10n.historyStatusDone,
+                              style: const TextStyle(
+                                  color: colorSuccess,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700))),
+                    ]),
               ),
           ],
         ],
