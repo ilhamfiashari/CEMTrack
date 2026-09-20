@@ -15,6 +15,20 @@ VPS_HOST="root@103.247.10.78"
 echo "==> flutter build web --release"
 flutter build web --release
 
+# Cache registrant plugin web di .dart_tool bisa diam-diam usang (pernah tidak
+# memuat plugin printing, sehingga Export PDF gagal dengan MissingPluginException
+# di semua browser). Pastikan jumlah plugin terdaftar sama dengan yang dikenali
+# Flutter; kalau beda, hapus folder cache build web-nya lalu build ulang.
+REGISTRANT=$(ls -t .dart_tool/flutter_build/*/web_plugin_registrant.dart 2>/dev/null | head -1)
+EXPECTED=$(python3 -c "import json; print(len(json.load(open('.flutter-plugins-dependencies'))['plugins'].get('web', [])))")
+ACTUAL=$(grep -c 'registerWith' "$REGISTRANT" 2>/dev/null || echo 0)
+if [ "$EXPECTED" != "$ACTUAL" ]; then
+  echo "!! Registrant plugin web usang: terdaftar $ACTUAL dari $EXPECTED plugin ($REGISTRANT)."
+  echo "!! Hapus folder $(dirname "$REGISTRANT") lalu jalankan ulang skrip ini."
+  exit 1
+fi
+echo "==> Plugin web terdaftar: $ACTUAL/$EXPECTED"
+
 echo "==> Mengirim build ke VPS dan memasangnya..."
 # ServerAlive* - kalau koneksi macet di tengah upload (pernah terjadi saat
 # jaringan lokal tidak stabil), SSH akan menyerah dalam ~30 detik alih-alih

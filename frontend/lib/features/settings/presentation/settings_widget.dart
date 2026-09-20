@@ -92,7 +92,13 @@ class _SettingsWidgetState extends State<SettingsWidget> {
 
   Future<void> _exportPdf() async {
     setState(() => _isExporting = true);
-    final success = await TripPdfExporter.export();
+    var success = false;
+    try {
+      success = await TripPdfExporter.export();
+    } catch (error, stackTrace) {
+      // Tanpa ini, exception membuat tombol tersangkut "mengekspor" tanpa pesan.
+      debugPrint('Ekspor riwayat perjalanan gagal: $error\n$stackTrace');
+    }
     if (!mounted) return;
     setState(() => _isExporting = false);
     CommonUtils.showSnackbar(

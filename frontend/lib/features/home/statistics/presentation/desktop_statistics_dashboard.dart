@@ -599,7 +599,9 @@ class _SummaryTableState extends State<_SummaryTable> {
         vehicles: _filteredVehicles,
         periodLabel: widget.periodLabel,
       );
-    } catch (_) {
+    } catch (error, stackTrace) {
+      // Catat penyebab aslinya; pesan ke pengguna sengaja generik.
+      debugPrint('Ekspor PDF statistik gagal: $error\n$stackTrace');
       exported = false;
     } finally {
       if (mounted) {

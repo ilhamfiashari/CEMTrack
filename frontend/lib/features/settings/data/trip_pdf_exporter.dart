@@ -20,11 +20,13 @@ class TripPdfExporter {
     if (page == null) return false;
 
     final document = _buildDocument(page);
-    await Printing.layoutPdf(
-      onLayout: (_) => document.save(),
-      name: 'riwayat-perjalanan-cemtrack.pdf',
+    // sharePdf mengunduh file di web (anchor `download`) dan membuka lembar
+    // bagikan di aplikasi native. layoutPdf hanya membuka dialog cetak yang
+    // di browser HP mudah diblokir sehingga tombol terlihat tidak bereaksi.
+    return Printing.sharePdf(
+      bytes: await document.save(),
+      filename: 'riwayat-perjalanan-cemtrack.pdf',
     );
-    return true;
   }
 
   static Future<TripHistoryPageEntity?> _fetchAllTrips() async {
