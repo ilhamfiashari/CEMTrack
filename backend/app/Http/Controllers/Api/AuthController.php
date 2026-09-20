@@ -14,6 +14,7 @@ use App\Support\PhotoUpload;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -240,6 +241,31 @@ class AuthController extends Controller
     {
         $authType = $request->input('auth_type', 'normal');
 
+        // Google Identity Services mode redirect tidak boleh mengirim ID
+        // token kembali melalui URL. Endpoint googleRedirect() menyimpan
+        // respons login pada cache selama dua menit, lalu aplikasi web hanya
+        // mengirim kode acak satu-kali-pakai ini ke endpoint login biasa.
+        // Dengan begitu AuthBloc tetap memakai alur login yang sama tanpa
+        // membocorkan kredensial Google ke history/referrer browser.
+        $redirectCode = $request->string('id_token')->toString();
+        if ($authType === 'google' && Str::startsWith($redirectCode, 'redirect.')) {
+            $redirectResult = Cache::pull(
+                'google-login-redirect:'.Str::after($redirectCode, 'redirect.'),
+            );
+
+            if (! is_array($redirectResult)
+                || ! isset($redirectResult['status'], $redirectResult['body'])) {
+                return response()->json([
+                    'message' => 'Sesi login Google sudah tidak berlaku. Silakan coba lagi.',
+                ], 401);
+            }
+
+            return response()->json(
+                $redirectResult['body'],
+                (int) $redirectResult['status'],
+            );
+        }
+
         if (! in_array($authType, ['normal', 'google'], true)) {
             return response()->json([
                 'message' => 'Tipe autentikasi tidak didukung.',
@@ -392,6 +418,48 @@ class AuthController extends Controller
         }
 
         return $this->completeLogin($user, $request);
+    }
+
+    /**
+     * Callback Google Identity Services untuk browser web.
+     *
+     * Mode redirect dipilih alih-alih popup/FedCM supaya Chrome mobile,
+     * Safari iOS, Edge, dan Firefox tidak bergantung pada status focus
+     * dokumen saat Google menutup dialog akun. CSRF token mengikuti pola
+     * double-submit cookie yang diwajibkan GIS.
+     */
+    public function googleRedirect(Request $request)
+    {
+        $csrfToken = $request->input('g_csrf_token');
+        $csrfCookie = $request->cookie('g_csrf_token');
+
+        if (! is_string($csrfToken)
+            || ! is_string($csrfCookie)
+            || ! hash_equals($csrfCookie, $csrfToken)) {
+            return response()->json([
+                'message' => 'Permintaan login Google tidak valid.',
+            ], 400);
+        }
+
+        $request->merge([
+            'auth_type' => 'google',
+            'id_token' => $request->input('credential'),
+        ]);
+
+        $response = $this->login($request);
+        $code = Str::random(64);
+
+        // Kode sengaja pendek umur dan Cache::pull() di login() menjamin
+        // kode tidak dapat dipakai ulang. Status 202 (MFA/passkey) juga
+        // dipertahankan agar aplikasi meneruskan verifikasi faktor kedua.
+        Cache::put('google-login-redirect:'.$code, [
+            'status' => $response->getStatusCode(),
+            'body' => $response->getData(true),
+        ], now()->addMinutes(2));
+
+        return redirect()->to(
+            'https://cemtrack.id/login?google_redirect_code='.rawurlencode($code),
+        );
     }
 
     /**

@@ -53,6 +53,40 @@
     <h1>CEMTrack (Carbon Emission Tracking Application)</h1>
     <p>CEMTrack membantu Anda memantau perjalanan dan mengukur emisi kendaraan secara real-time untuk mendukung transportasi yang lebih ramah lingkungan.</p>
   </noscript>
+  <!--
+    Google Identity Services dalam redirect mode. Popup/FedCM mode sebelumnya
+    gagal di sejumlah Chrome mobile dengan "document is not focused". Callback
+    ini tetap same-origin dan backend hanya mengembalikan kode satu kali pakai.
+  -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+    window.cemtrackRenderGoogleRedirectButton = function (elementId, signUp) {
+      const render = function () {
+        const container = document.getElementById(elementId);
+        if (!container) return;
+        if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+          window.setTimeout(render, 50);
+          return;
+        }
+
+        window.google.accounts.id.initialize({
+          client_id: '417808207068-9jtpmah2s1bsfvpf8fb6t9dq0cd2t52p.apps.googleusercontent.com',
+          ux_mode: 'redirect',
+          login_uri: 'https://cemtrack.id/api/google/redirect',
+          itp_support: true,
+          cancel_on_tap_outside: false
+        });
+        window.google.accounts.id.renderButton(container, {
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          text: signUp ? 'signup_with' : 'signin_with',
+          shape: 'pill'
+        });
+      };
+      render();
+    };
+  </script>
   <script src="passkey.js"></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>

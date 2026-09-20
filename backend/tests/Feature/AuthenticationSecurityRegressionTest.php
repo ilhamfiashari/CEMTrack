@@ -80,6 +80,33 @@ class AuthenticationSecurityRegressionTest extends TestCase
         ]);
     }
 
+    public function test_google_redirect_uses_a_one_time_code_without_exposing_the_id_token(): void
+    {
+        $this->mockVerifiedGoogleToken('redirect@example.com', 'google-redirect-subject');
+
+        $response = $this->withUnencryptedCookie('g_csrf_token', 'csrf-value')
+            ->post('/api/google/redirect', [
+                'g_csrf_token' => 'csrf-value',
+                'credential' => 'valid-google-token',
+            ]);
+
+        $response->assertRedirect();
+        $code = (string) parse_url($response->headers->get('Location'), PHP_URL_QUERY);
+        parse_str($code, $query);
+        $this->assertArrayHasKey('google_redirect_code', $query);
+        $this->assertStringNotContainsString('valid-google-token', $response->headers->get('Location'));
+
+        $this->postJson('/api/login', [
+            'auth_type' => 'google',
+            'id_token' => 'redirect.'.$query['google_redirect_code'],
+        ])->assertOk()->assertJsonStructure(['access_token', 'user' => ['email']]);
+
+        $this->postJson('/api/login', [
+            'auth_type' => 'google',
+            'id_token' => 'redirect.'.$query['google_redirect_code'],
+        ])->assertStatus(401)->assertJsonMissing(['access_token']);
+    }
+
     public function test_google_login_rejects_inactive_account_without_mutating_binding(): void
     {
         $user = User::factory()->inactive()->create([

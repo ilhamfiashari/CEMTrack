@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:geolocator/geolocator.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -38,47 +36,37 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _showResendVerification = false;
   bool _isCompletingGoogleSignIn = false;
 
-  StreamSubscription<GoogleSignInAuthenticationEvent>? _googleAuthSub;
+  bool _hasConsumedGoogleRedirect = false;
 
   @override
   void initState() {
     super.initState();
 
-    // Di web, tombol Google Sign-In resmi (renderButton) tidak mengembalikan
-    // hasil lewat Future seperti authenticate() di mobile - hasilnya hanya
-    // dikirim lewat stream authenticationEvents ini.
-    if (kIsWeb) {
-      _googleAuthSub = GoogleSignIn.instance.authenticationEvents.listen(
-        (event) {
-          if (event is GoogleSignInAuthenticationEventSignIn) {
-            // Chrome/FedCM dapat mengirim event yang sama lebih dari sekali
-            // (mis. hasil button dan restore sesi). Satu token hanya boleh
-            // mengawali satu request login agar navigasi tidak balapan.
-            if (!_isCompletingGoogleSignIn) {
-              _completeGoogleSignIn(event.user);
-            }
-          }
-        },
-        onError: (Object e) {
-          if (mounted) {
-            CommonUtils.showSnackbar(
-              context: context,
-              content: AppLocalizations.of(context)!
-                  .authGoogleSignInFailed(e.toString()),
-              bgColor: Colors.red,
-            );
-          }
-        },
-      );
-    }
+    if (kIsWeb) _consumeGoogleRedirect();
   }
 
   @override
   void dispose() {
-    _googleAuthSub?.cancel();
     _usernameCtr.dispose();
     _passwordCtr.dispose();
     super.dispose();
+  }
+
+  void _consumeGoogleRedirect() {
+    final code = Uri.base.queryParameters['google_redirect_code'];
+    if (code == null || code.isEmpty || _hasConsumedGoogleRedirect) return;
+    _hasConsumedGoogleRedirect = true;
+
+    // Kode ini bukan token Google maupun token sesi; backend menyimpannya
+    // maksimal dua menit dan menghapusnya setelah satu kali pemakaian.
+    context.read<AuthBloc>().add(
+          AuthEvent.login(
+            email: '',
+            authType: 'google',
+            idToken: 'redirect.$code',
+            provider: 'google',
+          ),
+        );
   }
 
   /// Meminta izin GPS sebelum pengguna melanjutkan.
@@ -108,8 +96,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   /// Trigger alur sign in imperatif - dipakai tombol kustom di mobile.
-  /// Di web, alur ini tidak dipakai sama sekali; tombol Google resminya
-  /// (renderButton) langsung memicu hasil lewat [_googleAuthSub].
+  /// Di web, alur ini tidak dipakai; tombol Google memakai redirect same-origin.
   Future<void> _handleGoogleSignIn() async {
     try {
       final GoogleSignIn googleSignIn = GoogleSignIn.instance;
@@ -142,7 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   /// Menyelesaikan sign in setelah dapat [googleUser], baik dari alur
-  /// imperatif mobile maupun dari event tombol resmi Google di web.
+  /// imperatif pada Android/iOS.
   Future<void> _completeGoogleSignIn(GoogleSignInAccount googleUser) async {
     if (_isCompletingGoogleSignIn) return;
     _isCompletingGoogleSignIn = true;
@@ -806,7 +793,7 @@ class _LoginScreenState extends State<LoginScreen> {
               SizedBox(
                 width: double.infinity,
                 height: 44,
-                child: Center(child: buildGoogleSignInWebButton()),
+                child: Center(child: buildGoogleRedirectWebButton()),
               )
             else
               SizedBox(

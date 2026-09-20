@@ -39,6 +39,10 @@ Route::post('/register', [AuthController::class, 'register'])
     ->middleware('throttle:5,1,register');
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:5,1,login');
+// Callback server-side dari Google Identity Services redirect. Tidak memakai
+// popup sehingga tetap berfungsi pada browser mobile yang membatasi focus.
+Route::post('/google/redirect', [AuthController::class, 'googleRedirect'])
+    ->middleware('throttle:10,1,google-redirect');
 Route::post('/passkeys/login/options', [PasskeyController::class, 'assertionOptions'])
     ->middleware('throttle:10,1,passkey-login');
 Route::post('/passkeys/login/verify', [PasskeyController::class, 'verifyAssertion'])
