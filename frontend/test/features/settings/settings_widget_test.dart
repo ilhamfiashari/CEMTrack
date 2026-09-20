@@ -1,9 +1,11 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
+import 'package:smart_emission_tracker/core/network/dio_client.dart';
 import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
@@ -16,6 +18,21 @@ import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 import '../../helpers/widget_test_helper.dart';
 
 class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
+
+class _StubMfaDioClient extends DioClient {
+  @override
+  Future<dynamic> get({
+    required String endpoint,
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+  }) async =>
+      {
+        'method': 'off',
+        'passkey_count': 0,
+        'has_password': true,
+        'email_hint': 'il**@example.com',
+      };
+}
 
 void main() {
   late MockAuthBloc authBloc;
@@ -139,15 +156,19 @@ void main() {
     expectNoOverflow(tester);
   });
 
-  testWidgets('tap Autentikasi Dua Faktor menampilkan info segera hadir',
-      (tester) async {
+  testWidgets('tap Autentikasi Dua Faktor membuka pilihan MFA', (tester) async {
+    if (sl.isRegistered<DioClient>()) sl.unregister<DioClient>();
+    sl.registerSingleton<DioClient>(_StubMfaDioClient());
+    addTearDown(() {
+      if (sl.isRegistered<DioClient>()) sl.unregister<DioClient>();
+    });
     await pumpSettings(tester, const Size(390, 6000));
 
     await tester.tap(find.text('Autentikasi Dua Faktor'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(
-        find.text('Autentikasi dua faktor akan segera hadir.'), findsOneWidget);
+    expect(find.text('OTP via Email'), findsOneWidget);
+    expect(find.text('Passkey'), findsOneWidget);
   });
 
   testWidgets('tap Keluar Akun memicu AuthEvent.logout', (tester) async {

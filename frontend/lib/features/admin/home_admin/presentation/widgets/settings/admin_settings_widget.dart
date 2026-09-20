@@ -14,7 +14,7 @@ import 'package:smart_emission_tracker/features/admin/question/presentation/bloc
 import 'package:smart_emission_tracker/features/admin/question/questions_screen.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
-import 'package:smart_emission_tracker/features/auth/presentation/passkey/passkey_enrollment_dialog.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/mfa/mfa_settings_dialog.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/update_password/update_password_dialog.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_card.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_item_leading.dart';
@@ -278,7 +278,7 @@ class _AccountSecurityCard extends StatelessWidget {
             ),
           ),
           ListTile(
-            onTap: () => PasskeyEnrollmentDialog.show(context),
+            onTap: () => MfaSettingsDialog.show(context),
             leading: const ProfileItemLeading(
                 icon: Icons.phonelink_lock_outlined, color: kPrimaryColor),
             title: Text(l10n.settings2fa,

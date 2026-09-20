@@ -10,7 +10,7 @@ import '../../auth/presentation/bloc/auth_bloc.dart';
 import '../../auth/presentation/bloc/auth_event.dart';
 import '../../auth/presentation/bloc/auth_state.dart';
 import '../../auth/presentation/update_password/update_password_dialog.dart';
-import '../../auth/presentation/passkey/passkey_enrollment_dialog.dart';
+import '../../auth/presentation/mfa/mfa_settings_dialog.dart';
 import '../../faq/presentation/faq_dialog.dart';
 import '../../home/profile/presentation/widgets/about_dialog_widget.dart';
 import '../../home/profile/presentation/widgets/profile_card.dart';
@@ -359,7 +359,7 @@ class _AccountSecurityCard extends StatelessWidget {
             ),
           ),
           ListTile(
-            onTap: () => PasskeyEnrollmentDialog.show(context),
+            onTap: () => MfaSettingsDialog.show(context),
             leading: const ProfileItemLeading(
                 icon: Icons.phonelink_lock_outlined, color: kPrimaryColor),
             title: Text(l10n.settings2fa,

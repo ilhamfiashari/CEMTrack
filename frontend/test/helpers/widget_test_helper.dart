@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:smart_emission_tracker/core/error/failures.dart';
 import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/core/settings/notification_prefs_cubit.dart';
+import 'package:smart_emission_tracker/core/settings/unit_prefs_cubit.dart';
 import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
 import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 import 'package:smart_emission_tracker/features/eco_tips/domain/entities/eco_tip_entity.dart';
@@ -71,6 +72,11 @@ TestNotificationPrefsCubit registerNotificationPrefsCubit(
   }
   final cubit = TestNotificationPrefsCubit(enabled);
   sl.registerSingleton<NotificationPrefsCubit>(cubit);
+  // Layar Pengaturan (user & admin) juga membaca UnitPrefsCubit dari sl.
+  // Constructor-nya tidak menyentuh secure storage (hanya load() yang
+  // melakukannya), jadi instance polos aman dipakai di widget test.
+  if (sl.isRegistered<UnitPrefsCubit>()) sl.unregister<UnitPrefsCubit>();
+  sl.registerSingleton<UnitPrefsCubit>(UnitPrefsCubit());
   return cubit;
 }
 
@@ -92,6 +98,7 @@ void unregisterNotificationPrefsCubit() {
   if (sl.isRegistered<NotificationPrefsCubit>()) {
     sl.unregister<NotificationPrefsCubit>();
   }
+  if (sl.isRegistered<UnitPrefsCubit>()) sl.unregister<UnitPrefsCubit>();
 }
 
 class _StubEcoTipRepository implements EcoTipRepository {

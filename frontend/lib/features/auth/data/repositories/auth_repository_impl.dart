@@ -9,6 +9,7 @@ import '../../../../core/constants/common_constants.dart';
 import '../../../../core/security/passkey_platform.dart';
 import '../../../../injections.dart';
 import '../../domain/entities/user_entity.dart';
+import '../../presentation/mfa/email_otp_login_dialog.dart';
 import '../../domain/entities/otp_request_result.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
@@ -43,9 +44,25 @@ class AuthRepositoryImpl implements AuthRepository {
       );
 
       // Password/Google identity sudah diverifikasi oleh server. Bila akun
-      // mengaktifkan passkey, token Sanctum baru boleh diterbitkan setelah
-      // assertion WebAuthn ini berhasil.
-      if (response is Map && response['mfa_required'] == true) {
+      // memilih MFA, token Sanctum baru boleh diterbitkan setelah faktor
+      // kedua terpenuhi: kode OTP email, atau assertion WebAuthn (passkey).
+      if (response is Map &&
+          response['mfa_required'] == true &&
+          response['mfa_method'] == 'email_otp') {
+        final mfaToken = response['mfa_token'];
+        if (mfaToken is! String || mfaToken.isEmpty) {
+          return Left(ServerFailure('Sesi verifikasi tidak valid.'));
+        }
+        final verified = await EmailOtpLoginDialog.show(
+          mfaToken: mfaToken,
+          emailHint: response['email_hint'] as String? ?? 'email Anda',
+          resendAfterSeconds: response['resend_after_seconds'] as int? ?? 30,
+        );
+        if (verified == null) {
+          return Left(ServerFailure('Verifikasi dibatalkan.'));
+        }
+        response = verified;
+      } else if (response is Map && response['mfa_required'] == true) {
         if (!PasskeyPlatform.isSupported) {
           return Left(ServerFailure(
             'Akun ini memerlukan passkey. Selesaikan login melalui CEMTrack Web pada browser modern.',
