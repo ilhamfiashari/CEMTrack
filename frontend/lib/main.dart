@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import './core/widgets/copyright_overlay.dart';
 import './imports.dart';
 import 'firebase_options.dart';
 
@@ -120,6 +121,10 @@ class _MyAppState extends State<MyApp> {
                   darkTheme: appTheme(isDark: true),
                   themeMode: themeMode,
                   routerConfig: routes,
+                  // Label "© <tahun> CEMTrack" di pojok kiri bawah semua layar.
+                  builder: (context, child) => CopyrightOverlay(
+                    child: child ?? const SizedBox.shrink(),
+                  ),
                   debugShowCheckedModeBanner: false,
                   locale: locale,
                   localizationsDelegates: const [
