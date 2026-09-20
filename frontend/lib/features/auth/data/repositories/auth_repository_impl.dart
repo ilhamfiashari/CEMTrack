@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:fpdart/fpdart.dart';
 import '../../../../core/auth/auth_session.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/locale/locale_cubit.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/utils/common_utils.dart';
 import '../../../../core/constants/common_constants.dart';
@@ -14,6 +16,10 @@ import '../../domain/entities/otp_request_result.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
 import '../models/auth_response_model.dart';
+
+/// Teks untuk langkah MFA yang dibuat repository (tanpa BuildContext) -
+/// mengikuti bahasa yang sedang dipilih pengguna.
+AppLocalizations _mfaL10n() => lookupAppLocalizations(sl<LocaleCubit>().state);
 
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource remoteDataSource;
@@ -51,15 +57,15 @@ class AuthRepositoryImpl implements AuthRepository {
           response['mfa_method'] == 'email_otp') {
         final mfaToken = response['mfa_token'];
         if (mfaToken is! String || mfaToken.isEmpty) {
-          return Left(ServerFailure('Sesi verifikasi tidak valid.'));
+          return Left(ServerFailure(_mfaL10n().mfaSessionInvalid));
         }
         final verified = await EmailOtpLoginDialog.show(
           mfaToken: mfaToken,
-          emailHint: response['email_hint'] as String? ?? 'email Anda',
-          resendAfterSeconds: response['resend_after_seconds'] as int? ?? 30,
+          emailHint: response['email_hint'] as String?,
+          resendAfterSeconds: response['resend_after_seconds'] as int? ?? 60,
         );
         if (verified == null) {
-          return Left(ServerFailure('Verifikasi dibatalkan.'));
+          return Left(ServerFailure(_mfaL10n().mfaVerificationCancelled));
         }
         response = verified;
       } else if (response is Map && response['mfa_required'] == true) {

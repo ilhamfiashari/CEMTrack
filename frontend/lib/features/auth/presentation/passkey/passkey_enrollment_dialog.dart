@@ -18,7 +18,7 @@ class PasskeyEnrollmentDialog {
     if (!PasskeyPlatform.isSupported) {
       CommonUtils.showSnackbar(
         context: context,
-        content: 'Passkey tersedia di CEMTrack Web pada browser modern.',
+        content: AppLocalizations.of(context)!.mfaPasskeyUnsupported,
         bgColor: colorWarning,
       );
       return;
@@ -44,17 +44,18 @@ class PasskeyEnrollmentDialog {
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, setDialogState) {
             updateDialog = setDialogState;
+            final l10n = AppLocalizations.of(dialogContext)!;
             final googleReady = webIdToken?.isNotEmpty == true;
             return AlertDialog(
-              title: const Text('Aktifkan Passkey'),
+              title: Text(l10n.mfaPasskeyEnableTitle),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     isGoogleAccount
-                        ? 'Konfirmasi akun Google yang sama, lalu gunakan Face ID, Touch ID, sidik jari, atau PIN perangkat. Data biometrik tidak pernah dikirim ke CEMTrack.'
-                        : 'Gunakan Face ID, Touch ID, sidik jari, atau PIN perangkat. Data biometrik tidak pernah dikirim ke CEMTrack.',
+                        ? l10n.mfaPasskeyGoogleIntro
+                        : l10n.mfaPasskeyIntro,
                   ),
                   const SizedBox(height: 16),
                   if (isGoogleAccount) ...[
@@ -65,14 +66,14 @@ class PasskeyEnrollmentDialog {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(googleReady
-                              ? 'Akun Google berhasil dikonfirmasi.'
-                              : 'Re-autentikasi Google diperlukan.'),
+                              ? l10n.mfaGoogleConfirmed
+                              : l10n.mfaGoogleReauthNeeded),
                         ),
                       ],
                     ),
-                  if (kIsWeb && !googleReady) ...[
+                    if (kIsWeb && !googleReady) ...[
                       const SizedBox(height: 12),
-                      const Text('Pilih akun Google Anda di tombol berikut.'),
+                      Text(l10n.mfaPickGoogleAccount),
                       const SizedBox(height: 8),
                       SizedBox(
                         height: 44,
@@ -84,9 +85,9 @@ class PasskeyEnrollmentDialog {
                       controller: passwordController,
                       obscureText: true,
                       enabled: !isLoading,
-                      decoration: const InputDecoration(
-                        labelText: 'Password saat ini',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: l10n.mfaCurrentPassword,
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                 ],
@@ -95,7 +96,7 @@ class PasskeyEnrollmentDialog {
                 TextButton(
                   onPressed:
                       isLoading ? null : () => Navigator.pop(dialogContext),
-                  child: const Text('Batal'),
+                  child: Text(l10n.mfaCancel),
                 ),
                 FilledButton(
                   onPressed: isLoading
@@ -105,7 +106,7 @@ class PasskeyEnrollmentDialog {
                               passwordController.text.isEmpty) {
                             CommonUtils.showSnackbar(
                               context: dialogContext,
-                              content: 'Masukkan password saat ini.',
+                              content: l10n.mfaEnterPassword,
                               bgColor: colorDanger,
                             );
                             return;
@@ -126,7 +127,7 @@ class PasskeyEnrollmentDialog {
                             );
                             if (optionsResult is! Map ||
                                 optionsResult['publicKey'] is! Map) {
-                              throw Exception('Pilihan passkey tidak valid.');
+                              throw Exception(l10n.mfaPasskeyOptionsInvalid);
                             }
                             final credential = await PasskeyPlatform.create(
                               Map<String, dynamic>.from(
@@ -146,8 +147,7 @@ class PasskeyEnrollmentDialog {
                             if (context.mounted) {
                               CommonUtils.showSnackbar(
                                 context: context,
-                                content:
-                                    'Passkey aktif. Login berikutnya memerlukan verifikasi perangkat.',
+                                content: l10n.mfaPasskeyRegistered,
                                 bgColor: colorSuccess,
                               );
                             }
@@ -173,7 +173,7 @@ class PasskeyEnrollmentDialog {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Aktifkan'),
+                      : Text(l10n.mfaEnable),
                 ),
               ],
             );
@@ -185,6 +185,10 @@ class PasskeyEnrollmentDialog {
       passwordController.dispose();
     }
   }
+
+  /// Teks untuk kode non-widget (di luar builder) - mengikuti bahasa aktif.
+  static AppLocalizations _l10n() =>
+      lookupAppLocalizations(sl<LocaleCubit>().state);
 
   static Future<bool> _isGoogleAccount() async {
     try {
@@ -203,15 +207,14 @@ class PasskeyEnrollmentDialog {
   }) async {
     if (kIsWeb) {
       if (webIdToken == null || webIdToken.isEmpty) {
-        throw StateError(
-            'Pilih dan konfirmasi akun Google Anda terlebih dahulu.');
+        throw StateError(_l10n().mfaGoogleConfirmFirst);
       }
       return {'oauth_id_token': webIdToken};
     }
     final account = await GoogleSignIn.instance.authenticate();
     final idToken = account.authentication.idToken;
     if (idToken == null || idToken.isEmpty) {
-      throw StateError('Google tidak mengembalikan token verifikasi.');
+      throw StateError(_l10n().mfaGoogleNoToken);
     }
     return {'oauth_id_token': idToken};
   }

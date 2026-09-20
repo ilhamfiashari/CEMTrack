@@ -2559,4 +2559,183 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authPasswordRuleMinLength => 'At least 8 characters';
+
+  @override
+  String get mfaTitle => 'Two-Factor Authentication';
+
+  @override
+  String get mfaIntro =>
+      'Optional. When enabled, after your password or Google account is verified, you\'ll need one extra verification step when signing in.';
+
+  @override
+  String get mfaOptionOff => 'Off';
+
+  @override
+  String get mfaOptionOffDesc =>
+      'Sign in with just your password or Google account.';
+
+  @override
+  String get mfaOptionEmail => 'Email OTP';
+
+  @override
+  String mfaOptionEmailDesc(String email) {
+    return 'A 6-digit code is sent to $email every time you sign in.';
+  }
+
+  @override
+  String get mfaOptionPasskey => 'Passkey';
+
+  @override
+  String get mfaPasskeyUnsupported =>
+      'Available on CEMTrack Web in a modern browser.';
+
+  @override
+  String get mfaPasskeyDescNew =>
+      'Face ID, fingerprint, or device PIN. You\'ll be asked to register a passkey.';
+
+  @override
+  String mfaPasskeyDescRegistered(int count) {
+    return 'Face ID, fingerprint, or device PIN (registered passkeys: $count).';
+  }
+
+  @override
+  String get mfaActiveBadge => 'Active';
+
+  @override
+  String get mfaClose => 'Close';
+
+  @override
+  String get mfaSave => 'Save';
+
+  @override
+  String get mfaRetry => 'Try again';
+
+  @override
+  String get mfaCancel => 'Cancel';
+
+  @override
+  String get mfaEnable => 'Enable';
+
+  @override
+  String get mfaVerify => 'Verify';
+
+  @override
+  String get mfaCurrentPassword => 'Current password';
+
+  @override
+  String get mfaCurrentPasswordHelper => 'Required to turn off MFA.';
+
+  @override
+  String mfaEnableConfirmHint(String email) {
+    return 'First confirm you can receive email at $email.';
+  }
+
+  @override
+  String mfaDisableConfirmHint(String email) {
+    return 'To turn off MFA, confirm with the code sent to $email.';
+  }
+
+  @override
+  String get mfaCodeLabel => '6-digit code';
+
+  @override
+  String get mfaSendCode => 'Send code';
+
+  @override
+  String mfaSecondsShort(int seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String mfaCodeSentTo(String email) {
+    return 'Code sent to $email.';
+  }
+
+  @override
+  String get mfaEnterPassword => 'Enter your current password.';
+
+  @override
+  String get mfaEnterCodeFromEmail => 'Enter the 6-digit code from your email.';
+
+  @override
+  String get mfaInvalidSettingsResponse => 'Invalid settings response.';
+
+  @override
+  String get mfaDoneOff => 'Two-factor authentication is turned off.';
+
+  @override
+  String get mfaDoneEmail =>
+      'Two-factor authentication with email OTP is turned on.';
+
+  @override
+  String get mfaDonePasskey =>
+      'Two-factor authentication with passkey is turned on.';
+
+  @override
+  String get mfaLoginTitle => 'Two-Step Verification';
+
+  @override
+  String mfaLoginBody(String email) {
+    return 'We sent a 6-digit code to $email. Enter it to finish signing in.';
+  }
+
+  @override
+  String get mfaYourEmail => 'your email';
+
+  @override
+  String get mfaLoginCodeLabel => 'Verification code';
+
+  @override
+  String get mfaEnter6Digits => 'Enter the 6-digit verification code.';
+
+  @override
+  String get mfaResend => 'Resend code';
+
+  @override
+  String mfaResendIn(int seconds) {
+    return 'Resend code (${seconds}s)';
+  }
+
+  @override
+  String get mfaInvalidVerifyResponse => 'Invalid verification response.';
+
+  @override
+  String get mfaSessionInvalid => 'Invalid verification session.';
+
+  @override
+  String get mfaVerificationCancelled => 'Verification cancelled.';
+
+  @override
+  String get mfaPasskeyEnableTitle => 'Enable Passkey';
+
+  @override
+  String get mfaPasskeyGoogleIntro =>
+      'Confirm the same Google account, then use Face ID, Touch ID, fingerprint, or your device PIN. Biometric data is never sent to CEMTrack.';
+
+  @override
+  String get mfaPasskeyIntro =>
+      'Use Face ID, Touch ID, fingerprint, or your device PIN. Biometric data is never sent to CEMTrack.';
+
+  @override
+  String get mfaGoogleConfirmed => 'Google account confirmed.';
+
+  @override
+  String get mfaGoogleReauthNeeded => 'Google re-authentication is required.';
+
+  @override
+  String get mfaPickGoogleAccount =>
+      'Choose your Google account with the button below.';
+
+  @override
+  String get mfaPasskeyOptionsInvalid => 'Invalid passkey options.';
+
+  @override
+  String get mfaPasskeyRegistered => 'Passkey registered successfully.';
+
+  @override
+  String get mfaGoogleConfirmFirst =>
+      'Choose and confirm your Google account first.';
+
+  @override
+  String get mfaGoogleNoToken => 'Google did not return a verification token.';
 }

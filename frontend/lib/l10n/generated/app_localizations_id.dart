@@ -2563,4 +2563,183 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get authPasswordRuleMinLength => 'Minimal 8 karakter';
+
+  @override
+  String get mfaTitle => 'Autentikasi Dua Faktor';
+
+  @override
+  String get mfaIntro =>
+      'Bersifat pilihan. Bila diaktifkan, setelah password atau akun Google Anda benar, Anda perlu satu langkah verifikasi tambahan saat login.';
+
+  @override
+  String get mfaOptionOff => 'Nonaktif';
+
+  @override
+  String get mfaOptionOffDesc =>
+      'Login hanya dengan password atau akun Google.';
+
+  @override
+  String get mfaOptionEmail => 'OTP via Email';
+
+  @override
+  String mfaOptionEmailDesc(String email) {
+    return 'Kode 6 digit dikirim ke $email setiap login.';
+  }
+
+  @override
+  String get mfaOptionPasskey => 'Passkey';
+
+  @override
+  String get mfaPasskeyUnsupported =>
+      'Tersedia di CEMTrack Web pada browser modern.';
+
+  @override
+  String get mfaPasskeyDescNew =>
+      'Face ID, sidik jari, atau PIN perangkat. Anda akan diminta mendaftarkan passkey.';
+
+  @override
+  String mfaPasskeyDescRegistered(int count) {
+    return 'Face ID, sidik jari, atau PIN perangkat (passkey terdaftar: $count).';
+  }
+
+  @override
+  String get mfaActiveBadge => 'Aktif';
+
+  @override
+  String get mfaClose => 'Tutup';
+
+  @override
+  String get mfaSave => 'Simpan';
+
+  @override
+  String get mfaRetry => 'Coba lagi';
+
+  @override
+  String get mfaCancel => 'Batal';
+
+  @override
+  String get mfaEnable => 'Aktifkan';
+
+  @override
+  String get mfaVerify => 'Verifikasi';
+
+  @override
+  String get mfaCurrentPassword => 'Password saat ini';
+
+  @override
+  String get mfaCurrentPasswordHelper => 'Diperlukan untuk menonaktifkan MFA.';
+
+  @override
+  String mfaEnableConfirmHint(String email) {
+    return 'Konfirmasi dulu bahwa Anda dapat menerima email di $email.';
+  }
+
+  @override
+  String mfaDisableConfirmHint(String email) {
+    return 'Untuk menonaktifkan MFA, konfirmasi dengan kode yang dikirim ke $email.';
+  }
+
+  @override
+  String get mfaCodeLabel => 'Kode 6 digit';
+
+  @override
+  String get mfaSendCode => 'Kirim kode';
+
+  @override
+  String mfaSecondsShort(int seconds) {
+    return '$seconds dtk';
+  }
+
+  @override
+  String mfaCodeSentTo(String email) {
+    return 'Kode dikirim ke $email.';
+  }
+
+  @override
+  String get mfaEnterPassword => 'Masukkan password saat ini.';
+
+  @override
+  String get mfaEnterCodeFromEmail => 'Masukkan 6 digit kode dari email Anda.';
+
+  @override
+  String get mfaInvalidSettingsResponse => 'Respons pengaturan tidak valid.';
+
+  @override
+  String get mfaDoneOff => 'Autentikasi dua faktor dinonaktifkan.';
+
+  @override
+  String get mfaDoneEmail =>
+      'Autentikasi dua faktor memakai OTP email diaktifkan.';
+
+  @override
+  String get mfaDonePasskey =>
+      'Autentikasi dua faktor memakai passkey diaktifkan.';
+
+  @override
+  String get mfaLoginTitle => 'Verifikasi Dua Langkah';
+
+  @override
+  String mfaLoginBody(String email) {
+    return 'Kami mengirim kode 6 digit ke $email. Masukkan kode tersebut untuk menyelesaikan login.';
+  }
+
+  @override
+  String get mfaYourEmail => 'email Anda';
+
+  @override
+  String get mfaLoginCodeLabel => 'Kode verifikasi';
+
+  @override
+  String get mfaEnter6Digits => 'Masukkan 6 digit kode verifikasi.';
+
+  @override
+  String get mfaResend => 'Kirim ulang kode';
+
+  @override
+  String mfaResendIn(int seconds) {
+    return 'Kirim ulang kode ($seconds dtk)';
+  }
+
+  @override
+  String get mfaInvalidVerifyResponse => 'Respons verifikasi tidak valid.';
+
+  @override
+  String get mfaSessionInvalid => 'Sesi verifikasi tidak valid.';
+
+  @override
+  String get mfaVerificationCancelled => 'Verifikasi dibatalkan.';
+
+  @override
+  String get mfaPasskeyEnableTitle => 'Aktifkan Passkey';
+
+  @override
+  String get mfaPasskeyGoogleIntro =>
+      'Konfirmasi akun Google yang sama, lalu gunakan Face ID, Touch ID, sidik jari, atau PIN perangkat. Data biometrik tidak pernah dikirim ke CEMTrack.';
+
+  @override
+  String get mfaPasskeyIntro =>
+      'Gunakan Face ID, Touch ID, sidik jari, atau PIN perangkat. Data biometrik tidak pernah dikirim ke CEMTrack.';
+
+  @override
+  String get mfaGoogleConfirmed => 'Akun Google berhasil dikonfirmasi.';
+
+  @override
+  String get mfaGoogleReauthNeeded => 'Re-autentikasi Google diperlukan.';
+
+  @override
+  String get mfaPickGoogleAccount =>
+      'Pilih akun Google Anda di tombol berikut.';
+
+  @override
+  String get mfaPasskeyOptionsInvalid => 'Pilihan passkey tidak valid.';
+
+  @override
+  String get mfaPasskeyRegistered => 'Passkey berhasil didaftarkan.';
+
+  @override
+  String get mfaGoogleConfirmFirst =>
+      'Pilih dan konfirmasi akun Google Anda terlebih dahulu.';
+
+  @override
+  String get mfaGoogleNoToken => 'Google tidak mengembalikan token verifikasi.';
 }

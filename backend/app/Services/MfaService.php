@@ -27,7 +27,7 @@ class MfaService
 
     public const MAX_ATTEMPTS = 5;
 
-    public const RESEND_COOLDOWN_SECONDS = 30;
+    public const RESEND_COOLDOWN_SECONDS = 60;
 
     public function __construct(private readonly PasskeyService $passkeys) {}
 

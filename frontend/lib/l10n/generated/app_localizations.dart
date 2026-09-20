@@ -4838,6 +4838,312 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Minimal 8 karakter'**
   String get authPasswordRuleMinLength;
+
+  /// No description provided for @mfaTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Autentikasi Dua Faktor'**
+  String get mfaTitle;
+
+  /// No description provided for @mfaIntro.
+  ///
+  /// In id, this message translates to:
+  /// **'Bersifat pilihan. Bila diaktifkan, setelah password atau akun Google Anda benar, Anda perlu satu langkah verifikasi tambahan saat login.'**
+  String get mfaIntro;
+
+  /// No description provided for @mfaOptionOff.
+  ///
+  /// In id, this message translates to:
+  /// **'Nonaktif'**
+  String get mfaOptionOff;
+
+  /// No description provided for @mfaOptionOffDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Login hanya dengan password atau akun Google.'**
+  String get mfaOptionOffDesc;
+
+  /// No description provided for @mfaOptionEmail.
+  ///
+  /// In id, this message translates to:
+  /// **'OTP via Email'**
+  String get mfaOptionEmail;
+
+  /// No description provided for @mfaOptionEmailDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode 6 digit dikirim ke {email} setiap login.'**
+  String mfaOptionEmailDesc(String email);
+
+  /// No description provided for @mfaOptionPasskey.
+  ///
+  /// In id, this message translates to:
+  /// **'Passkey'**
+  String get mfaOptionPasskey;
+
+  /// No description provided for @mfaPasskeyUnsupported.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersedia di CEMTrack Web pada browser modern.'**
+  String get mfaPasskeyUnsupported;
+
+  /// No description provided for @mfaPasskeyDescNew.
+  ///
+  /// In id, this message translates to:
+  /// **'Face ID, sidik jari, atau PIN perangkat. Anda akan diminta mendaftarkan passkey.'**
+  String get mfaPasskeyDescNew;
+
+  /// No description provided for @mfaPasskeyDescRegistered.
+  ///
+  /// In id, this message translates to:
+  /// **'Face ID, sidik jari, atau PIN perangkat (passkey terdaftar: {count}).'**
+  String mfaPasskeyDescRegistered(int count);
+
+  /// No description provided for @mfaActiveBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktif'**
+  String get mfaActiveBadge;
+
+  /// No description provided for @mfaClose.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup'**
+  String get mfaClose;
+
+  /// No description provided for @mfaSave.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan'**
+  String get mfaSave;
+
+  /// No description provided for @mfaRetry.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get mfaRetry;
+
+  /// No description provided for @mfaCancel.
+  ///
+  /// In id, this message translates to:
+  /// **'Batal'**
+  String get mfaCancel;
+
+  /// No description provided for @mfaEnable.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan'**
+  String get mfaEnable;
+
+  /// No description provided for @mfaVerify.
+  ///
+  /// In id, this message translates to:
+  /// **'Verifikasi'**
+  String get mfaVerify;
+
+  /// No description provided for @mfaCurrentPassword.
+  ///
+  /// In id, this message translates to:
+  /// **'Password saat ini'**
+  String get mfaCurrentPassword;
+
+  /// No description provided for @mfaCurrentPasswordHelper.
+  ///
+  /// In id, this message translates to:
+  /// **'Diperlukan untuk menonaktifkan MFA.'**
+  String get mfaCurrentPasswordHelper;
+
+  /// No description provided for @mfaEnableConfirmHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi dulu bahwa Anda dapat menerima email di {email}.'**
+  String mfaEnableConfirmHint(String email);
+
+  /// No description provided for @mfaDisableConfirmHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Untuk menonaktifkan MFA, konfirmasi dengan kode yang dikirim ke {email}.'**
+  String mfaDisableConfirmHint(String email);
+
+  /// No description provided for @mfaCodeLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode 6 digit'**
+  String get mfaCodeLabel;
+
+  /// No description provided for @mfaSendCode.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim kode'**
+  String get mfaSendCode;
+
+  /// No description provided for @mfaSecondsShort.
+  ///
+  /// In id, this message translates to:
+  /// **'{seconds} dtk'**
+  String mfaSecondsShort(int seconds);
+
+  /// No description provided for @mfaCodeSentTo.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode dikirim ke {email}.'**
+  String mfaCodeSentTo(String email);
+
+  /// No description provided for @mfaEnterPassword.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan password saat ini.'**
+  String get mfaEnterPassword;
+
+  /// No description provided for @mfaEnterCodeFromEmail.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan 6 digit kode dari email Anda.'**
+  String get mfaEnterCodeFromEmail;
+
+  /// No description provided for @mfaInvalidSettingsResponse.
+  ///
+  /// In id, this message translates to:
+  /// **'Respons pengaturan tidak valid.'**
+  String get mfaInvalidSettingsResponse;
+
+  /// No description provided for @mfaDoneOff.
+  ///
+  /// In id, this message translates to:
+  /// **'Autentikasi dua faktor dinonaktifkan.'**
+  String get mfaDoneOff;
+
+  /// No description provided for @mfaDoneEmail.
+  ///
+  /// In id, this message translates to:
+  /// **'Autentikasi dua faktor memakai OTP email diaktifkan.'**
+  String get mfaDoneEmail;
+
+  /// No description provided for @mfaDonePasskey.
+  ///
+  /// In id, this message translates to:
+  /// **'Autentikasi dua faktor memakai passkey diaktifkan.'**
+  String get mfaDonePasskey;
+
+  /// No description provided for @mfaLoginTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Verifikasi Dua Langkah'**
+  String get mfaLoginTitle;
+
+  /// No description provided for @mfaLoginBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Kami mengirim kode 6 digit ke {email}. Masukkan kode tersebut untuk menyelesaikan login.'**
+  String mfaLoginBody(String email);
+
+  /// No description provided for @mfaYourEmail.
+  ///
+  /// In id, this message translates to:
+  /// **'email Anda'**
+  String get mfaYourEmail;
+
+  /// No description provided for @mfaLoginCodeLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode verifikasi'**
+  String get mfaLoginCodeLabel;
+
+  /// No description provided for @mfaEnter6Digits.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan 6 digit kode verifikasi.'**
+  String get mfaEnter6Digits;
+
+  /// No description provided for @mfaResend.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim ulang kode'**
+  String get mfaResend;
+
+  /// No description provided for @mfaResendIn.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim ulang kode ({seconds} dtk)'**
+  String mfaResendIn(int seconds);
+
+  /// No description provided for @mfaInvalidVerifyResponse.
+  ///
+  /// In id, this message translates to:
+  /// **'Respons verifikasi tidak valid.'**
+  String get mfaInvalidVerifyResponse;
+
+  /// No description provided for @mfaSessionInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi verifikasi tidak valid.'**
+  String get mfaSessionInvalid;
+
+  /// No description provided for @mfaVerificationCancelled.
+  ///
+  /// In id, this message translates to:
+  /// **'Verifikasi dibatalkan.'**
+  String get mfaVerificationCancelled;
+
+  /// No description provided for @mfaPasskeyEnableTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan Passkey'**
+  String get mfaPasskeyEnableTitle;
+
+  /// No description provided for @mfaPasskeyGoogleIntro.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi akun Google yang sama, lalu gunakan Face ID, Touch ID, sidik jari, atau PIN perangkat. Data biometrik tidak pernah dikirim ke CEMTrack.'**
+  String get mfaPasskeyGoogleIntro;
+
+  /// No description provided for @mfaPasskeyIntro.
+  ///
+  /// In id, this message translates to:
+  /// **'Gunakan Face ID, Touch ID, sidik jari, atau PIN perangkat. Data biometrik tidak pernah dikirim ke CEMTrack.'**
+  String get mfaPasskeyIntro;
+
+  /// No description provided for @mfaGoogleConfirmed.
+  ///
+  /// In id, this message translates to:
+  /// **'Akun Google berhasil dikonfirmasi.'**
+  String get mfaGoogleConfirmed;
+
+  /// No description provided for @mfaGoogleReauthNeeded.
+  ///
+  /// In id, this message translates to:
+  /// **'Re-autentikasi Google diperlukan.'**
+  String get mfaGoogleReauthNeeded;
+
+  /// No description provided for @mfaPickGoogleAccount.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih akun Google Anda di tombol berikut.'**
+  String get mfaPickGoogleAccount;
+
+  /// No description provided for @mfaPasskeyOptionsInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilihan passkey tidak valid.'**
+  String get mfaPasskeyOptionsInvalid;
+
+  /// No description provided for @mfaPasskeyRegistered.
+  ///
+  /// In id, this message translates to:
+  /// **'Passkey berhasil didaftarkan.'**
+  String get mfaPasskeyRegistered;
+
+  /// No description provided for @mfaGoogleConfirmFirst.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih dan konfirmasi akun Google Anda terlebih dahulu.'**
+  String get mfaGoogleConfirmFirst;
+
+  /// No description provided for @mfaGoogleNoToken.
+  ///
+  /// In id, this message translates to:
+  /// **'Google tidak mengembalikan token verifikasi.'**
+  String get mfaGoogleNoToken;
 }
 
 class _AppLocalizationsDelegate

@@ -5,6 +5,7 @@ import 'package:smart_emission_tracker/core/network/dio_client.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/mfa/email_otp_login_dialog.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/mfa/mfa_settings_dialog.dart';
 import 'package:smart_emission_tracker/injections.dart';
+import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 import 'package:smart_emission_tracker/routes.dart' show rootNavigatorKey;
 
 import '../../helpers/widget_test_helper.dart';
@@ -31,7 +32,7 @@ class _FakeDio extends DioClient {
   }) async {
     calls[endpoint] = body;
     return switch (endpoint) {
-      '/mfa/code' => {'resend_after_seconds': 30},
+      '/mfa/code' => {'resend_after_seconds': 60},
       '/mfa/method' => {'method': body['method'], 'message': 'Tersimpan.'},
       '/mfa/email/verify' => {'access_token': 'tok', 'user': {}},
       _ => {},
@@ -46,12 +47,16 @@ _FakeDio _register(Map<String, dynamic> status) {
   return fake;
 }
 
-Future<void> _pump(WidgetTester tester, Widget body) async {
+Future<void> _pump(WidgetTester tester, Widget body,
+    {Locale locale = const Locale('id')}) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(800, 1400);
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
   await tester.pumpWidget(MaterialApp(
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     navigatorKey: rootNavigatorKey,
     home: Scaffold(body: body),
   ));
@@ -65,8 +70,10 @@ void main() {
     if (sl.isRegistered<DioClient>()) sl.unregister<DioClient>();
   });
 
-  Future<void> openSettings(WidgetTester tester) async {
+  Future<void> openSettings(WidgetTester tester,
+      {Locale locale = const Locale('id')}) async {
     await _pump(
+      locale: locale,
       tester,
       Builder(
         builder: (context) => ElevatedButton(
@@ -109,7 +116,10 @@ void main() {
 
     expect(
         fake.calls['/mfa/method'], {'method': 'email_otp', 'code': '123456'});
-    expect(find.text('Tersimpan.'), findsOneWidget);
+    expect(
+      find.text('Autentikasi dua faktor memakai OTP email diaktifkan.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('menonaktifkan MFA di akun ber-password meminta password',
@@ -219,5 +229,84 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(result, isNull);
+  });
+
+  testWidgets('dialog pengaturan MFA tampil dalam bahasa Inggris',
+      (tester) async {
+    _register({
+      'method': 'off',
+      'passkey_count': 0,
+      'has_password': true,
+      'email_hint': 'il**@example.com',
+    });
+    await openSettings(tester, locale: const Locale('en'));
+
+    expect(find.text('Two-Factor Authentication'), findsOneWidget);
+    expect(find.text('Off'), findsOneWidget);
+    expect(find.text('Email OTP'), findsOneWidget);
+    expect(find.text('Active'), findsOneWidget);
+    expect(find.text('Save'), findsOneWidget);
+    expect(find.text('Close'), findsOneWidget);
+    // Tidak ada sisa teks Indonesia.
+    expect(find.text('Nonaktif'), findsNothing);
+    expect(find.text('Simpan'), findsNothing);
+    expect(find.text('Tutup'), findsNothing);
+
+    await tester.tap(find.text('Email OTP'));
+    await tester.pumpAndSettle();
+    expect(find.text('Send code'), findsOneWidget);
+    expect(find.text('6-digit code'), findsOneWidget);
+
+    await tester.tap(find.text('Send code'));
+    await tester.pumpAndSettle();
+    expect(find.text('Code sent to il**@example.com.'), findsOneWidget);
+    expect(find.text('60s'), findsOneWidget);
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(
+        find.text('Enter the 6-digit code from your email.'), findsOneWidget);
+
+    // Tutup dialog agar timer cooldown dibersihkan.
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('dialog login OTP email tampil dalam bahasa Inggris',
+      (tester) async {
+    _register({});
+    await _pump(
+      locale: const Locale('en'),
+      tester,
+      Builder(
+        builder: (context) => ElevatedButton(
+          onPressed: () => EmailOtpLoginDialog.show(
+            mfaToken: 'token-mfa',
+            emailHint: 'il**@example.com',
+          ),
+          child: const Text('Login'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Two-Step Verification'), findsOneWidget);
+    expect(
+      find.text(
+          'We sent a 6-digit code to il**@example.com. Enter it to finish signing in.'),
+      findsOneWidget,
+    );
+    expect(find.text('Verification code'), findsOneWidget);
+    expect(find.text('Resend code (60s)'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+    expect(find.text('Verify'), findsOneWidget);
+
+    await tester.tap(find.text('Verify'));
+    await tester.pump();
+    expect(find.text('Enter the 6-digit verification code.'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
   });
 }

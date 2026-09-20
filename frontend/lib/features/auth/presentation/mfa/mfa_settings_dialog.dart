@@ -47,6 +47,8 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
   final _codeController = TextEditingController();
   Timer? _timer;
 
+  AppLocalizations get _l10n => AppLocalizations.of(context)!;
+
   bool _isLoading = true;
   bool _isBusy = false;
   bool _isSendingCode = false;
@@ -89,7 +91,7 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
     });
     try {
       final data = await sl<DioClient>().get(endpoint: '/mfa');
-      if (data is! Map) throw Exception('Respons pengaturan tidak valid.');
+      if (data is! Map) throw Exception(_l10n.mfaInvalidSettingsResponse);
       if (!mounted) return;
       setState(() {
         _apply(data);
@@ -137,11 +139,11 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
         body: const {},
       );
       if (!mounted) return;
-      setState(() => _info = 'Kode dikirim ke $_emailHint.');
+      setState(() => _info = _l10n.mfaCodeSentTo(_emailHint));
       _startCooldown(
         response is Map && response['resend_after_seconds'] is int
             ? response['resend_after_seconds'] as int
-            : 30,
+            : 60,
       );
     } catch (error) {
       if (!mounted) return;
@@ -160,11 +162,11 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
     if (_selected == _current) return;
 
     if (_needsPassword && _passwordController.text.isEmpty) {
-      setState(() => _error = 'Masukkan password saat ini.');
+      setState(() => _error = _l10n.mfaEnterPassword);
       return;
     }
     if (_needsEmailCode && _codeController.text.trim().length != 6) {
-      setState(() => _error = 'Masukkan 6 digit kode dari email Anda.');
+      setState(() => _error = _l10n.mfaEnterCodeFromEmail);
       return;
     }
 
@@ -180,8 +182,7 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
       // dialog pendaftaran), lalu aktifkan sebagai metode MFA.
       if (_selected == _Method.passkey && _passkeyCount == 0) {
         if (!PasskeyPlatform.isSupported) {
-          throw Exception(
-              'Passkey tersedia di CEMTrack Web pada browser modern.');
+          throw Exception(_l10n.mfaPasskeyUnsupported);
         }
         await PasskeyEnrollmentDialog.show(context);
         final status = await api.get(endpoint: '/mfa');
@@ -191,13 +192,12 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
           return;
         }
         if (status['method'] != _Method.passkey.wire) {
-          _finish(await api.post(
+          await api.post(
             endpoint: '/mfa/method',
             body: {'method': _Method.passkey.wire},
-          ));
-        } else {
-          _finish({'message': 'Autentikasi dua faktor memakai passkey aktif.'});
+          );
         }
+        _finish(_Method.passkey);
         return;
       }
 
@@ -205,7 +205,8 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
       if (_needsPassword) body['current_password'] = _passwordController.text;
       if (_needsEmailCode) body['code'] = _codeController.text.trim();
 
-      _finish(await api.post(endpoint: '/mfa/method', body: body));
+      await api.post(endpoint: '/mfa/method', body: body);
+      _finish(_selected);
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -215,11 +216,15 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
     }
   }
 
-  void _finish(dynamic response) {
-    final message = response is Map && response['message'] is String
-        ? response['message'] as String
-        : 'Pengaturan autentikasi dua faktor diperbarui.';
-    if (mounted) Navigator.pop(context);
+  void _finish(_Method method) {
+    if (!mounted) return;
+    final l10n = _l10n;
+    final message = switch (method) {
+      _Method.off => l10n.mfaDoneOff,
+      _Method.emailOtp => l10n.mfaDoneEmail,
+      _Method.passkey => l10n.mfaDonePasskey,
+    };
+    Navigator.pop(context);
     if (widget.parentContext.mounted) {
       CommonUtils.showSnackbar(
         context: widget.parentContext,
@@ -232,7 +237,7 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Autentikasi Dua Faktor'),
+      title: Text(_l10n.mfaTitle),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         child: _isLoading
@@ -247,8 +252,7 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
                     children: [
                       Text(_loadError!,
                           style: const TextStyle(color: colorDanger)),
-                      TextButton(
-                          onPressed: _load, child: const Text('Coba lagi')),
+                      TextButton(onPressed: _load, child: Text(_l10n.mfaRetry)),
                     ],
                   )
                 : SingleChildScrollView(child: _buildBody()),
@@ -256,7 +260,7 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
       actions: [
         TextButton(
           onPressed: _isBusy ? null : () => Navigator.pop(context),
-          child: const Text('Tutup'),
+          child: Text(_l10n.mfaClose),
         ),
         if (!_isLoading && _loadError == null)
           FilledButton(
@@ -267,43 +271,42 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Simpan'),
+                : Text(_l10n.mfaSave),
           ),
       ],
     );
   }
 
   Widget _buildBody() {
+    final l10n = _l10n;
     final passkeySupported = PasskeyPlatform.isSupported;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Bersifat pilihan. Bila diaktifkan, setelah password atau akun Google Anda benar, Anda perlu satu langkah verifikasi tambahan saat login.',
-        ),
+        Text(l10n.mfaIntro),
         const SizedBox(height: 12),
         _optionTile(
           method: _Method.off,
           icon: Icons.lock_open_outlined,
-          title: 'Nonaktif',
-          subtitle: 'Login hanya dengan password atau akun Google.',
+          title: l10n.mfaOptionOff,
+          subtitle: l10n.mfaOptionOffDesc,
         ),
         _optionTile(
           method: _Method.emailOtp,
           icon: Icons.mark_email_read_outlined,
-          title: 'OTP via Email',
-          subtitle: 'Kode 6 digit dikirim ke $_emailHint setiap login.',
+          title: l10n.mfaOptionEmail,
+          subtitle: l10n.mfaOptionEmailDesc(_emailHint),
         ),
         _optionTile(
           method: _Method.passkey,
           icon: Icons.phonelink_lock_outlined,
-          title: 'Passkey',
+          title: l10n.mfaOptionPasskey,
           subtitle: !passkeySupported
-              ? 'Tersedia di CEMTrack Web pada browser modern.'
+              ? l10n.mfaPasskeyUnsupported
               : _passkeyCount == 0
-                  ? 'Face ID, sidik jari, atau PIN perangkat. Anda akan diminta mendaftarkan passkey.'
-                  : 'Face ID, sidik jari, atau PIN perangkat ($_passkeyCount passkey terdaftar).',
+                  ? l10n.mfaPasskeyDescNew
+                  : l10n.mfaPasskeyDescRegistered(_passkeyCount),
           enabled: passkeySupported || _passkeyCount > 0,
         ),
         if (_selected != _current) ...[
@@ -313,17 +316,17 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
               controller: _passwordController,
               obscureText: true,
               enabled: !_isBusy,
-              decoration: const InputDecoration(
-                labelText: 'Password saat ini',
-                helperText: 'Diperlukan untuk menonaktifkan MFA.',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.mfaCurrentPassword,
+                helperText: l10n.mfaCurrentPasswordHelper,
+                border: const OutlineInputBorder(),
               ),
             ),
           if (_needsEmailCode) ...[
             Text(
               _selected == _Method.emailOtp
-                  ? 'Konfirmasi dulu bahwa Anda dapat menerima email di $_emailHint.'
-                  : 'Untuk menonaktifkan MFA, konfirmasi dengan kode yang dikirim ke $_emailHint.',
+                  ? l10n.mfaEnableConfirmHint(_emailHint)
+                  : l10n.mfaDisableConfirmHint(_emailHint),
               style: styleTextGrey(fontSize: 13.5),
             ),
             const SizedBox(height: 8),
@@ -337,9 +340,9 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
                     keyboardType: TextInputType.number,
                     maxLength: 6,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(
-                      labelText: 'Kode 6 digit',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.mfaCodeLabel,
+                      border: const OutlineInputBorder(),
                       counterText: '',
                     ),
                   ),
@@ -357,7 +360,9 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
                             height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Text(_cooldown > 0 ? '$_cooldown dtk' : 'Kirim kode'),
+                        : Text(_cooldown > 0
+                            ? l10n.mfaSecondsShort(_cooldown)
+                            : l10n.mfaSendCode),
                   ),
                 ),
               ],
@@ -436,8 +441,8 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
                                 color: colorSuccess.withAlpha(30),
                                 borderRadius: BorderRadius.circular(20),
                               ),
-                              child: const Text('Aktif',
-                                  style: TextStyle(
+                              child: Text(_l10n.mfaActiveBadge,
+                                  style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                       color: colorSuccess)),

@@ -12,8 +12,8 @@ class EmailOtpLoginDialog {
   /// bila pengguna membatalkan.
   static Future<Map<String, dynamic>?> show({
     required String mfaToken,
-    required String emailHint,
-    int resendAfterSeconds = 30,
+    String? emailHint,
+    int resendAfterSeconds = 60,
   }) {
     // Context milik Navigator itu sendiri tidak bisa dipakai showDialog;
     // context overlay-nya berada DI BAWAH Navigator.
@@ -34,7 +34,7 @@ class EmailOtpLoginDialog {
 
 class _EmailOtpLoginDialog extends StatefulWidget {
   final String mfaToken;
-  final String emailHint;
+  final String? emailHint;
   final int resendAfterSeconds;
 
   const _EmailOtpLoginDialog({
@@ -50,7 +50,7 @@ class _EmailOtpLoginDialog extends StatefulWidget {
 class _EmailOtpLoginDialogState extends State<_EmailOtpLoginDialog> {
   final _codeController = TextEditingController();
   Timer? _timer;
-  late String _emailHint = widget.emailHint;
+  String? _emailHint;
   late int _cooldown = widget.resendAfterSeconds;
   bool _isVerifying = false;
   bool _isResending = false;
@@ -59,6 +59,7 @@ class _EmailOtpLoginDialogState extends State<_EmailOtpLoginDialog> {
   @override
   void initState() {
     super.initState();
+    _emailHint = widget.emailHint;
     _startCooldown(_cooldown);
   }
 
@@ -83,9 +84,11 @@ class _EmailOtpLoginDialogState extends State<_EmailOtpLoginDialog> {
   Future<void> _verify() async {
     final code = _codeController.text.trim();
     if (code.length != 6) {
-      setState(() => _error = 'Masukkan 6 digit kode verifikasi.');
+      setState(() => _error = AppLocalizations.of(context)!.mfaEnter6Digits);
       return;
     }
+    final invalidResponse =
+        AppLocalizations.of(context)!.mfaInvalidVerifyResponse;
     setState(() {
       _isVerifying = true;
       _error = null;
@@ -95,7 +98,9 @@ class _EmailOtpLoginDialogState extends State<_EmailOtpLoginDialog> {
         endpoint: '/mfa/email/verify',
         body: {'mfa_token': widget.mfaToken, 'code': code},
       );
-      if (response is! Map) throw Exception('Respons verifikasi tidak valid.');
+      if (response is! Map) {
+        throw Exception(invalidResponse);
+      }
       if (mounted) Navigator.pop(context, Map<String, dynamic>.from(response));
     } catch (error) {
       if (!mounted) return;
@@ -124,7 +129,7 @@ class _EmailOtpLoginDialogState extends State<_EmailOtpLoginDialog> {
       _startCooldown(
         response is Map && response['resend_after_seconds'] is int
             ? response['resend_after_seconds'] as int
-            : 30,
+            : 60,
       );
     } catch (error) {
       if (!mounted) return;
@@ -136,18 +141,17 @@ class _EmailOtpLoginDialogState extends State<_EmailOtpLoginDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final canResend = _cooldown <= 0 && !_isResending && !_isVerifying;
     return AlertDialog(
-      title: const Text('Verifikasi Dua Langkah'),
+      title: Text(l10n.mfaLoginTitle),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 400),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Kami mengirim kode 6 digit ke $_emailHint. Masukkan kode tersebut untuk menyelesaikan login.',
-            ),
+            Text(l10n.mfaLoginBody(_emailHint ?? l10n.mfaYourEmail)),
             const SizedBox(height: 16),
             TextField(
               controller: _codeController,
@@ -159,9 +163,9 @@ class _EmailOtpLoginDialogState extends State<_EmailOtpLoginDialog> {
               autofillHints: const [AutofillHints.oneTimeCode],
               onSubmitted: (_) => _verify(),
               style: const TextStyle(fontSize: 22, letterSpacing: 6),
-              decoration: const InputDecoration(
-                labelText: 'Kode verifikasi',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.mfaLoginCodeLabel,
+                border: const OutlineInputBorder(),
                 counterText: '',
               ),
             ),
@@ -173,9 +177,8 @@ class _EmailOtpLoginDialogState extends State<_EmailOtpLoginDialog> {
             const SizedBox(height: 4),
             TextButton(
               onPressed: canResend ? _resend : null,
-              child: Text(_cooldown > 0
-                  ? 'Kirim ulang kode ($_cooldown dtk)'
-                  : 'Kirim ulang kode'),
+              child: Text(
+                  _cooldown > 0 ? l10n.mfaResendIn(_cooldown) : l10n.mfaResend),
             ),
           ],
         ),
@@ -183,7 +186,7 @@ class _EmailOtpLoginDialogState extends State<_EmailOtpLoginDialog> {
       actions: [
         TextButton(
           onPressed: _isVerifying ? null : () => Navigator.pop(context),
-          child: const Text('Batal'),
+          child: Text(l10n.mfaCancel),
         ),
         FilledButton(
           onPressed: _isVerifying ? null : _verify,
@@ -193,7 +196,7 @@ class _EmailOtpLoginDialogState extends State<_EmailOtpLoginDialog> {
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('Verifikasi'),
+              : Text(l10n.mfaVerify),
         ),
       ],
     );
