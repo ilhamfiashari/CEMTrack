@@ -36,6 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
   // pengguna punya jalan keluar kalau email verifikasi pertama hilang/
   // kadaluarsa.
   bool _showResendVerification = false;
+  bool _isCompletingGoogleSignIn = false;
 
   StreamSubscription<GoogleSignInAuthenticationEvent>? _googleAuthSub;
 
@@ -50,7 +51,12 @@ class _LoginScreenState extends State<LoginScreen> {
       _googleAuthSub = GoogleSignIn.instance.authenticationEvents.listen(
         (event) {
           if (event is GoogleSignInAuthenticationEventSignIn) {
-            _completeGoogleSignIn(event.user);
+            // Chrome/FedCM dapat mengirim event yang sama lebih dari sekali
+            // (mis. hasil button dan restore sesi). Satu token hanya boleh
+            // mengawali satu request login agar navigasi tidak balapan.
+            if (!_isCompletingGoogleSignIn) {
+              _completeGoogleSignIn(event.user);
+            }
           }
         },
         onError: (Object e) {
@@ -138,6 +144,8 @@ class _LoginScreenState extends State<LoginScreen> {
   /// Menyelesaikan sign in setelah dapat [googleUser], baik dari alur
   /// imperatif mobile maupun dari event tombol resmi Google di web.
   Future<void> _completeGoogleSignIn(GoogleSignInAccount googleUser) async {
+    if (_isCompletingGoogleSignIn) return;
+    _isCompletingGoogleSignIn = true;
     try {
       final GoogleSignInAuthentication googleAuth = googleUser.authentication;
       final String? googleIdToken = googleAuth.idToken;
@@ -168,6 +176,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           );
     } catch (e) {
+      _isCompletingGoogleSignIn = false;
       if (mounted) {
         CommonUtils.showSnackbar(
           context: context,
@@ -232,6 +241,7 @@ class _LoginScreenState extends State<LoginScreen> {
             }
           }
           if (state.errorMessage != null) {
+            _isCompletingGoogleSignIn = false;
             CommonUtils.showSnackbar(
               context: context,
               content: state.errorMessage!,
