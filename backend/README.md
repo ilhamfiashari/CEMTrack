@@ -20,10 +20,14 @@ Seluruh endpoint didefinisikan di [`routes/api.php`](routes/api.php) dan diimple
 
 | Controller | Tanggung jawab |
 |---|---|
-| `AuthController` | Register, login (email/password dan Google ID token), callback redirect Google, verifikasi email, lupa password via OTP, ganti password/profil, riwayat login sendiri. Login dibatasi per IP **dan per akun** |
-| `MfaController` | MFA opsional: status, pilih metode (`off` / `passkey` / `email_otp`), kode konfirmasi email, dan langkah kedua login lewat OTP email |
+| `AuthController` | Register, login (email/password dan Google ID token), callback redirect Google, verifikasi email, lupa password via OTP, ganti password/profil, riwayat login sendiri. Login dibatasi per IP **dan per akun**; setiap login dinilai `LoginAnomalyService` dan ditandai kalau IP-nya belum pernah dipakai akun itu |
+| `MfaController` | MFA opsional: status, pilih metode (`off` / `passkey` / `email_otp` / `totp`), kode konfirmasi email, dan langkah kedua login lewat OTP email |
 | `PasskeyController` | Pendaftaran, daftar, hapus, dan verifikasi passkey (WebAuthn) |
+| `SecurityAlertController` | Peringatan "login tidak lazim" milik akun sendiri: lihat login yang ditandai dan belum direspons, konfirmasi (`confirm`) atau amankan akun dengan mencabut semua sesi lain (`secure`) |
 | `SessionController` | Heartbeat sesi (menahan batas idle) |
+| `ActivityLogController` | Riwayat Aktivitas milik akun sendiri (login/logout, ubah password/MFA, ubah profil, kelola kendaraan, dsb.), plus endpoint untuk klien melaporkan aktivitas lokal (tema/bahasa/satuan, ekspor PDF) |
+| `AdminSecurityController` | Halaman admin "Keamanan & Akses": ringkasan jumlah user per role, sesi aktif lintas pengguna (+ cabut sesi), riwayat percobaan login (berhasil/gagal), kebijakan keamanan dinamis (panjang password, lockout, idle timeout, anjuran 2FA admin), dan feed aktivitas keamanan |
+| `AdminDashboardVisitsController` | Grafik jumlah kunjungan (total login & user unik per hari/bulan) untuk dashboard admin, dihitung dari `login_logs` |
 | `ChemTrackingController` | Simpan hasil tracking trip (`chem-track`), detail rute, daftar trip (`trips`), riwayat harian/mingguan/bulanan/tahunan, rekap emisi, ringkasan per kendaraan |
 | `VehicleController` | CRUD kendaraan milik user (foto JPG/PNG < 1 MB) |
 | `NotificationController` | Notifikasi berbasis riwayat trip (list, unread count, tandai dibaca) |
@@ -34,18 +38,21 @@ Seluruh endpoint didefinisikan di [`routes/api.php`](routes/api.php) dan diimple
 | `AdminVehicleController` | Manajemen kendaraan sisi admin |
 | `PredictionController` | Data mentah dan laporan prediksi melalui AI inference service |
 
-Service: `MfaService` (OTP email, kode di-HMAC, batas percobaan), `PasskeyService` (ceremony WebAuthn), `GoogleIdTokenVerifier`, `GeocodingService`, `LoginActivityLocationService`. Helper: `App\Support\Pagination` (ukuran halaman selalu 1-100) dan `App\Support\PhotoUpload`.
+Service: `MfaService` (OTP email & TOTP, kode email di-HMAC, batas percobaan), `PasskeyService` (ceremony WebAuthn), `GoogleIdTokenVerifier`, `GeocodingService`, `LoginActivityLocationService` (IP → kota/negara via ipapi.co, cache 30 hari), `LoginAnomalyService` (bandingkan IP login baru dengan riwayat akun), `ActivityLogService` (satu titik tulis Riwayat Aktivitas). Helper: `App\Support\Pagination` (ukuran halaman selalu 1-100) dan `App\Support\PhotoUpload`.
 
 Middleware kustom (`app/Http/Middleware/`): `admin` dan `superadmin` menjaga seluruh grup route `/admin/*` dan **dijalankan sebelum route-model binding**; `SecurityHeaders` menambah header keamanan (CSP, `nosniff`, `no-store` untuk API) ke semua respons. Endpoint publik (`register`, `login`, OTP, MFA, passkey, media, dst.) dibatasi `throttle` per-IP untuk mencegah brute force. Daftar lengkap endpoint: [`DOKUMENTASI_API.md`](DOKUMENTASI_API.md).
 
 ## Model Data Inti
 
-- `User` — punya `role` (`user` / `admin` / `superadmin`, di-set lewat assignment atribut langsung, **bukan** mass-assignment), `is_active`, dan `mfa_method` (`null` = MFA nonaktif, `passkey`, atau `email_otp`; juga di-set langsung, bukan mass-assignment)
+- `User` — punya `role` (`user` / `admin` / `superadmin`, di-set lewat assignment atribut langsung, **bukan** mass-assignment), `is_active`, dan `mfa_method` (`null` = MFA nonaktif, `passkey`, `email_otp`, atau `totp`; juga di-set langsung, bukan mass-assignment). `totp_secret` disimpan terenkripsi (cast `encrypted`) dan baru terisi setelah kode pertama dikonfirmasi
 - `Passkey` — kredensial WebAuthn milik user (hanya kunci publik dan counter)
 - `Vehicle` — kendaraan milik user (`fuel_type`: Bensin/Solar, `plate_number`, `status`); `year` dan `engine_capacity` di-cast ke integer
 - `ChemTracking` — satu baris per trip: jarak, durasi, CO₂/CH₄/N₂O, `traffic_condition`, opsional `start_lat/lng`, `end_lat/lng`, `route_points` (array titik GPS penuh, untuk preview rute), `avg_speed`, `max_speed`
 - `Question` / `About` / `EmissionInsight` / `EcoTip` / `PrivacyPolicy` — konten yang dikelola admin. `About` menyimpan riwayat: setiap simpan menambah baris baru dan yang **terbaru** dipakai aplikasi
-- `LoginLog` — riwayat login per user (IP, user agent, waktu)
+- `LoginLog` — riwayat login BERHASIL per user (IP, lokasi, user agent, `token_id` sesi Sanctum, waktu), plus `is_unusual`/`risk_level`/`reviewed_at`/`reviewed_action` dari `LoginAnomalyService`
+- `LoginAttempt` — SEMUA percobaan login (berhasil & gagal, termasuk ke email tak terdaftar) untuk pemantauan brute force
+- `ActivityLog` — Riwayat Aktivitas lintas jenis (login/logout, ubah password/MFA/profil, kelola kendaraan/user, dan aktivitas yang dilaporkan klien seperti ganti tema/bahasa)
+- `SecurityPolicy` — kebijakan keamanan dinamis (panjang password minimum, batas & lockout percobaan login, idle timeout sesi, anjuran 2FA admin); pola *append-only* sama seperti `About`, baris terbaru yang berlaku
 
 ## Setup Lokal
 
@@ -112,7 +119,7 @@ mysql -u root -e "CREATE DATABASE cemtrack_test"
 php artisan test
 ```
 
-Hasil verifikasi terakhir: **307 test lulus, 1.125 assertions** (unit + feature/API). Beberapa suite keamanan menjaga regresi secara otomatis:
+Hasil verifikasi terakhir: **354 test lulus, 1.269 assertions** (unit + feature/API). Beberapa suite keamanan menjaga regresi secara otomatis:
 
 - `RouteSecurityInventoryTest` — setiap route non-publik wajib `auth:sanctum`, route publik wajib di-throttle, route admin menolak pengunjung (401) dan user biasa (403).
 - `EndpointRobustnessTest` — seluruh endpoint dipukul dengan ID aneh, payload rusak, tipe data salah, dan string raksasa (2.300+ permintaan): tidak boleh ada respons 5xx.
@@ -123,13 +130,29 @@ Untuk menghasilkan line coverage backend, pasang PCOV atau Xdebug terlebih dahul
 
 ## Deploy ke Produksi
 
-Server: `103.247.10.78` (akses SSH `root@103.247.10.78`, kunci sudah terpasang di mesin dev).
+Server: `CEMTrack@103.250.11.63` (IDCloudHost, AlmaLinux 10.2, SELinux enforcing). Login sebagai user non-root `CEMTrack` dengan sudo tanpa password — **bukan** `root@` langsung seperti host lama. Backend berkepemilikan `root:nginx` (kecuali `storage`/`bootstrap/cache` yang `nginx:nginx` supaya PHP-FPM bisa menulis), jadi `git pull`/`composer install` butuh ganti kepemilikan sementara ke `CEMTrack`:
 
 ```bash
-ssh root@103.247.10.78 "bash /var/www/CEMTrack/backend/deploy-backend.sh"
+ssh CEMTrack@103.250.11.63 '
+  sudo chown -R CEMTrack:CEMTrack /var/www/CEMTrack
+  cd /var/www/CEMTrack && git pull
+  cd backend && composer install --no-dev --optimize-autoloader --no-interaction
+  php artisan migrate --force
+
+  sudo chown -R root:nginx /var/www/CEMTrack/backend
+  sudo chown -R nginx:nginx /var/www/CEMTrack/backend/storage /var/www/CEMTrack/backend/bootstrap/cache
+  sudo chmod 640 /var/www/CEMTrack/backend/.env
+  sudo chown -R nginx:nginx /var/www/CEMTrack/frontend
+  # SELinux: label harus dipulihkan setelah operasi file mentah di atas,
+  # kalau tidak PHP-FPM (domain nginx) ditolak baca/tulis storage/cache.
+  sudo restorecon -R /var/www/CEMTrack/backend/storage /var/www/CEMTrack/backend/bootstrap/cache
+
+  php artisan config:clear
+  php artisan route:clear
+'
 ```
 
-Script ini (`deploy-backend.sh`) melakukan: `git pull` → `composer install --no-dev` → `php artisan migrate --force` → bersihkan cache config/route → perbaiki ownership file ke user `nginx`. Jalankan **setelah** commit+push perubahan backend ke `main`.
+`deploy-backend.sh` di folder ini masih ditulis untuk pola `root@` lama (tidak ada langkah ganti kepemilikan/`restorecon` di atas) — **jangan dipakai langsung** di server baru sampai diperbarui; jalankan urutan manual di atas, atau sesuaikan skripnya dulu.
 
 Catatan: berkas di `storage/app/public` diabaikan git (`.gitignore` berisi `*`). Berkas baru di sana (mis. `branding/cemtrack-logo-email.png`) harus ditambahkan dengan `git add -f`.
 
@@ -137,7 +160,7 @@ Catatan: berkas di `storage/app/public` diabaikan git (`.gitignore` berisi `*`).
 
 ### Pengerasan server
 
-`harden-server.sh` (dijalankan dari lokal: `ssh root@103.247.10.78 'bash -s' < backend/harden-server.sh`) menyembunyikan versi nginx, menambah header `always`/`Permissions-Policy`, dan mematikan `expose_php`, dengan cadangan dan rollback otomatis. Opsi `BIND_IP_BLOCK_TO_LOOPBACK=1` menutup akses API lewat IP publik. Patch OS dan langkah lain ada di [`../SECURITY.md`](../SECURITY.md).
+`harden-server.sh` juga masih ditulis untuk `root@103.247.10.78` (host lama) — perlu disesuaikan ke pola sudo di atas sebelum dipakai di server baru. Isinya: menyembunyikan versi nginx, menambah header `always`/`Permissions-Policy`, dan mematikan `expose_php`, dengan cadangan dan rollback otomatis. Opsi `BIND_IP_BLOCK_TO_LOOPBACK=1` menutup akses API lewat IP publik. Patch OS dan langkah lain ada di [`../SECURITY.md`](../SECURITY.md).
 
 ## Keamanan (ringkasan)
 

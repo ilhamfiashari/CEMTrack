@@ -27,11 +27,11 @@ Dokumentasi setup, arsitektur, dan cara deploy masing-masing ada di dalam tiap f
 
 ## Cara Kerja Singkat
 
-1. Pengguna login (email/password atau Google) dan memilih/menambah kendaraan (Bensin/Solar). Akun boleh mengaktifkan **autentikasi dua faktor** (passkey atau OTP email); bagi yang tidak memilih, login berjalan seperti biasa.
+1. Pengguna login (email/password atau Google) dan memilih/menambah kendaraan (Bensin/Solar). Akun boleh mengaktifkan **autentikasi dua faktor** (passkey, OTP email, atau aplikasi autentikator TOTP); bagi yang tidak memilih, login berjalan seperti biasa. Login dari IP yang belum pernah dipakai akun itu otomatis ditandai dan diminta konfirmasi ("ini saya" atau amankan akun dengan mencabut sesi lain).
 2. Pengguna menekan mulai perjalanan. Aplikasi melacak lokasi GPS (foreground service di Android), menghitung jarak, kecepatan, dan estimasi emisi CO₂/CH₄/N₂O selama perjalanan berlangsung.
 3. Saat perjalanan dihentikan, hasilnya (jarak, durasi, emisi, titik GPS penuh, lokasi awal/akhir) dikirim ke API dan disimpan.
-4. Pengguna melihat rekap emisi (harian/mingguan/bulanan), riwayat per-trip dengan preview rute, statistik per kendaraan, serta insight edukasi. Ringkasan statistik dan riwayat perjalanan dapat **diekspor ke PDF**.
-5. Admin/superadmin memantau seluruh aktivitas lewat panel terpisah: dashboard metrik agregat, manajemen user (aktif/nonaktif, promosi role), manajemen kendaraan, konten (About, FAQ, tips, insight, kebijakan privasi), dan laporan berbasis prediksi.
+4. Pengguna melihat rekap emisi (harian/mingguan/bulanan), riwayat per-trip dengan preview rute, statistik per kendaraan, serta insight edukasi. Ringkasan statistik dan riwayat perjalanan dapat **diekspor ke PDF**. Riwayat Aktivitas pribadi (login, ubah password/MFA, ubah profil, dsb.) bisa dilihat di Pengaturan.
+5. Admin/superadmin memantau seluruh aktivitas lewat panel terpisah: dashboard metrik agregat (termasuk grafik kunjungan/login harian), manajemen user (aktif/nonaktif, promosi role), manajemen kendaraan, konten (About, FAQ, tips, insight, kebijakan privasi), laporan berbasis prediksi, dan halaman Keamanan & Akses (kebijakan password/lockout, sesi aktif lintas pengguna, pemantauan percobaan login, log aktivitas keamanan).
 
 ## Tech Stack
 
@@ -39,10 +39,10 @@ Dokumentasi setup, arsitektur, dan cara deploy masing-masing ada di dalam tiap f
 |---|---|
 | Backend | Laravel 13, PHP 8.3, Laravel Sanctum, MySQL |
 | Frontend | Flutter (Android, iOS, Web), BLoC/Cubit, GoRouter, GetIt, Dio, Freezed; dua bahasa (Indonesia dan Inggris) lewat `flutter gen-l10n` |
-| Auth | Sanctum token; email/password, Google Sign-In (mode redirect di browser HP, tombol resmi inline di desktop); MFA opsional: passkey (WebAuthn) atau OTP email; OTP reset password |
+| Auth | Sanctum token; email/password, Google Sign-In (mode redirect di browser HP, tombol resmi inline di desktop); MFA opsional: passkey (WebAuthn), OTP email, atau aplikasi autentikator (TOTP via `spomky-labs/otphp`); OTP reset password; deteksi login tidak lazim berbasis riwayat IP |
 | Peta | Geoapify Static Maps (preview rute), Nominatim/OSM (reverse geocoding), Google Maps (navigasi eksternal) |
 | AI | FastAPI, NumPy, LSTM, N-BEATS; hanya dapat diakses internal oleh Laravel |
-| Infrastruktur | VPS tunggal (`103.247.10.78`, AlmaLinux 8) menjalankan backend + web build di belakang nginx (TLS 1.2/1.3, HSTS) |
+| Infrastruktur | VPS tunggal (IDCloudHost, AlmaLinux 10.2) menjalankan backend + web build di belakang nginx (SELinux enforcing, TLS 1.2/1.3 via Let's Encrypt, HSTS) |
 
 ## Development Cepat
 
@@ -72,7 +72,7 @@ Lihat README masing-masing folder untuk detail konfigurasi (API key Geoapify, Fi
 
 ## Testing
 
-Hasil verifikasi terakhir: **491 test lulus** (171 Flutter, 307 Laravel dengan 1.125 assertion, dan 13 AI service).
+Hasil verifikasi terakhir: **564 test lulus** (197 Flutter, 354 Laravel dengan 1.269 assertion, dan 13 AI service).
 
 ```bash
 # Frontend
@@ -89,13 +89,25 @@ Test backend juga menjaga keamanan secara otomatis: setiap route diperiksa harus
 
 ## Deploy
 
+Server: `CEMTrack@103.250.11.63` (AlmaLinux 10.2, SELinux enforcing, user non-root dengan sudo tanpa password). Backend berjalan `root:nginx`/`nginx:nginx` (PHP-FPM), jadi `git pull`/`composer install` butuh ganti kepemilikan ke `CEMTrack` dulu, kembalikan sesudahnya, lalu `restorecon` folder `storage`/`bootstrap/cache`:
+
 ```bash
 # Setelah commit + push ke main
-ssh root@103.247.10.78 "bash /var/www/CEMTrack/backend/deploy-backend.sh"   # git pull, composer, migrate
-(cd frontend && ./deploy-web.sh)                                              # build web + pasang ke server
+ssh CEMTrack@103.250.11.63 '
+  sudo chown -R CEMTrack:CEMTrack /var/www/CEMTrack
+  cd /var/www/CEMTrack && git pull
+  cd backend && composer install --no-dev --optimize-autoloader --no-interaction
+  php artisan migrate --force
+  sudo chown -R root:nginx /var/www/CEMTrack/backend
+  sudo chown -R nginx:nginx /var/www/CEMTrack/backend/storage /var/www/CEMTrack/backend/bootstrap/cache
+  sudo chown -R nginx:nginx /var/www/CEMTrack/frontend
+  sudo restorecon -R /var/www/CEMTrack/backend/storage /var/www/CEMTrack/backend/bootstrap/cache
+  php artisan config:clear && php artisan route:clear
+'
+(cd frontend && ./deploy-web.sh)   # build web + pasang ke server (restorecon SELinux sudah otomatis di skrip)
 ```
 
-Detail, termasuk cara mengirim web saat koneksi ke VPS lambat, ada di `frontend/README.md`. Pengerasan nginx/PHP: `backend/harden-server.sh` (lihat `SECURITY.md`).
+`deploy-backend.sh`/`harden-server.sh` di `backend/` ditulis untuk akses `root@` langsung di host lama dan belum disesuaikan ke pola non-root di atas — jalankan langkah manual ini, bukan skrip itu, sampai keduanya diperbarui. Detail deploy web (termasuk cara mengirim build saat koneksi ke VPS lambat) ada di `frontend/README.md`.
 
 ## Koleksi API
 

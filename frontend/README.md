@@ -156,7 +156,7 @@ Skrip mengunggah `cemtrack.apk` dan `cemtrack.apk.sha256` ke `backend/storage/ap
 ./deploy-web.sh
 ```
 
-Script ini menjalankan `flutter build web --release`, memeriksa bahwa semua plugin web terdaftar, mengirim hasilnya lewat SSH ke server (`root@103.247.10.78`), memasangnya menggantikan `/var/www/CEMTrack/frontend/build/web` (dengan backup otomatis ke `/root/cemtrack_web_backup_<timestamp>.tar.gz`), lalu verifikasi `https://cemtrack.id/` merespons 200.
+Script ini menjalankan `flutter build web --release`, memeriksa bahwa semua plugin web terdaftar, mengirim hasilnya lewat SSH ke server (`CEMTrack@103.250.11.63`, lewat `sudo bash` karena user login bukan root), memasangnya menggantikan `/var/www/CEMTrack/frontend/build/web` (dengan backup otomatis ke `/root/cemtrack_web_backup_<timestamp>.tar.gz` dan pemulihan label SELinux otomatis), lalu verifikasi `https://cemtrack.id/` merespons 200.
 
 Sebelum deploy, pastikan `network_conts.dart` menunjuk ke `https://cemtrack.id/api` dan `git status` bersih (build web memakai isi working tree, bukan commit).
 
@@ -165,12 +165,14 @@ Sebelum deploy, pastikan `network_conts.dart` menunjuk ke `https://cemtrack.id/a
 **Jaringan ke VPS lambat/putus-putus**: `deploy-web.sh` mengirim seluruh build (±20 MB terkompres) dan bisa menggantung. Alternatifnya kirim hanya selisih file lewat staging (pasang HANYA bila `rsync` sukses penuh):
 
 ```bash
-H=root@103.247.10.78
+H=CEMTrack@103.250.11.63
 SSHO="ssh -o ServerAliveInterval=5 -o ServerAliveCountMax=6 -o ConnectTimeout=30 -o IPQoS=none -o KexAlgorithms=curve25519-sha256"
-$SSHO $H 'rm -rf /root/web-stage; cp -a /var/www/CEMTrack/frontend/build/web /root/web-stage'
-rsync -e "$SSHO" -rz --checksum --delete --exclude=.DS_Store --exclude='._*' --partial --timeout=60 build/web/ $H:/root/web-stage/   # ulangi sampai sukses
-$SSHO $H 'tar -C /root/web-stage -czf - . | bash /var/www/CEMTrack/frontend/deploy-frontend-apply.sh && rm -rf /root/web-stage'
+$SSHO $H 'rm -rf ~/web-stage && sudo cp -a /var/www/CEMTrack/frontend/build/web ~/web-stage && sudo chown -R CEMTrack:CEMTrack ~/web-stage'
+rsync -e "$SSHO" -rz --checksum --delete --exclude=.DS_Store --exclude='._*' --partial --timeout=60 build/web/ $H:~/web-stage/   # ulangi sampai sukses
+$SSHO $H 'tar -C ~/web-stage -czf - . | sudo bash /var/www/CEMTrack/frontend/deploy-frontend-apply.sh && rm -rf ~/web-stage'
 ```
+
+> Dipindah dari `/root/web-stage` (host lama, akses `root@` langsung) ke `~/web-stage` milik `CEMTrack` (host baru, non-root + sudo) — urutan ini belum benar-benar diuji ulang sejak migrasi server, jadi coba dulu di momen santai sebelum diandalkan saat jaringan darurat.
 
 APK release didistribusikan manual (sideload) — tidak ada langkah "deploy" otomatis untuk Android; cukup bagikan file APK hasil build di atas. Saat menguji APK baru di HP yang sudah pernah pasang versi sebelumnya, **tutup penuh aplikasi lama dari recent-apps** sebelum membuka yang baru, supaya tidak menguji proses lama yang masih tersisa di memori.
 
@@ -181,7 +183,7 @@ flutter analyze
 flutter test --coverage --reporter expanded
 ```
 
-Hasil verifikasi terakhir: **171 test lulus**, `flutter analyze` bersih, dengan line coverage **35,63% (8.196/23.004 baris)** dari berkas yang dimuat test. Ada test untuk kartu statistik (dua bahasa, enam lebar layar), pager, dialog MFA, guard router, label hak cipta, parser entity, dan layar riwayat/Pengaturan/admin; alur tracking GPS dan sebagian BLoC/datasource masih minim.
+Hasil verifikasi terakhir: **197 test lulus**, `flutter analyze` bersih. Ada test untuk kartu statistik (dua bahasa, enam lebar layar), pager, dialog MFA/TOTP/peringatan login tidak lazim, guard router, label hak cipta, parser entity, grafik dashboard admin, dan layar riwayat/Pengaturan/admin; alur tracking GPS dan sebagian BLoC/datasource masih minim. (Angka line coverage terakhir yang tercatat: 35,63% dari 23.004 baris yang dimuat test — perlu dihitung ulang kalau butuh angka terbaru, `flutter test --coverage` tidak dijalankan ulang di tiap sesi.)
 
 Catatan menulis test widget: layar yang punya animasi berulang (indikator muat, carousel) tidak pernah "settle", jadi pakai beberapa `tester.pump(...)` alih-alih `pumpAndSettle()`; dan daftarkan stub yang dibutuhkan di GetIt (lihat `test/helpers/widget_test_helper.dart`).
 
