@@ -334,7 +334,7 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
         ),
         _optionTile(
           method: _Method.totp,
-          icon: Icons.qr_code_2_outlined,
+          icon: Icons.vpn_key_outlined,
           title: l10n.mfaOptionTotp,
           subtitle: _totpEnabled
               ? l10n.mfaOptionTotpDescRegistered
