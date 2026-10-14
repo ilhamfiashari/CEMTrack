@@ -3369,6 +3369,78 @@ abstract class AppLocalizations {
   /// **'Grafik Total Emisi Diesel & Bensin Berdasarkan 3 Jenis Gas'**
   String get adminEmissionsChartTitle;
 
+  /// No description provided for @adminVisitsChartTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Grafik Jumlah Kunjungan User'**
+  String get adminVisitsChartTitle;
+
+  /// No description provided for @adminVisitsChartSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tren login dan user unik dari waktu ke waktu'**
+  String get adminVisitsChartSubtitle;
+
+  /// No description provided for @adminVisitsTotalLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Total Kunjungan'**
+  String get adminVisitsTotalLabel;
+
+  /// No description provided for @adminVisitsUniqueLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'User Unik'**
+  String get adminVisitsUniqueLabel;
+
+  /// No description provided for @adminVisitsPeriodWeek.
+  ///
+  /// In id, this message translates to:
+  /// **'7 Hari'**
+  String get adminVisitsPeriodWeek;
+
+  /// No description provided for @adminVisitsPeriodMonth.
+  ///
+  /// In id, this message translates to:
+  /// **'30 Hari'**
+  String get adminVisitsPeriodMonth;
+
+  /// No description provided for @adminVisitsPeriodYear.
+  ///
+  /// In id, this message translates to:
+  /// **'Bulanan'**
+  String get adminVisitsPeriodYear;
+
+  /// No description provided for @adminVisitsPeak.
+  ///
+  /// In id, this message translates to:
+  /// **'Puncak kunjungan'**
+  String get adminVisitsPeak;
+
+  /// No description provided for @adminVisitsAverage.
+  ///
+  /// In id, this message translates to:
+  /// **'Rata-rata kunjungan'**
+  String get adminVisitsAverage;
+
+  /// No description provided for @adminVisitsPerDay.
+  ///
+  /// In id, this message translates to:
+  /// **'/ hari'**
+  String get adminVisitsPerDay;
+
+  /// No description provided for @adminVisitsEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada data login pada periode ini.'**
+  String get adminVisitsEmpty;
+
+  /// No description provided for @adminVisitsLoadError.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat grafik kunjungan.'**
+  String get adminVisitsLoadError;
+
   /// No description provided for @adminRecentActivityTitle.
   ///
   /// In id, this message translates to:

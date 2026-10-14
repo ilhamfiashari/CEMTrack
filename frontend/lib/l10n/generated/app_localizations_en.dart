@@ -1758,6 +1758,43 @@ class AppLocalizationsEn extends AppLocalizations {
       'Total Diesel & Gasoline Emission Chart by 3 Gas Types';
 
   @override
+  String get adminVisitsChartTitle => 'User Visits Chart';
+
+  @override
+  String get adminVisitsChartSubtitle =>
+      'Login and unique user trend over time';
+
+  @override
+  String get adminVisitsTotalLabel => 'Total Visits';
+
+  @override
+  String get adminVisitsUniqueLabel => 'Unique Users';
+
+  @override
+  String get adminVisitsPeriodWeek => '7 Days';
+
+  @override
+  String get adminVisitsPeriodMonth => '30 Days';
+
+  @override
+  String get adminVisitsPeriodYear => 'Monthly';
+
+  @override
+  String get adminVisitsPeak => 'Peak visits';
+
+  @override
+  String get adminVisitsAverage => 'Average visits';
+
+  @override
+  String get adminVisitsPerDay => '/ day';
+
+  @override
+  String get adminVisitsEmpty => 'No login data for this period yet.';
+
+  @override
+  String get adminVisitsLoadError => 'Failed to load the visits chart.';
+
+  @override
   String get adminRecentActivityTitle => 'Recent Activity';
 
   @override

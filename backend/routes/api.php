@@ -190,6 +190,7 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
     // Admin routes
     Route::middleware('admin')->prefix('admin')->group(function () {
         Route::get('/dashboard', [\App\Http\Controllers\Api\AdminController::class, 'dashboard']);
+        Route::get('/dashboard/visits', [\App\Http\Controllers\Api\AdminDashboardVisitsController::class, 'index']);
         Route::get('/users', [\App\Http\Controllers\Api\AdminController::class, 'users']);
         Route::get('/users/search', [\App\Http\Controllers\Api\AdminController::class, 'searchUsers']);
         // Penghapusan akun permanen - penjagaannya ada di

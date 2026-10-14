@@ -1759,6 +1759,43 @@ class AppLocalizationsId extends AppLocalizations {
       'Grafik Total Emisi Diesel & Bensin Berdasarkan 3 Jenis Gas';
 
   @override
+  String get adminVisitsChartTitle => 'Grafik Jumlah Kunjungan User';
+
+  @override
+  String get adminVisitsChartSubtitle =>
+      'Tren login dan user unik dari waktu ke waktu';
+
+  @override
+  String get adminVisitsTotalLabel => 'Total Kunjungan';
+
+  @override
+  String get adminVisitsUniqueLabel => 'User Unik';
+
+  @override
+  String get adminVisitsPeriodWeek => '7 Hari';
+
+  @override
+  String get adminVisitsPeriodMonth => '30 Hari';
+
+  @override
+  String get adminVisitsPeriodYear => 'Bulanan';
+
+  @override
+  String get adminVisitsPeak => 'Puncak kunjungan';
+
+  @override
+  String get adminVisitsAverage => 'Rata-rata kunjungan';
+
+  @override
+  String get adminVisitsPerDay => '/ hari';
+
+  @override
+  String get adminVisitsEmpty => 'Belum ada data login pada periode ini.';
+
+  @override
+  String get adminVisitsLoadError => 'Gagal memuat grafik kunjungan.';
+
+  @override
   String get adminRecentActivityTitle => 'Aktivitas Terbaru';
 
   @override

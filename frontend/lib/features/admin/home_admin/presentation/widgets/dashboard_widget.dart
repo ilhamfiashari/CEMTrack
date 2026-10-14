@@ -11,6 +11,7 @@ import 'dashboard/recent_activity_widget.dart';
 import 'dashboard/summary_widget.dart';
 import 'dashboard/top_users_widget.dart';
 import 'dashboard/total_emission_widget.dart';
+import 'dashboard/visits_chart_widget.dart';
 
 class DashboardWidget extends StatefulWidget {
   const DashboardWidget({super.key});
@@ -51,6 +52,11 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                   const HeaderSection(),
                   const SizedBox(height: 24),
                   SummarySection(data: data),
+                  const SizedBox(height: 24),
+                  // Grafik kunjungan user - mandiri dari HomeAdminBloc
+                  // (login_logs sungguhan, bukan data emisi), jadi taruh di
+                  // luar BlocBuilder/skeleton dashboard emisi di atas.
+                  const VisitsChartSection(),
                   const SizedBox(height: 24),
                   // Baris grafik: tren emisi (lebih lebar) | distribusi per
                   // gas | total emisi per gas - sejajar 3 kolom seperti
