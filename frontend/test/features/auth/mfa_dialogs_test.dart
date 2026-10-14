@@ -122,6 +122,35 @@ void main() {
     );
   });
 
+  testWidgets(
+      'memilih aplikasi autentikator yang sudah dikonfirmasi langsung aktif',
+      (tester) async {
+    final fake = _register({
+      'method': 'off',
+      'passkey_count': 0,
+      'totp_enabled': true,
+      'has_password': true,
+      'email_hint': 'il**@example.com',
+    });
+    await openSettings(tester);
+
+    // Secret sudah dikonfirmasi sebelumnya: memilih opsi ini tidak perlu
+    // password/kode tambahan dan tidak membuka dialog penyiapan QR.
+    await tester.tap(find.text('Aplikasi Autentikator'));
+    await tester.pumpAndSettle();
+    expect(find.text('Password saat ini'), findsNothing);
+    expect(find.text('Kode 6 digit'), findsNothing);
+
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+
+    expect(fake.calls['/mfa/method'], {'method': 'totp'});
+    expect(
+      find.text('Autentikasi dua faktor memakai aplikasi autentikator diaktifkan.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('menonaktifkan MFA di akun ber-password meminta password',
       (tester) async {
     final fake = _register({

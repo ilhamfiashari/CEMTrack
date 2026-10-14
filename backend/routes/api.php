@@ -55,6 +55,8 @@ Route::post('/mfa/email/resend', [MfaController::class, 'resendLoginCode'])
     ->middleware('throttle:10,1,mfa-email-resend');
 Route::post('/mfa/email/verify', [MfaController::class, 'verifyLoginCode'])
     ->middleware('throttle:10,1,mfa-email-verify');
+Route::post('/mfa/totp/verify', [MfaController::class, 'verifyLoginTotp'])
+    ->middleware('throttle:10,1,mfa-totp-verify');
 Route::post('/resend-verification', [AuthController::class, 'resendVerification'])
     ->middleware('throttle:3,1,resend-verification');
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])
@@ -107,6 +109,10 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
         ->middleware('throttle:5,1,mfa-code');
     Route::post('/mfa/method', [MfaController::class, 'update'])
         ->middleware('throttle:10,1,mfa-method');
+    Route::post('/mfa/totp/setup', [MfaController::class, 'setupTotp'])
+        ->middleware('throttle:5,1,mfa-totp-setup');
+    Route::post('/mfa/totp/confirm', [MfaController::class, 'confirmTotp'])
+        ->middleware('throttle:5,1,mfa-totp-setup');
 
     // Menyimpan trip memicu reverse-geocoding ke layanan eksternal
     // (Nominatim) yang punya batas pemakaiannya sendiri - jangan biarkan

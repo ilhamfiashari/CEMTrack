@@ -8,14 +8,20 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use OTPHP\TOTP;
 
 /**
  * Faktor kedua yang dipilih pengguna sendiri (opt-in). Akun tanpa pilihan
  * ($user->mfa_method === null) login seperti biasa.
  *
- * Metode: 'passkey' (WebAuthn, lihat PasskeyService) dan 'email_otp' (kode
- * 6 digit ke email akun). Kode OTP disimpan sebagai HMAC di cache, punya
- * batas percobaan, dan sekali pakai.
+ * Metode: 'passkey' (WebAuthn, lihat PasskeyService), 'email_otp' (kode
+ * 6 digit ke email akun), dan 'totp' (aplikasi autentikator seperti Google
+ * Authenticator/Microsoft Authenticator, RFC 6238). Kode email OTP disimpan
+ * sebagai HMAC di cache, punya batas percobaan, dan sekali pakai. Secret TOTP
+ * disimpan terenkripsi di kolom users.totp_secret (lihat User::casts()) -
+ * baru ditulis setelah pengguna membuktikan bisa menghasilkan kode yang valid
+ * lewat confirmTotpSetup(), sama seperti passkey baru aktif setelah ceremony
+ * WebAuthn berhasil.
  */
 class MfaService
 {
@@ -23,11 +29,16 @@ class MfaService
 
     public const METHOD_EMAIL_OTP = 'email_otp';
 
+    public const METHOD_TOTP = 'totp';
+
     public const CODE_TTL_MINUTES = 10;
 
     public const MAX_ATTEMPTS = 5;
 
     public const RESEND_COOLDOWN_SECONDS = 60;
+
+    /** TTL sesi penyiapan TOTP (antara /mfa/totp/setup dan /mfa/totp/confirm). */
+    public const TOTP_SETUP_TTL_MINUTES = 10;
 
     public function __construct(private readonly PasskeyService $passkeys) {}
 
@@ -40,6 +51,7 @@ class MfaService
         return match ($user->mfa_method) {
             self::METHOD_PASSKEY => $this->passkeys->hasCredentials($user) ? self::METHOD_PASSKEY : null,
             self::METHOD_EMAIL_OTP => self::METHOD_EMAIL_OTP,
+            self::METHOD_TOTP => $user->totp_secret ? self::METHOD_TOTP : null,
             default => null,
         };
     }
@@ -66,6 +78,15 @@ class MfaService
                 'mfa_method' => self::METHOD_PASSKEY,
                 'mfa_token' => $token,
                 'message' => 'Verifikasi passkey diperlukan untuk menyelesaikan login.',
+            ];
+        }
+
+        if ($method === self::METHOD_TOTP) {
+            return [
+                'mfa_required' => true,
+                'mfa_method' => self::METHOD_TOTP,
+                'mfa_token' => $token,
+                'message' => 'Masukkan kode dari aplikasi autentikator Anda.',
             ];
         }
 
@@ -116,6 +137,86 @@ class MfaService
     public function verifyChangeCode(User $user, string $code): void
     {
         $this->checkCode($this->changeKey($user), $code);
+    }
+
+    public function verifyLoginTotp(string $mfaToken, string $code): User
+    {
+        $user = $this->passkeys->verifyGrantUser($mfaToken);
+        if ($this->effectiveMethod($user) !== self::METHOD_TOTP) {
+            throw ValidationException::withMessages(['mfa_token' => 'Akun ini tidak memakai aplikasi autentikator.']);
+        }
+
+        if (! $this->verifyTotpCode($user->totp_secret, $code)) {
+            throw ValidationException::withMessages(['code' => 'Kode tidak valid atau sudah kedaluwarsa.']);
+        }
+
+        $this->passkeys->consumeMfaGrant($mfaToken);
+
+        return $user;
+    }
+
+    /**
+     * Mulai penyiapan TOTP: buat secret baru dan simpan SEMENTARA di cache
+     * (belum ditulis ke users.totp_secret) sampai dibuktikan lewat
+     * confirmTotpSetup(), sama seperti challenge registrasi passkey.
+     *
+     * @return array{secret: string, otpauth_uri: string}
+     */
+    public function setupTotp(User $user): array
+    {
+        $totp = TOTP::generate();
+        $totp->setLabel($user->email);
+        $totp->setIssuer(config('app.name', 'CEMTrack'));
+
+        Cache::put(
+            $this->totpSetupKey($user),
+            $totp->getSecret(),
+            now()->addMinutes(self::TOTP_SETUP_TTL_MINUTES),
+        );
+
+        return [
+            'secret' => $totp->getSecret(),
+            'otpauth_uri' => $totp->getProvisioningUri(),
+        ];
+    }
+
+    /** Buktikan kepemilikan secret yang baru dibuat, lalu simpan permanen. */
+    public function confirmTotpSetup(User $user, string $code): void
+    {
+        $secret = Cache::get($this->totpSetupKey($user));
+        if (! is_string($secret)) {
+            throw ValidationException::withMessages(['code' => 'Sesi penyiapan sudah kedaluwarsa. Mulai ulang.']);
+        }
+
+        if (! $this->verifyTotpCode($secret, $code)) {
+            throw ValidationException::withMessages(['code' => 'Kode tidak valid.']);
+        }
+
+        $user->totp_secret = $secret;
+        $user->save();
+
+        Cache::forget($this->totpSetupKey($user));
+    }
+
+    private function verifyTotpCode(?string $secret, string $code): bool
+    {
+        if (! $secret) {
+            return false;
+        }
+
+        $code = trim($code);
+        if ($code === '' || ! ctype_digit($code)) {
+            return false;
+        }
+
+        // Jendela toleransi 1 langkah (30 detik) ke belakang/depan untuk
+        // selisih jam wajar antara perangkat pengguna dan server.
+        return TOTP::createFromSecret($secret)->verify($code, null, 1);
+    }
+
+    private function totpSetupKey(User $user): string
+    {
+        return 'mfa-totp-setup:'.$user->id;
     }
 
     public function maskEmail(string $email): string

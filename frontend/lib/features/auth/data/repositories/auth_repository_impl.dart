@@ -12,6 +12,7 @@ import '../../../../core/security/passkey_platform.dart';
 import '../../../../injections.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../presentation/mfa/email_otp_login_dialog.dart';
+import '../../presentation/mfa/totp_login_dialog.dart';
 import '../../domain/entities/otp_request_result.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
@@ -64,6 +65,18 @@ class AuthRepositoryImpl implements AuthRepository {
           emailHint: response['email_hint'] as String?,
           resendAfterSeconds: response['resend_after_seconds'] as int? ?? 60,
         );
+        if (verified == null) {
+          return Left(ServerFailure(_mfaL10n().mfaVerificationCancelled));
+        }
+        response = verified;
+      } else if (response is Map &&
+          response['mfa_required'] == true &&
+          response['mfa_method'] == 'totp') {
+        final mfaToken = response['mfa_token'];
+        if (mfaToken is! String || mfaToken.isEmpty) {
+          return Left(ServerFailure(_mfaL10n().mfaSessionInvalid));
+        }
+        final verified = await TotpLoginDialog.show(mfaToken: mfaToken);
         if (verified == null) {
           return Left(ServerFailure(_mfaL10n().mfaVerificationCancelled));
         }

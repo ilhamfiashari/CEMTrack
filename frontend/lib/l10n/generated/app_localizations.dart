@@ -5145,6 +5145,96 @@ abstract class AppLocalizations {
   /// **'Google tidak mengembalikan token verifikasi.'**
   String get mfaGoogleNoToken;
 
+  /// No description provided for @mfaOptionTotp.
+  ///
+  /// In id, this message translates to:
+  /// **'Aplikasi Autentikator'**
+  String get mfaOptionTotp;
+
+  /// No description provided for @mfaOptionTotpDescNew.
+  ///
+  /// In id, this message translates to:
+  /// **'Google Authenticator, Microsoft Authenticator, atau aplikasi TOTP lainnya. Anda akan diminta memindai kode QR.'**
+  String get mfaOptionTotpDescNew;
+
+  /// No description provided for @mfaOptionTotpDescRegistered.
+  ///
+  /// In id, this message translates to:
+  /// **'Google Authenticator, Microsoft Authenticator, atau aplikasi TOTP lainnya.'**
+  String get mfaOptionTotpDescRegistered;
+
+  /// No description provided for @mfaDoneTotp.
+  ///
+  /// In id, this message translates to:
+  /// **'Autentikasi dua faktor memakai aplikasi autentikator diaktifkan.'**
+  String get mfaDoneTotp;
+
+  /// No description provided for @mfaTotpEnableTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan Aplikasi Autentikator'**
+  String get mfaTotpEnableTitle;
+
+  /// No description provided for @mfaTotpResetTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti Aplikasi Autentikator'**
+  String get mfaTotpResetTitle;
+
+  /// No description provided for @mfaTotpIntro.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindai kode QR berikut dengan Google Authenticator, Microsoft Authenticator, atau aplikasi TOTP lainnya, lalu masukkan kode 6 digit yang muncul.'**
+  String get mfaTotpIntro;
+
+  /// No description provided for @mfaTotpGoogleIntro.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi akun Google yang sama, lalu pindai kode QR berikut dengan Google Authenticator, Microsoft Authenticator, atau aplikasi TOTP lainnya.'**
+  String get mfaTotpGoogleIntro;
+
+  /// No description provided for @mfaTotpManualEntry.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak bisa memindai? Masukkan kunci ini secara manual di aplikasi Anda:'**
+  String get mfaTotpManualEntry;
+
+  /// No description provided for @mfaTotpSecretCopied.
+  ///
+  /// In id, this message translates to:
+  /// **'Kunci disalin ke clipboard.'**
+  String get mfaTotpSecretCopied;
+
+  /// No description provided for @mfaTotpEnterCode.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode dari aplikasi autentikator'**
+  String get mfaTotpEnterCode;
+
+  /// No description provided for @mfaTotpOptionsInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyiapan aplikasi autentikator tidak valid.'**
+  String get mfaTotpOptionsInvalid;
+
+  /// No description provided for @mfaTotpConfirmed.
+  ///
+  /// In id, this message translates to:
+  /// **'Aplikasi autentikator berhasil dikonfirmasi.'**
+  String get mfaTotpConfirmed;
+
+  /// No description provided for @mfaTotpManageReset.
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti perangkat autentikator'**
+  String get mfaTotpManageReset;
+
+  /// No description provided for @mfaLoginTotpBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka aplikasi autentikator Anda dan masukkan 6 digit kode yang ditampilkan untuk menyelesaikan login.'**
+  String get mfaLoginTotpBody;
+
   /// No description provided for @historyExportPdf.
   ///
   /// In id, this message translates to:

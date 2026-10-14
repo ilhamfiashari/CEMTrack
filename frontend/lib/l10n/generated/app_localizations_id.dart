@@ -2744,6 +2744,59 @@ class AppLocalizationsId extends AppLocalizations {
   String get mfaGoogleNoToken => 'Google tidak mengembalikan token verifikasi.';
 
   @override
+  String get mfaOptionTotp => 'Aplikasi Autentikator';
+
+  @override
+  String get mfaOptionTotpDescNew =>
+      'Google Authenticator, Microsoft Authenticator, atau aplikasi TOTP lainnya. Anda akan diminta memindai kode QR.';
+
+  @override
+  String get mfaOptionTotpDescRegistered =>
+      'Google Authenticator, Microsoft Authenticator, atau aplikasi TOTP lainnya.';
+
+  @override
+  String get mfaDoneTotp =>
+      'Autentikasi dua faktor memakai aplikasi autentikator diaktifkan.';
+
+  @override
+  String get mfaTotpEnableTitle => 'Aktifkan Aplikasi Autentikator';
+
+  @override
+  String get mfaTotpResetTitle => 'Ganti Aplikasi Autentikator';
+
+  @override
+  String get mfaTotpIntro =>
+      'Pindai kode QR berikut dengan Google Authenticator, Microsoft Authenticator, atau aplikasi TOTP lainnya, lalu masukkan kode 6 digit yang muncul.';
+
+  @override
+  String get mfaTotpGoogleIntro =>
+      'Konfirmasi akun Google yang sama, lalu pindai kode QR berikut dengan Google Authenticator, Microsoft Authenticator, atau aplikasi TOTP lainnya.';
+
+  @override
+  String get mfaTotpManualEntry =>
+      'Tidak bisa memindai? Masukkan kunci ini secara manual di aplikasi Anda:';
+
+  @override
+  String get mfaTotpSecretCopied => 'Kunci disalin ke clipboard.';
+
+  @override
+  String get mfaTotpEnterCode => 'Kode dari aplikasi autentikator';
+
+  @override
+  String get mfaTotpOptionsInvalid =>
+      'Penyiapan aplikasi autentikator tidak valid.';
+
+  @override
+  String get mfaTotpConfirmed => 'Aplikasi autentikator berhasil dikonfirmasi.';
+
+  @override
+  String get mfaTotpManageReset => 'Ganti perangkat autentikator';
+
+  @override
+  String get mfaLoginTotpBody =>
+      'Buka aplikasi autentikator Anda dan masukkan 6 digit kode yang ditampilkan untuk menyelesaikan login.';
+
+  @override
   String get historyExportPdf => 'Export PDF';
 
   @override

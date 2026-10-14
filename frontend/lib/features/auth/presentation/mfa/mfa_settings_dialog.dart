@@ -2,10 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:smart_emission_tracker/core/security/passkey_platform.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/mfa/totp_enrollment_dialog.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/passkey/passkey_enrollment_dialog.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
-/// Pengaturan autentikasi dua faktor (MFA): nonaktif, passkey, atau OTP email.
+/// Pengaturan autentikasi dua faktor (MFA): nonaktif, OTP email, passkey,
+/// atau aplikasi autentikator (TOTP - Google Authenticator, Microsoft
+/// Authenticator, dll).
 ///
 /// MFA bersifat pilihan - akun yang tidak memilih login seperti biasa.
 /// Perubahan yang mengubah/menurunkan keamanan dikonfirmasi dulu (password
@@ -22,7 +25,8 @@ class MfaSettingsDialog {
 enum _Method {
   off('off'),
   emailOtp('email_otp'),
-  passkey('passkey');
+  passkey('passkey'),
+  totp('totp');
 
   const _Method(this.wire);
   final String wire;
@@ -59,6 +63,7 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
   _Method _current = _Method.off;
   _Method _selected = _Method.off;
   int _passkeyCount = 0;
+  bool _totpEnabled = false;
   bool _hasPassword = true;
   String _emailHint = '';
   int _cooldown = 0;
@@ -80,6 +85,7 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
   void _apply(Map data) {
     _current = _Method.parse(data['method']);
     _passkeyCount = (data['passkey_count'] as num?)?.toInt() ?? 0;
+    _totpEnabled = data['totp_enabled'] as bool? ?? false;
     _hasPassword = data['has_password'] as bool? ?? true;
     _emailHint = data['email_hint'] as String? ?? '';
   }
@@ -201,6 +207,22 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
         return;
       }
 
+      // Secret TOTP belum ada: jalankan penyiapan (QR + konfirmasi kode)
+      // dulu, baru aktifkan sebagai metode MFA.
+      if (_selected == _Method.totp && !_totpEnabled) {
+        final confirmed = await TotpEnrollmentDialog.show(context);
+        if (confirmed != true) {
+          if (mounted) setState(() => _isBusy = false);
+          return;
+        }
+        await api.post(
+          endpoint: '/mfa/method',
+          body: {'method': _Method.totp.wire},
+        );
+        _finish(_Method.totp);
+        return;
+      }
+
       final body = <String, dynamic>{'method': _selected.wire};
       if (_needsPassword) body['current_password'] = _passwordController.text;
       if (_needsEmailCode) body['code'] = _codeController.text.trim();
@@ -223,6 +245,7 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
       _Method.off => l10n.mfaDoneOff,
       _Method.emailOtp => l10n.mfaDoneEmail,
       _Method.passkey => l10n.mfaDonePasskey,
+      _Method.totp => l10n.mfaDoneTotp,
     };
     Navigator.pop(context);
     if (widget.parentContext.mounted) {
@@ -309,6 +332,31 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
                   : l10n.mfaPasskeyDescRegistered(_passkeyCount),
           enabled: passkeySupported || _passkeyCount > 0,
         ),
+        _optionTile(
+          method: _Method.totp,
+          icon: Icons.qr_code_2_outlined,
+          title: l10n.mfaOptionTotp,
+          subtitle: _totpEnabled
+              ? l10n.mfaOptionTotpDescRegistered
+              : l10n.mfaOptionTotpDescNew,
+        ),
+        if (_totpEnabled) ...[
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: _isBusy
+                  ? null
+                  : () async {
+                      final confirmed = await TotpEnrollmentDialog.show(context);
+                      if (confirmed == true) {
+                        await _load();
+                      }
+                    },
+              icon: const Icon(Icons.autorenew, size: 16),
+              label: Text(l10n.mfaTotpManageReset),
+            ),
+          ),
+        ],
         if (_selected != _current) ...[
           const SizedBox(height: 12),
           if (_needsPassword)

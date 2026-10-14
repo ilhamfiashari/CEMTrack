@@ -18,7 +18,7 @@ use Laravel\Sanctum\HasApiTokens;
 // AuthController::register()/login() (social) dan
 // AdminController::updateUserRole().
 #[Fillable(['name', 'email', 'password', 'user_name', 'provider', 'provider_id', 'photo', 'phone', 'date_of_birth', 'gender', 'address'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'totp_secret'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -45,6 +45,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'date_of_birth' => 'date',
             'password_changed_at' => 'datetime',
+            'totp_secret' => 'encrypted',
         ];
     }
 

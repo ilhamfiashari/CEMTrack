@@ -2740,6 +2740,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mfaGoogleNoToken => 'Google did not return a verification token.';
 
   @override
+  String get mfaOptionTotp => 'Authenticator App';
+
+  @override
+  String get mfaOptionTotpDescNew =>
+      'Google Authenticator, Microsoft Authenticator, or any other TOTP app. You\'ll be asked to scan a QR code.';
+
+  @override
+  String get mfaOptionTotpDescRegistered =>
+      'Google Authenticator, Microsoft Authenticator, or any other TOTP app.';
+
+  @override
+  String get mfaDoneTotp =>
+      'Two-factor authentication using an authenticator app is now enabled.';
+
+  @override
+  String get mfaTotpEnableTitle => 'Enable Authenticator App';
+
+  @override
+  String get mfaTotpResetTitle => 'Change Authenticator App';
+
+  @override
+  String get mfaTotpIntro =>
+      'Scan the QR code below with Google Authenticator, Microsoft Authenticator, or any other TOTP app, then enter the 6-digit code it shows.';
+
+  @override
+  String get mfaTotpGoogleIntro =>
+      'Confirm the same Google account, then scan the QR code below with Google Authenticator, Microsoft Authenticator, or any other TOTP app.';
+
+  @override
+  String get mfaTotpManualEntry =>
+      'Can\'t scan it? Enter this key manually in your app:';
+
+  @override
+  String get mfaTotpSecretCopied => 'Key copied to clipboard.';
+
+  @override
+  String get mfaTotpEnterCode => 'Code from your authenticator app';
+
+  @override
+  String get mfaTotpOptionsInvalid => 'Invalid authenticator app setup.';
+
+  @override
+  String get mfaTotpConfirmed => 'Authenticator app confirmed successfully.';
+
+  @override
+  String get mfaTotpManageReset => 'Change authenticator device';
+
+  @override
+  String get mfaLoginTotpBody =>
+      'Open your authenticator app and enter the 6-digit code it shows to finish signing in.';
+
+  @override
   String get historyExportPdf => 'Export PDF';
 
   @override

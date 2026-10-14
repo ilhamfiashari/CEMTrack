@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use OTPHP\TOTP;
 use Tests\TestCase;
 
 class MfaApiTest extends TestCase
@@ -237,5 +238,90 @@ class MfaApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('method', 'off')
             ->assertJsonPath('has_password', true);
+    }
+
+    public function test_setup_totp_memerlukan_password_saat_ini(): void
+    {
+        $user = $this->userWithPassword();
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/mfa/totp/setup')
+            ->assertUnprocessable();
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/mfa/totp/setup', ['current_password' => 'SalahPassword'])
+            ->assertUnprocessable();
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/mfa/totp/setup', ['current_password' => 'Password123'])
+            ->assertOk()
+            ->assertJsonStructure(['secret', 'otpauth_uri']);
+    }
+
+    public function test_penyiapan_dan_konfirmasi_totp_mengaktifkan_metode(): void
+    {
+        $user = $this->userWithPassword();
+
+        $setup = $this->actingAs($user, 'sanctum')
+            ->postJson('/api/mfa/totp/setup', ['current_password' => 'Password123'])
+            ->assertOk()
+            ->json();
+
+        // Kode salah tidak boleh lolos ataupun menghapus sesi penyiapan.
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/mfa/totp/confirm', ['code' => '000000'])
+            ->assertUnprocessable();
+        $this->assertNull($user->fresh()->totp_secret);
+
+        $validCode = TOTP::createFromSecret($setup['secret'])->now();
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/mfa/totp/confirm', ['code' => $validCode])
+            ->assertOk();
+        $this->assertNotNull($user->fresh()->totp_secret);
+
+        // Belum mengubah mfa_method sampai eksplisit dipilih - sama seperti passkey.
+        $this->assertNull($user->fresh()->mfa_method);
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/mfa/method', ['method' => 'totp'])
+            ->assertOk()
+            ->assertJsonPath('method', 'totp')
+            ->assertJsonPath('totp_enabled', true);
+        $this->assertSame('totp', $user->fresh()->mfa_method);
+    }
+
+    public function test_memilih_totp_hanya_bisa_bila_sudah_dikonfirmasi(): void
+    {
+        $user = $this->userWithPassword();
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/mfa/method', ['method' => 'totp'])
+            ->assertUnprocessable();
+    }
+
+    public function test_login_totp_memerlukan_kode_valid_dan_sekali_pakai(): void
+    {
+        $user = $this->userWithPassword();
+        $secret = TOTP::generate()->getSecret();
+        $user->forceFill(['mfa_method' => 'totp', 'totp_secret' => $secret])->save();
+
+        $response = $this->postJson('/api/login', ['email' => $user->email, 'password' => 'Password123'])
+            ->assertStatus(202)
+            ->assertJsonPath('mfa_required', true)
+            ->assertJsonPath('mfa_method', 'totp')
+            ->assertJsonMissing(['access_token']);
+        $token = $response->json('mfa_token');
+
+        $this->postJson('/api/mfa/totp/verify', ['mfa_token' => $token, 'code' => '000000'])
+            ->assertUnprocessable();
+
+        $validCode = TOTP::createFromSecret($secret)->now();
+        $this->postJson('/api/mfa/totp/verify', ['mfa_token' => $token, 'code' => $validCode])
+            ->assertOk()
+            ->assertJsonStructure(['access_token']);
+
+        // Token MFA sekali pakai.
+        $this->postJson('/api/mfa/totp/verify', ['mfa_token' => $token, 'code' => $validCode])
+            ->assertUnprocessable();
     }
 }

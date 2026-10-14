@@ -12,6 +12,7 @@
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
         "phpseclib/phpseclib": "^3.0",
+        "spomky-labs/otphp": "^11.3",
         "symfony/cache": "^7.4",
         "web-auth/webauthn-lib": "^5.3"
     },

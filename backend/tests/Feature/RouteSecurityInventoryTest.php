@@ -32,6 +32,7 @@ class RouteSecurityInventoryTest extends TestCase
         'POST api/resend-verification',
         'POST api/mfa/email/resend',
         'POST api/mfa/email/verify',
+        'POST api/mfa/totp/verify',
         'POST api/passkeys/login/options',
         'POST api/passkeys/login/verify',
         'GET verify-email/{token}',
