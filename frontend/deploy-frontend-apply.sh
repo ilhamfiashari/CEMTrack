@@ -32,5 +32,14 @@ rm -rf $TMP_DIR
 echo '==> Mengatur ulang kepemilikan file...'
 chown -R nginx:nginx /var/www/CEMTrack/frontend
 
+# File baru lewat mktemp berlabel SELinux user_tmp_t, bukan tipe yang boleh
+# dibaca nginx (httpd_sys_content_t) - tanpa ini nginx membalas 403 pada
+# seluruh isi folder meski permission Unix-nya benar. restorecon tidak ada
+# di server tanpa SELinux (no-op aman); abaikan kalau perintahnya tak ada.
+if command -v restorecon >/dev/null 2>&1; then
+  echo '==> Memulihkan label SELinux...'
+  restorecon -R "$TARGET_DIR"
+fi
+
 echo "==> Selesai. Backup lama ada di $BACKUP kalau perlu rollback."
 ls -la "$TARGET_DIR" | head -10

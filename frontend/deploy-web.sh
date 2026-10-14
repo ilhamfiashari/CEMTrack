@@ -10,7 +10,7 @@ set -e
 FLUTTER_BIN="$HOME/Downloads/Baru/flutter/bin"
 export PATH="$FLUTTER_BIN:$PATH"
 
-VPS_HOST="root@103.247.10.78"
+VPS_HOST="CEMTrack@103.250.11.63"
 
 echo "==> flutter build web --release"
 flutter build web --release
@@ -34,7 +34,7 @@ echo "==> Mengirim build ke VPS dan memasangnya..."
 # jaringan lokal tidak stabil), SSH akan menyerah dalam ~30 detik alih-alih
 # menggantung tanpa batas waktu yang jelas.
 COPYFILE_DISABLE=1 tar --exclude='.DS_Store' --exclude='._*' -czf - -C build/web . \
-  | ssh -o ServerAliveInterval=10 -o ServerAliveCountMax=3 "$VPS_HOST" "bash /var/www/CEMTrack/frontend/deploy-frontend-apply.sh"
+  | ssh -o ServerAliveInterval=10 -o ServerAliveCountMax=3 "$VPS_HOST" "sudo bash /var/www/CEMTrack/frontend/deploy-frontend-apply.sh"
 
 echo "==> Verifikasi..."
 curl -sk -o /dev/null -w 'https://cemtrack.id/ -> %{http_code}\n' "https://cemtrack.id/"
