@@ -3190,6 +3190,54 @@ class AppLocalizationsId extends AppLocalizations {
       'Buka aplikasi autentikator Anda dan masukkan 6 digit kode yang ditampilkan untuk menyelesaikan login.';
 
   @override
+  String get unusualLoginTitle => 'Login Tidak Lazim Terdeteksi';
+
+  @override
+  String get unusualLoginBody =>
+      'Kami mendeteksi akses ke akun Anda dari perangkat dan lokasi yang belum pernah digunakan sebelumnya. Mohon konfirmasi apakah aktivitas ini memang Anda lakukan.';
+
+  @override
+  String get unusualLoginTime => 'Waktu';
+
+  @override
+  String get unusualLoginDevice => 'Perangkat';
+
+  @override
+  String get unusualLoginLocation => 'Lokasi';
+
+  @override
+  String get unusualLoginIpAddress => 'Alamat IP';
+
+  @override
+  String get unusualLoginRiskLevel => 'Tingkat Risiko';
+
+  @override
+  String get unusualLoginRiskHigh => 'Tinggi';
+
+  @override
+  String get unusualLoginRiskMedium => 'Sedang';
+
+  @override
+  String get unusualLoginUnknownLocation => 'Tidak diketahui';
+
+  @override
+  String get unusualLoginWarning =>
+      'Jika ini bukan Anda, segera amankan akun untuk melindungi data dan menghentikan sesi mencurigakan.';
+
+  @override
+  String get unusualLoginSecureAccount => 'Amankan Akun';
+
+  @override
+  String get unusualLoginConfirmItsMe => 'Ya, Ini Saya';
+
+  @override
+  String get unusualLoginSecured =>
+      'Sesi lain berhasil dihentikan. Akun Anda sudah lebih aman.';
+
+  @override
+  String get unusualLoginConfirmed => 'Terima kasih sudah dikonfirmasi.';
+
+  @override
   String get historyExportPdf => 'Export PDF';
 
   @override

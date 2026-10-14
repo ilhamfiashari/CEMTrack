@@ -18,6 +18,7 @@ class ActivityLog extends Model
     public const TYPE_VEHICLE_DELETE = 'vehicle_delete';
     public const TYPE_USER_UPDATE = 'user_update';
     public const TYPE_USER_DELETE = 'user_delete';
+    public const TYPE_SECURITY_ALERT = 'security_alert';
 
     /** Jenis aktivitas yang boleh dilaporkan klien sendiri lewat POST /activity-logs (lihat ActivityLogController). */
     public const TYPE_SETTINGS_CHANGE = 'settings_change';

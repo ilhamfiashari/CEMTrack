@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:fpdart/fpdart.dart';
@@ -13,6 +14,7 @@ import '../../../../injections.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../presentation/mfa/email_otp_login_dialog.dart';
 import '../../presentation/mfa/totp_login_dialog.dart';
+import '../../presentation/security/unusual_login_dialog.dart';
 import '../../domain/entities/otp_request_result.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
@@ -128,6 +130,11 @@ class AuthRepositoryImpl implements AuthRepository {
         key: CommonConstants.userData,
         value: jsonEncode(authResponseModel.user.toJson()),
       );
+
+      // Tidak di-await dengan sengaja: login tidak boleh menunggu/gagal
+      // gara-gara pengecekan ini. Dialognya (kalau login ini ditandai tidak
+      // lazim) muncul belakangan, di atas layar home yang baru terbuka.
+      unawaited(checkUnusualLoginAlert());
 
       return Right(authResponseModel.user.toEntity());
     } catch (e) {

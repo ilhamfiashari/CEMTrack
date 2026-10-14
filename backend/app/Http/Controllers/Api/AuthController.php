@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\ActivityLogService;
 use App\Services\GoogleIdTokenVerifier;
 use App\Services\LoginActivityLocationService;
+use App\Services\LoginAnomalyService;
 use App\Services\MfaService;
 use App\Services\PasskeyService;
 use App\Support\PhotoUpload;
@@ -81,6 +82,7 @@ class AuthController extends Controller
     public function __construct(
         private readonly GoogleIdTokenVerifier $googleIdTokens,
         private readonly LoginActivityLocationService $loginActivityLocations,
+        private readonly LoginAnomalyService $loginAnomaly,
         private readonly PasskeyService $passkeys,
         private readonly MfaService $mfa,
         private readonly ActivityLogService $activityLogs,
@@ -573,6 +575,11 @@ class AuthController extends Controller
         $newToken = $user->createToken('auth_token');
         $token = $newToken->plainTextToken;
 
+        // Dihitung SEBELUM baris login ini sendiri ditulis, supaya
+        // dibandingkan murni dengan riwayat login SEBELUMNYA, bukan dirinya
+        // sendiri.
+        $anomaly = $this->loginAnomaly->evaluate($user, $request->ip());
+
         LoginLog::create([
             'user_id' => $user->id,
             'ip_address' => $request->ip(),
@@ -584,6 +591,8 @@ class AuthController extends Controller
             // dicabut/kedaluwarsa) vs yang sudah berakhir.
             'token_id' => $newToken->accessToken->id,
             'logged_in_at' => Carbon::now(),
+            'is_unusual' => $anomaly['is_unusual'],
+            'risk_level' => $anomaly['risk_level'],
         ]);
 
         LoginAttempt::create([

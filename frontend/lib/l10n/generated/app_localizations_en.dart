@@ -3184,6 +3184,54 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open your authenticator app and enter the 6-digit code it shows to finish signing in.';
 
   @override
+  String get unusualLoginTitle => 'Unusual Login Detected';
+
+  @override
+  String get unusualLoginBody =>
+      'We detected access to your account from a device and location that haven\'t been used before. Please confirm whether this was you.';
+
+  @override
+  String get unusualLoginTime => 'Time';
+
+  @override
+  String get unusualLoginDevice => 'Device';
+
+  @override
+  String get unusualLoginLocation => 'Location';
+
+  @override
+  String get unusualLoginIpAddress => 'IP Address';
+
+  @override
+  String get unusualLoginRiskLevel => 'Risk Level';
+
+  @override
+  String get unusualLoginRiskHigh => 'High';
+
+  @override
+  String get unusualLoginRiskMedium => 'Medium';
+
+  @override
+  String get unusualLoginUnknownLocation => 'Unknown';
+
+  @override
+  String get unusualLoginWarning =>
+      'If this wasn\'t you, secure your account right away to protect your data and stop the suspicious session.';
+
+  @override
+  String get unusualLoginSecureAccount => 'Secure Account';
+
+  @override
+  String get unusualLoginConfirmItsMe => 'Yes, It\'s Me';
+
+  @override
+  String get unusualLoginSecured =>
+      'Other sessions have been ended. Your account is now more secure.';
+
+  @override
+  String get unusualLoginConfirmed => 'Thanks for confirming.';
+
+  @override
   String get historyExportPdf => 'Export PDF';
 
   @override

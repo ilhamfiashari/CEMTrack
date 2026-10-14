@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\PredictionController;
 use App\Http\Controllers\Api\MfaController;
 use App\Http\Controllers\Api\PasskeyController;
 use App\Http\Controllers\Api\QuestionController;
+use App\Http\Controllers\Api\SecurityAlertController;
 use App\Http\Controllers\Api\SessionController;
 use App\Http\Controllers\Api\VehicleController;
 use Illuminate\Http\Request;
@@ -103,6 +104,13 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
     // login-logs di atas (lihat ActivityLogController). store() dibatasi ke
     // jenis aktivitas yang memang hanya diketahui klien (preferensi lokal,
     // ekspor file) - lihat ActivityLog::CLIENT_REPORTABLE_TYPES.
+    // Peringatan "login tidak lazim" milik akun sendiri - lihat
+    // SecurityAlertController. Beda dari /admin/security/* yang
+    // admin-only dan melihat SEMUA pengguna.
+    Route::get('/security/login-alert', [SecurityAlertController::class, 'pending']);
+    Route::post('/security/login-alert/{loginLog}/acknowledge', [SecurityAlertController::class, 'acknowledge'])
+        ->middleware('throttle:10,1,security-alert');
+
     Route::get('/activity-logs/me', [ActivityLogController::class, 'index']);
     Route::post('/activity-logs', [ActivityLogController::class, 'store'])
         ->middleware('throttle:30,1,activity-log-write');

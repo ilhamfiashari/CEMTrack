@@ -5950,6 +5950,96 @@ abstract class AppLocalizations {
   /// **'Buka aplikasi autentikator Anda dan masukkan 6 digit kode yang ditampilkan untuk menyelesaikan login.'**
   String get mfaLoginTotpBody;
 
+  /// No description provided for @unusualLoginTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Login Tidak Lazim Terdeteksi'**
+  String get unusualLoginTitle;
+
+  /// No description provided for @unusualLoginBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Kami mendeteksi akses ke akun Anda dari perangkat dan lokasi yang belum pernah digunakan sebelumnya. Mohon konfirmasi apakah aktivitas ini memang Anda lakukan.'**
+  String get unusualLoginBody;
+
+  /// No description provided for @unusualLoginTime.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu'**
+  String get unusualLoginTime;
+
+  /// No description provided for @unusualLoginDevice.
+  ///
+  /// In id, this message translates to:
+  /// **'Perangkat'**
+  String get unusualLoginDevice;
+
+  /// No description provided for @unusualLoginLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi'**
+  String get unusualLoginLocation;
+
+  /// No description provided for @unusualLoginIpAddress.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat IP'**
+  String get unusualLoginIpAddress;
+
+  /// No description provided for @unusualLoginRiskLevel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tingkat Risiko'**
+  String get unusualLoginRiskLevel;
+
+  /// No description provided for @unusualLoginRiskHigh.
+  ///
+  /// In id, this message translates to:
+  /// **'Tinggi'**
+  String get unusualLoginRiskHigh;
+
+  /// No description provided for @unusualLoginRiskMedium.
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang'**
+  String get unusualLoginRiskMedium;
+
+  /// No description provided for @unusualLoginUnknownLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak diketahui'**
+  String get unusualLoginUnknownLocation;
+
+  /// No description provided for @unusualLoginWarning.
+  ///
+  /// In id, this message translates to:
+  /// **'Jika ini bukan Anda, segera amankan akun untuk melindungi data dan menghentikan sesi mencurigakan.'**
+  String get unusualLoginWarning;
+
+  /// No description provided for @unusualLoginSecureAccount.
+  ///
+  /// In id, this message translates to:
+  /// **'Amankan Akun'**
+  String get unusualLoginSecureAccount;
+
+  /// No description provided for @unusualLoginConfirmItsMe.
+  ///
+  /// In id, this message translates to:
+  /// **'Ya, Ini Saya'**
+  String get unusualLoginConfirmItsMe;
+
+  /// No description provided for @unusualLoginSecured.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi lain berhasil dihentikan. Akun Anda sudah lebih aman.'**
+  String get unusualLoginSecured;
+
+  /// No description provided for @unusualLoginConfirmed.
+  ///
+  /// In id, this message translates to:
+  /// **'Terima kasih sudah dikonfirmasi.'**
+  String get unusualLoginConfirmed;
+
   /// No description provided for @historyExportPdf.
   ///
   /// In id, this message translates to:
