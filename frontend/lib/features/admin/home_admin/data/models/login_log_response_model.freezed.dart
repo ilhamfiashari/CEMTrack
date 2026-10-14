@@ -42,7 +42,8 @@ mixin _$LoginLogModel {
             (identical(other.id, id) || other.id == id) &&
             (identical(other.ipAddress, ipAddress) ||
                 other.ipAddress == ipAddress) &&
-            (identical(other.location, location) || other.location == location) &&
+            (identical(other.location, location) ||
+                other.location == location) &&
             (identical(other.userAgent, userAgent) ||
                 other.userAgent == userAgent) &&
             (identical(other.loggedInAtLabel, loggedInAtLabel) ||
@@ -51,8 +52,8 @@ mixin _$LoginLogModel {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, ipAddress, location, userAgent, loggedInAtLabel);
+  int get hashCode => Object.hash(
+      runtimeType, id, ipAddress, location, userAgent, loggedInAtLabel);
 
   @override
   String toString() {
@@ -223,8 +224,8 @@ extension LoginLogModelPatterns on LoginLogModel {
     final _that = this;
     switch (_that) {
       case _LoginLogModel() when $default != null:
-        return $default(
-            _that.id, _that.ipAddress, _that.location, _that.userAgent, _that.loggedInAtLabel);
+        return $default(_that.id, _that.ipAddress, _that.location,
+            _that.userAgent, _that.loggedInAtLabel);
       case _:
         return orElse();
     }
@@ -256,8 +257,8 @@ extension LoginLogModelPatterns on LoginLogModel {
     final _that = this;
     switch (_that) {
       case _LoginLogModel():
-        return $default(
-            _that.id, _that.ipAddress, _that.location, _that.userAgent, _that.loggedInAtLabel);
+        return $default(_that.id, _that.ipAddress, _that.location,
+            _that.userAgent, _that.loggedInAtLabel);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -288,8 +289,8 @@ extension LoginLogModelPatterns on LoginLogModel {
     final _that = this;
     switch (_that) {
       case _LoginLogModel() when $default != null:
-        return $default(
-            _that.id, _that.ipAddress, _that.location, _that.userAgent, _that.loggedInAtLabel);
+        return $default(_that.id, _that.ipAddress, _that.location,
+            _that.userAgent, _that.loggedInAtLabel);
       case _:
         return null;
     }
@@ -346,7 +347,8 @@ class _LoginLogModel extends LoginLogModel {
             (identical(other.id, id) || other.id == id) &&
             (identical(other.ipAddress, ipAddress) ||
                 other.ipAddress == ipAddress) &&
-            (identical(other.location, location) || other.location == location) &&
+            (identical(other.location, location) ||
+                other.location == location) &&
             (identical(other.userAgent, userAgent) ||
                 other.userAgent == userAgent) &&
             (identical(other.loggedInAtLabel, loggedInAtLabel) ||
@@ -355,8 +357,8 @@ class _LoginLogModel extends LoginLogModel {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, ipAddress, location, userAgent, loggedInAtLabel);
+  int get hashCode => Object.hash(
+      runtimeType, id, ipAddress, location, userAgent, loggedInAtLabel);
 
   @override
   String toString() {

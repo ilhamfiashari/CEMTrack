@@ -171,6 +171,399 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsComingSoon => 'Segera hadir';
 
   @override
+  String get settingsActivityHistory => 'Riwayat Aktivitas';
+
+  @override
+  String get settingsActivityHistoryDesc =>
+      'Lihat riwayat login dan perubahan penting pada akun';
+
+  @override
+  String get activityHistoryTitle => 'Riwayat Aktivitas';
+
+  @override
+  String get activityHistorySubtitle =>
+      'Lihat dan pantau semua aktivitas penting yang terjadi di akun Anda.';
+
+  @override
+  String activityHistoryBreadcrumb(
+      String home, String settings, String current) {
+    return '$home / $settings / $current';
+  }
+
+  @override
+  String get activityHistorySearchHint =>
+      'Cari aktivitas (misalnya: login, ubah, hapus ...)';
+
+  @override
+  String get activityHistoryFilterAllTypes => 'Semua Aktivitas';
+
+  @override
+  String get activityHistoryFilterAllDevices => 'Semua Perangkat';
+
+  @override
+  String get activityHistoryFilterRange7 => '7 Hari Terakhir';
+
+  @override
+  String get activityHistoryFilterRange30 => '30 Hari Terakhir';
+
+  @override
+  String get activityHistoryFilterRange90 => '90 Hari Terakhir';
+
+  @override
+  String get activityHistoryFilterRangeAll => 'Semua Waktu';
+
+  @override
+  String get activityHistoryColumnTime => 'Waktu';
+
+  @override
+  String get activityHistoryColumnActivity => 'Aktivitas';
+
+  @override
+  String get activityHistoryColumnDetail => 'Detail';
+
+  @override
+  String get activityHistoryColumnDevice => 'Perangkat';
+
+  @override
+  String get activityHistoryColumnLocation => 'Lokasi / IP';
+
+  @override
+  String get activityHistoryEmpty => 'Belum ada aktivitas untuk filter ini.';
+
+  @override
+  String get activityHistoryLoadError => 'Gagal memuat riwayat aktivitas.';
+
+  @override
+  String get activityHistoryRetry => 'Coba lagi';
+
+  @override
+  String activityHistoryShowingRange(int from, int to, int total) {
+    return 'Menampilkan $from - $to dari $total aktivitas';
+  }
+
+  @override
+  String get activityHistoryDetailTitle => 'Detail Aktivitas';
+
+  @override
+  String get activityHistoryDetailTime => 'Waktu';
+
+  @override
+  String get activityHistoryDetailAccount => 'Akun';
+
+  @override
+  String get activityHistoryDetailDevice => 'Perangkat';
+
+  @override
+  String get activityHistoryDetailIp => 'IP Address';
+
+  @override
+  String get activityHistoryDetailLocation => 'Lokasi';
+
+  @override
+  String get activityHistoryDetailStatus => 'Status';
+
+  @override
+  String get activityHistoryDetailExtra => 'Detail Tambahan';
+
+  @override
+  String get activityHistoryDetailUserAgent => 'User Agent';
+
+  @override
+  String get activityHistoryDetailMethod => 'Metode Login';
+
+  @override
+  String get activityHistoryStatusSuccess => 'Berhasil';
+
+  @override
+  String get activityHistoryStatusFailed => 'Gagal';
+
+  @override
+  String get activityHistorySelectRowHint =>
+      'Pilih salah satu aktivitas di tabel untuk melihat detailnya di sini.';
+
+  @override
+  String get activityHistoryUnknownLocation => 'Tidak diketahui';
+
+  @override
+  String get activityTypeLogin => 'Login Berhasil';
+
+  @override
+  String get activityTypeLogout => 'Logout';
+
+  @override
+  String get activityTypeRegister => 'Akun Dibuat';
+
+  @override
+  String get activityTypePasswordChange => 'Ubah Password';
+
+  @override
+  String get activityTypeMfaChange => 'Ubah Keamanan Akun';
+
+  @override
+  String get activityTypeProfileUpdate => 'Ubah Profil';
+
+  @override
+  String get activityTypeVehicleCreate => 'Tambah Kendaraan';
+
+  @override
+  String get activityTypeVehicleUpdate => 'Ubah Kendaraan';
+
+  @override
+  String get activityTypeVehicleDelete => 'Hapus Kendaraan';
+
+  @override
+  String get activityTypeUserUpdate => 'Kelola Pengguna';
+
+  @override
+  String get activityTypeUserDelete => 'Hapus Pengguna';
+
+  @override
+  String get activityTypeSettingsChange => 'Ubah Pengaturan';
+
+  @override
+  String get activityTypeExportReport => 'Ekspor Laporan';
+
+  @override
+  String get activityTypeCacheClear => 'Hapus Cache';
+
+  @override
+  String get navKeamananAkses => 'Keamanan & Akses';
+
+  @override
+  String get securityAccessTitle => 'Keamanan & Akses';
+
+  @override
+  String get securityAccessSubtitle =>
+      'Kelola akses pengguna, peran, dan pengaturan keamanan untuk menjaga sistem tetap aman.';
+
+  @override
+  String get securityAccessStatTotalUsers => 'Total Pengguna';
+
+  @override
+  String get securityAccessStatSuperadmin => 'Superadmin';
+
+  @override
+  String get securityAccessStatAdmin => 'Admin';
+
+  @override
+  String get securityAccessStatUser => 'User';
+
+  @override
+  String securityAccessNewInDays(int count) {
+    return '$count baru dalam 30 hari';
+  }
+
+  @override
+  String get securityAccessTabUsers => 'Pengguna Sistem';
+
+  @override
+  String get securityAccessTabRoles => 'Peran & Hak Akses';
+
+  @override
+  String get securityAccessTabPolicy => 'Kebijakan Keamanan';
+
+  @override
+  String get securityAccessTabSessions => 'Sesi Aktif';
+
+  @override
+  String get securityAccessTabLoginAttempts => 'Login Attempt';
+
+  @override
+  String get securityAccessQuickSettings => 'Pengaturan Cepat';
+
+  @override
+  String get securityAccessChangeAdminPassword => 'Ubah Password Admin';
+
+  @override
+  String get securityAccessChangeAdminPasswordDesc =>
+      'Perbarui password akun admin';
+
+  @override
+  String get securityAccessTwoFactorDesc =>
+      'Aktifkan 2FA untuk keamanan tambahan';
+
+  @override
+  String get securityAccessActiveSessionsDesc =>
+      'Lihat perangkat yang sedang login';
+
+  @override
+  String get securityAccessIpRestriction => 'Batasi Akses IP (Opsional)';
+
+  @override
+  String get securityAccessIpRestrictionDesc => 'Atur daftar IP yang diizinkan';
+
+  @override
+  String get securityAccessRecentActivity => 'Aktivitas Keamanan Terbaru';
+
+  @override
+  String get securityAccessShowAll => 'Lihat Semua';
+
+  @override
+  String get securityAccessShowLess => 'Tampilkan Lebih Sedikit';
+
+  @override
+  String get securityAccessUserListTitle => 'Daftar Pengguna';
+
+  @override
+  String get securityAccessUserListSubtitle =>
+      'Pengguna yang dapat mengakses sistem CEMTrack, beserta peran, status, dan informasi login terakhir.';
+
+  @override
+  String get securityAccessColumnName => 'Nama';
+
+  @override
+  String get securityAccessColumnEmail => 'Email';
+
+  @override
+  String get securityAccessColumnRole => 'Peran';
+
+  @override
+  String get securityAccessColumnStatus => 'Status';
+
+  @override
+  String get securityAccessColumnLastLogin => 'Terakhir Login';
+
+  @override
+  String get securityAccessRolesTitle => 'Peran & Hak Akses';
+
+  @override
+  String get securityAccessRolesSubtitle =>
+      'Ringkasan hak akses berdasarkan peran saat ini. Pengaturan izin granular per-pengguna belum tersedia.';
+
+  @override
+  String get securityAccessCapDashboard => 'Lihat Dashboard & Laporan AI';
+
+  @override
+  String get securityAccessCapManageUsers =>
+      'Kelola pengguna (lihat, aktifkan/nonaktifkan, hapus)';
+
+  @override
+  String get securityAccessCapManageUsersCaption =>
+      'Admin hanya untuk peran User, Superadmin untuk User & Admin';
+
+  @override
+  String get securityAccessCapManageVehicles => 'Kelola data kendaraan';
+
+  @override
+  String get securityAccessCapRevokeSessions =>
+      'Mencabut sesi login pengguna lain';
+
+  @override
+  String get securityAccessCapViewPolicy => 'Lihat Kebijakan Keamanan';
+
+  @override
+  String get securityAccessCapEditPolicy => 'Mengubah Kebijakan Keamanan';
+
+  @override
+  String get securityAccessCapChangeRole =>
+      'Menaikkan/menurunkan peran (user ↔ admin)';
+
+  @override
+  String get securityAccessCapSeeAdmins => 'Melihat akun admin lain';
+
+  @override
+  String get securityAccessPolicyTitle => 'Kebijakan Keamanan';
+
+  @override
+  String get securityAccessPolicySubtitle =>
+      'Aturan keamanan yang berlaku untuk seluruh akun di sistem.';
+
+  @override
+  String get securityAccessPolicyReadOnlyNotice =>
+      'Hanya superadmin yang dapat mengubah kebijakan ini.';
+
+  @override
+  String get securityAccessPolicyMinPasswordLength =>
+      'Panjang Password Minimum';
+
+  @override
+  String get securityAccessPolicyMaxLoginAttempts => 'Batas Percobaan Login';
+
+  @override
+  String get securityAccessPolicyLockoutMinutes =>
+      'Lama Penguncian Akun (menit)';
+
+  @override
+  String get securityAccessPolicyIdleTimeout =>
+      'Batas Waktu Sesi Menganggur (menit)';
+
+  @override
+  String get securityAccessPolicyIdleTimeoutDesc =>
+      'Sesi yang tidak aktif melebihi batas ini akan otomatis dikeluarkan. Kosongkan untuk memakai nilai bawaan server.';
+
+  @override
+  String get securityAccessPolicyUseDefault => 'Pakai bawaan';
+
+  @override
+  String get securityAccessPolicyRequire2fa => 'Wajib 2FA untuk Admin';
+
+  @override
+  String get securityAccessPolicyRequire2faDesc =>
+      'Admin/superadmin tanpa 2FA akan diberi tahu saat masuk - tidak memblokir login, supaya tidak terkunci dari jalan untuk menyiapkan 2FA.';
+
+  @override
+  String get securityAccessPolicySave => 'Simpan Kebijakan';
+
+  @override
+  String get securityAccessPolicySaved =>
+      'Kebijakan keamanan berhasil disimpan.';
+
+  @override
+  String get securityAccessPolicySaveFailed =>
+      'Gagal menyimpan kebijakan. Periksa kembali isiannya.';
+
+  @override
+  String get securityAccessSessionsTitle => 'Sesi Aktif';
+
+  @override
+  String get securityAccessSessionsSubtitle =>
+      'Sesi login yang masih berlangsung di seluruh pengguna yang dapat Anda kelola.';
+
+  @override
+  String get securityAccessRevoke => 'Cabut';
+
+  @override
+  String get securityAccessRevokeConfirmTitle => 'Cabut sesi ini?';
+
+  @override
+  String securityAccessRevokeConfirmBody(String name) {
+    return 'Pengguna $name akan langsung dikeluarkan dari sesi ini.';
+  }
+
+  @override
+  String get securityAccessRevokeSuccess => 'Sesi berhasil dicabut.';
+
+  @override
+  String get securityAccessRevokeFailed => 'Gagal mencabut sesi. Coba lagi.';
+
+  @override
+  String securityAccessLastActive(String time) {
+    return 'Terakhir aktif $time';
+  }
+
+  @override
+  String get securityAccessLoginAttemptsTitle => 'Login Attempt';
+
+  @override
+  String get securityAccessLoginAttemptsSubtitle =>
+      'Seluruh percobaan login (berhasil maupun gagal) untuk memantau pola percobaan mencurigakan.';
+
+  @override
+  String get securityAccessFilterAll => 'Semua';
+
+  @override
+  String get securityAccessFilterSuccessful => 'Berhasil';
+
+  @override
+  String get securityAccessFilterFailed => 'Gagal';
+
+  @override
+  String get securityAccessReasonWrongPassword => 'Password salah';
+
+  @override
+  String get securityAccessReasonAccountLocked => 'Akun terkunci sementara';
+
+  @override
   String get settingsAppPreferences => 'Preferensi Aplikasi';
 
   @override

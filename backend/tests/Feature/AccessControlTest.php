@@ -28,6 +28,11 @@ class AccessControlTest extends TestCase
             'cari user'        => ['get', '/api/admin/users/search'],
             'daftar kendaraan' => ['get', '/api/admin/vehicles'],
             'laporan AI'       => ['get', '/api/admin/ai-report/raw?period=weekly'],
+            'keamanan - stats'          => ['get', '/api/admin/security/stats'],
+            'keamanan - sesi'           => ['get', '/api/admin/security/sessions'],
+            'keamanan - login attempt'  => ['get', '/api/admin/security/login-attempts'],
+            'keamanan - kebijakan'      => ['get', '/api/admin/security/policy'],
+            'keamanan - aktivitas'      => ['get', '/api/admin/security/activity'],
         ];
     }
 

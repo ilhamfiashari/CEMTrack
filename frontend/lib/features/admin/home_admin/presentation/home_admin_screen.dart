@@ -4,6 +4,7 @@ import 'package:smart_emission_tracker/features/admin/home_admin/presentation/da
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/profile_widget.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/report/admin_report_widget.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/settings/admin_settings_widget.dart';
+import 'package:smart_emission_tracker/features/admin/security/presentation/security_access_screen.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/vehicles_widget.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_state.dart';
@@ -32,14 +33,16 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   }
 
   // Seluruh tab dipertahankan oleh IndexedStack agar data/form tidak hilang
-  // saat admin berpindah menu. Pengaturan index 5 hanya ada di rail desktop;
-  // di mobile dibuka dari Profil dan harus punya jalan kembali sendiri.
+  // saat admin berpindah menu. Keamanan & Akses (index 5) dan Pengaturan
+  // (index 6, bergeser dari 5 semula) hanya ada di rail desktop; di mobile
+  // dibuka dari Profil dan harus punya jalan kembali sendiri.
   late final _widgets = <Widget>[
     const DashboardWidget(),
     const UsersWidget(),
     const VehiclesWidget(),
     const AdminReportWidget(),
     const AdminProfileWidget(),
+    const SecurityAccessScreen(),
     AdminSettingsWidget(
       onBack: () => _goToTab(4),
     ),
@@ -69,9 +72,11 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   }
 
   /// Tombol back Android: tab hidup di satu rute (IndexedStack), jadi tanpa
-  /// ini back langsung menutup aplikasi. Pengaturan kembali ke Profil, tab
-  /// lain kembali ke Dashboard; baru dari Dashboard aplikasi boleh keluar.
-  void _onBackPressed() => _goToTab(_currentIndex == 5 ? 4 : 0);
+  /// ini back langsung menutup aplikasi. Keamanan & Akses dan Pengaturan
+  /// kembali ke Profil, tab lain kembali ke Dashboard; baru dari Dashboard
+  /// aplikasi boleh keluar.
+  void _onBackPressed() =>
+      _goToTab((_currentIndex == 5 || _currentIndex == 6) ? 4 : 0);
 
   /// Pindah tab sekaligus menyinkronkan `extra` GoRouter. Tanpa itu, `extra`
   /// lama (mis. 5 dari tombol Pengaturan) tertinggal, sehingga
@@ -118,11 +123,13 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                     ],
                   )
                 : pageContent,
-            // Bottom navigation mobile hanya memiliki tab 0-4. Pengaturan
-            // (index 5) dibuka dari Profil, jadi nav harus disembunyikan saat
-            // tab itu aktif; sebelumnya currentIndex=5 dipakai terhadap lima
-            // item dan membuat state navigasi/gesture tidak valid.
-            bottomNavigationBar: (isDesktop || _currentIndex == 5)
+            // Bottom navigation mobile hanya memiliki tab 0-4. Keamanan &
+            // Akses (index 5) dan Pengaturan (index 6) dibuka dari Profil,
+            // jadi nav harus disembunyikan saat salah satu tab itu aktif;
+            // sebelumnya currentIndex=5 dipakai terhadap lima item dan
+            // membuat state navigasi/gesture tidak valid.
+            bottomNavigationBar:
+                (isDesktop || _currentIndex == 5 || _currentIndex == 6)
                 ? null
                 : _buildMobileBottomNavigation(),
           ),
@@ -292,6 +299,11 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
             icon: const Icon(Icons.account_circle_outlined),
             selectedIcon: const Icon(Icons.account_circle_rounded),
             label: Text(l10n.profileTitle),
+          ),
+          NavigationRailDestination(
+            icon: const Icon(Icons.shield_outlined),
+            selectedIcon: const Icon(Icons.shield_rounded),
+            label: Text(l10n.navKeamananAkses),
           ),
           NavigationRailDestination(
             icon: const Icon(Icons.settings_outlined),

@@ -410,6 +410,721 @@ abstract class AppLocalizations {
   /// **'Segera hadir'**
   String get settingsComingSoon;
 
+  /// No description provided for @settingsActivityHistory.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat Aktivitas'**
+  String get settingsActivityHistory;
+
+  /// No description provided for @settingsActivityHistoryDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat riwayat login dan perubahan penting pada akun'**
+  String get settingsActivityHistoryDesc;
+
+  /// No description provided for @activityHistoryTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat Aktivitas'**
+  String get activityHistoryTitle;
+
+  /// No description provided for @activityHistorySubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat dan pantau semua aktivitas penting yang terjadi di akun Anda.'**
+  String get activityHistorySubtitle;
+
+  /// No description provided for @activityHistoryBreadcrumb.
+  ///
+  /// In id, this message translates to:
+  /// **'{home} / {settings} / {current}'**
+  String activityHistoryBreadcrumb(
+      String home, String settings, String current);
+
+  /// No description provided for @activityHistorySearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari aktivitas (misalnya: login, ubah, hapus ...)'**
+  String get activityHistorySearchHint;
+
+  /// No description provided for @activityHistoryFilterAllTypes.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua Aktivitas'**
+  String get activityHistoryFilterAllTypes;
+
+  /// No description provided for @activityHistoryFilterAllDevices.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua Perangkat'**
+  String get activityHistoryFilterAllDevices;
+
+  /// No description provided for @activityHistoryFilterRange7.
+  ///
+  /// In id, this message translates to:
+  /// **'7 Hari Terakhir'**
+  String get activityHistoryFilterRange7;
+
+  /// No description provided for @activityHistoryFilterRange30.
+  ///
+  /// In id, this message translates to:
+  /// **'30 Hari Terakhir'**
+  String get activityHistoryFilterRange30;
+
+  /// No description provided for @activityHistoryFilterRange90.
+  ///
+  /// In id, this message translates to:
+  /// **'90 Hari Terakhir'**
+  String get activityHistoryFilterRange90;
+
+  /// No description provided for @activityHistoryFilterRangeAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua Waktu'**
+  String get activityHistoryFilterRangeAll;
+
+  /// No description provided for @activityHistoryColumnTime.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu'**
+  String get activityHistoryColumnTime;
+
+  /// No description provided for @activityHistoryColumnActivity.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktivitas'**
+  String get activityHistoryColumnActivity;
+
+  /// No description provided for @activityHistoryColumnDetail.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail'**
+  String get activityHistoryColumnDetail;
+
+  /// No description provided for @activityHistoryColumnDevice.
+  ///
+  /// In id, this message translates to:
+  /// **'Perangkat'**
+  String get activityHistoryColumnDevice;
+
+  /// No description provided for @activityHistoryColumnLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi / IP'**
+  String get activityHistoryColumnLocation;
+
+  /// No description provided for @activityHistoryEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada aktivitas untuk filter ini.'**
+  String get activityHistoryEmpty;
+
+  /// No description provided for @activityHistoryLoadError.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat riwayat aktivitas.'**
+  String get activityHistoryLoadError;
+
+  /// No description provided for @activityHistoryRetry.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get activityHistoryRetry;
+
+  /// No description provided for @activityHistoryShowingRange.
+  ///
+  /// In id, this message translates to:
+  /// **'Menampilkan {from} - {to} dari {total} aktivitas'**
+  String activityHistoryShowingRange(int from, int to, int total);
+
+  /// No description provided for @activityHistoryDetailTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail Aktivitas'**
+  String get activityHistoryDetailTitle;
+
+  /// No description provided for @activityHistoryDetailTime.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu'**
+  String get activityHistoryDetailTime;
+
+  /// No description provided for @activityHistoryDetailAccount.
+  ///
+  /// In id, this message translates to:
+  /// **'Akun'**
+  String get activityHistoryDetailAccount;
+
+  /// No description provided for @activityHistoryDetailDevice.
+  ///
+  /// In id, this message translates to:
+  /// **'Perangkat'**
+  String get activityHistoryDetailDevice;
+
+  /// No description provided for @activityHistoryDetailIp.
+  ///
+  /// In id, this message translates to:
+  /// **'IP Address'**
+  String get activityHistoryDetailIp;
+
+  /// No description provided for @activityHistoryDetailLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi'**
+  String get activityHistoryDetailLocation;
+
+  /// No description provided for @activityHistoryDetailStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Status'**
+  String get activityHistoryDetailStatus;
+
+  /// No description provided for @activityHistoryDetailExtra.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail Tambahan'**
+  String get activityHistoryDetailExtra;
+
+  /// No description provided for @activityHistoryDetailUserAgent.
+  ///
+  /// In id, this message translates to:
+  /// **'User Agent'**
+  String get activityHistoryDetailUserAgent;
+
+  /// No description provided for @activityHistoryDetailMethod.
+  ///
+  /// In id, this message translates to:
+  /// **'Metode Login'**
+  String get activityHistoryDetailMethod;
+
+  /// No description provided for @activityHistoryStatusSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Berhasil'**
+  String get activityHistoryStatusSuccess;
+
+  /// No description provided for @activityHistoryStatusFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal'**
+  String get activityHistoryStatusFailed;
+
+  /// No description provided for @activityHistorySelectRowHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih salah satu aktivitas di tabel untuk melihat detailnya di sini.'**
+  String get activityHistorySelectRowHint;
+
+  /// No description provided for @activityHistoryUnknownLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak diketahui'**
+  String get activityHistoryUnknownLocation;
+
+  /// No description provided for @activityTypeLogin.
+  ///
+  /// In id, this message translates to:
+  /// **'Login Berhasil'**
+  String get activityTypeLogin;
+
+  /// No description provided for @activityTypeLogout.
+  ///
+  /// In id, this message translates to:
+  /// **'Logout'**
+  String get activityTypeLogout;
+
+  /// No description provided for @activityTypeRegister.
+  ///
+  /// In id, this message translates to:
+  /// **'Akun Dibuat'**
+  String get activityTypeRegister;
+
+  /// No description provided for @activityTypePasswordChange.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah Password'**
+  String get activityTypePasswordChange;
+
+  /// No description provided for @activityTypeMfaChange.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah Keamanan Akun'**
+  String get activityTypeMfaChange;
+
+  /// No description provided for @activityTypeProfileUpdate.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah Profil'**
+  String get activityTypeProfileUpdate;
+
+  /// No description provided for @activityTypeVehicleCreate.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Kendaraan'**
+  String get activityTypeVehicleCreate;
+
+  /// No description provided for @activityTypeVehicleUpdate.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah Kendaraan'**
+  String get activityTypeVehicleUpdate;
+
+  /// No description provided for @activityTypeVehicleDelete.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Kendaraan'**
+  String get activityTypeVehicleDelete;
+
+  /// No description provided for @activityTypeUserUpdate.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola Pengguna'**
+  String get activityTypeUserUpdate;
+
+  /// No description provided for @activityTypeUserDelete.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Pengguna'**
+  String get activityTypeUserDelete;
+
+  /// No description provided for @activityTypeSettingsChange.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah Pengaturan'**
+  String get activityTypeSettingsChange;
+
+  /// No description provided for @activityTypeExportReport.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor Laporan'**
+  String get activityTypeExportReport;
+
+  /// No description provided for @activityTypeCacheClear.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Cache'**
+  String get activityTypeCacheClear;
+
+  /// No description provided for @navKeamananAkses.
+  ///
+  /// In id, this message translates to:
+  /// **'Keamanan & Akses'**
+  String get navKeamananAkses;
+
+  /// No description provided for @securityAccessTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Keamanan & Akses'**
+  String get securityAccessTitle;
+
+  /// No description provided for @securityAccessSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola akses pengguna, peran, dan pengaturan keamanan untuk menjaga sistem tetap aman.'**
+  String get securityAccessSubtitle;
+
+  /// No description provided for @securityAccessStatTotalUsers.
+  ///
+  /// In id, this message translates to:
+  /// **'Total Pengguna'**
+  String get securityAccessStatTotalUsers;
+
+  /// No description provided for @securityAccessStatSuperadmin.
+  ///
+  /// In id, this message translates to:
+  /// **'Superadmin'**
+  String get securityAccessStatSuperadmin;
+
+  /// No description provided for @securityAccessStatAdmin.
+  ///
+  /// In id, this message translates to:
+  /// **'Admin'**
+  String get securityAccessStatAdmin;
+
+  /// No description provided for @securityAccessStatUser.
+  ///
+  /// In id, this message translates to:
+  /// **'User'**
+  String get securityAccessStatUser;
+
+  /// No description provided for @securityAccessNewInDays.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} baru dalam 30 hari'**
+  String securityAccessNewInDays(int count);
+
+  /// No description provided for @securityAccessTabUsers.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna Sistem'**
+  String get securityAccessTabUsers;
+
+  /// No description provided for @securityAccessTabRoles.
+  ///
+  /// In id, this message translates to:
+  /// **'Peran & Hak Akses'**
+  String get securityAccessTabRoles;
+
+  /// No description provided for @securityAccessTabPolicy.
+  ///
+  /// In id, this message translates to:
+  /// **'Kebijakan Keamanan'**
+  String get securityAccessTabPolicy;
+
+  /// No description provided for @securityAccessTabSessions.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi Aktif'**
+  String get securityAccessTabSessions;
+
+  /// No description provided for @securityAccessTabLoginAttempts.
+  ///
+  /// In id, this message translates to:
+  /// **'Login Attempt'**
+  String get securityAccessTabLoginAttempts;
+
+  /// No description provided for @securityAccessQuickSettings.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengaturan Cepat'**
+  String get securityAccessQuickSettings;
+
+  /// No description provided for @securityAccessChangeAdminPassword.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah Password Admin'**
+  String get securityAccessChangeAdminPassword;
+
+  /// No description provided for @securityAccessChangeAdminPasswordDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Perbarui password akun admin'**
+  String get securityAccessChangeAdminPasswordDesc;
+
+  /// No description provided for @securityAccessTwoFactorDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan 2FA untuk keamanan tambahan'**
+  String get securityAccessTwoFactorDesc;
+
+  /// No description provided for @securityAccessActiveSessionsDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat perangkat yang sedang login'**
+  String get securityAccessActiveSessionsDesc;
+
+  /// No description provided for @securityAccessIpRestriction.
+  ///
+  /// In id, this message translates to:
+  /// **'Batasi Akses IP (Opsional)'**
+  String get securityAccessIpRestriction;
+
+  /// No description provided for @securityAccessIpRestrictionDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Atur daftar IP yang diizinkan'**
+  String get securityAccessIpRestrictionDesc;
+
+  /// No description provided for @securityAccessRecentActivity.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktivitas Keamanan Terbaru'**
+  String get securityAccessRecentActivity;
+
+  /// No description provided for @securityAccessShowAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Semua'**
+  String get securityAccessShowAll;
+
+  /// No description provided for @securityAccessShowLess.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan Lebih Sedikit'**
+  String get securityAccessShowLess;
+
+  /// No description provided for @securityAccessUserListTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar Pengguna'**
+  String get securityAccessUserListTitle;
+
+  /// No description provided for @securityAccessUserListSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna yang dapat mengakses sistem CEMTrack, beserta peran, status, dan informasi login terakhir.'**
+  String get securityAccessUserListSubtitle;
+
+  /// No description provided for @securityAccessColumnName.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama'**
+  String get securityAccessColumnName;
+
+  /// No description provided for @securityAccessColumnEmail.
+  ///
+  /// In id, this message translates to:
+  /// **'Email'**
+  String get securityAccessColumnEmail;
+
+  /// No description provided for @securityAccessColumnRole.
+  ///
+  /// In id, this message translates to:
+  /// **'Peran'**
+  String get securityAccessColumnRole;
+
+  /// No description provided for @securityAccessColumnStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Status'**
+  String get securityAccessColumnStatus;
+
+  /// No description provided for @securityAccessColumnLastLogin.
+  ///
+  /// In id, this message translates to:
+  /// **'Terakhir Login'**
+  String get securityAccessColumnLastLogin;
+
+  /// No description provided for @securityAccessRolesTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Peran & Hak Akses'**
+  String get securityAccessRolesTitle;
+
+  /// No description provided for @securityAccessRolesSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkasan hak akses berdasarkan peran saat ini. Pengaturan izin granular per-pengguna belum tersedia.'**
+  String get securityAccessRolesSubtitle;
+
+  /// No description provided for @securityAccessCapDashboard.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Dashboard & Laporan AI'**
+  String get securityAccessCapDashboard;
+
+  /// No description provided for @securityAccessCapManageUsers.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola pengguna (lihat, aktifkan/nonaktifkan, hapus)'**
+  String get securityAccessCapManageUsers;
+
+  /// No description provided for @securityAccessCapManageUsersCaption.
+  ///
+  /// In id, this message translates to:
+  /// **'Admin hanya untuk peran User, Superadmin untuk User & Admin'**
+  String get securityAccessCapManageUsersCaption;
+
+  /// No description provided for @securityAccessCapManageVehicles.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola data kendaraan'**
+  String get securityAccessCapManageVehicles;
+
+  /// No description provided for @securityAccessCapRevokeSessions.
+  ///
+  /// In id, this message translates to:
+  /// **'Mencabut sesi login pengguna lain'**
+  String get securityAccessCapRevokeSessions;
+
+  /// No description provided for @securityAccessCapViewPolicy.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Kebijakan Keamanan'**
+  String get securityAccessCapViewPolicy;
+
+  /// No description provided for @securityAccessCapEditPolicy.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengubah Kebijakan Keamanan'**
+  String get securityAccessCapEditPolicy;
+
+  /// No description provided for @securityAccessCapChangeRole.
+  ///
+  /// In id, this message translates to:
+  /// **'Menaikkan/menurunkan peran (user ↔ admin)'**
+  String get securityAccessCapChangeRole;
+
+  /// No description provided for @securityAccessCapSeeAdmins.
+  ///
+  /// In id, this message translates to:
+  /// **'Melihat akun admin lain'**
+  String get securityAccessCapSeeAdmins;
+
+  /// No description provided for @securityAccessPolicyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kebijakan Keamanan'**
+  String get securityAccessPolicyTitle;
+
+  /// No description provided for @securityAccessPolicySubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Aturan keamanan yang berlaku untuk seluruh akun di sistem.'**
+  String get securityAccessPolicySubtitle;
+
+  /// No description provided for @securityAccessPolicyReadOnlyNotice.
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya superadmin yang dapat mengubah kebijakan ini.'**
+  String get securityAccessPolicyReadOnlyNotice;
+
+  /// No description provided for @securityAccessPolicyMinPasswordLength.
+  ///
+  /// In id, this message translates to:
+  /// **'Panjang Password Minimum'**
+  String get securityAccessPolicyMinPasswordLength;
+
+  /// No description provided for @securityAccessPolicyMaxLoginAttempts.
+  ///
+  /// In id, this message translates to:
+  /// **'Batas Percobaan Login'**
+  String get securityAccessPolicyMaxLoginAttempts;
+
+  /// No description provided for @securityAccessPolicyLockoutMinutes.
+  ///
+  /// In id, this message translates to:
+  /// **'Lama Penguncian Akun (menit)'**
+  String get securityAccessPolicyLockoutMinutes;
+
+  /// No description provided for @securityAccessPolicyIdleTimeout.
+  ///
+  /// In id, this message translates to:
+  /// **'Batas Waktu Sesi Menganggur (menit)'**
+  String get securityAccessPolicyIdleTimeout;
+
+  /// No description provided for @securityAccessPolicyIdleTimeoutDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi yang tidak aktif melebihi batas ini akan otomatis dikeluarkan. Kosongkan untuk memakai nilai bawaan server.'**
+  String get securityAccessPolicyIdleTimeoutDesc;
+
+  /// No description provided for @securityAccessPolicyUseDefault.
+  ///
+  /// In id, this message translates to:
+  /// **'Pakai bawaan'**
+  String get securityAccessPolicyUseDefault;
+
+  /// No description provided for @securityAccessPolicyRequire2fa.
+  ///
+  /// In id, this message translates to:
+  /// **'Wajib 2FA untuk Admin'**
+  String get securityAccessPolicyRequire2fa;
+
+  /// No description provided for @securityAccessPolicyRequire2faDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Admin/superadmin tanpa 2FA akan diberi tahu saat masuk - tidak memblokir login, supaya tidak terkunci dari jalan untuk menyiapkan 2FA.'**
+  String get securityAccessPolicyRequire2faDesc;
+
+  /// No description provided for @securityAccessPolicySave.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan Kebijakan'**
+  String get securityAccessPolicySave;
+
+  /// No description provided for @securityAccessPolicySaved.
+  ///
+  /// In id, this message translates to:
+  /// **'Kebijakan keamanan berhasil disimpan.'**
+  String get securityAccessPolicySaved;
+
+  /// No description provided for @securityAccessPolicySaveFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menyimpan kebijakan. Periksa kembali isiannya.'**
+  String get securityAccessPolicySaveFailed;
+
+  /// No description provided for @securityAccessSessionsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi Aktif'**
+  String get securityAccessSessionsTitle;
+
+  /// No description provided for @securityAccessSessionsSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi login yang masih berlangsung di seluruh pengguna yang dapat Anda kelola.'**
+  String get securityAccessSessionsSubtitle;
+
+  /// No description provided for @securityAccessRevoke.
+  ///
+  /// In id, this message translates to:
+  /// **'Cabut'**
+  String get securityAccessRevoke;
+
+  /// No description provided for @securityAccessRevokeConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Cabut sesi ini?'**
+  String get securityAccessRevokeConfirmTitle;
+
+  /// No description provided for @securityAccessRevokeConfirmBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna {name} akan langsung dikeluarkan dari sesi ini.'**
+  String securityAccessRevokeConfirmBody(String name);
+
+  /// No description provided for @securityAccessRevokeSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi berhasil dicabut.'**
+  String get securityAccessRevokeSuccess;
+
+  /// No description provided for @securityAccessRevokeFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mencabut sesi. Coba lagi.'**
+  String get securityAccessRevokeFailed;
+
+  /// No description provided for @securityAccessLastActive.
+  ///
+  /// In id, this message translates to:
+  /// **'Terakhir aktif {time}'**
+  String securityAccessLastActive(String time);
+
+  /// No description provided for @securityAccessLoginAttemptsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Login Attempt'**
+  String get securityAccessLoginAttemptsTitle;
+
+  /// No description provided for @securityAccessLoginAttemptsSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Seluruh percobaan login (berhasil maupun gagal) untuk memantau pola percobaan mencurigakan.'**
+  String get securityAccessLoginAttemptsSubtitle;
+
+  /// No description provided for @securityAccessFilterAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get securityAccessFilterAll;
+
+  /// No description provided for @securityAccessFilterSuccessful.
+  ///
+  /// In id, this message translates to:
+  /// **'Berhasil'**
+  String get securityAccessFilterSuccessful;
+
+  /// No description provided for @securityAccessFilterFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal'**
+  String get securityAccessFilterFailed;
+
+  /// No description provided for @securityAccessReasonWrongPassword.
+  ///
+  /// In id, this message translates to:
+  /// **'Password salah'**
+  String get securityAccessReasonWrongPassword;
+
+  /// No description provided for @securityAccessReasonAccountLocked.
+  ///
+  /// In id, this message translates to:
+  /// **'Akun terkunci sementara'**
+  String get securityAccessReasonAccountLocked;
+
   /// No description provided for @settingsAppPreferences.
   ///
   /// In id, this message translates to:

@@ -147,7 +147,7 @@ class PasskeyController extends Controller
             return response()->json(['message' => 'Akun Anda tidak aktif. Silakan hubungi admin.'], 403);
         }
 
-        return $auth->completeLogin($user, $request);
+        return $auth->completeLogin($user, $request, 'Passkey');
     }
 
     /**

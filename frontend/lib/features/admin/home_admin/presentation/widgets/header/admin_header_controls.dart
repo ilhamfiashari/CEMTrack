@@ -698,11 +698,19 @@ class _AdminProfileChipState extends State<AdminProfileChip> {
                 },
               ),
               _MenuTile(
+                icon: Icons.shield_outlined,
+                label: l10n.navKeamananAkses,
+                onTap: () {
+                  close();
+                  context.go(Routes.adminHome, extra: 5);
+                },
+              ),
+              _MenuTile(
                 icon: Icons.settings_outlined,
                 label: l10n.navPengaturan,
                 onTap: () {
                   close();
-                  context.go(Routes.adminHome, extra: 5);
+                  context.go(Routes.adminHome, extra: 6);
                 },
               ),
               _MenuTile(

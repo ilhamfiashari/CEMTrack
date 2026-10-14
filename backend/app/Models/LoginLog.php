@@ -11,6 +11,7 @@ class LoginLog extends Model
         'ip_address',
         'location',
         'user_agent',
+        'token_id',
         'logged_in_at',
     ];
 

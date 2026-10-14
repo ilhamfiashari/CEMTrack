@@ -87,6 +87,21 @@ import 'package:smart_emission_tracker/features/privacy_policy/domain/usecases/u
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_bloc.dart';
 import 'package:smart_emission_tracker/features/home/profile/domain/usecases/get_about_usecase.dart';
 import 'package:smart_emission_tracker/features/home/profile/domain/usecases/get_my_login_history_usecase.dart';
+import 'package:smart_emission_tracker/shared/data/datasource/activity_log_remote_datasource.dart';
+import 'package:smart_emission_tracker/shared/data/repository/activity_log_repository_impl.dart';
+import 'package:smart_emission_tracker/shared/domain/repository/activity_log_repository.dart';
+import 'package:smart_emission_tracker/shared/domain/usecases/get_my_activity_log_usecase.dart';
+import 'package:smart_emission_tracker/shared/domain/usecases/report_activity_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/security/data/datasources/security_remote_data_source.dart';
+import 'package:smart_emission_tracker/features/admin/security/data/repositories/security_repository_impl.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/repositories/security_repository.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/usecases/get_security_stats_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/usecases/get_active_sessions_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/usecases/revoke_session_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/usecases/get_login_attempts_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/usecases/get_security_policy_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/usecases/update_security_policy_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/usecases/get_security_activity_usecase.dart';
 import 'package:smart_emission_tracker/shared/data/datasource/profile_remote_datasource.dart';
 import 'package:smart_emission_tracker/shared/data/repository/profile_repository_impl.dart';
 import 'package:smart_emission_tracker/shared/domain/repository/profile_repository.dart';
@@ -140,6 +155,12 @@ Future init() async {
   sl.registerLazySingleton<ProfileRemoteDataSource>(
     () => ProfileRemoteDataSourceImpl(sl()),
   );
+  sl.registerLazySingleton<ActivityLogRemoteDataSource>(
+    () => ActivityLogRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<SecurityRemoteDataSource>(
+    () => SecurityRemoteDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton(
     () => VehicleHistoryRemoteDatasource(client: sl()),
   );
@@ -180,6 +201,10 @@ Future init() async {
   );
   sl.registerLazySingleton<ProfileRepository>(
       () => ProfileRepositoryImpl(sl()));
+  sl.registerLazySingleton<ActivityLogRepository>(
+      () => ActivityLogRepositoryImpl(sl()));
+  sl.registerLazySingleton<SecurityRepository>(
+      () => SecurityRepositoryImpl(sl()));
   sl.registerLazySingleton<VehicleHistoryRepository>(
     () => VehicleHistoryRepositoryImpl(remoteDatasource: sl()),
   );
@@ -224,6 +249,15 @@ Future init() async {
   sl.registerLazySingleton(() => UpdateProfileUsecase(sl()));
   sl.registerLazySingleton(() => GetAboutUsecase(repository: sl()));
   sl.registerLazySingleton(() => GetMyLoginHistoryUseCase(sl()));
+  sl.registerLazySingleton(() => GetMyActivityLogUseCase(sl()));
+  sl.registerLazySingleton(() => ReportActivityUseCase(sl()));
+  sl.registerLazySingleton(() => GetSecurityStatsUseCase(sl()));
+  sl.registerLazySingleton(() => GetActiveSessionsUseCase(sl()));
+  sl.registerLazySingleton(() => RevokeSessionUseCase(sl()));
+  sl.registerLazySingleton(() => GetLoginAttemptsUseCase(sl()));
+  sl.registerLazySingleton(() => GetSecurityPolicyUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateSecurityPolicyUseCase(sl()));
+  sl.registerLazySingleton(() => GetSecurityActivityUseCase(sl()));
   sl.registerLazySingleton(() => GetRecapUseCase(sl()));
   sl.registerLazySingleton(() => GetTripListUseCase(sl()));
   sl.registerLazySingleton(() => GetVehicleEmissionSummaryUseCase(sl()));

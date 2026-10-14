@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\User;
+use App\Services\ActivityLogService;
 use App\Services\GoogleIdTokenVerifier;
 use App\Services\MfaService;
 use Illuminate\Http\JsonResponse;
@@ -25,6 +27,7 @@ class MfaController extends Controller
     public function __construct(
         private readonly MfaService $mfa,
         private readonly GoogleIdTokenVerifier $googleIdTokens,
+        private readonly ActivityLogService $activityLogs,
     ) {}
 
     public function show(Request $request)
@@ -110,13 +113,17 @@ class MfaController extends Controller
         $user->mfa_method = $method === 'off' ? null : $method;
         $user->save();
 
+        $message = match ($method) {
+            'off' => 'Autentikasi dua faktor dinonaktifkan.',
+            'passkey' => 'Autentikasi dua faktor memakai passkey diaktifkan.',
+            'totp' => 'Autentikasi dua faktor memakai aplikasi autentikator diaktifkan.',
+            default => 'Autentikasi dua faktor memakai OTP email diaktifkan.',
+        };
+
+        $this->activityLogs->record($user, ActivityLog::TYPE_MFA_CHANGE, $message, $request);
+
         return response()->json($this->summary($user) + [
-            'message' => match ($method) {
-                'off' => 'Autentikasi dua faktor dinonaktifkan.',
-                'passkey' => 'Autentikasi dua faktor memakai passkey diaktifkan.',
-                'totp' => 'Autentikasi dua faktor memakai aplikasi autentikator diaktifkan.',
-                default => 'Autentikasi dua faktor memakai OTP email diaktifkan.',
-            },
+            'message' => $message,
         ]);
     }
 
@@ -144,11 +151,20 @@ class MfaController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $user = $request->user();
+
         try {
-            $this->mfa->confirmTotpSetup($request->user(), $request->string('code')->toString());
+            $this->mfa->confirmTotpSetup($user, $request->string('code')->toString());
         } catch (ValidationException $exception) {
             return response()->json(['errors' => $exception->errors()], 422);
         }
+
+        $this->activityLogs->record(
+            $user,
+            ActivityLog::TYPE_MFA_CHANGE,
+            'Aplikasi autentikator (TOTP) berhasil dikonfirmasi',
+            $request,
+        );
 
         return response()->json([
             'message' => 'Aplikasi autentikator berhasil dikonfirmasi.',

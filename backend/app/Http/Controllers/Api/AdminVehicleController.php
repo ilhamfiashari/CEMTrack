@@ -5,11 +5,17 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use App\Models\ActivityLog;
 use App\Models\Vehicle;
+use App\Services\ActivityLogService;
 use App\Support\PhotoUpload;
 
 class AdminVehicleController extends Controller
 {
+    public function __construct(
+        private readonly ActivityLogService $activityLogs,
+    ) {}
+
     /**
      * Daftar kolom yang boleh dipakai untuk sorting di manajemen kendaraan,
      * beserta label tampilan (notasi kimia yang benar untuk nama gas).
@@ -169,6 +175,13 @@ class AdminVehicleController extends Controller
 
         $vehicle->save();
 
+        $this->activityLogs->record(
+            $request->user(),
+            ActivityLog::TYPE_VEHICLE_UPDATE,
+            'Mengubah status kendaraan '.$vehicle->plate_number.' menjadi '.$vehicle->status,
+            $request,
+        );
+
         // Mengembalikan response list terbaru
         return $this->generateVehicleResponse($request);
     }
@@ -232,7 +245,15 @@ class AdminVehicleController extends Controller
             return $denied;
         }
 
+        $plateNumber = $vehicle->plate_number;
         $vehicle->delete();
+
+        $this->activityLogs->record(
+            $request->user(),
+            ActivityLog::TYPE_VEHICLE_DELETE,
+            'Menghapus data kendaraan (plat '.$plateNumber.')',
+            $request,
+        );
 
         // Mengembalikan response list terbaru setelah data dihapus
         return $this->generateVehicleResponse($request);

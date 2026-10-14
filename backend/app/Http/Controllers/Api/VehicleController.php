@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\Vehicle;
+use App\Services\ActivityLogService;
 use App\Support\PhotoUpload;
 use App\Support\Pagination;
 use Illuminate\Http\Request;
@@ -11,6 +13,10 @@ use Illuminate\Support\Facades\Validator;
 
 class VehicleController extends Controller
 {
+    public function __construct(
+        private readonly ActivityLogService $activityLogs,
+    ) {}
+
     public function index(Request $request)
     {
         $vehicles = $request->user()
@@ -61,6 +67,13 @@ class VehicleController extends Controller
         $data['user_id'] = $request->user()->id;
 
         $vehicle = Vehicle::create($data);
+
+        $this->activityLogs->record(
+            $request->user(),
+            ActivityLog::TYPE_VEHICLE_CREATE,
+            'Menambahkan kendaraan '.$vehicle->plate_number,
+            $request,
+        );
 
         return response()->json([
             'message' => 'Vehicle added successfully.',
@@ -168,6 +181,13 @@ class VehicleController extends Controller
 
         $vehicleModel->update($data);
 
+        $this->activityLogs->record(
+            $request->user(),
+            ActivityLog::TYPE_VEHICLE_UPDATE,
+            'Mengubah data kendaraan '.$vehicleModel->plate_number,
+            $request,
+        );
+
         return response()->json([
             'message' => 'Vehicle updated successfully.',
             'data' => $vehicleModel->fresh(),
@@ -192,7 +212,15 @@ class VehicleController extends Controller
             ], 403);
         }
 
+        $plateNumber = $vehicle->plate_number;
         $vehicle->delete();
+
+        $this->activityLogs->record(
+            $request->user(),
+            ActivityLog::TYPE_VEHICLE_DELETE,
+            'Menghapus kendaraan '.$plateNumber,
+            $request,
+        );
 
         return response()->json([
             'success' => true,

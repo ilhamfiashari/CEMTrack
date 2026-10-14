@@ -172,6 +172,398 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsComingSoon => 'Coming soon';
 
   @override
+  String get settingsActivityHistory => 'Activity History';
+
+  @override
+  String get settingsActivityHistoryDesc =>
+      'View your login history and important account changes';
+
+  @override
+  String get activityHistoryTitle => 'Activity History';
+
+  @override
+  String get activityHistorySubtitle =>
+      'View and monitor all important activity on your account.';
+
+  @override
+  String activityHistoryBreadcrumb(
+      String home, String settings, String current) {
+    return '$home / $settings / $current';
+  }
+
+  @override
+  String get activityHistorySearchHint =>
+      'Search activity (e.g. login, change, delete ...)';
+
+  @override
+  String get activityHistoryFilterAllTypes => 'All Activity';
+
+  @override
+  String get activityHistoryFilterAllDevices => 'All Devices';
+
+  @override
+  String get activityHistoryFilterRange7 => 'Last 7 Days';
+
+  @override
+  String get activityHistoryFilterRange30 => 'Last 30 Days';
+
+  @override
+  String get activityHistoryFilterRange90 => 'Last 90 Days';
+
+  @override
+  String get activityHistoryFilterRangeAll => 'All Time';
+
+  @override
+  String get activityHistoryColumnTime => 'Time';
+
+  @override
+  String get activityHistoryColumnActivity => 'Activity';
+
+  @override
+  String get activityHistoryColumnDetail => 'Detail';
+
+  @override
+  String get activityHistoryColumnDevice => 'Device';
+
+  @override
+  String get activityHistoryColumnLocation => 'Location / IP';
+
+  @override
+  String get activityHistoryEmpty => 'No activity for this filter yet.';
+
+  @override
+  String get activityHistoryLoadError => 'Failed to load activity history.';
+
+  @override
+  String get activityHistoryRetry => 'Retry';
+
+  @override
+  String activityHistoryShowingRange(int from, int to, int total) {
+    return 'Showing $from - $to of $total activities';
+  }
+
+  @override
+  String get activityHistoryDetailTitle => 'Activity Detail';
+
+  @override
+  String get activityHistoryDetailTime => 'Time';
+
+  @override
+  String get activityHistoryDetailAccount => 'Account';
+
+  @override
+  String get activityHistoryDetailDevice => 'Device';
+
+  @override
+  String get activityHistoryDetailIp => 'IP Address';
+
+  @override
+  String get activityHistoryDetailLocation => 'Location';
+
+  @override
+  String get activityHistoryDetailStatus => 'Status';
+
+  @override
+  String get activityHistoryDetailExtra => 'Additional Detail';
+
+  @override
+  String get activityHistoryDetailUserAgent => 'User Agent';
+
+  @override
+  String get activityHistoryDetailMethod => 'Login Method';
+
+  @override
+  String get activityHistoryStatusSuccess => 'Success';
+
+  @override
+  String get activityHistoryStatusFailed => 'Failed';
+
+  @override
+  String get activityHistorySelectRowHint =>
+      'Select an activity from the table to see its detail here.';
+
+  @override
+  String get activityHistoryUnknownLocation => 'Unknown';
+
+  @override
+  String get activityTypeLogin => 'Login Successful';
+
+  @override
+  String get activityTypeLogout => 'Logout';
+
+  @override
+  String get activityTypeRegister => 'Account Created';
+
+  @override
+  String get activityTypePasswordChange => 'Password Changed';
+
+  @override
+  String get activityTypeMfaChange => 'Account Security Changed';
+
+  @override
+  String get activityTypeProfileUpdate => 'Profile Updated';
+
+  @override
+  String get activityTypeVehicleCreate => 'Vehicle Added';
+
+  @override
+  String get activityTypeVehicleUpdate => 'Vehicle Updated';
+
+  @override
+  String get activityTypeVehicleDelete => 'Vehicle Deleted';
+
+  @override
+  String get activityTypeUserUpdate => 'User Managed';
+
+  @override
+  String get activityTypeUserDelete => 'User Deleted';
+
+  @override
+  String get activityTypeSettingsChange => 'Settings Changed';
+
+  @override
+  String get activityTypeExportReport => 'Report Exported';
+
+  @override
+  String get activityTypeCacheClear => 'Cache Cleared';
+
+  @override
+  String get navKeamananAkses => 'Security & Access';
+
+  @override
+  String get securityAccessTitle => 'Security & Access';
+
+  @override
+  String get securityAccessSubtitle =>
+      'Manage user access, roles, and security settings to keep the system safe.';
+
+  @override
+  String get securityAccessStatTotalUsers => 'Total Users';
+
+  @override
+  String get securityAccessStatSuperadmin => 'Superadmin';
+
+  @override
+  String get securityAccessStatAdmin => 'Admin';
+
+  @override
+  String get securityAccessStatUser => 'User';
+
+  @override
+  String securityAccessNewInDays(int count) {
+    return '$count new in the last 30 days';
+  }
+
+  @override
+  String get securityAccessTabUsers => 'System Users';
+
+  @override
+  String get securityAccessTabRoles => 'Roles & Permissions';
+
+  @override
+  String get securityAccessTabPolicy => 'Security Policy';
+
+  @override
+  String get securityAccessTabSessions => 'Active Sessions';
+
+  @override
+  String get securityAccessTabLoginAttempts => 'Login Attempts';
+
+  @override
+  String get securityAccessQuickSettings => 'Quick Settings';
+
+  @override
+  String get securityAccessChangeAdminPassword => 'Change Admin Password';
+
+  @override
+  String get securityAccessChangeAdminPasswordDesc =>
+      'Update the admin account password';
+
+  @override
+  String get securityAccessTwoFactorDesc => 'Enable 2FA for extra security';
+
+  @override
+  String get securityAccessActiveSessionsDesc =>
+      'See which devices are signed in';
+
+  @override
+  String get securityAccessIpRestriction => 'IP Access Restriction (Optional)';
+
+  @override
+  String get securityAccessIpRestrictionDesc =>
+      'Manage the list of allowed IP addresses';
+
+  @override
+  String get securityAccessRecentActivity => 'Recent Security Activity';
+
+  @override
+  String get securityAccessShowAll => 'View All';
+
+  @override
+  String get securityAccessShowLess => 'Show Less';
+
+  @override
+  String get securityAccessUserListTitle => 'User List';
+
+  @override
+  String get securityAccessUserListSubtitle =>
+      'Users who can access CEMTrack, along with their role, status, and last login.';
+
+  @override
+  String get securityAccessColumnName => 'Name';
+
+  @override
+  String get securityAccessColumnEmail => 'Email';
+
+  @override
+  String get securityAccessColumnRole => 'Role';
+
+  @override
+  String get securityAccessColumnStatus => 'Status';
+
+  @override
+  String get securityAccessColumnLastLogin => 'Last Login';
+
+  @override
+  String get securityAccessRolesTitle => 'Roles & Permissions';
+
+  @override
+  String get securityAccessRolesSubtitle =>
+      'A read-only summary of access per role. Per-user granular permissions are not available yet.';
+
+  @override
+  String get securityAccessCapDashboard => 'View Dashboard & AI Reports';
+
+  @override
+  String get securityAccessCapManageUsers =>
+      'Manage users (view, activate/deactivate, delete)';
+
+  @override
+  String get securityAccessCapManageUsersCaption =>
+      'Admin is limited to the User role, Superadmin covers User & Admin';
+
+  @override
+  String get securityAccessCapManageVehicles => 'Manage vehicle data';
+
+  @override
+  String get securityAccessCapRevokeSessions =>
+      'Revoke other users\' login sessions';
+
+  @override
+  String get securityAccessCapViewPolicy => 'View the Security Policy';
+
+  @override
+  String get securityAccessCapEditPolicy => 'Change the Security Policy';
+
+  @override
+  String get securityAccessCapChangeRole =>
+      'Promote/demote role (user ↔ admin)';
+
+  @override
+  String get securityAccessCapSeeAdmins => 'See other admin accounts';
+
+  @override
+  String get securityAccessPolicyTitle => 'Security Policy';
+
+  @override
+  String get securityAccessPolicySubtitle =>
+      'Security rules that apply to every account in the system.';
+
+  @override
+  String get securityAccessPolicyReadOnlyNotice =>
+      'Only a superadmin can change this policy.';
+
+  @override
+  String get securityAccessPolicyMinPasswordLength => 'Minimum Password Length';
+
+  @override
+  String get securityAccessPolicyMaxLoginAttempts => 'Login Attempt Limit';
+
+  @override
+  String get securityAccessPolicyLockoutMinutes =>
+      'Account Lockout Duration (minutes)';
+
+  @override
+  String get securityAccessPolicyIdleTimeout =>
+      'Session Idle Timeout (minutes)';
+
+  @override
+  String get securityAccessPolicyIdleTimeoutDesc =>
+      'Sessions idle beyond this limit are signed out automatically. Leave empty to use the server default.';
+
+  @override
+  String get securityAccessPolicyUseDefault => 'Use default';
+
+  @override
+  String get securityAccessPolicyRequire2fa => 'Require 2FA for Admins';
+
+  @override
+  String get securityAccessPolicyRequire2faDesc =>
+      'Admins/superadmins without 2FA are notified at login - it does not block login, so they\'re never locked out of setting 2FA up.';
+
+  @override
+  String get securityAccessPolicySave => 'Save Policy';
+
+  @override
+  String get securityAccessPolicySaved => 'Security policy saved successfully.';
+
+  @override
+  String get securityAccessPolicySaveFailed =>
+      'Failed to save the policy. Check the values and try again.';
+
+  @override
+  String get securityAccessSessionsTitle => 'Active Sessions';
+
+  @override
+  String get securityAccessSessionsSubtitle =>
+      'Login sessions currently active across the users you can manage.';
+
+  @override
+  String get securityAccessRevoke => 'Revoke';
+
+  @override
+  String get securityAccessRevokeConfirmTitle => 'Revoke this session?';
+
+  @override
+  String securityAccessRevokeConfirmBody(String name) {
+    return '$name will be signed out of this session immediately.';
+  }
+
+  @override
+  String get securityAccessRevokeSuccess => 'Session revoked successfully.';
+
+  @override
+  String get securityAccessRevokeFailed =>
+      'Failed to revoke the session. Please try again.';
+
+  @override
+  String securityAccessLastActive(String time) {
+    return 'Last active $time';
+  }
+
+  @override
+  String get securityAccessLoginAttemptsTitle => 'Login Attempts';
+
+  @override
+  String get securityAccessLoginAttemptsSubtitle =>
+      'Every login attempt (successful and failed) to monitor suspicious patterns.';
+
+  @override
+  String get securityAccessFilterAll => 'All';
+
+  @override
+  String get securityAccessFilterSuccessful => 'Successful';
+
+  @override
+  String get securityAccessFilterFailed => 'Failed';
+
+  @override
+  String get securityAccessReasonWrongPassword => 'Wrong password';
+
+  @override
+  String get securityAccessReasonAccountLocked => 'Account temporarily locked';
+
+  @override
   String get settingsAppPreferences => 'App Preferences';
 
   @override

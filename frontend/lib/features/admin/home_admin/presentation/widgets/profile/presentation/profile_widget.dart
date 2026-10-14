@@ -553,6 +553,17 @@ class _MobileMoreCard extends StatelessWidget {
           ListTile(
             onTap: () => context.go(Routes.adminHome, extra: 5),
             leading: const ProfileItemLeading(
+                icon: Icons.shield_outlined, color: kSecondaryColor),
+            title: Text(l10n.navKeamananAkses,
+                style:
+                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
+            subtitle: Text(l10n.securityAccessSubtitle,
+                style: styleTextGrey(fontSize: 15)),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 18),
+          ),
+          ListTile(
+            onTap: () => context.go(Routes.adminHome, extra: 6),
+            leading: const ProfileItemLeading(
                 icon: Icons.settings_outlined, color: kPrimaryColor),
             title: Text(l10n.navPengaturan,
                 style:

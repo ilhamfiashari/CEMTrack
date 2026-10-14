@@ -34,6 +34,7 @@ void main() {
     registerNotificationPrefsCubit();
     registerHeaderWidgetUseCaseStubs();
     registerProfileUseCaseStubs();
+    registerSecurityUseCaseStubs();
     if (!sl.isRegistered<AdminNotificationDismissController>()) {
       sl.registerLazySingleton(() => AdminNotificationDismissController());
     }
@@ -43,6 +44,7 @@ void main() {
     unregisterNotificationPrefsCubit();
     unregisterHeaderWidgetUseCaseStubs();
     unregisterProfileUseCaseStubs();
+    unregisterSecurityUseCaseStubs();
     if (sl.isRegistered<AdminNotificationDismissController>()) {
       sl.unregister<AdminNotificationDismissController>();
     }

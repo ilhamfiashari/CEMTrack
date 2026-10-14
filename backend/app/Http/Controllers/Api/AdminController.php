@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\ChemTracking;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Services\ActivityLogService;
 use App\Services\LoginActivityLocationService;
 use Carbon\Carbon;
 use App\Support\Pagination;
@@ -22,6 +24,7 @@ class AdminController extends Controller
 
     public function __construct(
         private readonly LoginActivityLocationService $loginActivityLocations,
+        private readonly ActivityLogService $activityLogs,
     ) {}
 
     public function dashboard(Request $request)
@@ -487,6 +490,7 @@ class AdminController extends Controller
         // seiring makin banyak trip tiap user.
         $statsByUserId = $this->aggregateTrackingStatsByUserId($userIds);
         $baselineByUserId = $this->baselineByUserId($userIds);
+        $onlineUserIds = $this->onlineUserIds($userIds);
 
         // Hitung Summary Cards
         $totalUser = $users->count();
@@ -495,7 +499,7 @@ class AdminController extends Controller
         $userNonaktif = $users->where('is_active', false)->count();
 
         // Mapping data untuk List User
-        $data = $users->map(function ($user) use ($lastLoginByUserId, $statsByUserId, $baselineByUserId) {
+        $data = $users->map(function ($user) use ($lastLoginByUserId, $statsByUserId, $baselineByUserId, $onlineUserIds) {
             $stats = $statsByUserId->get($user->id);
 
             $totalCo2 = $stats->total_co2 ?? 0.0;
@@ -518,6 +522,7 @@ class AdminController extends Controller
                 'photo' => $user->photo,
                 'role' => $user->role,
                 'is_active' => (bool) $user->is_active,
+                'is_online' => in_array($user->id, $onlineUserIds, true),
                 'created_at' => $user->created_at?->toIso8601String(),
                 'last_login_at' => isset($lastLoginByUserId[$user->id])
                     ? Carbon::parse($lastLoginByUserId[$user->id])->toIso8601String()
@@ -553,6 +558,34 @@ class AdminController extends Controller
      * @param  array<int>  $userIds
      * @return \Illuminate\Support\Collection keyed by user_id
      */
+    /**
+     * User yang SEDANG login (punya minimal satu baris login_logs yang
+     * token_id-nya masih ada di personal_access_tokens, lihat
+     * AuthController::completeLogin()/logout() dan
+     * AdminSecurityController::sessions() - definisi "aktif" yang sama
+     * persis dipakai di sana) - BEDA dari kolom is_active di tabel users
+     * (status akun diaktifkan/dinonaktifkan admin, independen dari sedang
+     * login atau tidak). Dipakai kolom "Status" di tab "Pengguna Sistem"
+     * (Keamanan & Akses), supaya "Aktif" di sana berarti sungguh-sungguh
+     * sedang online, bukan sekadar akun belum dinonaktifkan.
+     *
+     * @param  array<int>  $userIds
+     * @return array<int> user_id yang sedang punya sesi aktif
+     */
+    private function onlineUserIds(array $userIds): array
+    {
+        return \App\Models\LoginLog::whereIn('user_id', $userIds)
+            ->whereNotNull('token_id')
+            ->whereExists(function ($query) {
+                $query->selectRaw('1')
+                    ->from('personal_access_tokens')
+                    ->whereColumn('personal_access_tokens.id', 'login_logs.token_id');
+            })
+            ->distinct()
+            ->pluck('user_id')
+            ->all();
+    }
+
     private function aggregateTrackingStatsByUserId(array $userIds)
     {
         return ChemTracking::whereIn('user_id', $userIds)
@@ -631,6 +664,13 @@ class AdminController extends Controller
         $target->is_active = $request->is_active;
         $target->save();
 
+        $this->activityLogs->record(
+            $caller,
+            ActivityLog::TYPE_USER_UPDATE,
+            ($target->is_active ? 'Mengaktifkan' : 'Menonaktifkan').' akun pengguna '.$target->user_name,
+            $request,
+        );
+
         return response()->json([
             'success' => true,
             'message' => 'Status berhasil diperbarui.',
@@ -671,6 +711,13 @@ class AdminController extends Controller
 
         $target->role = $request->role;
         $target->save();
+
+        $this->activityLogs->record(
+            $request->user(),
+            ActivityLog::TYPE_USER_UPDATE,
+            'Mengubah role pengguna '.$target->user_name.' menjadi '.$target->role,
+            $request,
+        );
 
         return response()->json([
             'success' => true,
@@ -859,6 +906,7 @@ class AdminController extends Controller
         // seluruh baris chem_trackings lalu dijumlah di PHP.
         $statsByUserId = $this->aggregateTrackingStatsByUserId($userIds);
         $baselineByUserId = $this->baselineByUserId($userIds);
+        $onlineUserIds = $this->onlineUserIds($userIds);
 
         // Hitung Summary Cards dari hasil pencarian
         $totalUser = $users->count();
@@ -866,7 +914,7 @@ class AdminController extends Controller
         $userNonaktif = $users->where('is_active', false)->count();
 
         // Mapping data list user agar formatnya sama dengan response dari fungsi users()
-        $data = $users->map(function ($user) use ($lastLoginByUserId, $statsByUserId, $baselineByUserId) {
+        $data = $users->map(function ($user) use ($lastLoginByUserId, $statsByUserId, $baselineByUserId, $onlineUserIds) {
             $stats = $statsByUserId->get($user->id);
 
             $totalCo2 = $stats->total_co2 ?? 0.0;
@@ -887,6 +935,7 @@ class AdminController extends Controller
                 'photo' => $user->photo,
                 'role' => $user->role,
                 'is_active' => (bool) $user->is_active,
+                'is_online' => in_array($user->id, $onlineUserIds, true),
                 'created_at' => $user->created_at?->toIso8601String(),
                 'last_login_at' => isset($lastLoginByUserId[$user->id])
                     ? Carbon::parse($lastLoginByUserId[$user->id])->toIso8601String()
@@ -948,7 +997,15 @@ class AdminController extends Controller
             ], 403);
         }
 
+        $targetUserName = $target->user_name;
         $target->delete();
+
+        $this->activityLogs->record(
+            $caller,
+            ActivityLog::TYPE_USER_DELETE,
+            'Menghapus akun pengguna '.$targetUserName,
+            $request,
+        );
 
         return response()->json([
             'success' => true,

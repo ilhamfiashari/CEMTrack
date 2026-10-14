@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\AboutController;
+use App\Http\Controllers\Api\ActivityLogController;
+use App\Http\Controllers\Api\AdminSecurityController;
 use App\Http\Controllers\Api\AdminVehicleController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChemTrackingController;
@@ -97,6 +99,13 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
     Route::post('/update-password', [AuthController::class, 'updatePassword'])
         ->middleware('throttle:5,1,update-password');
     Route::get('/login-logs/me/history', [AuthController::class, 'myLoginLogs']);
+    // "Riwayat Aktivitas" di Pengaturan (Admin & User) - superset dari
+    // login-logs di atas (lihat ActivityLogController). store() dibatasi ke
+    // jenis aktivitas yang memang hanya diketahui klien (preferensi lokal,
+    // ekspor file) - lihat ActivityLog::CLIENT_REPORTABLE_TYPES.
+    Route::get('/activity-logs/me', [ActivityLogController::class, 'index']);
+    Route::post('/activity-logs', [ActivityLogController::class, 'store'])
+        ->middleware('throttle:30,1,activity-log-write');
     Route::get('/passkeys', [PasskeyController::class, 'index']);
     Route::post('/passkeys/registration/options', [PasskeyController::class, 'registrationOptions'])
         ->middleware('throttle:5,1,passkey-write');
@@ -226,5 +235,23 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
 
         Route::post('/question', [QuestionController::class, 'store']);
         Route::post('/question/edit-position', [QuestionController::class, 'editPosition']);
+
+        // Halaman "Keamanan & Akses". Tab "Pengguna Sistem" sengaja TIDAK
+        // punya endpoint sendiri di sini - memakai ulang /admin/users &
+        // /admin/users/search di atas (sudah punya role/status/last_login).
+        Route::prefix('security')->group(function () {
+            Route::get('/stats', [AdminSecurityController::class, 'stats']);
+            Route::get('/sessions', [AdminSecurityController::class, 'sessions']);
+            Route::delete('/sessions/{loginLogId}', [AdminSecurityController::class, 'revokeSession'])
+                ->middleware('throttle:20,1,security-session-revoke');
+            Route::get('/login-attempts', [AdminSecurityController::class, 'loginAttempts']);
+            Route::get('/policy', [AdminSecurityController::class, 'policy']);
+            // Mengubah kebijakan keamanan (panjang password minimum, batas
+            // percobaan login, dst) berdampak ke SELURUH akun - dibatasi
+            // superadmin saja, sama seperti promosi/demosi role di atas.
+            Route::post('/policy', [AdminSecurityController::class, 'updatePolicy'])
+                ->middleware(['superadmin', 'throttle:10,1,security-policy-write']);
+            Route::get('/activity', [AdminSecurityController::class, 'activity']);
+        });
     });
 });

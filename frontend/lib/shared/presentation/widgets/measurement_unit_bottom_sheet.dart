@@ -1,5 +1,7 @@
 import '../../../core/settings/unit_prefs_cubit.dart';
 import '../../../imports.dart';
+import '../../domain/entities/activity_log_entity.dart';
+import '../../domain/usecases/report_activity_usecase.dart';
 
 /// Pemilih satuan yang dipakai bersama oleh Pengaturan user dan admin.
 class MeasurementUnitBottomSheet extends StatelessWidget {
@@ -78,6 +80,10 @@ class _UnitOption extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       onTap: () {
         sl<UnitPrefsCubit>().change(unit);
+        sl<ReportActivityUseCase>().call(
+          type: ActivityLogType.settingsChange,
+          description: 'Mengubah satuan menjadi $title',
+        );
         context.pop();
       },
       child: Container(

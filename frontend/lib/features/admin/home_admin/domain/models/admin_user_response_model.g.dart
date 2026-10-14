@@ -40,6 +40,7 @@ _UserData _$UserDataFromJson(Map<String, dynamic> json) => _UserData(
       name: json['name'] as String,
       email: json['email'] as String,
       isActive: json['is_active'] as bool,
+      isOnline: json['is_online'] as bool? ?? false,
       stats: UserStats.fromJson(json['stats'] as Map<String, dynamic>),
       role: json['role'] as String? ?? 'user',
       createdAt: json['created_at'] == null
@@ -56,6 +57,7 @@ Map<String, dynamic> _$UserDataToJson(_UserData instance) => <String, dynamic>{
       'name': instance.name,
       'email': instance.email,
       'is_active': instance.isActive,
+      'is_online': instance.isOnline,
       'stats': instance.stats,
       'role': instance.role,
       'created_at': instance.createdAt?.toIso8601String(),

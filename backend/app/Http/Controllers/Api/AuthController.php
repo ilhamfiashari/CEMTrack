@@ -5,8 +5,12 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Mail\PasswordOtpMail;
 use App\Mail\VerifyEmailMail;
+use App\Models\ActivityLog;
+use App\Models\LoginAttempt;
 use App\Models\LoginLog;
+use App\Models\SecurityPolicy;
 use App\Models\User;
+use App\Services\ActivityLogService;
 use App\Services\GoogleIdTokenVerifier;
 use App\Services\LoginActivityLocationService;
 use App\Services\MfaService;
@@ -56,14 +60,14 @@ class AuthController extends Controller
      */
     const MAX_OTP_VERIFY_ATTEMPTS = 5;
 
-    /**
-     * Percobaan login salah yang diizinkan per AKUN sebelum dikunci
-     * sementara, terlepas dari alamat IP asalnya.
-     */
-    const MAX_LOGIN_ATTEMPTS_PER_ACCOUNT = 10;
-
-    /** Lama jendela hitung (dan penguncian) percobaan login per akun, detik. */
-    const LOGIN_LOCK_SECONDS = 900;
+    // Percobaan login salah yang diizinkan per akun sebelum dikunci, dan
+    // lama penguncian, SEBELUMNYA konstanta tetap di sini
+    // (MAX_LOGIN_ATTEMPTS_PER_ACCOUNT=10/LOGIN_LOCK_SECONDS=900) - sekarang
+    // dibaca dinamis dari SecurityPolicy::current() (lihat login()) supaya
+    // superadmin bisa mengubahnya lewat tab "Kebijakan Keamanan" tanpa
+    // deploy ulang. Default model SecurityPolicy SAMA PERSIS dengan nilai
+    // lama ini, jadi perilaku tidak berubah sampai kebijakannya benar-benar
+    // diedit.
 
     /**
      * Berapa OTP yang boleh diminta untuk satu email dalam satu jam. Setelah
@@ -79,15 +83,18 @@ class AuthController extends Controller
         private readonly LoginActivityLocationService $loginActivityLocations,
         private readonly PasskeyService $passkeys,
         private readonly MfaService $mfa,
+        private readonly ActivityLogService $activityLogs,
     ) {}
 
     public function register(Request $request)
     {
+        $minPasswordLength = SecurityPolicy::current()->min_password_length;
+
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'user_name' => 'required|string|max:255|unique:users',
             'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => 'required|string|min:'.$minPasswordLength.'|confirmed',
         ]);
 
         if ($validator->fails()) {
@@ -105,6 +112,13 @@ class AuthController extends Controller
         // assignment atribut langsung, bukan mass-assignment.
         $user->role = in_array($request->email, User::SUPERADMIN_EMAILS) ? 'superadmin' : 'user';
         $user->save();
+
+        $this->activityLogs->record(
+            $user,
+            ActivityLog::TYPE_REGISTER,
+            'Akun dibuat menggunakan email '.$user->email,
+            $request,
+        );
 
         // Pengiriman email verifikasi sengaja tidak boleh menggagalkan
         // registrasi - akun sudah terlanjur dibuat di atas, dan pengguna
@@ -330,8 +344,20 @@ class AuthController extends Controller
             // Email tidak terdaftar dihitung sama, jadi tidak membocorkan mana
             // email yang ada.
             $accountKey = 'login-account:'.sha1(Str::lower($request->string('email')->toString()));
-            if (RateLimiter::tooManyAttempts($accountKey, self::MAX_LOGIN_ATTEMPTS_PER_ACCOUNT)) {
+            $policy = SecurityPolicy::current();
+            $maxAttempts = $policy->max_login_attempts;
+            $lockSeconds = $policy->login_lockout_minutes * 60;
+
+            if (RateLimiter::tooManyAttempts($accountKey, $maxAttempts)) {
                 $seconds = RateLimiter::availableIn($accountKey);
+
+                LoginAttempt::create([
+                    'email' => $request->string('email')->toString(),
+                    'ip_address' => $request->ip(),
+                    'user_agent' => $request->userAgent(),
+                    'successful' => false,
+                    'reason' => 'account_locked',
+                ]);
 
                 return response()->json([
                     'message' => 'Terlalu banyak percobaan login untuk akun ini. Coba lagi dalam '.max(1, (int) ceil($seconds / 60)).' menit.',
@@ -344,7 +370,16 @@ class AuthController extends Controller
                 ->first();
 
             if (! $user || ! $user->password || ! Hash::check($request->password, $user->password)) {
-                RateLimiter::hit($accountKey, self::LOGIN_LOCK_SECONDS);
+                RateLimiter::hit($accountKey, $lockSeconds);
+
+                LoginAttempt::create([
+                    'email' => $request->string('email')->toString(),
+                    'user_id' => $user?->id,
+                    'ip_address' => $request->ip(),
+                    'user_agent' => $request->userAgent(),
+                    'successful' => false,
+                    'reason' => 'wrong_password',
+                ]);
 
                 return response()->json([
                     'message' => 'Email atau password salah',
@@ -533,30 +568,70 @@ class AuthController extends Controller
      * Dipakai login biasa dan endpoint verifikasi passkey, agar audit login
      * selalu tercatat hanya setelah autentikasi lengkap.
      */
-    public function completeLogin(User $user, Request $request)
+    public function completeLogin(User $user, Request $request, ?string $method = null)
     {
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $newToken = $user->createToken('auth_token');
+        $token = $newToken->plainTextToken;
 
         LoginLog::create([
             'user_id' => $user->id,
             'ip_address' => $request->ip(),
             'location' => $this->loginActivityLocations->initialLocation($request->ip()),
             'user_agent' => $request->userAgent(),
+            // id token Sanctum yang baru saja diterbitkan - dipakai tab
+            // "Sesi Aktif" (AdminSecurityController::sessions()) untuk tahu
+            // baris login mana yang sesinya MASIH hidup (tokennya belum
+            // dicabut/kedaluwarsa) vs yang sudah berakhir.
+            'token_id' => $newToken->accessToken->id,
             'logged_in_at' => Carbon::now(),
         ]);
+
+        LoginAttempt::create([
+            'email' => $user->email,
+            'user_id' => $user->id,
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'successful' => true,
+        ]);
+
+        // $method ditentukan pemanggil kalau jalur login-nya tidak bisa
+        // ditebak dari kolom provider (mis. PasskeyController - akun
+        // passkey tetap punya provider=null/google tergantung cara dia
+        // dibuat, jadi tidak bisa dibedakan dari login password biasa).
+        $this->activityLogs->record(
+            $user,
+            ActivityLog::TYPE_LOGIN,
+            'Masuk menggunakan '.($method ?? ($user->provider === 'google' ? 'akun Google' : 'email & password')).' ('.$user->email.')',
+            $request,
+            metadata: ['method' => $method ?? ($user->provider === 'google' ? 'Google' : 'Email & Password')],
+        );
+
+        $policy = SecurityPolicy::current();
 
         return response()->json([
             'access_token' => $token,
             'token_type' => 'Bearer',
             'user' => $user,
+            // Penanda saja (TIDAK memblokir login) - admin/superadmin tanpa
+            // 2FA tetap bisa masuk meski kebijakan mewajibkannya, supaya
+            // tidak terkunci dari satu-satunya jalan untuk menyiapkan 2FA
+            // itu sendiri. Frontend boleh memakai ini untuk menampilkan
+            // pengingat, bukan untuk menolak akses.
+            'mfa_setup_required' => $policy->require_2fa_for_admin
+                && in_array($user->role, ['admin', 'superadmin'], true)
+                && ! $user->mfa_method,
         ]);
     }
 
     public function logout(Request $request)
     {
+        $user = $request->user();
+
+        $this->activityLogs->record($user, ActivityLog::TYPE_LOGOUT, 'Keluar dari sistem', $request);
+
         // currentAccessToken() bisa null (mis. autentikasi berbasis sesi):
         // memanggil delete() pada null menyebabkan 500 (CWE-476).
-        $request->user()->currentAccessToken()?->delete();
+        $user->currentAccessToken()?->delete();
 
         return response()->json([
             'message' => 'Logged out successfully',
@@ -759,7 +834,7 @@ class AuthController extends Controller
             'password' => [
                 'required',
                 'string',
-                'min:8',
+                'min:'.SecurityPolicy::current()->min_password_length,
                 'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*[\d\W]).+$/',
             ],
         ], [
@@ -853,7 +928,7 @@ class AuthController extends Controller
             'password' => [
                 'required',
                 'string',
-                'min:8',
+                'min:'.SecurityPolicy::current()->min_password_length,
                 'confirmed',
                 'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*[\d\W]).+$/',
             ],
@@ -931,6 +1006,13 @@ class AuthController extends Controller
 
         $user = $request->user();
         $user->update($updatedUser);
+
+        $this->activityLogs->record(
+            $user,
+            ActivityLog::TYPE_PROFILE_UPDATE,
+            'Memperbarui data profil akun',
+            $request,
+        );
 
         return response()->json([
             'message' => 'user updated successfully.',
@@ -1018,7 +1100,7 @@ class AuthController extends Controller
             'new_password' => [
                 'required',
                 'string',
-                'min:8',
+                'min:'.SecurityPolicy::current()->min_password_length,
                 'confirmed',
                 'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*[\d\W]).+$/',
             ],
@@ -1068,6 +1150,13 @@ class AuthController extends Controller
         $user->tokens()
             ->when($currentTokenId, fn ($query) => $query->where('id', '!=', $currentTokenId))
             ->delete();
+
+        $this->activityLogs->record(
+            $user,
+            ActivityLog::TYPE_PASSWORD_CHANGE,
+            'Password akun berhasil diperbarui',
+            $request,
+        );
 
         return response()->json([
             'message' => 'Password berhasil diperbarui.',

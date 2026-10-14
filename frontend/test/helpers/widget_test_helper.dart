@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +9,29 @@ import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/core/settings/notification_prefs_cubit.dart';
 import 'package:smart_emission_tracker/core/settings/unit_prefs_cubit.dart';
 import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
+import 'package:smart_emission_tracker/shared/domain/entities/activity_log_entity.dart';
+import 'package:smart_emission_tracker/shared/domain/repository/activity_log_repository.dart';
+import 'package:smart_emission_tracker/shared/domain/usecases/report_activity_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/models/admin_user_response_model.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/models/admin_vehicle_response_model.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/models/admin_dashboard_response_model.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/models/ai_report_model.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/models/login_log_entity.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/models/user_trip_entity.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/repositories/admin_repository.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/domain/usecases/get_admin_users_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/entities/active_session_entity.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/entities/login_attempt_entity.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/entities/security_policy_entity.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/entities/security_stats_entity.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/repositories/security_repository.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/usecases/get_active_sessions_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/usecases/get_login_attempts_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/usecases/get_security_activity_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/usecases/get_security_policy_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/usecases/get_security_stats_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/usecases/revoke_session_usecase.dart';
+import 'package:smart_emission_tracker/features/admin/security/domain/usecases/update_security_policy_usecase.dart';
 import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 import 'package:smart_emission_tracker/features/eco_tips/domain/entities/eco_tip_entity.dart';
 import 'package:smart_emission_tracker/features/eco_tips/domain/repositories/eco_tip_repository.dart';
@@ -77,7 +101,39 @@ TestNotificationPrefsCubit registerNotificationPrefsCubit(
   // melakukannya), jadi instance polos aman dipakai di widget test.
   if (sl.isRegistered<UnitPrefsCubit>()) sl.unregister<UnitPrefsCubit>();
   sl.registerSingleton<UnitPrefsCubit>(UnitPrefsCubit());
+  // Layar Pengaturan (user & admin) memanggil ReportActivityUseCase
+  // fire-and-forget dari toggle notifikasi/ganti tema/bahasa/satuan/hapus
+  // cache - tanpa stub ini, sl<ReportActivityUseCase>() melempar karena
+  // belum terdaftar di widget test (yang tidak menjalankan init() asli).
+  if (sl.isRegistered<ActivityLogRepository>()) {
+    sl.unregister<ActivityLogRepository>();
+  }
+  sl.registerSingleton<ActivityLogRepository>(_StubActivityLogRepository());
+  if (sl.isRegistered<ReportActivityUseCase>()) {
+    sl.unregister<ReportActivityUseCase>();
+  }
+  sl.registerLazySingleton(() => ReportActivityUseCase(sl()));
   return cubit;
+}
+
+class _StubActivityLogRepository implements ActivityLogRepository {
+  @override
+  Future<Either<Failure, ActivityLogPageEntity>> getMyActivityLog({
+    int? page,
+    String? type,
+    String? device,
+    int? days,
+    String? q,
+  }) async =>
+      Right(ActivityLogPageEntity.empty());
+
+  @override
+  Future<Either<Failure, void>> reportActivity({
+    required String type,
+    required String description,
+    String status = 'success',
+  }) async =>
+      const Right(null);
 }
 
 class TestNotificationPrefsCubit extends NotificationPrefsCubit {
@@ -398,4 +454,225 @@ void expectNoOverflow(WidgetTester tester, {String? reason}) {
     reason: reason ??
         'Widget seharusnya muat tanpa overflow, tapi melempar: $exception',
   );
+}
+
+/// SecurityAccessScreen (tab "Keamanan & Akses" di shell admin) memanggil
+/// beberapa use case langsung dari initState/tab default-nya - tanpa stub
+/// ini, widget test yang merender HomeAdminScreen penuh (IndexedStack
+/// membangun SEMUA tab sekaligus, termasuk tab ini) gagal dengan "Object/
+/// factory ... is not registered", persis seperti
+/// registerHeaderWidgetUseCaseStubs() di atas untuk alasan yang sama.
+void registerSecurityUseCaseStubs() {
+  if (sl.isRegistered<GetAdminUsersUseCase>()) {
+    sl.unregister<GetAdminUsersUseCase>();
+  }
+  sl.registerFactory<GetAdminUsersUseCase>(
+    () => GetAdminUsersUseCase(_StubAdminRepository()),
+  );
+
+  if (sl.isRegistered<GetSecurityStatsUseCase>()) {
+    sl.unregister<GetSecurityStatsUseCase>();
+  }
+  sl.registerFactory<GetSecurityStatsUseCase>(
+    () => GetSecurityStatsUseCase(_StubSecurityRepository()),
+  );
+  if (sl.isRegistered<GetSecurityActivityUseCase>()) {
+    sl.unregister<GetSecurityActivityUseCase>();
+  }
+  sl.registerFactory<GetSecurityActivityUseCase>(
+    () => GetSecurityActivityUseCase(_StubSecurityRepository()),
+  );
+  if (sl.isRegistered<GetActiveSessionsUseCase>()) {
+    sl.unregister<GetActiveSessionsUseCase>();
+  }
+  sl.registerFactory<GetActiveSessionsUseCase>(
+    () => GetActiveSessionsUseCase(_StubSecurityRepository()),
+  );
+  if (sl.isRegistered<RevokeSessionUseCase>()) {
+    sl.unregister<RevokeSessionUseCase>();
+  }
+  sl.registerFactory<RevokeSessionUseCase>(
+    () => RevokeSessionUseCase(_StubSecurityRepository()),
+  );
+  if (sl.isRegistered<GetLoginAttemptsUseCase>()) {
+    sl.unregister<GetLoginAttemptsUseCase>();
+  }
+  sl.registerFactory<GetLoginAttemptsUseCase>(
+    () => GetLoginAttemptsUseCase(_StubSecurityRepository()),
+  );
+  if (sl.isRegistered<GetSecurityPolicyUseCase>()) {
+    sl.unregister<GetSecurityPolicyUseCase>();
+  }
+  sl.registerFactory<GetSecurityPolicyUseCase>(
+    () => GetSecurityPolicyUseCase(_StubSecurityRepository()),
+  );
+  if (sl.isRegistered<UpdateSecurityPolicyUseCase>()) {
+    sl.unregister<UpdateSecurityPolicyUseCase>();
+  }
+  sl.registerFactory<UpdateSecurityPolicyUseCase>(
+    () => UpdateSecurityPolicyUseCase(_StubSecurityRepository()),
+  );
+}
+
+void unregisterSecurityUseCaseStubs() {
+  if (sl.isRegistered<GetAdminUsersUseCase>()) {
+    sl.unregister<GetAdminUsersUseCase>();
+  }
+  if (sl.isRegistered<GetSecurityStatsUseCase>()) {
+    sl.unregister<GetSecurityStatsUseCase>();
+  }
+  if (sl.isRegistered<GetSecurityActivityUseCase>()) {
+    sl.unregister<GetSecurityActivityUseCase>();
+  }
+  if (sl.isRegistered<GetActiveSessionsUseCase>()) {
+    sl.unregister<GetActiveSessionsUseCase>();
+  }
+  if (sl.isRegistered<RevokeSessionUseCase>()) {
+    sl.unregister<RevokeSessionUseCase>();
+  }
+  if (sl.isRegistered<GetLoginAttemptsUseCase>()) {
+    sl.unregister<GetLoginAttemptsUseCase>();
+  }
+  if (sl.isRegistered<GetSecurityPolicyUseCase>()) {
+    sl.unregister<GetSecurityPolicyUseCase>();
+  }
+  if (sl.isRegistered<UpdateSecurityPolicyUseCase>()) {
+    sl.unregister<UpdateSecurityPolicyUseCase>();
+  }
+}
+
+class _StubAdminRepository implements AdminRepository {
+  @override
+  Future<Either<Failure, UserManagementResponse>> getUsers({
+    String? period,
+    int? vehicleId,
+    int? page,
+    int? perPage,
+  }) async =>
+      const Right(UserManagementResponse(
+        summary: UserSummary(totalUser: 0, activeUser: 0, inactiveUser: 0),
+        data: [],
+      ));
+
+  @override
+  Future<Either<Failure, AdminDashboardResponse>> getDashboardData({
+    String? period,
+    int? vehicleId,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, UserManagementResponse>> searchUsers({
+    required String query,
+    String? period,
+    int? vehicleId,
+    CancelToken? cancelToken,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, bool>> updateStatus({
+    required int id,
+    required bool isActive,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, bool>> updateUserRole({
+    required int id,
+    required String role,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, bool>> deleteUser({required int id}) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, LoginLogPageEntity>> getUserLoginLogs({
+    required int id,
+    int? page,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, List<UserTripEntity>>> getUserTrips({
+    required int id,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, List<UserTripEntity>>> getVehicleTrips({
+    required int id,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, AdminVehicleResponseModel>> getVehicles({
+    required String? name,
+    required String? status,
+    CancelToken? cancelToken,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, AdminVehicleResponseModel>> updateStatusVehicle({
+    required int id,
+    required bool isActive,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, AdminVehicleResponseModel>> deleteVehicle({
+    required int id,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, AiReportModel>> getAiReport(
+    String modelType, {
+    String? period,
+  }) async =>
+      throw UnimplementedError();
+}
+
+class _StubSecurityRepository implements SecurityRepository {
+  @override
+  Future<Either<Failure, SecurityStatsEntity>> getStats() async =>
+      Right(SecurityStatsEntity.empty());
+
+  @override
+  Future<Either<Failure, ActivityLogPageEntity>> getSecurityActivity({
+    int? page,
+  }) async =>
+      Right(ActivityLogPageEntity.empty());
+
+  @override
+  Future<Either<Failure, ActiveSessionPageEntity>> getSessions({
+    int? page,
+    int? userId,
+  }) async =>
+      Right(ActiveSessionPageEntity.empty());
+
+  @override
+  Future<Either<Failure, void>> revokeSession(int loginLogId) async =>
+      const Right(null);
+
+  @override
+  Future<Either<Failure, LoginAttemptPageEntity>> getLoginAttempts({
+    int? page,
+    bool? successful,
+    int? days,
+  }) async =>
+      Right(LoginAttemptPageEntity.empty());
+
+  @override
+  Future<Either<Failure, SecurityPolicyEntity>> getPolicy() async =>
+      Right(SecurityPolicyEntity.defaults());
+
+  @override
+  Future<Either<Failure, SecurityPolicyEntity>> updatePolicy(
+    SecurityPolicyEntity policy,
+  ) async =>
+      Right(policy);
 }

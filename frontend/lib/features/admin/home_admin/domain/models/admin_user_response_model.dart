@@ -44,6 +44,13 @@ abstract class UserData with _$UserData {
     @JsonKey(name: "name") required String name,
     @JsonKey(name: "email") required String email,
     @JsonKey(name: "is_active") required bool isActive,
+    // Sedang punya sesi login aktif (token Sanctum-nya belum
+    // dicabut/kedaluwarsa) - BEDA dari isActive (akun diaktifkan/
+    // dinonaktifkan admin, independen dari sedang login atau tidak). Lihat
+    // AdminController::onlineUserIds() di backend. Dipakai kolom "Status"
+    // di tab Pengguna Sistem (Keamanan & Akses); layar Manajemen User
+    // tetap memakai isActive seperti sebelumnya.
+    @JsonKey(name: "is_online") @Default(false) bool isOnline,
     @JsonKey(name: "stats") required UserStats stats,
     @JsonKey(name: "role") @Default('user') String role,
     @JsonKey(name: "created_at") DateTime? createdAt,

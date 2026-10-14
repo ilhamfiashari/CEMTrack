@@ -750,7 +750,14 @@ mixin _$UserData {
   @JsonKey(name: "email")
   String get email;
   @JsonKey(name: "is_active")
-  bool get isActive;
+  bool get isActive; // Sedang punya sesi login aktif (token Sanctum-nya belum
+// dicabut/kedaluwarsa) - BEDA dari isActive (akun diaktifkan/
+// dinonaktifkan admin, independen dari sedang login atau tidak). Lihat
+// AdminController::onlineUserIds() di backend. Dipakai kolom "Status"
+// di tab Pengguna Sistem (Keamanan & Akses); layar Manajemen User
+// tetap memakai isActive seperti sebelumnya.
+  @JsonKey(name: "is_online")
+  bool get isOnline;
   @JsonKey(name: "stats")
   UserStats get stats;
   @JsonKey(name: "role")
@@ -781,6 +788,8 @@ mixin _$UserData {
             (identical(other.email, email) || other.email == email) &&
             (identical(other.isActive, isActive) ||
                 other.isActive == isActive) &&
+            (identical(other.isOnline, isOnline) ||
+                other.isOnline == isOnline) &&
             (identical(other.stats, stats) || other.stats == stats) &&
             (identical(other.role, role) || other.role == role) &&
             (identical(other.createdAt, createdAt) ||
@@ -792,12 +801,12 @@ mixin _$UserData {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, name, email, isActive, stats,
-      role, createdAt, lastLoginAt, photo);
+  int get hashCode => Object.hash(runtimeType, id, name, email, isActive,
+      isOnline, stats, role, createdAt, lastLoginAt, photo);
 
   @override
   String toString() {
-    return 'UserData(id: $id, name: $name, email: $email, isActive: $isActive, stats: $stats, role: $role, createdAt: $createdAt, lastLoginAt: $lastLoginAt, photo: $photo)';
+    return 'UserData(id: $id, name: $name, email: $email, isActive: $isActive, isOnline: $isOnline, stats: $stats, role: $role, createdAt: $createdAt, lastLoginAt: $lastLoginAt, photo: $photo)';
   }
 }
 
@@ -811,6 +820,7 @@ abstract mixin class $UserDataCopyWith<$Res> {
       @JsonKey(name: "name") String name,
       @JsonKey(name: "email") String email,
       @JsonKey(name: "is_active") bool isActive,
+      @JsonKey(name: "is_online") bool isOnline,
       @JsonKey(name: "stats") UserStats stats,
       @JsonKey(name: "role") String role,
       @JsonKey(name: "created_at") DateTime? createdAt,
@@ -836,6 +846,7 @@ class _$UserDataCopyWithImpl<$Res> implements $UserDataCopyWith<$Res> {
     Object? name = null,
     Object? email = null,
     Object? isActive = null,
+    Object? isOnline = null,
     Object? stats = null,
     Object? role = null,
     Object? createdAt = freezed,
@@ -858,6 +869,10 @@ class _$UserDataCopyWithImpl<$Res> implements $UserDataCopyWith<$Res> {
       isActive: null == isActive
           ? _self.isActive
           : isActive // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isOnline: null == isOnline
+          ? _self.isOnline
+          : isOnline // ignore: cast_nullable_to_non_nullable
               as bool,
       stats: null == stats
           ? _self.stats
@@ -991,6 +1006,7 @@ extension UserDataPatterns on UserData {
             @JsonKey(name: "name") String name,
             @JsonKey(name: "email") String email,
             @JsonKey(name: "is_active") bool isActive,
+            @JsonKey(name: "is_online") bool isOnline,
             @JsonKey(name: "stats") UserStats stats,
             @JsonKey(name: "role") String role,
             @JsonKey(name: "created_at") DateTime? createdAt,
@@ -1007,6 +1023,7 @@ extension UserDataPatterns on UserData {
             _that.name,
             _that.email,
             _that.isActive,
+            _that.isOnline,
             _that.stats,
             _that.role,
             _that.createdAt,
@@ -1037,6 +1054,7 @@ extension UserDataPatterns on UserData {
             @JsonKey(name: "name") String name,
             @JsonKey(name: "email") String email,
             @JsonKey(name: "is_active") bool isActive,
+            @JsonKey(name: "is_online") bool isOnline,
             @JsonKey(name: "stats") UserStats stats,
             @JsonKey(name: "role") String role,
             @JsonKey(name: "created_at") DateTime? createdAt,
@@ -1052,6 +1070,7 @@ extension UserDataPatterns on UserData {
             _that.name,
             _that.email,
             _that.isActive,
+            _that.isOnline,
             _that.stats,
             _that.role,
             _that.createdAt,
@@ -1081,6 +1100,7 @@ extension UserDataPatterns on UserData {
             @JsonKey(name: "name") String name,
             @JsonKey(name: "email") String email,
             @JsonKey(name: "is_active") bool isActive,
+            @JsonKey(name: "is_online") bool isOnline,
             @JsonKey(name: "stats") UserStats stats,
             @JsonKey(name: "role") String role,
             @JsonKey(name: "created_at") DateTime? createdAt,
@@ -1096,6 +1116,7 @@ extension UserDataPatterns on UserData {
             _that.name,
             _that.email,
             _that.isActive,
+            _that.isOnline,
             _that.stats,
             _that.role,
             _that.createdAt,
@@ -1115,6 +1136,7 @@ class _UserData implements UserData {
       @JsonKey(name: "name") required this.name,
       @JsonKey(name: "email") required this.email,
       @JsonKey(name: "is_active") required this.isActive,
+      @JsonKey(name: "is_online") this.isOnline = false,
       @JsonKey(name: "stats") required this.stats,
       @JsonKey(name: "role") this.role = 'user',
       @JsonKey(name: "created_at") this.createdAt,
@@ -1135,6 +1157,15 @@ class _UserData implements UserData {
   @override
   @JsonKey(name: "is_active")
   final bool isActive;
+// Sedang punya sesi login aktif (token Sanctum-nya belum
+// dicabut/kedaluwarsa) - BEDA dari isActive (akun diaktifkan/
+// dinonaktifkan admin, independen dari sedang login atau tidak). Lihat
+// AdminController::onlineUserIds() di backend. Dipakai kolom "Status"
+// di tab Pengguna Sistem (Keamanan & Akses); layar Manajemen User
+// tetap memakai isActive seperti sebelumnya.
+  @override
+  @JsonKey(name: "is_online")
+  final bool isOnline;
   @override
   @JsonKey(name: "stats")
   final UserStats stats;
@@ -1175,6 +1206,8 @@ class _UserData implements UserData {
             (identical(other.email, email) || other.email == email) &&
             (identical(other.isActive, isActive) ||
                 other.isActive == isActive) &&
+            (identical(other.isOnline, isOnline) ||
+                other.isOnline == isOnline) &&
             (identical(other.stats, stats) || other.stats == stats) &&
             (identical(other.role, role) || other.role == role) &&
             (identical(other.createdAt, createdAt) ||
@@ -1186,12 +1219,12 @@ class _UserData implements UserData {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, name, email, isActive, stats,
-      role, createdAt, lastLoginAt, photo);
+  int get hashCode => Object.hash(runtimeType, id, name, email, isActive,
+      isOnline, stats, role, createdAt, lastLoginAt, photo);
 
   @override
   String toString() {
-    return 'UserData(id: $id, name: $name, email: $email, isActive: $isActive, stats: $stats, role: $role, createdAt: $createdAt, lastLoginAt: $lastLoginAt, photo: $photo)';
+    return 'UserData(id: $id, name: $name, email: $email, isActive: $isActive, isOnline: $isOnline, stats: $stats, role: $role, createdAt: $createdAt, lastLoginAt: $lastLoginAt, photo: $photo)';
   }
 }
 
@@ -1207,6 +1240,7 @@ abstract mixin class _$UserDataCopyWith<$Res>
       @JsonKey(name: "name") String name,
       @JsonKey(name: "email") String email,
       @JsonKey(name: "is_active") bool isActive,
+      @JsonKey(name: "is_online") bool isOnline,
       @JsonKey(name: "stats") UserStats stats,
       @JsonKey(name: "role") String role,
       @JsonKey(name: "created_at") DateTime? createdAt,
@@ -1233,6 +1267,7 @@ class __$UserDataCopyWithImpl<$Res> implements _$UserDataCopyWith<$Res> {
     Object? name = null,
     Object? email = null,
     Object? isActive = null,
+    Object? isOnline = null,
     Object? stats = null,
     Object? role = null,
     Object? createdAt = freezed,
@@ -1255,6 +1290,10 @@ class __$UserDataCopyWithImpl<$Res> implements _$UserDataCopyWith<$Res> {
       isActive: null == isActive
           ? _self.isActive
           : isActive // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isOnline: null == isOnline
+          ? _self.isOnline
+          : isOnline // ignore: cast_nullable_to_non_nullable
               as bool,
       stats: null == stats
           ? _self.stats

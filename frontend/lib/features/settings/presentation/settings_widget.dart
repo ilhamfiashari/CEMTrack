@@ -15,6 +15,9 @@ import '../../faq/presentation/faq_dialog.dart';
 import '../../home/profile/presentation/widgets/about_dialog_widget.dart';
 import '../../home/profile/presentation/widgets/profile_card.dart';
 import '../../home/profile/presentation/widgets/profile_item_leading.dart';
+import '../../../shared/domain/entities/activity_log_entity.dart';
+import '../../../shared/domain/usecases/report_activity_usecase.dart';
+import '../../../shared/presentation/widgets/activity_history_view.dart';
 import '../../../shared/presentation/widgets/theme_mode_bottom_sheet.dart';
 import '../../../shared/presentation/widgets/measurement_unit_bottom_sheet.dart';
 import '../data/trip_pdf_exporter.dart';
@@ -52,6 +55,7 @@ class SettingsWidget extends StatefulWidget {
 class _SettingsWidgetState extends State<SettingsWidget> {
   bool _isExporting = false;
   bool _isClearingCache = false;
+  bool _showActivityHistory = false;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +89,11 @@ class _SettingsWidgetState extends State<SettingsWidget> {
           isClearingCache: _isClearingCache,
           onExport: _exportPdf,
           onClearCache: _clearCache,
+          showActivityHistory: _showActivityHistory,
+          onActivityHistoryTap: () =>
+              setState(() => _showActivityHistory = true),
+          onActivityHistoryBack: () =>
+              setState(() => _showActivityHistory = false),
         ),
       ),
     );
@@ -99,6 +108,11 @@ class _SettingsWidgetState extends State<SettingsWidget> {
       // Tanpa ini, exception membuat tombol tersangkut "mengekspor" tanpa pesan.
       debugPrint('Ekspor riwayat perjalanan gagal: $error\n$stackTrace');
     }
+    sl<ReportActivityUseCase>().call(
+      type: ActivityLogType.exportReport,
+      description: 'Menjalankan ekspor data riwayat perjalanan (PDF)',
+      status: success ? 'success' : 'failed',
+    );
     if (!mounted) return;
     setState(() => _isExporting = false);
     CommonUtils.showSnackbar(
@@ -121,6 +135,10 @@ class _SettingsWidgetState extends State<SettingsWidget> {
       // langsung dipanggil di web) - biarkan tetap dianggap "bersih" dari
       // sisi pengguna karena imageCache in-memory tetap ke-clear di atas.
     }
+    sl<ReportActivityUseCase>().call(
+      type: ActivityLogType.cacheClear,
+      description: 'Membersihkan cache aplikasi',
+    );
     if (!mounted) return;
     setState(() => _isClearingCache = false);
     CommonUtils.showSnackbar(
@@ -139,6 +157,9 @@ class _SettingsBody extends StatelessWidget {
   final bool isClearingCache;
   final Future<void> Function() onExport;
   final Future<void> Function() onClearCache;
+  final bool showActivityHistory;
+  final VoidCallback onActivityHistoryTap;
+  final VoidCallback onActivityHistoryBack;
 
   const _SettingsBody({
     required this.onBack,
@@ -149,6 +170,9 @@ class _SettingsBody extends StatelessWidget {
     required this.isClearingCache,
     required this.onExport,
     required this.onClearCache,
+    required this.showActivityHistory,
+    required this.onActivityHistoryTap,
+    required this.onActivityHistoryBack,
   });
 
   @override
@@ -209,25 +233,31 @@ class _SettingsBody extends StatelessWidget {
         const SizedBox(height: 22),
         _StatusCardsRow(notifEnabled: notifEnabled),
         const SizedBox(height: 18),
-        _AdaptiveRow(
-          left: const _AccountSecurityCard(),
-          right: _AppPreferencesCard(
-            themeMode: themeMode,
-            notifEnabled: notifEnabled,
+        if (showActivityHistory)
+          ActivityHistoryView(onBack: onActivityHistoryBack)
+        else ...[
+          _AdaptiveRow(
+            left: _AccountSecurityCard(
+              onActivityHistoryTap: onActivityHistoryTap,
+            ),
+            right: _AppPreferencesCard(
+              themeMode: themeMode,
+              notifEnabled: notifEnabled,
+            ),
           ),
-        ),
-        const SizedBox(height: 18),
-        _AdaptiveRow(
-          left: _HistoryDataCard(
-            onHistoryTap: onHistoryTap,
-            isExporting: isExporting,
-            isClearingCache: isClearingCache,
-            onExport: onExport,
-            onClearCache: onClearCache,
+          const SizedBox(height: 18),
+          _AdaptiveRow(
+            left: _HistoryDataCard(
+              onHistoryTap: onHistoryTap,
+              isExporting: isExporting,
+              isClearingCache: isClearingCache,
+              onExport: onExport,
+              onClearCache: onClearCache,
+            ),
+            right: const _HelpInfoCard(),
           ),
-          right: const _HelpInfoCard(),
-        ),
-        const _DangerZoneCard(),
+          const _DangerZoneCard(),
+        ],
         const SizedBox(height: 24),
       ],
     );
@@ -323,7 +353,9 @@ class _StatusCardsRow extends StatelessWidget {
 }
 
 class _AccountSecurityCard extends StatelessWidget {
-  const _AccountSecurityCard();
+  final VoidCallback onActivityHistoryTap;
+
+  const _AccountSecurityCard({required this.onActivityHistoryTap});
 
   @override
   Widget build(BuildContext context) {
@@ -378,6 +410,17 @@ class _AccountSecurityCard extends StatelessWidget {
                 Text(l10n.settings2faDesc, style: styleTextGrey(fontSize: 15)),
             trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
+          ListTile(
+            onTap: onActivityHistoryTap,
+            leading: const ProfileItemLeading(
+                icon: Icons.history_rounded, color: colorInfo),
+            title: Text(l10n.settingsActivityHistory,
+                style:
+                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
+            subtitle: Text(l10n.settingsActivityHistoryDesc,
+                style: styleTextGrey(fontSize: 15)),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 18),
+          ),
         ],
       ),
     );
@@ -421,8 +464,15 @@ class _AppPreferencesCard extends StatelessWidget {
             trailing: Switch(
               value: notifEnabled,
               activeThumbColor: kPrimaryColor,
-              onChanged: (value) =>
-                  context.read<NotificationPrefsCubit>().toggle(value),
+              onChanged: (value) {
+                context.read<NotificationPrefsCubit>().toggle(value);
+                sl<ReportActivityUseCase>().call(
+                  type: ActivityLogType.settingsChange,
+                  description: value
+                      ? 'Mengaktifkan notifikasi perjalanan'
+                      : 'Menonaktifkan notifikasi perjalanan',
+                );
+              },
             ),
           ),
           ListTile(

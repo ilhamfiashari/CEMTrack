@@ -1,4 +1,6 @@
 import '../../../imports.dart';
+import '../../domain/entities/activity_log_entity.dart';
+import '../../domain/usecases/report_activity_usecase.dart';
 
 /// Bottom sheet pemilih mode tampilan (Terang / Gelap / Ikuti Sistem),
 /// dipakai bersama oleh Profile user maupun Profile admin.
@@ -97,6 +99,10 @@ class ThemeModeBottomSheet extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       onTap: () {
         sl<ThemeCubit>().changeTheme(mode);
+        sl<ReportActivityUseCase>().call(
+          type: ActivityLogType.settingsChange,
+          description: 'Mengubah mode tampilan menjadi $label',
+        );
         context.pop();
       },
       child: Container(

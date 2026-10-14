@@ -1,4 +1,6 @@
 import '../../../imports.dart';
+import '../../domain/entities/activity_log_entity.dart';
+import '../../domain/usecases/report_activity_usecase.dart';
 
 /// Bottom sheet pemilih bahasa (Indonesia/Inggris) - pola yang sama persis
 /// dengan [ThemeModeBottomSheet], dipakai bersama oleh Pengaturan sisi User
@@ -76,6 +78,10 @@ class LanguageBottomSheet extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       onTap: () {
         context.read<LocaleCubit>().changeLocale(locale);
+        sl<ReportActivityUseCase>().call(
+          type: ActivityLogType.settingsChange,
+          description: 'Mengubah bahasa menjadi $label',
+        );
         context.pop();
       },
       child: Container(

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\SecurityPolicy;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
 
@@ -50,7 +51,13 @@ class AppServiceProvider extends ServiceProvider
                 return false;
             }
 
-            $idleTimeout = (int) config('sanctum.idle_timeout', 0);
+            // Kebijakan dari tab "Kebijakan Keamanan" (SecurityPolicy, hasil
+            // ::current() sudah di-cache 5 menit) menang atas config statis
+            // kalau superadmin pernah mengaturnya - config tetap jadi
+            // fallback untuk instalasi yang belum pernah menyentuh
+            // kebijakan ini sama sekali.
+            $idleTimeout = (int) (SecurityPolicy::current()->session_idle_timeout_minutes
+                ?? config('sanctum.idle_timeout', 0));
 
             if ($idleTimeout <= 0) {
                 return true;

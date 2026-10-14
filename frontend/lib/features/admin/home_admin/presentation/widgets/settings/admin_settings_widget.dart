@@ -19,6 +19,9 @@ import 'package:smart_emission_tracker/features/auth/presentation/update_passwor
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_card.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_item_leading.dart';
 import 'package:smart_emission_tracker/imports.dart';
+import 'package:smart_emission_tracker/shared/domain/entities/activity_log_entity.dart';
+import 'package:smart_emission_tracker/shared/domain/usecases/report_activity_usecase.dart';
+import 'package:smart_emission_tracker/shared/presentation/widgets/activity_history_view.dart';
 import 'package:smart_emission_tracker/shared/presentation/widgets/language_bottom_sheet.dart';
 import 'package:smart_emission_tracker/shared/presentation/widgets/measurement_unit_bottom_sheet.dart';
 import 'package:smart_emission_tracker/shared/presentation/widgets/theme_mode_bottom_sheet.dart';
@@ -43,6 +46,7 @@ class AdminSettingsWidget extends StatefulWidget {
 
 class _AdminSettingsWidgetState extends State<AdminSettingsWidget> {
   bool _isClearingCache = false;
+  bool _showActivityHistory = false;
 
   Future<void> _clearCache() async {
     setState(() => _isClearingCache = true);
@@ -55,6 +59,10 @@ class _AdminSettingsWidgetState extends State<AdminSettingsWidget> {
       // langsung dipanggil di web) - biarkan tetap dianggap "bersih" dari
       // sisi pengguna karena imageCache in-memory tetap ke-clear di atas.
     }
+    sl<ReportActivityUseCase>().call(
+      type: ActivityLogType.cacheClear,
+      description: 'Membersihkan cache aplikasi',
+    );
     if (!mounted) return;
     setState(() => _isClearingCache = false);
     CommonUtils.showSnackbar(
@@ -76,6 +84,9 @@ class _AdminSettingsWidgetState extends State<AdminSettingsWidget> {
         onBack: widget.onBack,
         isClearingCache: _isClearingCache,
         onClearCache: _clearCache,
+        showActivityHistory: _showActivityHistory,
+        onActivityHistoryTap: () => setState(() => _showActivityHistory = true),
+        onActivityHistoryBack: () => setState(() => _showActivityHistory = false),
       ),
     );
   }
@@ -85,11 +96,17 @@ class _SettingsBody extends StatelessWidget {
   final VoidCallback? onBack;
   final bool isClearingCache;
   final Future<void> Function() onClearCache;
+  final bool showActivityHistory;
+  final VoidCallback onActivityHistoryTap;
+  final VoidCallback onActivityHistoryBack;
 
   const _SettingsBody({
     required this.onBack,
     required this.isClearingCache,
     required this.onClearCache,
+    required this.showActivityHistory,
+    required this.onActivityHistoryTap,
+    required this.onActivityHistoryBack,
   });
 
   @override
@@ -133,20 +150,26 @@ class _SettingsBody extends StatelessWidget {
             const SizedBox(height: 22),
             _StatusCardsRow(notifEnabled: notifEnabled),
             const SizedBox(height: 18),
-            const _AdaptiveRow(
-              left: _AccountSecurityCard(),
-              right: _AppPreferencesCard(),
-            ),
-            const SizedBox(height: 18),
-            _AdaptiveRow(
-              left: const _ContentManagementCard(),
-              right: _DataSystemCard(
-                isClearingCache: isClearingCache,
-                onClearCache: onClearCache,
+            if (showActivityHistory)
+              ActivityHistoryView(onBack: onActivityHistoryBack)
+            else ...[
+              _AdaptiveRow(
+                left: _AccountSecurityCard(
+                  onActivityHistoryTap: onActivityHistoryTap,
+                ),
+                right: const _AppPreferencesCard(),
               ),
-            ),
-            const SizedBox(height: 18),
-            const _AccountZoneCard(),
+              const SizedBox(height: 18),
+              _AdaptiveRow(
+                left: const _ContentManagementCard(),
+                right: _DataSystemCard(
+                  isClearingCache: isClearingCache,
+                  onClearCache: onClearCache,
+                ),
+              ),
+              const SizedBox(height: 18),
+              const _AccountZoneCard(),
+            ],
           ],
         ),
       ),
@@ -236,7 +259,9 @@ class _StatusCardsRow extends StatelessWidget {
 }
 
 class _AccountSecurityCard extends StatelessWidget {
-  const _AccountSecurityCard();
+  final VoidCallback onActivityHistoryTap;
+
+  const _AccountSecurityCard({required this.onActivityHistoryTap});
 
   @override
   Widget build(BuildContext context) {
@@ -291,6 +316,17 @@ class _AccountSecurityCard extends StatelessWidget {
                 Text(l10n.settings2faDesc, style: styleTextGrey(fontSize: 15)),
             trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
+          ListTile(
+            onTap: onActivityHistoryTap,
+            leading: const ProfileItemLeading(
+                icon: Icons.history_rounded, color: colorInfo),
+            title: Text(l10n.settingsActivityHistory,
+                style:
+                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
+            subtitle: Text(l10n.settingsActivityHistoryDesc,
+                style: styleTextGrey(fontSize: 15)),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 18),
+          ),
         ],
       ),
     );
@@ -341,8 +377,15 @@ class _AppPreferencesCard extends StatelessWidget {
             trailing: Switch(
               value: notifEnabled,
               activeThumbColor: kPrimaryColor,
-              onChanged: (value) =>
-                  context.read<NotificationPrefsCubit>().toggle(value),
+              onChanged: (value) {
+                context.read<NotificationPrefsCubit>().toggle(value);
+                sl<ReportActivityUseCase>().call(
+                  type: ActivityLogType.settingsChange,
+                  description: value
+                      ? 'Mengaktifkan notifikasi sistem'
+                      : 'Menonaktifkan notifikasi sistem',
+                );
+              },
             ),
           ),
           ListTile(
