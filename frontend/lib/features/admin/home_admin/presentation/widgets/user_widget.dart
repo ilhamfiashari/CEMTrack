@@ -7,6 +7,7 @@ import '../../domain/models/admin_user_response_model.dart';
 import '../bloc/home_admin_bloc.dart';
 import '../bloc/home_admin_state.dart';
 import 'header/admin_page_header.dart';
+import 'users/recent_user_activity_panel.dart';
 import 'users/user_colors.dart';
 import 'users/user_list_item_widget.dart';
 
@@ -18,6 +19,11 @@ class UsersWidget extends StatefulWidget {
 }
 
 class _UsersWidgetState extends State<UsersWidget> {
+  /// Di bawah lebar ini, panel "Aktivitas User Terbaru" pindah ke bawah
+  /// tabel (bukan di sampingnya) - sama dengan breakpoint yang dipakai
+  /// sidebar di halaman Keamanan & Akses.
+  static const double _wideBreakpoint = 1000;
+
   final _searchQuery = TextEditingController();
 
   String selectedFilter = 'Semua Status';
@@ -303,248 +309,288 @@ class _UsersWidgetState extends State<UsersWidget> {
                   }),
                   const SizedBox(height: 24),
 
-                  // --- Search & Filter Section ---
-                  // Satu ikon kaca pembesar saja (sebelumnya dobel: satu
-                  // dekoratif di dalam field, satu lagi tombol persegi
-                  // terpisah di sampingnya) - sekarang ikonnya SEKALIGUS
-                  // jadi tombolnya sendiri (bisa ditekan), field juga bisa
-                  // langsung dicari dengan Enter.
-                  Container(
-                    height: 48,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    decoration: BoxDecoration(
-                      color: UserColors.cardBg,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.grey.shade300),
-                    ),
-                    child: Row(
+                  // --- Search & Filter + daftar user (kiri) berdampingan
+                  // dengan panel "Aktivitas User Terbaru" (kanan) di layar
+                  // lebar; di layar sempit panel itu turun ke bawah,
+                  // persis pola sidebar di halaman Keamanan & Akses.
+                  LayoutBuilder(builder: (context, constraints) {
+                    final mainColumn = Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        InkWell(
-                          borderRadius: BorderRadius.circular(8),
-                          onTap: _submitSearch,
-                          child: const Icon(Icons.search,
-                              color: UserColors.bluePrimary),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: TextField(
-                            controller: _searchQuery,
-                            onChanged: _onSearchChanged,
-                            onSubmitted: (_) => _submitSearch(),
-                            decoration: InputDecoration(
-                              hintText: l10n.adminUsersSearchHint,
-                              hintStyle: TextStyle(
-                                  color: UserColors.textSecondary,
-                                  fontSize: 14),
-                              border: InputBorder.none,
-                              isDense: true,
-                            ),
-                          ),
-                        ),
+                        _buildSearchAndTable(l10n, filteredUsers, state),
                       ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        Text(
-                          l10n.adminFilterStatusLabel,
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: UserColors.textPrimary),
-                        ),
-                        Container(
-                          height: 48,
-                          margin: const EdgeInsets.only(left: 16),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: UserColors.cardBg,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.shade300),
-                          ),
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<String>(
-                              value: selectedFilter,
-                              isExpanded: false,
-                              icon: Icon(Icons.keyboard_arrow_down,
-                                  color: UserColors.textSecondary),
-                              items: ['Semua Status', 'Aktif', 'Nonaktif']
-                                  .map((String value) {
-                                return DropdownMenuItem<String>(
-                                  value: value,
-                                  child: Text(_statusLabel(l10n, value),
-                                      style: TextStyle(
-                                          fontSize: 13,
-                                          color: UserColors.textPrimary)),
-                                );
-                              }).toList(),
-                              onChanged: (newValue) {
-                                if (newValue != null) {
-                                  setState(() {
-                                    selectedFilter = newValue;
-                                    _currentPage = 0;
-                                  });
-                                }
-                              },
-                            ),
-                          ),
-                        ),
-                        if (_isSuperAdminViewer) ...[
-                          const SizedBox(width: 16),
-                          Text(
-                            l10n.adminFilterRoleLabel,
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: UserColors.textPrimary),
-                          ),
-                          Container(
-                            height: 48,
-                            margin: const EdgeInsets.only(left: 16),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              color: UserColors.cardBg,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.grey.shade300),
-                            ),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<String>(
-                                value: selectedRoleFilter,
-                                isExpanded: false,
-                                icon: Icon(Icons.keyboard_arrow_down,
-                                    color: UserColors.textSecondary),
-                                items: ['Semua Role', 'Admin', 'User']
-                                    .map((String value) {
-                                  return DropdownMenuItem<String>(
-                                    value: value,
-                                    child: Text(_roleLabel(l10n, value),
-                                        style: TextStyle(
-                                            fontSize: 13,
-                                            color: UserColors.textPrimary)),
-                                  );
-                                }).toList(),
-                                onChanged: (newValue) {
-                                  if (newValue != null) {
-                                    setState(() {
-                                      selectedRoleFilter = newValue;
-                                      _currentPage = 0;
-                                    });
-                                  }
-                                },
-                              ),
-                            ),
-                          ),
-                        ],
-                        const SizedBox(width: 16),
-                        Text(
-                          l10n.adminFilterSortLabel,
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: UserColors.textPrimary),
-                        ),
-                        Container(
-                          height: 48,
-                          margin: const EdgeInsets.only(left: 16),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: UserColors.cardBg,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.shade300),
-                          ),
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<String>(
-                              value: selectedSort,
-                              isExpanded: false,
-                              icon: Icon(Icons.keyboard_arrow_down,
-                                  color: UserColors.textSecondary),
-                              items: _sortOptions.map((String value) {
-                                return DropdownMenuItem<String>(
-                                  value: value,
-                                  child: Text(_sortLabel(l10n, value),
-                                      style: TextStyle(
-                                          fontSize: 13,
-                                          color: UserColors.textPrimary)),
-                                );
-                              }).toList(),
-                              onChanged: (newValue) {
-                                if (newValue != null) {
-                                  setState(() {
-                                    selectedSort = newValue;
-                                    _currentPage = 0;
-                                  });
-                                }
-                              },
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  // Skeleton loading DIBATASI ke daftar hasil saja (bukan
-                  // seluruh halaman seperti sebelumnya) - kartu ringkasan,
-                  // kolom pencarian, dan filter di atas sengaja TIDAK ikut
-                  // ke-skeleton supaya tidak "berkedip"/berhenti merespons
-                  // tap setiap kali pencarian jalan (Skeletonizer
-                  // mengabaikan sentuhan pada subtree yang di-skeleton -
-                  // kalau kolom pencarian ikut dibungkus, ia jadi terasa
-                  // macet setiap kali hasil sedang dimuat).
-                  Skeletonizer(
-                    enabled: state.isLoadingUser,
-                    child: Builder(builder: (context) {
-                      // totalPages minimal 1 supaya "Halaman 1 dari 1"
-                      // tetap masuk akal saat filteredUsers kosong,
-                      // alih-alih "Halaman 1 dari 0".
-                      final totalPages = filteredUsers.isEmpty
-                          ? 1
-                          : (filteredUsers.length / _pageSize).ceil();
-                      // Filter/pencarian baru bisa mengecilkan totalPages
-                      // di bawah _currentPage yang sudah kepencet
-                      // sebelumnya (mis. dari halaman 3 lalu difilter jadi
-                      // cuma 1 halaman) - clamp SETIAP build, bukan cuma
-                      // di titik-titik perubahan filter yang sudah
-                      // ditangani, supaya tidak pernah nampilkan halaman
-                      // kosong.
-                      final page = _currentPage.clamp(0, totalPages - 1);
-                      final pagedUsers = filteredUsers
-                          .skip(page * _pageSize)
-                          .take(_pageSize)
-                          .toList();
+                    );
 
+                    const sidebar = RecentUserActivityPanel();
+
+                    if (constraints.maxWidth < _wideBreakpoint) {
                       return Column(
                         children: [
-                          ListView.builder(
-                            physics: const NeverScrollableScrollPhysics(),
-                            shrinkWrap: true,
-                            itemCount: pagedUsers.length,
-                            itemBuilder: (context, index) {
-                              return UserListItemWidget(
-                                user: pagedUsers[index],
-                                isSuperAdminViewer: _isSuperAdminViewer,
-                                onStatusChanged: () {
-                                  _searchQuery.clear();
-                                },
-                              );
-                            },
-                          ),
-                          if (filteredUsers.length > _pageSize) ...[
-                            const SizedBox(height: 16),
-                            _buildPager(
-                                context: context,
-                                currentPage: page,
-                                totalPages: totalPages),
-                          ],
+                          mainColumn,
+                          const SizedBox(height: 18),
+                          sidebar,
                         ],
                       );
-                    }),
-                  ),
+                    }
+
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: mainColumn),
+                        const SizedBox(width: 16),
+                        const SizedBox(width: 320, child: sidebar),
+                      ],
+                    );
+                  }),
                 ],
               );
             },
           ),
         ),
       ),
+    );
+  }
+
+  /// Blok pencarian, filter/urutan, dan tabel user - dipindahkan ke method
+  /// terpisah supaya LayoutBuilder di atas tetap ringkas (ia hanya mengatur
+  /// Row/Column dengan panel aktivitas, bukan ikut membangun seluruh isi
+  /// blok ini).
+  Widget _buildSearchAndTable(
+    AppLocalizations l10n,
+    List<UserData> filteredUsers,
+    HomeAdminState state,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // --- Search & Filter Section ---
+        // Satu ikon kaca pembesar saja (sebelumnya dobel: satu
+        // dekoratif di dalam field, satu lagi tombol persegi
+        // terpisah di sampingnya) - sekarang ikonnya SEKALIGUS
+        // jadi tombolnya sendiri (bisa ditekan), field juga bisa
+        // langsung dicari dengan Enter.
+        Container(
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: UserColors.cardBg,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.grey.shade300),
+          ),
+          child: Row(
+            children: [
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: _submitSearch,
+                child: const Icon(Icons.search, color: UserColors.bluePrimary),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  controller: _searchQuery,
+                  onChanged: _onSearchChanged,
+                  onSubmitted: (_) => _submitSearch(),
+                  decoration: InputDecoration(
+                    hintText: l10n.adminUsersSearchHint,
+                    hintStyle: TextStyle(
+                        color: UserColors.textSecondary, fontSize: 14),
+                    border: InputBorder.none,
+                    isDense: true,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              Text(
+                l10n.adminFilterStatusLabel,
+                style: TextStyle(
+                    fontWeight: FontWeight.bold, color: UserColors.textPrimary),
+              ),
+              Container(
+                height: 48,
+                margin: const EdgeInsets.only(left: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: UserColors.cardBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: selectedFilter,
+                    isExpanded: false,
+                    icon: Icon(Icons.keyboard_arrow_down,
+                        color: UserColors.textSecondary),
+                    items: ['Semua Status', 'Aktif', 'Nonaktif']
+                        .map((String value) {
+                      return DropdownMenuItem<String>(
+                        value: value,
+                        child: Text(_statusLabel(l10n, value),
+                            style: TextStyle(
+                                fontSize: 13, color: UserColors.textPrimary)),
+                      );
+                    }).toList(),
+                    onChanged: (newValue) {
+                      if (newValue != null) {
+                        setState(() {
+                          selectedFilter = newValue;
+                          _currentPage = 0;
+                        });
+                      }
+                    },
+                  ),
+                ),
+              ),
+              if (_isSuperAdminViewer) ...[
+                const SizedBox(width: 16),
+                Text(
+                  l10n.adminFilterRoleLabel,
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: UserColors.textPrimary),
+                ),
+                Container(
+                  height: 48,
+                  margin: const EdgeInsets.only(left: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: UserColors.cardBg,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.grey.shade300),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: selectedRoleFilter,
+                      isExpanded: false,
+                      icon: Icon(Icons.keyboard_arrow_down,
+                          color: UserColors.textSecondary),
+                      items:
+                          ['Semua Role', 'Admin', 'User'].map((String value) {
+                        return DropdownMenuItem<String>(
+                          value: value,
+                          child: Text(_roleLabel(l10n, value),
+                              style: TextStyle(
+                                  fontSize: 13, color: UserColors.textPrimary)),
+                        );
+                      }).toList(),
+                      onChanged: (newValue) {
+                        if (newValue != null) {
+                          setState(() {
+                            selectedRoleFilter = newValue;
+                            _currentPage = 0;
+                          });
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(width: 16),
+              Text(
+                l10n.adminFilterSortLabel,
+                style: TextStyle(
+                    fontWeight: FontWeight.bold, color: UserColors.textPrimary),
+              ),
+              Container(
+                height: 48,
+                margin: const EdgeInsets.only(left: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: UserColors.cardBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: selectedSort,
+                    isExpanded: false,
+                    icon: Icon(Icons.keyboard_arrow_down,
+                        color: UserColors.textSecondary),
+                    items: _sortOptions.map((String value) {
+                      return DropdownMenuItem<String>(
+                        value: value,
+                        child: Text(_sortLabel(l10n, value),
+                            style: TextStyle(
+                                fontSize: 13, color: UserColors.textPrimary)),
+                      );
+                    }).toList(),
+                    onChanged: (newValue) {
+                      if (newValue != null) {
+                        setState(() {
+                          selectedSort = newValue;
+                          _currentPage = 0;
+                        });
+                      }
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        // Skeleton loading DIBATASI ke daftar hasil saja (bukan
+        // seluruh halaman seperti sebelumnya) - kartu ringkasan,
+        // kolom pencarian, dan filter di atas sengaja TIDAK ikut
+        // ke-skeleton supaya tidak "berkedip"/berhenti merespons
+        // tap setiap kali pencarian jalan (Skeletonizer
+        // mengabaikan sentuhan pada subtree yang di-skeleton -
+        // kalau kolom pencarian ikut dibungkus, ia jadi terasa
+        // macet setiap kali hasil sedang dimuat).
+        Skeletonizer(
+          enabled: state.isLoadingUser,
+          child: Builder(builder: (context) {
+            // totalPages minimal 1 supaya "Halaman 1 dari 1"
+            // tetap masuk akal saat filteredUsers kosong,
+            // alih-alih "Halaman 1 dari 0".
+            final totalPages = filteredUsers.isEmpty
+                ? 1
+                : (filteredUsers.length / _pageSize).ceil();
+            // Filter/pencarian baru bisa mengecilkan totalPages
+            // di bawah _currentPage yang sudah kepencet
+            // sebelumnya (mis. dari halaman 3 lalu difilter jadi
+            // cuma 1 halaman) - clamp SETIAP build, bukan cuma
+            // di titik-titik perubahan filter yang sudah
+            // ditangani, supaya tidak pernah nampilkan halaman
+            // kosong.
+            final page = _currentPage.clamp(0, totalPages - 1);
+            final pagedUsers =
+                filteredUsers.skip(page * _pageSize).take(_pageSize).toList();
+
+            return Column(
+              children: [
+                ListView.builder(
+                  physics: const NeverScrollableScrollPhysics(),
+                  shrinkWrap: true,
+                  itemCount: pagedUsers.length,
+                  itemBuilder: (context, index) {
+                    return UserListItemWidget(
+                      user: pagedUsers[index],
+                      isSuperAdminViewer: _isSuperAdminViewer,
+                      onStatusChanged: () {
+                        _searchQuery.clear();
+                      },
+                    );
+                  },
+                ),
+                if (filteredUsers.length > _pageSize) ...[
+                  const SizedBox(height: 16),
+                  _buildPager(
+                      context: context,
+                      currentPage: page,
+                      totalPages: totalPages),
+                ],
+              ],
+            );
+          }),
+        ),
+      ],
     );
   }
 

@@ -1695,6 +1695,12 @@ abstract class AppLocalizations {
   /// **'dari total user'**
   String get adminPctOfTotalUsers;
 
+  /// No description provided for @adminUsersRecentActivity.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktivitas User Terbaru'**
+  String get adminUsersRecentActivity;
+
   /// No description provided for @adminVehiclesTitle.
   ///
   /// In id, this message translates to:

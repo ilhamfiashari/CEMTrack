@@ -326,6 +326,7 @@
   "adminUsersSearchHint": "Search user...",
   "adminTrendThisWeek": "this week",
   "adminPctOfTotalUsers": "of total users",
+  "adminUsersRecentActivity": "Recent User Activity",
 
   "adminVehiclesTitle": "Vehicle Management",
   "adminVehiclesSubtitle": "Manage all registered vehicles",

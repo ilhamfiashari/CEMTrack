@@ -865,6 +865,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminPctOfTotalUsers => 'dari total user';
 
   @override
+  String get adminUsersRecentActivity => 'Aktivitas User Terbaru';
+
+  @override
   String get adminVehiclesTitle => 'Manajemen Kendaraan';
 
   @override

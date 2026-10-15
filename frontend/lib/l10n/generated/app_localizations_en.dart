@@ -864,6 +864,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminPctOfTotalUsers => 'of total users';
 
   @override
+  String get adminUsersRecentActivity => 'Recent User Activity';
+
+  @override
   String get adminVehiclesTitle => 'Vehicle Management';
 
   @override
