@@ -11,6 +11,7 @@ import 'package:smart_emission_tracker/features/admin/home_admin/presentation/da
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_state.dart';
+import 'package:smart_emission_tracker/features/bug_report/presentation/bug_report_cubit.dart';
 import 'package:smart_emission_tracker/features/settings/presentation/settings_widget.dart';
 import 'package:smart_emission_tracker/injections.dart';
 import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
@@ -43,6 +44,8 @@ void main() {
     ensureLocaleCubitRegistered();
     notifCubit = registerNotificationPrefsCubit();
     registerHeaderWidgetUseCaseStubs();
+    if (sl.isRegistered<BugReportCubit>()) sl.unregister<BugReportCubit>();
+    sl.registerFactory<BugReportCubit>(() => BugReportCubit());
     authBloc = MockAuthBloc();
     whenListen(
       authBloc,
@@ -56,6 +59,7 @@ void main() {
     unregisterThemeCubit();
     unregisterNotificationPrefsCubit();
     unregisterHeaderWidgetUseCaseStubs();
+    if (sl.isRegistered<BugReportCubit>()) sl.unregister<BugReportCubit>();
   });
 
   Future<void> pumpSettings(WidgetTester tester, Size size) async {
@@ -169,6 +173,19 @@ void main() {
 
     expect(find.text('OTP via Email'), findsOneWidget);
     expect(find.text('Passkey'), findsOneWidget);
+  });
+
+  testWidgets('tap Lapor Bug & Saran Fitur membuka dialog laporan',
+      (tester) async {
+    await pumpSettings(tester, const Size(390, 6000));
+
+    expect(find.text('Lapor Bug & Saran Fitur'), findsOneWidget);
+
+    await tester.tap(find.text('Lapor Bug & Saran Fitur'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kirim Laporan'), findsOneWidget);
+    expectNoOverflow(tester);
   });
 
   testWidgets('tap Keluar Akun memicu AuthEvent.logout', (tester) async {

@@ -11,6 +11,7 @@ import '../../auth/presentation/bloc/auth_event.dart';
 import '../../auth/presentation/bloc/auth_state.dart';
 import '../../auth/presentation/update_password/update_password_dialog.dart';
 import '../../auth/presentation/mfa/mfa_settings_dialog.dart';
+import '../../bug_report/presentation/bug_report_dialog.dart';
 import '../../faq/presentation/faq_dialog.dart';
 import '../../home/profile/presentation/widgets/about_dialog_widget.dart';
 import '../../home/profile/presentation/widgets/profile_card.dart';
@@ -625,6 +626,17 @@ class _HelpInfoCard extends StatelessWidget {
                 style:
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
             subtitle: Text(l10n.settingsPrivacyDesc,
+                style: styleTextGrey(fontSize: 15)),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 18),
+          ),
+          ListTile(
+            onTap: () => BugReportDialog.show(context),
+            leading: const ProfileItemLeading(
+                icon: Icons.chat_bubble_outline_rounded, color: colorDanger),
+            title: Text(l10n.settingsBugReport,
+                style:
+                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
+            subtitle: Text(l10n.settingsBugReportDesc,
                 style: styleTextGrey(fontSize: 15)),
             trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),

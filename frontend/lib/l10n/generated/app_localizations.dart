@@ -1299,6 +1299,252 @@ abstract class AppLocalizations {
   /// **'Ketentuan data dan privasi pengguna'**
   String get settingsPrivacyDesc;
 
+  /// No description provided for @settingsBugReport.
+  ///
+  /// In id, this message translates to:
+  /// **'Lapor Bug & Saran Fitur'**
+  String get settingsBugReport;
+
+  /// No description provided for @settingsBugReportDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporkan kendala atau usulkan pengembangan fitur'**
+  String get settingsBugReportDesc;
+
+  /// No description provided for @bugReportDialogTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lapor Bug & Saran Fitur'**
+  String get bugReportDialogTitle;
+
+  /// No description provided for @bugReportDialogSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporkan kendala atau usulkan pengembangan fitur untuk CEMTrack.'**
+  String get bugReportDialogSubtitle;
+
+  /// No description provided for @bugReportTabBug.
+  ///
+  /// In id, this message translates to:
+  /// **'Lapor Bug'**
+  String get bugReportTabBug;
+
+  /// No description provided for @bugReportTabFeature.
+  ///
+  /// In id, this message translates to:
+  /// **'Saran Fitur'**
+  String get bugReportTabFeature;
+
+  /// No description provided for @bugReportCategoryLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori'**
+  String get bugReportCategoryLabel;
+
+  /// No description provided for @bugReportCategoryHintBug.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kategori bug'**
+  String get bugReportCategoryHintBug;
+
+  /// No description provided for @bugReportCategoryHintFeature.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kategori saran'**
+  String get bugReportCategoryHintFeature;
+
+  /// No description provided for @bugReportCategoryDisplay.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilan/UI'**
+  String get bugReportCategoryDisplay;
+
+  /// No description provided for @bugReportCategoryPerformance.
+  ///
+  /// In id, this message translates to:
+  /// **'Performa/Lambat'**
+  String get bugReportCategoryPerformance;
+
+  /// No description provided for @bugReportCategoryData.
+  ///
+  /// In id, this message translates to:
+  /// **'Data/Sinkronisasi'**
+  String get bugReportCategoryData;
+
+  /// No description provided for @bugReportCategoryAuth.
+  ///
+  /// In id, this message translates to:
+  /// **'Login/Akun'**
+  String get bugReportCategoryAuth;
+
+  /// No description provided for @bugReportCategoryNotification.
+  ///
+  /// In id, this message translates to:
+  /// **'Notifikasi'**
+  String get bugReportCategoryNotification;
+
+  /// No description provided for @bugReportCategoryOther.
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get bugReportCategoryOther;
+
+  /// No description provided for @bugReportFeatureCategoryNew.
+  ///
+  /// In id, this message translates to:
+  /// **'Fitur Baru'**
+  String get bugReportFeatureCategoryNew;
+
+  /// No description provided for @bugReportFeatureCategoryImprovement.
+  ///
+  /// In id, this message translates to:
+  /// **'Peningkatan Fitur'**
+  String get bugReportFeatureCategoryImprovement;
+
+  /// No description provided for @bugReportFeatureCategoryIntegration.
+  ///
+  /// In id, this message translates to:
+  /// **'Integrasi'**
+  String get bugReportFeatureCategoryIntegration;
+
+  /// No description provided for @bugReportPageLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Halaman / Fitur Terkait'**
+  String get bugReportPageLabel;
+
+  /// No description provided for @bugReportPageHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih halaman atau fitur'**
+  String get bugReportPageHint;
+
+  /// No description provided for @bugReportPageOther.
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get bugReportPageOther;
+
+  /// No description provided for @bugReportTitleLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Judul Laporan'**
+  String get bugReportTitleLabel;
+
+  /// No description provided for @bugReportTitleHintBug.
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh: Tombol simpan tidak berfungsi'**
+  String get bugReportTitleHintBug;
+
+  /// No description provided for @bugReportTitleHintFeature.
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh: Tambahkan mode offline'**
+  String get bugReportTitleHintFeature;
+
+  /// No description provided for @bugReportDescLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Deskripsi'**
+  String get bugReportDescLabel;
+
+  /// No description provided for @bugReportDescHintBug.
+  ///
+  /// In id, this message translates to:
+  /// **'Jelaskan detail kendala yang Anda temui, termasuk langkah-langkah untuk mereproduksi, pesan error (jika ada), dan hasil yang diharapkan.'**
+  String get bugReportDescHintBug;
+
+  /// No description provided for @bugReportDescHintFeature.
+  ///
+  /// In id, this message translates to:
+  /// **'Jelaskan fitur yang Anda usulkan, masalah yang ingin diselesaikan, dan manfaatnya bagi pengguna.'**
+  String get bugReportDescHintFeature;
+
+  /// No description provided for @bugReportDescMaxLength.
+  ///
+  /// In id, this message translates to:
+  /// **'Maks. 1000 karakter'**
+  String get bugReportDescMaxLength;
+
+  /// No description provided for @bugReportAttachmentLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Lampiran Screenshot (Opsional)'**
+  String get bugReportAttachmentLabel;
+
+  /// No description provided for @bugReportAttachmentCta.
+  ///
+  /// In id, this message translates to:
+  /// **'Klik untuk mengunggah screenshot'**
+  String get bugReportAttachmentCta;
+
+  /// No description provided for @bugReportAttachmentHint.
+  ///
+  /// In id, this message translates to:
+  /// **'PNG, JPG, atau WEBP (Maks. 5 MB)'**
+  String get bugReportAttachmentHint;
+
+  /// No description provided for @bugReportAttachmentSelected.
+  ///
+  /// In id, this message translates to:
+  /// **'Screenshot terlampir'**
+  String get bugReportAttachmentSelected;
+
+  /// No description provided for @bugReportAttachmentTapToChange.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk untuk mengganti'**
+  String get bugReportAttachmentTapToChange;
+
+  /// No description provided for @bugReportAllowContactLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Izinkan tim menghubungi saya untuk tindak lanjut'**
+  String get bugReportAllowContactLabel;
+
+  /// No description provided for @bugReportAllowContactDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Kami dapat menghubungi Anda melalui email terkait laporan ini.'**
+  String get bugReportAllowContactDesc;
+
+  /// No description provided for @bugReportInfoBanner.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukan Anda membantu kami meningkatkan kualitas layanan CEMTrack. Setiap laporan dan saran sangat berarti untuk pengembangan sistem yang lebih baik.'**
+  String get bugReportInfoBanner;
+
+  /// No description provided for @bugReportCancelButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Batal'**
+  String get bugReportCancelButton;
+
+  /// No description provided for @bugReportSubmitButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim Laporan'**
+  String get bugReportSubmitButton;
+
+  /// No description provided for @bugReportValidationError.
+  ///
+  /// In id, this message translates to:
+  /// **'Mohon lengkapi semua kolom wajib.'**
+  String get bugReportValidationError;
+
+  /// No description provided for @bugReportSuccessMessage.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan berhasil dikirim. Terima kasih atas masukan Anda!'**
+  String get bugReportSuccessMessage;
+
+  /// No description provided for @bugReportErrorGeneric.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengirim laporan. Coba lagi.'**
+  String get bugReportErrorGeneric;
+
   /// No description provided for @settingsDangerZone.
   ///
   /// In id, this message translates to:

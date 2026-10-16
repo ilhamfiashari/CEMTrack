@@ -661,6 +661,138 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrivacyDesc => 'Data handling and privacy terms';
 
   @override
+  String get settingsBugReport => 'Report Bug & Suggest Feature';
+
+  @override
+  String get settingsBugReportDesc =>
+      'Report an issue or suggest a feature improvement';
+
+  @override
+  String get bugReportDialogTitle => 'Report Bug & Suggest Feature';
+
+  @override
+  String get bugReportDialogSubtitle =>
+      'Report an issue or suggest a feature improvement for CEMTrack.';
+
+  @override
+  String get bugReportTabBug => 'Report Bug';
+
+  @override
+  String get bugReportTabFeature => 'Suggest Feature';
+
+  @override
+  String get bugReportCategoryLabel => 'Category';
+
+  @override
+  String get bugReportCategoryHintBug => 'Select a bug category';
+
+  @override
+  String get bugReportCategoryHintFeature => 'Select a suggestion category';
+
+  @override
+  String get bugReportCategoryDisplay => 'Display/UI';
+
+  @override
+  String get bugReportCategoryPerformance => 'Performance/Slow';
+
+  @override
+  String get bugReportCategoryData => 'Data/Sync';
+
+  @override
+  String get bugReportCategoryAuth => 'Login/Account';
+
+  @override
+  String get bugReportCategoryNotification => 'Notification';
+
+  @override
+  String get bugReportCategoryOther => 'Other';
+
+  @override
+  String get bugReportFeatureCategoryNew => 'New Feature';
+
+  @override
+  String get bugReportFeatureCategoryImprovement => 'Feature Improvement';
+
+  @override
+  String get bugReportFeatureCategoryIntegration => 'Integration';
+
+  @override
+  String get bugReportPageLabel => 'Related Page / Feature';
+
+  @override
+  String get bugReportPageHint => 'Select a page or feature';
+
+  @override
+  String get bugReportPageOther => 'Other';
+
+  @override
+  String get bugReportTitleLabel => 'Report Title';
+
+  @override
+  String get bugReportTitleHintBug => 'Example: Save button not working';
+
+  @override
+  String get bugReportTitleHintFeature => 'Example: Add offline mode';
+
+  @override
+  String get bugReportDescLabel => 'Description';
+
+  @override
+  String get bugReportDescHintBug =>
+      'Describe the issue in detail, including steps to reproduce it, the error message (if any), and the expected result.';
+
+  @override
+  String get bugReportDescHintFeature =>
+      'Describe the feature you\'re suggesting, the problem it solves, and its benefit to users.';
+
+  @override
+  String get bugReportDescMaxLength => 'Max. 1000 characters';
+
+  @override
+  String get bugReportAttachmentLabel => 'Screenshot Attachment (Optional)';
+
+  @override
+  String get bugReportAttachmentCta => 'Click to upload a screenshot';
+
+  @override
+  String get bugReportAttachmentHint => 'PNG, JPG, or WEBP (Max. 5 MB)';
+
+  @override
+  String get bugReportAttachmentSelected => 'Screenshot attached';
+
+  @override
+  String get bugReportAttachmentTapToChange => 'Tap to change';
+
+  @override
+  String get bugReportAllowContactLabel =>
+      'Allow the team to contact me for follow-up';
+
+  @override
+  String get bugReportAllowContactDesc =>
+      'We may contact you by email about this report.';
+
+  @override
+  String get bugReportInfoBanner =>
+      'Your input helps us improve CEMTrack\'s service quality. Every report and suggestion matters for building a better system.';
+
+  @override
+  String get bugReportCancelButton => 'Cancel';
+
+  @override
+  String get bugReportSubmitButton => 'Send Report';
+
+  @override
+  String get bugReportValidationError => 'Please fill in all required fields.';
+
+  @override
+  String get bugReportSuccessMessage =>
+      'Report sent successfully. Thank you for your feedback!';
+
+  @override
+  String get bugReportErrorGeneric =>
+      'Failed to send the report. Please try again.';
+
+  @override
   String get settingsDangerZone => 'Danger Zone';
 
   @override

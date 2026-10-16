@@ -11,24 +11,41 @@ final class PhotoUpload
 {
     public const MAX_BYTES = 1024 * 1024;
 
-    public static function rules(): array
+    private const MIME_BY_EXTENSION = [
+        'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'png' => 'image/png',
+        'webp' => 'image/webp',
+    ];
+
+    /**
+     * @param  string[]  $mimes  Ekstensi yang diterima (default: perilaku lama JPG/PNG saja).
+     */
+    public static function rules(array $mimes = ['jpg', 'jpeg', 'png'], int $maxBytes = self::MAX_BYTES): array
     {
+        $allowedMimeTypes = array_values(array_unique(array_map(
+            fn (string $ext) => self::MIME_BY_EXTENSION[$ext] ?? 'image/'.$ext,
+            $mimes,
+        )));
+
         return [
             'nullable',
             'image',
-            'mimes:jpg,jpeg,png',
-            function (string $attribute, mixed $value, Closure $fail): void {
+            'mimes:'.implode(',', $mimes),
+            function (string $attribute, mixed $value, Closure $fail) use ($allowedMimeTypes, $maxBytes): void {
                 if (! $value instanceof UploadedFile) {
                     return;
                 }
-                if ($value->getSize() >= self::MAX_BYTES) {
-                    $fail('Ukuran foto harus kurang dari 1MB.');
+                if ($value->getSize() >= $maxBytes) {
+                    $maxMb = $maxBytes / (1024 * 1024);
+                    $maxMbLabel = $maxMb == (int) $maxMb ? (string) (int) $maxMb : (string) $maxMb;
+                    $fail("Ukuran foto harus kurang dari {$maxMbLabel}MB.");
 
                     return;
                 }
                 $image = @getimagesize($value->getRealPath());
-                if ($image === false || ! in_array($image['mime'], ['image/jpeg', 'image/png'], true)) {
-                    $fail('File tidak dikenali sebagai gambar JPG/PNG yang valid.');
+                if ($image === false || ! in_array($image['mime'], $allowedMimeTypes, true)) {
+                    $fail('File tidak dikenali sebagai gambar yang valid.');
                 }
             },
         ];

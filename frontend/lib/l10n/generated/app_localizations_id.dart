@@ -659,6 +659,137 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsPrivacyDesc => 'Ketentuan data dan privasi pengguna';
 
   @override
+  String get settingsBugReport => 'Lapor Bug & Saran Fitur';
+
+  @override
+  String get settingsBugReportDesc =>
+      'Laporkan kendala atau usulkan pengembangan fitur';
+
+  @override
+  String get bugReportDialogTitle => 'Lapor Bug & Saran Fitur';
+
+  @override
+  String get bugReportDialogSubtitle =>
+      'Laporkan kendala atau usulkan pengembangan fitur untuk CEMTrack.';
+
+  @override
+  String get bugReportTabBug => 'Lapor Bug';
+
+  @override
+  String get bugReportTabFeature => 'Saran Fitur';
+
+  @override
+  String get bugReportCategoryLabel => 'Kategori';
+
+  @override
+  String get bugReportCategoryHintBug => 'Pilih kategori bug';
+
+  @override
+  String get bugReportCategoryHintFeature => 'Pilih kategori saran';
+
+  @override
+  String get bugReportCategoryDisplay => 'Tampilan/UI';
+
+  @override
+  String get bugReportCategoryPerformance => 'Performa/Lambat';
+
+  @override
+  String get bugReportCategoryData => 'Data/Sinkronisasi';
+
+  @override
+  String get bugReportCategoryAuth => 'Login/Akun';
+
+  @override
+  String get bugReportCategoryNotification => 'Notifikasi';
+
+  @override
+  String get bugReportCategoryOther => 'Lainnya';
+
+  @override
+  String get bugReportFeatureCategoryNew => 'Fitur Baru';
+
+  @override
+  String get bugReportFeatureCategoryImprovement => 'Peningkatan Fitur';
+
+  @override
+  String get bugReportFeatureCategoryIntegration => 'Integrasi';
+
+  @override
+  String get bugReportPageLabel => 'Halaman / Fitur Terkait';
+
+  @override
+  String get bugReportPageHint => 'Pilih halaman atau fitur';
+
+  @override
+  String get bugReportPageOther => 'Lainnya';
+
+  @override
+  String get bugReportTitleLabel => 'Judul Laporan';
+
+  @override
+  String get bugReportTitleHintBug => 'Contoh: Tombol simpan tidak berfungsi';
+
+  @override
+  String get bugReportTitleHintFeature => 'Contoh: Tambahkan mode offline';
+
+  @override
+  String get bugReportDescLabel => 'Deskripsi';
+
+  @override
+  String get bugReportDescHintBug =>
+      'Jelaskan detail kendala yang Anda temui, termasuk langkah-langkah untuk mereproduksi, pesan error (jika ada), dan hasil yang diharapkan.';
+
+  @override
+  String get bugReportDescHintFeature =>
+      'Jelaskan fitur yang Anda usulkan, masalah yang ingin diselesaikan, dan manfaatnya bagi pengguna.';
+
+  @override
+  String get bugReportDescMaxLength => 'Maks. 1000 karakter';
+
+  @override
+  String get bugReportAttachmentLabel => 'Lampiran Screenshot (Opsional)';
+
+  @override
+  String get bugReportAttachmentCta => 'Klik untuk mengunggah screenshot';
+
+  @override
+  String get bugReportAttachmentHint => 'PNG, JPG, atau WEBP (Maks. 5 MB)';
+
+  @override
+  String get bugReportAttachmentSelected => 'Screenshot terlampir';
+
+  @override
+  String get bugReportAttachmentTapToChange => 'Ketuk untuk mengganti';
+
+  @override
+  String get bugReportAllowContactLabel =>
+      'Izinkan tim menghubungi saya untuk tindak lanjut';
+
+  @override
+  String get bugReportAllowContactDesc =>
+      'Kami dapat menghubungi Anda melalui email terkait laporan ini.';
+
+  @override
+  String get bugReportInfoBanner =>
+      'Masukan Anda membantu kami meningkatkan kualitas layanan CEMTrack. Setiap laporan dan saran sangat berarti untuk pengembangan sistem yang lebih baik.';
+
+  @override
+  String get bugReportCancelButton => 'Batal';
+
+  @override
+  String get bugReportSubmitButton => 'Kirim Laporan';
+
+  @override
+  String get bugReportValidationError => 'Mohon lengkapi semua kolom wajib.';
+
+  @override
+  String get bugReportSuccessMessage =>
+      'Laporan berhasil dikirim. Terima kasih atas masukan Anda!';
+
+  @override
+  String get bugReportErrorGeneric => 'Gagal mengirim laporan. Coba lagi.';
+
+  @override
   String get settingsDangerZone => 'Zona Berbahaya';
 
   @override

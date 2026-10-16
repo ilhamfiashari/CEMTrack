@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AdminSecurityController;
 use App\Http\Controllers\Api\AdminVehicleController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BugReportController;
 use App\Http\Controllers\Api\ChemTrackingController;
 use App\Http\Controllers\Api\EcoTipController;
 use App\Http\Controllers\Api\EmissionInsightController;
@@ -154,6 +155,11 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
     // kalau prefiksnya dibiarkan kosong.
     Route::get('/geocode/reverse', [GeocodingController::class, 'reverse'])
         ->middleware('throttle:20,1,geocode');
+    // "Lapor Bug & Saran Fitur" di Pengaturan - menulis file screenshot
+    // (opsional) ke disk, jadi dibatasi seperti unggahan lain di grup ini.
+    Route::post('/bug-reports', [BugReportController::class, 'store'])
+        ->middleware('throttle:10,1,bug-report-write');
+
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead']);

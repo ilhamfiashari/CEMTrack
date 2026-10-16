@@ -36,6 +36,7 @@ import 'package:smart_emission_tracker/features/auth/domain/usecases/request_otp
 import 'package:smart_emission_tracker/features/auth/domain/usecases/resend_verification_usecase.dart';
 import 'package:smart_emission_tracker/features/auth/domain/usecases/submit_otp_usecase.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:smart_emission_tracker/features/bug_report/presentation/bug_report_cubit.dart';
 import 'package:smart_emission_tracker/features/faq/presentation/bloc/question_bloc.dart';
 import 'package:smart_emission_tracker/features/home/data/datasources/eco_tip_remote_datasource.dart';
 import 'package:smart_emission_tracker/features/home/data/datasources/emission_insight_remote_datasource.dart';
@@ -352,6 +353,8 @@ Future init() async {
     () => VehicleTripHistoryBloc(fetchVehicleHistoryDetailUsecase: sl()),
   );
   sl.registerFactory(() => FaqBloc(sl()));
+
+  sl.registerFactory(() => BugReportCubit());
 
   sl.registerFactory(
     () => UserLoginLogsBloc(getUserLoginLogsUseCase: sl()),
