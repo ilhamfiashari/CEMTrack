@@ -6,11 +6,19 @@
 # File tidak masuk git (storage/app/public di-ignore). Folder debug-symbols
 # hasil build TIDAK diunggah. Pakai --skip-build untuk mengunggah APK yang
 # sudah ada di build/app/outputs/flutter-apk/.
+#
+# Polanya sama dengan deploy-web.sh: tar lewat stdin ke skrip server-side
+# yang jalan root lewat sudo (lihat backend/deploy-apk-apply.sh) - BUKAN
+# rsync+ssh manual seperti versi lama skrip ini, karena backend/storage di
+# server (root:nginx) tidak bisa ditulis langsung oleh user SSH biasa tanpa
+# sudo, dan butuh restorecon (SELinux) setelah file baru masuk.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SERVER="${SERVER:-root@103.247.10.78}"
-REMOTE_DIR="${REMOTE_DIR:-/var/www/CEMTrack/backend/storage/app/public/downloads}"
+# Server lama (root@103.247.10.78) sudah dimatikan sejak migrasi 2026-10-13/14
+# - lihat README/memory deploy. Produksi sekarang di sini, user non-root
+# dengan passwordless sudo.
+SERVER="${SERVER:-CEMTrack@103.250.11.63}"
 APK="build/app/outputs/flutter-apk/app-release.apk"
 SSH_OPTS="-o ConnectTimeout=30 -o ServerAliveInterval=5 -o ServerAliveCountMax=6 -o IPQoS=none"
 
@@ -24,14 +32,9 @@ trap 'rm -rf "$STAGE"' EXIT
 cp "$APK" "$STAGE/cemtrack.apk"
 (cd "$STAGE" && shasum -a 256 cemtrack.apk > cemtrack.apk.sha256)
 
-ssh $SSH_OPTS "$SERVER" "mkdir -p '$REMOTE_DIR'"
-# Unggah ke nama sementara lalu rename, supaya pengunduh tidak pernah
-# mendapat file setengah jadi.
-until rsync --partial -e "ssh $SSH_OPTS" "$STAGE/cemtrack.apk" "$STAGE/cemtrack.apk.sha256" "$SERVER:$REMOTE_DIR/.incoming/" 2>/dev/null \
-   || { ssh $SSH_OPTS "$SERVER" "mkdir -p '$REMOTE_DIR/.incoming'" && rsync --partial -e "ssh $SSH_OPTS" "$STAGE/cemtrack.apk" "$STAGE/cemtrack.apk.sha256" "$SERVER:$REMOTE_DIR/.incoming/"; }; do
-  echo "Unggah terputus, mengulang..."; sleep 3
-done
-ssh $SSH_OPTS "$SERVER" "cd '$REMOTE_DIR' && mv -f .incoming/cemtrack.apk .incoming/cemtrack.apk.sha256 . && rmdir .incoming && chown -R nginx:nginx . && chmod 644 cemtrack.apk cemtrack.apk.sha256"
+echo "Mengirim APK ke $SERVER dan memasangnya (backend/deploy-apk-apply.sh harus sudah ada di server lewat git pull)..."
+tar -czf - -C "$STAGE" cemtrack.apk cemtrack.apk.sha256 \
+  | ssh $SSH_OPTS "$SERVER" "sudo bash /var/www/CEMTrack/backend/deploy-apk-apply.sh"
 
 echo "Terunggah. Verifikasi:"
 curl -sI https://cemtrack.id/storage/downloads/cemtrack.apk | head -5
