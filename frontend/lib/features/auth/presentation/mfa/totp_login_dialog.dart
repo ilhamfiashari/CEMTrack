@@ -77,56 +77,65 @@ class _TotpLoginDialogState extends State<_TotpLoginDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
-      title: Text(l10n.mfaLoginTitle),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 400),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.mfaLoginTotpBody),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _codeController,
-              autofocus: true,
-              enabled: !_isVerifying,
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              autofillHints: const [AutofillHints.oneTimeCode],
-              onSubmitted: (_) => _verify(),
-              style: const TextStyle(fontSize: 22, letterSpacing: 6),
-              decoration: InputDecoration(
-                labelText: l10n.mfaLoginCodeLabel,
-                border: const OutlineInputBorder(),
-                counterText: '',
+    // Tanpa ini, tombol/gestur kembali Android menutup dialog diam-diam
+    // (barrierDismissible:false cuma mencegah tap di luar dialog, BUKAN
+    // tombol back sistem - itu tetap mem-pop route ini lewat
+    // Navigator.maybePop() bawaan Flutter) sehingga login dilaporkan
+    // "dibatalkan" padahal pengguna belum sempat memasukkan kode sama
+    // sekali. Pola yang sama dengan UnusualLoginDialog.
+    return PopScope(
+      canPop: false,
+      child: AlertDialog(
+        title: Text(l10n.mfaLoginTitle),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 400),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.mfaLoginTotpBody),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _codeController,
+                autofocus: true,
+                enabled: !_isVerifying,
+                keyboardType: TextInputType.number,
+                maxLength: 6,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                autofillHints: const [AutofillHints.oneTimeCode],
+                onSubmitted: (_) => _verify(),
+                style: const TextStyle(fontSize: 22, letterSpacing: 6),
+                decoration: InputDecoration(
+                  labelText: l10n.mfaLoginCodeLabel,
+                  border: const OutlineInputBorder(),
+                  counterText: '',
+                ),
               ),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 8),
-              Text(_error!,
-                  style: const TextStyle(color: colorDanger, fontSize: 13)),
+              if (_error != null) ...[
+                const SizedBox(height: 8),
+                Text(_error!,
+                    style: const TextStyle(color: colorDanger, fontSize: 13)),
+              ],
             ],
-          ],
+          ),
         ),
+        actions: [
+          TextButton(
+            onPressed: _isVerifying ? null : () => Navigator.pop(context),
+            child: Text(l10n.mfaCancel),
+          ),
+          FilledButton(
+            onPressed: _isVerifying ? null : _verify,
+            child: _isVerifying
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(l10n.mfaVerify),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: _isVerifying ? null : () => Navigator.pop(context),
-          child: Text(l10n.mfaCancel),
-        ),
-        FilledButton(
-          onPressed: _isVerifying ? null : _verify,
-          child: _isVerifying
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Text(l10n.mfaVerify),
-        ),
-      ],
     );
   }
 }

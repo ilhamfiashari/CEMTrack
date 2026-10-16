@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_emission_tracker/core/network/dio_client.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/mfa/email_otp_login_dialog.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/mfa/mfa_settings_dialog.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/mfa/totp_login_dialog.dart';
 import 'package:smart_emission_tracker/injections.dart';
 import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 import 'package:smart_emission_tracker/routes.dart' show rootNavigatorKey;
@@ -35,6 +36,7 @@ class _FakeDio extends DioClient {
       '/mfa/code' => {'resend_after_seconds': 60},
       '/mfa/method' => {'method': body['method'], 'message': 'Tersimpan.'},
       '/mfa/email/verify' => {'access_token': 'tok', 'user': {}},
+      '/mfa/totp/verify' => {'access_token': 'tok', 'user': {}},
       _ => {},
     };
   }
@@ -337,5 +339,78 @@ void main() {
 
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
+  });
+
+  // Regresi: tombol/gestur kembali Android dulu menutup kedua dialog login
+  // MFA ini diam-diam (barrierDismissible:false cuma mencegah tap di luar
+  // dialog, bukan tombol back sistem), melaporkan login "dibatalkan" padahal
+  // pengguna belum sempat memasukkan kode. didPopRoute() di sini mensimulasi
+  // event tombol back sistem yang sesungguhnya (bukan Navigator.pop() biasa
+  // yang dipakai tombol Batal) - lihat PopScope(canPop: false) di kedua
+  // dialog.
+  testWidgets(
+      'tombol kembali sistem Android TIDAK menutup dialog login OTP email',
+      (tester) async {
+    _register({});
+    Map<String, dynamic>? result = {'belum': 'selesai'};
+    await _pump(
+      tester,
+      Builder(
+        builder: (context) => ElevatedButton(
+          onPressed: () async {
+            result = await EmailOtpLoginDialog.show(
+              mfaToken: 'token-mfa',
+              emailHint: 'il**@example.com',
+            );
+          },
+          child: const Text('Login'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+    expect(find.text('Verifikasi'), findsOneWidget);
+
+    final widgetsAppState = tester.state(find.byType(WidgetsApp));
+    await (widgetsAppState as dynamic).didPopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Verifikasi'), findsOneWidget,
+        reason: 'Dialog harus tetap terbuka setelah tombol back sistem.');
+    expect(result, {'belum': 'selesai'});
+  });
+
+  testWidgets('tombol kembali sistem Android TIDAK menutup dialog login TOTP',
+      (tester) async {
+    _register({});
+    Map<String, dynamic>? result = {'belum': 'selesai'};
+    await _pump(
+      tester,
+      Builder(
+        builder: (context) => ElevatedButton(
+          onPressed: () async {
+            result = await TotpLoginDialog.show(mfaToken: 'token-mfa');
+          },
+          child: const Text('Login'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+    expect(find.text('Verifikasi'), findsOneWidget);
+
+    final widgetsAppState = tester.state(find.byType(WidgetsApp));
+    await (widgetsAppState as dynamic).didPopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Verifikasi'), findsOneWidget,
+        reason: 'Dialog harus tetap terbuka setelah tombol back sistem.');
+    expect(result, {'belum': 'selesai'});
+
+    // Jalur normal (kode benar) tetap bekerja setelah back ditekan.
+    await tester.enterText(find.byType(TextField), '111222');
+    await tester.tap(find.text('Verifikasi'));
+    await tester.pumpAndSettle();
+    expect(result?['access_token'], 'tok');
   });
 }
