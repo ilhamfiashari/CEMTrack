@@ -793,6 +793,227 @@ class AppLocalizationsEn extends AppLocalizations {
       'Failed to send the report. Please try again.';
 
   @override
+  String get adminBugReportsMenuTitle => 'Bug & Feature Report Recap';
+
+  @override
+  String get adminBugReportsMenuDesc =>
+      'View a summary of user bug reports and feature suggestions';
+
+  @override
+  String get adminBugReportsTitle => 'Bug & Feature Report Recap';
+
+  @override
+  String get adminBugReportsSubtitle =>
+      'Monitor, filter, and review bug reports and feature suggestions from users for CEMTrack\'s development.';
+
+  @override
+  String get adminBugReportsTabAll => 'All Reports';
+
+  @override
+  String get adminBugReportsTabBug => 'Bugs';
+
+  @override
+  String get adminBugReportsTabFeature => 'Feature Suggestions';
+
+  @override
+  String get adminBugReportsTabStats => 'Statistics';
+
+  @override
+  String get adminBugReportsStatusNew => 'New';
+
+  @override
+  String get adminBugReportsStatusInReview => 'In Review';
+
+  @override
+  String get adminBugReportsStatusInProgress => 'In Progress';
+
+  @override
+  String get adminBugReportsStatusDone => 'Done';
+
+  @override
+  String get adminBugReportsStatusBacklog => 'Backlog';
+
+  @override
+  String get adminBugReportsPriorityHigh => 'High';
+
+  @override
+  String get adminBugReportsPriorityMedium => 'Medium';
+
+  @override
+  String get adminBugReportsPriorityLow => 'Low';
+
+  @override
+  String get adminBugReportsKpiTotal => 'Total Reports';
+
+  @override
+  String get adminBugReportsKpiBug => 'Bugs Reported';
+
+  @override
+  String get adminBugReportsKpiFeature => 'Feature Suggestions';
+
+  @override
+  String get adminBugReportsKpiCompleted => 'Completed This Week';
+
+  @override
+  String get adminBugReportsTrendLabel => 'from last week';
+
+  @override
+  String get adminBugReportsSearchHint =>
+      'Search title, reporter, or feature...';
+
+  @override
+  String get adminBugReportsFilterStatus => 'Status';
+
+  @override
+  String get adminBugReportsFilterPriority => 'Priority';
+
+  @override
+  String get adminBugReportsFilterPeriod => 'Period';
+
+  @override
+  String get adminBugReportsFilterAll => 'All';
+
+  @override
+  String get adminBugReportsPeriod7 => 'Last 7 Days';
+
+  @override
+  String get adminBugReportsPeriod30 => 'Last 30 Days';
+
+  @override
+  String get adminBugReportsPeriod90 => 'Last 90 Days';
+
+  @override
+  String get adminBugReportsExport => 'Export Recap';
+
+  @override
+  String get adminBugReportsExportFailed =>
+      'Failed to export the recap. Please try again.';
+
+  @override
+  String adminBugReportsListTitle(int count) {
+    return 'Report List ($count)';
+  }
+
+  @override
+  String get adminBugReportsColumnTitle => 'Title';
+
+  @override
+  String get adminBugReportsColumnType => 'Type';
+
+  @override
+  String get adminBugReportsColumnStatus => 'Status';
+
+  @override
+  String get adminBugReportsColumnPriority => 'Priority';
+
+  @override
+  String get adminBugReportsColumnReporter => 'Reporter';
+
+  @override
+  String get adminBugReportsColumnDate => 'Date';
+
+  @override
+  String get adminBugReportsTypeBug => 'Bug';
+
+  @override
+  String get adminBugReportsTypeFeature => 'Feature';
+
+  @override
+  String adminBugReportsReporterLine(String name, String date) {
+    return 'Reported by $name · $date';
+  }
+
+  @override
+  String get adminBugReportsSave => 'Save';
+
+  @override
+  String get adminBugReportsStatsSummary => 'Summary Statistics';
+
+  @override
+  String get adminBugReportsStatusBreakdown => 'Report Status';
+
+  @override
+  String get adminBugReportsRecent => 'Recent Reports';
+
+  @override
+  String get adminBugReportsUpdateSuccess => 'Report updated successfully.';
+
+  @override
+  String get adminBugReportsUpdateFailed =>
+      'Failed to update the report. Please try again.';
+
+  @override
+  String get adminBugReportsNoteLabel => 'Note to Reporter';
+
+  @override
+  String get adminBugReportsNoteHint =>
+      'This note will be visible to the user in their Report Tracking tab.';
+
+  @override
+  String get adminBugReportsNotePlaceholder =>
+      'Write a short note for the reporter (optional)...';
+
+  @override
+  String get bugReportTabTracking => 'Report Tracking';
+
+  @override
+  String get bugReportTrackingCloseButton => 'Close';
+
+  @override
+  String get bugReportTrackingStatTotal => 'Total Reports';
+
+  @override
+  String get bugReportTrackingStatInProgress => 'In Progress';
+
+  @override
+  String get bugReportTrackingStatDone => 'Done';
+
+  @override
+  String get bugReportTrackingSearchHint => 'Search reports by title or ID...';
+
+  @override
+  String get bugReportTrackingFilterAllStatus => 'All Statuses';
+
+  @override
+  String get bugReportTrackingEmpty => 'No reports submitted yet.';
+
+  @override
+  String bugReportTrackingSubmittedOn(String date) {
+    return 'Submitted $date';
+  }
+
+  @override
+  String get bugReportTrackingBackToList => 'Back to List';
+
+  @override
+  String get bugReportTrackingSelectPrompt =>
+      'Select a report to see its details.';
+
+  @override
+  String get bugReportTrackingStepSubmitted => 'Submitted';
+
+  @override
+  String get bugReportTrackingDetailTitle => 'Report Detail';
+
+  @override
+  String get bugReportTrackingReportId => 'Report ID';
+
+  @override
+  String get bugReportTrackingIdCopied => 'Report ID copied.';
+
+  @override
+  String get bugReportTrackingDateSubmitted => 'Submitted On';
+
+  @override
+  String get bugReportTrackingNoteTitle => 'Note from the CEMTrack Team';
+
+  @override
+  String get bugReportTrackingViewFull => 'View Full Details';
+
+  @override
+  String get bugReportTrackingNoAttachment => 'No screenshot attached.';
+
+  @override
   String get settingsDangerZone => 'Danger Zone';
 
   @override

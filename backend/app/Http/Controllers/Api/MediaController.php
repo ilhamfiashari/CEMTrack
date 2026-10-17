@@ -17,7 +17,10 @@ class MediaController extends Controller
         $path = $directory.'/'.$filename;
         abort_unless($disk->exists($path), 404);
         $image = @getimagesize($disk->path($path));
-        abort_unless($image !== false && in_array($image['mime'], ['image/jpeg', 'image/png'], true), 404);
+        abort_unless(
+            $image !== false && in_array($image['mime'], ['image/jpeg', 'image/png', 'image/webp'], true),
+            404,
+        );
 
         // Melalui grup API agar middleware CORS juga berjalan pada request
         // gambar. Static file pada php artisan serve melewati middleware.

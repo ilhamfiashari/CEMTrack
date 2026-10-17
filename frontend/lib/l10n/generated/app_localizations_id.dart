@@ -790,6 +790,227 @@ class AppLocalizationsId extends AppLocalizations {
   String get bugReportErrorGeneric => 'Gagal mengirim laporan. Coba lagi.';
 
   @override
+  String get adminBugReportsMenuTitle => 'Rekap Laporan Bug & Fitur';
+
+  @override
+  String get adminBugReportsMenuDesc =>
+      'Lihat ringkasan laporan bug dan usulan fitur pengguna';
+
+  @override
+  String get adminBugReportsTitle => 'Rekap Laporan Bug & Fitur';
+
+  @override
+  String get adminBugReportsSubtitle =>
+      'Monitor, filter, dan tinjau laporan bug dari pengguna serta saran fitur untuk pengembangan CEMTrack.';
+
+  @override
+  String get adminBugReportsTabAll => 'Semua Laporan';
+
+  @override
+  String get adminBugReportsTabBug => 'Bug';
+
+  @override
+  String get adminBugReportsTabFeature => 'Saran Fitur';
+
+  @override
+  String get adminBugReportsTabStats => 'Statistik';
+
+  @override
+  String get adminBugReportsStatusNew => 'Baru';
+
+  @override
+  String get adminBugReportsStatusInReview => 'Ditinjau';
+
+  @override
+  String get adminBugReportsStatusInProgress => 'Diproses';
+
+  @override
+  String get adminBugReportsStatusDone => 'Selesai';
+
+  @override
+  String get adminBugReportsStatusBacklog => 'Backlog';
+
+  @override
+  String get adminBugReportsPriorityHigh => 'Tinggi';
+
+  @override
+  String get adminBugReportsPriorityMedium => 'Sedang';
+
+  @override
+  String get adminBugReportsPriorityLow => 'Rendah';
+
+  @override
+  String get adminBugReportsKpiTotal => 'Total Laporan';
+
+  @override
+  String get adminBugReportsKpiBug => 'Bug Dilaporkan';
+
+  @override
+  String get adminBugReportsKpiFeature => 'Saran Fitur';
+
+  @override
+  String get adminBugReportsKpiCompleted => 'Selesai Minggu Ini';
+
+  @override
+  String get adminBugReportsTrendLabel => 'dari minggu lalu';
+
+  @override
+  String get adminBugReportsSearchHint => 'Cari judul, pelapor, atau fitur...';
+
+  @override
+  String get adminBugReportsFilterStatus => 'Status';
+
+  @override
+  String get adminBugReportsFilterPriority => 'Prioritas';
+
+  @override
+  String get adminBugReportsFilterPeriod => 'Periode';
+
+  @override
+  String get adminBugReportsFilterAll => 'Semua';
+
+  @override
+  String get adminBugReportsPeriod7 => '7 Hari Terakhir';
+
+  @override
+  String get adminBugReportsPeriod30 => '30 Hari Terakhir';
+
+  @override
+  String get adminBugReportsPeriod90 => '90 Hari Terakhir';
+
+  @override
+  String get adminBugReportsExport => 'Ekspor Rekap';
+
+  @override
+  String get adminBugReportsExportFailed =>
+      'Gagal mengekspor rekap. Coba lagi.';
+
+  @override
+  String adminBugReportsListTitle(int count) {
+    return 'Daftar Laporan ($count)';
+  }
+
+  @override
+  String get adminBugReportsColumnTitle => 'Judul';
+
+  @override
+  String get adminBugReportsColumnType => 'Jenis';
+
+  @override
+  String get adminBugReportsColumnStatus => 'Status';
+
+  @override
+  String get adminBugReportsColumnPriority => 'Prioritas';
+
+  @override
+  String get adminBugReportsColumnReporter => 'Pelapor';
+
+  @override
+  String get adminBugReportsColumnDate => 'Tanggal';
+
+  @override
+  String get adminBugReportsTypeBug => 'Bug';
+
+  @override
+  String get adminBugReportsTypeFeature => 'Saran Fitur';
+
+  @override
+  String adminBugReportsReporterLine(String name, String date) {
+    return 'Dilaporkan oleh $name · $date';
+  }
+
+  @override
+  String get adminBugReportsSave => 'Simpan';
+
+  @override
+  String get adminBugReportsStatsSummary => 'Ringkasan Statistik';
+
+  @override
+  String get adminBugReportsStatusBreakdown => 'Status Laporan';
+
+  @override
+  String get adminBugReportsRecent => 'Laporan Terbaru';
+
+  @override
+  String get adminBugReportsUpdateSuccess => 'Laporan berhasil diperbarui.';
+
+  @override
+  String get adminBugReportsUpdateFailed =>
+      'Gagal memperbarui laporan. Coba lagi.';
+
+  @override
+  String get adminBugReportsNoteLabel => 'Catatan untuk Pelapor';
+
+  @override
+  String get adminBugReportsNoteHint =>
+      'Catatan ini akan terlihat oleh pengguna di tab Tracking Laporan mereka.';
+
+  @override
+  String get adminBugReportsNotePlaceholder =>
+      'Tulis catatan singkat untuk pelapor (opsional)...';
+
+  @override
+  String get bugReportTabTracking => 'Tracking Laporan';
+
+  @override
+  String get bugReportTrackingCloseButton => 'Tutup';
+
+  @override
+  String get bugReportTrackingStatTotal => 'Total Laporan';
+
+  @override
+  String get bugReportTrackingStatInProgress => 'Diproses';
+
+  @override
+  String get bugReportTrackingStatDone => 'Selesai';
+
+  @override
+  String get bugReportTrackingSearchHint =>
+      'Cari laporan berdasarkan judul atau ID...';
+
+  @override
+  String get bugReportTrackingFilterAllStatus => 'Semua Status';
+
+  @override
+  String get bugReportTrackingEmpty => 'Belum ada laporan yang dikirim.';
+
+  @override
+  String bugReportTrackingSubmittedOn(String date) {
+    return 'Dikirim $date';
+  }
+
+  @override
+  String get bugReportTrackingBackToList => 'Kembali ke Daftar';
+
+  @override
+  String get bugReportTrackingSelectPrompt =>
+      'Pilih laporan untuk melihat detail.';
+
+  @override
+  String get bugReportTrackingStepSubmitted => 'Dikirim';
+
+  @override
+  String get bugReportTrackingDetailTitle => 'Detail Laporan';
+
+  @override
+  String get bugReportTrackingReportId => 'ID Laporan';
+
+  @override
+  String get bugReportTrackingIdCopied => 'ID laporan disalin.';
+
+  @override
+  String get bugReportTrackingDateSubmitted => 'Tanggal Kirim';
+
+  @override
+  String get bugReportTrackingNoteTitle => 'Catatan dari Tim CEMTrack';
+
+  @override
+  String get bugReportTrackingViewFull => 'Lihat Detail Lengkap';
+
+  @override
+  String get bugReportTrackingNoAttachment => 'Tidak ada lampiran screenshot.';
+
+  @override
   String get settingsDangerZone => 'Zona Berbahaya';
 
   @override

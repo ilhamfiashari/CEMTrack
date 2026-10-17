@@ -1545,6 +1545,420 @@ abstract class AppLocalizations {
   /// **'Gagal mengirim laporan. Coba lagi.'**
   String get bugReportErrorGeneric;
 
+  /// No description provided for @adminBugReportsMenuTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Rekap Laporan Bug & Fitur'**
+  String get adminBugReportsMenuTitle;
+
+  /// No description provided for @adminBugReportsMenuDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat ringkasan laporan bug dan usulan fitur pengguna'**
+  String get adminBugReportsMenuDesc;
+
+  /// No description provided for @adminBugReportsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Rekap Laporan Bug & Fitur'**
+  String get adminBugReportsTitle;
+
+  /// No description provided for @adminBugReportsSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Monitor, filter, dan tinjau laporan bug dari pengguna serta saran fitur untuk pengembangan CEMTrack.'**
+  String get adminBugReportsSubtitle;
+
+  /// No description provided for @adminBugReportsTabAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua Laporan'**
+  String get adminBugReportsTabAll;
+
+  /// No description provided for @adminBugReportsTabBug.
+  ///
+  /// In id, this message translates to:
+  /// **'Bug'**
+  String get adminBugReportsTabBug;
+
+  /// No description provided for @adminBugReportsTabFeature.
+  ///
+  /// In id, this message translates to:
+  /// **'Saran Fitur'**
+  String get adminBugReportsTabFeature;
+
+  /// No description provided for @adminBugReportsTabStats.
+  ///
+  /// In id, this message translates to:
+  /// **'Statistik'**
+  String get adminBugReportsTabStats;
+
+  /// No description provided for @adminBugReportsStatusNew.
+  ///
+  /// In id, this message translates to:
+  /// **'Baru'**
+  String get adminBugReportsStatusNew;
+
+  /// No description provided for @adminBugReportsStatusInReview.
+  ///
+  /// In id, this message translates to:
+  /// **'Ditinjau'**
+  String get adminBugReportsStatusInReview;
+
+  /// No description provided for @adminBugReportsStatusInProgress.
+  ///
+  /// In id, this message translates to:
+  /// **'Diproses'**
+  String get adminBugReportsStatusInProgress;
+
+  /// No description provided for @adminBugReportsStatusDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai'**
+  String get adminBugReportsStatusDone;
+
+  /// No description provided for @adminBugReportsStatusBacklog.
+  ///
+  /// In id, this message translates to:
+  /// **'Backlog'**
+  String get adminBugReportsStatusBacklog;
+
+  /// No description provided for @adminBugReportsPriorityHigh.
+  ///
+  /// In id, this message translates to:
+  /// **'Tinggi'**
+  String get adminBugReportsPriorityHigh;
+
+  /// No description provided for @adminBugReportsPriorityMedium.
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang'**
+  String get adminBugReportsPriorityMedium;
+
+  /// No description provided for @adminBugReportsPriorityLow.
+  ///
+  /// In id, this message translates to:
+  /// **'Rendah'**
+  String get adminBugReportsPriorityLow;
+
+  /// No description provided for @adminBugReportsKpiTotal.
+  ///
+  /// In id, this message translates to:
+  /// **'Total Laporan'**
+  String get adminBugReportsKpiTotal;
+
+  /// No description provided for @adminBugReportsKpiBug.
+  ///
+  /// In id, this message translates to:
+  /// **'Bug Dilaporkan'**
+  String get adminBugReportsKpiBug;
+
+  /// No description provided for @adminBugReportsKpiFeature.
+  ///
+  /// In id, this message translates to:
+  /// **'Saran Fitur'**
+  String get adminBugReportsKpiFeature;
+
+  /// No description provided for @adminBugReportsKpiCompleted.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai Minggu Ini'**
+  String get adminBugReportsKpiCompleted;
+
+  /// No description provided for @adminBugReportsTrendLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'dari minggu lalu'**
+  String get adminBugReportsTrendLabel;
+
+  /// No description provided for @adminBugReportsSearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari judul, pelapor, atau fitur...'**
+  String get adminBugReportsSearchHint;
+
+  /// No description provided for @adminBugReportsFilterStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Status'**
+  String get adminBugReportsFilterStatus;
+
+  /// No description provided for @adminBugReportsFilterPriority.
+  ///
+  /// In id, this message translates to:
+  /// **'Prioritas'**
+  String get adminBugReportsFilterPriority;
+
+  /// No description provided for @adminBugReportsFilterPeriod.
+  ///
+  /// In id, this message translates to:
+  /// **'Periode'**
+  String get adminBugReportsFilterPeriod;
+
+  /// No description provided for @adminBugReportsFilterAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get adminBugReportsFilterAll;
+
+  /// No description provided for @adminBugReportsPeriod7.
+  ///
+  /// In id, this message translates to:
+  /// **'7 Hari Terakhir'**
+  String get adminBugReportsPeriod7;
+
+  /// No description provided for @adminBugReportsPeriod30.
+  ///
+  /// In id, this message translates to:
+  /// **'30 Hari Terakhir'**
+  String get adminBugReportsPeriod30;
+
+  /// No description provided for @adminBugReportsPeriod90.
+  ///
+  /// In id, this message translates to:
+  /// **'90 Hari Terakhir'**
+  String get adminBugReportsPeriod90;
+
+  /// No description provided for @adminBugReportsExport.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor Rekap'**
+  String get adminBugReportsExport;
+
+  /// No description provided for @adminBugReportsExportFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengekspor rekap. Coba lagi.'**
+  String get adminBugReportsExportFailed;
+
+  /// No description provided for @adminBugReportsListTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar Laporan ({count})'**
+  String adminBugReportsListTitle(int count);
+
+  /// No description provided for @adminBugReportsColumnTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Judul'**
+  String get adminBugReportsColumnTitle;
+
+  /// No description provided for @adminBugReportsColumnType.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis'**
+  String get adminBugReportsColumnType;
+
+  /// No description provided for @adminBugReportsColumnStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Status'**
+  String get adminBugReportsColumnStatus;
+
+  /// No description provided for @adminBugReportsColumnPriority.
+  ///
+  /// In id, this message translates to:
+  /// **'Prioritas'**
+  String get adminBugReportsColumnPriority;
+
+  /// No description provided for @adminBugReportsColumnReporter.
+  ///
+  /// In id, this message translates to:
+  /// **'Pelapor'**
+  String get adminBugReportsColumnReporter;
+
+  /// No description provided for @adminBugReportsColumnDate.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal'**
+  String get adminBugReportsColumnDate;
+
+  /// No description provided for @adminBugReportsTypeBug.
+  ///
+  /// In id, this message translates to:
+  /// **'Bug'**
+  String get adminBugReportsTypeBug;
+
+  /// No description provided for @adminBugReportsTypeFeature.
+  ///
+  /// In id, this message translates to:
+  /// **'Saran Fitur'**
+  String get adminBugReportsTypeFeature;
+
+  /// No description provided for @adminBugReportsReporterLine.
+  ///
+  /// In id, this message translates to:
+  /// **'Dilaporkan oleh {name} · {date}'**
+  String adminBugReportsReporterLine(String name, String date);
+
+  /// No description provided for @adminBugReportsSave.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan'**
+  String get adminBugReportsSave;
+
+  /// No description provided for @adminBugReportsStatsSummary.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkasan Statistik'**
+  String get adminBugReportsStatsSummary;
+
+  /// No description provided for @adminBugReportsStatusBreakdown.
+  ///
+  /// In id, this message translates to:
+  /// **'Status Laporan'**
+  String get adminBugReportsStatusBreakdown;
+
+  /// No description provided for @adminBugReportsRecent.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan Terbaru'**
+  String get adminBugReportsRecent;
+
+  /// No description provided for @adminBugReportsUpdateSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan berhasil diperbarui.'**
+  String get adminBugReportsUpdateSuccess;
+
+  /// No description provided for @adminBugReportsUpdateFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memperbarui laporan. Coba lagi.'**
+  String get adminBugReportsUpdateFailed;
+
+  /// No description provided for @adminBugReportsNoteLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan untuk Pelapor'**
+  String get adminBugReportsNoteLabel;
+
+  /// No description provided for @adminBugReportsNoteHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan ini akan terlihat oleh pengguna di tab Tracking Laporan mereka.'**
+  String get adminBugReportsNoteHint;
+
+  /// No description provided for @adminBugReportsNotePlaceholder.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis catatan singkat untuk pelapor (opsional)...'**
+  String get adminBugReportsNotePlaceholder;
+
+  /// No description provided for @bugReportTabTracking.
+  ///
+  /// In id, this message translates to:
+  /// **'Tracking Laporan'**
+  String get bugReportTabTracking;
+
+  /// No description provided for @bugReportTrackingCloseButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup'**
+  String get bugReportTrackingCloseButton;
+
+  /// No description provided for @bugReportTrackingStatTotal.
+  ///
+  /// In id, this message translates to:
+  /// **'Total Laporan'**
+  String get bugReportTrackingStatTotal;
+
+  /// No description provided for @bugReportTrackingStatInProgress.
+  ///
+  /// In id, this message translates to:
+  /// **'Diproses'**
+  String get bugReportTrackingStatInProgress;
+
+  /// No description provided for @bugReportTrackingStatDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai'**
+  String get bugReportTrackingStatDone;
+
+  /// No description provided for @bugReportTrackingSearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari laporan berdasarkan judul atau ID...'**
+  String get bugReportTrackingSearchHint;
+
+  /// No description provided for @bugReportTrackingFilterAllStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua Status'**
+  String get bugReportTrackingFilterAllStatus;
+
+  /// No description provided for @bugReportTrackingEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada laporan yang dikirim.'**
+  String get bugReportTrackingEmpty;
+
+  /// No description provided for @bugReportTrackingSubmittedOn.
+  ///
+  /// In id, this message translates to:
+  /// **'Dikirim {date}'**
+  String bugReportTrackingSubmittedOn(String date);
+
+  /// No description provided for @bugReportTrackingBackToList.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali ke Daftar'**
+  String get bugReportTrackingBackToList;
+
+  /// No description provided for @bugReportTrackingSelectPrompt.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih laporan untuk melihat detail.'**
+  String get bugReportTrackingSelectPrompt;
+
+  /// No description provided for @bugReportTrackingStepSubmitted.
+  ///
+  /// In id, this message translates to:
+  /// **'Dikirim'**
+  String get bugReportTrackingStepSubmitted;
+
+  /// No description provided for @bugReportTrackingDetailTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail Laporan'**
+  String get bugReportTrackingDetailTitle;
+
+  /// No description provided for @bugReportTrackingReportId.
+  ///
+  /// In id, this message translates to:
+  /// **'ID Laporan'**
+  String get bugReportTrackingReportId;
+
+  /// No description provided for @bugReportTrackingIdCopied.
+  ///
+  /// In id, this message translates to:
+  /// **'ID laporan disalin.'**
+  String get bugReportTrackingIdCopied;
+
+  /// No description provided for @bugReportTrackingDateSubmitted.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal Kirim'**
+  String get bugReportTrackingDateSubmitted;
+
+  /// No description provided for @bugReportTrackingNoteTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan dari Tim CEMTrack'**
+  String get bugReportTrackingNoteTitle;
+
+  /// No description provided for @bugReportTrackingViewFull.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Detail Lengkap'**
+  String get bugReportTrackingViewFull;
+
+  /// No description provided for @bugReportTrackingNoAttachment.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada lampiran screenshot.'**
+  String get bugReportTrackingNoAttachment;
+
   /// No description provided for @settingsDangerZone.
   ///
   /// In id, this message translates to:

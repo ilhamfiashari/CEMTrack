@@ -53,6 +53,7 @@ class BugReportTest extends TestCase
         $report = BugReport::first();
         $this->assertNotNull($report);
         $this->assertSame($user->id, $report->user_id);
+        $this->assertMatchesRegularExpression('/^BUG-\d{6}-\d{2}$/', $report->report_code);
         $this->assertNotNull($report->screenshot);
         Storage::disk('public')->assertExists(substr($report->screenshot, strlen('/storage/')));
 
@@ -125,14 +126,87 @@ class BugReportTest extends TestCase
         // .webp untuk menguji jalur validasi ekstensi/MIME WEBP.
         $webp = UploadedFile::fake()->image('screenshot.webp', 10, 10);
 
-        $this->actingAs($user)
-            ->post('/api/bug-reports', $this->payload(['screenshot' => $webp]))
-            ->assertCreated();
+        $created = $this->actingAs($user)
+            ->post('/api/bug-reports', $this->payload(['screenshot' => $webp]));
+        $created->assertCreated();
+
+        // Regresi: route /media/{directory}/{filename} sebelumnya menolak
+        // ekstensi .webp lewat constraint regex-nya sendiri (terlepas dari
+        // isi file aslinya), dan direktori 'bug-reports' belum ada di
+        // whitelist - keduanya membuat thumbnail screenshot di halaman admin
+        // 404 walau filenya tersimpan dengan benar.
+        $path = $created->json('data.screenshot');
+        $this->withHeader('Origin', 'http://localhost:5001')
+            ->get(str_replace('/storage/', '/api/media/', $path))
+            ->assertOk();
 
         $tooBig = UploadedFile::fake()->create('big.png', 6 * 1024, 'image/png');
         $this->actingAs($user)
             ->post('/api/bug-reports', $this->payload(['screenshot' => $tooBig]))
             ->assertStatus(422)
             ->assertJsonValidationErrors(['screenshot']);
+    }
+
+    public function test_user_can_list_their_own_reports_with_summary(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+
+        $this->actingAs($user)->postJson('/api/bug-reports', $this->payload());
+        $this->actingAs($other)->postJson('/api/bug-reports', $this->payload(['title' => 'Punya orang lain']));
+
+        $response = $this->actingAs($user)->getJson('/api/bug-reports/me');
+
+        $response->assertOk();
+        $this->assertCount(1, $response->json('data'));
+        $this->assertSame('Tombol simpan tidak berfungsi', $response->json('data.0.title'));
+        $this->assertSame(1, $response->json('summary.total'));
+        $this->assertSame(0, $response->json('summary.in_progress'));
+        $this->assertSame(0, $response->json('summary.done'));
+    }
+
+    public function test_my_reports_filters_by_status_and_search_but_summary_ignores_filters(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->postJson('/api/bug-reports', $this->payload(['title' => 'Bug pertama']));
+        $this->actingAs($user)->postJson('/api/bug-reports', $this->payload(['title' => 'Bug kedua']));
+
+        $reportId = BugReport::where('title', 'Bug kedua')->firstOrFail()->id;
+        $this->admin()->patchJson("/api/admin/bug-reports/{$reportId}", ['status' => 'done']);
+
+        $byStatus = $this->actingAs($user)->getJson('/api/bug-reports/me?status=done');
+        $byStatus->assertOk();
+        $this->assertCount(1, $byStatus->json('data'));
+        $this->assertSame('Bug kedua', $byStatus->json('data.0.title'));
+        // Ringkasan tetap menghitung SEMUA laporan user, bukan hasil filter.
+        $this->assertSame(2, $byStatus->json('summary.total'));
+        $this->assertSame(1, $byStatus->json('summary.done'));
+
+        $bySearch = $this->actingAs($user)->getJson('/api/bug-reports/me?q=pertama');
+        $this->assertCount(1, $bySearch->json('data'));
+        $this->assertSame('Bug pertama', $bySearch->json('data.0.title'));
+    }
+
+    public function test_my_reports_shows_admin_note_once_admin_replies(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->postJson('/api/bug-reports', $this->payload());
+        $reportId = BugReport::firstOrFail()->id;
+
+        $this->admin()->patchJson("/api/admin/bug-reports/{$reportId}", [
+            'status' => 'in_review',
+            'admin_note' => 'Sedang ditinjau oleh tim pengembang.',
+        ]);
+
+        $response = $this->actingAs($user)->getJson('/api/bug-reports/me');
+        $response->assertOk();
+        $this->assertSame('in_review', $response->json('data.0.status'));
+        $this->assertSame('Sedang ditinjau oleh tim pengembang.', $response->json('data.0.admin_note'));
+        $this->assertNotNull($response->json('data.0.admin_note_at'));
+    }
+
+    private function admin()
+    {
+        return $this->actingAs(User::factory()->admin()->create());
     }
 }

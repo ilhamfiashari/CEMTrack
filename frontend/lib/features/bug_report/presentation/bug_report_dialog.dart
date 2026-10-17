@@ -4,6 +4,7 @@ import '../../../imports.dart';
 import '../../../core/utils/image_file_validator.dart';
 import '../../add_vehicle/presentation/widgets/vehicle_form_field_widgets.dart';
 import 'bug_report_cubit.dart';
+import 'bug_report_tracking_panel.dart';
 
 /// Popup "Lapor Bug & Saran Fitur" - dibuka dari Pengaturan > Bantuan &
 /// Informasi. Satu form dipakai untuk dua jenis kiriman (bug/saran fitur,
@@ -35,7 +36,10 @@ class _BugReportDialogBodyState extends State<_BugReportDialogBody> {
   final _titleCtr = TextEditingController();
   final _descCtr = TextEditingController();
 
-  String _type = 'bug';
+  /// 0 = Lapor Bug, 1 = Saran Fitur, 2 = Tracking Laporan.
+  int _tabIndex = 0;
+  String get _type => _tabIndex == 1 ? 'feature' : 'bug';
+  bool get _isTracking => _tabIndex == 2;
   String? _category;
   String? _page;
   XFile? _screenshot;
@@ -86,10 +90,10 @@ class _BugReportDialogBodyState extends State<_BugReportDialogBody> {
         MapEntry('other', l10n.bugReportPageOther),
       ];
 
-  void _switchType(String type) {
-    if (_type == type) return;
+  void _switchTab(int index) {
+    if (_tabIndex == index) return;
     setState(() {
-      _type = type;
+      _tabIndex = index;
       // Daftar kategori berbeda per jenis - pilihan lama (mis. "Integrasi"
       // saat beralih ke Lapor Bug) tidak relevan lagi.
       _category = null;
@@ -147,7 +151,7 @@ class _BugReportDialogBodyState extends State<_BugReportDialogBody> {
     final isDark = ThemeCubit.isDarkActive;
     final textColor = isDark ? Colors.white : const Color(0xFF102044);
     final mutedColor = isDark ? Colors.white60 : const Color(0xFF71809D);
-    final isBug = _type == 'bug';
+    final isBug = _tabIndex == 0;
 
     return Dialog(
       backgroundColor: isDark ? const Color(0xFF14162A) : Colors.white,
@@ -155,7 +159,9 @@ class _BugReportDialogBodyState extends State<_BugReportDialogBody> {
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxWidth: 560,
+          // Tab Tracking Laporan butuh ruang lebih untuk tata letak
+          // daftar+detail berdampingan di layar lebar.
+          maxWidth: _isTracking ? 920 : 560,
           maxHeight: MediaQuery.sizeOf(context).height * 0.9,
         ),
         child: BlocConsumer<BugReportCubit, BugReportState>(
@@ -226,8 +232,8 @@ class _BugReportDialogBodyState extends State<_BugReportDialogBody> {
                             child: VehicleSegmentOption(
                               icon: Icons.bug_report_outlined,
                               label: l10n.bugReportTabBug,
-                              selected: isBug,
-                              onTap: () => _switchType('bug'),
+                              selected: _tabIndex == 0,
+                              onTap: () => _switchTab(0),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -235,12 +241,24 @@ class _BugReportDialogBodyState extends State<_BugReportDialogBody> {
                             child: VehicleSegmentOption(
                               icon: Icons.lightbulb_outline,
                               label: l10n.bugReportTabFeature,
-                              selected: !isBug,
-                              onTap: () => _switchType('feature'),
+                              selected: _tabIndex == 1,
+                              onTap: () => _switchTab(1),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: VehicleSegmentOption(
+                              icon: Icons.list_alt_outlined,
+                              label: l10n.bugReportTabTracking,
+                              selected: _tabIndex == 2,
+                              onTap: () => _switchTab(2),
                             ),
                           ),
                         ]),
                         const SizedBox(height: 18),
+                        if (_isTracking)
+                          const BugReportTrackingPanel()
+                        else ...[
                         LayoutBuilder(builder: (context, constraints) {
                           final category = _LabeledField(
                             label: l10n.bugReportCategoryLabel,
@@ -392,6 +410,7 @@ class _BugReportDialogBodyState extends State<_BugReportDialogBody> {
                             ],
                           ),
                         ),
+                        ],
                       ],
                     ),
                   ),
@@ -399,36 +418,46 @@ class _BugReportDialogBodyState extends State<_BugReportDialogBody> {
                 const Divider(height: 1),
                 Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Row(children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: state.isSubmitting
-                            ? null
-                            : () => Navigator.of(context).pop(),
-                        child: Text(l10n.bugReportCancelButton),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 2,
-                      child: FilledButton.icon(
-                        onPressed:
-                            state.isSubmitting ? null : () => _submit(context),
-                        style: FilledButton.styleFrom(
-                            backgroundColor: kPrimaryColor,
-                            padding: const EdgeInsets.symmetric(vertical: 14)),
-                        icon: state.isSubmitting
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2, color: Colors.white),
-                              )
-                            : const Icon(Icons.send_rounded, size: 18),
-                        label: Text(l10n.bugReportSubmitButton),
-                      ),
-                    ),
-                  ]),
+                  child: _isTracking
+                      ? SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: Text(l10n.bugReportTrackingCloseButton),
+                          ),
+                        )
+                      : Row(children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: state.isSubmitting
+                                  ? null
+                                  : () => Navigator.of(context).pop(),
+                              child: Text(l10n.bugReportCancelButton),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            flex: 2,
+                            child: FilledButton.icon(
+                              onPressed: state.isSubmitting
+                                  ? null
+                                  : () => _submit(context),
+                              style: FilledButton.styleFrom(
+                                  backgroundColor: kPrimaryColor,
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 14)),
+                              icon: state.isSubmitting
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2, color: Colors.white),
+                                    )
+                                  : const Icon(Icons.send_rounded, size: 18),
+                              label: Text(l10n.bugReportSubmitButton),
+                            ),
+                          ),
+                        ]),
                 ),
               ],
             );

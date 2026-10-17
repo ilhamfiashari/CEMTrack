@@ -1,6 +1,7 @@
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 import 'package:smart_emission_tracker/core/settings/notification_prefs_cubit.dart';
+import 'package:smart_emission_tracker/features/admin/bug_reports/presentation/admin_bug_reports_screen.dart';
 import 'package:smart_emission_tracker/core/settings/unit_prefs_cubit.dart';
 import 'package:smart_emission_tracker/core/widgets/mini_stat_card.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
@@ -47,6 +48,7 @@ class AdminSettingsWidget extends StatefulWidget {
 class _AdminSettingsWidgetState extends State<AdminSettingsWidget> {
   bool _isClearingCache = false;
   bool _showActivityHistory = false;
+  bool _showBugReports = false;
 
   Future<void> _clearCache() async {
     setState(() => _isClearingCache = true);
@@ -87,6 +89,9 @@ class _AdminSettingsWidgetState extends State<AdminSettingsWidget> {
         showActivityHistory: _showActivityHistory,
         onActivityHistoryTap: () => setState(() => _showActivityHistory = true),
         onActivityHistoryBack: () => setState(() => _showActivityHistory = false),
+        showBugReports: _showBugReports,
+        onBugReportsTap: () => setState(() => _showBugReports = true),
+        onBugReportsBack: () => setState(() => _showBugReports = false),
       ),
     );
   }
@@ -99,6 +104,9 @@ class _SettingsBody extends StatelessWidget {
   final bool showActivityHistory;
   final VoidCallback onActivityHistoryTap;
   final VoidCallback onActivityHistoryBack;
+  final bool showBugReports;
+  final VoidCallback onBugReportsTap;
+  final VoidCallback onBugReportsBack;
 
   const _SettingsBody({
     required this.onBack,
@@ -107,6 +115,9 @@ class _SettingsBody extends StatelessWidget {
     required this.showActivityHistory,
     required this.onActivityHistoryTap,
     required this.onActivityHistoryBack,
+    required this.showBugReports,
+    required this.onBugReportsTap,
+    required this.onBugReportsBack,
   });
 
   @override
@@ -114,6 +125,13 @@ class _SettingsBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final notifEnabled = context.watch<NotificationPrefsCubit>().state;
     final isMobile = MediaQuery.sizeOf(context).width < 1024;
+
+    // Halaman penuh tersendiri (sama seperti mockup-nya), BUKAN ditumpuk di
+    // bawah header+kartu status "Pengaturan" seperti ActivityHistoryView -
+    // layar ini sudah punya AdminPageHeader + tombol back sendiri.
+    if (showBugReports) {
+      return AdminBugReportsScreen(onBack: onBugReportsBack);
+    }
 
     return ColoredBox(
       color: DashboardColors.background,
@@ -165,6 +183,7 @@ class _SettingsBody extends StatelessWidget {
                 right: _DataSystemCard(
                   isClearingCache: isClearingCache,
                   onClearCache: onClearCache,
+                  onBugReportsTap: onBugReportsTap,
                 ),
               ),
               const SizedBox(height: 18),
@@ -527,10 +546,12 @@ class _ContentManagementCard extends StatelessWidget {
 class _DataSystemCard extends StatelessWidget {
   final bool isClearingCache;
   final Future<void> Function() onClearCache;
+  final VoidCallback onBugReportsTap;
 
   const _DataSystemCard({
     required this.isClearingCache,
     required this.onClearCache,
+    required this.onBugReportsTap,
   });
 
   @override
@@ -559,6 +580,18 @@ class _DataSystemCard extends StatelessWidget {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.arrow_forward_ios, size: 18),
+          ),
+          ListTile(
+            key: const ValueKey('admin-bug-reports-menu-tile'),
+            onTap: onBugReportsTap,
+            leading: const ProfileItemLeading(
+                icon: Icons.bug_report_outlined, color: kPrimaryColor),
+            title: Text(l10n.adminBugReportsMenuTitle,
+                style:
+                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
+            subtitle: Text(l10n.adminBugReportsMenuDesc,
+                style: styleTextGrey(fontSize: 15)),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
         ],
       ),

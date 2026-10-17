@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AboutController;
 use App\Http\Controllers\Api\ActivityLogController;
+use App\Http\Controllers\Api\AdminBugReportController;
 use App\Http\Controllers\Api\AdminSecurityController;
 use App\Http\Controllers\Api\AdminVehicleController;
 use App\Http\Controllers\Api\AuthController;
@@ -26,8 +27,8 @@ use Illuminate\Support\Facades\Route;
 // Publik (foto profil/kendaraan dimuat sebagai <img>), tapi tetap dibatasi per IP
 // supaya tidak bisa dipakai menyedot file atau menghabiskan I/O disk (CWE-770).
 Route::get('/media/{directory}/{filename}', [MediaController::class, 'show'])
-    ->whereIn('directory', ['users', 'vehicles', 'branding'])
-    ->where('filename', '[A-Za-z0-9_-]+\.(?i:jpg|jpeg|png)')
+    ->whereIn('directory', ['users', 'vehicles', 'branding', 'bug-reports'])
+    ->where('filename', '[A-Za-z0-9_-]+\.(?i:jpg|jpeg|png|webp)')
     ->middleware('throttle:300,1,media');
 
 // Public routes - throttle per IP (trustProxies sudah dikonfigurasi di
@@ -159,6 +160,9 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
     // (opsional) ke disk, jadi dibatasi seperti unggahan lain di grup ini.
     Route::post('/bug-reports', [BugReportController::class, 'store'])
         ->middleware('throttle:10,1,bug-report-write');
+    // Tab "Tracking Laporan" - laporan milik pengirim sendiri saja (beda
+    // dari /admin/bug-reports yang admin-only dan melihat semua pengguna).
+    Route::get('/bug-reports/me', [BugReportController::class, 'myReports']);
 
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
@@ -267,6 +271,16 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
             Route::post('/policy', [AdminSecurityController::class, 'updatePolicy'])
                 ->middleware(['superadmin', 'throttle:10,1,security-policy-write']);
             Route::get('/activity', [AdminSecurityController::class, 'activity']);
+        });
+
+        // Halaman "Rekap Laporan Bug & Fitur" (Pengaturan > Data Aplikasi) -
+        // baris yang dibaca di sini ditulis lewat POST /bug-reports (lihat
+        // BugReportController::store()).
+        Route::prefix('bug-reports')->group(function () {
+            Route::get('/', [AdminBugReportController::class, 'index']);
+            Route::get('/stats', [AdminBugReportController::class, 'stats']);
+            Route::get('/export', [AdminBugReportController::class, 'export']);
+            Route::patch('/{id}', [AdminBugReportController::class, 'update']);
         });
     });
 });
