@@ -145,6 +145,51 @@ class PhotoUploadTest extends TestCase
         $this->assertSame('/storage/vehicles/old.png', $vehicle->fresh()->photo);
     }
 
+    public function test_acceptance_is_governed_by_real_file_content_not_the_claimed_filename(): void
+    {
+        // Mengunci model keamanannya secara eksplisit: file JPEG ASLI yang
+        // diberi nama "spoof.png" tetap DITERIMA - karena isinya memang
+        // gambar JPEG sungguhan (JPEG ada di daftar format yang diizinkan),
+        // dan sistem ini sama sekali tidak percaya nama file klien untuk
+        // keputusan apa pun (disimpan dengan nama acak via putFile(), dan
+        // disajikan kembali dengan Content-Type hasil deteksi isi file
+        // sungguhan lewat MediaController - bukan dari ekstensi/nama file).
+        // Kebalikannya (file BUKAN gambar/format tidak didukung, apa pun
+        // nama filenya) sudah dikunci oleh test di atas.
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $realJpeg = UploadedFile::fake()->image('real.jpg', 10, 10);
+        $jpegBytes = file_get_contents($realJpeg->getRealPath());
+        $spoofed = UploadedFile::fake()->createWithContent('spoof.png', $jpegBytes);
+
+        $photo = $this->postJson('/api/user', ['name' => $user->name, 'photo' => $spoofed])
+            ->assertOk()->json('data.photo');
+
+        Storage::disk('public')->assertExists(substr($photo, strlen('/storage/')));
+        $this->withHeader('Origin', 'http://localhost:5001')
+            ->get(str_replace('/storage/', '/api/media/', $photo))
+            ->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+    }
+
+    public function test_file_with_unsupported_image_format_is_rejected_regardless_of_extension(): void
+    {
+        // GIF adalah gambar sungguhan yang valid (getimagesize() TETAP
+        // mengenalinya) tapi bukan format yang didukung aplikasi ini (hanya
+        // JPG/PNG/WEBP) - memastikan signature mentahnya ikut diperiksa,
+        // bukan cuma "apakah ini gambar APA SAJA".
+        $user = User::factory()->create(['photo' => '/storage/users/old.png']);
+        $this->actingAs($user);
+
+        // GIF89a minimal 1x1 piksel, valid secara struktur untuk getimagesize().
+        $gifBytes = base64_decode('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==');
+        $disguised = UploadedFile::fake()->createWithContent('photo.png', $gifBytes);
+
+        $this->postJson('/api/user', ['name' => $user->name, 'photo' => $disguised])
+            ->assertUnprocessable()->assertJsonValidationErrors('photo');
+        $this->assertSame('/storage/users/old.png', $user->fresh()->photo);
+    }
+
     public function test_media_route_does_not_serve_private_files_or_non_images(): void
     {
         Storage::disk('public')->put('users/payload.png', 'not an image');
