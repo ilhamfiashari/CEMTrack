@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "417808207068-naer0usfn8kaqsim96iaa2g358250qmu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.smart_emission_tracker",
+            "certificate_hash": "a604a253575a293e59f9e411633393b9392cc3c1"
+          }
+        },
+        {
           "client_id": "417808207068-qcm6rv9ilopkvplivpj8p64hj73r9d4d.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
