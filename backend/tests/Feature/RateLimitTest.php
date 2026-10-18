@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -37,7 +38,7 @@ class RateLimitTest extends TestCase
     {
         User::factory()->create([
             'email' => 'korban@example.com',
-            'password' => bcrypt('PasswordAsli123'),
+            'password' => Hash::make('PasswordAsli123'),
         ]);
 
         // Lima percobaan pertama masih dilayani (walau passwordnya salah).
@@ -59,7 +60,7 @@ class RateLimitTest extends TestCase
     {
         User::factory()->create([
             'email' => 'korban2@example.com',
-            'password' => bcrypt('PasswordAsli123'),
+            'password' => Hash::make('PasswordAsli123'),
         ]);
 
         for ($i = 0; $i < 5; $i++) {
@@ -120,7 +121,7 @@ class RateLimitTest extends TestCase
         // sehingga pengguna yang benar-benar lupa password malah terkunci.
         User::factory()->create([
             'email' => 'lupa.terpisah@example.com',
-            'password' => bcrypt('PasswordAsli123'),
+            'password' => Hash::make('PasswordAsli123'),
         ]);
 
         for ($i = 0; $i < 3; $i++) {

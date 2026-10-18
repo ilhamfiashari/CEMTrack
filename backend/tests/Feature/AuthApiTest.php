@@ -214,6 +214,54 @@ class AuthApiTest extends TestCase
             ->assertJsonStructure(['access_token', 'token_type', 'user' => ['id', 'email', 'role']]);
     }
 
+    public function test_password_baru_di_hash_pakai_driver_argon2id_yang_aktif(): void
+    {
+        $this->postJson('/api/register', [
+            'name' => 'Argon User',
+            'user_name' => 'argonuser',
+            'email' => 'argon@example.com',
+            'password' => 'Password123',
+            'password_confirmation' => 'Password123',
+        ])->assertStatus(201);
+
+        $hash = User::where('email', 'argon@example.com')->first()->password;
+        $this->assertSame('argon2id', password_get_info($hash)['algoName']);
+    }
+
+    public function test_hash_lama_bcrypt_tetap_bisa_login_dan_otomatis_ditulis_ulang_ke_argon2id(): void
+    {
+        // Mensimulasikan pengguna yang akunnya dibuat SEBELUM HASH_DRIVER
+        // diganti ke argon2id - hash tersimpannya masih bcrypt.
+        $bcryptHash = password_hash('Password123', PASSWORD_BCRYPT);
+        $this->assertSame('bcrypt', password_get_info($bcryptHash)['algoName']);
+
+        $user = User::factory()->create([
+            'email' => 'lama@example.com',
+            'email_verified_at' => now(),
+        ]);
+        // Cast 'hashed' pada User::casts() menolak assignment langsung nilai
+        // yang sudah ber-hash kalau tidak cocok format driver AKTIF (argon2id)
+        // - sengaja ditulis lewat query builder mentah di sini, melewati
+        // Eloquent, supaya betul-betul mensimulasikan baris lama yang SUDAH
+        // ada di database sejak sebelum driver diganti (bukan assignment baru).
+        DB::table('users')->where('id', $user->id)->update(['password' => $bcryptHash]);
+        $this->assertSame('bcrypt', password_get_info($user->fresh()->password)['algoName']);
+
+        $response = $this->postJson('/api/login', [
+            'email' => 'lama@example.com',
+            'password' => 'Password123',
+        ]);
+        $response->assertStatus(200);
+
+        $this->assertSame('argon2id', password_get_info($user->fresh()->password)['algoName']);
+
+        // Hash baru itu harus tetap valid untuk password yang sama di login berikutnya.
+        $this->postJson('/api/login', [
+            'email' => 'lama@example.com',
+            'password' => 'Password123',
+        ])->assertStatus(200);
+    }
+
     public function test_login_ditolak_kalau_password_salah(): void
     {
         User::factory()->create([

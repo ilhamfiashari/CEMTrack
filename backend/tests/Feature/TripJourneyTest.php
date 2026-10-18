@@ -196,7 +196,7 @@ class TripJourneyTest extends TestCase
 
         $user = User::factory()->unverified()->create([
             'email' => 'lupa@example.com',
-            'password' => bcrypt('PasswordLama123'),
+            'password' => \Hash::make('PasswordLama123'),
         ]);
 
         // 1. Meminta OTP
@@ -261,7 +261,7 @@ class TripJourneyTest extends TestCase
 
         User::factory()->create([
             'email' => 'sekali@example.com',
-            'password' => bcrypt('PasswordLama123'),
+            'password' => \Hash::make('PasswordLama123'),
         ]);
 
         $this->postJson('/api/forgot-password', ['email' => 'sekali@example.com'])

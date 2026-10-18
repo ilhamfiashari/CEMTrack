@@ -7,9 +7,9 @@ use App\Models\Passkey;
 use App\Models\User;
 use App\Services\GoogleIdTokenVerifier;
 use App\Services\MfaService;
+use App\Support\PasswordHasher;
 use App\Services\PasskeyService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -189,7 +189,7 @@ class PasskeyController extends Controller
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
-        if (! $user->password || ! Hash::check($request->string('current_password')->toString(), $user->password)) {
+        if (! PasswordHasher::check($request->string('current_password')->toString(), $user->password)) {
             return response()->json(['message' => 'Password saat ini salah.'], 422);
         }
 

@@ -7,6 +7,7 @@ use App\Mail\PasswordOtpMail;
 use App\Mail\VerifyEmailMail;
 use App\Models\ActivityLog;
 use App\Models\LoginAttempt;
+use App\Support\PasswordHasher;
 use App\Models\LoginLog;
 use App\Models\SecurityPolicy;
 use App\Models\User;
@@ -372,7 +373,7 @@ class AuthController extends Controller
                 ->where('is_active', 1)
                 ->first();
 
-            if (! $user || ! $user->password || ! Hash::check($request->password, $user->password)) {
+            if (! $user || ! PasswordHasher::check($request->password, $user->password)) {
                 RateLimiter::hit($accountKey, $lockSeconds);
 
                 LoginAttempt::create([
@@ -390,6 +391,17 @@ class AuthController extends Controller
             }
 
             RateLimiter::clear($accountKey);
+
+            // Upgrade bertahap: hash lama (mis. bcrypt, dari sebelum
+            // HASH_DRIVER diganti ke argon2id) ditulis ulang pakai driver
+            // AKTIF begitu pemiliknya berhasil login - tanpa memaksa semua
+            // pengguna reset password sekaligus. Cast 'hashed' pada kolom
+            // ini (lihat User::casts()) otomatis meng-hash ulang nilai
+            // plaintext yang di-assign di sini.
+            if (Hash::needsRehash($user->password)) {
+                $user->password = $request->password;
+                $user->save();
+            }
 
             // Akun manual (bukan social login) wajib verifikasi email dulu
             // sebelum bisa login - memastikan email yang didaftarkan benar
@@ -1124,13 +1136,13 @@ class AuthController extends Controller
 
         $user = $request->user();
 
-        if (! $user->password || ! Hash::check($request->current_password, $user->password)) {
+        if (! PasswordHasher::check($request->current_password, $user->password)) {
             return response()->json([
                 'message' => 'Password lama salah.',
             ], 422);
         }
 
-        if (Hash::check($request->new_password, $user->password)) {
+        if (PasswordHasher::check($request->new_password, $user->password)) {
             return response()->json([
                 'message' => 'Password baru tidak boleh sama dengan password lama.',
             ], 422);

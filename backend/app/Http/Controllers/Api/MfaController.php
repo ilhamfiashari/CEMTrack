@@ -7,10 +7,10 @@ use App\Models\ActivityLog;
 use App\Models\User;
 use App\Services\ActivityLogService;
 use App\Services\GoogleIdTokenVerifier;
+use App\Support\PasswordHasher;
 use App\Services\MfaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -94,8 +94,7 @@ class MfaController extends Controller
         } elseif ($method === 'email_otp' || $this->needsConfirmationToDisable($user, $method)) {
             $usedPassword = $method === 'off'
                 && $request->filled('current_password')
-                && $user->password
-                && Hash::check($request->string('current_password')->toString(), $user->password);
+                && PasswordHasher::check($request->string('current_password')->toString(), $user->password);
 
             if (! $usedPassword) {
                 if (! $request->filled('code')) {
@@ -238,7 +237,7 @@ class MfaController extends Controller
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
-        if (! $user->password || ! Hash::check($request->string('current_password')->toString(), $user->password)) {
+        if (! PasswordHasher::check($request->string('current_password')->toString(), $user->password)) {
             return response()->json(['message' => 'Password saat ini salah.'], 422);
         }
 
