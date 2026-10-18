@@ -868,6 +868,7 @@ String activityTypeLabel(AppLocalizations l10n, String type) {
     ActivityLogType.settingsChange => l10n.activityTypeSettingsChange,
     ActivityLogType.exportReport => l10n.activityTypeExportReport,
     ActivityLogType.cacheClear => l10n.activityTypeCacheClear,
+    ActivityLogType.uploadSettingsChange => l10n.activityTypeUploadSettingsChange,
     _ => type,
   };
 }

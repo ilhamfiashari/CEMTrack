@@ -24,6 +24,7 @@ abstract class ActivityLogType {
   static const settingsChange = 'settings_change';
   static const exportReport = 'export_report';
   static const cacheClear = 'cache_clear';
+  static const uploadSettingsChange = 'upload_settings_change';
 
   /// Jenis aktivitas yang boleh dilaporkan sendiri oleh klien lewat
   /// POST /activity-logs - HARUS sama persis dengan
@@ -47,6 +48,7 @@ abstract class ActivityLogType {
     settingsChange,
     exportReport,
     cacheClear,
+    uploadSettingsChange,
   ];
 }
 
@@ -154,6 +156,8 @@ class ActivityTypeMeta {
         ActivityTypeMeta(Icons.file_download_outlined, kSecondaryColor),
     ActivityLogType.cacheClear:
         ActivityTypeMeta(Icons.delete_sweep_outlined, colorDanger),
+    ActivityLogType.uploadSettingsChange:
+        ActivityTypeMeta(Icons.upload_file_outlined, kPrimaryColor),
   };
 
   static const _fallback = ActivityTypeMeta(Icons.circle_outlined, colorInfo);

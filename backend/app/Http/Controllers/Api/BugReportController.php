@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\BugReport;
+use App\Models\UploadEndpointSetting;
 use App\Services\ActivityLogService;
 use App\Support\Pagination;
 use App\Support\PhotoUpload;
@@ -33,7 +34,11 @@ class BugReportController extends Controller
             'description' => 'required|string|max:1000',
             // Beda dari foto profil/kendaraan (1MB, JPG/PNG saja): screenshot
             // layar penuh wajar lebih besar, dan WEBP juga diterima.
-            'screenshot' => PhotoUpload::rules(['jpg', 'jpeg', 'png', 'webp'], 5 * 1024 * 1024),
+            'screenshot' => PhotoUpload::rulesForEndpoint(
+                UploadEndpointSetting::KEY_BUG_REPORT_SCREENSHOT,
+                ['jpg', 'jpeg', 'png', 'webp'],
+                5 * 1024 * 1024,
+            ),
             // Dikirim lewat multipart form (bukan JSON), jadi nilainya selalu
             // string - Laravel's 'boolean' rule TIDAK menerima literal string
             // "true"/"false" (cuma true/false/1/0/"1"/"0"), padahal itu persis

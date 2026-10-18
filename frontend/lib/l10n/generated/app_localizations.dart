@@ -705,6 +705,12 @@ abstract class AppLocalizations {
   /// **'Hapus Cache'**
   String get activityTypeCacheClear;
 
+  /// No description provided for @activityTypeUploadSettingsChange.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengaturan Upload Diubah'**
+  String get activityTypeUploadSettingsChange;
+
   /// No description provided for @navKeamananAkses.
   ///
   /// In id, this message translates to:
@@ -1826,6 +1832,258 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal memperbarui laporan. Coba lagi.'**
   String get adminBugReportsUpdateFailed;
+
+  /// No description provided for @adminUploadSettingsMenuTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengaturan Upload File'**
+  String get adminUploadSettingsMenuTitle;
+
+  /// No description provided for @adminUploadSettingsMenuDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Atur endpoint upload, tipe file, ukuran maksimum, dan hak akses'**
+  String get adminUploadSettingsMenuDesc;
+
+  /// No description provided for @adminUploadSettingsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengaturan Upload File'**
+  String get adminUploadSettingsTitle;
+
+  /// No description provided for @adminUploadSettingsSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Atur hak akses endpoint upload, tipe file, ukuran maksimum, dan validasi untuk admin maupun pengguna.'**
+  String get adminUploadSettingsSubtitle;
+
+  /// No description provided for @adminUploadSettingsTabAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua Endpoint'**
+  String get adminUploadSettingsTabAll;
+
+  /// No description provided for @adminUploadSettingsTabAdmin.
+  ///
+  /// In id, this message translates to:
+  /// **'Admin'**
+  String get adminUploadSettingsTabAdmin;
+
+  /// No description provided for @adminUploadSettingsTabUser.
+  ///
+  /// In id, this message translates to:
+  /// **'User'**
+  String get adminUploadSettingsTabUser;
+
+  /// No description provided for @adminUploadSettingsTabGeneral.
+  ///
+  /// In id, this message translates to:
+  /// **'Aturan Umum'**
+  String get adminUploadSettingsTabGeneral;
+
+  /// No description provided for @adminUploadSettingsSearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari endpoint upload...'**
+  String get adminUploadSettingsSearchHint;
+
+  /// No description provided for @adminUploadSettingsFilterStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Status'**
+  String get adminUploadSettingsFilterStatus;
+
+  /// No description provided for @adminUploadSettingsActive.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktif'**
+  String get adminUploadSettingsActive;
+
+  /// No description provided for @adminUploadSettingsInactive.
+  ///
+  /// In id, this message translates to:
+  /// **'Nonaktif'**
+  String get adminUploadSettingsInactive;
+
+  /// No description provided for @adminUploadSettingsColumnEndpoint.
+  ///
+  /// In id, this message translates to:
+  /// **'Endpoint'**
+  String get adminUploadSettingsColumnEndpoint;
+
+  /// No description provided for @adminUploadSettingsColumnRole.
+  ///
+  /// In id, this message translates to:
+  /// **'Digunakan Oleh'**
+  String get adminUploadSettingsColumnRole;
+
+  /// No description provided for @adminUploadSettingsColumnTypes.
+  ///
+  /// In id, this message translates to:
+  /// **'Tipe File'**
+  String get adminUploadSettingsColumnTypes;
+
+  /// No description provided for @adminUploadSettingsColumnMaxSize.
+  ///
+  /// In id, this message translates to:
+  /// **'Maks. Ukuran'**
+  String get adminUploadSettingsColumnMaxSize;
+
+  /// No description provided for @adminUploadSettingsColumnStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Status'**
+  String get adminUploadSettingsColumnStatus;
+
+  /// No description provided for @adminUploadSettingsEdit.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah'**
+  String get adminUploadSettingsEdit;
+
+  /// No description provided for @adminUploadSettingsRoleAdmin.
+  ///
+  /// In id, this message translates to:
+  /// **'Admin'**
+  String get adminUploadSettingsRoleAdmin;
+
+  /// No description provided for @adminUploadSettingsRoleUser.
+  ///
+  /// In id, this message translates to:
+  /// **'User'**
+  String get adminUploadSettingsRoleUser;
+
+  /// No description provided for @adminUploadSettingsRoleBoth.
+  ///
+  /// In id, this message translates to:
+  /// **'Admin & User'**
+  String get adminUploadSettingsRoleBoth;
+
+  /// No description provided for @adminUploadSettingsKpiTotal.
+  ///
+  /// In id, this message translates to:
+  /// **'Total Endpoint'**
+  String get adminUploadSettingsKpiTotal;
+
+  /// No description provided for @adminUploadSettingsKpiTotalSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua endpoint upload'**
+  String get adminUploadSettingsKpiTotalSubtitle;
+
+  /// No description provided for @adminUploadSettingsKpiAdmin.
+  ///
+  /// In id, this message translates to:
+  /// **'Endpoint Admin'**
+  String get adminUploadSettingsKpiAdmin;
+
+  /// No description provided for @adminUploadSettingsKpiAdminSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Dipakai sisi admin'**
+  String get adminUploadSettingsKpiAdminSubtitle;
+
+  /// No description provided for @adminUploadSettingsKpiUser.
+  ///
+  /// In id, this message translates to:
+  /// **'Endpoint User'**
+  String get adminUploadSettingsKpiUser;
+
+  /// No description provided for @adminUploadSettingsKpiUserSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Dipakai sisi pengguna'**
+  String get adminUploadSettingsKpiUserSubtitle;
+
+  /// No description provided for @adminUploadSettingsKpiActive.
+  ///
+  /// In id, this message translates to:
+  /// **'Aturan Aktif'**
+  String get adminUploadSettingsKpiActive;
+
+  /// No description provided for @adminUploadSettingsKpiActiveSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Endpoint yang sedang aktif'**
+  String get adminUploadSettingsKpiActiveSubtitle;
+
+  /// No description provided for @adminUploadSettingsGeneralTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Aturan Umum Upload'**
+  String get adminUploadSettingsGeneralTitle;
+
+  /// No description provided for @adminUploadSettingsGeneralSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Batasan yang berlaku untuk seluruh endpoint upload.'**
+  String get adminUploadSettingsGeneralSubtitle;
+
+  /// No description provided for @adminUploadSettingsGeneralCeiling.
+  ///
+  /// In id, this message translates to:
+  /// **'Batas maksimum mutlak per file: {size} - tidak ada endpoint yang bisa disetel melebihi ini.'**
+  String adminUploadSettingsGeneralCeiling(String size);
+
+  /// No description provided for @adminUploadSettingsGeneralFormats.
+  ///
+  /// In id, this message translates to:
+  /// **'Format yang bisa diverifikasi sistem: {formats} - hanya format ini yang tersedia saat mengedit endpoint.'**
+  String adminUploadSettingsGeneralFormats(String formats);
+
+  /// No description provided for @adminUploadSettingsGeneralRandomName.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama file selalu diacak otomatis saat disimpan - nama asli dari pengguna tidak pernah dipakai.'**
+  String get adminUploadSettingsGeneralRandomName;
+
+  /// No description provided for @adminUploadSettingsGeneralMagicNumber.
+  ///
+  /// In id, this message translates to:
+  /// **'Setiap file diverifikasi isi byte sungguhannya (magic number), bukan cuma ekstensi atau Content-Type yang dikirim klien.'**
+  String get adminUploadSettingsGeneralMagicNumber;
+
+  /// No description provided for @adminUploadSettingsValidationError.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih minimal satu tipe file dan isi ukuran maksimum yang valid.'**
+  String get adminUploadSettingsValidationError;
+
+  /// No description provided for @adminUploadSettingsSaveSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengaturan endpoint berhasil disimpan.'**
+  String get adminUploadSettingsSaveSuccess;
+
+  /// No description provided for @adminUploadSettingsSaveFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menyimpan pengaturan. Coba lagi.'**
+  String get adminUploadSettingsSaveFailed;
+
+  /// No description provided for @adminUploadSettingsRoleUsedBy.
+  ///
+  /// In id, this message translates to:
+  /// **'Digunakan oleh: {role}'**
+  String adminUploadSettingsRoleUsedBy(String role);
+
+  /// No description provided for @adminUploadSettingsMaxSizeHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Antara {min} MB dan {max} MB.'**
+  String adminUploadSettingsMaxSizeHint(String min, String max);
+
+  /// No description provided for @adminUploadSettingsActiveLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Endpoint Aktif'**
+  String get adminUploadSettingsActiveLabel;
+
+  /// No description provided for @adminUploadSettingsActiveHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Jika dimatikan, unggahan file ke endpoint ini akan ditolak.'**
+  String get adminUploadSettingsActiveHint;
 
   /// No description provided for @adminBugReportsNoteLabel.
   ///

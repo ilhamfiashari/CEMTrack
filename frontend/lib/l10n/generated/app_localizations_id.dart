@@ -327,6 +327,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get activityTypeCacheClear => 'Hapus Cache';
 
   @override
+  String get activityTypeUploadSettingsChange => 'Pengaturan Upload Diubah';
+
+  @override
   String get navKeamananAkses => 'Keamanan & Akses';
 
   @override
@@ -937,6 +940,150 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get adminBugReportsUpdateFailed =>
       'Gagal memperbarui laporan. Coba lagi.';
+
+  @override
+  String get adminUploadSettingsMenuTitle => 'Pengaturan Upload File';
+
+  @override
+  String get adminUploadSettingsMenuDesc =>
+      'Atur endpoint upload, tipe file, ukuran maksimum, dan hak akses';
+
+  @override
+  String get adminUploadSettingsTitle => 'Pengaturan Upload File';
+
+  @override
+  String get adminUploadSettingsSubtitle =>
+      'Atur hak akses endpoint upload, tipe file, ukuran maksimum, dan validasi untuk admin maupun pengguna.';
+
+  @override
+  String get adminUploadSettingsTabAll => 'Semua Endpoint';
+
+  @override
+  String get adminUploadSettingsTabAdmin => 'Admin';
+
+  @override
+  String get adminUploadSettingsTabUser => 'User';
+
+  @override
+  String get adminUploadSettingsTabGeneral => 'Aturan Umum';
+
+  @override
+  String get adminUploadSettingsSearchHint => 'Cari endpoint upload...';
+
+  @override
+  String get adminUploadSettingsFilterStatus => 'Status';
+
+  @override
+  String get adminUploadSettingsActive => 'Aktif';
+
+  @override
+  String get adminUploadSettingsInactive => 'Nonaktif';
+
+  @override
+  String get adminUploadSettingsColumnEndpoint => 'Endpoint';
+
+  @override
+  String get adminUploadSettingsColumnRole => 'Digunakan Oleh';
+
+  @override
+  String get adminUploadSettingsColumnTypes => 'Tipe File';
+
+  @override
+  String get adminUploadSettingsColumnMaxSize => 'Maks. Ukuran';
+
+  @override
+  String get adminUploadSettingsColumnStatus => 'Status';
+
+  @override
+  String get adminUploadSettingsEdit => 'Ubah';
+
+  @override
+  String get adminUploadSettingsRoleAdmin => 'Admin';
+
+  @override
+  String get adminUploadSettingsRoleUser => 'User';
+
+  @override
+  String get adminUploadSettingsRoleBoth => 'Admin & User';
+
+  @override
+  String get adminUploadSettingsKpiTotal => 'Total Endpoint';
+
+  @override
+  String get adminUploadSettingsKpiTotalSubtitle => 'Semua endpoint upload';
+
+  @override
+  String get adminUploadSettingsKpiAdmin => 'Endpoint Admin';
+
+  @override
+  String get adminUploadSettingsKpiAdminSubtitle => 'Dipakai sisi admin';
+
+  @override
+  String get adminUploadSettingsKpiUser => 'Endpoint User';
+
+  @override
+  String get adminUploadSettingsKpiUserSubtitle => 'Dipakai sisi pengguna';
+
+  @override
+  String get adminUploadSettingsKpiActive => 'Aturan Aktif';
+
+  @override
+  String get adminUploadSettingsKpiActiveSubtitle =>
+      'Endpoint yang sedang aktif';
+
+  @override
+  String get adminUploadSettingsGeneralTitle => 'Aturan Umum Upload';
+
+  @override
+  String get adminUploadSettingsGeneralSubtitle =>
+      'Batasan yang berlaku untuk seluruh endpoint upload.';
+
+  @override
+  String adminUploadSettingsGeneralCeiling(String size) {
+    return 'Batas maksimum mutlak per file: $size - tidak ada endpoint yang bisa disetel melebihi ini.';
+  }
+
+  @override
+  String adminUploadSettingsGeneralFormats(String formats) {
+    return 'Format yang bisa diverifikasi sistem: $formats - hanya format ini yang tersedia saat mengedit endpoint.';
+  }
+
+  @override
+  String get adminUploadSettingsGeneralRandomName =>
+      'Nama file selalu diacak otomatis saat disimpan - nama asli dari pengguna tidak pernah dipakai.';
+
+  @override
+  String get adminUploadSettingsGeneralMagicNumber =>
+      'Setiap file diverifikasi isi byte sungguhannya (magic number), bukan cuma ekstensi atau Content-Type yang dikirim klien.';
+
+  @override
+  String get adminUploadSettingsValidationError =>
+      'Pilih minimal satu tipe file dan isi ukuran maksimum yang valid.';
+
+  @override
+  String get adminUploadSettingsSaveSuccess =>
+      'Pengaturan endpoint berhasil disimpan.';
+
+  @override
+  String get adminUploadSettingsSaveFailed =>
+      'Gagal menyimpan pengaturan. Coba lagi.';
+
+  @override
+  String adminUploadSettingsRoleUsedBy(String role) {
+    return 'Digunakan oleh: $role';
+  }
+
+  @override
+  String adminUploadSettingsMaxSizeHint(String min, String max) {
+    return 'Antara $min MB dan $max MB.';
+  }
+
+  @override
+  String get adminUploadSettingsActiveLabel => 'Endpoint Aktif';
+
+  @override
+  String get adminUploadSettingsActiveHint =>
+      'Jika dimatikan, unggahan file ke endpoint ini akan ditolak.';
 
   @override
   String get adminBugReportsNoteLabel => 'Catatan untuk Pelapor';

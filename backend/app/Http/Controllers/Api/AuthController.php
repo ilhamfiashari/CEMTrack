@@ -16,6 +16,7 @@ use App\Services\LoginActivityLocationService;
 use App\Services\LoginAnomalyService;
 use App\Services\MfaService;
 use App\Services\PasskeyService;
+use App\Models\UploadEndpointSetting;
 use App\Support\PhotoUpload;
 use Carbon\Carbon;
 use App\Support\Pagination;
@@ -991,7 +992,7 @@ class AuthController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'photo' => PhotoUpload::rules(),
+            'photo' => PhotoUpload::rulesForEndpoint(UploadEndpointSetting::KEY_PROFILE_PHOTO),
             'phone' => 'nullable|string|max:30',
             'date_of_birth' => 'nullable|date',
             'gender' => 'nullable|string|in:Laki-laki,Perempuan',

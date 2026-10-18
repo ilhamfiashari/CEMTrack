@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\ActivityLog;
+use App\Models\UploadEndpointSetting;
 use App\Models\Vehicle;
 use App\Services\ActivityLogService;
 use App\Support\PhotoUpload;
@@ -109,7 +110,7 @@ class AdminVehicleController extends Controller
 
         $validator = Validator::make($request->all(), [
             'vehicle_name' => 'required|string|max:255',
-            'photo' => PhotoUpload::rules(),
+            'photo' => PhotoUpload::rulesForEndpoint(UploadEndpointSetting::KEY_VEHICLE_PHOTO_ADMIN),
             'fuel_type' => 'required|in:Bensin,Solar',
             'year' => 'required|integer|min:1900|max:' . (date('Y') + 1),
             'engine_capacity' => 'required|integer|min:1',

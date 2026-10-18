@@ -328,6 +328,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityTypeCacheClear => 'Cache Cleared';
 
   @override
+  String get activityTypeUploadSettingsChange => 'Upload Settings Changed';
+
+  @override
   String get navKeamananAkses => 'Security & Access';
 
   @override
@@ -941,6 +944,150 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminBugReportsUpdateFailed =>
       'Failed to update the report. Please try again.';
+
+  @override
+  String get adminUploadSettingsMenuTitle => 'File Upload Settings';
+
+  @override
+  String get adminUploadSettingsMenuDesc =>
+      'Configure upload endpoints, file types, max size, and access';
+
+  @override
+  String get adminUploadSettingsTitle => 'File Upload Settings';
+
+  @override
+  String get adminUploadSettingsSubtitle =>
+      'Configure access, file types, max size, and validation for upload endpoints across admin and users.';
+
+  @override
+  String get adminUploadSettingsTabAll => 'All Endpoints';
+
+  @override
+  String get adminUploadSettingsTabAdmin => 'Admin';
+
+  @override
+  String get adminUploadSettingsTabUser => 'User';
+
+  @override
+  String get adminUploadSettingsTabGeneral => 'General Rules';
+
+  @override
+  String get adminUploadSettingsSearchHint => 'Search upload endpoints...';
+
+  @override
+  String get adminUploadSettingsFilterStatus => 'Status';
+
+  @override
+  String get adminUploadSettingsActive => 'Active';
+
+  @override
+  String get adminUploadSettingsInactive => 'Inactive';
+
+  @override
+  String get adminUploadSettingsColumnEndpoint => 'Endpoint';
+
+  @override
+  String get adminUploadSettingsColumnRole => 'Used By';
+
+  @override
+  String get adminUploadSettingsColumnTypes => 'File Types';
+
+  @override
+  String get adminUploadSettingsColumnMaxSize => 'Max Size';
+
+  @override
+  String get adminUploadSettingsColumnStatus => 'Status';
+
+  @override
+  String get adminUploadSettingsEdit => 'Edit';
+
+  @override
+  String get adminUploadSettingsRoleAdmin => 'Admin';
+
+  @override
+  String get adminUploadSettingsRoleUser => 'User';
+
+  @override
+  String get adminUploadSettingsRoleBoth => 'Admin & User';
+
+  @override
+  String get adminUploadSettingsKpiTotal => 'Total Endpoints';
+
+  @override
+  String get adminUploadSettingsKpiTotalSubtitle => 'All upload endpoints';
+
+  @override
+  String get adminUploadSettingsKpiAdmin => 'Admin Endpoints';
+
+  @override
+  String get adminUploadSettingsKpiAdminSubtitle => 'Used on the admin side';
+
+  @override
+  String get adminUploadSettingsKpiUser => 'User Endpoints';
+
+  @override
+  String get adminUploadSettingsKpiUserSubtitle => 'Used on the user side';
+
+  @override
+  String get adminUploadSettingsKpiActive => 'Active Rules';
+
+  @override
+  String get adminUploadSettingsKpiActiveSubtitle =>
+      'Endpoints currently active';
+
+  @override
+  String get adminUploadSettingsGeneralTitle => 'General Upload Rules';
+
+  @override
+  String get adminUploadSettingsGeneralSubtitle =>
+      'Limits that apply across every upload endpoint.';
+
+  @override
+  String adminUploadSettingsGeneralCeiling(String size) {
+    return 'Absolute per-file ceiling: $size - no endpoint can be set above this.';
+  }
+
+  @override
+  String adminUploadSettingsGeneralFormats(String formats) {
+    return 'Formats the system can verify: $formats - only these are offered when editing an endpoint.';
+  }
+
+  @override
+  String get adminUploadSettingsGeneralRandomName =>
+      'Filenames are always auto-randomized on save - the original name from the user is never used.';
+
+  @override
+  String get adminUploadSettingsGeneralMagicNumber =>
+      'Every file is verified against its real byte content (magic number), not just the extension or Content-Type the client sent.';
+
+  @override
+  String get adminUploadSettingsValidationError =>
+      'Select at least one file type and enter a valid maximum size.';
+
+  @override
+  String get adminUploadSettingsSaveSuccess =>
+      'Endpoint settings saved successfully.';
+
+  @override
+  String get adminUploadSettingsSaveFailed =>
+      'Failed to save the settings. Please try again.';
+
+  @override
+  String adminUploadSettingsRoleUsedBy(String role) {
+    return 'Used by: $role';
+  }
+
+  @override
+  String adminUploadSettingsMaxSizeHint(String min, String max) {
+    return 'Between $min MB and $max MB.';
+  }
+
+  @override
+  String get adminUploadSettingsActiveLabel => 'Endpoint Active';
+
+  @override
+  String get adminUploadSettingsActiveHint =>
+      'When off, uploads to this endpoint will be rejected.';
 
   @override
   String get adminBugReportsNoteLabel => 'Note to Reporter';

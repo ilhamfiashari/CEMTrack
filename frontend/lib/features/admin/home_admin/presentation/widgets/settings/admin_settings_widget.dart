@@ -2,6 +2,7 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 import 'package:smart_emission_tracker/core/settings/notification_prefs_cubit.dart';
 import 'package:smart_emission_tracker/features/admin/bug_reports/presentation/admin_bug_reports_screen.dart';
+import 'package:smart_emission_tracker/features/admin/upload_settings/presentation/admin_upload_settings_screen.dart';
 import 'package:smart_emission_tracker/core/settings/unit_prefs_cubit.dart';
 import 'package:smart_emission_tracker/core/widgets/mini_stat_card.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
@@ -49,6 +50,7 @@ class _AdminSettingsWidgetState extends State<AdminSettingsWidget> {
   bool _isClearingCache = false;
   bool _showActivityHistory = false;
   bool _showBugReports = false;
+  bool _showUploadSettings = false;
 
   Future<void> _clearCache() async {
     setState(() => _isClearingCache = true);
@@ -92,6 +94,9 @@ class _AdminSettingsWidgetState extends State<AdminSettingsWidget> {
         showBugReports: _showBugReports,
         onBugReportsTap: () => setState(() => _showBugReports = true),
         onBugReportsBack: () => setState(() => _showBugReports = false),
+        showUploadSettings: _showUploadSettings,
+        onUploadSettingsTap: () => setState(() => _showUploadSettings = true),
+        onUploadSettingsBack: () => setState(() => _showUploadSettings = false),
       ),
     );
   }
@@ -107,6 +112,9 @@ class _SettingsBody extends StatelessWidget {
   final bool showBugReports;
   final VoidCallback onBugReportsTap;
   final VoidCallback onBugReportsBack;
+  final bool showUploadSettings;
+  final VoidCallback onUploadSettingsTap;
+  final VoidCallback onUploadSettingsBack;
 
   const _SettingsBody({
     required this.onBack,
@@ -118,6 +126,9 @@ class _SettingsBody extends StatelessWidget {
     required this.showBugReports,
     required this.onBugReportsTap,
     required this.onBugReportsBack,
+    required this.showUploadSettings,
+    required this.onUploadSettingsTap,
+    required this.onUploadSettingsBack,
   });
 
   @override
@@ -131,6 +142,9 @@ class _SettingsBody extends StatelessWidget {
     // layar ini sudah punya AdminPageHeader + tombol back sendiri.
     if (showBugReports) {
       return AdminBugReportsScreen(onBack: onBugReportsBack);
+    }
+    if (showUploadSettings) {
+      return AdminUploadSettingsScreen(onBack: onUploadSettingsBack);
     }
 
     return ColoredBox(
@@ -184,6 +198,7 @@ class _SettingsBody extends StatelessWidget {
                   isClearingCache: isClearingCache,
                   onClearCache: onClearCache,
                   onBugReportsTap: onBugReportsTap,
+                  onUploadSettingsTap: onUploadSettingsTap,
                 ),
               ),
               const SizedBox(height: 18),
@@ -547,11 +562,13 @@ class _DataSystemCard extends StatelessWidget {
   final bool isClearingCache;
   final Future<void> Function() onClearCache;
   final VoidCallback onBugReportsTap;
+  final VoidCallback onUploadSettingsTap;
 
   const _DataSystemCard({
     required this.isClearingCache,
     required this.onClearCache,
     required this.onBugReportsTap,
+    required this.onUploadSettingsTap,
   });
 
   @override
@@ -590,6 +607,18 @@ class _DataSystemCard extends StatelessWidget {
                 style:
                     TextStyle(fontWeight: FontWeight.bold, color: textColor)),
             subtitle: Text(l10n.adminBugReportsMenuDesc,
+                style: styleTextGrey(fontSize: 15)),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 18),
+          ),
+          ListTile(
+            key: const ValueKey('admin-upload-settings-menu-tile'),
+            onTap: onUploadSettingsTap,
+            leading: const ProfileItemLeading(
+                icon: Icons.upload_file_outlined, color: colorInfo),
+            title: Text(l10n.adminUploadSettingsMenuTitle,
+                style:
+                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
+            subtitle: Text(l10n.adminUploadSettingsMenuDesc,
                 style: styleTextGrey(fontSize: 15)),
             trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),

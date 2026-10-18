@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\UploadEndpointSetting;
 use Closure;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -119,6 +120,41 @@ final class PhotoUpload
                 }
             },
         ];
+    }
+
+    /**
+     * Sama seperti rules(), TAPI tipe file/ukuran maksimum/status aktifnya
+     * dibaca dari tabel upload_endpoint_settings (diubah admin lewat
+     * "Pengaturan Upload File") alih-alih angka hardcode di controller.
+     * $fallbackMimes/$fallbackMaxBytes dipakai HANYA kalau baris
+     * pengaturannya belum ada (mis. migration belum jalan) - supaya endpoint
+     * tetap berfungsi dengan nilai lama, bukan rusak total.
+     *
+     * @param  string[]  $fallbackMimes
+     */
+    public static function rulesForEndpoint(
+        string $key,
+        array $fallbackMimes = ['jpg', 'jpeg', 'png'],
+        int $fallbackMaxBytes = self::MAX_BYTES,
+    ): array {
+        $setting = UploadEndpointSetting::where('key', $key)->first();
+
+        if ($setting === null) {
+            return self::rules($fallbackMimes, $fallbackMaxBytes);
+        }
+
+        if (! $setting->is_active) {
+            return [
+                'nullable',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if ($value instanceof UploadedFile) {
+                        $fail('Unggahan untuk jenis file ini sedang dinonaktifkan oleh admin.');
+                    }
+                },
+            ];
+        }
+
+        return self::rules($setting->allowed_extensions, $setting->max_bytes);
     }
 
     public static function store(UploadedFile $photo, string $directory): string

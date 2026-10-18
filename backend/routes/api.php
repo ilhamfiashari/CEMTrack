@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AboutController;
 use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AdminBugReportController;
+use App\Http\Controllers\Api\AdminUploadSettingsController;
 use App\Http\Controllers\Api\AdminSecurityController;
 use App\Http\Controllers\Api\AdminVehicleController;
 use App\Http\Controllers\Api\AuthController;
@@ -281,6 +282,13 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
             Route::get('/stats', [AdminBugReportController::class, 'stats']);
             Route::get('/export', [AdminBugReportController::class, 'export']);
             Route::patch('/{id}', [AdminBugReportController::class, 'update']);
+        });
+
+        // "Pengaturan Upload File" (Pengaturan > Data Aplikasi) - lihat
+        // App\Support\PhotoUpload::rulesForEndpoint().
+        Route::prefix('upload-settings')->group(function () {
+            Route::get('/', [AdminUploadSettingsController::class, 'index']);
+            Route::patch('/{key}', [AdminUploadSettingsController::class, 'update']);
         });
     });
 });

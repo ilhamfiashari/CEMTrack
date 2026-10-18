@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Models\UploadEndpointSetting;
 use App\Models\Vehicle;
 use App\Services\ActivityLogService;
 use App\Support\PhotoUpload;
@@ -35,7 +36,7 @@ class VehicleController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'vehicle_name' => 'required|string|max:255',
-            'photo' => PhotoUpload::rules(),
+            'photo' => PhotoUpload::rulesForEndpoint(UploadEndpointSetting::KEY_VEHICLE_PHOTO_USER),
             'fuel_type' => 'required|in:Bensin,Solar',
             'year' => 'required|integer|min:1900|max:' . (date('Y') + 1),
             'engine_capacity' => 'required|integer|min:1',
@@ -152,7 +153,7 @@ class VehicleController extends Controller
 
         $validator = Validator::make($request->all(), [
             'vehicle_name' => 'required|string|max:255',
-            'photo' => PhotoUpload::rules(),
+            'photo' => PhotoUpload::rulesForEndpoint(UploadEndpointSetting::KEY_VEHICLE_PHOTO_USER),
             'fuel_type' => 'required|in:Bensin,Solar',
             'year' => 'required|integer|min:1900|max:' . (date('Y') + 1),
             'engine_capacity' => 'required|integer|min:1',
