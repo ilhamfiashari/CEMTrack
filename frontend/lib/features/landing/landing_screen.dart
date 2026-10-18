@@ -1,6 +1,7 @@
 import 'package:smart_emission_tracker/imports.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
+import '../../core/widgets/header_quick_preferences.dart';
 import 'widgets/landing_item_widget.dart';
 
 class LandingScreen extends StatefulWidget {
@@ -34,9 +35,20 @@ class _LandingScreenState extends State<LandingScreen> {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 56),
+          padding: const EdgeInsets.fromLTRB(0, 12, 0, 56),
           child: Column(
             children: [
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    HeaderThemeModeButton(),
+                    SizedBox(width: 4),
+                    HeaderLanguageButton(),
+                  ],
+                ),
+              ),
               Expanded(
                 child: PageView(
                   controller: _controller,

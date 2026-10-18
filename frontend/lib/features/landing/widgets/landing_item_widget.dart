@@ -20,30 +20,17 @@ class LandingItemWidget extends StatelessWidget {
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
     final greyColor = isDark ? Colors.white60 : Colors.grey;
 
+    // Ilustrasi gambar_$index_light/dark.png sudah memuat wordmark "CEMTrack"
+    // + tagline-nya sendiri, jadi tidak perlu diulang lagi lewat Text di sini.
+    final asset = 'assets/images/gambar_${index}_${isDark ? 'dark' : 'light'}.png';
+
     return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'CEM',
-              style: styleTextGreen(fontSize: 40, weight: FontWeight.bold),
-            ),
-            Text(
-              'Track',
-              style: styleTextPrimary(fontSize: 40, weight: FontWeight.bold),
-            ),
-          ],
-        ),
-        Text(
-          'Carbon Emission Tracking',
-          style: TextStyle(color: greyColor),
-        ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 8),
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
             child: Image.asset(
-              'assets/images/landing_$index.webp',
+              asset,
               fit: BoxFit.fitWidth,
             ),
           ),

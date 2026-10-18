@@ -38,5 +38,13 @@ end
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
+
+    # Beberapa pod pihak ketiga masih mendeklarasikan deployment target
+    # lama (9.0-13.0) di podspec-nya sendiri. Xcode versi baru menolak
+    # build kalau target pod lebih rendah dari target project (15.0) -
+    # paksa semua pod memakai target yang sama dengan Runner.
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+    end
   end
 end
