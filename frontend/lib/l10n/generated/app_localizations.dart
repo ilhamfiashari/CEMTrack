@@ -7119,6 +7119,324 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Setelah diunduh, hash file harus sama dengan nilai ini. Jika berbeda, jangan dipasang.'**
   String get authApkHashHint;
+
+  /// No description provided for @adminBackupMenuTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Backup Data'**
+  String get adminBackupMenuTitle;
+
+  /// No description provided for @adminBackupMenuDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat, unduh, dan pulihkan cadangan data aplikasi'**
+  String get adminBackupMenuDesc;
+
+  /// No description provided for @adminBackupTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Backup Data'**
+  String get adminBackupTitle;
+
+  /// No description provided for @adminBackupSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola cadangan data aplikasi untuk menjaga keamanan dan kemudahan pemulihan.'**
+  String get adminBackupSubtitle;
+
+  /// No description provided for @adminBackupKpiTotal.
+  ///
+  /// In id, this message translates to:
+  /// **'Total Backup'**
+  String get adminBackupKpiTotal;
+
+  /// No description provided for @adminBackupKpiTotalSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'cadangan tersimpan'**
+  String get adminBackupKpiTotalSubtitle;
+
+  /// No description provided for @adminBackupKpiLast.
+  ///
+  /// In id, this message translates to:
+  /// **'Backup Terakhir'**
+  String get adminBackupKpiLast;
+
+  /// No description provided for @adminBackupKpiLastEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada'**
+  String get adminBackupKpiLastEmpty;
+
+  /// No description provided for @adminBackupKpiLastSize.
+  ///
+  /// In id, this message translates to:
+  /// **'Ukuran Terakhir'**
+  String get adminBackupKpiLastSize;
+
+  /// No description provided for @adminBackupKpiLastSizeEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'-'**
+  String get adminBackupKpiLastSizeEmpty;
+
+  /// No description provided for @adminBackupCreateTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat Backup Data'**
+  String get adminBackupCreateTitle;
+
+  /// No description provided for @adminBackupCreateSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih data yang ingin dicadangkan dan buat file backup.'**
+  String get adminBackupCreateSubtitle;
+
+  /// No description provided for @adminBackupIncludeDatabase.
+  ///
+  /// In id, this message translates to:
+  /// **'Database utama'**
+  String get adminBackupIncludeDatabase;
+
+  /// No description provided for @adminBackupIncludeDatabaseDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Data pengguna, kendaraan, emisi, laporan, pengaturan aplikasi, dan log aktivitas.'**
+  String get adminBackupIncludeDatabaseDesc;
+
+  /// No description provided for @adminBackupIncludeUploads.
+  ///
+  /// In id, this message translates to:
+  /// **'File upload'**
+  String get adminBackupIncludeUploads;
+
+  /// No description provided for @adminBackupIncludeUploadsDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto profil, foto kendaraan, dan lampiran laporan bug yang diunggah pengguna.'**
+  String get adminBackupIncludeUploadsDesc;
+
+  /// No description provided for @adminBackupCreateButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat Backup Sekarang'**
+  String get adminBackupCreateButton;
+
+  /// No description provided for @adminBackupCreateSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Backup berhasil dibuat.'**
+  String get adminBackupCreateSuccess;
+
+  /// No description provided for @adminBackupCreateFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membuat backup. Coba lagi.'**
+  String get adminBackupCreateFailed;
+
+  /// No description provided for @adminBackupValidationNoIncludes.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih minimal satu jenis data untuk di-backup.'**
+  String get adminBackupValidationNoIncludes;
+
+  /// No description provided for @adminBackupRestoreTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pulihkan Data'**
+  String get adminBackupRestoreTitle;
+
+  /// No description provided for @adminBackupRestoreNotice.
+  ///
+  /// In id, this message translates to:
+  /// **'Demi keamanan, pemulihan data HANYA bisa dilakukan dari cadangan yang sudah ada di Riwayat Backup di bawah - bukan dari file yang diunggah bebas. Klik ikon pulihkan pada baris yang ingin dipulihkan.'**
+  String get adminBackupRestoreNotice;
+
+  /// No description provided for @adminBackupHistoryTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat Backup'**
+  String get adminBackupHistoryTitle;
+
+  /// No description provided for @adminBackupHistorySubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar file backup yang pernah dibuat.'**
+  String get adminBackupHistorySubtitle;
+
+  /// No description provided for @adminBackupSearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari nama file...'**
+  String get adminBackupSearchHint;
+
+  /// No description provided for @adminBackupFilterStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Status'**
+  String get adminBackupFilterStatus;
+
+  /// No description provided for @adminBackupStatusSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Berhasil'**
+  String get adminBackupStatusSuccess;
+
+  /// No description provided for @adminBackupStatusFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal'**
+  String get adminBackupStatusFailed;
+
+  /// No description provided for @adminBackupColumnDate.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal & Waktu'**
+  String get adminBackupColumnDate;
+
+  /// No description provided for @adminBackupColumnFilename.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama File'**
+  String get adminBackupColumnFilename;
+
+  /// No description provided for @adminBackupColumnIncludes.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis Data'**
+  String get adminBackupColumnIncludes;
+
+  /// No description provided for @adminBackupColumnSize.
+  ///
+  /// In id, this message translates to:
+  /// **'Ukuran'**
+  String get adminBackupColumnSize;
+
+  /// No description provided for @adminBackupColumnStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Status'**
+  String get adminBackupColumnStatus;
+
+  /// No description provided for @adminBackupColumnActions.
+  ///
+  /// In id, this message translates to:
+  /// **'Aksi'**
+  String get adminBackupColumnActions;
+
+  /// No description provided for @adminBackupTypeManual.
+  ///
+  /// In id, this message translates to:
+  /// **'Manual'**
+  String get adminBackupTypeManual;
+
+  /// No description provided for @adminBackupTypeAuto.
+  ///
+  /// In id, this message translates to:
+  /// **'Otomatis (sebelum pulihkan)'**
+  String get adminBackupTypeAuto;
+
+  /// No description provided for @adminBackupDownload.
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh'**
+  String get adminBackupDownload;
+
+  /// No description provided for @adminBackupRestoreAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Pulihkan'**
+  String get adminBackupRestoreAction;
+
+  /// No description provided for @adminBackupDelete.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus'**
+  String get adminBackupDelete;
+
+  /// No description provided for @adminBackupDeleteConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus backup ini?'**
+  String get adminBackupDeleteConfirmTitle;
+
+  /// No description provided for @adminBackupDeleteConfirmBody.
+  ///
+  /// In id, this message translates to:
+  /// **'File {filename} akan dihapus permanen dari server dan tidak bisa dikembalikan.'**
+  String adminBackupDeleteConfirmBody(String filename);
+
+  /// No description provided for @adminBackupDeleteSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Backup berhasil dihapus.'**
+  String get adminBackupDeleteSuccess;
+
+  /// No description provided for @adminBackupDeleteFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menghapus backup. Coba lagi.'**
+  String get adminBackupDeleteFailed;
+
+  /// No description provided for @adminBackupDownloadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membuat tautan unduhan. Coba lagi.'**
+  String get adminBackupDownloadFailed;
+
+  /// No description provided for @adminBackupRestoreConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pulihkan dari {filename}?'**
+  String adminBackupRestoreConfirmTitle(String filename);
+
+  /// No description provided for @adminBackupRestoreConfirmBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Ini akan MENIMPA data aplikasi saat ini dengan isi backup tersebut. Backup pengaman otomatis dari kondisi sekarang akan dibuat lebih dulu, tapi tindakan ini tetap berisiko tinggi. Ketik kode konfirmasi di bawah untuk melanjutkan.'**
+  String get adminBackupRestoreConfirmBody;
+
+  /// No description provided for @adminBackupRestoreConfirmCodeLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode konfirmasi Anda:'**
+  String get adminBackupRestoreConfirmCodeLabel;
+
+  /// No description provided for @adminBackupRestoreConfirmInputLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketik ulang kode di atas'**
+  String get adminBackupRestoreConfirmInputLabel;
+
+  /// No description provided for @adminBackupRestoreConfirmButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Ya, Pulihkan Data'**
+  String get adminBackupRestoreConfirmButton;
+
+  /// No description provided for @adminBackupRestoreSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Data berhasil dipulihkan.'**
+  String get adminBackupRestoreSuccess;
+
+  /// No description provided for @adminBackupRestoreFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memulihkan data. Coba lagi.'**
+  String get adminBackupRestoreFailed;
+
+  /// No description provided for @adminBackupRestoreWrongCode.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode konfirmasi tidak cocok.'**
+  String get adminBackupRestoreWrongCode;
+
+  /// No description provided for @adminBackupEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada backup yang dibuat.'**
+  String get adminBackupEmpty;
 }
 
 class _AppLocalizationsDelegate

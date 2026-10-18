@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AboutController;
 use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AdminBugReportController;
+use App\Http\Controllers\Api\AdminBackupController;
 use App\Http\Controllers\Api\AdminUploadSettingsController;
 use App\Http\Controllers\Api\AdminSecurityController;
 use App\Http\Controllers\Api\AdminVehicleController;
@@ -31,6 +32,15 @@ Route::get('/media/{directory}/{filename}', [MediaController::class, 'show'])
     ->whereIn('directory', ['users', 'vehicles', 'branding', 'bug-reports'])
     ->where('filename', '[A-Za-z0-9_-]+\.(?i:jpg|jpeg|png|webp)')
     ->middleware('throttle:300,1,media');
+
+// Publik di level middleware (tanpa auth:sanctum) supaya bisa dibuka lewat
+// navigasi browser langsung (tab baru dari tombol unduh), tapi TETAP
+// terproteksi - lihat AdminBackupController::downloadToken()/
+// downloadWithToken(): hanya menerima token sekali-pakai berumur 2 menit
+// yang sebelumnya digenerate lewat endpoint admin terautentikasi.
+Route::get('/backups/{id}/download', [AdminBackupController::class, 'downloadWithToken'])
+    ->whereNumber('id')
+    ->middleware('throttle:20,1,backup-download-token');
 
 // Public routes - throttle per IP (trustProxies sudah dikonfigurasi di
 // bootstrap/app.php supaya $request->ip() terbaca IP klien asli, bukan
@@ -289,6 +299,25 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
         Route::prefix('upload-settings')->group(function () {
             Route::get('/', [AdminUploadSettingsController::class, 'index']);
             Route::patch('/{key}', [AdminUploadSettingsController::class, 'update']);
+        });
+
+        // "Backup Data" (Pengaturan > Data Aplikasi) - seluruh isi backup
+        // mencakup data semua pengguna, jadi DIBATASI SUPERADMIN SAJA (bukan
+        // cuma restore-nya) - lihat App\Services\BackupService.
+        Route::prefix('backups')->middleware('superadmin')->group(function () {
+            Route::get('/', [AdminBackupController::class, 'index']);
+            Route::post('/', [AdminBackupController::class, 'store'])
+                ->middleware('throttle:5,1,backup-create');
+            Route::get('/{id}/download', [AdminBackupController::class, 'download'])
+                ->middleware('throttle:10,1,backup-download');
+            Route::post('/{id}/download/token', [AdminBackupController::class, 'downloadToken'])
+                ->middleware('throttle:10,1,backup-download');
+            Route::delete('/{id}', [AdminBackupController::class, 'destroy'])
+                ->middleware('throttle:10,1,admin-destructive');
+            Route::post('/{id}/restore/prepare', [AdminBackupController::class, 'prepareRestore'])
+                ->middleware('throttle:5,1,backup-restore');
+            Route::post('/{id}/restore', [AdminBackupController::class, 'restore'])
+                ->middleware('throttle:5,1,admin-destructive');
         });
     });
 });

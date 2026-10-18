@@ -51,6 +51,12 @@ const authenticatedExpectations = new Map([
   ['FAQ & Info / Get FAQ List (Questions)', [200]],
   ['FAQ & Info / Edit FAQ (Question)', [403]],
   ['FAQ & Info / Delete FAQ (Question)', [403]],
+  // Genuinely public routes added alongside the MFA/Passkey/Backup/Media
+  // folders below - they never return 401/403 from an auth guard (there is
+  // none), so the generic unauthenticated/authenticated defaults would be
+  // wrong for them regardless of CONTRACT_MODE.
+  ['Media / Get Media File (Foto Publik)', [404]],
+  ['Backup Data (Admin) / Download Backup via Token (Publik, Tab Browser Baru)', [403]],
 ]);
 
 let requestCount = 0;

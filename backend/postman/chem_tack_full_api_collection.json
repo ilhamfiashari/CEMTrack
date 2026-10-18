@@ -223,6 +223,39 @@
             ],
             "url": "{{base_url}}/api/logout"
           }
+        },
+        {
+          "name": "Google Redirect (Server-Side Callback)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "g_csrf_token",
+                  "value": "SAMA_DENGAN_COOKIE_g_csrf_token",
+                  "type": "text"
+                },
+                {
+                  "key": "credential",
+                  "value": "GOOGLE_ID_TOKEN_DARI_WIDGET",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/google/redirect",
+            "description": "Callback server-side dari Google Identity Services (GIS) mode redirect - NORMALNYA dipicu otomatis oleh widget Google di browser, bukan dipanggil manual. Mensyaratkan cookie 'g_csrf_token' yang nilainya identik dengan field body 'g_csrf_token' (double-submit CSRF) - permintaan tanpa cookie yang cocok ditolak 400. credential = ID token Google dari widget. Sukses redirect ke https://cemtrack.id/login?google_redirect_code=... yang ditukar lewat 'Login (Social - Google/Facebook)' (auth_type=google, id_token='redirect.<code>')."
+          }
         }
       ]
     },
@@ -502,6 +535,97 @@
             },
             "description": "Tabel riwayat perjalanan per tanggal (satu baris = gabungan seluruh trip di hari itu) untuk layar 'Riwayat Perjalanan' di detail kendaraan. Mendukung pencarian tanggal & filter rentang tanggal, response memakai format pagination {data, pagination:{current_page,per_page,total,last_page}}."
           }
+        },
+        {
+          "name": "Get Trip List (Riwayat Perjalanan)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/trips?per_page=5&page=1&sort=desc&vehicle_id=all&start_date=&end_date=&q=",
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "5",
+                  "description": "default 5, dibatasi 1-50"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "sort",
+                  "value": "desc",
+                  "description": "asc / desc (default desc)"
+                },
+                {
+                  "key": "vehicle_id",
+                  "value": "all",
+                  "description": "'all' atau kosong = semua kendaraan"
+                },
+                {
+                  "key": "start_date",
+                  "value": "",
+                  "description": "YYYY-MM-DD, filter created_at >="
+                },
+                {
+                  "key": "end_date",
+                  "value": "",
+                  "description": "YYYY-MM-DD, filter created_at <="
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "description": "cocok dengan nama lokasi awal/akhir"
+                }
+              ]
+            },
+            "description": "Daftar lengkap riwayat perjalanan milik user yang sedang login, dengan paginasi, filter kendaraan/tanggal, pencarian lokasi, dan urutan. Hanya trip milik akun sendiri. 'meta' berisi info paginasi PLUS agregat total dari SELURUH baris yang cocok filter (bukan hanya halaman aktif)."
+          }
+        },
+        {
+          "name": "Get Vehicle Emission Summary (All Vehicles)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/vehicle-emission-summary?start_date=&end_date=&vehicle_id=all",
+              "query": [
+                {
+                  "key": "start_date",
+                  "value": ""
+                },
+                {
+                  "key": "end_date",
+                  "value": ""
+                },
+                {
+                  "key": "vehicle_id",
+                  "value": "all",
+                  "description": "'all' atau kosong = semua kendaraan"
+                }
+              ]
+            },
+            "description": "Ringkasan emisi dikelompokkan PER KENDARAAN (beda dari 'Get Vehicle History Summary' di atas yang untuk satu kendaraan) - hanya trip milik user login. data: array per kendaraan (jumlah trip, total jarak, kecepatan rata-rata, emisi CO2/CH4/N2O, total gram CO2e, persentase kontribusi - diurutkan dari emisi terbesar). meta: total agregat keseluruhan kendaraan."
+          }
         }
       ]
     },
@@ -560,6 +684,24 @@
             ],
             "url": "{{base_url}}/api/notifications/1/read",
             "description": "Idempotent - dipanggil ulang pada notifikasi yang sudah dibaca tidak mengubah apa pun."
+          }
+        },
+        {
+          "name": "Tandai Semua Notifikasi Dibaca",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/notifications/mark-all-read",
+            "description": "Menandai SELURUH notifikasi milik user yang login sebagai sudah dibaca sekaligus - tombol 'Tandai semua dibaca' di halaman Notifikasi."
           }
         }
       ]
@@ -950,6 +1092,83 @@
               ]
             },
             "description": "Termasuk xai_bensin/xai_diesel (feature importance dari analisis SHAP notebook training) untuk panel 'Faktor Paling Berpengaruh (XAI)'."
+          }
+        },
+        {
+          "name": "Get Dashboard Visits Chart",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/dashboard/visits?period=weekly",
+              "query": [
+                {
+                  "key": "period",
+                  "value": "weekly",
+                  "description": "weekly (7 hari) / monthly (30 hari) / yearly (12 bulan)"
+                }
+              ]
+            },
+            "description": "\"Grafik Jumlah Kunjungan User\" pada Dashboard Admin - total login & jumlah pengguna unik per periode, dihitung dari login_logs (satu-satunya catatan 'kunjungan' nyata di aplikasi ini). Response: labels, total_visits, unique_users, summary (peak_label/peak_value/average/trend_pct)."
+          }
+        },
+        {
+          "name": "Get Prediction AI Report (Formatted)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/ai-report?period=weekly&model_type=LSTM",
+              "query": [
+                {
+                  "key": "period",
+                  "value": "weekly",
+                  "description": "wajib: weekly/monthly/yearly"
+                },
+                {
+                  "key": "model_type",
+                  "value": "LSTM",
+                  "description": "wajib: LSTM/N-BEATS"
+                }
+              ]
+            },
+            "description": "Versi TERFORMAT dari laporan AI (beda dari 'Get Raw Prediction AI Data' yang mentah/24-bin) - memakai preprocessing yang sama lalu memanggil layanan inferensi AI eksternal. Response: total/co2/ch4/n2o_prediction, breakdown bensin/diesel, data harian, recommendations, xai_bensin/xai_diesel. 503 jika layanan inferensi AI sedang tidak tersedia. Paling mahal di seluruh API - dibatasi throttle 10 request/menit."
+          }
+        },
+        {
+          "name": "Get Trip Detail (Admin - Lihat Rute)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/chem-track/1",
+            "description": "Detail satu perjalanan milik USER LAIN untuk tombol 'lihat rute' di tabel 'Riwayat Emisi Perjalanan' pada Manajemen User & Manajemen Kendaraan. Admin biasa hanya bisa melihat trip milik role 'user'; superadmin bisa melihat milik role 'user' DAN 'admin' (403 di luar jangkauan, 404 jika ID tidak ditemukan). Bentuk response sama seperti 'Get Trip Detail (Rute Perjalanan)' versi milik sendiri, termasuk route_points penuh."
           }
         }
       ]
@@ -1442,6 +1661,1441 @@
             },
             "url": "{{base_url}}/api/admin/question/edit-position",
             "description": "positions adalah array ID FAQ dalam urutan tampilan baru (index 0 = position 1, dst)."
+          }
+        },
+        {
+          "name": "Get Emission Insight List (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/emission-insight",
+            "description": "Seluruh insight TERMASUK yang nonaktif, untuk layar admin 'Kelola Insight Pengukuran Emisi' (beda dari GET /api/emission-insight di folder FAQ & Info yang hanya menampilkan yang aktif ke pengguna)."
+          }
+        },
+        {
+          "name": "Update Emission Insight Config",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Tahukah Anda? (updated)\",\n  \"description\": \"Kendaraan diesel menghasilkan lebih banyak N2O dibanding bensin untuk jarak yang sama - sudah diperbarui.\",\n  \"sort_order\": 1,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/admin/emission-insight/1",
+            "description": "title (maks 100 karakter) & description (maks 500 karakter) wajib. sort_order & is_active opsional - kalau tidak dikirim, nilai lama dipertahankan (bukan ditimpa default). 404 jika ID tidak ditemukan."
+          }
+        },
+        {
+          "name": "Delete Emission Insight Config",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/emission-insight/1",
+            "description": "Menghapus satu entri insight. 404 jika ID tidak ditemukan."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eco Tips (User)",
+      "item": [
+        {
+          "name": "Get Eco Tips List",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/eco-tips",
+            "description": "Daftar tips ramah lingkungan yang AKTIF saja, diurutkan sort_order - dipakai carousel 'Tips Ramah Lingkungan' di beranda & halaman Pengukuran Emisi sisi pengguna."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eco Tips (Admin)",
+      "item": [
+        {
+          "name": "Get Eco Tips List (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/eco-tips",
+            "description": "Seluruh tips TERMASUK yang nonaktif, untuk layar admin Kelola Tips Ramah Lingkungan."
+          }
+        },
+        {
+          "name": "Create Eco Tip",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Panaskan mesin sebelum berkendara\",\n  \"description\": \"Memanaskan mesin 1-2 menit membantu pelumas bersirkulasi sempurna sebelum menanggung beban penuh.\",\n  \"sort_order\": 1,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/admin/eco-tips",
+            "description": "title maks 100 karakter, description maks 500 karakter. sort_order & is_active opsional (default 0 / true)."
+          }
+        },
+        {
+          "name": "Update Eco Tip",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Panaskan mesin sebelum berkendara (updated)\",\n  \"description\": \"Memanaskan mesin 1-2 menit membantu pelumas bersirkulasi sempurna sebelum menanggung beban penuh.\",\n  \"sort_order\": 1,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/admin/eco-tips/1",
+            "description": "title & description wajib, sort_order/is_active opsional (default mempertahankan nilai lama kalau tidak dikirim). 404 jika ID tidak ditemukan."
+          }
+        },
+        {
+          "name": "Delete Eco Tip",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/eco-tips/1",
+            "description": "404 jika ID tidak ditemukan."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Privacy Policy",
+      "item": [
+        {
+          "name": "Get Privacy Policy",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/privacy-policy",
+            "description": "Satu dokumen kebijakan privasi TERBARU yang berlaku (bukan daftar multi-entri seperti eco-tips/emission-insight) - dibaca sisi pengguna lewat PrivacyPolicyDialog."
+          }
+        },
+        {
+          "name": "Save Privacy Policy (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Kebijakan privasi ChemTack... (teks lengkap, mendukung hingga 20000 karakter)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/admin/privacy-policy",
+            "description": "content wajib, maks 20000 karakter. Memakai pola APPEND (membuat entri baru setiap simpan) - bukan update in-place, sama seperti About - GET selalu mengambil entri terbaru."
+          }
+        }
+      ]
+    },
+    {
+      "name": "MFA & Verifikasi Login",
+      "item": [
+        {
+          "name": "Get MFA Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/mfa",
+            "description": "Ringkasan metode MFA akun yang login: method (off/passkey/email_otp/totp), passkey_count, totp_enabled, email_hint, has_password."
+          }
+        },
+        {
+          "name": "Kirim Kode Konfirmasi Ubah MFA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/mfa/code",
+            "description": "Mengirim kode konfirmasi ke email akun untuk mengonfirmasi perubahan pengaturan MFA (dipakai sebelum memilih metode 'email_otp' atau menonaktifkan MFA tanpa password). Dibatasi throttle 5/menit. Response: email_hint, resend_after_seconds."
+          }
+        },
+        {
+          "name": "Ubah Metode MFA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"email_otp\",\n  \"code\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/mfa/method",
+            "description": "method wajib salah satu dari off/passkey/email_otp/totp. 'passkey' butuh minimal satu passkey sudah terdaftar; 'totp' butuh secret sudah dikonfirmasi lewat /mfa/totp/setup + /mfa/totp/confirm; 'email_otp' & 'off' (kalau MFA sedang aktif) butuh field code dari 'Kirim Kode Konfirmasi Ubah MFA' di atas, ATAU current_password untuk 'off' pada akun ber-password. Dibatasi throttle 10/menit."
+          }
+        },
+        {
+          "name": "Setup TOTP (Mulai Penyiapan Authenticator)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/mfa/totp/setup",
+            "description": "Butuh re-autentikasi: current_password untuk akun ber-password, ATAU oauth_id_token (ID token Google baru, maks umur 5 menit) untuk akun Google tanpa password. Response membongkar secret TOTP (untuk ditampilkan sebagai QR code) - itulah sebabnya butuh re-autentikasi. Dibatasi throttle 5/menit."
+          }
+        },
+        {
+          "name": "Konfirmasi TOTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/mfa/totp/confirm",
+            "description": "Membuktikan kode pertama dari aplikasi autentikator untuk menyimpan secret yang dihasilkan 'Setup TOTP' di atas. Dibatasi throttle 5/menit (grup sama dengan totp/setup)."
+          }
+        },
+        {
+          "name": "Verifikasi Login TOTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mfa_token\": \"MFA_TOKEN_DARI_RESPONS_LOGIN_PLACEHOLDERXXX\",\n  \"code\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/mfa/totp/verify",
+            "description": "Langkah kedua login untuk akun bermetode MFA 'totp' - mfa_token (string, HARUS tepat 43 karakter) didapat dari respons HTTP 202 endpoint 'Login' saat akun memiliki MFA aktif. Sukses menerbitkan token Sanctum (sama seperti login biasa). PUBLIC - tidak butuh header Authorization, mfa_token-lah yang membuktikan identitas. Dibatasi throttle 10/menit."
+          }
+        },
+        {
+          "name": "Kirim Ulang Kode Login Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mfa_token\": \"MFA_TOKEN_DARI_RESPONS_LOGIN_PLACEHOLDERXXX\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/mfa/email/resend",
+            "description": "Mengirim ulang kode OTP langkah kedua login untuk akun bermetode MFA 'email_otp'. PUBLIC. Dibatasi throttle 10/menit."
+          }
+        },
+        {
+          "name": "Verifikasi Login Kode Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mfa_token\": \"MFA_TOKEN_DARI_RESPONS_LOGIN_PLACEHOLDERXXX\",\n  \"code\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/mfa/email/verify",
+            "description": "Memverifikasi kode OTP langkah kedua login untuk akun bermetode MFA 'email_otp'. Sukses menerbitkan token Sanctum. PUBLIC. Dibatasi throttle 10/menit."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Passkey (WebAuthn)",
+      "item": [
+        {
+          "name": "List Passkeys",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/passkeys",
+            "description": "Daftar passkey milik akun yang login (id, name, last_used_at, created_at)."
+          }
+        },
+        {
+          "name": "Mulai Pendaftaran Passkey (Registration Options)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/passkeys/registration/options",
+            "description": "Butuh re-autentikasi (current_password, atau oauth_id_token untuk akun Google tanpa password - sama seperti Setup TOTP). Mengembalikan publicKey (opsi WebAuthn PublicKeyCredentialCreationOptions) untuk dilanjutkan klien dengan navigator.credentials.create(). Dibatasi throttle 5/menit."
+          }
+        },
+        {
+          "name": "Daftarkan Passkey (Store Credential)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"credential\": {\n    \"id\": \"CREDENTIAL_ID_BASE64URL\",\n    \"rawId\": \"CREDENTIAL_RAWID_BASE64URL\",\n    \"type\": \"public-key\",\n    \"response\": {}\n  },\n  \"name\": \"Passkey Laptop Kerja\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/passkeys",
+            "description": "credential = hasil navigator.credentials.create() (sudah di-serialize jadi object oleh klien, bukan ArrayBuffer mentah) - credential.type wajib 'public-key'. name opsional (default 'Passkey'). 422 jika credential sudah terdaftar sebelumnya. Dibatasi throttle 5/menit."
+          }
+        },
+        {
+          "name": "Hapus Passkey",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/passkeys/1",
+            "description": "404 jika passkey bukan milik user yang login. Butuh re-autentikasi sama seperti pendaftaran (current_password atau oauth_id_token). Setelah passkey TERAKHIR dihapus, mfa_method otomatis diset null kalau sedang bernilai 'passkey'. Dibatasi throttle 5/menit."
+          }
+        },
+        {
+          "name": "Opsi Login dengan Passkey (Assertion Options)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mfa_token\": \"MFA_TOKEN_DARI_RESPONS_LOGIN_PLACEHOLDERXXX\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/passkeys/login/options",
+            "description": "Langkah kedua login untuk akun bermetode MFA 'passkey' - mfa_token didapat dari respons HTTP 202 endpoint 'Login'. Mengembalikan publicKey (opsi WebAuthn PublicKeyCredentialRequestOptions) untuk navigator.credentials.get(). PUBLIC. Dibatasi throttle 10/menit."
+          }
+        },
+        {
+          "name": "Verifikasi Login Passkey (Verify Assertion)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mfa_token\": \"MFA_TOKEN_DARI_RESPONS_LOGIN_PLACEHOLDERXXX\",\n  \"credential\": {\n    \"id\": \"CREDENTIAL_ID_BASE64URL\",\n    \"rawId\": \"CREDENTIAL_RAWID_BASE64URL\",\n    \"type\": \"public-key\",\n    \"response\": {}\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/passkeys/login/verify",
+            "description": "Memverifikasi hasil navigator.credentials.get() terhadap mfa_token. Sukses menerbitkan token Sanctum. PUBLIC. Dibatasi throttle 10/menit."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Keamanan Akun (User)",
+      "item": [
+        {
+          "name": "Riwayat Login Saya (Aktivitas Akun)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/login-logs/me/history?per_page=10",
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Riwayat login (multi-baris, dipaginasi) milik akun yang login sendiri - dipakai tabel 'Aktivitas Akun' di layar Profil. Baris pertama di halaman pertama ditandai is_current_session=true."
+          }
+        },
+        {
+          "name": "Peringatan Login Tidak Lazim (Pending)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/security/login-alert",
+            "description": "Baris login TERBARU milik akun ini kalau ditandai tidak lazim dan belum direspons (data berisi detail), atau data:null kalau tidak ada. Dipakai dialog yang muncul tepat setelah login berhasil kalau login itu ditandai LoginAnomalyService. Beda dari /admin/security/* yang admin-only dan melihat SEMUA pengguna."
+          }
+        },
+        {
+          "name": "Konfirmasi/Amankan Login Tidak Lazim",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"confirm\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/security/login-alert/1/acknowledge",
+            "description": "action wajib 'confirm' (ini saya sendiri, tidak ada tindakan lanjut) atau 'secure' (BUKAN saya - langsung mencabut SELURUH sesi lain selain sesi request saat ini). 404 jika loginLog bukan milik user yang login. Dibatasi throttle 10/menit."
+          }
+        },
+        {
+          "name": "Session Heartbeat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/session/heartbeat",
+            "description": "Penanda 'saya masih aktif' untuk menahan idle timeout sesi - dipakai aplikasi HANYA selama pengukuran emisi berjalan (saat itu aplikasi bisa lama tanpa memanggil endpoint lain). Tidak melakukan apa pun sendiri selain memperbarui last_used_at token lewat guard Sanctum. Response: idle_timeout_minutes, expires_at. Dibatasi throttle 60/menit."
+          }
+        },
+        {
+          "name": "Riwayat Aktivitas Saya",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/activity-logs/me?type=&device=&q=&days=",
+              "query": [
+                {
+                  "key": "type",
+                  "value": ""
+                },
+                {
+                  "key": "device",
+                  "value": ""
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "description": "cocok dengan deskripsi aktivitas"
+                },
+                {
+                  "key": "days",
+                  "value": "",
+                  "description": "N hari terakhir"
+                }
+              ]
+            },
+            "description": "'Riwayat Aktivitas' di Pengaturan (Admin & User) - superset dari 'Riwayat Login Saya' di atas, mencakup SELURUH jenis aktivitas (login/logout/ganti password/ubah MFA/dll) milik akun sendiri. Mendukung filter type/device/q/days."
+          }
+        },
+        {
+          "name": "Catat Aktivitas Client-Side",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"settings_change\",\n  \"description\": \"Mengubah tema aplikasi ke mode gelap\",\n  \"status\": \"success\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/activity-logs",
+            "description": "type DIBATASI ke ActivityLog::CLIENT_REPORTABLE_TYPES ('settings_change', 'export_report', 'cache_clear') - jenis sensitif (login, password_change, dst) wajib ditulis server langsung dari controller terkait, TIDAK boleh lewat endpoint ini. status opsional (success/failed, default success). Dibatasi throttle 30/menit."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lapor Bug & Fitur (User)",
+      "item": [
+        {
+          "name": "Kirim Laporan Bug/Fitur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "type",
+                  "value": "bug",
+                  "type": "text",
+                  "description": "'bug' atau 'feature'"
+                },
+                {
+                  "key": "category",
+                  "value": "Tracking Emisi",
+                  "type": "text"
+                },
+                {
+                  "key": "page",
+                  "value": "Halaman Pengukuran Emisi",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Peta tidak menampilkan rute",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Setelah selesai tracking, peta rute perjalanan tidak muncul di popup detail.",
+                  "type": "text"
+                },
+                {
+                  "key": "allow_contact",
+                  "value": "true",
+                  "type": "text",
+                  "description": "wajib string 'true'/'false'/'1'/'0'"
+                },
+                {
+                  "key": "screenshot",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/bug-reports",
+            "description": "type wajib 'bug' atau 'feature'. allow_contact wajib dikirim sebagai string 'true'/'false'/'1'/'0' (multipart form, bukan boolean JSON asli). screenshot opsional (maks 5MB, jpg/jpeg/png/webp - beda dari foto profil/kendaraan yang 1-2MB). Dibatasi throttle 10/menit (menulis file ke disk)."
+          }
+        },
+        {
+          "name": "Riwayat Laporan Saya (Tracking Laporan)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/bug-reports/me?status=&q=",
+              "query": [
+                {
+                  "key": "status",
+                  "value": ""
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "description": "cocok dengan judul/kode laporan"
+                }
+              ]
+            },
+            "description": "Tab 'Tracking Laporan' - HANYA laporan milik pengirim sendiri. Mendukung filter status & pencarian judul/kode laporan. summary (3 kartu KPI: total/in_progress/done) dihitung dari SELURUH laporan milik user, bukan dari hasil filter/paginasi."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lapor Bug & Fitur (Admin)",
+      "item": [
+        {
+          "name": "List Laporan Bug & Fitur (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/bug-reports?type=&status=&priority=&days=&q=",
+              "query": [
+                {
+                  "key": "type",
+                  "value": ""
+                },
+                {
+                  "key": "status",
+                  "value": ""
+                },
+                {
+                  "key": "priority",
+                  "value": ""
+                },
+                {
+                  "key": "days",
+                  "value": "",
+                  "description": "N hari terakhir"
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "description": "cocok judul/deskripsi/nama pelapor"
+                }
+              ]
+            },
+            "description": "Halaman admin 'Rekap Laporan Bug & Fitur' - baris yang dibaca di sini ditulis lewat 'Kirim Laporan Bug/Fitur' milik pengguna. Mendukung filter type/status/priority/days/q."
+          }
+        },
+        {
+          "name": "Statistik Laporan Bug & Fitur",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/bug-reports/stats",
+            "description": "4 kartu KPI (total/bug/feature/completed_this_week dengan change_pct minggu ini vs minggu lalu) + breakdown jenis & status + 5 laporan terbaru, puncak halaman rekap."
+          }
+        },
+        {
+          "name": "Export CSV Laporan Bug & Fitur",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/bug-reports/export?type=&status=",
+              "query": [
+                {
+                  "key": "type",
+                  "value": ""
+                },
+                {
+                  "key": "status",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Mengunduh CSV rekap sesuai filter aktif (maks 5000 baris). Response Content-Type text/csv, BUKAN JSON - dipakai tombol 'Export' di halaman rekap."
+          }
+        },
+        {
+          "name": "Update Status/Prioritas Laporan",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"in_progress\",\n  \"priority\": \"high\",\n  \"admin_note\": \"Sedang diperbaiki tim backend.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/admin/bug-reports/1",
+            "description": "status (new/in_review/in_progress/done/backlog), priority (low/medium/high), dan admin_note semuanya opsional SATU PER SATU, TAPI minimal salah satu wajib diisi - 422 jika ketiganya kosong. admin_note tampil ke pelapor di tab 'Tracking Laporan' miliknya; kirim string kosong untuk menghapus catatan yang sudah ada. 404 jika ID tidak ditemukan."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pengaturan Upload File (Admin)",
+      "item": [
+        {
+          "name": "List Pengaturan Upload File",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/upload-settings",
+            "description": "Daftar SEMUA endpoint upload nyata di aplikasi - tempat admin mengubah tipe file/ukuran maksimum/status aktif per endpoint. Response termasuk constraints (supported_extensions, global_max_bytes/min_bytes) yang SUNGGUH dipaksakan PhotoUpload, supaya form edit tidak menawarkan pilihan yang pasti ditolak."
+          }
+        },
+        {
+          "name": "Update Pengaturan Upload File",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allowed_extensions\": [\"jpg\", \"jpeg\", \"png\", \"webp\"],\n  \"max_bytes\": 2097152,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/admin/upload-settings/profile_photo",
+            "description": "{key} di URL adalah UploadEndpointSetting::key (contoh: profile_photo, vehicle_photo_user, vehicle_photo_admin, bug_report_screenshot - lihat 'List Pengaturan Upload File' untuk daftar lengkapnya). allowed_extensions wajib array non-kosong dari ekstensi yang didukung. max_bytes wajib dalam rentang global min/max bytes. Perubahan di sini LANGSUNG berlaku ke validasi upload sungguhan, bukan cuma tampilan. 404 jika key tidak ditemukan."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Backup Data (Admin)",
+      "item": [
+        {
+          "name": "List Backup Data",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/backups",
+            "description": "SUPERADMIN ONLY (seluruh folder 'Backup Data' dibatasi superadmin, BUKAN admin biasa - isi backup mencakup SELURUH data pengguna termasuk hash password & secret TOTP terenkripsi). Response: data (list backup dipaginasi), summary (total, last_backup_at, last_backup_size_bytes)."
+          }
+        },
+        {
+          "name": "Buat Backup Baru",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"includes\": [\"database\", \"uploads\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/admin/backups",
+            "description": "includes wajib array non-kosong berisi 'database' dan/atau 'uploads' (DataBackup::SUPPORTED_INCLUDES). SUPERADMIN ONLY. Dibatasi throttle 5/menit."
+          }
+        },
+        {
+          "name": "Download Backup (Langsung, Authenticated)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/backups/1/download",
+            "description": "Mengunduh file backup langsung lewat request API biasa (butuh header Authorization) - beda dari alur tab baru browser (lihat 'Generate Token Unduhan Backup' & endpoint publik di bawah). 404 jika backup tidak ditemukan/belum berstatus success, atau file fisik tidak ada di server. SUPERADMIN ONLY. Dibatasi throttle 10/menit."
+          }
+        },
+        {
+          "name": "Generate Token Unduhan Backup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/backups/1/download/token",
+            "description": "Menghasilkan token sekali-pakai berumur 2 menit, disisipkan ke download_url PUBLIK (lihat 'Download Backup via Token' di bawah) agar aman dibuka lewat tab/jendela browser baru (yang tidak membawa header Authorization Sanctum) - sama seperti pola download APK di halaman login. SUPERADMIN ONLY. Dibatasi throttle 10/menit (grup sama dengan download langsung)."
+          }
+        },
+        {
+          "name": "Hapus Backup",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/backups/1",
+            "description": "Menghapus baris backup dan file fisiknya dari server. SUPERADMIN ONLY. Dibatasi throttle 10/menit (admin-destructive - operasinya merusak dan tidak bisa dibatalkan)."
+          }
+        },
+        {
+          "name": "Siapkan Restore (Langkah 1 - Dapatkan Kode Konfirmasi)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/backups/1/restore/prepare",
+            "description": "LANGKAH 1 dari 2 untuk memulihkan data dari backup. Menghasilkan confirmation_code (6 digit) berumur 2 menit - endpoint ini TIDAK memulihkan apa pun, hanya membuat kodenya. Kode ini harus dikirim balik ke 'Eksekusi Restore (Langkah 2)' di bawah sebagai field confirmation_code. SUPERADMIN ONLY. Dibatasi throttle 5/menit."
+          }
+        },
+        {
+          "name": "Eksekusi Restore (Langkah 2 - Kirim Kode Konfirmasi)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirmation_code\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/admin/backups/1/restore",
+            "description": "LANGKAH 2 - WAJIB dipanggil SETELAH 'Siapkan Restore (Langkah 1)' di atas: confirmation_code di body ini harus PERSIS SAMA dengan confirmation_code yang dikembalikan langkah 1 (berumur 2 menit, sekali pakai - langsung dihapus dari cache begitu dicek, benar atau salah). 422 jika kode salah/kedaluwarsa/belum pernah minta langkah 1. Mengeksekusi pemulihan data SESUNGGUHNYA (menimpa database saat ini). SUPERADMIN ONLY. Dibatasi throttle 5/menit (admin-destructive)."
+          }
+        },
+        {
+          "name": "Download Backup via Token (Publik, Tab Browser Baru)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/backups/1/download?token=PASTE_TOKEN_DARI_GENERATE_TOKEN_DI_ATAS",
+            "description": "Route PUBLIK (TIDAK memakai header Authorization sama sekali, lihat routes/api.php) yang menerima token sekali-pakai dari 'Generate Token Unduhan Backup' di atas sebagai query param ?token=... - token inilah yang menggantikan peran Authorization header di sini. 403 'Token unduhan tidak valid atau sudah kedaluwarsa.' kalau token kosong/salah/sudah dipakai/sudah lewat 2 menit (BUKAN 401 - route ini memang tidak pernah menuntut autentikasi). 404 kalau backup tidak ditemukan/file fisik hilang. Dibatasi throttle 20/menit."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Keamanan & Akses (Admin)",
+      "item": [
+        {
+          "name": "Statistik Pengguna (Keamanan & Akses)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/security/stats",
+            "description": "4 kartu ringkasan (Total/Superadmin/Admin/User, masing-masing dengan new_last_30_days) di puncak halaman 'Keamanan & Akses'. Jumlah superadmin disembunyikan (null) dari admin biasa - sama seperti akun superadmin yang tidak pernah muncul di list manapun."
+          }
+        },
+        {
+          "name": "Sesi Login Aktif",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/security/sessions?user_id=",
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Sesi login yang MASIH aktif (token Sanctum-nya belum dicabut/kedaluwarsa) - baris login_logs yang token_id-nya masih ada di personal_access_tokens. Visibilitas role sama seperti 'Admin User Management': superadmin melihat user+admin, admin biasa hanya user."
+          }
+        },
+        {
+          "name": "Cabut Sesi Login",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/security/sessions/1",
+            "description": "Mencabut satu sesi (menghapus token Sanctum-nya) lewat loginLogId (bukan user id). 404 kalau sesi tidak ditemukan/token sudah tidak ada. 403 kalau target superadmin, target = diri sendiri (gunakan tombol keluar), atau caller admin biasa mencoba mencabut sesi non-user. Dibatasi throttle 20/menit."
+          }
+        },
+        {
+          "name": "Riwayat Percobaan Login",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/security/login-attempts?successful=&days=",
+              "query": [
+                {
+                  "key": "successful",
+                  "value": "",
+                  "description": "true/false"
+                },
+                {
+                  "key": "days",
+                  "value": "",
+                  "description": "N hari terakhir"
+                }
+              ]
+            },
+            "description": "Riwayat SEMUA percobaan login (berhasil & gagal) untuk pemantauan brute force. Percobaan ke email tak dikenal tetap tampil ke admin manapun; yang disaring hanya percobaan BERHASIL mengenai akun di luar jangkauan visibilitas caller (role)."
+          }
+        },
+        {
+          "name": "Get Kebijakan Keamanan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/security/policy",
+            "description": "Kebijakan keamanan yang berlaku saat ini: min_password_length, max_login_attempts, login_lockout_minutes, session_idle_timeout_minutes, require_2fa_for_admin."
+          }
+        },
+        {
+          "name": "Update Kebijakan Keamanan (Superadmin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"min_password_length\": 8,\n  \"max_login_attempts\": 10,\n  \"login_lockout_minutes\": 15,\n  \"session_idle_timeout_minutes\": 120,\n  \"require_2fa_for_admin\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/admin/security/policy",
+            "description": "SUPERADMIN ONLY (dijaga middleware 'superadmin' - selain itu 403 sebelum request sampai ke controller, sama seperti 'Update User Role'). Memakai pola APPEND (membuat baris kebijakan baru), bukan update in-place - GET selalu mengambil baris terbaru. Berdampak ke SELURUH akun begitu tersimpan. Dibatasi throttle 10/menit."
+          }
+        },
+        {
+          "name": "Aktivitas Keamanan Terbaru",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/security/activity",
+            "description": "Umpan 'Aktivitas Keamanan Terbaru' - ActivityLog lintas pengguna, dibatasi ke jenis yang relevan untuk keamanan (login, logout, password_change, mfa_change, user_update, user_delete, security_alert). Beda dari '/activity-logs/me' yang hanya milik diri sendiri. Visibilitas role sama seperti endpoint admin/security lainnya."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Media",
+      "item": [
+        {
+          "name": "Get Media File (Foto Publik)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/media/users/contoh-foto.jpg",
+            "description": "Menyajikan file foto publik (foto profil/kendaraan/branding/screenshot bug report) yang sebelumnya disimpan ke disk 'public' - dipakai sebagai <img src> langsung di aplikasi. PUBLIC (tidak butuh Authorization), tapi {directory} dibatasi ke users/vehicles/branding/bug-reports dan {filename} harus persis nama file gambar (regex huruf/angka/underscore/dash + ekstensi jpg/jpeg/png/webp) - path traversal/ekstensi lain ditolak oleh routing itu sendiri. 404 kalau file tidak ada ATAU isinya bukan benar-benar gambar JPEG/PNG/WEBP (dicek ulang via getimagesize, bukan cuma dari ekstensi). Dibatasi throttle 300/menit per IP."
           }
         }
       ]

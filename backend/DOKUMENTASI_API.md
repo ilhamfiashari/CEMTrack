@@ -173,7 +173,7 @@ Kolom **Batas** adalah `throttle` khusus route itu (per IP untuk publik, per pen
 #### Konten & utilitas
 | Method | Endpoint | Deskripsi | Batas |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/about` | Informasi aplikasi; baris `abouts` TERBARU dipakai (versi saat ini 1.3.0) | - |
+| `GET` | `/api/about` | Informasi aplikasi; baris `abouts` TERBARU dipakai (versi saat ini 1.4.1) | - |
 | `GET` | `/api/eco-tips` | Tips ramah lingkungan (aktif) | - |
 | `GET` | `/api/emission-insight` | Insight emisi (aktif) | - |
 | `GET` | `/api/geocode/reverse` | Reverse-geocode satu koordinat (throttle ketat, kuota Nominatim) | 20/mnt |

@@ -35,6 +35,11 @@ class RouteSecurityInventoryTest extends TestCase
         'POST api/mfa/totp/verify',
         'POST api/passkeys/login/options',
         'POST api/passkeys/login/verify',
+        // Diunduh lewat navigasi browser (tab baru), tidak bisa membawa
+        // header Authorization - diproteksi token sekali-pakai berumur 2
+        // menit sendiri, bukan Sanctum. Lihat
+        // AdminBackupController::downloadToken()/downloadWithToken().
+        'GET api/backups/{id}/download',
         'GET verify-email/{token}',
         'GET password/reset/{token}',
         'POST password/update',

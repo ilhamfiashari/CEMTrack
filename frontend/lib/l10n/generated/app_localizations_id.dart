@@ -3820,4 +3820,177 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get authApkHashHint =>
       'Setelah diunduh, hash file harus sama dengan nilai ini. Jika berbeda, jangan dipasang.';
+
+  @override
+  String get adminBackupMenuTitle => 'Backup Data';
+
+  @override
+  String get adminBackupMenuDesc =>
+      'Buat, unduh, dan pulihkan cadangan data aplikasi';
+
+  @override
+  String get adminBackupTitle => 'Backup Data';
+
+  @override
+  String get adminBackupSubtitle =>
+      'Kelola cadangan data aplikasi untuk menjaga keamanan dan kemudahan pemulihan.';
+
+  @override
+  String get adminBackupKpiTotal => 'Total Backup';
+
+  @override
+  String get adminBackupKpiTotalSubtitle => 'cadangan tersimpan';
+
+  @override
+  String get adminBackupKpiLast => 'Backup Terakhir';
+
+  @override
+  String get adminBackupKpiLastEmpty => 'Belum ada';
+
+  @override
+  String get adminBackupKpiLastSize => 'Ukuran Terakhir';
+
+  @override
+  String get adminBackupKpiLastSizeEmpty => '-';
+
+  @override
+  String get adminBackupCreateTitle => 'Buat Backup Data';
+
+  @override
+  String get adminBackupCreateSubtitle =>
+      'Pilih data yang ingin dicadangkan dan buat file backup.';
+
+  @override
+  String get adminBackupIncludeDatabase => 'Database utama';
+
+  @override
+  String get adminBackupIncludeDatabaseDesc =>
+      'Data pengguna, kendaraan, emisi, laporan, pengaturan aplikasi, dan log aktivitas.';
+
+  @override
+  String get adminBackupIncludeUploads => 'File upload';
+
+  @override
+  String get adminBackupIncludeUploadsDesc =>
+      'Foto profil, foto kendaraan, dan lampiran laporan bug yang diunggah pengguna.';
+
+  @override
+  String get adminBackupCreateButton => 'Buat Backup Sekarang';
+
+  @override
+  String get adminBackupCreateSuccess => 'Backup berhasil dibuat.';
+
+  @override
+  String get adminBackupCreateFailed => 'Gagal membuat backup. Coba lagi.';
+
+  @override
+  String get adminBackupValidationNoIncludes =>
+      'Pilih minimal satu jenis data untuk di-backup.';
+
+  @override
+  String get adminBackupRestoreTitle => 'Pulihkan Data';
+
+  @override
+  String get adminBackupRestoreNotice =>
+      'Demi keamanan, pemulihan data HANYA bisa dilakukan dari cadangan yang sudah ada di Riwayat Backup di bawah - bukan dari file yang diunggah bebas. Klik ikon pulihkan pada baris yang ingin dipulihkan.';
+
+  @override
+  String get adminBackupHistoryTitle => 'Riwayat Backup';
+
+  @override
+  String get adminBackupHistorySubtitle =>
+      'Daftar file backup yang pernah dibuat.';
+
+  @override
+  String get adminBackupSearchHint => 'Cari nama file...';
+
+  @override
+  String get adminBackupFilterStatus => 'Status';
+
+  @override
+  String get adminBackupStatusSuccess => 'Berhasil';
+
+  @override
+  String get adminBackupStatusFailed => 'Gagal';
+
+  @override
+  String get adminBackupColumnDate => 'Tanggal & Waktu';
+
+  @override
+  String get adminBackupColumnFilename => 'Nama File';
+
+  @override
+  String get adminBackupColumnIncludes => 'Jenis Data';
+
+  @override
+  String get adminBackupColumnSize => 'Ukuran';
+
+  @override
+  String get adminBackupColumnStatus => 'Status';
+
+  @override
+  String get adminBackupColumnActions => 'Aksi';
+
+  @override
+  String get adminBackupTypeManual => 'Manual';
+
+  @override
+  String get adminBackupTypeAuto => 'Otomatis (sebelum pulihkan)';
+
+  @override
+  String get adminBackupDownload => 'Unduh';
+
+  @override
+  String get adminBackupRestoreAction => 'Pulihkan';
+
+  @override
+  String get adminBackupDelete => 'Hapus';
+
+  @override
+  String get adminBackupDeleteConfirmTitle => 'Hapus backup ini?';
+
+  @override
+  String adminBackupDeleteConfirmBody(String filename) {
+    return 'File $filename akan dihapus permanen dari server dan tidak bisa dikembalikan.';
+  }
+
+  @override
+  String get adminBackupDeleteSuccess => 'Backup berhasil dihapus.';
+
+  @override
+  String get adminBackupDeleteFailed => 'Gagal menghapus backup. Coba lagi.';
+
+  @override
+  String get adminBackupDownloadFailed =>
+      'Gagal membuat tautan unduhan. Coba lagi.';
+
+  @override
+  String adminBackupRestoreConfirmTitle(String filename) {
+    return 'Pulihkan dari $filename?';
+  }
+
+  @override
+  String get adminBackupRestoreConfirmBody =>
+      'Ini akan MENIMPA data aplikasi saat ini dengan isi backup tersebut. Backup pengaman otomatis dari kondisi sekarang akan dibuat lebih dulu, tapi tindakan ini tetap berisiko tinggi. Ketik kode konfirmasi di bawah untuk melanjutkan.';
+
+  @override
+  String get adminBackupRestoreConfirmCodeLabel => 'Kode konfirmasi Anda:';
+
+  @override
+  String get adminBackupRestoreConfirmInputLabel => 'Ketik ulang kode di atas';
+
+  @override
+  String get adminBackupRestoreConfirmButton => 'Ya, Pulihkan Data';
+
+  @override
+  String get adminBackupRestoreSuccess => 'Data berhasil dipulihkan.';
+
+  @override
+  String get adminBackupRestoreFailed => 'Gagal memulihkan data. Coba lagi.';
+
+  @override
+  String get adminBackupRestoreWrongCode => 'Kode konfirmasi tidak cocok.';
+
+  @override
+  String get adminBackupEmpty => 'Belum ada backup yang dibuat.';
 }

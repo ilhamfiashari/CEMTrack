@@ -3815,4 +3815,180 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authApkHashHint =>
       'After downloading, the file\'s hash must match this value. If it differs, do not install it.';
+
+  @override
+  String get adminBackupMenuTitle => 'Backup Data';
+
+  @override
+  String get adminBackupMenuDesc =>
+      'Create, download, and restore application data backups';
+
+  @override
+  String get adminBackupTitle => 'Backup Data';
+
+  @override
+  String get adminBackupSubtitle =>
+      'Manage application data backups to keep your data safe and easy to recover.';
+
+  @override
+  String get adminBackupKpiTotal => 'Total Backups';
+
+  @override
+  String get adminBackupKpiTotalSubtitle => 'backups stored';
+
+  @override
+  String get adminBackupKpiLast => 'Last Backup';
+
+  @override
+  String get adminBackupKpiLastEmpty => 'None yet';
+
+  @override
+  String get adminBackupKpiLastSize => 'Last Size';
+
+  @override
+  String get adminBackupKpiLastSizeEmpty => '-';
+
+  @override
+  String get adminBackupCreateTitle => 'Create Backup';
+
+  @override
+  String get adminBackupCreateSubtitle =>
+      'Choose what to back up and create a backup file.';
+
+  @override
+  String get adminBackupIncludeDatabase => 'Main database';
+
+  @override
+  String get adminBackupIncludeDatabaseDesc =>
+      'User, vehicle, emission, report, app settings, and activity log data.';
+
+  @override
+  String get adminBackupIncludeUploads => 'Uploaded files';
+
+  @override
+  String get adminBackupIncludeUploadsDesc =>
+      'Profile photos, vehicle photos, and bug report attachments uploaded by users.';
+
+  @override
+  String get adminBackupCreateButton => 'Create Backup Now';
+
+  @override
+  String get adminBackupCreateSuccess => 'Backup created successfully.';
+
+  @override
+  String get adminBackupCreateFailed =>
+      'Failed to create backup. Please try again.';
+
+  @override
+  String get adminBackupValidationNoIncludes =>
+      'Select at least one data type to back up.';
+
+  @override
+  String get adminBackupRestoreTitle => 'Restore Data';
+
+  @override
+  String get adminBackupRestoreNotice =>
+      'For safety, restoring is ONLY possible from a backup already listed in the history below - not from a freely uploaded file. Click the restore icon on the row you want to restore.';
+
+  @override
+  String get adminBackupHistoryTitle => 'Backup History';
+
+  @override
+  String get adminBackupHistorySubtitle =>
+      'List of backup files that have been created.';
+
+  @override
+  String get adminBackupSearchHint => 'Search filename...';
+
+  @override
+  String get adminBackupFilterStatus => 'Status';
+
+  @override
+  String get adminBackupStatusSuccess => 'Success';
+
+  @override
+  String get adminBackupStatusFailed => 'Failed';
+
+  @override
+  String get adminBackupColumnDate => 'Date & Time';
+
+  @override
+  String get adminBackupColumnFilename => 'Filename';
+
+  @override
+  String get adminBackupColumnIncludes => 'Data Types';
+
+  @override
+  String get adminBackupColumnSize => 'Size';
+
+  @override
+  String get adminBackupColumnStatus => 'Status';
+
+  @override
+  String get adminBackupColumnActions => 'Actions';
+
+  @override
+  String get adminBackupTypeManual => 'Manual';
+
+  @override
+  String get adminBackupTypeAuto => 'Automatic (pre-restore)';
+
+  @override
+  String get adminBackupDownload => 'Download';
+
+  @override
+  String get adminBackupRestoreAction => 'Restore';
+
+  @override
+  String get adminBackupDelete => 'Delete';
+
+  @override
+  String get adminBackupDeleteConfirmTitle => 'Delete this backup?';
+
+  @override
+  String adminBackupDeleteConfirmBody(String filename) {
+    return '$filename will be permanently deleted from the server and cannot be recovered.';
+  }
+
+  @override
+  String get adminBackupDeleteSuccess => 'Backup deleted successfully.';
+
+  @override
+  String get adminBackupDeleteFailed =>
+      'Failed to delete backup. Please try again.';
+
+  @override
+  String get adminBackupDownloadFailed =>
+      'Failed to create a download link. Please try again.';
+
+  @override
+  String adminBackupRestoreConfirmTitle(String filename) {
+    return 'Restore from $filename?';
+  }
+
+  @override
+  String get adminBackupRestoreConfirmBody =>
+      'This will OVERWRITE the current application data with this backup\'s contents. A safety backup of the current state will be created first, but this action is still high-risk. Type the confirmation code below to continue.';
+
+  @override
+  String get adminBackupRestoreConfirmCodeLabel => 'Your confirmation code:';
+
+  @override
+  String get adminBackupRestoreConfirmInputLabel => 'Re-type the code above';
+
+  @override
+  String get adminBackupRestoreConfirmButton => 'Yes, Restore Data';
+
+  @override
+  String get adminBackupRestoreSuccess => 'Data restored successfully.';
+
+  @override
+  String get adminBackupRestoreFailed =>
+      'Failed to restore data. Please try again.';
+
+  @override
+  String get adminBackupRestoreWrongCode => 'Confirmation code does not match.';
+
+  @override
+  String get adminBackupEmpty => 'No backups have been created yet.';
 }

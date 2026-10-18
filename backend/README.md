@@ -12,7 +12,7 @@ Produksi: **https://cemtrack.id** (API di `https://cemtrack.id/api`)
 - **MySQL** (produksi) / **SQLite** (default lokal via `.env.example`)
 - **Nominatim/OpenStreetMap** — reverse geocoding gratis (nama lokasi dari lat/lng)
 - **FastAPI AI service** — inference LSTM/N-BEATS melalui koneksi internal dan token bersama
-- **Versi aplikasi**: 1.3.0 (data "Tentang Aplikasi" di tabel `abouts`, lihat catatan migrasi di bawah)
+- **Versi aplikasi**: 1.4.1 (data "Tentang Aplikasi" di tabel `abouts`, lihat catatan migrasi di bawah)
 
 ## Struktur Fitur
 
@@ -156,7 +156,7 @@ ssh CEMTrack@103.250.11.63 '
 
 Catatan: berkas di `storage/app/public` diabaikan git (`.gitignore` berisi `*`). Berkas baru di sana (mis. `branding/cemtrack-logo-email.png`) harus ditambahkan dengan `git add -f`.
 
-**Migrasi versi aplikasi**: `2026_09_20_130000_set_about_version_to_1_3_0` menambahkan baris `abouts` terbaru berversi 1.3.0 (menyalin nama dan deskripsi terbaru), sama seperti yang dilakukan CMS admin saat menyimpan. Aman diulang dan tidak melakukan apa pun bila tabel kosong.
+**Migrasi versi aplikasi**: `2026_09_20_130000_set_about_version_to_1_3_0` dan `2026_10_18_030000_set_about_version_to_1_4_1` menambahkan baris `abouts` terbaru (menyalin nama dan deskripsi terbaru) tiap kali versi aplikasi naik, sama seperti yang dilakukan CMS admin saat menyimpan. Keduanya aman diulang dan tidak melakukan apa pun bila tabel kosong.
 
 ### Pengerasan server
 
