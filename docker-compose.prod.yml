@@ -16,6 +16,7 @@ services:
     networks: [edge, internal]
 
   app:
+    image: cemtrack-app:prod
     build:
       context: ./backend
       dockerfile: Dockerfile.prod
@@ -54,6 +55,7 @@ services:
     networks: [internal]          # tidak dipublikasikan ke host
 
   ai:
+    image: cemtrack-ai:prod
     build: ./ai-service
     restart: unless-stopped
     environment:

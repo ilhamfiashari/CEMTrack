@@ -46,14 +46,14 @@ cp deploy/docker/.env.example deploy/docker/.env
 C="sudo docker compose -f docker-compose.prod.yml --env-file deploy/docker/.env"
 $C create nginx
 sudo docker run --rm -v cemtrack_letsencrypt:/le -v /etc/letsencrypt:/src:ro alpine sh -c 'cp -rL /src/. /le/'
-$C up -d --build db ai app
+$C up -d db ai app   # image sudah dikirim dari Mac lewat deploy/docker/build-and-ship.sh
 ```
 Nama volume bisa berbeda (`sudo docker volume ls`); sesuaikan prefix project.
 
 ### Impor data
 ```bash
 # DB: ambil HANYA database cemtrack dari dump (atau dump ulang per-DB)
-sudo mysqldump --single-transaction --routines --triggers <DB_DATABASE> | \
+sudo mysqldump --single-transaction --routines --triggers chem_track | \
   $C exec -T db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" "$MARIADB_DATABASE"'
 # storage:
 sudo docker run --rm -v cemtrack_app_storage:/dst -v /var/www/CEMTrack/backend/storage:/src:ro alpine \
@@ -75,7 +75,7 @@ Uji login nyata (akun uji) lewat `--resolve`, termasuk user ber-hash bcrypt lama
 ```bash
 cd /var/www/CEMTrack/backend && php artisan down      # hentikan tulis
 # dump final -> impor ulang (agar data terbaru ikut)
-sudo mysqldump --single-transaction --routines --triggers <DB_DATABASE> > /tmp/final.sql
+sudo mysqldump --single-transaction --routines --triggers chem_track > /tmp/final.sql
 $C exec -T db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" "$MARIADB_DATABASE"' < /tmp/final.sql
 # sinkron storage terakhir (upload baru):
 sudo docker run --rm -v cemtrack_app_storage:/dst -v /var/www/CEMTrack/backend/storage:/src:ro alpine sh -c 'cp -a /src/. /dst/ && chown -R 33:33 /dst'
