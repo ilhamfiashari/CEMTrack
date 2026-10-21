@@ -1,4 +1,10 @@
 #!/bin/bash
+# LEGACY: untuk server lama (nginx/PHP-FPM langsung di host). Sejak cutover Docker (2026-10-21)
+# backend di-deploy lewat deploy/docker/deploy-backend.sh. Skrip ini hanya untuk rollback ke stack lama.
+if [ "${LEGACY:-0}" != "1" ]; then
+  echo "Skrip ini untuk stack LAMA. Pakai deploy/docker/deploy-backend.sh (atau LEGACY=1 untuk rollback)." >&2
+  exit 1
+fi
 set -e
 
 echo '==> Menarik perubahan terbaru dari GitHub...'

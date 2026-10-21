@@ -32,9 +32,11 @@ trap 'rm -rf "$STAGE"' EXIT
 cp "$APK" "$STAGE/cemtrack.apk"
 (cd "$STAGE" && shasum -a 256 cemtrack.apk > cemtrack.apk.sha256)
 
-echo "Mengirim APK ke $SERVER dan memasangnya (backend/deploy-apk-apply.sh harus sudah ada di server lewat git pull)..."
+echo "Mengirim APK ke $SERVER dan memasangnya ke volume storage container..."
+ssh $SSH_OPTS "$SERVER" "mkdir -p /opt/cemtrack-docker/bin"
+scp -q $SSH_OPTS ../backend/deploy-apk-apply.sh "$SERVER:/opt/cemtrack-docker/bin/deploy-apk-apply.sh"
 tar -czf - -C "$STAGE" cemtrack.apk cemtrack.apk.sha256 \
-  | ssh $SSH_OPTS "$SERVER" "sudo bash /var/www/CEMTrack/backend/deploy-apk-apply.sh"
+  | ssh $SSH_OPTS "$SERVER" "sudo bash /opt/cemtrack-docker/bin/deploy-apk-apply.sh"
 
 echo "Terunggah. Verifikasi:"
 curl -sI https://cemtrack.id/storage/downloads/cemtrack.apk | head -5

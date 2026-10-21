@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build Flutter web (release) lalu kirim & pasang ke VPS menggantikan
-# /var/www/CEMTrack/frontend/build/web. Jalankan dari folder frontend/ ini.
+# /opt/cemtrack-docker/frontend/build/web (dilayani container nginx). Jalankan dari folder frontend/ ini.
 #
 # Pakai:
 #   ./deploy-web.sh
@@ -33,8 +33,12 @@ echo "==> Mengirim build ke VPS dan memasangnya..."
 # ServerAlive* - kalau koneksi macet di tengah upload (pernah terjadi saat
 # jaringan lokal tidak stabil), SSH akan menyerah dalam ~30 detik alih-alih
 # menggantung tanpa batas waktu yang jelas.
+SSH_OPTS="-o ServerAliveInterval=10 -o ServerAliveCountMax=3"
+# Skrip pemasang selalu dikirim dari repo (tidak bergantung git pull di server).
+ssh $SSH_OPTS "$VPS_HOST" "mkdir -p /opt/cemtrack-docker/bin"
+scp -q $SSH_OPTS deploy-frontend-apply.sh "$VPS_HOST:/opt/cemtrack-docker/bin/deploy-frontend-apply.sh"
 COPYFILE_DISABLE=1 tar --exclude='.DS_Store' --exclude='._*' -czf - -C build/web . \
-  | ssh -o ServerAliveInterval=10 -o ServerAliveCountMax=3 "$VPS_HOST" "sudo bash /var/www/CEMTrack/frontend/deploy-frontend-apply.sh"
+  | ssh $SSH_OPTS "$VPS_HOST" "sudo bash /opt/cemtrack-docker/bin/deploy-frontend-apply.sh"
 
 echo "==> Verifikasi..."
 curl -sk -o /dev/null -w 'https://cemtrack.id/ -> %{http_code}\n' "https://cemtrack.id/"
