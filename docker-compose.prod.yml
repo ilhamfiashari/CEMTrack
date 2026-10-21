@@ -1,4 +1,4 @@
-# Produksi: 4 container (nginx, app, db, ai) + certbot (opsional, profile "tools").
+# Produksi: 4 container (nginx, app, db, ai). Sertifikat dikelola certbot di HOST (webroot /var/www/certbot).
 # Pakai:  cp deploy/docker/.env.example deploy/docker/.env  (isi nilainya)
 #         docker compose -f docker-compose.prod.yml --env-file deploy/docker/.env up -d --build
 services:
@@ -10,8 +10,9 @@ services:
       - ./deploy/docker/nginx/cemtrack.conf:/etc/nginx/conf.d/default.conf:ro,z
       - ./frontend/build/web:/var/www/frontend:ro,z   # ,z = label SELinux (server AlmaLinux enforcing)
       - app_storage:/var/www/html/storage:ro
-      - certbot_www:/var/www/certbot:ro
-      - letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro      # webroot ACME, dipakai certbot di host
+      - /etc/letsencrypt:/etc/letsencrypt:ro      # sertifikat host (diperpanjang certbot host)
+    security_opt: ["label=disable"]            # SELinux: izinkan baca /etc/letsencrypt host
     depends_on: [app]
     networks: [edge, internal]
 
@@ -62,13 +63,6 @@ services:
       AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN}
     networks: [internal]          # hanya bisa diakses container app
 
-  certbot:
-    image: certbot/certbot
-    profiles: [tools]
-    volumes:
-      - certbot_www:/var/www/certbot
-      - letsencrypt:/etc/letsencrypt
-
 networks:
   edge: {}
   internal:
@@ -77,5 +71,3 @@ networks:
 volumes:
   db_data:
   app_storage:
-  certbot_www:
-  letsencrypt:
