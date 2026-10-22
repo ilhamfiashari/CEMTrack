@@ -1,4 +1,4 @@
-FROM php:8.3-fpm
+FROM php:8.5.12-fpm
 
 LABEL author="Nurramware"
 LABEL website="nurramdanif.vercel.app"

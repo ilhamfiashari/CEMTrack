@@ -5,7 +5,7 @@ set -euo pipefail
 SERVER="${SERVER:-CEMTrack@103.250.11.63}"
 cd "$(dirname "$0")/../.."
 
-docker build --platform linux/amd64 -f backend/Dockerfile.prod -t cemtrack-app:prod backend
+docker build --pull --platform linux/amd64 -f backend/Dockerfile.prod -t cemtrack-app:prod backend
 docker build --platform linux/amd64 -t cemtrack-ai:prod ai-service
 
 for img in cemtrack-app:prod cemtrack-ai:prod; do

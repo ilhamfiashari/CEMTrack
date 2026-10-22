@@ -7,15 +7,19 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-in
 COPY . .
 RUN composer dump-autoload --no-dev --optimize --no-interaction
 
-FROM php:8.3-fpm
+# >= 8.5.12: memuat perbaikan php2shell (CVE-2026-109618/109619), rilis 2026-10-22.
+FROM php:8.5.12-fpm
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libonig-dev libxml2-dev libzip-dev libicu-dev libpng-dev libjpeg-dev libfreetype6-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install pdo_mysql mbstring xml intl zip gd opcache \
+    && docker-php-ext-install pdo_mysql mbstring xml intl zip gd \
     && rm -rf /var/lib/apt/lists/*
-# Image resmi php sudah dikompilasi dengan argon2 (PASSWORD_ARGON2ID).
+# Image resmi php sudah dikompilasi dengan argon2 (PASSWORD_ARGON2ID); sejak PHP 8.5 opcache selalu ikut terkompilasi.
 RUN { echo 'opcache.enable=1'; echo 'opcache.validate_timestamps=0'; echo 'opcache.memory_consumption=128'; } \
     > /usr/local/etc/php/conf.d/opcache.ini
+# Pengerasan tambahan (mitigasi yang disarankan untuk php2shell; tidak dipakai Laravel).
+RUN { echo 'fatal_error_backtraces=Off'; echo 'session.upload_progress.enabled=Off'; } \
+    > /usr/local/etc/php/conf.d/hardening.ini
 
 WORKDIR /var/www/html
 COPY --from=vendor /app ./
