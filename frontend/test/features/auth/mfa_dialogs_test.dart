@@ -221,14 +221,14 @@ void main() {
     expect(find.textContaining('il**@example.com'), findsOneWidget);
 
     // Kode kurang dari 6 digit tidak dikirim.
-    await tester.enterText(find.byType(TextField), '12');
+    await _enterCode(tester, '12');
     await tester.tap(find.text('Verifikasi'));
     await tester.pump();
     expect(find.text('Masukkan 6 digit kode verifikasi.'), findsOneWidget);
     expect(fake.calls.containsKey('/mfa/email/verify'), isFalse);
 
-    await tester.enterText(find.byType(TextField), '654321');
-    await tester.tap(find.text('Verifikasi'));
+    // Digit ke-6 otomatis memverifikasi (tanpa menekan tombol).
+    await _enterCode(tester, '654321');
     await tester.pumpAndSettle();
 
     expect(fake.calls['/mfa/email/verify'],
@@ -408,9 +408,17 @@ void main() {
     expect(result, {'belum': 'selesai'});
 
     // Jalur normal (kode benar) tetap bekerja setelah back ditekan.
-    await tester.enterText(find.byType(TextField), '111222');
-    await tester.tap(find.text('Verifikasi'));
+    // Digit ke-6 otomatis memverifikasi (tanpa menekan tombol).
+    await _enterCode(tester, '111222');
     await tester.pumpAndSettle();
     expect(result?['access_token'], 'tok');
   });
+}
+
+/// Dialog verifikasi login memakai satu kotak per digit; ketik tiap digit ke
+/// kotaknya sendiri (satu `enterText` ke semua kotak ambigu: banyak TextField).
+Future<void> _enterCode(WidgetTester tester, String code) async {
+  for (var i = 0; i < code.length; i++) {
+    await tester.enterText(find.byType(TextField).at(i), code[i]);
+  }
 }
