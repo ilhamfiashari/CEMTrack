@@ -1,10 +1,77 @@
+# Aturan: update patch/minor dikelompokkan jadi SATU PR per ekosistem, lompatan mayor dan rilis
+# pra-stabil tidak diusulkan (ditinjau manual), dan paket yang terikat ke model AI hanya naik patch.
+# Update KEAMANAN tetap dikelola Dependabot security updates (aktifkan di Settings > Code security).
 version: 2
+
 updates:
-  - { package-ecosystem: composer, directory: /backend, schedule: { interval: weekly } }
-  - { package-ecosystem: npm, directory: /backend, schedule: { interval: weekly } }
-  - { package-ecosystem: pub, directory: /frontend, schedule: { interval: weekly } }
-  - { package-ecosystem: pip, directory: /ai-service, schedule: { interval: weekly } }
-  # Menjaga base image php:8.5.x-fpm tetap tertambal (tag dikunci di Dockerfile.prod).
-  - { package-ecosystem: docker, directory: /backend, schedule: { interval: daily } }
-  - { package-ecosystem: docker, directory: /ai-service, schedule: { interval: weekly } }
-  - { package-ecosystem: github-actions, directory: /, schedule: { interval: weekly } }
+  - package-ecosystem: composer
+    directory: /backend
+    schedule: { interval: weekly, day: monday, timezone: Asia/Jakarta }
+    open-pull-requests-limit: 3
+    groups:
+      php-deps:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: npm
+    directory: /backend
+    schedule: { interval: weekly, day: monday, timezone: Asia/Jakarta }
+    open-pull-requests-limit: 2
+    groups:
+      npm-deps:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: pub
+    directory: /frontend
+    schedule: { interval: weekly, day: monday, timezone: Asia/Jakarta }
+    open-pull-requests-limit: 3
+    groups:
+      flutter-deps:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  # Bobot model (models/cemtrack_models.npz) diekspor untuk versi runtime tertentu: HANYA patch.
+  # Naik minor/mayor harus lewat uji prediksi sungguhan, bukan sekadar tes lulus.
+  - package-ecosystem: pip
+    directory: /ai-service
+    schedule: { interval: weekly, day: monday, timezone: Asia/Jakarta }
+    open-pull-requests-limit: 2
+    groups:
+      ai-patches:
+        update-types: [patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  # Base image PHP dikunci ke patch (php:8.5.12-fpm): hanya patch 8.5.x, TIDAK 8.6 RC / 9.
+  # Harian supaya rilis keamanan PHP cepat terlihat.
+  - package-ecosystem: docker
+    directory: /backend
+    schedule: { interval: daily, timezone: Asia/Jakarta }
+    open-pull-requests-limit: 2
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  - package-ecosystem: docker
+    directory: /ai-service
+    schedule: { interval: weekly, day: monday, timezone: Asia/Jakarta }
+    open-pull-requests-limit: 1
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday, timezone: Asia/Jakarta }
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        update-types: [minor, patch]
