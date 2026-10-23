@@ -1,0 +1,10 @@
+[Unit]
+Description=Pangkas token Sanctum kedaluwarsa tiap hari
+
+[Timer]
+OnCalendar=*-*-* 20:30:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

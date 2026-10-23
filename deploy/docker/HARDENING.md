@@ -20,6 +20,14 @@ Ringkasan keadaan produksi setelah perbaikan F1-F5 (laporan: `security/`, tidak 
 - `db`: `cap_drop: ALL` + lima capability minimal entrypoint MariaDB, `no-new-privileges`, `MARIADB_ROOT_HOST=localhost`
   (hanya `root@localhost`; akun aplikasi `chem_track@%` hanya terjangkau dari jaringan `internal`).
 
+## PHP, log, dan token (audit F6, F8, F9)
+- `deploy/docker/php/production.ini` (dipasang ke `conf.d/zz-production.ini`): `display_errors=Off`, `expose_php=Off`,
+  `log_errors=On`. Image php tidak membawa php.ini, jadi tanpa berkas ini bawaan mesin yang berlaku.
+- `LOG_LEVEL=warning` di `/opt/cemtrack-docker/backend/.env` (bukan debug).
+- Token Sanctum: kedaluwarsa mutlak 30 hari ditegakkan saat autentikasi, tetapi kolom `expires_at` kosong sehingga
+  `sanctum:prune-expired` tidak menyentuhnya. `cemtrack-prune-tokens.timer` (harian) menghapus token berumur > 31 hari.
+- Berkas unggahan di volume storage tidak boleh berbit eksekusi (`find ... -type f -perm /111 -exec chmod a-x`).
+
 ## Sertifikat TLS
 Kunci privat asli (`/etc/letsencrypt`) hanya terbaca root, sedangkan nginx kini non-root. Deploy-hook certbot
 `/etc/letsencrypt/renewal-hooks/deploy/00-sync-certs-for-docker.sh` (sumber: `deploy/server/sync-certs-for-docker.sh`)

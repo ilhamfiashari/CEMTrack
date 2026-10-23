@@ -1,0 +1,8 @@
+[Unit]
+Description=Pangkas token Sanctum yang sudah kedaluwarsa
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/cemtrack-docker/ci/prune-tokens.sh

@@ -41,6 +41,7 @@ services:
       HASH_DRIVER: argon2id
     volumes:
       - app_storage:/var/www/html/storage
+      - ./deploy/docker/php/production.ini:/usr/local/etc/php/conf.d/zz-production.ini:ro
     read_only: true
     tmpfs:
       - /tmp
