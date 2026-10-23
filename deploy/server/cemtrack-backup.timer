@@ -1,0 +1,12 @@
+[Unit]
+Description=Jalankan cadangan database CEMTrack tiap hari
+
+[Timer]
+# Server memakai UTC: 19:30 UTC = 02:30 WIB (jam paling sepi).
+OnCalendar=*-*-* 19:30:00
+# Kalau server mati saat jadwalnya, jalankan begitu menyala lagi.
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target
