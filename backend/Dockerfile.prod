@@ -8,7 +8,7 @@ COPY . .
 RUN composer dump-autoload --no-dev --optimize --no-interaction
 
 # >= 8.5.12: memuat perbaikan php2shell (CVE-2026-109618/109619), rilis 2026-10-22.
-FROM php:8.5.12-fpm
+FROM php:8.6.0RC2-fpm
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libonig-dev libxml2-dev libzip-dev libicu-dev libpng-dev libjpeg-dev libfreetype6-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
