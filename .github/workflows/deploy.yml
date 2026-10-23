@@ -85,6 +85,10 @@ jobs:
           install -d -m 700 ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          if ! grep -q 'ssh-ed25519' ~/.ssh/known_hosts; then
+            echo "DEPLOY_KNOWN_HOSTS tidak berisi kunci ssh-ed25519 (isi secret salah/kosong)" >&2; exit 1
+          fi
+          echo "Fingerprint host terdaftar:"; ssh-keygen -lf ~/.ssh/known_hosts
           cat > ~/.ssh/config <<CONF
           Host cemtrack
             HostName $DEPLOY_HOST
@@ -142,6 +146,10 @@ jobs:
           install -d -m 700 ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          if ! grep -q 'ssh-ed25519' ~/.ssh/known_hosts; then
+            echo "DEPLOY_KNOWN_HOSTS tidak berisi kunci ssh-ed25519 (isi secret salah/kosong)" >&2; exit 1
+          fi
+          echo "Fingerprint host terdaftar:"; ssh-keygen -lf ~/.ssh/known_hosts
           cat > ~/.ssh/config <<CONF
           Host cemtrack
             HostName $DEPLOY_HOST
