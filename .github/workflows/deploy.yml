@@ -1,0 +1,143 @@
+name: Deploy production
+
+# Hanya manual. Butuh: CI lulus + persetujuan environment "production" (atur Required reviewers di GitHub).
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Apa yang dideploy
+        type: choice
+        options: [backend, web, all]
+        default: backend
+      with_ai:
+        description: Ikut deploy ai-service (hanya untuk backend/all)
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  backend:
+    needs: ci
+    if: inputs.target == 'backend' || inputs.target == 'all'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      WITH_AI: ${{ inputs.with_ai }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image app (native amd64)
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          file: backend/Dockerfile.prod
+          platforms: linux/amd64
+          pull: true
+          load: true
+          tags: cemtrack-app:prod
+          cache-from: type=gha,scope=app
+          cache-to: type=gha,scope=app,mode=max
+      - name: Build image ai
+        if: inputs.with_ai
+        uses: docker/build-push-action@v6
+        with:
+          context: ai-service
+          platforms: linux/amd64
+          pull: true
+          load: true
+          tags: cemtrack-ai:prod
+          cache-from: type=gha,scope=ai
+          cache-to: type=gha,scope=ai,mode=max
+      - name: Siapkan SSH
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<CONF
+          Host cemtrack
+            HostName $DEPLOY_HOST
+            User $DEPLOY_USER
+            IdentityFile ~/.ssh/deploy
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            ServerAliveInterval 15
+            ServerAliveCountMax 4
+          CONF
+      - name: Simpan image lama sebagai :previous
+        run: ssh cemtrack tag-previous
+      - name: Kirim image
+        run: |
+          images="cemtrack-app:prod"
+          if [ "$WITH_AI" = "true" ]; then images="$images cemtrack-ai:prod"; fi
+          for img in $images; do
+            echo "==> $img"
+            docker save "$img" | gzip | ssh cemtrack load-image
+          done
+      - name: Rilis (migrate + uji + rollback otomatis)
+        run: ssh cemtrack release-backend
+      - name: Uji dari luar
+        run: |
+          curl -fsS -o /dev/null -w 'home: %{http_code}\n' https://cemtrack.id/
+          test "$(curl -s -o /dev/null -w '%{http_code}' https://cemtrack.id/api/user)" = 401
+
+  web:
+    needs: [ci, backend]
+    # backend boleh dilewati (target=web), tapi kalau dijalankan dan gagal, web tidak ikut.
+    if: ${{ !cancelled() && !failure() && (inputs.target == 'web' || inputs.target == 'all') }}
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      WITH_AI: ${{ inputs.with_ai }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.41.7"
+          channel: stable
+          cache: true
+      - name: Build web
+        working-directory: frontend
+        run: |
+          flutter pub get
+          flutter build web --release
+      - name: Siapkan SSH
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<CONF
+          Host cemtrack
+            HostName $DEPLOY_HOST
+            User $DEPLOY_USER
+            IdentityFile ~/.ssh/deploy
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            ServerAliveInterval 15
+            ServerAliveCountMax 4
+          CONF
+      - name: Pasang build web
+        working-directory: frontend
+        run: tar -czf - -C build/web . | ssh cemtrack apply-frontend
+      - name: Uji dari luar
+        run: |
+          curl -fsS -o /dev/null -w 'home: %{http_code}\n' https://cemtrack.id/
+          curl -fsS https://cemtrack.id/version.json
