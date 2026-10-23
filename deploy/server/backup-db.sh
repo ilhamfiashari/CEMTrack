@@ -4,6 +4,13 @@
 # (yang lebih lama dihapus). Kalau cadangan baru tidak valid, tidak ada yang dihapus.
 set -uo pipefail
 umask 077
+
+# Kait pemantauan (opsional): isi HC_PING_URL di /etc/cemtrack-backup.env (mis. URL ping healthchecks.io).
+# Berhasil -> ping URL; gagal -> ping URL/fail. Tanpa berkas itu skrip berjalan seperti biasa.
+[ -f /etc/cemtrack-backup.env ] && . /etc/cemtrack-backup.env
+ping_hc() { [ -n "${HC_PING_URL:-}" ] || return 0
+  if [ "$1" -eq 0 ]; then curl -fsS -m 10 -o /dev/null "$HC_PING_URL" || true; else curl -fsS -m 10 -o /dev/null "$HC_PING_URL/fail" || true; fi; }
+trap 'ping_hc $?' EXIT
 cd /opt/cemtrack-docker || { echo "GAGAL: /opt/cemtrack-docker tidak ada"; exit 1; }
 F="/root/backup_container_$(date +%Y%m%d_%H%M).sql"
 

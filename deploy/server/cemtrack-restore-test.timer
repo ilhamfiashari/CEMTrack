@@ -1,0 +1,11 @@
+[Unit]
+Description=Ulangi uji pemulihan cadangan tiap bulan
+
+[Timer]
+# Tanggal 1 pukul 20:00 UTC (03:00 WIB). Gagal -> unit berstatus failed (terlihat di `systemctl --failed`).
+OnCalendar=*-*-01 20:00:00
+Persistent=true
+RandomizedDelaySec=600
+
+[Install]
+WantedBy=timers.target
