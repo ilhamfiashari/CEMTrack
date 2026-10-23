@@ -16,7 +16,7 @@ Jalan di tiap push ke `main`, tiap pull request, dan sebelum deploy:
 
 ## Deploy (CD) - `.github/workflows/deploy.yml`, MANUAL
 Actions -> "Deploy production" -> Run workflow -> pilih `backend`, `web`, atau `all` (+ `with_ai`).
-Urutan: CI lulus -> **persetujuan reviewer (environment `production`)** -> build native amd64 di GitHub
+Urutan: konfirmasi `DEPLOY` + branch `main` -> CI lulus -> build native amd64 di GitHub
 (tanpa emulasi, jauh lebih cepat dari Mac) -> kirim ke server -> migrate -> uji -> **rollback otomatis** bila uji gagal.
 APK TIDAK di-deploy dari CI: keystore rilis tetap di Mac (`frontend/scripts/publish_apk.sh`).
 
@@ -52,7 +52,7 @@ ssh -i ~/.ssh/cemtrack_ci -o IdentitiesOnly=yes CEMTrack@103.250.11.63 tag-previ
 ```
 
 **3. Secret & environment di GitHub** (Settings):
-- Environment `production`: aktifkan **Required reviewers** (kamu sendiri) - ini pengaman utama.
+- Environment `production`: batasi **Deployment branches and tags** ke `main` (rahasia hanya terbaca dari main). Kalau paket GitHub mendukung, aktifkan juga **Required reviewers**. Di paket Free (repo privat) opsi itu tidak ada, jadi workflow meminta konfirmasi ketik `DEPLOY` dan menolak branch selain `main`.
 - Secrets pada environment itu: `DEPLOY_HOST` (103.250.11.63), `DEPLOY_USER` (CEMTrack),
   `DEPLOY_SSH_KEY` (isi `~/.ssh/cemtrack_ci`), `DEPLOY_KNOWN_HOSTS` (hasil
   `ssh-keygen -F 103.250.11.63 -f ~/.ssh/known_hosts`, atau `ssh-keyscan -t ed25519 103.250.11.63` lalu cocokkan

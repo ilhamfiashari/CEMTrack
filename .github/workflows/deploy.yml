@@ -1,6 +1,8 @@
 name: Deploy production
 
-# Hanya manual. Butuh: CI lulus + persetujuan environment "production" (atur Required reviewers di GitHub).
+# Hanya manual, hanya dari branch main. Butuh: konfirmasi ketik DEPLOY + CI lulus.
+# Rahasia hanya terbaca dari main (environment "production" dibatasi ke branch main).
+# Catatan: paket Free tidak punya Required reviewers; kalau paket naik, aktifkan di environment production.
 on:
   workflow_dispatch:
     inputs:
@@ -13,6 +15,10 @@ on:
         description: Ikut deploy ai-service (hanya untuk backend/all)
         type: boolean
         default: false
+      confirm:
+        description: 'Ketik DEPLOY (huruf besar) untuk melanjutkan'
+        type: string
+        required: true
 
 concurrency:
   group: deploy-production
@@ -22,7 +28,19 @@ permissions:
   contents: read
 
 jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Periksa konfirmasi dan branch
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$CONFIRM" != "DEPLOY" ]; then echo "Konfirmasi salah: ketik DEPLOY" >&2; exit 1; fi
+          if [ "$REF" != "refs/heads/main" ]; then echo "Deploy hanya dari branch main (sekarang: $REF)" >&2; exit 1; fi
+
   ci:
+    needs: guard
     uses: ./.github/workflows/ci.yml
 
   backend:
