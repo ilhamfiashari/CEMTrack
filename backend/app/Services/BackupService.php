@@ -219,35 +219,36 @@ class BackupService
         // BUKAN argumen CLI - argumen proses bisa dibaca user lain lewat
         // `ps aux` di server yang sama.
         $defaultsFile = $tmpDir.'/.my.cnf';
-        file_put_contents($defaultsFile, sprintf(
-            "[client]\nuser=%s\npassword=%s\nhost=%s\nport=%s\n",
-            $config['username'] ?? '',
-            $config['password'] ?? '',
-            $config['host'] ?? '127.0.0.1',
-            $config['port'] ?? 3306,
-        ));
-        chmod($defaultsFile, 0600);
+        $this->writeClientDefaults($defaultsFile, $config);
 
         $dest = $tmpDir.'/dump.sql';
-        $process = new Process([
+        $arguments = [
             'mysqldump',
             '--defaults-extra-file='.$defaultsFile,
             '--single-transaction',
             '--no-tablespaces',
             '--routines',
-            // Tanpa ini, dump berisi `SET @@GLOBAL.GTID_PURGED=...` yang gagal
-            // dijalankan ulang di server yang sama (GTID itu sudah tereksekusi) -
-            // dump ini untuk restore logis, bukan setup replication.
-            '--set-gtid-purged=OFF',
-            // data_backups SENGAJA tidak ikut di-dump/di-restore: tabel ini
-            // mencatat riwayat backup (termasuk baris "auto_before_restore"
-            // yang baru ditulis detik sebelum restore ini jalan). Kalau ikut
-            // ditimpa, restore akan menghapus jejak dirinya sendiri dari
-            // "Riwayat Backup" - admin jadi tidak bisa lagi menemukan backup
-            // pengaman itu lewat UI persis saat paling butuh.
-            '--ignore-table='.$config['database'].'.data_backups',
-            $config['database'],
-        ]);
+        ];
+
+        // Tanpa ini, dump MySQL berisi `SET @@GLOBAL.GTID_PURGED=...` yang gagal
+        // dijalankan ulang di server yang sama (GTID itu sudah tereksekusi) -
+        // dump ini untuk restore logis, bukan setup replication. Opsi ini HANYA
+        // dikenal klien MySQL: klien MariaDB (mariadb-dump/mysqldump di image
+        // produksi) menolaknya dengan "unknown variable" sehingga backup gagal.
+        if (! $this->dumpClientIsMariaDb()) {
+            $arguments[] = '--set-gtid-purged=OFF';
+        }
+
+        // data_backups SENGAJA tidak ikut di-dump/di-restore: tabel ini
+        // mencatat riwayat backup (termasuk baris "auto_before_restore"
+        // yang baru ditulis detik sebelum restore ini jalan). Kalau ikut
+        // ditimpa, restore akan menghapus jejak dirinya sendiri dari
+        // "Riwayat Backup" - admin jadi tidak bisa lagi menemukan backup
+        // pengaman itu lewat UI persis saat paling butuh.
+        $arguments[] = '--ignore-table='.$config['database'].'.data_backups';
+        $arguments[] = $config['database'];
+
+        $process = new Process($arguments);
         $process->setTimeout(280);
         $process->run(function ($type, $buffer) use ($dest) {
             if ($type === Process::OUT) {
@@ -260,6 +261,52 @@ class BackupService
         }
 
         return $dest;
+    }
+
+    /**
+     * Tulis file opsi klien (izin 600) berisi kredensial untuk mysqldump/mysql.
+     *
+     * Klien MariaDB 11.4+ MEWAJIBKAN TLS secara bawaan; database di jaringan
+     * Docker internal tidak menyediakan TLS, sehingga koneksi gagal dengan
+     * "SSL is required, but the server does not support it". `skip-ssl` hanya
+     * dipasang untuk klien MariaDB (opsinya tidak sama di klien MySQL); koneksi
+     * aplikasi sendiri (PDO) ke database yang sama juga tanpa TLS.
+     */
+    private function writeClientDefaults(string $path, array $config): void
+    {
+        $contents = sprintf(
+            "[client]\nuser=%s\npassword=%s\nhost=%s\nport=%s\n",
+            $config['username'] ?? '',
+            $config['password'] ?? '',
+            $config['host'] ?? '127.0.0.1',
+            $config['port'] ?? 3306,
+        );
+
+        if ($this->dumpClientIsMariaDb()) {
+            $contents .= "skip-ssl\n";
+        }
+
+        file_put_contents($path, $contents);
+        chmod($path, 0600);
+    }
+
+    /**
+     * True bila `mysqldump` yang terpasang adalah klien MariaDB (keluaran
+     * `--version` memuat "MariaDB"). Dicache per proses; gagal mendeteksi =
+     * dianggap MySQL (perilaku lama).
+     */
+    protected function dumpClientIsMariaDb(): bool
+    {
+        static $isMariaDb = null;
+
+        if ($isMariaDb === null) {
+            $process = new Process(['mysqldump', '--version']);
+            $process->setTimeout(10);
+            $process->run();
+            $isMariaDb = $process->isSuccessful() && stripos($process->getOutput(), 'mariadb') !== false;
+        }
+
+        return $isMariaDb;
     }
 
     private function dumpPostgres(array $config, string $tmpDir): string
@@ -327,14 +374,7 @@ class BackupService
 
         if ($driver === 'mysql') {
             $defaultsFile = $extractedDir.'/.my.cnf';
-            file_put_contents($defaultsFile, sprintf(
-                "[client]\nuser=%s\npassword=%s\nhost=%s\nport=%s\n",
-                $config['username'] ?? '',
-                $config['password'] ?? '',
-                $config['host'] ?? '127.0.0.1',
-                $config['port'] ?? 3306,
-            ));
-            chmod($defaultsFile, 0600);
+            $this->writeClientDefaults($defaultsFile, $config);
 
             $process = new Process([
                 'mysql',

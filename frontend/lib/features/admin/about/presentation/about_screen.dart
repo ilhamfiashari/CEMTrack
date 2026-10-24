@@ -22,7 +22,7 @@ class _AboutScreenState extends State<AboutScreen> {
   final TextEditingController _nameController =
       TextEditingController(text: 'CEMTrack');
   final TextEditingController _versionController =
-      TextEditingController(text: '1.4.2');
+      TextEditingController(text: '1.4.3');
   final TextEditingController _descController = TextEditingController(
       text:
           'CEMTrack adalah platform AI untuk prediksi dan analisis emisi gas rumah kaca berbasis LSTM, N-BEATS & XAI.');
