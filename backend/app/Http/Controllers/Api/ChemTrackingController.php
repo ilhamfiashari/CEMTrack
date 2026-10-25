@@ -1305,7 +1305,9 @@ class ChemTrackingController extends Controller
      */
     private function percentChange($current, $previous)
     {
-        if ($previous == 0) {
+        // Pembanding di bawah 0,005 tampil sebagai 0,00, jadi dianggap "belum ada
+        // pembanding" (hindari persentase absurd dari pembanding nyaris-nol).
+        if (abs((float) $previous) < 0.005) {
             return $current > 0 ? 100.0 : 0.0;
         }
 

@@ -1156,7 +1156,11 @@ class AdminController extends Controller
             return round($current - $previous, 2);
         }
 
-        if ($previous == 0) {
+        // Pembanding di bawah 0,005 tampil sebagai 0,00 di layar, jadi dianggap
+        // "belum ada pembanding". Tanpa batas ini pembanding nyaris-nol (mis. satu
+        // perjalanan sangat kecil minggu lalu) menghasilkan persentase absurd
+        // seperti +390.859.226%.
+        if (abs((float) $previous) < 0.005) {
             return $current > 0 ? 100.0 : 0.0;
         }
 
