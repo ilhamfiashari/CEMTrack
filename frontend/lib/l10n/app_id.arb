@@ -1537,5 +1537,99 @@
   "adminBackupRestoreSuccess": "Data berhasil dipulihkan.",
   "adminBackupRestoreFailed": "Gagal memulihkan data. Coba lagi.",
   "adminBackupRestoreWrongCode": "Kode konfirmasi tidak cocok.",
-  "adminBackupEmpty": "Belum ada backup yang dibuat."
+  "adminBackupEmpty": "Belum ada backup yang dibuat.",
+  "maintenanceBadge": "Pembaruan Sistem Berlangsung",
+  "maintenanceTitleLine1": "Sedang",
+  "maintenanceTitleLine2": "Maintenance",
+  "maintenanceIntro": "Kami sedang melakukan pemeliharaan sistem untuk meningkatkan performa dan kenyamanan penggunaan CEMTrack.",
+  "maintenanceFeatureServerTitle": "Optimalisasi server",
+  "maintenanceFeatureServerDesc": "Meningkatkan kecepatan dan stabilitas sistem.",
+  "maintenanceFeatureSecurityTitle": "Peningkatan keamanan",
+  "maintenanceFeatureSecurityDesc": "Perlindungan data yang lebih baik.",
+  "maintenanceFeatureFixesTitle": "Perbaikan bug minor",
+  "maintenanceFeatureFixesDesc": "Pengalaman penggunaan yang lebih lancar.",
+  "maintenanceEstimateLabel": "Estimasi selesai",
+  "maintenanceRemainingHM": "{hours} jam {minutes} menit lagi",
+  "@maintenanceRemainingHM": {
+    "placeholders": { "hours": { "type": "int" }, "minutes": { "type": "int" } }
+  },
+  "maintenanceRemainingM": "{minutes} menit lagi",
+  "@maintenanceRemainingM": {
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+  "maintenanceRemainingSoon": "Kurang dari 1 menit lagi",
+  "maintenanceRemainingUnknown": "Segera kembali",
+  "maintenanceStartedAt": "Mulai",
+  "maintenanceEndsAt": "Perkiraan selesai",
+  "maintenanceTeamNote": "Catatan dari tim",
+  "maintenanceRetry": "Coba Lagi",
+  "maintenanceChecking": "Memeriksa...",
+  "maintenanceAdminLogin": "Masuk sebagai Admin",
+  "maintenanceThanks": "Terima kasih atas kesabaran Anda.",
+  "maintenanceStatusServer": "Server",
+  "maintenanceServerOnline": "Terhubung",
+  "maintenanceServerOffline": "Tidak terjangkau",
+  "maintenanceStatusAutoCheck": "Pemeriksaan otomatis",
+  "maintenanceEveryFifteenSeconds": "Tiap 15 detik",
+  "maintenanceStatusLastChecked": "Terakhir diperiksa",
+  "maintenanceLoginNotice": "Mode maintenance sedang aktif. Hanya admin yang dapat masuk.",
+  "adminMaintenanceMenuTitle": "Mode Maintenance",
+  "adminMaintenanceMenuDesc": "Tutup aplikasi sementara untuk pengguna biasa, atur jadwal dan pesan",
+  "adminMaintenanceTitle": "Mode Maintenance",
+  "adminMaintenanceSubtitle": "Atur penutupan sementara aplikasi untuk pengguna biasa. Admin tetap dapat mengakses selama maintenance.",
+  "adminMaintenanceStateOff": "Nonaktif",
+  "adminMaintenanceStateScheduled": "Terjadwal",
+  "adminMaintenanceStateActive": "Sedang berlangsung",
+  "adminMaintenanceStateOffDesc": "Aplikasi berjalan normal untuk semua pengguna.",
+  "adminMaintenanceStateScheduledDesc": "Dimulai {time}",
+  "@adminMaintenanceStateScheduledDesc": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "adminMaintenanceStateActiveDesc": "Berakhir {time}",
+  "@adminMaintenanceStateActiveDesc": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "adminMaintenanceSectionSchedule": "Jadwal",
+  "adminMaintenanceStartNow": "Mulai sekarang",
+  "adminMaintenanceStartLater": "Jadwalkan waktu mulai",
+  "adminMaintenanceStartAt": "Waktu mulai",
+  "adminMaintenanceEndAt": "Perkiraan selesai",
+  "adminMaintenanceQuickDuration": "Durasi cepat",
+  "adminMaintenanceDurationMinutes": "{count} menit",
+  "@adminMaintenanceDurationMinutes": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "adminMaintenanceDurationHours": "{count} jam",
+  "@adminMaintenanceDurationHours": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "adminMaintenancePickDate": "Pilih tanggal",
+  "adminMaintenancePickTime": "Pilih jam",
+  "adminMaintenanceMessageLabel": "Pesan untuk pengguna (opsional)",
+  "adminMaintenanceMessageHint": "Contoh: Peningkatan kapasitas server",
+  "adminMaintenanceBlockNote": "Selama aktif, pengguna biasa tidak dapat masuk atau memakai aplikasi dan unduhan APK ditutup. Admin tetap dapat mengakses.",
+  "adminMaintenanceActivate": "Aktifkan Maintenance",
+  "adminMaintenanceSave": "Simpan Perubahan",
+  "adminMaintenanceEndNow": "Akhiri Sekarang",
+  "adminMaintenanceConfirmTitle": "Aktifkan maintenance?",
+  "adminMaintenanceConfirmBodyNow": "Pengguna biasa akan langsung tidak dapat memakai aplikasi sampai {time}.",
+  "@adminMaintenanceConfirmBodyNow": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "adminMaintenanceConfirmBodyLater": "Pengguna biasa tidak dapat memakai aplikasi mulai {start} sampai {end}.",
+  "@adminMaintenanceConfirmBodyLater": {
+    "placeholders": { "start": { "type": "String" }, "end": { "type": "String" } }
+  },
+  "adminMaintenanceConfirmAction": "Ya, Aktifkan",
+  "adminMaintenanceEndConfirmTitle": "Akhiri maintenance sekarang?",
+  "adminMaintenanceEndConfirmBody": "Aplikasi langsung dapat dipakai kembali oleh semua pengguna.",
+  "adminMaintenanceSaved": "Pengaturan maintenance disimpan.",
+  "adminMaintenanceEnded": "Maintenance diakhiri.",
+  "adminMaintenanceLoadError": "Gagal memuat status maintenance.",
+  "adminMaintenanceEndInPast": "Waktu selesai harus di masa depan dan setelah waktu mulai.",
+  "adminMaintenanceSuperadminOnly": "Hanya superadmin yang dapat mengubah pengaturan ini.",
+  "adminMaintenanceUpdatedBy": "Terakhir diubah oleh {name}",
+  "@adminMaintenanceUpdatedBy": {
+    "placeholders": { "name": { "type": "String" } }
+  }
 }

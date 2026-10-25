@@ -1,3 +1,4 @@
+import 'package:smart_emission_tracker/core/maintenance/maintenance_controller.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -40,6 +41,15 @@ void main() async {
   final authSession = AuthSession();
   await authSession.hydrate();
   sl.registerSingleton<AuthSession>(authSession);
+
+  // Status maintenance dibaca SEBELUM runApp() supaya frame pertama pun sudah
+  // dijaga (pengguna biasa tidak sempat melihat login/beranda saat server
+  // sedang maintenance). Didaftarkan dulu agar 503 dari verifyWithServer()
+  // di bawah juga tertangkap.
+  final maintenance = MaintenanceController();
+  sl.registerSingleton<MaintenanceController>(maintenance);
+  final maintenanceFuture =
+      maintenance.refresh().timeout(const Duration(seconds: 3), onTimeout: () {});
 
   // Role dari perangkat cuma dugaan awal - konfirmasikan ke server supaya
   // role hasil sunting localStorage (di web) tidak bisa dipakai membuka
@@ -86,10 +96,28 @@ void main() async {
     themeModeFuture,
     localeFuture,
     verifyFuture,
+    maintenanceFuture,
   ]);
 
   sl.registerSingleton<ThemeCubit>(ThemeCubit(await themeModeFuture));
   sl.registerSingleton<LocaleCubit>(LocaleCubit(await localeFuture));
+
+  // Pratinjau lokal halaman maintenance tanpa backend yang mendukungnya:
+  //   flutter run -d chrome --web-port=5001 --dart-define=PREVIEW_MAINTENANCE=true
+  // Bawaannya false, jadi tidak berpengaruh di build produksi.
+  if (const bool.fromEnvironment('PREVIEW_MAINTENANCE')) {
+    final now = DateTime.now().toUtc();
+    maintenance.reportBlocked({
+      'maintenance': true,
+      'maintenance_status': {
+        'active': true,
+        'starts_at': now.subtract(const Duration(minutes: 20)).toIso8601String(),
+        'ends_at': now.add(const Duration(minutes: 40)).toIso8601String(),
+        'message': 'Peningkatan kapasitas server database.',
+        'server_time': now.toIso8601String(),
+      },
+    });
+  }
 
   runApp(const MyApp());
 }

@@ -34,6 +34,8 @@ import 'features/faq/presentation/bloc/question_bloc.dart';
 import 'features/home/home_screen.dart';
 import 'features/landing/landing_screen.dart';
 import 'core/security/google_redirect.dart';
+import 'core/maintenance/maintenance_controller.dart';
+import 'features/maintenance/presentation/maintenance_screen.dart';
 import 'features/not_found/not_found_screen.dart';
 import 'features/weekly_report/presentation/weekly_report_screen.dart';
 import 'imports.dart';
@@ -87,6 +89,7 @@ class Routes {
   static const inputVehicleData = '/input-vehicle-data';
   static const addVehicle = '/add-vehicle';
   static const userQuestions = '/user-question';
+  static const maintenance = '/maintenance';
 
   static const adminHome = '/admin/home';
   static const adminNotifications = '/admin/notifications';
@@ -118,6 +121,14 @@ const _publicRoutes = <String>{
 /// sudah login (mencegah layar login sempat tampil di atas sesi aktif).
 /// [Routes.splash] tidak masuk sini - layar itu memang pintu masuk yang
 /// mengarahkan ulang berdasarkan role.
+const _maintenanceOpenRoutes = <String>{
+  Routes.maintenance,
+  Routes.login,
+  Routes.forgotPassword,
+  Routes.inputOtp,
+  Routes.changePassword,
+};
+
 const _authOnlyRoutes = <String>{
   Routes.landing,
   Routes.login,
@@ -143,8 +154,30 @@ String? guardRedirect({
   required bool isAdmin,
   required String path,
   bool hasGoogleRedirectCode = false,
+  bool maintenanceActive = false,
 }) {
   final isAdminArea = path == Routes.adminHome || path.startsWith('/admin/');
+
+  // Mode maintenance: hanya admin yang melewati. Pengguna biasa yang sudah
+  // login hanya boleh melihat layar maintenance; pengunjung boleh ke layar
+  // itu dan ke pintu login (admin harus bisa masuk) serta pemulihan password.
+  // Server tetap yang menegakkan (503) - ini cuma mencegah UI yang percuma.
+  if (maintenanceActive && !isAdmin) {
+    if (hasGoogleRedirectCode &&
+        (path == Routes.splash || path == Routes.landing)) {
+      return Routes.login;
+    }
+    if (isLoggedIn) return path == Routes.maintenance ? null : Routes.maintenance;
+    return _maintenanceOpenRoutes.contains(path) ? null : Routes.maintenance;
+  }
+
+  // Layar maintenance tidak berarti apa-apa kalau maintenance sudah selesai
+  // (atau pemiliknya admin): lempar ke tempat semula. Inilah yang membuat
+  // halaman kembali normal OTOMATIS begitu status berubah.
+  if (path == Routes.maintenance) {
+    if (!isLoggedIn) return Routes.login;
+    return isAdmin ? Routes.adminHome : Routes.home;
+  }
 
   if (!isLoggedIn) {
     // Google mengembalikan browser ke '/login?google_redirect_code=...'.
@@ -192,6 +225,8 @@ String? _guard(BuildContext context, GoRouterState state) {
     isAdmin: session.isAdmin,
     path: state.uri.path,
     hasGoogleRedirectCode: pendingGoogleRedirectCode() != null,
+    maintenanceActive: sl.isRegistered<MaintenanceController>() &&
+        sl<MaintenanceController>().isActive,
   );
 }
 
@@ -204,7 +239,10 @@ final routes = GoRouter(
     // Dievaluasi ulang setiap kali status login berubah (login/logout/sesi
     // ditolak server), supaya halaman yang sedang terbuka ikut ditendang
     // saat itu juga - bukan menunggu navigasi berikutnya.
-    refreshListenable: sl<AuthSession>(),
+    refreshListenable: Listenable.merge([
+      sl<AuthSession>(),
+      if (sl.isRegistered<MaintenanceController>()) sl<MaintenanceController>(),
+    ]),
     redirect: _guard,
     routes: [
       GoRoute(
@@ -214,6 +252,12 @@ final routes = GoRouter(
             create: (context) => sl<SplashBloc>(),
             child: _themed(() => const SplashScreen()),
           );
+        },
+      ),
+      GoRoute(
+        path: Routes.maintenance,
+        builder: (context, state) {
+          return _themed(() => const MaintenanceScreen());
         },
       ),
       GoRoute(

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AboutController;
 use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AdminBugReportController;
 use App\Http\Controllers\Api\AdminBackupController;
+use App\Http\Controllers\Api\AdminMaintenanceController;
 use App\Http\Controllers\Api\AdminUploadSettingsController;
 use App\Http\Controllers\Api\AdminSecurityController;
 use App\Http\Controllers\Api\AdminVehicleController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Api\GeocodingController;
 use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PredictionController;
+use App\Http\Controllers\Api\MaintenanceController;
 use App\Http\Controllers\Api\MfaController;
 use App\Http\Controllers\Api\PasskeyController;
 use App\Http\Controllers\Api\QuestionController;
@@ -32,6 +34,16 @@ Route::get('/media/{directory}/{filename}', [MediaController::class, 'show'])
     ->whereIn('directory', ['users', 'vehicles', 'branding', 'bug-reports'])
     ->where('filename', '[A-Za-z0-9_-]+\.(?i:jpg|jpeg|png|webp)')
     ->middleware('throttle:300,1,media');
+
+// Status maintenance (publik, hanya-baca): dipoll layar maintenance. Isinya
+// minimal dan dibatasi per IP.
+Route::get('/maintenance/status', [MaintenanceController::class, 'status'])
+    ->middleware('throttle:120,1,maintenance-status');
+
+// Unduhan APK: nginx merutekan /storage/downloads/cemtrack.apk ke sini supaya
+// bisa diblokir saat maintenance (lihat MaintenanceController::apk()).
+Route::get('/downloads/cemtrack.apk', [MaintenanceController::class, 'apk'])
+    ->middleware('throttle:30,1,apk-download');
 
 // Publik di level middleware (tanpa auth:sanctum) supaya bisa dibuka lewat
 // navigasi browser langsung (tab baru dari tombol unduh), tapi TETAP
@@ -299,6 +311,15 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
         Route::prefix('upload-settings')->group(function () {
             Route::get('/', [AdminUploadSettingsController::class, 'index']);
             Route::patch('/{key}', [AdminUploadSettingsController::class, 'update']);
+        });
+
+        // Mode maintenance: baca untuk admin, ubah khusus superadmin.
+        Route::prefix('maintenance')->group(function () {
+            Route::get('/', [AdminMaintenanceController::class, 'show']);
+            Route::put('/', [AdminMaintenanceController::class, 'update'])
+                ->middleware(['superadmin', 'throttle:10,1,maintenance-write']);
+            Route::post('/end', [AdminMaintenanceController::class, 'end'])
+                ->middleware(['superadmin', 'throttle:10,1,maintenance-write']);
         });
 
         // "Backup Data" (Pengaturan > Data Aplikasi) - seluruh isi backup

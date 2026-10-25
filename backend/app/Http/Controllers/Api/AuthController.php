@@ -585,6 +585,14 @@ class AuthController extends Controller
      */
     public function completeLogin(User $user, Request $request, ?string $method = null)
     {
+        // Saat maintenance hanya admin yang boleh punya sesi. Dihentikan di sini,
+        // sebelum token dan catatan login dibuat, untuk SEMUA jalur login
+        // (password, Google, passkey, MFA).
+        if (\App\Models\MaintenanceSetting::isActive()
+            && ! in_array($user->role, ['admin', 'superadmin'], true)) {
+            return \App\Models\MaintenanceSetting::blockedResponse();
+        }
+
         $newToken = $user->createToken('auth_token');
         $token = $newToken->plainTextToken;
 

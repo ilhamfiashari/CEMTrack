@@ -13,6 +13,7 @@ import '../login/google_signin_button_stub.dart'
     if (dart.library.js_interop) '../login/google_signin_button_web.dart';
 import '../widgets/auth_language_button.dart';
 import '../widgets/cemtrack_brand.dart';
+import '../widgets/sky_ambience.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -115,6 +116,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             alignment: Alignment.centerRight,
           ),
         ),
+        Positioned.fill(child: SkyAmbience(isDark: isDark)),
         const Positioned.fill(child: _RegisterDesktopOverlay()),
         SafeArea(
           child: Padding(
@@ -171,6 +173,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
             fit: BoxFit.cover,
             alignment: const Alignment(.7, -.25),
           ),
+        ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 430,
+          child: SkyAmbience(isDark: isDark),
         ),
         Positioned(
           top: 0,

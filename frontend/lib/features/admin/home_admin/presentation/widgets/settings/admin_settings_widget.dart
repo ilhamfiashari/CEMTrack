@@ -2,6 +2,7 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 import 'package:smart_emission_tracker/core/settings/notification_prefs_cubit.dart';
 import 'package:smart_emission_tracker/features/admin/backups/presentation/admin_backup_screen.dart';
+import 'package:smart_emission_tracker/features/admin/maintenance/presentation/admin_maintenance_screen.dart';
 import 'package:smart_emission_tracker/features/admin/bug_reports/presentation/admin_bug_reports_screen.dart';
 import 'package:smart_emission_tracker/features/admin/upload_settings/presentation/admin_upload_settings_screen.dart';
 import 'package:smart_emission_tracker/core/settings/unit_prefs_cubit.dart';
@@ -53,6 +54,7 @@ class _AdminSettingsWidgetState extends State<AdminSettingsWidget> {
   bool _showBugReports = false;
   bool _showUploadSettings = false;
   bool _showBackups = false;
+  bool _showMaintenance = false;
 
   Future<void> _clearCache() async {
     setState(() => _isClearingCache = true);
@@ -102,6 +104,9 @@ class _AdminSettingsWidgetState extends State<AdminSettingsWidget> {
         showBackups: _showBackups,
         onBackupsTap: () => setState(() => _showBackups = true),
         onBackupsBack: () => setState(() => _showBackups = false),
+        showMaintenance: _showMaintenance,
+        onMaintenanceTap: () => setState(() => _showMaintenance = true),
+        onMaintenanceBack: () => setState(() => _showMaintenance = false),
       ),
     );
   }
@@ -123,6 +128,9 @@ class _SettingsBody extends StatelessWidget {
   final bool showBackups;
   final VoidCallback onBackupsTap;
   final VoidCallback onBackupsBack;
+  final bool showMaintenance;
+  final VoidCallback onMaintenanceTap;
+  final VoidCallback onMaintenanceBack;
 
   const _SettingsBody({
     required this.onBack,
@@ -140,6 +148,9 @@ class _SettingsBody extends StatelessWidget {
     required this.showBackups,
     required this.onBackupsTap,
     required this.onBackupsBack,
+    required this.showMaintenance,
+    required this.onMaintenanceTap,
+    required this.onMaintenanceBack,
   });
 
   @override
@@ -159,6 +170,9 @@ class _SettingsBody extends StatelessWidget {
     }
     if (showBackups) {
       return AdminBackupScreen(onBack: onBackupsBack);
+    }
+    if (showMaintenance) {
+      return AdminMaintenanceScreen(onBack: onMaintenanceBack);
     }
 
     return ColoredBox(
@@ -214,6 +228,7 @@ class _SettingsBody extends StatelessWidget {
                   onBugReportsTap: onBugReportsTap,
                   onUploadSettingsTap: onUploadSettingsTap,
                   onBackupsTap: onBackupsTap,
+                  onMaintenanceTap: onMaintenanceTap,
                 ),
               ),
               const SizedBox(height: 18),
@@ -579,6 +594,7 @@ class _DataSystemCard extends StatelessWidget {
   final VoidCallback onBugReportsTap;
   final VoidCallback onUploadSettingsTap;
   final VoidCallback onBackupsTap;
+  final VoidCallback onMaintenanceTap;
 
   const _DataSystemCard({
     required this.isClearingCache,
@@ -586,6 +602,7 @@ class _DataSystemCard extends StatelessWidget {
     required this.onBugReportsTap,
     required this.onUploadSettingsTap,
     required this.onBackupsTap,
+    required this.onMaintenanceTap,
   });
 
   @override
@@ -654,6 +671,22 @@ class _DataSystemCard extends StatelessWidget {
                   style: TextStyle(
                       fontWeight: FontWeight.bold, color: textColor)),
               subtitle: Text(l10n.adminBackupMenuDesc,
+                  style: styleTextGrey(fontSize: 15)),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 18),
+            ),
+          // Sama seperti backup: backend membatasi pengubahan maintenance ke
+          // superadmin, jadi menunya hanya muncul untuk mereka.
+          if (sl.isRegistered<AuthSession>() &&
+              sl<AuthSession>().role == 'superadmin')
+            ListTile(
+              key: const ValueKey('admin-maintenance-menu-tile'),
+              onTap: onMaintenanceTap,
+              leading: const ProfileItemLeading(
+                  icon: Icons.construction_rounded, color: colorWarning),
+              title: Text(l10n.adminMaintenanceMenuTitle,
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold, color: textColor)),
+              subtitle: Text(l10n.adminMaintenanceMenuDesc,
                   style: styleTextGrey(fontSize: 15)),
               trailing: const Icon(Icons.arrow_forward_ios, size: 18),
             ),

@@ -156,6 +156,8 @@ ssh CEMTrack@103.250.11.63 '
 
 Catatan: berkas di `storage/app/public` diabaikan git (`.gitignore` berisi `*`). Berkas baru di sana (mis. `branding/cemtrack-logo-email.png`) harus ditambahkan dengan `git add -f`.
 
+**Mode maintenance**: migrasi `2026_10_25_010000_create_maintenance_settings_table` (satu baris pengaturan). Ditegakkan di server oleh middleware `EnforceMaintenance` dan `AuthController::completeLogin`; dikontrol superadmin dari panel admin (Pengaturan > Data Aplikasi). Lihat `DOKUMENTASI_API.md` bagian "Mode maintenance".
+
 **Migrasi versi aplikasi**: `2026_09_20_130000_set_about_version_to_1_3_0`, `2026_10_18_030000_set_about_version_to_1_4_1`, `2026_10_22_010000_set_about_version_to_1_4_2`, dan `2026_10_24_010000_set_about_version_to_1_4_3` menambahkan baris `abouts` terbaru (menyalin nama dan deskripsi terbaru) tiap kali versi aplikasi naik, sama seperti yang dilakukan CMS admin saat menyimpan. Keduanya aman diulang dan tidak melakukan apa pun bila tabel kosong.
 
 ### Pengerasan server

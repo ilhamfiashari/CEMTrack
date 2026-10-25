@@ -1537,5 +1537,99 @@
   "adminBackupRestoreSuccess": "Data restored successfully.",
   "adminBackupRestoreFailed": "Failed to restore data. Please try again.",
   "adminBackupRestoreWrongCode": "Confirmation code does not match.",
-  "adminBackupEmpty": "No backups have been created yet."
+  "adminBackupEmpty": "No backups have been created yet.",
+  "maintenanceBadge": "System Update in Progress",
+  "maintenanceTitleLine1": "Under",
+  "maintenanceTitleLine2": "Maintenance",
+  "maintenanceIntro": "We are performing system maintenance to improve CEMTrack's performance and ease of use.",
+  "maintenanceFeatureServerTitle": "Server optimization",
+  "maintenanceFeatureServerDesc": "Improving system speed and stability.",
+  "maintenanceFeatureSecurityTitle": "Security improvements",
+  "maintenanceFeatureSecurityDesc": "Better protection for your data.",
+  "maintenanceFeatureFixesTitle": "Minor bug fixes",
+  "maintenanceFeatureFixesDesc": "A smoother experience.",
+  "maintenanceEstimateLabel": "Estimated completion",
+  "maintenanceRemainingHM": "{hours} h {minutes} min left",
+  "@maintenanceRemainingHM": {
+    "placeholders": { "hours": { "type": "int" }, "minutes": { "type": "int" } }
+  },
+  "maintenanceRemainingM": "{minutes} min left",
+  "@maintenanceRemainingM": {
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+  "maintenanceRemainingSoon": "Less than 1 minute left",
+  "maintenanceRemainingUnknown": "Back soon",
+  "maintenanceStartedAt": "Started",
+  "maintenanceEndsAt": "Expected end",
+  "maintenanceTeamNote": "Note from the team",
+  "maintenanceRetry": "Try Again",
+  "maintenanceChecking": "Checking...",
+  "maintenanceAdminLogin": "Sign in as Admin",
+  "maintenanceThanks": "Thank you for your patience.",
+  "maintenanceStatusServer": "Server",
+  "maintenanceServerOnline": "Connected",
+  "maintenanceServerOffline": "Unreachable",
+  "maintenanceStatusAutoCheck": "Automatic check",
+  "maintenanceEveryFifteenSeconds": "Every 15 seconds",
+  "maintenanceStatusLastChecked": "Last checked",
+  "maintenanceLoginNotice": "Maintenance mode is active. Only admins can sign in.",
+  "adminMaintenanceMenuTitle": "Maintenance Mode",
+  "adminMaintenanceMenuDesc": "Temporarily close the app for regular users, set schedule and message",
+  "adminMaintenanceTitle": "Maintenance Mode",
+  "adminMaintenanceSubtitle": "Control a temporary shutdown of the app for regular users. Admins keep access during maintenance.",
+  "adminMaintenanceStateOff": "Off",
+  "adminMaintenanceStateScheduled": "Scheduled",
+  "adminMaintenanceStateActive": "In progress",
+  "adminMaintenanceStateOffDesc": "The app is running normally for everyone.",
+  "adminMaintenanceStateScheduledDesc": "Starts {time}",
+  "@adminMaintenanceStateScheduledDesc": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "adminMaintenanceStateActiveDesc": "Ends {time}",
+  "@adminMaintenanceStateActiveDesc": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "adminMaintenanceSectionSchedule": "Schedule",
+  "adminMaintenanceStartNow": "Start now",
+  "adminMaintenanceStartLater": "Schedule a start time",
+  "adminMaintenanceStartAt": "Start time",
+  "adminMaintenanceEndAt": "Expected end",
+  "adminMaintenanceQuickDuration": "Quick duration",
+  "adminMaintenanceDurationMinutes": "{count} min",
+  "@adminMaintenanceDurationMinutes": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "adminMaintenanceDurationHours": "{count} h",
+  "@adminMaintenanceDurationHours": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "adminMaintenancePickDate": "Pick date",
+  "adminMaintenancePickTime": "Pick time",
+  "adminMaintenanceMessageLabel": "Message for users (optional)",
+  "adminMaintenanceMessageHint": "Example: Server capacity upgrade",
+  "adminMaintenanceBlockNote": "While active, regular users cannot sign in or use the app and APK downloads are closed. Admins keep access.",
+  "adminMaintenanceActivate": "Enable Maintenance",
+  "adminMaintenanceSave": "Save Changes",
+  "adminMaintenanceEndNow": "End Now",
+  "adminMaintenanceConfirmTitle": "Enable maintenance?",
+  "adminMaintenanceConfirmBodyNow": "Regular users will immediately lose access until {time}.",
+  "@adminMaintenanceConfirmBodyNow": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "adminMaintenanceConfirmBodyLater": "Regular users will lose access from {start} until {end}.",
+  "@adminMaintenanceConfirmBodyLater": {
+    "placeholders": { "start": { "type": "String" }, "end": { "type": "String" } }
+  },
+  "adminMaintenanceConfirmAction": "Yes, Enable",
+  "adminMaintenanceEndConfirmTitle": "End maintenance now?",
+  "adminMaintenanceEndConfirmBody": "The app becomes available to everyone again right away.",
+  "adminMaintenanceSaved": "Maintenance settings saved.",
+  "adminMaintenanceEnded": "Maintenance ended.",
+  "adminMaintenanceLoadError": "Failed to load maintenance status.",
+  "adminMaintenanceEndInPast": "The end time must be in the future and after the start time.",
+  "adminMaintenanceSuperadminOnly": "Only superadmins can change these settings.",
+  "adminMaintenanceUpdatedBy": "Last changed by {name}",
+  "@adminMaintenanceUpdatedBy": {
+    "placeholders": { "name": { "type": "String" } }
+  }
 }

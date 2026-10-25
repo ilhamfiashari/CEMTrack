@@ -39,6 +39,25 @@ void main() {
       }
     });
 
+    test('disembunyikan selama maintenance (unduhan juga ditutup server)', () {
+      expect(
+        shouldShowApkDownload(
+          isWeb: true,
+          platform: TargetPlatform.android,
+          maintenanceActive: true,
+        ),
+        isFalse,
+      );
+      expect(
+        shouldShowApkDownload(
+          isWeb: true,
+          platform: TargetPlatform.android,
+          maintenanceActive: false,
+        ),
+        isTrue,
+      );
+    });
+
     test('disembunyikan di iOS dan di aplikasi native', () {
       expect(
         shouldShowApkDownload(isWeb: true, platform: TargetPlatform.iOS),

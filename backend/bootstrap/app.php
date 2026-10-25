@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\EnforceMaintenance;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SuperAdminMiddleware;
 use Illuminate\Foundation\Application;
@@ -28,6 +29,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => AdminMiddleware::class,
             'superadmin' => SuperAdminMiddleware::class,
         ]);
+
+        // Mode maintenance: tolak API untuk non-admin (lihat kelasnya).
+        $middleware->api(prepend: [EnforceMaintenance::class]);
 
         // Header keamanan untuk semua respons (lihat kelasnya).
         $middleware->append(SecurityHeaders::class);

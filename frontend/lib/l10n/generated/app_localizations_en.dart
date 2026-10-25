@@ -3991,4 +3991,234 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminBackupEmpty => 'No backups have been created yet.';
+
+  @override
+  String get maintenanceBadge => 'System Update in Progress';
+
+  @override
+  String get maintenanceTitleLine1 => 'Under';
+
+  @override
+  String get maintenanceTitleLine2 => 'Maintenance';
+
+  @override
+  String get maintenanceIntro =>
+      'We are performing system maintenance to improve CEMTrack\'s performance and ease of use.';
+
+  @override
+  String get maintenanceFeatureServerTitle => 'Server optimization';
+
+  @override
+  String get maintenanceFeatureServerDesc =>
+      'Improving system speed and stability.';
+
+  @override
+  String get maintenanceFeatureSecurityTitle => 'Security improvements';
+
+  @override
+  String get maintenanceFeatureSecurityDesc =>
+      'Better protection for your data.';
+
+  @override
+  String get maintenanceFeatureFixesTitle => 'Minor bug fixes';
+
+  @override
+  String get maintenanceFeatureFixesDesc => 'A smoother experience.';
+
+  @override
+  String get maintenanceEstimateLabel => 'Estimated completion';
+
+  @override
+  String maintenanceRemainingHM(int hours, int minutes) {
+    return '$hours h $minutes min left';
+  }
+
+  @override
+  String maintenanceRemainingM(int minutes) {
+    return '$minutes min left';
+  }
+
+  @override
+  String get maintenanceRemainingSoon => 'Less than 1 minute left';
+
+  @override
+  String get maintenanceRemainingUnknown => 'Back soon';
+
+  @override
+  String get maintenanceStartedAt => 'Started';
+
+  @override
+  String get maintenanceEndsAt => 'Expected end';
+
+  @override
+  String get maintenanceTeamNote => 'Note from the team';
+
+  @override
+  String get maintenanceRetry => 'Try Again';
+
+  @override
+  String get maintenanceChecking => 'Checking...';
+
+  @override
+  String get maintenanceAdminLogin => 'Sign in as Admin';
+
+  @override
+  String get maintenanceThanks => 'Thank you for your patience.';
+
+  @override
+  String get maintenanceStatusServer => 'Server';
+
+  @override
+  String get maintenanceServerOnline => 'Connected';
+
+  @override
+  String get maintenanceServerOffline => 'Unreachable';
+
+  @override
+  String get maintenanceStatusAutoCheck => 'Automatic check';
+
+  @override
+  String get maintenanceEveryFifteenSeconds => 'Every 15 seconds';
+
+  @override
+  String get maintenanceStatusLastChecked => 'Last checked';
+
+  @override
+  String get maintenanceLoginNotice =>
+      'Maintenance mode is active. Only admins can sign in.';
+
+  @override
+  String get adminMaintenanceMenuTitle => 'Maintenance Mode';
+
+  @override
+  String get adminMaintenanceMenuDesc =>
+      'Temporarily close the app for regular users, set schedule and message';
+
+  @override
+  String get adminMaintenanceTitle => 'Maintenance Mode';
+
+  @override
+  String get adminMaintenanceSubtitle =>
+      'Control a temporary shutdown of the app for regular users. Admins keep access during maintenance.';
+
+  @override
+  String get adminMaintenanceStateOff => 'Off';
+
+  @override
+  String get adminMaintenanceStateScheduled => 'Scheduled';
+
+  @override
+  String get adminMaintenanceStateActive => 'In progress';
+
+  @override
+  String get adminMaintenanceStateOffDesc =>
+      'The app is running normally for everyone.';
+
+  @override
+  String adminMaintenanceStateScheduledDesc(String time) {
+    return 'Starts $time';
+  }
+
+  @override
+  String adminMaintenanceStateActiveDesc(String time) {
+    return 'Ends $time';
+  }
+
+  @override
+  String get adminMaintenanceSectionSchedule => 'Schedule';
+
+  @override
+  String get adminMaintenanceStartNow => 'Start now';
+
+  @override
+  String get adminMaintenanceStartLater => 'Schedule a start time';
+
+  @override
+  String get adminMaintenanceStartAt => 'Start time';
+
+  @override
+  String get adminMaintenanceEndAt => 'Expected end';
+
+  @override
+  String get adminMaintenanceQuickDuration => 'Quick duration';
+
+  @override
+  String adminMaintenanceDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String adminMaintenanceDurationHours(int count) {
+    return '$count h';
+  }
+
+  @override
+  String get adminMaintenancePickDate => 'Pick date';
+
+  @override
+  String get adminMaintenancePickTime => 'Pick time';
+
+  @override
+  String get adminMaintenanceMessageLabel => 'Message for users (optional)';
+
+  @override
+  String get adminMaintenanceMessageHint => 'Example: Server capacity upgrade';
+
+  @override
+  String get adminMaintenanceBlockNote =>
+      'While active, regular users cannot sign in or use the app and APK downloads are closed. Admins keep access.';
+
+  @override
+  String get adminMaintenanceActivate => 'Enable Maintenance';
+
+  @override
+  String get adminMaintenanceSave => 'Save Changes';
+
+  @override
+  String get adminMaintenanceEndNow => 'End Now';
+
+  @override
+  String get adminMaintenanceConfirmTitle => 'Enable maintenance?';
+
+  @override
+  String adminMaintenanceConfirmBodyNow(String time) {
+    return 'Regular users will immediately lose access until $time.';
+  }
+
+  @override
+  String adminMaintenanceConfirmBodyLater(String start, String end) {
+    return 'Regular users will lose access from $start until $end.';
+  }
+
+  @override
+  String get adminMaintenanceConfirmAction => 'Yes, Enable';
+
+  @override
+  String get adminMaintenanceEndConfirmTitle => 'End maintenance now?';
+
+  @override
+  String get adminMaintenanceEndConfirmBody =>
+      'The app becomes available to everyone again right away.';
+
+  @override
+  String get adminMaintenanceSaved => 'Maintenance settings saved.';
+
+  @override
+  String get adminMaintenanceEnded => 'Maintenance ended.';
+
+  @override
+  String get adminMaintenanceLoadError => 'Failed to load maintenance status.';
+
+  @override
+  String get adminMaintenanceEndInPast =>
+      'The end time must be in the future and after the start time.';
+
+  @override
+  String get adminMaintenanceSuperadminOnly =>
+      'Only superadmins can change these settings.';
+
+  @override
+  String adminMaintenanceUpdatedBy(String name) {
+    return 'Last changed by $name';
+  }
 }

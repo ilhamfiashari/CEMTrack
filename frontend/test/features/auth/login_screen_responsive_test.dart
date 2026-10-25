@@ -114,7 +114,8 @@ void main() {
     );
 
     await tester.tap(find.byKey(const ValueKey('auth-theme-button')));
-    await tester.pumpAndSettle();
+    // Bukan pumpAndSettle: animasi awan/daun di latar tidak pernah selesai.
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Mode Tampilan'), findsOneWidget);
     expect(find.text('Terang'), findsOneWidget);

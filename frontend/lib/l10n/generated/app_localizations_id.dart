@@ -3993,4 +3993,236 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get adminBackupEmpty => 'Belum ada backup yang dibuat.';
+
+  @override
+  String get maintenanceBadge => 'Pembaruan Sistem Berlangsung';
+
+  @override
+  String get maintenanceTitleLine1 => 'Sedang';
+
+  @override
+  String get maintenanceTitleLine2 => 'Maintenance';
+
+  @override
+  String get maintenanceIntro =>
+      'Kami sedang melakukan pemeliharaan sistem untuk meningkatkan performa dan kenyamanan penggunaan CEMTrack.';
+
+  @override
+  String get maintenanceFeatureServerTitle => 'Optimalisasi server';
+
+  @override
+  String get maintenanceFeatureServerDesc =>
+      'Meningkatkan kecepatan dan stabilitas sistem.';
+
+  @override
+  String get maintenanceFeatureSecurityTitle => 'Peningkatan keamanan';
+
+  @override
+  String get maintenanceFeatureSecurityDesc =>
+      'Perlindungan data yang lebih baik.';
+
+  @override
+  String get maintenanceFeatureFixesTitle => 'Perbaikan bug minor';
+
+  @override
+  String get maintenanceFeatureFixesDesc =>
+      'Pengalaman penggunaan yang lebih lancar.';
+
+  @override
+  String get maintenanceEstimateLabel => 'Estimasi selesai';
+
+  @override
+  String maintenanceRemainingHM(int hours, int minutes) {
+    return '$hours jam $minutes menit lagi';
+  }
+
+  @override
+  String maintenanceRemainingM(int minutes) {
+    return '$minutes menit lagi';
+  }
+
+  @override
+  String get maintenanceRemainingSoon => 'Kurang dari 1 menit lagi';
+
+  @override
+  String get maintenanceRemainingUnknown => 'Segera kembali';
+
+  @override
+  String get maintenanceStartedAt => 'Mulai';
+
+  @override
+  String get maintenanceEndsAt => 'Perkiraan selesai';
+
+  @override
+  String get maintenanceTeamNote => 'Catatan dari tim';
+
+  @override
+  String get maintenanceRetry => 'Coba Lagi';
+
+  @override
+  String get maintenanceChecking => 'Memeriksa...';
+
+  @override
+  String get maintenanceAdminLogin => 'Masuk sebagai Admin';
+
+  @override
+  String get maintenanceThanks => 'Terima kasih atas kesabaran Anda.';
+
+  @override
+  String get maintenanceStatusServer => 'Server';
+
+  @override
+  String get maintenanceServerOnline => 'Terhubung';
+
+  @override
+  String get maintenanceServerOffline => 'Tidak terjangkau';
+
+  @override
+  String get maintenanceStatusAutoCheck => 'Pemeriksaan otomatis';
+
+  @override
+  String get maintenanceEveryFifteenSeconds => 'Tiap 15 detik';
+
+  @override
+  String get maintenanceStatusLastChecked => 'Terakhir diperiksa';
+
+  @override
+  String get maintenanceLoginNotice =>
+      'Mode maintenance sedang aktif. Hanya admin yang dapat masuk.';
+
+  @override
+  String get adminMaintenanceMenuTitle => 'Mode Maintenance';
+
+  @override
+  String get adminMaintenanceMenuDesc =>
+      'Tutup aplikasi sementara untuk pengguna biasa, atur jadwal dan pesan';
+
+  @override
+  String get adminMaintenanceTitle => 'Mode Maintenance';
+
+  @override
+  String get adminMaintenanceSubtitle =>
+      'Atur penutupan sementara aplikasi untuk pengguna biasa. Admin tetap dapat mengakses selama maintenance.';
+
+  @override
+  String get adminMaintenanceStateOff => 'Nonaktif';
+
+  @override
+  String get adminMaintenanceStateScheduled => 'Terjadwal';
+
+  @override
+  String get adminMaintenanceStateActive => 'Sedang berlangsung';
+
+  @override
+  String get adminMaintenanceStateOffDesc =>
+      'Aplikasi berjalan normal untuk semua pengguna.';
+
+  @override
+  String adminMaintenanceStateScheduledDesc(String time) {
+    return 'Dimulai $time';
+  }
+
+  @override
+  String adminMaintenanceStateActiveDesc(String time) {
+    return 'Berakhir $time';
+  }
+
+  @override
+  String get adminMaintenanceSectionSchedule => 'Jadwal';
+
+  @override
+  String get adminMaintenanceStartNow => 'Mulai sekarang';
+
+  @override
+  String get adminMaintenanceStartLater => 'Jadwalkan waktu mulai';
+
+  @override
+  String get adminMaintenanceStartAt => 'Waktu mulai';
+
+  @override
+  String get adminMaintenanceEndAt => 'Perkiraan selesai';
+
+  @override
+  String get adminMaintenanceQuickDuration => 'Durasi cepat';
+
+  @override
+  String adminMaintenanceDurationMinutes(int count) {
+    return '$count menit';
+  }
+
+  @override
+  String adminMaintenanceDurationHours(int count) {
+    return '$count jam';
+  }
+
+  @override
+  String get adminMaintenancePickDate => 'Pilih tanggal';
+
+  @override
+  String get adminMaintenancePickTime => 'Pilih jam';
+
+  @override
+  String get adminMaintenanceMessageLabel => 'Pesan untuk pengguna (opsional)';
+
+  @override
+  String get adminMaintenanceMessageHint =>
+      'Contoh: Peningkatan kapasitas server';
+
+  @override
+  String get adminMaintenanceBlockNote =>
+      'Selama aktif, pengguna biasa tidak dapat masuk atau memakai aplikasi dan unduhan APK ditutup. Admin tetap dapat mengakses.';
+
+  @override
+  String get adminMaintenanceActivate => 'Aktifkan Maintenance';
+
+  @override
+  String get adminMaintenanceSave => 'Simpan Perubahan';
+
+  @override
+  String get adminMaintenanceEndNow => 'Akhiri Sekarang';
+
+  @override
+  String get adminMaintenanceConfirmTitle => 'Aktifkan maintenance?';
+
+  @override
+  String adminMaintenanceConfirmBodyNow(String time) {
+    return 'Pengguna biasa akan langsung tidak dapat memakai aplikasi sampai $time.';
+  }
+
+  @override
+  String adminMaintenanceConfirmBodyLater(String start, String end) {
+    return 'Pengguna biasa tidak dapat memakai aplikasi mulai $start sampai $end.';
+  }
+
+  @override
+  String get adminMaintenanceConfirmAction => 'Ya, Aktifkan';
+
+  @override
+  String get adminMaintenanceEndConfirmTitle => 'Akhiri maintenance sekarang?';
+
+  @override
+  String get adminMaintenanceEndConfirmBody =>
+      'Aplikasi langsung dapat dipakai kembali oleh semua pengguna.';
+
+  @override
+  String get adminMaintenanceSaved => 'Pengaturan maintenance disimpan.';
+
+  @override
+  String get adminMaintenanceEnded => 'Maintenance diakhiri.';
+
+  @override
+  String get adminMaintenanceLoadError => 'Gagal memuat status maintenance.';
+
+  @override
+  String get adminMaintenanceEndInPast =>
+      'Waktu selesai harus di masa depan dan setelah waktu mulai.';
+
+  @override
+  String get adminMaintenanceSuperadminOnly =>
+      'Hanya superadmin yang dapat mengubah pengaturan ini.';
+
+  @override
+  String adminMaintenanceUpdatedBy(String name) {
+    return 'Terakhir diubah oleh $name';
+  }
 }

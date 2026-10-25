@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:smart_emission_tracker/core/maintenance/maintenance_controller.dart';
 import 'package:smart_emission_tracker/imports.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:smart_emission_tracker/shared/presentation/widgets/language_bottom_sheet.dart';
@@ -23,21 +24,31 @@ class AuthDisplayControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (showApkDownload &&
-            shouldShowApkDownload(
-              isWeb: kIsWeb,
-              platform: defaultTargetPlatform,
-            )) ...[
-          AuthApkDownloadButton(compact: compact),
+    final maintenance = sl.isRegistered<MaintenanceController>()
+        ? sl<MaintenanceController>()
+        : null;
+
+    // Selama maintenance tombol unduh APK disembunyikan (server juga menolak
+    // unduhannya dengan 503; ini supaya pengunjung tidak melihat tombol mati).
+    return ListenableBuilder(
+      listenable: Listenable.merge([if (maintenance != null) maintenance]),
+      builder: (context, _) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (showApkDownload &&
+              shouldShowApkDownload(
+                isWeb: kIsWeb,
+                platform: defaultTargetPlatform,
+                maintenanceActive: maintenance?.isActive ?? false,
+              )) ...[
+            AuthApkDownloadButton(compact: compact),
+            SizedBox(width: compact ? 6 : 8),
+          ],
+          AuthThemeButton(compact: compact),
           SizedBox(width: compact ? 6 : 8),
+          AuthLanguageButton(compact: compact),
         ],
-        AuthThemeButton(compact: compact),
-        SizedBox(width: compact ? 6 : 8),
-        AuthLanguageButton(compact: compact),
-      ],
+      ),
     );
   }
 }
@@ -45,11 +56,15 @@ class AuthDisplayControls extends StatelessWidget {
 /// APK hanya relevan untuk pengunjung web yang mungkin memakai Android atau
 /// desktop (untuk dikirim ke ponsel). iOS tidak bisa memasang APK, dan aplikasi
 /// native sudah terpasang sehingga tombolnya disembunyikan.
+///
+/// Selama [maintenanceActive] tombolnya disembunyikan - server juga menolak
+/// unduhannya (503), jadi tombol yang tampil hanya akan berujung galat.
 bool shouldShowApkDownload({
   required bool isWeb,
   required TargetPlatform platform,
+  bool maintenanceActive = false,
 }) {
-  return isWeb && platform != TargetPlatform.iOS;
+  return isWeb && platform != TargetPlatform.iOS && !maintenanceActive;
 }
 
 /// Mengambil hash SHA-256 APK terbaru dari server (file `.sha256` diunggah

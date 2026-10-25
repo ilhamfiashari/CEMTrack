@@ -25,6 +25,7 @@ class ActivityLog extends Model
     public const TYPE_BACKUP_DOWNLOAD = 'backup_download';
     public const TYPE_BACKUP_DELETE = 'backup_delete';
     public const TYPE_BACKUP_RESTORE = 'backup_restore';
+    public const TYPE_MAINTENANCE_CHANGE = 'maintenance_change';
 
     /** Jenis aktivitas yang boleh dilaporkan klien sendiri lewat POST /activity-logs (lihat ActivityLogController). */
     public const TYPE_SETTINGS_CHANGE = 'settings_change';

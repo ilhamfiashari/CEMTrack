@@ -11,6 +11,8 @@ import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
 import '../widgets/auth_language_button.dart';
 import '../widgets/cemtrack_brand.dart';
+import '../widgets/maintenance_login_notice.dart';
+import '../widgets/sky_ambience.dart';
 import '../../../../core/security/google_redirect.dart';
 import 'google_signin_button_stub.dart'
     if (dart.library.js_interop) 'google_signin_button_web.dart';
@@ -317,6 +319,7 @@ class _LoginScreenState extends State<LoginScreen> {
             alignment: Alignment.centerRight,
           ),
         ),
+        Positioned.fill(child: SkyAmbience(isDark: isDark)),
         Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -504,6 +507,13 @@ class _LoginScreenState extends State<LoginScreen> {
           top: 0,
           left: 0,
           right: 0,
+          height: 500,
+          child: SkyAmbience(isDark: isDark),
+        ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
           height: 510,
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -672,6 +682,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 fontSize: isMobile ? 15 : 16,
               ),
             ),
+            const MaintenanceLoginNotice(),
             const SizedBox(height: 30),
             _LoginTextField(
               controller: _usernameCtr,

@@ -233,6 +233,22 @@ Pengguna biasa dan pengunjung selalu ditolak (403/401) SEBELUM parameter route d
 
 Catatan: `POST/DELETE /api/question` (ubah/hapus FAQ) ada di tabel "Konten & utilitas" di atas, tetapi hanya menerima peran admin.
 
+#### Mode maintenance
+
+| Method | Path | Deskripsi | Akses |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/maintenance/status` | Status publik (`active`, `scheduled`, `starts_at`, `ends_at`, `message`, `server_time`). Dipoll layar maintenance | Publik, throttle 120/menit |
+| `GET` | `/api/downloads/cemtrack.apk` | Unduhan APK (nginx merutekan `/storage/downloads/cemtrack.apk` ke sini). **503 untuk siapa pun saat maintenance** | Publik, throttle 30/menit |
+| `GET` | `/api/admin/maintenance` | Pengaturan maintenance saat ini | Admin |
+| `PUT` | `/api/admin/maintenance` | Mengatur: `is_enabled`, `starts_at` (opsional), `ends_at` (wajib bila aktif, maks. 14 hari ke depan), `message` (maks. 300 karakter, tag dibuang) | Superadmin, throttle 10/menit |
+| `POST` | `/api/admin/maintenance/end` | Mengakhiri maintenance sekarang | Superadmin, throttle 10/menit |
+
+Selama maintenance aktif (saklar menyala **dan** sekarang berada di dalam `starts_at`..`ends_at`; lewat `ends_at` berakhir sendiri):
+- Semua endpoint `/api` dijawab **503** `{"maintenance": true, "maintenance_status": {...}}` + header `Retry-After` untuk non-admin. Peran dibaca dari token Sanctum di server (`EnforceMaintenance`).
+- Tetap terbuka: `GET /api/maintenance/status`, alur login (`login`, `google/redirect`, `mfa/*`, `passkeys/login/*`), pemulihan password, dan `logout`.
+- Login pengguna biasa ditolak 503 **sebelum** token diterbitkan (`AuthController::completeLogin`), jadi tidak ada sesi dan tidak ada catatan login.
+- Token tidak valid/kedaluwarsa tetap dijawab 401 (bukan 503) supaya aplikasi mengarahkan ke login.
+
 ### D. Halaman web (di luar `/api`)
 
 | Method | Path | Deskripsi |

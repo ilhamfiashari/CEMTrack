@@ -1,4 +1,5 @@
 import '../../imports.dart';
+import '../maintenance/maintenance_controller.dart';
 
 /// Detail error HTTP yang diperlukan alur tertentu, misalnya waktu tunggu
 /// request OTP. [toString] tetap hanya mengembalikan pesan agar pemanggil lama
@@ -37,6 +38,19 @@ class DioClient {
     _dio = dio ?? Dio(options);
     _dio.options = options;
     _dio.interceptors.addAll([
+      // 503 `maintenance: true` dari endpoint mana pun = server sedang
+      // maintenance dan akun ini bukan admin: umumkan ke penjaga rute supaya
+      // layar maintenance tampil. Error tetap diteruskan ke pemanggil.
+      InterceptorsWrapper(onError: (e, handler) {
+        final body = e.response?.data;
+        if (e.response?.statusCode == 503 &&
+            body is Map &&
+            body['maintenance'] == true &&
+            sl.isRegistered<MaintenanceController>()) {
+          sl<MaintenanceController>().reportBlocked(body);
+        }
+        handler.next(e);
+      }),
       PrettyDioLogger(
         requestHeader: true,
         requestBody: true,

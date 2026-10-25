@@ -23,6 +23,9 @@ class RouteSecurityInventoryTest extends TestCase
         'GET up',
         'GET sanctum/csrf-cookie',
         'GET api/media/{directory}/{filename}',
+        'GET api/maintenance/status',
+        // Diblokir saat maintenance; dirutekan dari nginx /storage/downloads/cemtrack.apk.
+        'GET api/downloads/cemtrack.apk',
         'POST api/login',
         'POST api/register',
         'POST api/google/redirect',

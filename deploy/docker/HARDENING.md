@@ -48,3 +48,11 @@ Penguji otomatis: Chrome tanpa tampilan menangkap `securitypolicyviolation` (lih
 - Bulanan: `cemtrack-restore-test.timer` -> `test-restore.sh` memulihkan dump terbaru ke container MariaDB sementara
   (tanpa jaringan, tmpfs), membandingkan jumlah tabel/baris dengan DB live, dan `CHECK TABLE`. Gagal = unit `failed`.
 - Penarikan mingguan ke Mac: `deploy/server/pull-backup.sh`.
+
+## Mode maintenance dan unduhan APK
+`/storage/downloads/cemtrack.apk` tidak lagi disajikan langsung oleh nginx: `location = ...` meneruskannya ke Laravel
+(`/api/downloads/cemtrack.apk`), yang menjawab 503 saat maintenance, atau header `X-Accel-Redirect` ke lokasi `internal`
+`/_protected_downloads/` (nginx yang mengirim berkasnya; tidak bisa dibuka langsung dari luar). URL publik tidak berubah,
+jadi `publish_apk.sh` dan tombol unduh tetap sama. `cemtrack.conf` TIDAK ikut deploy CI: salin manual ke server
+(`/opt/cemtrack-docker/deploy/docker/nginx/`), jalankan `nginx -t` di container, lalu `restart nginx`.
+

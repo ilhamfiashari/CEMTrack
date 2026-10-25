@@ -7437,6 +7437,408 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Belum ada backup yang dibuat.'**
   String get adminBackupEmpty;
+
+  /// No description provided for @maintenanceBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembaruan Sistem Berlangsung'**
+  String get maintenanceBadge;
+
+  /// No description provided for @maintenanceTitleLine1.
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang'**
+  String get maintenanceTitleLine1;
+
+  /// No description provided for @maintenanceTitleLine2.
+  ///
+  /// In id, this message translates to:
+  /// **'Maintenance'**
+  String get maintenanceTitleLine2;
+
+  /// No description provided for @maintenanceIntro.
+  ///
+  /// In id, this message translates to:
+  /// **'Kami sedang melakukan pemeliharaan sistem untuk meningkatkan performa dan kenyamanan penggunaan CEMTrack.'**
+  String get maintenanceIntro;
+
+  /// No description provided for @maintenanceFeatureServerTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Optimalisasi server'**
+  String get maintenanceFeatureServerTitle;
+
+  /// No description provided for @maintenanceFeatureServerDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Meningkatkan kecepatan dan stabilitas sistem.'**
+  String get maintenanceFeatureServerDesc;
+
+  /// No description provided for @maintenanceFeatureSecurityTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Peningkatan keamanan'**
+  String get maintenanceFeatureSecurityTitle;
+
+  /// No description provided for @maintenanceFeatureSecurityDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Perlindungan data yang lebih baik.'**
+  String get maintenanceFeatureSecurityDesc;
+
+  /// No description provided for @maintenanceFeatureFixesTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Perbaikan bug minor'**
+  String get maintenanceFeatureFixesTitle;
+
+  /// No description provided for @maintenanceFeatureFixesDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengalaman penggunaan yang lebih lancar.'**
+  String get maintenanceFeatureFixesDesc;
+
+  /// No description provided for @maintenanceEstimateLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Estimasi selesai'**
+  String get maintenanceEstimateLabel;
+
+  /// No description provided for @maintenanceRemainingHM.
+  ///
+  /// In id, this message translates to:
+  /// **'{hours} jam {minutes} menit lagi'**
+  String maintenanceRemainingHM(int hours, int minutes);
+
+  /// No description provided for @maintenanceRemainingM.
+  ///
+  /// In id, this message translates to:
+  /// **'{minutes} menit lagi'**
+  String maintenanceRemainingM(int minutes);
+
+  /// No description provided for @maintenanceRemainingSoon.
+  ///
+  /// In id, this message translates to:
+  /// **'Kurang dari 1 menit lagi'**
+  String get maintenanceRemainingSoon;
+
+  /// No description provided for @maintenanceRemainingUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'Segera kembali'**
+  String get maintenanceRemainingUnknown;
+
+  /// No description provided for @maintenanceStartedAt.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai'**
+  String get maintenanceStartedAt;
+
+  /// No description provided for @maintenanceEndsAt.
+  ///
+  /// In id, this message translates to:
+  /// **'Perkiraan selesai'**
+  String get maintenanceEndsAt;
+
+  /// No description provided for @maintenanceTeamNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan dari tim'**
+  String get maintenanceTeamNote;
+
+  /// No description provided for @maintenanceRetry.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba Lagi'**
+  String get maintenanceRetry;
+
+  /// No description provided for @maintenanceChecking.
+  ///
+  /// In id, this message translates to:
+  /// **'Memeriksa...'**
+  String get maintenanceChecking;
+
+  /// No description provided for @maintenanceAdminLogin.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk sebagai Admin'**
+  String get maintenanceAdminLogin;
+
+  /// No description provided for @maintenanceThanks.
+  ///
+  /// In id, this message translates to:
+  /// **'Terima kasih atas kesabaran Anda.'**
+  String get maintenanceThanks;
+
+  /// No description provided for @maintenanceStatusServer.
+  ///
+  /// In id, this message translates to:
+  /// **'Server'**
+  String get maintenanceStatusServer;
+
+  /// No description provided for @maintenanceServerOnline.
+  ///
+  /// In id, this message translates to:
+  /// **'Terhubung'**
+  String get maintenanceServerOnline;
+
+  /// No description provided for @maintenanceServerOffline.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak terjangkau'**
+  String get maintenanceServerOffline;
+
+  /// No description provided for @maintenanceStatusAutoCheck.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemeriksaan otomatis'**
+  String get maintenanceStatusAutoCheck;
+
+  /// No description provided for @maintenanceEveryFifteenSeconds.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiap 15 detik'**
+  String get maintenanceEveryFifteenSeconds;
+
+  /// No description provided for @maintenanceStatusLastChecked.
+  ///
+  /// In id, this message translates to:
+  /// **'Terakhir diperiksa'**
+  String get maintenanceStatusLastChecked;
+
+  /// No description provided for @maintenanceLoginNotice.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode maintenance sedang aktif. Hanya admin yang dapat masuk.'**
+  String get maintenanceLoginNotice;
+
+  /// No description provided for @adminMaintenanceMenuTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode Maintenance'**
+  String get adminMaintenanceMenuTitle;
+
+  /// No description provided for @adminMaintenanceMenuDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup aplikasi sementara untuk pengguna biasa, atur jadwal dan pesan'**
+  String get adminMaintenanceMenuDesc;
+
+  /// No description provided for @adminMaintenanceTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode Maintenance'**
+  String get adminMaintenanceTitle;
+
+  /// No description provided for @adminMaintenanceSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Atur penutupan sementara aplikasi untuk pengguna biasa. Admin tetap dapat mengakses selama maintenance.'**
+  String get adminMaintenanceSubtitle;
+
+  /// No description provided for @adminMaintenanceStateOff.
+  ///
+  /// In id, this message translates to:
+  /// **'Nonaktif'**
+  String get adminMaintenanceStateOff;
+
+  /// No description provided for @adminMaintenanceStateScheduled.
+  ///
+  /// In id, this message translates to:
+  /// **'Terjadwal'**
+  String get adminMaintenanceStateScheduled;
+
+  /// No description provided for @adminMaintenanceStateActive.
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang berlangsung'**
+  String get adminMaintenanceStateActive;
+
+  /// No description provided for @adminMaintenanceStateOffDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Aplikasi berjalan normal untuk semua pengguna.'**
+  String get adminMaintenanceStateOffDesc;
+
+  /// No description provided for @adminMaintenanceStateScheduledDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Dimulai {time}'**
+  String adminMaintenanceStateScheduledDesc(String time);
+
+  /// No description provided for @adminMaintenanceStateActiveDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Berakhir {time}'**
+  String adminMaintenanceStateActiveDesc(String time);
+
+  /// No description provided for @adminMaintenanceSectionSchedule.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadwal'**
+  String get adminMaintenanceSectionSchedule;
+
+  /// No description provided for @adminMaintenanceStartNow.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai sekarang'**
+  String get adminMaintenanceStartNow;
+
+  /// No description provided for @adminMaintenanceStartLater.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadwalkan waktu mulai'**
+  String get adminMaintenanceStartLater;
+
+  /// No description provided for @adminMaintenanceStartAt.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu mulai'**
+  String get adminMaintenanceStartAt;
+
+  /// No description provided for @adminMaintenanceEndAt.
+  ///
+  /// In id, this message translates to:
+  /// **'Perkiraan selesai'**
+  String get adminMaintenanceEndAt;
+
+  /// No description provided for @adminMaintenanceQuickDuration.
+  ///
+  /// In id, this message translates to:
+  /// **'Durasi cepat'**
+  String get adminMaintenanceQuickDuration;
+
+  /// No description provided for @adminMaintenanceDurationMinutes.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} menit'**
+  String adminMaintenanceDurationMinutes(int count);
+
+  /// No description provided for @adminMaintenanceDurationHours.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} jam'**
+  String adminMaintenanceDurationHours(int count);
+
+  /// No description provided for @adminMaintenancePickDate.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih tanggal'**
+  String get adminMaintenancePickDate;
+
+  /// No description provided for @adminMaintenancePickTime.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih jam'**
+  String get adminMaintenancePickTime;
+
+  /// No description provided for @adminMaintenanceMessageLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Pesan untuk pengguna (opsional)'**
+  String get adminMaintenanceMessageLabel;
+
+  /// No description provided for @adminMaintenanceMessageHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh: Peningkatan kapasitas server'**
+  String get adminMaintenanceMessageHint;
+
+  /// No description provided for @adminMaintenanceBlockNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Selama aktif, pengguna biasa tidak dapat masuk atau memakai aplikasi dan unduhan APK ditutup. Admin tetap dapat mengakses.'**
+  String get adminMaintenanceBlockNote;
+
+  /// No description provided for @adminMaintenanceActivate.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan Maintenance'**
+  String get adminMaintenanceActivate;
+
+  /// No description provided for @adminMaintenanceSave.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan Perubahan'**
+  String get adminMaintenanceSave;
+
+  /// No description provided for @adminMaintenanceEndNow.
+  ///
+  /// In id, this message translates to:
+  /// **'Akhiri Sekarang'**
+  String get adminMaintenanceEndNow;
+
+  /// No description provided for @adminMaintenanceConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan maintenance?'**
+  String get adminMaintenanceConfirmTitle;
+
+  /// No description provided for @adminMaintenanceConfirmBodyNow.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna biasa akan langsung tidak dapat memakai aplikasi sampai {time}.'**
+  String adminMaintenanceConfirmBodyNow(String time);
+
+  /// No description provided for @adminMaintenanceConfirmBodyLater.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna biasa tidak dapat memakai aplikasi mulai {start} sampai {end}.'**
+  String adminMaintenanceConfirmBodyLater(String start, String end);
+
+  /// No description provided for @adminMaintenanceConfirmAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Ya, Aktifkan'**
+  String get adminMaintenanceConfirmAction;
+
+  /// No description provided for @adminMaintenanceEndConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Akhiri maintenance sekarang?'**
+  String get adminMaintenanceEndConfirmTitle;
+
+  /// No description provided for @adminMaintenanceEndConfirmBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Aplikasi langsung dapat dipakai kembali oleh semua pengguna.'**
+  String get adminMaintenanceEndConfirmBody;
+
+  /// No description provided for @adminMaintenanceSaved.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengaturan maintenance disimpan.'**
+  String get adminMaintenanceSaved;
+
+  /// No description provided for @adminMaintenanceEnded.
+  ///
+  /// In id, this message translates to:
+  /// **'Maintenance diakhiri.'**
+  String get adminMaintenanceEnded;
+
+  /// No description provided for @adminMaintenanceLoadError.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat status maintenance.'**
+  String get adminMaintenanceLoadError;
+
+  /// No description provided for @adminMaintenanceEndInPast.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu selesai harus di masa depan dan setelah waktu mulai.'**
+  String get adminMaintenanceEndInPast;
+
+  /// No description provided for @adminMaintenanceSuperadminOnly.
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya superadmin yang dapat mengubah pengaturan ini.'**
+  String get adminMaintenanceSuperadminOnly;
+
+  /// No description provided for @adminMaintenanceUpdatedBy.
+  ///
+  /// In id, this message translates to:
+  /// **'Terakhir diubah oleh {name}'**
+  String adminMaintenanceUpdatedBy(String name);
 }
 
 class _AppLocalizationsDelegate
