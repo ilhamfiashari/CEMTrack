@@ -63,7 +63,7 @@ import 'app_localizations_id.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -86,16 +86,16 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
-    Locale('id')
+    Locale('id'),
   ];
 
   /// No description provided for @navBeranda.
@@ -439,7 +439,10 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{home} / {settings} / {current}'**
   String activityHistoryBreadcrumb(
-      String home, String settings, String current);
+    String home,
+    String settings,
+    String current,
+  );
 
   /// No description provided for @activityHistorySearchHint.
   ///
@@ -5635,8 +5638,13 @@ abstract class AppLocalizations {
   ///
   /// In id, this message translates to:
   /// **'Perjalanan dari {start} ke {end} sejauh {distance} km berhasil direkam. Berlangsung pukul {startClock} - {endClock}.'**
-  String notificationTripDescription(String start, String end, String distance,
-      String startClock, String endClock);
+  String notificationTripDescription(
+    String start,
+    String end,
+    String distance,
+    String startClock,
+    String endClock,
+  );
 
   /// No description provided for @themeModeSheetSubtitle.
   ///
@@ -7868,8 +7876,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

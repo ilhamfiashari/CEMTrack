@@ -7,7 +7,7 @@ Jalan di tiap push ke `main`, tiap pull request, dan sebelum deploy:
 |---|---|
 | backend | PHP 8.5 + MariaDB 10.11 (sama dengan produksi), `artisan test`, cek argon2id, `composer audit` |
 | backend-npm | `npm audit --audit-level=high` + `vite build` |
-| frontend | Flutter 3.41.7: `flutter analyze` + `flutter test` |
+| frontend | Flutter 3.47.8: `flutter analyze` + `flutter test` |
 | ai-service | `unittest` (Python 3.12, sama dengan image produksi) |
 | docker | validasi `docker-compose.prod.yml` + build image `app` dan `ai` (tanpa push) |
 

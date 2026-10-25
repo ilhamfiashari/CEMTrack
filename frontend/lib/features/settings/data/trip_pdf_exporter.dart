@@ -104,7 +104,7 @@ class TripPdfExporter {
           children: [
             pw.Text(
               'CEMTrack - Laporan Riwayat Perjalanan',
-              style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
+              style: const pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
             ),
             pw.SizedBox(height: 2),
             pw.Text('Dibuat pada $generatedAt',
@@ -131,7 +131,7 @@ class TripPdfExporter {
             pw.Text('Belum ada data perjalanan yang tercatat.')
           else
             pw.TableHelper.fromTextArray(
-              headerStyle: pw.TextStyle(
+              headerStyle: const pw.TextStyle(
                   fontWeight: pw.FontWeight.bold,
                   fontSize: 9,
                   color: PdfColors.white),
@@ -180,7 +180,7 @@ class TripPdfExporter {
               style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
           pw.Text(value,
               style:
-                  pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
+                  const pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
         ],
       );
 
