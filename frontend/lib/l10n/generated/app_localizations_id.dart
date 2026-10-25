@@ -186,7 +186,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String activityHistoryBreadcrumb(
-      String home, String settings, String current) {
+    String home,
+    String settings,
+    String current,
+  ) {
     return '$home / $settings / $current';
   }
 
@@ -2991,8 +2994,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Belum ada notifikasi pengukuran emisi.';
 
   @override
-  String notificationTripDescription(String start, String end, String distance,
-      String startClock, String endClock) {
+  String notificationTripDescription(
+    String start,
+    String end,
+    String distance,
+    String startClock,
+    String endClock,
+  ) {
     return 'Perjalanan dari $start ke $end sejauh $distance km berhasil direkam. Berlangsung pukul $startClock - $endClock.';
   }
 

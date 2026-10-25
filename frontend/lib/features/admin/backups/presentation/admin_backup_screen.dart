@@ -389,7 +389,11 @@ class _CreateBackupCardState extends State<_CreateBackupCard> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: DashboardColors.border),
       ),
-      child: Column(
+      // Material transparan agar ripple CheckboxListTile terlihat di atas warna kartu
+      // (Flutter 3.47 menolak ListTile di bawah DecoratedBox berwarna tanpa ini).
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l10n.adminBackupCreateTitle,
@@ -422,6 +426,7 @@ class _CreateBackupCardState extends State<_CreateBackupCard> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

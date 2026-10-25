@@ -536,7 +536,9 @@ class _Card extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: DashboardColors.border),
       ),
-      child: child,
+      // Material transparan: ripple RadioListTile terlihat di atas warna kartu
+      // (Flutter 3.47 menolak ListTile di bawah DecoratedBox berwarna tanpa ini).
+      child: Material(type: MaterialType.transparency, child: child),
     );
   }
 }

@@ -47,7 +47,7 @@ class VehicleStatsPdfExporter {
           children: [
             pw.Text(
               'CEMTrack - Ringkasan Statistik Perjalanan',
-              style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
+              style: const pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
             ),
             pw.SizedBox(height: 2),
             pw.Text('Periode: $periodLabel',
@@ -71,7 +71,7 @@ class VehicleStatsPdfExporter {
             pw.Text('Belum ada data untuk periode/kendaraan yang dipilih.')
           else
             pw.TableHelper.fromTextArray(
-              headerStyle: pw.TextStyle(
+              headerStyle: const pw.TextStyle(
                   fontWeight: pw.FontWeight.bold,
                   fontSize: 9,
                   color: PdfColors.white),

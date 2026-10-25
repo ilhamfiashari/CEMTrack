@@ -56,7 +56,11 @@ class ProfileCardWidget extends StatelessWidget {
                   ],
           ),
           clipBehavior: Clip.antiAlias,
-          child: child,
+          // Material transparan di antara kartu berwarna dan ListTile di dalamnya:
+          // tanpa ini ripple/efek tekan ListTile dilukis di Material ANCESTOR
+          // yang tertutup warna kartu (tidak terlihat), dan Flutter 3.47 menolaknya
+          // dengan assertion.
+          child: Material(type: MaterialType.transparency, child: child),
         ),
       ],
     );

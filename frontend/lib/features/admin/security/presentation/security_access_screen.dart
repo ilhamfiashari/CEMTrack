@@ -304,7 +304,11 @@ class _QuickSettingsCard extends StatelessWidget {
         border: Border.all(color: DashboardColors.border),
       ),
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
+      // Material transparan: ripple ListTile terlihat di atas warna kartu (dan
+      // Flutter 3.47 menolak ListTile di bawah DecoratedBox berwarna tanpa ini).
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
@@ -355,6 +359,7 @@ class _QuickSettingsCard extends StatelessWidget {
                 style: styleTextGrey(fontSize: 13)),
           ),
         ],
+      ),
       ),
     );
   }

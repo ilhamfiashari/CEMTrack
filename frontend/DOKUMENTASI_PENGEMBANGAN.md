@@ -150,7 +150,7 @@ Data yang dikirimkan wajib berupa array berisi **tepat 24 objek** (24 timestep/b
 ## 7. Cara Memulai Pengembangan (Quick Start)
 
 ### Prasyarat:
-- Flutter SDK (diuji dengan 3.41.x; batas minimum di `pubspec.yaml`). Untuk web/desktop/test aktifkan `flutter config --enable-native-assets`; untuk build iOS matikan (lihat README.md).
+- Flutter SDK (diuji dengan 3.47.x; batas minimum di `pubspec.yaml`). Untuk web/desktop/test aktifkan `flutter config --enable-native-assets`; untuk build iOS matikan (lihat README.md).
 - Android Studio / VS Code dengan ekstensi Dart & Flutter terpasang.
 - Emulator Android/iOS atau perangkat fisik untuk pengujian.
 

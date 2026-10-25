@@ -88,7 +88,7 @@ class AdminBugReportPdfExporter {
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
             pw.Text('CEMTrack - Rekap Laporan Bug & Fitur',
-                style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
+                style: const pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 2),
             pw.Text('Dibuat pada $generatedAt',
                 style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
@@ -105,7 +105,7 @@ class AdminBugReportPdfExporter {
             pw.Text('Tidak ada laporan yang cocok dengan filter ini.')
           else
             pw.TableHelper.fromTextArray(
-              headerStyle: pw.TextStyle(
+              headerStyle: const pw.TextStyle(
                   fontWeight: pw.FontWeight.bold, fontSize: 9, color: PdfColors.white),
               headerDecoration: const pw.BoxDecoration(color: PdfColors.blue800),
               cellStyle: const pw.TextStyle(fontSize: 8),

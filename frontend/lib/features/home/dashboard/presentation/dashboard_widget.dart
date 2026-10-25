@@ -630,7 +630,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       final result = await sl<ReverseGeocodeUseCase>().call(
         ReverseGeocodeParams(lat: position.latitude, lng: position.longitude),
       );
-      return result.fold((failure) => null, (name) => name);
+      return result.fold<String?>((failure) => null, (name) => name);
     } catch (_) {
       // Diamkan - nama lokasi bersifat kosmetik.
       return null;

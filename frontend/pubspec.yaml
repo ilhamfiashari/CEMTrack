@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.4.3+5
 
 environment:
-  sdk: '>=3.3.4 <4.0.0'
+  sdk: '>=3.12.0 <4.0.0'
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -52,7 +52,7 @@ dependencies:
     sdk: flutter
   google_fonts: ^8.0.2
   image_picker: ^1.2.1
-  device_info_plus: ^12.4.0
+  device_info_plus: ^13.3.0
   geolocator: ^14.0.2
   permission_handler: ^12.0.1
   url_launcher: ^6.3.1
@@ -68,17 +68,11 @@ dependencies:
   web: ^1.1.1
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
-  # wakelock_plus 1.7.0 gagal dikompilasi di Android (Kotlin: "Unresolved reference IsEnabledMessage/ToggleMessage"); 1.5.2 terbukti
-  # berhasil (dipakai APK 1.4.2). device_info_plus 13+ mensyaratkan win32 ^6 yang memaksa wakelock_plus ke 1.7.0, sehingga
-  # device_info_plus juga ditahan di 12.x. Naikkan keduanya bersamaan hanya setelah APK-nya terbukti berhasil dibuild.
-  wakelock_plus: ">=1.3.2 <1.6.0"
+  # Dibatasi di 1.8.0: 1.8.1+ butuh dbus ^0.8, sedangkan geolocator_linux (dari geolocator) masih di dbus ^0.7.
+  wakelock_plus: ">=1.8.0 <1.8.1"
   geocoding: ^5.0.0
-  pdf: ^3.12.0
-  # Penahan versi transitif: image 4.11+ memanggil ZLibDecoder.decodeLazy yang baru ada di archive >= 4.0.10, tetapi
-  # pdf 3.12.x membatasi archive < 4.1.0 (pdf 3.13+ butuh Dart 3.12, sedangkan Flutter 3.41 membawa Dart 3.11).
-  # Tanpa batas ini `pub get` memilih image 4.11 + archive 4.0.9 dan seluruh tes gagal dikompilasi. Hapus batas ini
-  # setelah SDK Flutter dinaikkan (pdf 3.13+).
-  image: ">=4.8.0 <4.11.0"
+  pdf: ^3.13.0
+  image: ^4.8.0
   printing: ^5.14.3
   flutter_cache_manager: ^3.4.2
   qr_flutter: ^4.1.0
