@@ -46,38 +46,38 @@ class DashboardDummyData {
       topVehicles: [
         TopVehicle(
             name: "Toyota Avanza",
-            photo: "https://via.placeholder.com/50",
+            photo: null,
             totalEmissionKg: 28,
             co2EAvgKg: 2),
         TopVehicle(
             name: "Honda Beat",
-            photo: "https://via.placeholder.com/50",
+            photo: null,
             totalEmissionKg: 21,
             co2EAvgKg: 1),
         TopVehicle(
             name: "Mitsubishi Pajero",
-            photo: "https://via.placeholder.com/50",
+            photo: null,
             totalEmissionKg: 16,
             co2EAvgKg: 1),
       ],
       topUsers: [
         TopUser(
             name: "Budi Santoso",
-            photo: "https://via.placeholder.com/50",
+            photo: null,
             totalEmissionKg: 25,
             co2Kg: 20,
             ch4Kg: 3,
             n2oKg: 2),
         TopUser(
             name: "Siti Aminah",
-            photo: "https://via.placeholder.com/50",
+            photo: null,
             totalEmissionKg: 18,
             co2Kg: 14,
             ch4Kg: 2,
             n2oKg: 2),
         TopUser(
             name: "Andi Wijaya",
-            photo: "https://via.placeholder.com/50",
+            photo: null,
             totalEmissionKg: 12,
             co2Kg: 9,
             ch4Kg: 2,
