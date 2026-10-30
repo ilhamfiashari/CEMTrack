@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:smart_emission_tracker/core/atmosphere/atmosphere_conditions.dart';
 import 'package:smart_emission_tracker/core/atmosphere/atmosphere_controller.dart';
+import 'package:smart_emission_tracker/core/theme.dart';
 
 import 'sky_ambience.dart';
 import 'living_landscape.dart';
@@ -354,9 +355,66 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
   }
 }
 
-/// The reference keeps pale sky behind the copy while leaving the lake and
-/// foreground visible. The scrim fades before the water instead of whitening
-/// the whole left side of the photograph.
+/// Whether the scene behind the copy is dark: either the app theme is dark or
+/// the photo is the night one (the photo follows the clock, not the theme).
+bool authSceneDark(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark ||
+    AtmosphereScope.of(context).conditions.night;
+
+/// Keeps copy that sits directly on the scene readable without a gradient
+/// veil: a night photo under a light theme re-themes [child] as dark, and every
+/// text inherits a soft shadow so it holds up against bright clouds or foliage.
+/// Cards that should follow the user's theme must stay outside it.
+class AuthSceneTheme extends StatelessWidget {
+  const AuthSceneTheme({super.key, this.child, this.builder, this.controller})
+    : assert(child != null || builder != null);
+
+  final Widget? child;
+  final WidgetBuilder? builder;
+  final AtmosphereController? controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final source = controller ?? AtmosphereScope.of(context);
+    final light = Theme.of(context).brightness == Brightness.light;
+    return ListenableBuilder(
+      listenable: source,
+      builder: (context, _) {
+        final retheme = light && source.conditions.night;
+        final dark = !light || retheme;
+        final inner = Builder(
+          builder: (context) => DefaultTextStyle.merge(
+            style: TextStyle(
+              shadows: [
+                Shadow(
+                  color: dark
+                      ? const Color(0x8C040B16)
+                      : const Color(0xB3FFFFFF),
+                  blurRadius: 10,
+                ),
+                Shadow(
+                  color: dark
+                      ? const Color(0x66040B16)
+                      : const Color(0x80FFFFFF),
+                  blurRadius: 2,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+            child: builder != null ? Builder(builder: builder!) : child!,
+          ),
+        );
+        if (!retheme) return inner;
+        return Theme(data: appTheme(isDark: true), child: inner);
+      },
+    );
+  }
+}
+
+/// No gradient veil anywhere. Light scenes get nothing over the photo; dark
+/// scenes (dark theme or the night photo) get an even, barely-there dim so
+/// light copy holds up against bright clouds. Copy legibility mostly comes from
+/// [AuthSceneTheme]'s text shadow.
 class AuthLandscapeScrim extends StatelessWidget {
   const AuthLandscapeScrim({super.key, this.controller});
 
@@ -364,51 +422,21 @@ class AuthLandscapeScrim extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final themeDark = Theme.of(context).brightness == Brightness.dark;
     final source = controller ?? AtmosphereScope.of(context);
     return ListenableBuilder(
       listenable: source,
-      // A light theme over the night photo keeps just enough veil for the dark
-      // copy; a full white wall there looks like a smear on the scene.
-      builder: (context, _) =>
-          _scrim(dark, softened: !dark && source.conditions.night),
-    );
-  }
-
-  Widget _scrim(bool dark, {required bool softened}) {
-    final base = dark ? const Color(0xFF081426) : const Color(0xFFF9FCFF);
-    return IgnorePointer(
-      child: ShaderMask(
-        blendMode: BlendMode.dstIn,
-        shaderCallback: (rect) => const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Colors.black, Colors.black, Colors.transparent],
-          stops: [0, .87, 1],
-        ).createShader(rect),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: softened
-                  ? [
-                      base.withValues(alpha: .80),
-                      base.withValues(alpha: .62),
-                      base.withValues(alpha: .04),
-                      base.withValues(alpha: 0),
-                    ]
-                  : [
-                      base.withValues(alpha: dark ? .94 : .92),
-                      base.withValues(alpha: dark ? .86 : .86),
-                      base.withValues(alpha: .08),
-                      base.withValues(alpha: 0),
-                    ],
-              stops: softened ? const [0, .26, .48, 1] : const [0, .32, .60, 1],
-            ),
+      builder: (context, _) {
+        if (!themeDark && !source.conditions.night) {
+          return const SizedBox.shrink();
+        }
+        return IgnorePointer(
+          child: ColoredBox(
+            color: const Color(0xFF081426).withValues(alpha: .16),
+            child: const SizedBox.expand(),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

@@ -42,19 +42,21 @@ class ResetPasswordHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: CemTrackBrand(
-            compact: MediaQuery.sizeOf(context).height < 820,
+    return AuthSceneTheme(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: CemTrackBrand(
+              compact: MediaQuery.sizeOf(context).height < 820,
+            ),
           ),
-        ),
-        const SizedBox(width: 16),
-        AuthTagline(label: tagline),
-        const SizedBox(width: 12),
-        const AuthDisplayControls(showWeather: true),
-      ],
+          const SizedBox(width: 16),
+          AuthTagline(label: tagline),
+          const SizedBox(width: 12),
+          const AuthDisplayControls(showWeather: true),
+        ],
+      ),
     );
   }
 }
@@ -68,7 +70,9 @@ class ResetPasswordStory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ResetLakesideStory(compactHeight: compactHeight);
+    return AuthSceneTheme(
+      child: ResetLakesideStory(compactHeight: compactHeight),
+    );
   }
 }
 

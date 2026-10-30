@@ -8,6 +8,7 @@ import 'package:smart_emission_tracker/imports.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_state.dart';
 import '../widgets/auth_language_button.dart';
+import '../widgets/auth_sky_backdrop.dart';
 import '../widgets/cemtrack_brand.dart';
 import '../widgets/reset_password_shell.dart';
 
@@ -234,13 +235,15 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(child: CemTrackBrand(compact: true)),
-                        SizedBox(width: 12),
-                        AuthDisplayControls(compact: true),
-                      ],
+                    const AuthSceneTheme(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(child: CemTrackBrand(compact: true)),
+                          SizedBox(width: 12),
+                          AuthDisplayControls(compact: true),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 28),
                     _OtpCard(

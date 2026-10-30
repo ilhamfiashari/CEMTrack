@@ -4,6 +4,7 @@ import 'package:smart_emission_tracker/imports.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_state.dart';
 import '../widgets/auth_language_button.dart';
+import '../widgets/auth_sky_backdrop.dart';
 import '../widgets/cemtrack_brand.dart';
 import '../widgets/reset_password_shell.dart';
 import '../widgets/reset_lakeside_story.dart';
@@ -150,7 +151,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   Widget _buildMobile(AuthState state) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Stack(
       children: [
@@ -164,47 +164,65 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(child: CemTrackBrand(compact: true)),
-                        SizedBox(width: 12),
-                        AuthDisplayControls(compact: true, showWeather: true),
-                      ],
-                    ),
-                    const SizedBox(height: 28),
-                    const ResetSceneBadge(),
-                    const SizedBox(height: 16),
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(text: l10n.forgotPasswordMobileHeroLine1),
-                          TextSpan(
-                            text: l10n.forgotPasswordHeroHighlight,
-                            style: const TextStyle(color: Color(0xFF179A28)),
-                          ),
-                        ],
-                      ),
-                      style: TextStyle(
-                        color: isDark
-                            ? const Color(0xFFF4F7FF)
-                            : const Color(0xFF09234D),
-                        fontSize: 30,
-                        height: 1.14,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -.6,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.forgotPasswordSubtitleMobile,
-                      style: TextStyle(
-                        color: isDark
-                            ? const Color(0xFFC0CEE3)
-                            : const Color(0xFF53647E),
-                        fontSize: 14,
-                        height: 1.45,
-                      ),
+                    AuthSceneTheme(
+                      builder: (context) {
+                        final isDark =
+                            Theme.of(context).brightness == Brightness.dark;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Expanded(child: CemTrackBrand(compact: true)),
+                                SizedBox(width: 12),
+                                AuthDisplayControls(
+                                  compact: true,
+                                  showWeather: true,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 28),
+                            const ResetSceneBadge(),
+                            const SizedBox(height: 16),
+                            Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: l10n.forgotPasswordMobileHeroLine1,
+                                  ),
+                                  TextSpan(
+                                    text: l10n.forgotPasswordHeroHighlight,
+                                    style: const TextStyle(
+                                      color: Color(0xFF179A28),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              style: TextStyle(
+                                color: isDark
+                                    ? const Color(0xFFF4F7FF)
+                                    : const Color(0xFF09234D),
+                                fontSize: 30,
+                                height: 1.14,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -.6,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              l10n.forgotPasswordSubtitleMobile,
+                              style: TextStyle(
+                                color: isDark
+                                    ? const Color(0xFFC0CEE3)
+                                    : const Color(0xFF53647E),
+                                fontSize: 14,
+                                height: 1.45,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                     const SizedBox(height: 32),
                     _ForgotPasswordCard(

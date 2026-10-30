@@ -327,16 +327,18 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(child: CemTrackBrand(compact: compact)),
-                        const SizedBox(width: 16),
-                        const AuthDisplayControls(
-                          showWeather: true,
-                          showApkDownload: true,
-                        ),
-                      ],
+                    AuthSceneTheme(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(child: CemTrackBrand(compact: compact)),
+                          const SizedBox(width: 16),
+                          const AuthDisplayControls(
+                            showWeather: true,
+                            showApkDownload: true,
+                          ),
+                        ],
+                      ),
                     ),
                     SizedBox(height: compact ? 12 : 20),
                     Expanded(
@@ -388,7 +390,19 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildDesktopStory({required bool compact}) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return AuthSceneTheme(
+      builder: (sceneContext) =>
+          _desktopStoryBody(sceneContext, l10n, compact: compact),
+    );
+  }
+
+  Widget _desktopStoryBody(
+    BuildContext sceneContext,
+    AppLocalizations l10n, {
+    required bool compact,
+  }) {
+    final isDark = Theme.of(sceneContext).brightness == Brightness.dark;
 
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 900),
@@ -477,7 +491,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildMobileLayout(AuthState state) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Stack(
       children: [
@@ -497,63 +510,80 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(child: CemTrackBrand(compact: true)),
-                        SizedBox(width: 12),
-                        AuthDisplayControls(
-                          showWeather: true,
-                          compact: true,
-                          showApkDownload: true,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 52),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 16),
-                      child: Text(
-                        l10n.loginMobileHeroLine1,
-                        style: TextStyle(
-                          color: isDark
-                              ? const Color(0xFF63D99A)
-                              : const Color(0xFF078B43),
-                          fontSize: 24,
-                          height: 1.28,
-                          fontWeight: FontWeight.w600,
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 42),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 16),
-                      child: Text(
-                        l10n.loginMobileHeroLine2,
-                        style: TextStyle(
-                          color: isDark
-                              ? const Color(0xFFE6ECF8)
-                              : const Color(0xFF112A5A),
-                          fontSize: 21,
-                          height: 1.45,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
+                    AuthSceneTheme(
+                      builder: (sceneContext) {
+                        final isDark =
+                            Theme.of(sceneContext).brightness == Brightness.dark;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Expanded(child: CemTrackBrand(compact: true)),
+                                SizedBox(width: 12),
+                                AuthDisplayControls(
+                                  showWeather: true,
+                                  compact: true,
+                                  showApkDownload: true,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 52),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 16),
+                              child: Text(
+                                l10n.loginMobileHeroLine1,
+                                style: TextStyle(
+                                  color: isDark
+                                      ? const Color(0xFF63D99A)
+                                      : const Color(0xFF078B43),
+                                  fontSize: 24,
+                                  height: 1.28,
+                                  fontWeight: FontWeight.w600,
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 42),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 16),
+                              child: Text(
+                                l10n.loginMobileHeroLine2,
+                                style: TextStyle(
+                                  color: isDark
+                                      ? const Color(0xFFE6ECF8)
+                                      : const Color(0xFF112A5A),
+                                  fontSize: 21,
+                                  height: 1.45,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                     const SizedBox(height: 40),
                     _buildAuthCard(state, isMobile: true),
                     const SizedBox(height: 24),
-                    const _MobileFeatureBar(),
+                    const AuthSceneTheme(child: _MobileFeatureBar()),
                     const SizedBox(height: 24),
-                    const Center(child: _Quote()),
+                    const Center(child: AuthSceneTheme(child: _Quote())),
                     const SizedBox(height: 20),
                     Center(
-                      child: Text(
-                        CopyrightOverlay.label(),
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: isDark ? Colors.white54 : Colors.black45,
+                      child: AuthSceneTheme(
+                        builder: (sceneContext) => Text(
+                          CopyrightOverlay.label(),
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color:
+                                Theme.of(sceneContext).brightness ==
+                                    Brightness.dark
+                                ? Colors.white54
+                                : Colors.black45,
+                          ),
                         ),
                       ),
                     ),

@@ -120,13 +120,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 constraints: const BoxConstraints(maxWidth: 1680),
                 child: Column(
                   children: [
-                    const _RegisterHeader(),
+                    const AuthSceneTheme(child: _RegisterHeader()),
                     SizedBox(height: compact ? 12 : 22),
                     Expanded(
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Expanded(child: _RegisterStory(compact: compact)),
+                          Expanded(
+                            child: AuthSceneTheme(
+                              child: _RegisterStory(compact: compact),
+                            ),
+                          ),
                           const SizedBox(width: 42),
                           SizedBox(
                             width: constraints.maxWidth >= 1450 ? 610 : 560,
@@ -164,16 +168,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(child: CemTrackBrand(compact: true)),
-                        SizedBox(width: 12),
-                        AuthDisplayControls(showWeather: true, compact: true),
-                      ],
+                    const AuthSceneTheme(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(child: CemTrackBrand(compact: true)),
+                          SizedBox(width: 12),
+                          AuthDisplayControls(showWeather: true, compact: true),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 34),
-                    const _RegisterStory(mobile: true),
+                    const AuthSceneTheme(child: _RegisterStory(mobile: true)),
                     const SizedBox(height: 28),
                     _buildCard(state, mobile: true),
                   ],
