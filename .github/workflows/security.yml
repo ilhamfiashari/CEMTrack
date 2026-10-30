@@ -33,11 +33,21 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install semgrep==1.183.0
-      - name: Semgrep (PHP/Laravel, Python, OWASP Top 10)
+      - name: Semgrep (PHP/Laravel, Python, OWASP Top 10, aturan Flutter)
+        # Registry Semgrep tidak punya ruleset Dart; aturan Flutter ada di repo.
         run: |
           semgrep scan --metrics=off --error \
             --config p/php --config p/python --config p/owasp-top-ten \
-            backend/app backend/routes backend/config ai-service/app
+            --config p/security-audit --config p/secrets --config p/jwt \
+            --config security/semgrep-flutter.yml \
+            backend/app backend/routes backend/config ai-service/app frontend/lib
+      - name: Semgrep infra (Dockerfile, compose, nginx, workflow GitHub)
+        run: |
+          semgrep scan --metrics=off --error \
+            --config p/dockerfile --config p/docker-compose \
+            --config p/nginx --config p/github-actions \
+            backend/Dockerfile backend/Dockerfile.prod ai-service/Dockerfile \
+            docker-compose.prod.yml deploy backend/docker .github
 
   secrets:
     name: Secret scan (gitleaks)
@@ -54,7 +64,7 @@ jobs:
             detect --source /repo --redact --verbose
 
   dependencies:
-    name: Dependency (pip-audit + OSV Dart)
+    name: Dependency (pip-audit + OSV semua lockfile)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     continue-on-error: true
@@ -67,10 +77,10 @@ jobs:
         run: |
           pip install pip-audit==2.10.1
           pip-audit -r ai-service/requirements.txt
-      - name: OSV-Scanner (pubspec.lock Flutter)
+      - name: OSV-Scanner (semua lockfile - composer, npm, pip, pubspec)
         run: |
           docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:v1.9.2 \
-            --lockfile=/src/frontend/pubspec.lock
+            -r /src
 
   trivy:
     name: Trivy (repo + image Docker)
@@ -110,6 +120,55 @@ jobs:
           ignore-unfixed: true
           exit-code: "1"
 
+  workflows:
+    name: Audit workflow GitHub (zizmor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install zizmor==1.31.1
+      - name: zizmor (injeksi, action tak terkunci, kredensial checkout)
+        run: zizmor --offline --no-progress .github/workflows
+
+  dockerfiles:
+    name: Lint Dockerfile (hadolint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: hadolint
+        run: |
+          for f in backend/Dockerfile backend/Dockerfile.prod ai-service/Dockerfile; do
+            echo "== $f"
+            docker run --rm -i hadolint/hadolint:v2.12.0 hadolint --failure-threshold warning - < "$f"
+          done
+
+  sbom:
+    name: SBOM (CycloneDX)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buat SBOM dari lockfile repo
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0 (>= 0.35.0: GHSA-69fq-xp46-6x23)
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: cyclonedx
+          output: sbom.cdx.json
+          skip-dirs: frontend/build,frontend/.dart_tool
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cdx.json
+          retention-days: 30
+
   dast:
     name: DAST (OWASP ZAP baseline)
     # Hanya terjadwal/manual: pemindaian pasif ke produksi, bukan di tiap push.
@@ -124,3 +183,18 @@ jobs:
           target: https://cemtrack.id
           allow_issue_writing: false
           fail_action: false
+
+  tls:
+    name: TLS (sslyze)
+    # Hanya terjadwal/manual, sama seperti DAST: membaca konfigurasi TLS produksi.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install sslyze==6.3.1
+      - name: sslyze (protokol lama, cipher lemah, sertifikat, HSTS)
+        run: sslyze cemtrack.id

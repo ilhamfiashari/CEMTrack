@@ -1,0 +1,50 @@
+# Aturan Semgrep khusus Flutter/Dart: registry Semgrep tidak punya ruleset Dart.
+# Memakai pencocokan regex (generic) supaya tidak bergantung pada dukungan parser Dart.
+rules:
+  - id: flutter-cleartext-http
+    languages: [generic]
+    severity: WARNING
+    message: URL http:// tanpa TLS. Pakai https:// (localhost/emulator dikecualikan).
+    pattern-regex: http://(?!localhost|127\.0\.0\.1|10\.0\.2\.2|www\.w3\.org)[\w.-]+
+    paths:
+      include: ["frontend/lib/**/*.dart"]
+
+  - id: flutter-bad-certificate-callback
+    languages: [generic]
+    severity: ERROR
+    message: badCertificateCallback menonaktifkan validasi sertifikat TLS (rawan MITM).
+    pattern-regex: badCertificateCallback\s*=
+    paths:
+      include: ["frontend/lib/**/*.dart"]
+
+  - id: flutter-secret-in-shared-preferences
+    languages: [generic]
+    severity: ERROR
+    message: Token/password/secret disimpan di SharedPreferences (tidak terenkripsi). Pakai FlutterSecureStorage.
+    pattern-regex: (?i)(prefs|sharedpreferences)[\w.()!?]*\.set(String|StringList)\(\s*['"][^'"]*(token|password|secret)
+    paths:
+      include: ["frontend/lib/**/*.dart"]
+
+  - id: flutter-log-sensitive-value
+    languages: [generic]
+    severity: WARNING
+    message: Nilai sensitif (token/password/secret/otp) dicetak ke log.
+    pattern-regex: (?i)\b(print|debugPrint|log|developer\.log)\([^;\n]*\b(token|password|secret|otp)\b
+    paths:
+      include: ["frontend/lib/**/*.dart"]
+
+  - id: flutter-insecure-random
+    languages: [generic]
+    severity: INFO
+    message: Random() tidak aman secara kriptografis. Untuk token/kode/kunci pakai Random.secure().
+    pattern-regex: \bRandom\(\s*\)
+    paths:
+      include: ["frontend/lib/**/*.dart"]
+
+  - id: flutter-webview-unrestricted-javascript
+    languages: [generic]
+    severity: WARNING
+    message: WebView dengan JavaScript tanpa batas. Batasi ke konten tepercaya.
+    pattern-regex: JavaScriptMode\.unrestricted
+    paths:
+      include: ["frontend/lib/**/*.dart"]
