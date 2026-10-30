@@ -28,8 +28,10 @@ jobs:
     timeout-minutes: 15
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false  # token tidak tersisa di .git/config
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - run: pip install semgrep==1.183.0
@@ -55,8 +57,9 @@ jobs:
     timeout-minutes: 10
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false  # token tidak tersisa di .git/config
           fetch-depth: 0   # seluruh riwayat, bukan hanya commit terakhir
       - name: gitleaks
         run: |
@@ -69,8 +72,10 @@ jobs:
     timeout-minutes: 10
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false  # token tidak tersisa di .git/config
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - name: pip-audit (AI service)
@@ -82,13 +87,111 @@ jobs:
           docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:v1.9.2 \
             -r /src
 
+  fuzz:
+    name: Fuzz testing (API Laravel + AI service)
+    # Tes fuzz sudah jalan di ci.yml dengan seed tetap. Di sini seed diacak tiap run
+    # dan iterasinya diperbanyak, supaya ruang input yang dijelajahi terus bergeser.
+    # Seed dicetak di log; ulang lokal dengan FUZZ_SEED=<seed> php artisan test --testsuite=Fuzz
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "yes"
+          MARIADB_DATABASE: cemtrack_test
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false  # token tidak tersisa di .git/config
+      - name: Seed acak untuk run ini
+        run: echo "FUZZ_SEED=$RANDOM$RANDOM" >> "$GITHUB_ENV"
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.5"
+          extensions: mbstring, intl, gd, zip, pdo_mysql, xml
+          coverage: none
+      - working-directory: backend
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env && php artisan key:generate
+      - name: Fuzz API Laravel (seed ${{ env.FUZZ_SEED }})
+        working-directory: backend
+        env:
+          FUZZ_ITER: "15"
+        run: php artisan test --testsuite=Fuzz
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Fuzz AI service (Hypothesis, seed acak)
+        working-directory: ai-service
+        env:
+          FUZZ_RANDOM: "1"
+          FUZZ_EXAMPLES: "500"
+        run: |
+          pip install -r requirements-dev.txt
+          python -m unittest tests.test_fuzz -v
+
+  veracode:
+    name: SAST (Veracode Static Analysis, pipeline scan)
+    # Butuh akun Veracode. Tanpa secret VERACODE_API_ID dan VERACODE_API_KEY di environment
+    # repo (Settings > Secrets and variables > Actions), job ini terlewati dengan jelas,
+    # bukan gagal. Veracode TIDAK mendukung Dart/Flutter, jadi hanya backend PHP dan
+    # layanan AI Python yang dikirim; frontend dicakup Semgrep (aturan Flutter).
+    # Kode sumber diunggah ke Veracode; hanya jalan di push ke main dan jadwal mingguan.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    env:
+      VERACODE_ID: ${{ secrets.VERACODE_API_ID }}
+      VERACODE_KEY: ${{ secrets.VERACODE_API_KEY }}
+    steps:
+      - name: Cek kredensial
+        id: creds
+        run: |
+          if [ -z "$VERACODE_ID" ] || [ -z "$VERACODE_KEY" ]; then
+            echo "::notice title=Veracode dilewati::Isi secret VERACODE_API_ID dan VERACODE_API_KEY untuk mengaktifkan."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: steps.creds.outputs.enabled == 'true'
+        with:
+          persist-credentials: false  # token tidak tersisa di .git/config
+      - name: Paketkan sumber (PHP + Python, tanpa vendor/tes)
+        if: steps.creds.outputs.enabled == 'true'
+        run: |
+          zip -qr cemtrack-veracode.zip \
+            backend/app backend/routes backend/config backend/database backend/bootstrap \
+            backend/composer.json backend/composer.lock \
+            ai-service/app ai-service/requirements.txt
+          ls -lh cemtrack-veracode.zip
+      - name: Veracode pipeline scan
+        if: steps.creds.outputs.enabled == 'true'
+        uses: veracode/Veracode-pipeline-scan-action@7f47f30da5b5675f0362c7ddd904c714a8207940 # v1.0.25
+        with:
+          vid: ${{ secrets.VERACODE_API_ID }}
+          vkey: ${{ secrets.VERACODE_API_KEY }}
+          file: cemtrack-veracode.zip
+          fail_build: false
+          project_name: CEMTrack
+
   trivy:
     name: Trivy (repo + image Docker)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false  # token tidak tersisa di .git/config
       - name: Trivy repo (kerentanan, secret, misconfig Dockerfile/compose)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0 (>= 0.35.0: GHSA-69fq-xp46-6x23)
         with:
@@ -126,8 +229,10 @@ jobs:
     timeout-minutes: 10
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false  # token tidak tersisa di .git/config
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - run: pip install zizmor==1.31.1
@@ -140,7 +245,9 @@ jobs:
     timeout-minutes: 10
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false  # token tidak tersisa di .git/config
       - name: hadolint
         run: |
           for f in backend/Dockerfile backend/Dockerfile.prod ai-service/Dockerfile; do
@@ -154,7 +261,9 @@ jobs:
     timeout-minutes: 10
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false  # token tidak tersisa di .git/config
       - name: Buat SBOM dari lockfile repo
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0 (>= 0.35.0: GHSA-69fq-xp46-6x23)
         with:
@@ -163,7 +272,7 @@ jobs:
           format: cyclonedx
           output: sbom.cdx.json
           skip-dirs: frontend/build,frontend/.dart_tool
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: sbom-cyclonedx
           path: sbom.cdx.json
@@ -178,7 +287,7 @@ jobs:
     continue-on-error: true
     steps:
       - name: ZAP baseline scan (pasif, tidak menyerang)
-        uses: zaproxy/action-baseline@v0.12.0
+        uses: zaproxy/action-baseline@66042c8e7e24680119199a017e5b0e8603bf4dae # v0.12.0
         with:
           target: https://cemtrack.id
           allow_issue_writing: false
@@ -192,7 +301,7 @@ jobs:
     timeout-minutes: 10
     continue-on-error: true
     steps:
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - run: pip install sslyze==6.3.1
@@ -205,8 +314,10 @@ jobs:
     timeout-minutes: 10
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false  # token tidak tersisa di .git/config
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - name: Cek EOL PHP, MariaDB, nginx, Python, Node (endoflife.date)
@@ -228,8 +339,10 @@ jobs:
     timeout-minutes: 20
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false  # token tidak tersisa di .git/config
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: "8.5"
           coverage: none
@@ -240,7 +353,7 @@ jobs:
         working-directory: backend
         # report: tampilkan daftar; gagal-kan hanya bila ada advisory keamanan.
         run: composer audit --locked --abandoned=report
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
@@ -250,7 +363,7 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm outdated || true   # npm outdated keluar 1 saat ada yang usang; ini informasi
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - name: pip - paket AI service yang usang
@@ -268,7 +381,7 @@ jobs:
           for p in rows:
               print(f"  {p['name']} {p['version']} -> {p['latest_version']}")
           PY
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: "3.47.8"
           channel: stable
