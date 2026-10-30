@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\SecurityPolicy;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
 
@@ -22,6 +23,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->enforceTokenIdleTimeout();
+
+        // `?page=` dari klien tidak boleh membuat offset (page-1)*per_page meluap
+        // menjadi float di query builder (500). Berlaku untuk semua paginate().
+        Paginator::currentPageResolver(function (string $pageName = 'page'): int {
+            $page = filter_var(request()->input($pageName), FILTER_VALIDATE_INT);
+
+            return $page !== false && $page >= 1 ? min($page, 1000000) : 1;
+        });
     }
 
     /**

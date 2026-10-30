@@ -11,6 +11,11 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
+        <!-- Fuzz testing (input acak/termutasi, seed tetap -> deterministik). Ulangi dengan
+             FUZZ_SEED=<n> FUZZ_ITER=<n>; workflow security.yml menjalankannya mingguan dengan seed baru. -->
+        <testsuite name="Fuzz">
+            <directory>tests/Fuzz</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>

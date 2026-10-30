@@ -29,7 +29,7 @@ class ChemTrackingController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'vehicle_id' => 'required|exists:vehicles,id',
+            'vehicle_id' => 'bail|required|integer|exists:vehicles,id',
             'distance' => 'required|numeric|min:0|max:100000',
             'duration' => 'required|string|max:20', // HH:MM:SS
             'start_time' => 'nullable|date',
@@ -234,7 +234,8 @@ class ChemTrackingController extends Controller
     {
         $user = $request->user();
         $perPage = max(1, min(50, (int) $request->query('per_page', 5)));
-        $page = max(1, (int) $request->query('page', 1));
+        // Batas atas: page=PHP_INT_MAX membuat offset meluap jadi float (500). Ditemukan fuzz testing.
+        $page = max(1, min(1000000, (int) $request->query('page', 1)));
         $sort = $request->query('sort', 'desc') === 'asc' ? 'asc' : 'desc';
         $vehicleId = $request->query('vehicle_id');
         $startDate = $request->query('start_date');
@@ -1337,7 +1338,7 @@ class ChemTrackingController extends Controller
     {
         // 1. Validasi Input Parameter dari Mobile
         $request->validate([
-            'vehicle_id' => 'required|exists:vehicles,id',
+            'vehicle_id' => 'bail|required|integer|exists:vehicles,id',
             'period'     => 'nullable|in:daily,weekly,monthly,yearly',
             'start_date' => 'nullable|date',
             'end_date'   => 'nullable|date|after_or_equal:start_date',
@@ -1538,7 +1539,7 @@ class ChemTrackingController extends Controller
     public function getVehicleHistoryDetail(Request $request)
     {
         $request->validate([
-            'vehicle_id' => 'required|exists:vehicles,id',
+            'vehicle_id' => 'bail|required|integer|exists:vehicles,id',
             'search'     => 'nullable|string|max:50',
             'start_date' => 'nullable|date',
             'end_date'   => 'nullable|date|after_or_equal:start_date',

@@ -259,7 +259,7 @@ class AuthController extends Controller
     public function resendVerification(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
+            'email' => 'bail|required|email|exists:users,email',
         ]);
 
         if ($validator->fails()) {
@@ -300,6 +300,15 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
+        // Endpoint publik: klien jahat bisa mengirim array/objek JSON di field yang
+        // seharusnya string, dan `$request->string()` di bawah melempar "Array to
+        // string conversion" (500). Ditemukan oleh fuzz testing (tests/Fuzz).
+        foreach (['auth_type', 'email', 'password', 'id_token'] as $field) {
+            if (is_array($request->input($field))) {
+                return response()->json(['message' => 'Format data tidak valid.'], 422);
+            }
+        }
+
         $authType = $request->input('auth_type', 'normal');
 
         // Google Identity Services mode redirect tidak boleh mengirim ID
@@ -347,7 +356,7 @@ class AuthController extends Controller
             // banyak IP tetap tidak bisa menebak password satu akun (CWE-307).
             // Email tidak terdaftar dihitung sama, jadi tidak membocorkan mana
             // email yang ada.
-            $accountKey = 'login-account:'.sha1(Str::lower($request->string('email')->toString()));
+            $accountKey = 'login-account:'.hash('sha256', Str::lower($request->string('email')->toString()));
             $policy = SecurityPolicy::current();
             $maxAttempts = $policy->max_login_attempts;
             $lockSeconds = $policy->login_lockout_minutes * 60;
