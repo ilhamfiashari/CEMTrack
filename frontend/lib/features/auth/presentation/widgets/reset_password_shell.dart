@@ -400,9 +400,16 @@ class ResetOrDivider extends StatelessWidget {
 
 /// Tautan "Kembali ke login" - gaya sama di ketiga tahap.
 class ResetBackToLoginLink extends StatelessWidget {
-  const ResetBackToLoginLink({super.key, required this.onTap});
+  const ResetBackToLoginLink({
+    super.key,
+    required this.onTap,
+    this.dense = false,
+  });
 
   final VoidCallback onTap;
+
+  /// Tanpa tinggi minimum 48px, untuk layar pendek.
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -413,6 +420,8 @@ class ResetBackToLoginLink extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: const Color(0xFF1688F4),
         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        minimumSize: dense ? const Size(0, 28) : null,
+        tapTargetSize: dense ? MaterialTapTargetSize.shrinkWrap : null,
       ),
     );
   }

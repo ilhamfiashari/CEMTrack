@@ -38,7 +38,10 @@ class AuthDisplayControls extends StatelessWidget {
       builder: (context, _) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (showWeather) const AtmosphereWeatherButton(),
+          if (showWeather) ...[
+            const AtmosphereWeatherButton(),
+            SizedBox(width: compact ? 6 : 8),
+          ],
           if (showApkDownload &&
               shouldShowApkDownload(
                 isWeb: kIsWeb,

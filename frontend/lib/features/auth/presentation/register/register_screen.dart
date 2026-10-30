@@ -120,7 +120,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 constraints: const BoxConstraints(maxWidth: 1680),
                 child: Column(
                   children: [
-                    _RegisterHeader(onBack: () => context.go(Routes.login)),
+                    const _RegisterHeader(),
                     SizedBox(height: compact ? 12 : 22),
                     Expanded(
                       child: Row(
@@ -172,9 +172,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         AuthDisplayControls(showWeather: true, compact: true),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    ResetBackToLoginLink(onTap: () => context.go(Routes.login)),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 34),
                     const _RegisterStory(mobile: true),
                     const SizedBox(height: 28),
                     _buildCard(state, mobile: true),
@@ -319,9 +317,7 @@ class _RegisterDesktopOverlay extends StatelessWidget {
 }
 
 class _RegisterHeader extends StatelessWidget {
-  const _RegisterHeader({required this.onBack});
-
-  final VoidCallback onBack;
+  const _RegisterHeader();
 
   @override
   Widget build(BuildContext context) {
@@ -331,11 +327,9 @@ class _RegisterHeader extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         const Expanded(child: CemTrackBrand(compact: true)),
-        const SizedBox(width: 16),
-        ResetBackToLoginLink(onTap: onBack),
-        const SizedBox(width: 12),
+        const SizedBox(width: 24),
         AuthTagline(label: l10n.registerHeaderTagline),
-        const SizedBox(width: 12),
+        const SizedBox(width: 20),
         const AuthDisplayControls(showWeather: true),
       ],
     );
@@ -598,12 +592,12 @@ class _RegisterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fieldGap = compact ? 7.0 : 11.0;
+    final fieldGap = compact ? 5.0 : 11.0;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
         horizontal: mobile ? 22 : (compact ? 32 : 42),
-        vertical: mobile ? 30 : (compact ? 18 : 26),
+        vertical: mobile ? 30 : (compact ? 12 : 26),
       ),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xF216263F) : const Color(0xFAFFFFFF),
@@ -651,7 +645,7 @@ class _RegisterCard extends StatelessWidget {
                 height: 1.35,
               ),
             ),
-            SizedBox(height: compact ? 12 : 20),
+            SizedBox(height: compact ? 8 : 20),
             _RegisterField(
               label: l10n.registerNameLabel,
               controller: nameController,
@@ -716,7 +710,7 @@ class _RegisterCard extends StatelessWidget {
                 return null;
               },
             ),
-            SizedBox(height: compact ? 12 : 20),
+            SizedBox(height: compact ? 8 : 20),
             _RegisterButton(
               loading: state.isLoading,
               compact: compact,
@@ -773,7 +767,7 @@ class _RegisterCard extends StatelessWidget {
                   ),
                 ),
               ),
-            SizedBox(height: compact ? 8 : 12),
+            SizedBox(height: compact ? 4 : 12),
             Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -802,6 +796,9 @@ class _RegisterCard extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+            Center(
+              child: ResetBackToLoginLink(onTap: onLogin, dense: compact),
             ),
           ],
         ),
