@@ -358,11 +358,24 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
 /// foreground visible. The scrim fades before the water instead of whitening
 /// the whole left side of the photograph.
 class AuthLandscapeScrim extends StatelessWidget {
-  const AuthLandscapeScrim({super.key});
+  const AuthLandscapeScrim({super.key, this.controller});
+
+  final AtmosphereController? controller;
 
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final source = controller ?? AtmosphereScope.of(context);
+    return ListenableBuilder(
+      listenable: source,
+      // A light theme over the night photo keeps just enough veil for the dark
+      // copy; a full white wall there looks like a smear on the scene.
+      builder: (context, _) =>
+          _scrim(dark, softened: !dark && source.conditions.night),
+    );
+  }
+
+  Widget _scrim(bool dark, {required bool softened}) {
     final base = dark ? const Color(0xFF081426) : const Color(0xFFF9FCFF);
     return IgnorePointer(
       child: ShaderMask(
@@ -378,13 +391,20 @@ class AuthLandscapeScrim extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
-              colors: [
-                base.withValues(alpha: dark ? .94 : .92),
-                base.withValues(alpha: dark ? .86 : .86),
-                base.withValues(alpha: .08),
-                base.withValues(alpha: 0),
-              ],
-              stops: const [0, .32, .60, 1],
+              colors: softened
+                  ? [
+                      base.withValues(alpha: .80),
+                      base.withValues(alpha: .62),
+                      base.withValues(alpha: .04),
+                      base.withValues(alpha: 0),
+                    ]
+                  : [
+                      base.withValues(alpha: dark ? .94 : .92),
+                      base.withValues(alpha: dark ? .86 : .86),
+                      base.withValues(alpha: .08),
+                      base.withValues(alpha: 0),
+                    ],
+              stops: softened ? const [0, .26, .48, 1] : const [0, .32, .60, 1],
             ),
           ),
         ),
