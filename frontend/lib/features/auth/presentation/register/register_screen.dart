@@ -803,6 +803,11 @@ class _RegisterCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (!compact) ...[
+              const SizedBox(height: 6),
+              const ResetOrDivider(),
+              const SizedBox(height: 6),
+            ],
             Center(
               child: ResetBackToLoginLink(onTap: onLogin, dense: compact),
             ),
