@@ -5,14 +5,26 @@ Jalan di tiap push ke `main`, tiap pull request, dan sebelum deploy:
 
 | Job | Isi |
 |---|---|
-| backend | PHP 8.5 + MariaDB 10.11 (sama dengan produksi), `artisan test`, cek argon2id, `composer audit` |
+| backend | PHP 8.5 + MariaDB 10.11 (sama dengan produksi), `artisan test` (termasuk suite `Fuzz`), cek argon2id, `composer audit` |
 | backend-npm | `npm audit --audit-level=high` + `vite build` |
 | frontend | Flutter 3.47.8: `flutter analyze` + `flutter test` |
-| ai-service | `unittest` (Python 3.12, sama dengan image produksi) |
+| ai-service | `unittest` + fuzz Hypothesis (`requirements-dev.txt`; Python 3.12, sama dengan image produksi) |
 | docker | validasi `docker-compose.prod.yml` + build image `app` dan `ai` (tanpa push) |
+
+Semua aksi GitHub dikunci ke commit SHA (komentar di sampingnya menyebut tag) dan checkout memakai
+`persist-credentials: false`; Dependabot menaikkan SHA-nya. PR lompatan mayor aksi (mis. `setup-python` 5 ke 7) tidak
+bisa diterapkan otomatis karena bentrok dengan SHA; tinjau manual atau tutup dengan `@dependabot close`.
 
 `.github/dependabot.yml` membuka PR otomatis untuk update dependency, termasuk base image `php:8.5.x-fpm`
 (supaya rilis keamanan PHP tidak terlewat lagi).
+
+## Pemindaian keamanan - `.github/workflows/security.yml`
+Terpisah dari `ci.yml` supaya temuan tidak memblokir deploy; semua job `continue-on-error` sampai temuan awal bersih.
+Jalan di push `main`, PR, Senin 03:00 WIB, dan manual: Semgrep, gitleaks, pip-audit + OSV, Trivy, zizmor, hadolint, SBOM,
+fuzz (seed acak, dicetak di log), EOL + sertifikat, paket usang. Hanya terjadwal/manual: ZAP baseline dan sslyze.
+**Veracode** (pipeline scan, hanya PHP dan Python; Dart tidak didukung) terlewati sampai secret repo
+`VERACODE_API_ID` dan `VERACODE_API_KEY` diisi (Settings > Secrets and variables > Actions); kode sumber diunggah ke
+Veracode. Pengecualian gitleaks yang sudah ditinjau ada di `.gitleaksignore` (beserta alasannya).
 
 ## Deploy (CD) - `.github/workflows/deploy.yml`, MANUAL
 Actions -> "Deploy production" -> Run workflow -> pilih `backend`, `web`, atau `all` (+ `with_ai`).

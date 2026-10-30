@@ -6,7 +6,7 @@ Produksi: **https://cemtrack.id** (API di `https://cemtrack.id/api`)
 
 ## Tech Stack
 
-- **Laravel 13** (PHP ^8.3)
+- **Laravel 13** (PHP ^8.3 di `composer.json`; produksi memakai image PHP 8.5, pin di `Dockerfile.prod`)
 - **Laravel Sanctum** — autentikasi token (Bearer) untuk API, dipakai mobile & web
 - **web-auth/webauthn-lib** — passkey (WebAuthn) sebagai faktor kedua; **google/auth** — verifikasi ID token Google di server
 - **MySQL** (produksi) / **SQLite** (default lokal via `.env.example`)
@@ -119,10 +119,11 @@ mysql -u root -e "CREATE DATABASE cemtrack_test"
 php artisan test
 ```
 
-Hasil verifikasi terakhir: **354 test lulus, 1.269 assertions** (unit + feature/API). Beberapa suite keamanan menjaga regresi secara otomatis:
+Hasil verifikasi terakhir (30 Okt 2026): **442 test lulus, 1.605 assertions** (unit + feature/API + fuzz). Beberapa suite keamanan menjaga regresi secara otomatis:
 
 - `RouteSecurityInventoryTest` — setiap route non-publik wajib `auth:sanctum`, route publik wajib di-throttle, route admin menolak pengunjung (401) dan user biasa (403).
 - `EndpointRobustnessTest` — seluruh endpoint dipukul dengan ID aneh, payload rusak, tipe data salah, dan string raksasa (2.300+ permintaan): tidak boleh ada respons 5xx.
+- `tests/Fuzz` (suite `Fuzz`) — fuzz testing: `ApiFuzzTest` memukul setiap route (tamu, user, superadmin) dengan body/query/path acak: tidak boleh 5xx, tidak boleh ada stack trace atau path server di respons, tamu/user tidak boleh menembus route terproteksi; `UploadFuzzTest` mengunggah byte acak, gambar termutasi, dan polyglot. Seed tetap (deterministik); ulangi/variasikan dengan `FUZZ_SEED=<n> FUZZ_ITER=<n> php artisan test --testsuite=Fuzz`. `security.yml` menjalankannya mingguan dengan seed acak.
 - `ObjectAuthorizationTest`, `DataOwnershipTest`, `AccessControlTest` — akses lintas pengguna (IDOR) dan hak akses admin.
 - `LoginAccountThrottleTest`, `PaginationLimitsTest`, `SecurityHeadersTest`, `SignedTokenHardeningTest` — pembatasan percobaan login per akun, batas `per_page`, header keamanan/path traversal, dan token email/reset.
 
@@ -130,39 +131,19 @@ Untuk menghasilkan line coverage backend, pasang PCOV atau Xdebug terlebih dahul
 
 ## Deploy ke Produksi
 
-Server: `CEMTrack@103.250.11.63` (IDCloudHost, AlmaLinux 10.2, SELinux enforcing). Login sebagai user non-root `CEMTrack` dengan sudo tanpa password — **bukan** `root@` langsung seperti host lama. Backend berkepemilikan `root:nginx` (kecuali `storage`/`bootstrap/cache` yang `nginx:nginx` supaya PHP-FPM bisa menulis), jadi `git pull`/`composer install` butuh ganti kepemilikan sementara ke `CEMTrack`:
+Produksi berjalan di Docker (`/opt/cemtrack-docker` pada `CEMTrack@103.250.11.63`, AlmaLinux 10.2) dengan empat container: `nginx`, `app` (php-fpm, image dari `Dockerfile.prod`), `db` (MariaDB 10.11), dan `ai`. Jalur utama adalah workflow GitHub **Deploy production** (lihat [`../deploy/docker/CICD.md`](../deploy/docker/CICD.md)); cadangan dari Mac:
 
 ```bash
-ssh CEMTrack@103.250.11.63 '
-  sudo chown -R CEMTrack:CEMTrack /var/www/CEMTrack
-  cd /var/www/CEMTrack && git pull
-  cd backend && composer install --no-dev --optimize-autoloader --no-interaction
-  php artisan migrate --force
-
-  sudo chown -R root:nginx /var/www/CEMTrack/backend
-  sudo chown -R nginx:nginx /var/www/CEMTrack/backend/storage /var/www/CEMTrack/backend/bootstrap/cache
-  sudo chmod 640 /var/www/CEMTrack/backend/.env
-  sudo chown -R nginx:nginx /var/www/CEMTrack/frontend
-  # SELinux: label harus dipulihkan setelah operasi file mentah di atas,
-  # kalau tidak PHP-FPM (domain nginx) ditolak baca/tulis storage/cache.
-  sudo restorecon -R /var/www/CEMTrack/backend/storage /var/www/CEMTrack/backend/bootstrap/cache
-
-  php artisan config:clear
-  php artisan route:clear
-'
+bash deploy/docker/deploy-backend.sh [ai]   # dari root repo: build amd64, kirim, recreate app, restart nginx, migrate
 ```
 
-`deploy-backend.sh` di folder ini masih ditulis untuk pola `root@` lama (tidak ada langkah ganti kepemilikan/`restorecon` di atas) — **jangan dipakai langsung** di server baru sampai diperbarui; jalankan urutan manual di atas, atau sesuaikan skripnya dulu.
+Jalankan `php artisan test` dulu dan perlakukan kegagalan sebagai penghalang. Jika `backend/.env` berubah, salin ke `/opt/cemtrack-docker/backend/.env` sebelum deploy. Skrip `deploy-backend.sh` dan `harden-server.sh` di folder ini adalah skrip LAMA untuk host tanpa Docker (butuh `LEGACY=1`, hanya untuk rollback); pengerasan produksi saat ini dijelaskan di [`../deploy/docker/HARDENING.md`](../deploy/docker/HARDENING.md).
 
 Catatan: berkas di `storage/app/public` diabaikan git (`.gitignore` berisi `*`). Berkas baru di sana (mis. `branding/cemtrack-logo-email.png`) harus ditambahkan dengan `git add -f`.
 
 **Mode maintenance**: migrasi `2026_10_25_010000_create_maintenance_settings_table` (satu baris pengaturan). Ditegakkan di server oleh middleware `EnforceMaintenance` dan `AuthController::completeLogin`; dikontrol superadmin dari panel admin (Pengaturan > Data Aplikasi). Lihat `DOKUMENTASI_API.md` bagian "Mode maintenance".
 
-**Migrasi versi aplikasi**: `2026_09_20_130000_set_about_version_to_1_3_0`, `2026_10_18_030000_set_about_version_to_1_4_1`, `2026_10_22_010000_set_about_version_to_1_4_2`, dan `2026_10_24_010000_set_about_version_to_1_4_3` menambahkan baris `abouts` terbaru (menyalin nama dan deskripsi terbaru) tiap kali versi aplikasi naik, sama seperti yang dilakukan CMS admin saat menyimpan. Keduanya aman diulang dan tidak melakukan apa pun bila tabel kosong.
-
-### Pengerasan server
-
-`harden-server.sh` juga masih ditulis untuk `root@103.247.10.78` (host lama) — perlu disesuaikan ke pola sudo di atas sebelum dipakai di server baru. Isinya: menyembunyikan versi nginx, menambah header `always`/`Permissions-Policy`, dan mematikan `expose_php`, dengan cadangan dan rollback otomatis. Opsi `BIND_IP_BLOCK_TO_LOOPBACK=1` menutup akses API lewat IP publik. Patch OS dan langkah lain ada di [`../SECURITY.md`](../SECURITY.md).
+**Migrasi versi aplikasi**: `2026_09_20_130000_set_about_version_to_1_3_0`, `2026_10_18_030000_set_about_version_to_1_4_1`, `2026_10_22_010000_set_about_version_to_1_4_2`, dan `2026_10_24_010000_set_about_version_to_1_4_3` menambahkan baris `abouts` terbaru (menyalin nama dan deskripsi terbaru) tiap kali versi aplikasi naik, sama seperti yang dilakukan CMS admin saat menyimpan. Aman diulang dan tidak melakukan apa pun bila tabel kosong.
 
 ## Keamanan (ringkasan)
 
@@ -171,7 +152,9 @@ Hasil audit lengkap (status per CWE, bukti test, temuan) ada di [`../SECURITY.md
 - **Setiap route baru** harus berada di grup `auth:sanctum` (atau didaftarkan eksplisit sebagai publik di `RouteSecurityInventoryTest`) dan, bila publik, diberi `throttle`.
 - Login dibatasi per IP **dan per akun** (10 kegagalan / 15 menit). `role`, `is_active`, dan `mfa_method` **tidak pernah** mass-assignable — selalu di-set eksplisit.
 - Kepemilikan resource (`Vehicle`, `ChemTracking`, `Passkey`) selalu divalidasi terhadap `user_id` yang login; ID orang lain dijawab 403/404.
-- Setiap field teks divalidasi dengan batas panjang, dan `per_page` lewat `Pagination::perPage()` (maks. 100).
+- Setiap field teks divalidasi dengan batas panjang, dan `per_page` lewat `Pagination::perPage()` (maks. 100); `?page=` dibatasi di `AppServiceProvider`.
+- Aturan `exists:` selalu diawali `bail|integer` (atau `email`) agar input array tidak menjadi 500 (temuan fuzz testing).
+- Field yang dibaca lewat `$request->string()` pada endpoint publik harus dipastikan bukan array dulu.
 - Foto: hanya JPG/PNG < 1 MB, isi berkas dicek; disajikan lewat `/api/media` dengan daftar putih nama file.
 - Token email/reset dibaca tanpa deserialisasi objek; kode OTP disimpan sebagai HMAC dengan batas percobaan.
 - Endpoint reverse-geocode dibatasi `throttle:20,1` untuk menjaga kuota gratis Nominatim/OSM.

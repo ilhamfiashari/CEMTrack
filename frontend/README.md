@@ -183,7 +183,7 @@ flutter analyze
 flutter test --coverage --reporter expanded
 ```
 
-Hasil verifikasi terakhir: **197 test lulus**, `flutter analyze` bersih. Ada test untuk kartu statistik (dua bahasa, enam lebar layar), pager, dialog MFA/TOTP/peringatan login tidak lazim, guard router, label hak cipta, parser entity, grafik dashboard admin, dan layar riwayat/Pengaturan/admin; alur tracking GPS dan sebagian BLoC/datasource masih minim. (Angka line coverage terakhir yang tercatat: 35,63% dari 23.004 baris yang dimuat test — perlu dihitung ulang kalau butuh angka terbaru, `flutter test --coverage` tidak dijalankan ulang di tiap sesi.)
+Hasil verifikasi terakhir (30 Okt 2026): **347 test lulus**, `flutter analyze` bersih. Ada test untuk kartu statistik (dua bahasa, enam lebar layar), pager, dialog MFA/TOTP/peringatan login tidak lazim, guard router, label hak cipta, parser entity, grafik dashboard admin, dan layar riwayat/Pengaturan/admin; `test/fuzz/` memberi JSON acak ke parser respons server (seed tetap; ulangi dengan `flutter test test/fuzz --dart-define=FUZZ_SEED=123`); alur tracking GPS dan sebagian BLoC/datasource masih minim. (Angka line coverage terakhir yang tercatat: 35,63% dari 23.004 baris yang dimuat test — perlu dihitung ulang kalau butuh angka terbaru, `flutter test --coverage` tidak dijalankan ulang di tiap sesi.)
 
 Catatan menulis test widget: layar yang punya animasi berulang (indikator muat, carousel) tidak pernah "settle", jadi pakai beberapa `tester.pump(...)` alih-alih `pumpAndSettle()`; dan daftarkan stub yang dibutuhkan di GetIt (lihat `test/helpers/widget_test_helper.dart`).
 

@@ -74,13 +74,16 @@ python3 scripts/export_tflite_weights.py
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Hasil verifikasi terakhir: **13 test lulus** di tiga berkas:
+Hasil verifikasi terakhir (30 Okt 2026): **19 test lulus** di empat berkas (fuzz test butuh `pip install -r requirements-dev.txt`, dilewati bila `hypothesis` tidak terpasang):
 
 - `tests/test_inference.py` — bentuk output LSTM/N-BEATS (tiga nilai hingga), recursive forecast sesuai bentuk respons mobile, denormalisasi scaler independen per gas, dan `sigmoid` stabil pada nilai ekstrem.
 - `tests/test_api_contract.py` — kontrak HTTP: `/health` tidak membuka dokumentasi/state, model tidak dikenal ditolak, tepat 24 timestep x 23 fitur, dan kedua jendela bahan bakar dijalankan dengan model dan scaler yang sama.
+- `tests/test_fuzz.py` — fuzz testing (Hypothesis): JSON, byte mentah, token, dan path acak tidak boleh menghasilkan 5xx; angka ekstrem tidak boleh menghasilkan `null`/NaN pada respons 200. Jalankan dengan seed acak dan lebih banyak contoh: `FUZZ_RANDOM=1 FUZZ_EXAMPLES=500 python -m unittest tests.test_fuzz`.
 - `tests/test_security.py` — fail-closed (503) saat token server kosong, 401 untuk token klien kosong/salah, dan token benar diterima.
 
 Line coverage belum diukur.
+
+Catatan hasil fuzz: semua angka input dibatasi `|x| <= 1e9` dan tidak boleh NaN/Infinity (422), hasil non-finite ditolak dengan 422, dan respons 422 tidak lagi menyalin input klien (penyalinan `Infinity` membuat serialisasi JSON gagal menjadi 500).
 
 ## Produksi
 

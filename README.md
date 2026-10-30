@@ -37,12 +37,12 @@ Dokumentasi setup, arsitektur, dan cara deploy masing-masing ada di dalam tiap f
 
 | Layer | Teknologi |
 |---|---|
-| Backend | Laravel 13, PHP 8.3, Laravel Sanctum, MySQL |
+| Backend | Laravel 13, PHP 8.5 (image produksi), Laravel Sanctum, MariaDB 10.11 |
 | Frontend | Flutter (Android, iOS, Web), BLoC/Cubit, GoRouter, GetIt, Dio, Freezed; dua bahasa (Indonesia dan Inggris) lewat `flutter gen-l10n` |
 | Auth | Sanctum token; email/password, Google Sign-In (mode redirect di browser HP, tombol resmi inline di desktop); MFA opsional: passkey (WebAuthn), OTP email, atau aplikasi autentikator (TOTP via `spomky-labs/otphp`); OTP reset password; deteksi login tidak lazim berbasis riwayat IP |
 | Peta | Geoapify Static Maps (preview rute), Nominatim/OSM (reverse geocoding), Google Maps (navigasi eksternal) |
 | AI | FastAPI, NumPy, LSTM, N-BEATS; hanya dapat diakses internal oleh Laravel |
-| Infrastruktur | VPS tunggal (IDCloudHost, AlmaLinux 10.2) menjalankan backend + web build di belakang nginx (SELinux enforcing, TLS 1.2/1.3 via Let's Encrypt, HSTS) |
+| Infrastruktur | VPS tunggal (IDCloudHost, AlmaLinux 10.2) menjalankan empat container Docker (nginx non-root 1.30, app php-fpm, MariaDB, AI service) dengan rootfs read-only dan `cap_drop: ALL`; SELinux enforcing di host, TLS 1.2/1.3 via Let's Encrypt (certbot di host), HSTS. Detail di [`deploy/docker/HARDENING.md`](deploy/docker/HARDENING.md) |
 
 ## Development Cepat
 
@@ -72,42 +72,41 @@ Lihat README masing-masing folder untuk detail konfigurasi (API key Geoapify, Fi
 
 ## Testing
 
-Hasil verifikasi terakhir: **564 test lulus** (197 Flutter, 354 Laravel dengan 1.269 assertion, dan 13 AI service).
+Hasil verifikasi terakhir (30 Oktober 2026): **808 test lulus** (347 Flutter, 442 Laravel dengan 1.605 assertion, dan 19 AI service). `flutter analyze` bersih.
 
 ```bash
 # Frontend
 (cd frontend && flutter analyze && flutter test --coverage)
 
-# Backend + feature/API test (membutuhkan MySQL cemtrack_test)
+# Backend + feature/API test (membutuhkan MySQL/MariaDB cemtrack_test)
 (cd backend && php artisan test)
 
-# AI service
+# AI service (fuzz test butuh hypothesis: pip install -r requirements-dev.txt)
 (cd ai-service && python3 -m unittest discover -s tests -v)
 ```
 
-Test backend juga menjaga keamanan secara otomatis: setiap route diperiksa harus terautentikasi (atau terdaftar sebagai publik dan di-throttle), route admin harus menolak pengunjung dan user biasa, dan seluruh endpoint dipukul dengan input rusak untuk memastikan tidak ada respons 5xx. Lihat [`SECURITY.md`](SECURITY.md).
+Test backend juga menjaga keamanan secara otomatis: setiap route diperiksa harus terautentikasi (atau terdaftar sebagai publik dan di-throttle), route admin harus menolak pengunjung dan user biasa, dan seluruh endpoint dipukul dengan input rusak untuk memastikan tidak ada respons 5xx.
+
+**Fuzz testing** (input acak dan termutasi, seed tetap sehingga hasilnya bisa diulang): `backend/tests/Fuzz/` (API dan unggahan foto), `ai-service/tests/test_fuzz.py` (Hypothesis), dan `frontend/test/fuzz/` (parser JSON). Ulangi dengan seed lain: `FUZZ_SEED=123 FUZZ_ITER=10 php artisan test --testsuite=Fuzz`. Lihat [`SECURITY.md`](SECURITY.md).
+
+## Keamanan di CI
+
+- `.github/workflows/ci.yml`: gerbang deploy (test, `composer audit`, `npm audit`, `flutter analyze`, build image).
+- `.github/workflows/security.yml` (non-blocking, tiap push, PR, dan Senin 03:00 WIB): Semgrep (PHP, Python, OWASP, aturan Flutter di `security/semgrep-flutter.yml`), gitleaks, pip-audit, OSV-Scanner, Trivy, zizmor, hadolint, SBOM CycloneDX, fuzz testing seed acak, pemeriksa EOL dan masa berlaku sertifikat, serta paket usang. Terjadwal/manual: OWASP ZAP baseline dan sslyze ke produksi. Veracode Static Analysis aktif setelah secret `VERACODE_API_ID` dan `VERACODE_API_KEY` diisi.
+- Semua aksi GitHub dikunci ke commit SHA, checkout memakai `persist-credentials: false`. Dependabot menjaga pembaruannya.
+- Laporan proses: [`docs/Laporan-Microsoft-SDL-CEMTrack.pdf`](docs/Laporan-Microsoft-SDL-CEMTrack.pdf) (Microsoft SDL).
 
 ## Deploy
 
-Server: `CEMTrack@103.250.11.63` (AlmaLinux 10.2, SELinux enforcing, user non-root dengan sudo tanpa password). Backend berjalan `root:nginx`/`nginx:nginx` (PHP-FPM), jadi `git pull`/`composer install` butuh ganti kepemilikan ke `CEMTrack` dulu, kembalikan sesudahnya, lalu `restorecon` folder `storage`/`bootstrap/cache`:
+Produksi berjalan di Docker (`/opt/cemtrack-docker` di server `CEMTrack@103.250.11.63`), bukan lagi nginx/PHP-FPM langsung di host. Jalur utama: GitHub Actions, workflow **Deploy production** (manual, konfirmasi `DEPLOY`, hanya `main`, CI harus lulus, rollback otomatis); lihat [`deploy/docker/CICD.md`](deploy/docker/CICD.md). Cadangan dari Mac:
 
 ```bash
-# Setelah commit + push ke main
-ssh CEMTrack@103.250.11.63 '
-  sudo chown -R CEMTrack:CEMTrack /var/www/CEMTrack
-  cd /var/www/CEMTrack && git pull
-  cd backend && composer install --no-dev --optimize-autoloader --no-interaction
-  php artisan migrate --force
-  sudo chown -R root:nginx /var/www/CEMTrack/backend
-  sudo chown -R nginx:nginx /var/www/CEMTrack/backend/storage /var/www/CEMTrack/backend/bootstrap/cache
-  sudo chown -R nginx:nginx /var/www/CEMTrack/frontend
-  sudo restorecon -R /var/www/CEMTrack/backend/storage /var/www/CEMTrack/backend/bootstrap/cache
-  php artisan config:clear && php artisan route:clear
-'
-(cd frontend && ./deploy-web.sh)   # build web + pasang ke server (restorecon SELinux sudah otomatis di skrip)
+bash deploy/docker/deploy-backend.sh [ai]   # build image amd64, kirim, recreate app, migrate (ai = ikut layanan AI)
+(cd frontend && ./deploy-web.sh)             # build web dan ganti frontend/build/web di server
+(cd frontend && ./scripts/publish_apk.sh)    # APK (keystore hanya di Mac)
 ```
 
-`deploy-backend.sh`/`harden-server.sh` di `backend/` ditulis untuk akses `root@` langsung di host lama dan belum disesuaikan ke pola non-root di atas — jalankan langkah manual ini, bukan skrip itu, sampai keduanya diperbarui. Detail deploy web (termasuk cara mengirim build saat koneksi ke VPS lambat) ada di `frontend/README.md`.
+Jika `backend/.env` berubah, salin dulu ke `/opt/cemtrack-docker/backend/.env`. Skrip lama di `backend/` (`deploy-backend.sh`, `harden-server.sh`) hanya untuk rollback ke host lama dan butuh `LEGACY=1`. Detail deploy web ada di `frontend/README.md`; sejarah migrasi di [`deploy/docker/MIGRATION.md`](deploy/docker/MIGRATION.md).
 
 ## Koleksi API
 

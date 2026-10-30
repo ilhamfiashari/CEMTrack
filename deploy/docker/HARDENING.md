@@ -14,7 +14,7 @@ Ringkasan keadaan produksi setelah perbaikan F1-F5 (laporan: `security/`, tidak 
   berefek. Mengaktifkannya (`"selinux-enabled": true`) adalah perubahan besar tersendiri; belum dilakukan.
 
 ## Container (`docker-compose.prod.yml`)
-- `nginx`: image `nginxinc/nginx-unprivileged` (uid 101; di dalam container 8080/8443, host tetap 80/443), `read_only`,
+- `nginx`: image `nginxinc/nginx-unprivileged:1.30-alpine` (dinaikkan dari 1.27 yang sudah EOL sejak 24 Jun 2025, pada 30 Okt 2026; uid 101; di dalam container 8080/8443, host tetap 80/443), `read_only`,
   `tmpfs /tmp`, `cap_drop: ALL`, `no-new-privileges`.
 - `app` (www-data) dan `ai` (aiuser): `read_only`, `tmpfs` (`app` juga `bootstrap/cache`), `cap_drop: ALL`, `no-new-privileges`.
 - `db`: `cap_drop: ALL` + lima capability minimal entrypoint MariaDB, `no-new-privileges`, `MARIADB_ROOT_HOST=localhost`
