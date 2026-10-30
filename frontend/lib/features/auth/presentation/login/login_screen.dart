@@ -481,59 +481,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return Stack(
       children: [
-        const Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 500,
+        const Positioned.fill(
           child: AuthSkyBackdrop(
             photographic: true,
             alignment: Alignment(-.25, -.1),
           ),
         ),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 510,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? const [
-                        Color(0xF2081426),
-                        Color(0xB0081426),
-                        Color(0x24081426),
-                      ]
-                    : const [
-                        Color(0xF9FFFFFF),
-                        Color(0xA8FFFFFF),
-                        Color(0x16FFFFFF),
-                      ],
-                stops: const [0, .43, .78],
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          top: 350,
-          left: 0,
-          right: 0,
-          height: 180,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: isDark
-                    ? const [Color(0x00081426), Color(0xFF081426)]
-                    : const [Color(0x00FFFFFF), Color(0xFFF9FCFF)],
-              ),
-            ),
-          ),
-        ),
+        const Positioned.fill(child: AuthLandscapeScrim()),
         SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 22, 20, 34),

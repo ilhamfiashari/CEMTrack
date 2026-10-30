@@ -146,45 +146,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Widget _buildMobile(AuthState state) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Stack(
       children: [
-        const Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 430,
+        const Positioned.fill(
           child: AuthSkyBackdrop(
             photographic: true,
             alignment: Alignment(-.25, -.25),
           ),
         ),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 440,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? const [
-                        Color(0xF2081426),
-                        Color(0xC7081426),
-                        Color(0x4D081426),
-                      ]
-                    : const [
-                        Color(0xFAFFFFFF),
-                        Color(0xC7FFFFFF),
-                        Color(0x45FFFFFF),
-                      ],
-              ),
-            ),
-          ),
-        ),
+        const Positioned.fill(child: AuthLandscapeScrim()),
         SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 34),

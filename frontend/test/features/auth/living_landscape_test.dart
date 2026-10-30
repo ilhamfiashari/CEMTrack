@@ -50,8 +50,9 @@ void main() {
       if ((AuthDuckSchool.poseAt(i, 18, scene: scene).center -
                   AuthDuckSchool.poseAt(i, 12, scene: scene).center)
               .distance >
-          20)
+          20) {
         movers++;
+      }
       for (var t = 0; t < 120; t += 2) {
         expect(
           water.contains(

@@ -176,7 +176,7 @@ void main() {
     await tester.tap(find.text('Kirim kode OTP'));
     await tester.pump();
     verify(
-      () => authBloc.add(AuthEvent.requestOtp(email: 'member@example.com')),
+      () => authBloc.add(const AuthEvent.requestOtp(email: 'member@example.com')),
     ).called(1);
     expectNoOverflow(tester);
   });
