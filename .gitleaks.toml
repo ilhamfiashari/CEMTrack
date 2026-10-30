@@ -1,0 +1,15 @@
+title = "CEMTrack gitleaks"
+
+[extend]
+useDefault = true
+
+# Bukan rahasia: checksum, data uji, dan kunci Firebase klien (memang tertanam di
+# aplikasi; amankan lewat restriksi paket/domain di Google Cloud Console).
+[allowlist]
+description = "false positive yang sudah ditinjau"
+paths = [
+  '''(^|/)Podfile\.lock$''',
+  '''(^|/)google-services(-lama)?\.json$''',
+  '''(^|/)firebase_options\.dart$''',
+  '''backend/tests/Feature/AuthApiTest\.php$''',
+]

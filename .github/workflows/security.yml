@@ -1,0 +1,126 @@
+name: Security
+
+# Scan keamanan terpisah dari ci.yml supaya temuan tidak memblokir deploy
+# (deploy.yml memakai ci.yml sebagai gerbang). Semua job `continue-on-error`:
+# temuan awal dibereskan dulu, setelah bersih hapus baris itu agar jadi gerbang.
+# Repo privat di plan Free tidak punya GitHub code scanning (CodeQL), jadi
+# memakai alat open-source yang jalan langsung di runner.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 20 * * 0"   # Senin 03:00 WIB: scan ulang karena CVE baru terbit tanpa commit
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sast:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install semgrep==1.183.0
+      - name: Semgrep (PHP/Laravel, Python, OWASP Top 10)
+        run: |
+          semgrep scan --metrics=off --error \
+            --config p/php --config p/python --config p/owasp-top-ten \
+            backend/app backend/routes backend/config ai-service/app
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # seluruh riwayat, bukan hanya commit terakhir
+      - name: gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.21.2 \
+            detect --source /repo --redact --verbose
+
+  dependencies:
+    name: Dependency (pip-audit + OSV Dart)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: pip-audit (AI service)
+        run: |
+          pip install pip-audit==2.10.1
+          pip-audit -r ai-service/requirements.txt
+      - name: OSV-Scanner (pubspec.lock Flutter)
+        run: |
+          docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:v1.9.2 \
+            --lockfile=/src/frontend/pubspec.lock
+
+  trivy:
+    name: Trivy (repo + image Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy repo (kerentanan, secret, misconfig Dockerfile/compose)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          skip-dirs: frontend/build,frontend/.dart_tool
+          exit-code: "1"
+      - name: Build image backend
+        run: docker build -t cemtrack-app:scan -f backend/Dockerfile.prod backend
+      - name: Trivy image backend
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: image
+          image-ref: cemtrack-app:scan
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Build image ai-service
+        run: docker build -t cemtrack-ai:scan ai-service
+      - name: Trivy image ai-service
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: image
+          image-ref: cemtrack-ai:scan
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+  dast:
+    name: DAST (OWASP ZAP baseline)
+    # Hanya terjadwal/manual: pemindaian pasif ke produksi, bukan di tiap push.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - name: ZAP baseline scan (pasif, tidak menyerang)
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: https://cemtrack.id
+          allow_issue_writing: false
+          fail_action: false
