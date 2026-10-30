@@ -37,14 +37,25 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
   ImageStream? _cloudStream;
   ImageStreamListener? _cloudListener;
   ImageInfo? _cloudInfo;
+  bool? _cloudCompact;
   ImageStream? _duckStream;
   ImageStreamListener? _duckListener;
   ImageInfo? _duckInfo;
+  bool? _duckCompact;
 
-  void _resolveDucks() {
-    if (_duckStream != null) return;
-    _duckStream = const AssetImage(
-      AuthLandscapeGeometry.duckAsset,
+  void _resolveDucks(bool compact) {
+    if (_duckStream != null && _duckCompact == compact) return;
+    if (_duckListener != null) _duckStream?.removeListener(_duckListener!);
+    final oldDucks = _duckInfo;
+    _duckInfo = null;
+    if (oldDucks != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => oldDucks.dispose());
+    }
+    _duckCompact = compact;
+    _duckStream = ResizeImage.resizeIfNeeded(
+      compact ? 768 : null,
+      null,
+      const AssetImage(AuthLandscapeGeometry.duckAsset),
     ).resolve(createLocalImageConfiguration(context));
     _duckListener = ImageStreamListener((info, synchronous) {
       if (synchronous) {
@@ -58,10 +69,19 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
     _duckStream!.addListener(_duckListener!);
   }
 
-  void _resolveCloud() {
-    if (_cloudStream != null) return;
-    _cloudStream = const AssetImage(
-      AuthLandscapeGeometry.cloudAsset,
+  void _resolveCloud(bool compact) {
+    if (_cloudStream != null && _cloudCompact == compact) return;
+    if (_cloudListener != null) _cloudStream?.removeListener(_cloudListener!);
+    final oldCloud = _cloudInfo;
+    _cloudInfo = null;
+    if (oldCloud != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => oldCloud.dispose());
+    }
+    _cloudCompact = compact;
+    _cloudStream = ResizeImage.resizeIfNeeded(
+      compact ? 1024 : null,
+      null,
+      const AssetImage(AuthLandscapeGeometry.cloudAsset),
     ).resolve(createLocalImageConfiguration(context));
     _cloudListener = ImageStreamListener((info, synchronous) {
       if (synchronous) {
@@ -79,6 +99,11 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
     if (_photoAsset == asset) return;
     _photoAsset = asset;
     if (_photoListener != null) _photoStream?.removeListener(_photoListener!);
+    final oldPhoto = _photoInfo;
+    _photoInfo = null;
+    if (oldPhoto != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => oldPhoto.dispose());
+    }
     _photoStream = AssetImage(
       asset,
     ).resolve(createLocalImageConfiguration(context));
@@ -256,8 +281,9 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
   }
 
   Widget _photographicScene(AtmosphereConditions conditions) {
-    _resolveCloud();
-    _resolveDucks();
+    final compact = MediaQuery.sizeOf(context).shortestSide < 600;
+    _resolveCloud(compact);
+    _resolveDucks(compact);
     final asset = conditions.night
         ? AuthLandscapeGeometry.nightFor(widget.scene)
         : AuthLandscapeGeometry.dayFor(widget.scene);
@@ -299,15 +325,16 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.asset(
-                  asset,
-                  fit: BoxFit.cover,
-                  alignment: widget.alignment,
-                  gaplessPlayback: true,
-                  key: ValueKey(
-                    conditions.night ? 'atmosphere-night' : 'atmosphere-day',
+                if (_photoInfo == null)
+                  Image.asset(
+                    asset,
+                    fit: BoxFit.cover,
+                    alignment: widget.alignment,
+                    gaplessPlayback: true,
+                    key: ValueKey(
+                      conditions.night ? 'atmosphere-night' : 'atmosphere-day',
+                    ),
                   ),
-                ),
                 SkyAmbience(
                   isDark: conditions.night,
                   conditions: conditions,

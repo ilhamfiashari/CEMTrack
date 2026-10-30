@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:smart_emission_tracker/core/atmosphere/atmosphere_conditions.dart';
 
 import 'living_landscape.dart';
+import 'scene_frame_budget.dart';
 
 /// Shared, non-interactive atmosphere. All motion repaints an isolated canvas;
 /// forms never rebuild at animation speed. A still composition remains when
@@ -40,15 +41,15 @@ class _SkyAmbienceState extends State<SkyAmbience>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final Ticker _ticker = createTicker(_onTick);
   final _SkyClock _clock = _SkyClock();
-  Duration _last = Duration.zero;
+  final _frameBudget = SceneFrameBudget();
   bool _foreground = true;
 
   AtmosphereConditions get _conditions =>
       widget.conditions ?? AtmosphereConditions(now: DateTime.now());
 
   void _onTick(Duration elapsed) {
-    final dt = ((elapsed - _last).inMicroseconds / 1e6).clamp(0.0, .10);
-    _last = elapsed;
+    final dt = _frameBudget.take(elapsed);
+    if (dt == null) return;
     _clock.advance(dt, _conditions);
   }
 
@@ -61,6 +62,7 @@ class _SkyAmbienceState extends State<SkyAmbience>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _frameBudget.setViewport(MediaQuery.sizeOf(context));
     _syncTicker();
   }
 
@@ -70,7 +72,7 @@ class _SkyAmbienceState extends State<SkyAmbience>
         !MediaQuery.disableAnimationsOf(context) &&
         TickerMode.valuesOf(context).enabled;
     if (enabled && !_ticker.isActive) {
-      _last = Duration.zero;
+      _frameBudget.reset();
       _ticker.start();
     } else if (!enabled && _ticker.isActive) {
       _ticker.stop();
@@ -159,7 +161,15 @@ class _SkyPainter extends CustomPainter {
   final bool photographic;
   final AuthLandscapeScene scene;
   final LivingLandscapeMesh _mesh = LivingLandscapeMesh();
+  final LivingLandscapeMesh _compactMesh = LivingLandscapeMesh(
+    columns: 30,
+    rows: 24,
+  );
   final LivingCloudMesh _cloudMesh = LivingCloudMesh();
+  final LivingCloudMesh _compactCloudMesh = LivingCloudMesh(
+    columns: 8,
+    rows: 4,
+  );
   static const _tau = math.pi * 2;
   // Stable, deterministic noise: clouds, leaves, and precipitation do not
   // regenerate or teleport when the minute / weather / theme changes.
@@ -179,7 +189,7 @@ class _SkyPainter extends CustomPainter {
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     if (landscapeImage != null) {
-      _mesh.paint(
+      (size.shortestSide < 600 ? _compactMesh : _mesh).paint(
         canvas,
         size,
         landscapeImage!,
@@ -490,9 +500,10 @@ class _SkyPainter extends CustomPainter {
       final opacity =
           (photographic ? .70 + cover * .24 : .68 + cover * .27) *
           (i % 3 == 0 ? .9 : 1);
+      if (x + width < 0 || x > size.width) continue;
       if (photographic && cloudImage != null) {
         final cloud = cloudImage!;
-        _cloudMesh.paint(
+        (size.shortestSide < 600 ? _compactCloudMesh : _cloudMesh).paint(
           canvas,
           cloud,
           Rect.fromLTWH(x, y, width, width * cloud.height / cloud.width),
@@ -548,16 +559,25 @@ class _SkyPainter extends CustomPainter {
 
   void _landscapeLife(Canvas canvas, Size size) {
     final rect = AuthLandscapeGeometry.imageRect(size, landscapeAlignment);
+    final visibleLeft = (-rect.left / rect.width * 1555).clamp(0.0, 1555.0);
+    final visibleRight = ((size.width - rect.left) / rect.width * 1555).clamp(
+      0.0,
+      1555.0,
+    );
     canvas.save();
     canvas.translate(rect.left, rect.top);
     canvas.scale(rect.width / 1555, rect.height / 1011);
-    _lake(canvas);
-    _ducks(canvas);
-    if (scene == AuthLandscapeScene.roadside) _exhaust(canvas);
+    _lake(canvas, visibleLeft, visibleRight);
+    _ducks(canvas, visibleLeft, visibleRight);
+    if (scene == AuthLandscapeScene.roadside &&
+        visibleLeft <= AuthLandscapeGeometry.tailpipe.dx + 80 &&
+        visibleRight >= AuthLandscapeGeometry.tailpipe.dx - 80) {
+      _exhaust(canvas);
+    }
     canvas.restore();
   }
 
-  void _lake(Canvas canvas) {
+  void _lake(Canvas canvas, double visibleLeft, double visibleRight) {
     final night = conditions.night;
     canvas.save();
     canvas.clipPath(AuthLandscapeGeometry.lakeFor(scene));
@@ -568,6 +588,7 @@ class _SkyPainter extends CustomPainter {
       final depth = s[1];
       final span = scene == AuthLandscapeScene.resetLake ? 1555.0 : 1300.0;
       final x = (s[0] * span + clock.t * (2 + depth * 4)) % span;
+      if (x < visibleLeft - 60 || x > visibleRight + 20) continue;
       final y =
           697 +
           depth * (scene == AuthLandscapeScene.resetLake ? 310 : 235) +
@@ -668,11 +689,15 @@ class _SkyPainter extends CustomPainter {
     }
   }
 
-  void _ducks(Canvas canvas) {
+  void _ducks(Canvas canvas, double visibleLeft, double visibleRight) {
     canvas.save();
     canvas.clipPath(AuthLandscapeGeometry.lakeFor(scene));
     for (var i = 0; i < AuthDuckSchool.countFor(scene); i++) {
       final pose = AuthDuckSchool.poseAt(i, clock.t, scene: scene);
+      if (pose.center.dx < visibleLeft - 100 ||
+          pose.center.dx > visibleRight + 100) {
+        continue;
+      }
       canvas.save();
       canvas.translate(pose.center.dx, pose.center.dy);
       canvas.scale(pose.direction * pose.scale, pose.scale);

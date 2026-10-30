@@ -13,6 +13,7 @@ import 'package:smart_emission_tracker/injections.dart';
 import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 
 import '../../helpers/widget_test_helper.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/sky_ambience.dart';
 
 class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
@@ -114,15 +115,12 @@ void main() {
   ) async {
     await pumpScreen(tester, const Size(390, 844), dark: true);
 
+    final sky = tester.widget<SkyAmbience>(find.byType(SkyAmbience));
+    expect(sky.conditions!.night, isFalse);
     expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is Image &&
-            widget.image is AssetImage &&
-            (widget.image as AssetImage).assetName ==
-                'assets/images/auth_lakeside_day.webp',
-      ),
-      findsOneWidget,
+      sky.landscapeImage != null ||
+          find.byKey(const ValueKey('atmosphere-day')).evaluate().isNotEmpty,
+      isTrue,
     );
     expect(find.byKey(const ValueKey('auth-theme-button')), findsOneWidget);
     expectNoOverflow(tester);

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene_frame_budget.dart';
 
 /// A locally rendered maintenance scene. Only its canvas repaints per frame;
 /// the status card and its server polling are independent of the animation.
@@ -15,11 +17,11 @@ class MaintenanceScene extends StatefulWidget {
 }
 
 class _MaintenanceSceneState extends State<MaintenanceScene>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _motion = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 24),
-  );
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  late final Ticker _ticker = createTicker(_onTick);
+  final _frameBudget = SceneFrameBudget();
+  final _motion = _MaintenanceClock();
+  bool _foreground = true;
   ImageStream? _stream;
   ImageInfo? _technician;
   late final ImageStreamListener _listener = ImageStreamListener((info, _) {
@@ -34,26 +36,54 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
   });
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  void _onTick(Duration elapsed) {
+    final dt = _frameBudget.take(elapsed);
+    if (dt != null) _motion.advance(dt);
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _frameBudget.setViewport(MediaQuery.sizeOf(context));
     if (_stream == null) {
       _stream = const AssetImage(
         'assets/images/maintenance_technician.png',
       ).resolve(createLocalImageConfiguration(context));
       _stream!.addListener(_listener);
     }
-    if (MediaQuery.disableAnimationsOf(context) ||
-        !TickerMode.valuesOf(context).enabled) {
-      _motion.stop();
-    } else if (!_motion.isAnimating) {
-      _motion.repeat();
+    _syncTicker();
+  }
+
+  void _syncTicker() {
+    final enabled =
+        _foreground &&
+        !MediaQuery.disableAnimationsOf(context) &&
+        TickerMode.valuesOf(context).enabled;
+    if (enabled && !_ticker.isActive) {
+      _frameBudget.reset();
+      _ticker.start();
+    } else if (!enabled && _ticker.isActive) {
+      _ticker.stop();
     }
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
+    _syncTicker();
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _stream?.removeListener(_listener);
     _technician?.dispose();
+    _ticker.dispose();
     _motion.dispose();
     super.dispose();
   }
@@ -76,6 +106,15 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
   );
 }
 
+class _MaintenanceClock extends ChangeNotifier {
+  double time = 0;
+
+  void advance(double dt) {
+    time = (time + dt) % 24;
+    notifyListeners();
+  }
+}
+
 class _MaintenancePainter extends CustomPainter {
   _MaintenancePainter({
     required this.motion,
@@ -83,7 +122,7 @@ class _MaintenancePainter extends CustomPainter {
     required this.isDark,
   }) : super(repaint: motion);
 
-  final Animation<double> motion;
+  final _MaintenanceClock motion;
   final ui.Image? technician;
   final bool isDark;
 
@@ -136,7 +175,7 @@ class _MaintenancePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
     final scale = math.min(size.width / 480, size.height / 620);
-    final t = motion.value * 24;
+    final t = motion.time;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     canvas.translate(
@@ -154,7 +193,7 @@ class _MaintenancePainter extends CustomPainter {
       center: const Offset(318, 132),
       path: _smallGear,
       radius: 55,
-      angle: -motion.value * _tau * 1.5 + .13,
+      angle: -motion.time / 24 * _tau * 1.5 + .13,
       depth: 9,
     );
     _gear(
@@ -162,7 +201,7 @@ class _MaintenancePainter extends CustomPainter {
       center: const Offset(177, 235),
       path: _largeGear,
       radius: 122,
-      angle: motion.value * _tau,
+      angle: motion.time / 24 * _tau,
       depth: 16,
     );
     _ecoHub(canvas);

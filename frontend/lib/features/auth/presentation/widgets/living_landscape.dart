@@ -27,22 +27,24 @@ class AuthLandscapeGeometry {
 
   static Path lakeFor(AuthLandscapeScene scene) {
     if (scene == AuthLandscapeScene.roadside) return lakeMask;
-    return Path()
-      ..moveTo(0, 700)
-      ..lineTo(1555, 700)
-      ..lineTo(1555, 795)
-      ..lineTo(1460, 800)
-      ..lineTo(1430, 930)
-      ..lineTo(1210, 1011)
-      ..lineTo(805, 1011)
-      ..lineTo(700, 945)
-      ..lineTo(540, 905)
-      ..lineTo(430, 836)
-      ..lineTo(300, 794)
-      ..lineTo(180, 760)
-      ..lineTo(0, 720)
-      ..close();
+    return _resetLakeMask;
   }
+
+  static final Path _resetLakeMask = Path()
+    ..moveTo(0, 700)
+    ..lineTo(1555, 700)
+    ..lineTo(1555, 795)
+    ..lineTo(1460, 800)
+    ..lineTo(1430, 930)
+    ..lineTo(1210, 1011)
+    ..lineTo(805, 1011)
+    ..lineTo(700, 945)
+    ..lineTo(540, 905)
+    ..lineTo(430, 836)
+    ..lineTo(300, 794)
+    ..lineTo(180, 760)
+    ..lineTo(0, 720)
+    ..close();
 
   /// Excludes the foreground shrubs and the road from wakes and water glints.
   static Path get lakeMask => Path()
@@ -146,24 +148,26 @@ class AuthDuckSchool {
 /// Texture deformation gives the cloud bank changing wispy edges instead of
 /// translating a rigid cutout. All cells retain the sprite's original alpha.
 class LivingCloudMesh {
-  static const _columns = 12;
-  static const _rows = 6;
-  final Float32List _positions = Float32List((_columns + 1) * (_rows + 1) * 2);
-  final Float32List _texture = Float32List((_columns + 1) * (_rows + 1) * 2);
-  final Uint16List _indices = Uint16List(_columns * _rows * 6);
+  final int columns;
+  final int rows;
+  late final Float32List _positions = Float32List(
+    (columns + 1) * (rows + 1) * 2,
+  );
+  late final Float32List _texture = Float32List((columns + 1) * (rows + 1) * 2);
+  late final Uint16List _indices = Uint16List(columns * rows * 6);
 
-  LivingCloudMesh() {
+  LivingCloudMesh({this.columns = 12, this.rows = 6}) {
     var offset = 0;
-    for (var row = 0; row < _rows; row++) {
-      for (var column = 0; column < _columns; column++) {
-        final a = row * (_columns + 1) + column;
+    for (var row = 0; row < rows; row++) {
+      for (var column = 0; column < columns; column++) {
+        final a = row * (columns + 1) + column;
         for (final index in [
           a,
           a + 1,
-          a + _columns + 1,
+          a + columns + 1,
           a + 1,
-          a + _columns + 2,
-          a + _columns + 1,
+          a + columns + 2,
+          a + columns + 1,
         ]) {
           _indices[offset++] = index;
         }
@@ -180,11 +184,11 @@ class LivingCloudMesh {
     Color tint,
     double opacity,
   ) {
-    for (var row = 0; row <= _rows; row++) {
-      final v = row / _rows;
-      for (var column = 0; column <= _columns; column++) {
-        final u = column / _columns;
-        final i = (row * (_columns + 1) + column) * 2;
+    for (var row = 0; row <= rows; row++) {
+      final v = row / rows;
+      for (var column = 0; column <= columns; column++) {
+        final u = column / columns;
+        final i = (row * (columns + 1) + column) * 2;
         final envelope = math.sin(u * math.pi) * math.sin(v * math.pi);
         _positions[i] =
             rect.left +
@@ -228,11 +232,13 @@ class LivingCloudMesh {
 /// the city, shoreline, road and car stay anchored. No extra painted tree is
 /// placed on top of a static tree, and no per-frame widget layout is needed.
 class LivingLandscapeMesh {
-  static const _columns = 60;
-  static const _rows = 48;
-  final Float32List _positions = Float32List((_columns + 1) * (_rows + 1) * 2);
-  final Float32List _texture = Float32List((_columns + 1) * (_rows + 1) * 2);
-  final Uint16List _indices = Uint16List(_columns * _rows * 6);
+  final int columns;
+  final int rows;
+  late final Float32List _positions = Float32List(
+    (columns + 1) * (rows + 1) * 2,
+  );
+  late final Float32List _texture = Float32List((columns + 1) * (rows + 1) * 2);
+  late final Uint16List _indices = Uint16List(columns * rows * 6);
   static final _identity = Float64List.fromList([
     1,
     0,
@@ -252,18 +258,18 @@ class LivingLandscapeMesh {
     1,
   ]);
 
-  LivingLandscapeMesh() {
+  LivingLandscapeMesh({this.columns = 60, this.rows = 48}) {
     var offset = 0;
-    for (var row = 0; row < _rows; row++) {
-      for (var column = 0; column < _columns; column++) {
-        final a = row * (_columns + 1) + column;
+    for (var row = 0; row < rows; row++) {
+      for (var column = 0; column < columns; column++) {
+        final a = row * (columns + 1) + column;
         for (final index in [
           a,
           a + 1,
-          a + _columns + 1,
+          a + columns + 1,
           a + 1,
-          a + _columns + 2,
-          a + _columns + 1,
+          a + columns + 2,
+          a + columns + 1,
         ]) {
           _indices[offset++] = index;
         }
@@ -290,11 +296,11 @@ class LivingLandscapeMesh {
     canvas.save();
     canvas.translate(rect.left, rect.top);
     canvas.scale(rect.width / image.width, rect.height / image.height);
-    for (var row = 0; row <= _rows; row++) {
-      final v = row / _rows;
-      for (var column = 0; column <= _columns; column++) {
-        final u = column / _columns;
-        final i = (row * (_columns + 1) + column) * 2;
+    for (var row = 0; row <= rows; row++) {
+      final v = row / rows;
+      for (var column = 0; column <= columns; column++) {
+        final u = column / columns;
+        final i = (row * (columns + 1) + column) * 2;
         _positions[i] = u * image.width;
         _positions[i + 1] = v * image.height;
         // Two regions follow the real canopy silhouette; the trunk is still.

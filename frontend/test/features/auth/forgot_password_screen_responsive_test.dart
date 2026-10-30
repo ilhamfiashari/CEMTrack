@@ -125,16 +125,12 @@ void main() {
 
   testWidgets('dark theme still follows the daylight clock', (tester) async {
     await pumpScreen(tester, const Size(390, 844), dark: true);
-
+    final sky = tester.widget<SkyAmbience>(find.byType(SkyAmbience));
+    expect(sky.conditions!.night, isFalse);
     expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is Image &&
-            widget.image is AssetImage &&
-            (widget.image as AssetImage).assetName ==
-                'assets/images/reset_lakeside_day.webp',
-      ),
-      findsOneWidget,
+      sky.landscapeImage != null ||
+          find.byKey(const ValueKey('atmosphere-day')).evaluate().isNotEmpty,
+      isTrue,
     );
     expect(find.byKey(const ValueKey('auth-theme-button')), findsOneWidget);
     expectNoOverflow(tester);
@@ -144,15 +140,12 @@ void main() {
     tester,
   ) async {
     await pumpScreen(tester, const Size(390, 844), hour: 22);
+    final sky = tester.widget<SkyAmbience>(find.byType(SkyAmbience));
+    expect(sky.conditions!.night, isTrue);
     expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is Image &&
-            widget.image is AssetImage &&
-            (widget.image as AssetImage).assetName ==
-                'assets/images/reset_lakeside_night.webp',
-      ),
-      findsOneWidget,
+      sky.landscapeImage != null ||
+          find.byKey(const ValueKey('atmosphere-night')).evaluate().isNotEmpty,
+      isTrue,
     );
     expectNoOverflow(tester);
   });
@@ -176,7 +169,8 @@ void main() {
     await tester.tap(find.text('Kirim kode OTP'));
     await tester.pump();
     verify(
-      () => authBloc.add(const AuthEvent.requestOtp(email: 'member@example.com')),
+      () =>
+          authBloc.add(const AuthEvent.requestOtp(email: 'member@example.com')),
     ).called(1);
     expectNoOverflow(tester);
   });
