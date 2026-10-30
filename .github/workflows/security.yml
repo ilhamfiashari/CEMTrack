@@ -198,3 +198,83 @@ jobs:
       - run: pip install sslyze==6.3.1
       - name: sslyze (protokol lama, cipher lemah, sertifikat, HSTS)
         run: sslyze cemtrack.id
+
+  eol:
+    name: Kedaluwarsa (EOL runtime/image + sertifikat)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cek EOL PHP, MariaDB, nginx, Python, Node (endoflife.date)
+        # Versi dibaca dari Dockerfile/compose/ci.yml. Gagal bila sudah EOL,
+        # peringatan bila EOL dalam 240 hari.
+        run: python security/check_eol.py
+      - name: Masa berlaku sertifikat TLS cemtrack.id
+        run: |
+          end=$(echo | openssl s_client -servername cemtrack.id -connect cemtrack.id:443 2>/dev/null \
+            | openssl x509 -noout -enddate | cut -d= -f2)
+          days=$(( ( $(date -d "$end" +%s) - $(date +%s) ) / 86400 ))
+          echo "Sertifikat berakhir $end ($days hari lagi)"
+          if [ "$days" -lt 0 ]; then echo "::error::Sertifikat sudah kedaluwarsa"; exit 1; fi
+          if [ "$days" -lt 21 ]; then echo "::error::Sertifikat habis < 21 hari, perpanjangan otomatis certbot bermasalah?"; exit 1; fi
+
+  outdated:
+    name: Paket usang dan ditinggalkan (composer, npm, pip, pub)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          coverage: none
+      - name: Composer - paket langsung yang usang
+        working-directory: backend
+        run: composer outdated --locked --direct
+      - name: Composer - paket ditinggalkan (abandoned)
+        working-directory: backend
+        # report: tampilkan daftar; gagal-kan hanya bila ada advisory keamanan.
+        run: composer audit --locked --abandoned=report
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: npm - paket usang
+        working-directory: backend
+        run: |
+          npm ci --ignore-scripts
+          npm outdated || true   # npm outdated keluar 1 saat ada yang usang; ini informasi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: pip - paket AI service yang usang
+        run: |
+          pip install -q -r ai-service/requirements.txt
+          pip list --outdated --format=json > outdated.json
+          python - <<'PY'
+          import json, re
+          wanted = {re.split(r"[<>=!~\[ ;]", line.strip(), maxsplit=1)[0].lower().replace("_", "-")
+                    for line in open("ai-service/requirements.txt")
+                    if line.strip() and not line.startswith("#")}
+          rows = [p for p in json.load(open("outdated.json"))
+                  if p["name"].lower().replace("_", "-") in wanted]
+          print("Paket di requirements.txt yang punya versi lebih baru:" if rows else "Semua paket di requirements.txt terbaru.")
+          for p in rows:
+              print(f"  {p['name']} {p['version']} -> {p['latest_version']}")
+          PY
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.8"
+          channel: stable
+          cache: true
+      - name: pub - paket Flutter yang usang
+        working-directory: frontend
+        run: |
+          flutter pub get
+          flutter pub outdated || true
