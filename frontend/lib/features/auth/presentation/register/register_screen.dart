@@ -14,6 +14,7 @@ import '../login/google_signin_button_stub.dart'
 import '../widgets/auth_language_button.dart';
 import '../widgets/cemtrack_brand.dart';
 import '../widgets/auth_sky_backdrop.dart';
+import '../widgets/reset_password_shell.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -119,7 +120,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 constraints: const BoxConstraints(maxWidth: 1680),
                 child: Column(
                   children: [
-                    const _RegisterHeader(),
+                    _RegisterHeader(onBack: () => context.go(Routes.login)),
                     SizedBox(height: compact ? 12 : 22),
                     Expanded(
                       child: Row(
@@ -201,7 +202,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         AuthDisplayControls(showWeather: true, compact: true),
                       ],
                     ),
-                    const SizedBox(height: 34),
+                    const SizedBox(height: 12),
+                    ResetBackToLoginLink(onTap: () => context.go(Routes.login)),
+                    const SizedBox(height: 22),
                     const _RegisterStory(mobile: true),
                     const SizedBox(height: 28),
                     _buildCard(state, mobile: true),
@@ -346,7 +349,9 @@ class _RegisterDesktopOverlay extends StatelessWidget {
 }
 
 class _RegisterHeader extends StatelessWidget {
-  const _RegisterHeader();
+  const _RegisterHeader({required this.onBack});
+
+  final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -357,6 +362,8 @@ class _RegisterHeader extends StatelessWidget {
       children: [
         const Expanded(child: CemTrackBrand(compact: true)),
         const SizedBox(width: 16),
+        ResetBackToLoginLink(onTap: onBack),
+        const SizedBox(width: 12),
         AuthTagline(label: l10n.registerHeaderTagline),
         const SizedBox(width: 12),
         const AuthDisplayControls(showWeather: true),
