@@ -1,3 +1,4 @@
+import 'package:smart_emission_tracker/core/atmosphere/atmosphere_controller.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -42,7 +43,13 @@ void main() {
     WidgetTester tester,
     Size size, {
     bool dark = false,
+    int hour = 12,
   }) async {
+    final atmosphere = AtmosphereController(
+      automaticallyRefresh: false,
+      now: () => DateTime(2026, 10, 29, hour),
+    );
+    addTearDown(atmosphere.dispose);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -61,7 +68,10 @@ void main() {
             BlocProvider<AuthBloc>.value(value: authBloc),
             BlocProvider<LocaleCubit>.value(value: sl<LocaleCubit>()),
           ],
-          child: const RegisterScreen(),
+          child: AtmosphereScope(
+            controller: atmosphere,
+            child: const RegisterScreen(),
+          ),
         ),
       ),
     );
@@ -87,8 +97,9 @@ void main() {
     expectNoOverflow(tester);
   });
 
-  testWidgets('mobile tetap responsif dan seluruh field tersedia',
-      (tester) async {
+  testWidgets('mobile tetap responsif dan seluruh field tersedia', (
+    tester,
+  ) async {
     await pumpScreen(tester, const Size(390, 844));
 
     expect(find.byType(SingleChildScrollView), findsOneWidget);
@@ -98,7 +109,9 @@ void main() {
     expectNoOverflow(tester);
   });
 
-  testWidgets('dark mode memakai hero kota malam', (tester) async {
+  testWidgets('mode gelap tetap memakai langit siang pada pukul 12', (
+    tester,
+  ) async {
     await pumpScreen(tester, const Size(390, 844), dark: true);
 
     expect(
@@ -107,7 +120,7 @@ void main() {
             widget is Image &&
             widget.image is AssetImage &&
             (widget.image as AssetImage).assetName ==
-                'assets/images/login_eco_city_dark.webp',
+                'assets/images/auth_lakeside_day.webp',
       ),
       findsOneWidget,
     );
@@ -116,31 +129,38 @@ void main() {
   });
 
   testWidgets(
-      'username dengan spasi/simbol ditolak, password lemah (cuma huruf '
-      'kecil) juga ditolak', (tester) async {
-    await pumpScreen(tester, const Size(390, 844));
+    'username dengan spasi/simbol ditolak, password lemah (cuma huruf '
+    'kecil) juga ditolak',
+    (tester) async {
+      await pumpScreen(tester, const Size(390, 844));
 
-    final fields = find.byType(TextFormField);
-    // Urutan field: Nama Lengkap, Email, Username, Password, Konfirmasi
-    // Password (lihat susunan _RegisterField di register_screen.dart).
-    await tester.enterText(fields.at(0), 'Budi Santoso');
-    await tester.enterText(fields.at(1), 'budi@example.com');
-    await tester.enterText(fields.at(2), 'budi santoso!'); // spasi & simbol
-    await tester.enterText(
-        fields.at(3), 'lemahsaja'); // tanpa huruf besar/angka
-    await tester.enterText(fields.at(4), 'lemahsaja');
+      final fields = find.byType(TextFormField);
+      // Urutan field: Nama Lengkap, Email, Username, Password, Konfirmasi
+      // Password (lihat susunan _RegisterField di register_screen.dart).
+      await tester.enterText(fields.at(0), 'Budi Santoso');
+      await tester.enterText(fields.at(1), 'budi@example.com');
+      await tester.enterText(fields.at(2), 'budi santoso!'); // spasi & simbol
+      await tester.enterText(
+        fields.at(3),
+        'lemahsaja',
+      ); // tanpa huruf besar/angka
+      await tester.enterText(fields.at(4), 'lemahsaja');
 
-    await tester.ensureVisible(find.text('Daftar').last);
-    await tester.tap(find.text('Daftar').last);
-    await tester.pump();
+      await tester.ensureVisible(find.text('Daftar').last);
+      await tester.tap(find.text('Daftar').last);
+      await tester.pump();
 
-    expect(
+      expect(
         find.text('Username hanya boleh huruf, angka, titik, dan garis bawah'),
-        findsOneWidget);
-    expect(find.text('Password harus mengandung huruf besar dan kecil'),
-        findsOneWidget);
-    // Bloc TIDAK boleh dipanggil sama sekali - validasi harus menahan
-    // submit sebelum sempat mengirim data.
-    verifyNever(() => authBloc.add(any()));
-  });
+        findsOneWidget,
+      );
+      expect(
+        find.text('Password harus mengandung huruf besar dan kecil'),
+        findsOneWidget,
+      );
+      // Bloc TIDAK boleh dipanggil sama sekali - validasi harus menahan
+      // submit sebelum sempat mengirim data.
+      verifyNever(() => authBloc.add(any()));
+    },
+  );
 }

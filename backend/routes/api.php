@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AboutController;
+use App\Http\Controllers\Api\AmbientWeatherController;
 use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AdminBugReportController;
 use App\Http\Controllers\Api\AdminBackupController;
@@ -39,6 +40,10 @@ Route::get('/media/{directory}/{filename}', [MediaController::class, 'show'])
 // minimal dan dibatasi per IP.
 Route::get('/maintenance/status', [MaintenanceController::class, 'status'])
     ->middleware('throttle:120,1,maintenance-status');
+
+// Shared weather for login, registration, and maintenance; server caches upstream data.
+Route::get('/ambient-weather', [AmbientWeatherController::class, 'show'])
+    ->middleware('throttle:12,1,ambient-weather');
 
 // Unduhan APK: nginx merutekan /storage/downloads/cemtrack.apk ke sini supaya
 // bisa diblokir saat maintenance (lihat MaintenanceController::apk()).

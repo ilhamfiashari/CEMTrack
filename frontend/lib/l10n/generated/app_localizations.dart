@@ -6354,6 +6354,12 @@ abstract class AppLocalizations {
   /// **'Menuju Masa Depan yang Lebih Bersih'**
   String get forgotPasswordHeaderTagline;
 
+  /// No description provided for @forgotPasswordSceneBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Setiap Perjalanan, Dampak Lebih Baik'**
+  String get forgotPasswordSceneBadge;
+
   /// No description provided for @forgotPasswordMobileHeroLine1.
   ///
   /// In id, this message translates to:

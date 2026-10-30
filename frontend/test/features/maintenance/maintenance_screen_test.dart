@@ -1,3 +1,4 @@
+import 'package:smart_emission_tracker/core/atmosphere/atmosphere_controller.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -46,7 +47,9 @@ void main() {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: BlocProvider<LocaleCubit>.value(
-          value: sl<LocaleCubit>(), child: child),
+          value: sl<LocaleCubit>(), child: AtmosphereScope(
+            controller: AtmosphereController(automaticallyRefresh: false,
+              now: () => DateTime(2026, 10, 29, 12)), child: child)),
     );
   }
 
@@ -85,6 +88,16 @@ void main() {
     expect(find.textContaining('menit lagi'), findsOneWidget);
     // 45 dari 60 menit berlalu -> 75% (bukan angka karangan).
     expect(find.text('75%'), findsOneWidget);
+    final progressFill = find.byKey(const ValueKey('maintenance-progress-fill'));
+    final paintedFill = find.descendant(
+      of: progressFill,
+      matching: find.byType(DecoratedBox),
+    );
+    expect(tester.getSize(paintedFill).height, 10,
+        reason: 'The visible progress fill must occupy the track height.');
+    final trackWidth = tester.getSize(
+        find.byKey(const ValueKey('maintenance-progress-track'))).width;
+    expect(tester.getSize(paintedFill).width, closeTo(trackWidth * .75, 1));
     expect(find.text('Peningkatan kapasitas server database.'), findsOneWidget);
     expect(find.text('Catatan dari tim'), findsOneWidget);
 
@@ -176,6 +189,25 @@ void main() {
 
     await dispose(tester, controller);
   });
+
+  for (final size in [
+    const Size(320, 740),
+    const Size(768, 1024),
+    const Size(1200, 600),
+  ]) {
+    testWidgets('adegan maintenance muat pada layar $size', (tester) async {
+      setSize(tester, size);
+      final controller = FakeMaintenanceController(ongoing());
+      await tester.pumpWidget(host(MaintenanceScreen(controller: controller)));
+      await advance(tester);
+
+      expect(tester.takeException(), isNull);
+      final scene = find.byKey(const ValueKey('maintenance-scene'));
+      expect(scene, findsOneWidget);
+      expect(tester.getSize(scene).width, greaterThan(0));
+      await dispose(tester, controller);
+    });
+  }
 
   testWidgets('bahasa Inggris dan mode gelap tampil tanpa galat',
       (tester) async {

@@ -2,6 +2,11 @@
 
 return [
 
+    'ambient_weather' => [
+        'url' => env('AMBIENT_WEATHER_URL', 'https://api.open-meteo.com/v1/forecast'),
+        'api_key' => env('AMBIENT_WEATHER_API_KEY'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

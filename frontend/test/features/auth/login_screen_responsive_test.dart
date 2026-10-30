@@ -1,3 +1,4 @@
+import 'package:smart_emission_tracker/core/atmosphere/atmosphere_controller.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,7 +38,13 @@ void main() {
     WidgetTester tester,
     Size size, {
     bool dark = false,
+    int hour = 12,
   }) async {
+    final atmosphere = AtmosphereController(
+      automaticallyRefresh: false,
+      now: () => DateTime(2026, 10, 29, hour),
+    );
+    addTearDown(atmosphere.dispose);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -56,7 +63,10 @@ void main() {
             BlocProvider<AuthBloc>.value(value: authBloc),
             BlocProvider<LocaleCubit>.value(value: sl<LocaleCubit>()),
           ],
-          child: const LoginScreen(),
+          child: AtmosphereScope(
+            controller: atmosphere,
+            child: const LoginScreen(),
+          ),
         ),
       ),
     );
@@ -85,8 +95,9 @@ void main() {
     expectNoOverflow(tester);
   });
 
-  testWidgets('mobile menampilkan hero dan form tanpa overflow',
-      (tester) async {
+  testWidgets('mobile menampilkan hero dan form tanpa overflow', (
+    tester,
+  ) async {
     await pumpLogin(tester, const Size(390, 844));
 
     expect(
@@ -98,28 +109,47 @@ void main() {
     expectNoOverflow(tester);
   });
 
-  testWidgets('dark mode memakai hero malam dan membuka pengaturan tampilan',
-      (tester) async {
-    await pumpLogin(tester, const Size(390, 844), dark: true);
+  testWidgets(
+    'mode gelap tetap mengikuti waktu dan membuka pengaturan tampilan',
+    (tester) async {
+      await pumpLogin(tester, const Size(390, 844), dark: true);
 
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Image &&
+              widget.image is AssetImage &&
+              (widget.image as AssetImage).assetName ==
+                  'assets/images/auth_lakeside_day.webp',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('auth-theme-button')));
+      // Bukan pumpAndSettle: animasi awan/daun di latar tidak pernah selesai.
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Mode Tampilan'), findsOneWidget);
+      expect(find.text('Terang'), findsOneWidget);
+      expect(find.text('Gelap'), findsOneWidget);
+      expect(find.text('Ikuti Sistem'), findsOneWidget);
+    },
+  );
+
+  testWidgets('tema terang tetap menampilkan langit malam pada pukul 22', (
+    tester,
+  ) async {
+    await pumpLogin(tester, const Size(390, 844), hour: 22);
     expect(
       find.byWidgetPredicate(
         (widget) =>
             widget is Image &&
             widget.image is AssetImage &&
             (widget.image as AssetImage).assetName ==
-                'assets/images/login_eco_city_dark.webp',
+                'assets/images/auth_lakeside_night.webp',
       ),
       findsOneWidget,
     );
-
-    await tester.tap(find.byKey(const ValueKey('auth-theme-button')));
-    // Bukan pumpAndSettle: animasi awan/daun di latar tidak pernah selesai.
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect(find.text('Mode Tampilan'), findsOneWidget);
-    expect(find.text('Terang'), findsOneWidget);
-    expect(find.text('Gelap'), findsOneWidget);
-    expect(find.text('Ikuti Sistem'), findsOneWidget);
+    expectNoOverflow(tester);
   });
 }

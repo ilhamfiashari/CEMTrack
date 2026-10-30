@@ -2,6 +2,9 @@ import 'package:smart_emission_tracker/imports.dart';
 
 import 'cemtrack_brand.dart';
 import 'auth_language_button.dart';
+import 'auth_sky_backdrop.dart';
+import 'living_landscape.dart';
+import 'reset_lakeside_story.dart';
 
 /// Potongan visual bersama untuk seluruh alur "Lupa Password" (3 tahap:
 /// email -> verifikasi OTP -> password baru) - diekstrak dari implementasi
@@ -14,66 +17,17 @@ class ResetPasswordBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Stack(
+      fit: StackFit.expand,
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? const [
-                      Color(0xFF081426),
-                      Color(0xFF0C1B31),
-                      Color(0xFF0C241F),
-                    ]
-                  : const [
-                      Color(0xFFFFFFFF),
-                      Color(0xFFF2F9FF),
-                      Color(0xFFF7FFF9),
-                    ],
-            ),
-          ),
-          child: const SizedBox.expand(),
+        AuthSkyBackdrop(
+          photographic: true,
+          scene: AuthLandscapeScene.resetLake,
+          alignment: MediaQuery.sizeOf(context).width < 1050
+              ? const Alignment(-.3, 0)
+              : Alignment.center,
         ),
-        Positioned(
-          right: -110,
-          top: 40,
-          child: Container(
-            width: 260,
-            height: 420,
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0x2638C878) : const Color(0x1838C878),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(220),
-                bottomLeft: Radius.circular(220),
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          right: 18,
-          bottom: 10,
-          child: Icon(
-            Icons.eco_rounded,
-            size: 180,
-            color: isDark ? const Color(0x2249B84B) : const Color(0x1749B84B),
-          ),
-        ),
-        Positioned(
-          left: -80,
-          bottom: -160,
-          child: Container(
-            width: 720,
-            height: 310,
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0x2252C97C) : const Color(0x1752C97C),
-              borderRadius: const BorderRadius.all(Radius.elliptical(450, 180)),
-            ),
-          ),
-        ),
+        const AuthLandscapeScrim(),
       ],
     );
   }
@@ -91,11 +45,15 @@ class ResetPasswordHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const Expanded(child: CemTrackBrand(compact: true)),
+        Expanded(
+          child: CemTrackBrand(
+            compact: MediaQuery.sizeOf(context).height < 820,
+          ),
+        ),
         const SizedBox(width: 16),
         AuthTagline(label: tagline),
         const SizedBox(width: 12),
-        const AuthDisplayControls(),
+        const AuthDisplayControls(showWeather: true),
       ],
     );
   }
@@ -104,99 +62,13 @@ class ResetPasswordHeader extends StatelessWidget {
 /// Panel ilustrasi + kutipan di sisi kiri layout desktop - dipakai ulang di
 /// ketiga tahap supaya split-layout-nya konsisten, bukan cuma tahap 1.
 class ResetPasswordStory extends StatelessWidget {
-  const ResetPasswordStory({
-    super.key,
-    this.compactHeight = false,
-  });
+  const ResetPasswordStory({super.key, this.compactHeight = false});
 
   final bool compactHeight;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(text: l10n.forgotPasswordDesktopHeroLine1),
-              TextSpan(
-                text: l10n.forgotPasswordHeroHighlight,
-                style: const TextStyle(color: Color(0xFF159A26)),
-              ),
-            ],
-          ),
-          style: TextStyle(
-            color: isDark ? const Color(0xFFF4F7FF) : const Color(0xFF09234D),
-            fontSize: compactHeight ? 34 : 42,
-            height: 1.16,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -.8,
-          ),
-        ),
-        SizedBox(height: compactHeight ? 10 : 20),
-        SizedBox(
-          width: 390,
-          child: Text(
-            l10n.forgotPasswordDesktopSubtitle,
-            style: TextStyle(
-              color: isDark ? const Color(0xFFC0CEE3) : const Color(0xFF53647E),
-              fontSize: compactHeight ? 14 : 17,
-              height: 1.5,
-            ),
-          ),
-        ),
-        SizedBox(height: compactHeight ? 0 : 4),
-        Center(
-          child: Image.asset(
-            isDark
-                ? 'assets/images/forgot_password_hero_dark.webp'
-                : 'assets/images/forgot_password_hero.webp',
-            width: 650,
-            height: compactHeight ? 250 : 330,
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                '"',
-                style: TextStyle(
-                  color: Color(0xFF8391AA),
-                  fontSize: 54,
-                  height: .75,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  l10n.forgotPasswordQuote,
-                  style: TextStyle(
-                    color: isDark
-                        ? const Color(0xFFB7C5DA)
-                        : const Color(0xFF63728B),
-                    fontSize: compactHeight ? 12 : 14,
-                    height: 1.45,
-                    fontStyle: FontStyle.italic,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
+    return ResetLakesideStory(compactHeight: compactHeight);
   }
 }
 
@@ -208,11 +80,13 @@ class ResetCardContainer extends StatelessWidget {
     required this.child,
     this.isMobile = false,
     this.compactHeight = false,
+    this.padding,
   });
 
   final Widget child;
   final bool isMobile;
   final bool compactHeight;
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -220,10 +94,12 @@ class ResetCardContainer extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 22 : (compactHeight ? 32 : 48),
-        vertical: isMobile ? 30 : (compactHeight ? 20 : 30),
-      ),
+      padding:
+          padding ??
+          EdgeInsets.symmetric(
+            horizontal: isMobile ? 22 : (compactHeight ? 32 : 48),
+            vertical: isMobile ? 30 : (compactHeight ? 20 : 30),
+          ),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xF216263F) : const Color(0xFAFFFFFF),
         borderRadius: BorderRadius.circular(isMobile ? 24 : 22),
@@ -294,8 +170,8 @@ class ResetStepProgress extends StatelessWidget {
                         state: activeStep == 2
                             ? _StepState.active
                             : (activeStep > 2
-                                ? _StepState.done
-                                : _StepState.pending),
+                                  ? _StepState.done
+                                  : _StepState.pending),
                       ),
                     ),
                     Expanded(
@@ -352,8 +228,8 @@ class _ResetStepItem extends StatelessWidget {
               color: filled
                   ? const Color(0xFF159A26)
                   : (isDark
-                      ? const Color(0xFF4B5E7A)
-                      : const Color(0xFFD4DCE6)),
+                        ? const Color(0xFF4B5E7A)
+                        : const Color(0xFFD4DCE6)),
               width: 1.5,
             ),
             boxShadow: state == _StepState.active
@@ -374,8 +250,8 @@ class _ResetStepItem extends StatelessWidget {
                     color: filled
                         ? Colors.white
                         : (isDark
-                            ? const Color(0xFFAFC0DB)
-                            : const Color(0xFF758198)),
+                              ? const Color(0xFFAFC0DB)
+                              : const Color(0xFF758198)),
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
@@ -427,7 +303,7 @@ class ResetGradientButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF4430ED), Color(0xFF513AE5)],
+            colors: [Color(0xFF287EF3), Color(0xFF8E3CC5)],
           ),
           borderRadius: BorderRadius.circular(12),
           boxShadow: const [
@@ -536,10 +412,7 @@ class ResetBackToLoginLink extends StatelessWidget {
       label: Text(AppLocalizations.of(context)!.forgotPasswordBackToLogin),
       style: TextButton.styleFrom(
         foregroundColor: const Color(0xFF1688F4),
-        textStyle: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-        ),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
       ),
     );
   }

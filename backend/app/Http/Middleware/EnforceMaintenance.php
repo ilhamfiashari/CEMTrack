@@ -21,6 +21,7 @@ class EnforceMaintenance
      */
     private const EXEMPT = [
         'GET api/maintenance/status',
+        'GET api/ambient-weather',
         'POST api/login',
         'POST api/google/redirect',
         'POST api/mfa/email/resend',

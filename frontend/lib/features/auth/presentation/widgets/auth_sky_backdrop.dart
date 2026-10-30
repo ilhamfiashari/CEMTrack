@@ -1,0 +1,367 @@
+import 'package:flutter/material.dart';
+import 'package:smart_emission_tracker/core/atmosphere/atmosphere_conditions.dart';
+import 'package:smart_emission_tracker/core/atmosphere/atmosphere_controller.dart';
+
+import 'sky_ambience.dart';
+import 'living_landscape.dart';
+
+/// The landscape follows actual daylight, independently of the user's choice
+/// of light/dark form controls. Existing page overlays protect text contrast.
+class AuthSkyBackdrop extends StatefulWidget {
+  const AuthSkyBackdrop({
+    super.key,
+    this.alignment = Alignment.centerRight,
+    this.controller,
+    this.conditions,
+    this.photographic = false,
+    this.scene = AuthLandscapeScene.roadside,
+  });
+
+  final Alignment alignment;
+  final AtmosphereController? controller;
+  final AtmosphereConditions? conditions;
+  final bool photographic;
+  final AuthLandscapeScene scene;
+
+  @override
+  State<AuthSkyBackdrop> createState() => _AuthSkyBackdropState();
+}
+
+class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
+  AtmosphereController? _controller;
+  bool _attached = false;
+  ImageStream? _photoStream;
+  ImageStreamListener? _photoListener;
+  ImageInfo? _photoInfo;
+  String? _photoAsset;
+  ImageStream? _cloudStream;
+  ImageStreamListener? _cloudListener;
+  ImageInfo? _cloudInfo;
+  ImageStream? _duckStream;
+  ImageStreamListener? _duckListener;
+  ImageInfo? _duckInfo;
+
+  void _resolveDucks() {
+    if (_duckStream != null) return;
+    _duckStream = const AssetImage(
+      AuthLandscapeGeometry.duckAsset,
+    ).resolve(createLocalImageConfiguration(context));
+    _duckListener = ImageStreamListener((info, synchronous) {
+      if (synchronous) {
+        _duckInfo = info;
+      } else if (mounted) {
+        setState(() => _duckInfo = info);
+      } else {
+        info.dispose();
+      }
+    });
+    _duckStream!.addListener(_duckListener!);
+  }
+
+  void _resolveCloud() {
+    if (_cloudStream != null) return;
+    _cloudStream = const AssetImage(
+      AuthLandscapeGeometry.cloudAsset,
+    ).resolve(createLocalImageConfiguration(context));
+    _cloudListener = ImageStreamListener((info, synchronous) {
+      if (synchronous) {
+        _cloudInfo = info;
+      } else if (mounted) {
+        setState(() => _cloudInfo = info);
+      } else {
+        info.dispose();
+      }
+    });
+    _cloudStream!.addListener(_cloudListener!);
+  }
+
+  void _resolvePhoto(String asset) {
+    if (_photoAsset == asset) return;
+    _photoAsset = asset;
+    if (_photoListener != null) _photoStream?.removeListener(_photoListener!);
+    _photoStream = AssetImage(
+      asset,
+    ).resolve(createLocalImageConfiguration(context));
+    _photoListener = ImageStreamListener((info, synchronous) {
+      final previous = _photoInfo;
+      if (synchronous) {
+        _photoInfo = info;
+      } else if (mounted) {
+        setState(() => _photoInfo = info);
+      } else {
+        info.dispose();
+      }
+      // A previous painter can still be using the old texture this frame.
+      if (previous != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+      }
+    });
+    _photoStream!.addListener(_photoListener!);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _connect();
+  }
+
+  @override
+  void didUpdateWidget(AuthSkyBackdrop oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller ||
+        (oldWidget.conditions == null) != (widget.conditions == null)) {
+      _connect();
+    }
+  }
+
+  void _connect() {
+    if (widget.conditions != null) {
+      _disconnect();
+      _controller = null;
+      return;
+    }
+    final next = widget.controller ?? AtmosphereScope.of(context);
+    if (next != _controller) {
+      _disconnect();
+      _controller = next;
+      next.addListener(_changed);
+      // A network completion cannot notify/rebuild while the parent is building.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _controller == next) {
+          _attached = true;
+          next.attach();
+        }
+      });
+    }
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  void _disconnect() {
+    _controller?.removeListener(_changed);
+    if (_attached) _controller?.detach();
+    _attached = false;
+  }
+
+  @override
+  void dispose() {
+    _disconnect();
+    if (_photoListener != null) _photoStream?.removeListener(_photoListener!);
+    _photoInfo?.dispose();
+    if (_cloudListener != null) _cloudStream?.removeListener(_cloudListener!);
+    _cloudInfo?.dispose();
+    if (_duckListener != null) _duckStream?.removeListener(_duckListener!);
+    _duckInfo?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final conditions = widget.conditions ?? _controller!.conditions;
+    if (widget.photographic) return _photographicScene(conditions);
+    final phase = conditions.phase;
+    final tint = switch (phase) {
+      SkyPhase.sunrise => const Color(0xFFFFD8B4),
+      SkyPhase.day => Colors.white,
+      SkyPhase.afternoon => const Color(0xFFFFE2B7),
+      SkyPhase.sunset => const Color(0xFFDB9B89),
+      SkyPhase.night => const Color(0xFFB5C4DF),
+    };
+    final daylightSky = switch (phase) {
+      SkyPhase.sunrise => const Color(0xFFEDA785),
+      SkyPhase.day => const Color(0xFFB8E7FA),
+      SkyPhase.afternoon => const Color(0xFFEAC385),
+      SkyPhase.sunset => const Color(0xFFAA6A7C),
+      SkyPhase.night => const Color(0xFF081329),
+    };
+    final grey =
+        conditions.wet ||
+        conditions.kind == SkyWeather.overcast ||
+        conditions.kind == SkyWeather.snow;
+    final skyColor = conditions.storm
+        ? const Color(0xFF526579)
+        : grey && !conditions.night
+        ? const Color(0xFF9AAEBE)
+        : daylightSky;
+    return ExcludeSemantics(
+      child: IgnorePointer(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            TweenAnimationBuilder<Color?>(
+              tween: ColorTween(end: tint),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(seconds: 5),
+              builder: (context, color, child) => ColorFiltered(
+                colorFilter: ColorFilter.mode(
+                  color ?? tint,
+                  BlendMode.modulate,
+                ),
+                child: child!,
+              ),
+              child: Image.asset(
+                conditions.night
+                    ? 'assets/images/login_eco_city_dark.webp'
+                    : 'assets/images/login_eco_city.webp',
+                key: ValueKey(
+                  conditions.night ? 'atmosphere-night' : 'atmosphere-day',
+                ),
+                fit: BoxFit.cover,
+                alignment: widget.alignment,
+                gaplessPlayback: true,
+              ),
+            ),
+            AnimatedContainer(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(seconds: 5),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    skyColor.withValues(
+                      alpha: grey
+                          ? .62
+                          : phase == SkyPhase.day
+                          ? .12
+                          : .48,
+                    ),
+                    skyColor.withValues(alpha: .02),
+                  ],
+                  stops: const [0, .68],
+                ),
+              ),
+            ),
+            if (conditions.wet ||
+                conditions.kind == SkyWeather.overcast ||
+                conditions.kind == SkyWeather.snow)
+              ColoredBox(
+                color: const Color(0xFF263D55).withValues(
+                  alpha: conditions.storm
+                      ? .38
+                      : conditions.wet
+                      ? .22
+                      : .12,
+                ),
+              ),
+            SkyAmbience(isDark: conditions.night, conditions: conditions),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _photographicScene(AtmosphereConditions conditions) {
+    _resolveCloud();
+    _resolveDucks();
+    final asset = conditions.night
+        ? AuthLandscapeGeometry.nightFor(widget.scene)
+        : AuthLandscapeGeometry.dayFor(widget.scene);
+    _resolvePhoto(asset);
+    final tint = switch (conditions.phase) {
+      SkyPhase.sunrise => const Color(0xFFFFCFAD),
+      SkyPhase.day => Colors.white,
+      SkyPhase.afternoon => const Color(0xFFFFE4BD),
+      SkyPhase.sunset => const Color(0xFFCF9B9F),
+      SkyPhase.night => Colors.white,
+    };
+    final weatherTint = conditions.storm
+        ? const Color(0xFF677C91)
+        : conditions.wet || conditions.kind == SkyWeather.overcast
+        ? const Color(0xFFBDC7CE)
+        : Colors.white;
+    return ExcludeSemantics(
+      child: IgnorePointer(
+        child: ClipRect(
+          child: TweenAnimationBuilder<Color?>(
+            tween: ColorTween(
+              end: Color.lerp(
+                tint,
+                weatherTint,
+                conditions.storm
+                    ? .72
+                    : conditions.wet
+                    ? .48
+                    : 0,
+              ),
+            ),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(seconds: 3),
+            builder: (context, color, child) => ColorFiltered(
+              colorFilter: ColorFilter.mode(color ?? tint, BlendMode.modulate),
+              child: child!,
+            ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(
+                  asset,
+                  fit: BoxFit.cover,
+                  alignment: widget.alignment,
+                  gaplessPlayback: true,
+                  key: ValueKey(
+                    conditions.night ? 'atmosphere-night' : 'atmosphere-day',
+                  ),
+                ),
+                SkyAmbience(
+                  isDark: conditions.night,
+                  conditions: conditions,
+                  photographic: true,
+                  scene: widget.scene,
+                  landscapeImage: _photoInfo?.image,
+                  cloudImage: _cloudInfo?.image,
+                  duckImage: _duckInfo?.image,
+                  landscapeAlignment: widget.alignment,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The reference keeps pale sky behind the copy while leaving the lake and
+/// foreground visible. The scrim fades before the water instead of whitening
+/// the whole left side of the photograph.
+class AuthLandscapeScrim extends StatelessWidget {
+  const AuthLandscapeScrim({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final base = dark ? const Color(0xFF081426) : const Color(0xFFF9FCFF);
+    return IgnorePointer(
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (rect) => const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.black, Colors.black, Colors.transparent],
+          stops: [0, .87, 1],
+        ).createShader(rect),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                base.withValues(alpha: dark ? .94 : .92),
+                base.withValues(alpha: dark ? .86 : .86),
+                base.withValues(alpha: .08),
+                base.withValues(alpha: 0),
+              ],
+              stops: const [0, .32, .60, 1],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

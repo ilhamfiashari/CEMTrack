@@ -12,7 +12,7 @@ import '../bloc/auth_state.dart';
 import '../widgets/auth_language_button.dart';
 import '../widgets/cemtrack_brand.dart';
 import '../widgets/maintenance_login_notice.dart';
-import '../widgets/sky_ambience.dart';
+import '../widgets/auth_sky_backdrop.dart';
 import '../../../../core/security/google_redirect.dart';
 import 'google_signin_button_stub.dart'
     if (dart.library.js_interop) 'google_signin_button_web.dart';
@@ -65,8 +65,9 @@ class _LoginScreenState extends State<LoginScreen> {
           if (mounted) {
             CommonUtils.showSnackbar(
               context: context,
-              content: AppLocalizations.of(context)!
-                  .authGoogleSignInFailed(e.toString()),
+              content: AppLocalizations.of(
+                context,
+              )!.authGoogleSignInFailed(e.toString()),
               bgColor: Colors.red,
             );
           }
@@ -95,13 +96,13 @@ class _LoginScreenState extends State<LoginScreen> {
     // Kode ini bukan token Google maupun token sesi; backend menyimpannya
     // maksimal dua menit dan menghapusnya setelah satu kali pemakaian.
     context.read<AuthBloc>().add(
-          AuthEvent.login(
-            email: '',
-            authType: 'google',
-            idToken: 'redirect.$code',
-            provider: 'google',
-          ),
-        );
+      AuthEvent.login(
+        email: '',
+        authType: 'google',
+        idToken: 'redirect.$code',
+        provider: 'google',
+      ),
+    );
   }
 
   /// Meminta izin GPS sebelum pengguna melanjutkan.
@@ -187,23 +188,24 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       context.read<AuthBloc>().add(
-            AuthEvent.login(
-              email: googleUser.email,
-              authType: 'google',
-              idToken: googleIdToken,
-              provider: 'google',
-              providerId: googleUser.id,
-              name: googleUser.displayName ?? '',
-              userName: googleUser.email.split('@')[0],
-            ),
-          );
+        AuthEvent.login(
+          email: googleUser.email,
+          authType: 'google',
+          idToken: googleIdToken,
+          provider: 'google',
+          providerId: googleUser.id,
+          name: googleUser.displayName ?? '',
+          userName: googleUser.email.split('@')[0],
+        ),
+      );
     } catch (e) {
       _isCompletingGoogleSignIn = false;
       if (mounted) {
         CommonUtils.showSnackbar(
           context: context,
-          content: AppLocalizations.of(context)!
-              .authGoogleSignInFailed(e.toString()),
+          content: AppLocalizations.of(
+            context,
+          )!.authGoogleSignInFailed(e.toString()),
           bgColor: Colors.red,
         );
       }
@@ -250,8 +252,9 @@ class _LoginScreenState extends State<LoginScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor:
-          isDark ? const Color(0xFF081426) : const Color(0xFFF9FCFF),
+      backgroundColor: isDark
+          ? const Color(0xFF081426)
+          : const Color(0xFFF9FCFF),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state.user != null) {
@@ -270,8 +273,9 @@ class _LoginScreenState extends State<LoginScreen> {
               bgColor: Colors.red,
             );
             setState(() {
-              _showResendVerification =
-                  state.errorMessage!.contains('belum diverifikasi');
+              _showResendVerification = state.errorMessage!.contains(
+                'belum diverifikasi',
+              );
             });
           }
           if (state.resendVerificationMessage != null) {
@@ -297,7 +301,6 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildDesktopLayout(AuthState state, BoxConstraints constraints) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final horizontalPadding = constraints.maxWidth >= 1440 ? 64.0 : 40.0;
     // Sama seperti register/forgot-password: layar desktop TIDAK boleh
     // scroll sama sekali. 'compact' menyusutkan jarak & ukuran font story
@@ -306,44 +309,12 @@ class _LoginScreenState extends State<LoginScreen> {
     // di beberapa ukuran layar (terutama setelah AuthDisplayControls
     // ditambahkan) membuat halaman ini sedikit bisa di-scroll padahal
     // dua halaman auth lainnya tidak pernah bisa.
-    final compact = constraints.maxHeight < 960;
+    final compact = constraints.maxHeight < 800;
 
     return Stack(
       children: [
-        Positioned.fill(
-          child: Image.asset(
-            isDark
-                ? 'assets/images/login_eco_city_dark.webp'
-                : 'assets/images/login_eco_city.webp',
-            fit: BoxFit.cover,
-            alignment: Alignment.centerRight,
-          ),
-        ),
-        Positioned.fill(child: SkyAmbience(isDark: isDark)),
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: isDark
-                    ? const [
-                        Color(0xFF081426),
-                        Color(0xF7081426),
-                        Color(0xB3081426),
-                        Color(0x28081426),
-                      ]
-                    : const [
-                        Color(0xFFFDFEFF),
-                        Color(0xF7FDFEFF),
-                        Color(0xA8FDFEFF),
-                        Color(0x12FFFFFF),
-                      ],
-                stops: const [0, .31, .55, .76],
-              ),
-            ),
-          ),
-        ),
+        const Positioned.fill(child: AuthSkyBackdrop(photographic: true)),
+        const Positioned.fill(child: AuthLandscapeScrim()),
         SafeArea(
           child: Padding(
             padding: EdgeInsets.symmetric(
@@ -356,14 +327,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Row(
+                    Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Expanded(
-                          child: CemTrackBrand(compact: true),
+                        Expanded(child: CemTrackBrand(compact: compact)),
+                        const SizedBox(width: 16),
+                        const AuthDisplayControls(
+                          showWeather: true,
+                          showApkDownload: true,
                         ),
-                        SizedBox(width: 16),
-                        AuthDisplayControls(showApkDownload: true),
                       ],
                     ),
                     SizedBox(height: compact ? 12 : 20),
@@ -372,15 +344,33 @@ class _LoginScreenState extends State<LoginScreen> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(
-                            child: _buildDesktopStory(compact: compact),
+                            child: Transform.translate(
+                              offset: Offset(
+                                0,
+                                -((constraints.maxHeight - 800) * .35).clamp(
+                                  0,
+                                  90,
+                                ).toDouble(),
+                              ),
+                              child: _buildDesktopStory(compact: compact),
+                            ),
                           ),
                           const SizedBox(width: 36),
                           SizedBox(
                             width: constraints.maxWidth >= 1280 ? 500 : 440,
-                            child: _buildAuthCard(
-                              state,
-                              isMobile: false,
-                              compact: compact,
+                            child: Transform.translate(
+                              offset: Offset(
+                                0,
+                                -((constraints.maxHeight - 800) * .12).clamp(
+                                  0,
+                                  32,
+                                ).toDouble(),
+                              ),
+                              child: _buildAuthCard(
+                                state,
+                                isMobile: false,
+                                compact: constraints.maxHeight < 960,
+                              ),
                             ),
                           ),
                         ],
@@ -407,7 +397,7 @@ class _LoginScreenState extends State<LoginScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const _EcoBadge(),
-          SizedBox(height: compact ? 14 : 24),
+          SizedBox(height: compact ? 14 : 18),
           Text.rich(
             TextSpan(
               children: [
@@ -420,26 +410,27 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             style: TextStyle(
               color: isDark ? const Color(0xFFF4F7FF) : const Color(0xFF071B45),
-              fontSize: compact ? 36 : 54,
+              fontSize: compact ? 36 : 48,
               height: 1.12,
               fontWeight: FontWeight.w800,
               letterSpacing: -1.6,
             ),
           ),
-          SizedBox(height: compact ? 12 : 22),
+          SizedBox(height: compact ? 12 : 16),
           SizedBox(
             width: 570,
             child: Text(
               l10n.loginHeroDescription,
               style: TextStyle(
-                color:
-                    isDark ? const Color(0xFFC5D2E8) : const Color(0xFF1A315F),
-                fontSize: compact ? 15 : 19,
+                color: isDark
+                    ? const Color(0xFFC5D2E8)
+                    : const Color(0xFF1A315F),
+                fontSize: compact ? 15 : 18,
                 height: 1.5,
               ),
             ),
           ),
-          SizedBox(height: compact ? 18 : 34),
+          SizedBox(height: compact ? 18 : 24),
           SizedBox(
             width: 570,
             child: Row(
@@ -475,9 +466,9 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
           ),
-          SizedBox(height: compact ? 18 : 32),
+          SizedBox(height: compact ? 18 : 24),
           const _StatsBar(),
-          SizedBox(height: compact ? 14 : 24),
+          SizedBox(height: compact ? 14 : 18),
           const _Quote(),
         ],
       ),
@@ -490,25 +481,15 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return Stack(
       children: [
-        Positioned(
+        const Positioned(
           top: 0,
           left: 0,
           right: 0,
           height: 500,
-          child: Image.asset(
-            isDark
-                ? 'assets/images/login_eco_city_dark.webp'
-                : 'assets/images/login_eco_city.webp',
-            fit: BoxFit.cover,
-            alignment: const Alignment(.72, -.1),
+          child: AuthSkyBackdrop(
+            photographic: true,
+            alignment: Alignment(-.25, -.1),
           ),
-        ),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 500,
-          child: SkyAmbience(isDark: isDark),
         ),
         Positioned(
           top: 0,
@@ -568,7 +549,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         Expanded(child: CemTrackBrand(compact: true)),
                         SizedBox(width: 12),
                         AuthDisplayControls(
-                            compact: true, showApkDownload: true),
+                          showWeather: true,
+                          compact: true,
+                          showApkDownload: true,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 52),
@@ -665,8 +649,9 @@ class _LoginScreenState extends State<LoginScreen> {
               l10n.loginWelcomeBackTitle,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color:
-                    isDark ? const Color(0xFFF4F7FF) : const Color(0xFF071B45),
+                color: isDark
+                    ? const Color(0xFFF4F7FF)
+                    : const Color(0xFF071B45),
                 fontWeight: FontWeight.w800,
                 fontSize: isMobile ? 28 : 29,
                 letterSpacing: -.5,
@@ -677,8 +662,9 @@ class _LoginScreenState extends State<LoginScreen> {
               l10n.loginWelcomeBackSubtitle,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color:
-                    isDark ? const Color(0xFFB8C7DE) : const Color(0xFF35466C),
+                color: isDark
+                    ? const Color(0xFFB8C7DE)
+                    : const Color(0xFF35466C),
                 fontSize: isMobile ? 15 : 16,
               ),
             ),
@@ -781,10 +767,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       onPressed: state.isLoading
                           ? null
                           : () => context.read<AuthBloc>().add(
-                                AuthEvent.resendVerification(
-                                  email: _usernameCtr.text,
-                                ),
+                              AuthEvent.resendVerification(
+                                email: _usernameCtr.text,
                               ),
+                            ),
                       child: Text(
                         l10n.loginResendVerification,
                         style: const TextStyle(fontSize: 12),
@@ -856,8 +842,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 width: double.infinity,
                 height: 54,
                 child: OutlinedButton(
-                  onPressed:
-                      state.isLoading ? null : () => _handleGoogleSignIn(),
+                  onPressed: state.isLoading
+                      ? null
+                      : () => _handleGoogleSignIn(),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: isDark
                         ? const Color(0xFFE5ECF8)
@@ -939,12 +926,12 @@ class _LoginScreenState extends State<LoginScreen> {
     final status = await _requestGpsPermission();
     if (status && mounted) {
       context.read<AuthBloc>().add(
-            AuthEvent.login(
-              email: _usernameCtr.text.trim(),
-              password: _passwordCtr.text,
-              authType: 'normal',
-            ),
-          );
+        AuthEvent.login(
+          email: _usernameCtr.text.trim(),
+          password: _passwordCtr.text,
+          authType: 'normal',
+        ),
+      );
     }
   }
 }
@@ -971,8 +958,9 @@ class _LoginTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final borderColor =
-        isDark ? const Color(0xFF4B5E7A) : const Color(0xFFCFD9E8);
+    final borderColor = isDark
+        ? const Color(0xFF4B5E7A)
+        : const Color(0xFFCFD9E8);
 
     return TextFormField(
       controller: controller,
@@ -999,8 +987,10 @@ class _LoginTextField extends StatelessWidget {
         suffixIcon: suffix,
         filled: true,
         fillColor: isDark ? const Color(0xFF0E1C31) : const Color(0xFCFFFFFF),
-        contentPadding:
-            const EdgeInsets.symmetric(vertical: 19, horizontal: 18),
+        contentPadding: const EdgeInsets.symmetric(
+          vertical: 19,
+          horizontal: 18,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
           borderSide: BorderSide(color: borderColor),
@@ -1140,7 +1130,9 @@ class _MobileFeatureBar extends StatelessWidget {
             ),
           ),
           const SizedBox(
-              height: 82, child: VerticalDivider(color: Color(0xFFD3DFED))),
+            height: 82,
+            child: VerticalDivider(color: Color(0xFFD3DFED)),
+          ),
           Expanded(
             child: _FeatureItem(
               icon: Icons.location_on_rounded,
@@ -1151,7 +1143,9 @@ class _MobileFeatureBar extends StatelessWidget {
             ),
           ),
           const SizedBox(
-              height: 82, child: VerticalDivider(color: Color(0xFFD3DFED))),
+            height: 82,
+            child: VerticalDivider(color: Color(0xFFD3DFED)),
+          ),
           Expanded(
             child: _FeatureItem(
               icon: Icons.bar_chart_rounded,
@@ -1176,7 +1170,7 @@ class _StatsBar extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      constraints: const BoxConstraints(maxWidth: 780),
+      constraints: const BoxConstraints(maxWidth: 720),
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xEB16263F) : const Color(0xEFFFFFFF),
@@ -1188,28 +1182,36 @@ class _StatsBar extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-              child: _Stat(
-                  icon: Icons.eco_rounded,
-                  value: l10n.loginStatTripsValue,
-                  label: l10n.loginStatTripsLabel)),
+            child: _Stat(
+              icon: Icons.eco_rounded,
+              value: l10n.loginStatTripsValue,
+              label: l10n.loginStatTripsLabel,
+            ),
+          ),
           const _StatDivider(),
           Expanded(
-              child: _Stat(
-                  icon: Icons.cloud_outlined,
-                  value: l10n.loginStatCo2Value,
-                  label: l10n.loginStatCo2Label)),
+            child: _Stat(
+              icon: Icons.cloud_outlined,
+              value: l10n.loginStatCo2Value,
+              label: l10n.loginStatCo2Label,
+            ),
+          ),
           const _StatDivider(),
           Expanded(
-              child: _Stat(
-                  icon: Icons.groups_rounded,
-                  value: l10n.loginStatUsersValue,
-                  label: l10n.loginStatUsersLabel)),
+            child: _Stat(
+              icon: Icons.groups_rounded,
+              value: l10n.loginStatUsersValue,
+              label: l10n.loginStatUsersLabel,
+            ),
+          ),
           const _StatDivider(),
           Expanded(
-              child: _Stat(
-                  icon: Icons.park_rounded,
-                  value: l10n.loginStatTreesValue,
-                  label: l10n.loginStatTreesLabel)),
+            child: _Stat(
+              icon: Icons.park_rounded,
+              value: l10n.loginStatTreesValue,
+              label: l10n.loginStatTreesLabel,
+            ),
+          ),
         ],
       ),
     );

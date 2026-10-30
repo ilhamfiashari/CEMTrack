@@ -6,6 +6,7 @@ import '../bloc/auth_state.dart';
 import '../widgets/auth_language_button.dart';
 import '../widgets/cemtrack_brand.dart';
 import '../widgets/reset_password_shell.dart';
+import '../widgets/reset_lakeside_story.dart';
 import '../input_otp/input_otp_route_args.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -30,8 +31,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor:
-          isDark ? const Color(0xFF081426) : const Color(0xFFF7FBFF),
+      backgroundColor: isDark
+          ? const Color(0xFF081426)
+          : const Color(0xFFF7FBFF),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state.requestOtpSuccess && state.otpRequest != null) {
@@ -65,8 +67,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Widget _buildDesktop(AuthState state, BoxConstraints constraints) {
-    final compactHeight = constraints.maxHeight < 960;
+    final compactHeight = constraints.maxHeight < 820;
     final l10n = AppLocalizations.of(context)!;
+    final horizontal = constraints.maxWidth >= 1500 ? 70.0 : 48.0;
+    final cardWidth = constraints.maxWidth >= 1500
+        ? 594.0
+        : constraints.maxWidth >= 1280
+        ? 560.0
+        : 500.0;
 
     return Stack(
       children: [
@@ -74,40 +82,57 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         SafeArea(
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: 56,
-              vertical: compactHeight ? 16 : 24,
+              horizontal: horizontal,
+              vertical: compactHeight
+                  ? 20
+                  : constraints.maxHeight >= 960
+                  ? 72
+                  : 40,
             ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1680),
                 child: Column(
                   children: [
-                    ResetPasswordHeader(
-                      tagline: l10n.forgotPasswordHeaderTagline,
+                    Padding(
+                      padding: const EdgeInsets.only(left: 16),
+                      child: ResetPasswordHeader(
+                        tagline: l10n.forgotPasswordHeaderTagline,
+                      ),
                     ),
-                    SizedBox(height: compactHeight ? 12 : 24),
+                    SizedBox(height: compactHeight ? 12 : 30),
                     Expanded(
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(
-                            flex: 9,
                             child: Padding(
-                              padding: const EdgeInsets.only(right: 54),
-                              child: ResetPasswordStory(
-                                compactHeight: compactHeight,
+                              padding: const EdgeInsets.only(
+                                left: 20,
+                                right: 54,
+                              ),
+                              child: Transform.translate(
+                                offset: Offset(0, compactHeight ? 0 : -32),
+                                child: ResetPasswordStory(
+                                  compactHeight:
+                                      compactHeight ||
+                                      constraints.maxWidth < 1280,
+                                ),
                               ),
                             ),
                           ),
-                          Expanded(
-                            flex: 11,
-                            child: _ForgotPasswordCard(
-                              formKey: _formKey,
-                              emailController: _emailCtr,
-                              state: state,
-                              onSubmit: _submit,
-                              onBack: _backToLogin,
-                              compactHeight: compactHeight,
+                          SizedBox(
+                            width: cardWidth,
+                            child: Transform.translate(
+                              offset: Offset(0, compactHeight ? 0 : -6),
+                              child: _ForgotPasswordCard(
+                                formKey: _formKey,
+                                emailController: _emailCtr,
+                                state: state,
+                                onSubmit: _submit,
+                                onBack: _backToLogin,
+                                compactHeight: compactHeight,
+                              ),
                             ),
                           ),
                         ],
@@ -144,10 +169,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       children: [
                         Expanded(child: CemTrackBrand(compact: true)),
                         SizedBox(width: 12),
-                        AuthDisplayControls(compact: true),
+                        AuthDisplayControls(compact: true, showWeather: true),
                       ],
                     ),
                     const SizedBox(height: 28),
+                    const ResetSceneBadge(),
+                    const SizedBox(height: 16),
                     Text.rich(
                       TextSpan(
                         children: [
@@ -179,16 +206,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         height: 1.45,
                       ),
                     ),
-                    Center(
-                      child: Image.asset(
-                        isDark
-                            ? 'assets/images/forgot_password_hero_dark.webp'
-                            : 'assets/images/forgot_password_hero.webp',
-                        height: 205,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.high,
-                      ),
-                    ),
+                    const SizedBox(height: 32),
                     _ForgotPasswordCard(
                       formKey: _formKey,
                       emailController: _emailCtr,
@@ -211,8 +229,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     context.read<AuthBloc>().add(
-          AuthEvent.requestOtp(email: _emailCtr.text.trim()),
-        );
+      AuthEvent.requestOtp(email: _emailCtr.text.trim()),
+    );
   }
 
   void _backToLogin() => context.go(Routes.login);
@@ -245,24 +263,24 @@ class _ForgotPasswordCard extends StatelessWidget {
     return ResetCardContainer(
       isMobile: isMobile,
       compactHeight: compactHeight,
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 22 : 32,
+        vertical: compactHeight ? 22 : 28,
+      ),
       child: Form(
         key: formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!compactHeight) ...[
-              const CemTrackBrand(compact: true, centered: true),
-              SizedBox(height: isMobile ? 24 : 20),
-            ],
             ResetCardHeading(
               title: l10n.forgotPasswordTitle,
               subtitle: l10n.forgotPasswordCardSubtitle,
               isMobile: isMobile,
-              compactHeight: compactHeight,
+              compactHeight: true,
             ),
-            SizedBox(height: isMobile ? 26 : (compactHeight ? 18 : 28)),
+            SizedBox(height: isMobile ? 26 : (compactHeight ? 18 : 24)),
             const ResetStepProgress(activeStep: 1),
-            SizedBox(height: isMobile ? 30 : (compactHeight ? 22 : 30)),
+            SizedBox(height: compactHeight ? 22 : 24),
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
@@ -302,11 +320,12 @@ class _ForgotPasswordCard extends StatelessWidget {
                 fillColor: ResetFieldColors.fill(isDark),
                 contentPadding: EdgeInsets.symmetric(
                   horizontal: 18,
-                  vertical: compactHeight ? 14 : 18,
+                  vertical: compactHeight ? 14 : 16,
                 ),
                 border: resetFieldBorder(ResetFieldColors.enabled(isDark)),
-                enabledBorder:
-                    resetFieldBorder(ResetFieldColors.enabled(isDark)),
+                enabledBorder: resetFieldBorder(
+                  ResetFieldColors.enabled(isDark),
+                ),
                 focusedBorder: resetFieldBorder(
                   ResetFieldColors.focused,
                   width: 1.5,
@@ -314,30 +333,31 @@ class _ForgotPasswordCard extends StatelessWidget {
                 errorBorder: resetFieldBorder(ResetFieldColors.error),
               ),
             ),
-            SizedBox(height: compactHeight ? 14 : 20),
+            SizedBox(height: compactHeight ? 14 : 16),
             ResetGradientButton(
               label: l10n.forgotPasswordOtpButton,
               isLoading: state.isLoading,
               onPressed: state.isLoading ? null : onSubmit,
               compact: compactHeight,
             ),
-            SizedBox(height: compactHeight ? 10 : 16),
+            SizedBox(height: compactHeight ? 10 : 12),
             Text(
               l10n.forgotPasswordOtpHelperText,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color:
-                    isDark ? const Color(0xFFAFC0DB) : const Color(0xFF68758B),
+                color: isDark
+                    ? const Color(0xFFAFC0DB)
+                    : const Color(0xFF68758B),
                 fontSize: 13,
                 height: 1.45,
               ),
             ),
-            SizedBox(height: compactHeight ? 12 : 18),
+            SizedBox(height: compactHeight ? 12 : 14),
             const ResetOrDivider(),
             SizedBox(height: compactHeight ? 6 : 8),
             ResetBackToLoginLink(onTap: onBack),
             SizedBox(height: compactHeight ? 8 : 14),
-            _EmailInfoBox(compact: compactHeight),
+            const _EmailInfoBox(compact: true),
           ],
         ),
       ),
@@ -374,7 +394,9 @@ class _EmailInfoBox extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: compact
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
         children: [
           CircleAvatar(
             radius: compact ? 15 : 17,

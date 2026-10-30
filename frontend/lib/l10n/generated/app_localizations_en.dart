@@ -3384,6 +3384,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forgotPasswordHeaderTagline => 'Towards a Cleaner Future';
 
   @override
+  String get forgotPasswordSceneBadge => 'Every Journey, a Better Impact';
+
+  @override
   String get forgotPasswordMobileHeroLine1 => 'Together Towards a\n';
 
   @override

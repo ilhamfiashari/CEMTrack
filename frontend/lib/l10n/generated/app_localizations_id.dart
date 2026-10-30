@@ -3388,6 +3388,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Menuju Masa Depan yang Lebih Bersih';
 
   @override
+  String get forgotPasswordSceneBadge => 'Setiap Perjalanan, Dampak Lebih Baik';
+
+  @override
   String get forgotPasswordMobileHeroLine1 => 'Bersama Menuju\nLingkungan ';
 
   @override

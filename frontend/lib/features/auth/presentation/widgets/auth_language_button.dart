@@ -4,6 +4,7 @@ import 'package:smart_emission_tracker/imports.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:smart_emission_tracker/shared/presentation/widgets/language_bottom_sheet.dart';
 import 'package:smart_emission_tracker/shared/presentation/widgets/theme_mode_bottom_sheet.dart';
+import 'atmosphere_weather_button.dart';
 
 /// Kontrol tampilan bersama untuk seluruh halaman autentikasi.
 ///
@@ -14,9 +15,11 @@ class AuthDisplayControls extends StatelessWidget {
     super.key,
     this.compact = false,
     this.showApkDownload = false,
+    this.showWeather = false,
   });
 
   final bool compact;
+  final bool showWeather;
 
   /// Tampilkan tombol unduh APK Android (hanya di halaman login, dan hanya
   /// muncul di browser non-iOS lewat [shouldShowApkDownload]).
@@ -35,6 +38,7 @@ class AuthDisplayControls extends StatelessWidget {
       builder: (context, _) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (showWeather) const AtmosphereWeatherButton(),
           if (showApkDownload &&
               shouldShowApkDownload(
                 isWeb: kIsWeb,

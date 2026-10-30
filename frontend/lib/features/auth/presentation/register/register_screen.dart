@@ -13,7 +13,7 @@ import '../login/google_signin_button_stub.dart'
     if (dart.library.js_interop) '../login/google_signin_button_web.dart';
 import '../widgets/auth_language_button.dart';
 import '../widgets/cemtrack_brand.dart';
-import '../widgets/sky_ambience.dart';
+import '../widgets/auth_sky_backdrop.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -38,14 +38,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void initState() {
     super.initState();
     if (kIsWeb) {
-      _googleAuthSub = GoogleSignIn.instance.authenticationEvents.listen(
-        (event) {
-          if (event is GoogleSignInAuthenticationEventSignIn) {
-            _completeGoogleSignIn(event.user);
-          }
-        },
-        onError: (Object error) => _showGoogleError(error),
-      );
+      _googleAuthSub = GoogleSignIn.instance.authenticationEvents.listen((
+        event,
+      ) {
+        if (event is GoogleSignInAuthenticationEventSignIn) {
+          _completeGoogleSignIn(event.user);
+        }
+      }, onError: (Object error) => _showGoogleError(error));
     }
   }
 
@@ -65,8 +64,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor:
-          isDark ? const Color(0xFF081426) : const Color(0xFFF7FBFF),
+      backgroundColor: isDark
+          ? const Color(0xFF081426)
+          : const Color(0xFFF7FBFF),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state.user != null) {
@@ -102,21 +102,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Widget _buildDesktop(AuthState state, BoxConstraints constraints) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final compact = constraints.maxHeight < 960;
 
     return Stack(
       children: [
-        Positioned.fill(
-          child: Image.asset(
-            isDark
-                ? 'assets/images/login_eco_city_dark.webp'
-                : 'assets/images/login_eco_city.webp',
-            fit: BoxFit.cover,
-            alignment: Alignment.centerRight,
-          ),
-        ),
-        Positioned.fill(child: SkyAmbience(isDark: isDark)),
+        const Positioned.fill(child: AuthSkyBackdrop(photographic: true)),
         const Positioned.fill(child: _RegisterDesktopOverlay()),
         SafeArea(
           child: Padding(
@@ -135,9 +125,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Expanded(
-                            child: _RegisterStory(compact: compact),
-                          ),
+                          Expanded(child: _RegisterStory(compact: compact)),
                           const SizedBox(width: 42),
                           SizedBox(
                             width: constraints.maxWidth >= 1450 ? 610 : 560,
@@ -161,25 +149,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     return Stack(
       children: [
-        Positioned(
+        const Positioned(
           top: 0,
           left: 0,
           right: 0,
           height: 430,
-          child: Image.asset(
-            isDark
-                ? 'assets/images/login_eco_city_dark.webp'
-                : 'assets/images/login_eco_city.webp',
-            fit: BoxFit.cover,
-            alignment: const Alignment(.7, -.25),
+          child: AuthSkyBackdrop(
+            photographic: true,
+            alignment: Alignment(-.25, -.25),
           ),
-        ),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 430,
-          child: SkyAmbience(isDark: isDark),
         ),
         Positioned(
           top: 0,
@@ -220,7 +198,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       children: [
                         Expanded(child: CemTrackBrand(compact: true)),
                         SizedBox(width: 12),
-                        AuthDisplayControls(compact: true),
+                        AuthDisplayControls(showWeather: true, compact: true),
                       ],
                     ),
                     const SizedBox(height: 34),
@@ -252,9 +230,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       showPassword: _showPassword,
       showConfirmPassword: _showConfirmPassword,
       onTogglePassword: () => setState(() => _showPassword = !_showPassword),
-      onToggleConfirmPassword: () => setState(
-        () => _showConfirmPassword = !_showConfirmPassword,
-      ),
+      onToggleConfirmPassword: () =>
+          setState(() => _showConfirmPassword = !_showConfirmPassword),
       onSubmit: _submit,
       onGoogle: _handleGoogleSignIn,
       onLogin: () => context.go(Routes.login),
@@ -275,13 +252,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     context.read<AuthBloc>().add(
-          AuthEvent.register(
-            name: _nameCtr.text.trim(),
-            userName: _usernameCtr.text.trim(),
-            email: _emailCtr.text.trim(),
-            password: _passwordCtr.text,
-          ),
-        );
+      AuthEvent.register(
+        name: _nameCtr.text.trim(),
+        userName: _usernameCtr.text.trim(),
+        email: _emailCtr.text.trim(),
+        password: _passwordCtr.text,
+      ),
+    );
   }
 
   Future<bool> _requestGpsPermission() async {
@@ -322,8 +299,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       }
 
       final credential = GoogleAuthProvider.credential(idToken: idToken);
-      final result =
-          await FirebaseAuth.instance.signInWithCredential(credential);
+      final result = await FirebaseAuth.instance.signInWithCredential(
+        credential,
+      );
       final user = result.user;
       if (user == null || !mounted) return;
 
@@ -331,16 +309,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (!mounted) return;
 
       context.read<AuthBloc>().add(
-            AuthEvent.login(
-              email: user.email ?? '',
-              authType: 'google',
-              idToken: idToken,
-              provider: 'google',
-              providerId: user.uid,
-              name: user.displayName ?? '',
-              userName: user.email?.split('@').first ?? '',
-            ),
-          );
+        AuthEvent.login(
+          email: user.email ?? '',
+          authType: 'google',
+          idToken: idToken,
+          provider: 'google',
+          providerId: user.uid,
+          name: user.displayName ?? '',
+          userName: user.email?.split('@').first ?? '',
+        ),
+      );
     } catch (error) {
       _showGoogleError(error);
     }
@@ -350,8 +328,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!mounted) return;
     CommonUtils.showSnackbar(
       context: context,
-      content: AppLocalizations.of(context)!
-          .authGoogleSignInFailed(error.toString()),
+      content: AppLocalizations.of(
+        context,
+      )!.authGoogleSignInFailed(error.toString()),
       bgColor: Colors.red,
     );
   }
@@ -362,30 +341,7 @@ class _RegisterDesktopOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: isDark
-              ? const [
-                  Color(0xFF081426),
-                  Color(0xF7081426),
-                  Color(0xD10B1B31),
-                  Color(0x3D081426),
-                ]
-              : const [
-                  Color(0xFFFBFDFE),
-                  Color(0xF8FBFDFE),
-                  Color(0xCFF4FAFF),
-                  Color(0x39FFFFFF),
-                ],
-          stops: const [0, .38, .58, .82],
-        ),
-      ),
-    );
+    return const AuthLandscapeScrim();
   }
 }
 
@@ -403,7 +359,7 @@ class _RegisterHeader extends StatelessWidget {
         const SizedBox(width: 16),
         AuthTagline(label: l10n.registerHeaderTagline),
         const SizedBox(width: 12),
-        const AuthDisplayControls(),
+        const AuthDisplayControls(showWeather: true),
       ],
     );
   }
@@ -698,8 +654,9 @@ class _RegisterCard extends StatelessWidget {
             Text(
               l10n.registerCardTitle,
               style: TextStyle(
-                color:
-                    isDark ? const Color(0xFFF4F7FF) : const Color(0xFF091A3A),
+                color: isDark
+                    ? const Color(0xFFF4F7FF)
+                    : const Color(0xFF091A3A),
                 fontSize: mobile ? 29 : (compact ? 27 : 31),
                 fontWeight: FontWeight.w800,
                 letterSpacing: -.5,
@@ -710,8 +667,9 @@ class _RegisterCard extends StatelessWidget {
               l10n.registerCardSubtitle,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color:
-                    isDark ? const Color(0xFFB8C7DE) : const Color(0xFF64728A),
+                color: isDark
+                    ? const Color(0xFFB8C7DE)
+                    : const Color(0xFF64728A),
                 fontSize: compact ? 11.5 : 13,
                 height: 1.35,
               ),
@@ -957,8 +915,9 @@ class _RegisterField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final borderColor =
-        isDark ? const Color(0xFF4B5E7A) : const Color(0xFFCBD5E1);
+    final borderColor = isDark
+        ? const Color(0xFF4B5E7A)
+        : const Color(0xFFCBD5E1);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,

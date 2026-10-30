@@ -1,0 +1,40 @@
+# Living lakeside authentication scene
+
+Login and registration use the user's photographic reference composition: a distant city beyond a lake, a tree canopy at the upper right, and a white car on the road at the lower right. The existing authentication forms, validation, Google sign-in, language and theme controls remain live Flutter widgets.
+
+## Assets and provenance
+
+Generated with the built-in image generation tool, using the user's attached reference. These are generated landscape plates, not a claim of an exact original photograph. No external stock photograph or footage was downloaded.
+
+- `images/auth_lakeside_day.webp`: daylight plate, 1555 × 1011, WebP quality 90.
+- `images/auth_lakeside_night.webp`: matching night plate, 1556 × 1011, WebP quality 90.
+- `images/auth_cloud.png`: isolated photographic cloud with transparency.
+- `images/auth_mallards.png`: transparent photographic male/female mallard atlas, generated with the built-in image tool; both face right before the renderer applies their swimming direction.
+
+The background plates contain no interface text. All copy and controls are rendered by the application. The original illustrated `login_eco_city` assets are retained for the maintenance scene.
+
+## Motion and coordinates
+
+`AuthLandscapeGeometry` provides one cover transform for the photograph and the wildlife. Its reference canvas is 1555 × 1011. The tailpipe sits at (1448, 883), checked against the source photograph. Ten mallards follow independent lanes across the open lake: four near the left foreground, three in the middle distance and three towards the far right. They vary in speed, direction, size and paddling phase, with expanding wakes and reflected plumage. Their lanes avoid the statistics panel where the open water allows it. A lake mask excludes shrubs and the road. Resizing crops the entire world consistently, including objects that may leave the phone's crop.
+
+`LivingLandscapeMesh` applies a fixed texture mesh to the real foliage and water. City buildings, the car and the road stay fixed. `LivingCloudMesh` deforms the photographic cloud's silhouette while the bank drifts across the sky. Shared gust timing drives leaf flutter, visible tapered air traces and canopy sway. Moving wave crests and shaded troughs reinforce the photograph's water deformation. Exhaust rolls out of the actual tailpipe, expands over a short plume and dissipates. `SkyAmbience` also adds sun rays, a moon with craters, twinkling stars, bird wingbeats, and WMO-selected precipitation. One ticker repaints the isolated canvas. Reduced motion freezes travel and texture deformation; backgrounding pauses its ticker.
+
+The shared weather controller uses real observations when available and the device clock otherwise. The weather menu offers **Pratinjau waktu & cuaca** to inspect sunrise, day, afternoon, sunset, night, clear/cloudy/foggy weather, drizzle, rain, storm and snow. Preview is explicitly labelled, remains only in memory, and can be reset with **Cuaca setempat**. It does not overwrite cached observations or send a location/time override to the API. Local loopback requests do not obtain a geolocation.
+
+## Image prompts
+
+### Day plate
+
+Use case: precise-object-edit / photorealistic-natural. Edit target: the USER'S attached PHOTOREALISTIC CEMTrack login reference, showing a large lake across the lower-left, distant small city skyline at horizontal center, a winding road along bottom right with a white hatchback at FAR RIGHT near x=.96,y=.85, foreground oak canopy extending from upper-right across the top. The other illustrated image is NOT the style target. Produce only the clean full-bleed PHOTOREALISTIC BACKGROUND PLATE for that exact user screenshot, with all UI completely removed: remove logo, headings, copy, statistics bar, quote, form, white card, fields, buttons, controls, copyright; reconstruct the sky/tree/lake behind them. Preserve the reference's layout, perspective and placement of lake, small distant skyline at x=.45,y=.57, road at bottom-right, real white hatchback at x=.96,y=.85, right-edge tree trunk and large leafy canopy at upper right. Aspect ratio approximately 1.54:1, wide landscape, high detail. Clear pale blue sky covering upper left two thirds, airy distant clouds, tiny city skyline on the far shore, green vegetation, rippling blue lake at y=.69 to .89, photographic foliage in foreground and top right, realistic vehicle far right. Keep the left half at y=.18 to .6 mostly pale sky and unobstructed for live text. Keep the upper-right sun subtle and diffuse (live animation will draw sun), and DO NOT add birds, ducks, falling leaves, exhaust smoke, rain or snow: these will be real animated layers. Preserve photo-real leaves attached to tree. NO typography, NO interface, NO panels, NO rounded boxes, NO logos, NO symbols, NO watermarks. Faithfully match the user's photographic reference instead of the illustrated eco-city asset.
+
+### Night plate
+
+Use case: lighting-weather. Asset: NIGHT lighting version of this exact background image for a live animated website. Change ONLY time of day and illumination to realistic peaceful blue-hour/deep night. Preserve exact camera, crop, aspect, ALL geometry, tree foliage outlines, lake shore, skyline, road, car position at bottom right. Dark navy starless cloud-light sky (animated moon and stars will be added in code, do not bake them in), subtle cool moonlight on lake and foliage, warm softly illuminated distant city windows with slight lake reflections, car has subtle red tail lights. Remove bright sun through canopy, replace with subdued cool night illumination. Maintain visible tree texture and road but convincingly night, not a blue day. No UI, no text, no logos, no birds, no ducks, no exhaust, no snow or rain, no sun, no moon, no stars. The picture must register perfectly with the supplied daylight photo so the two can crossfade.
+
+### Cloud sprite
+
+Use case: photorealistic-natural. Asset: one isolated realistic soft cumulus cloud bank sprite for compositing into a photographic lakeside sky. A long, low, horizontally spread white cumulus bank with small irregular wispy edges, naturally translucent fine vapor at the edges, white sunlit crown and subtle cool pale gray underside. Wide horizontal cloud shape, airy, photographic volumetric texture, not an illustration, no rounded cartoon icon lobes. The cloud fills about 85 percent of image width and the middle 45 percent of image height. Genuine transparent alpha around cloud; no blue sky, no ground, no sun, no birds, no shadows outside cloud, no text. Light comes from upper right. One cloud only, usable in both daylight and tinted nighttime.
+
+### Mallard atlas
+
+Use case: photorealistic-natural. Asset: a transparent two-cell sprite atlas of REALISTIC MALLARD DUCKS swimming, for a photographic lakeside website animation. Wide landscape image exactly two equally sized cells arranged side by side. LEFT CELL: a single adult male mallard swimming in strict side profile facing right, beautiful emerald green head, narrow white neck ring, chestnut breast, naturally detailed grey/tan folded wing feathers, orange-yellow beak, dark tail. RIGHT CELL: a single adult female mallard in strict side profile facing right, warm mottled brown/tan plumage with real feather detail, brown head, orange-brown beak. Both are at waterline, bodies floating level with head held naturally above the body, feet below waterline NOT visible. Same anatomical scale, same camera angle, natural soft daylight from upper right. Each duck centered in its half with at least 12 percent transparent space around it, no overlap, nothing crossing the center division. Genuine alpha transparency everywhere outside the ducks, including below the flat floating waterline. No water, no ripples, no wake, no reflections, no ground, no sky, no labels, no panel borders, no background color, no shadows outside silhouettes. Real wildlife photography style, no cartoon, no illustration, no stylization. The two ducks must be clean cutouts; motion, reflections and water wakes will be drawn by the application.

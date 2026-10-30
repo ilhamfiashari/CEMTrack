@@ -5,7 +5,8 @@ import 'package:smart_emission_tracker/core/maintenance/maintenance_status.dart'
 import 'package:smart_emission_tracker/core/web/reload_page.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/auth_language_button.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/cemtrack_brand.dart';
-import 'package:smart_emission_tracker/features/auth/presentation/widgets/sky_ambience.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/auth_sky_backdrop.dart';
+import 'package:smart_emission_tracker/features/maintenance/presentation/widgets/maintenance_scene.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 /// Layar yang dilihat pengguna biasa selama mode maintenance.
@@ -76,43 +77,52 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final wide = MediaQuery.sizeOf(context).width >= 1200;
     return Scaffold(
-      backgroundColor:
-          isDark ? const Color(0xFF081426) : const Color(0xFFF9FCFF),
+      backgroundColor: isDark
+          ? const Color(0xFF081426)
+          : const Color(0xFFF9FCFF),
       body: Stack(
         children: [
-          Positioned.fill(
-            child: Image.asset(
-              isDark
-                  ? 'assets/images/login_eco_city_dark.webp'
-                  : 'assets/images/login_eco_city.webp',
-              fit: BoxFit.cover,
-              alignment: Alignment.centerRight,
-            ),
-          ),
+          const Positioned.fill(child: AuthSkyBackdrop()),
           Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
+                  begin: wide ? Alignment.centerLeft : Alignment.topCenter,
+                  end: wide ? Alignment.centerRight : Alignment.bottomCenter,
                   colors: isDark
-                      ? const [Color(0xB3081426), Color(0xE0081426)]
-                      : const [Color(0x99FFFFFF), Color(0xD9F9FCFF)],
+                      ? [
+                          const Color(0xF0081426),
+                          wide
+                              ? const Color(0x55081426)
+                              : const Color(0xED081426),
+                          const Color(0x33081426),
+                        ]
+                      : [
+                          const Color(0xFAFFFFFF),
+                          wide
+                              ? const Color(0x99FFFFFF)
+                              : const Color(0xEFFFFFFF),
+                          const Color(0x10F9FCFF),
+                        ],
+                  stops: wide ? const [0, .37, .72] : const [0, .32, .68],
                 ),
               ),
             ),
           ),
-          Positioned.fill(child: SkyAmbience(isDark: isDark)),
           SafeArea(
             child: LayoutBuilder(
-              builder: (context, c) => c.maxWidth >= 1000
+              builder: (context, c) => c.maxWidth >= 1200
                   ? _Desktop(
                       controller: _controller,
                       constraints: c,
-                      onAdminLogin: _goAdminLogin)
+                      onAdminLogin: _goAdminLogin,
+                    )
                   : _Mobile(
-                      controller: _controller, onAdminLogin: _goAdminLogin),
+                      controller: _controller,
+                      onAdminLogin: _goAdminLogin,
+                    ),
             ),
           ),
         ],
@@ -149,17 +159,26 @@ class _Desktop extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
-                  flex: 11,
-                  child: _Story(compact: compact, isDark: isDark),
+                  flex: 10,
+                  child: SingleChildScrollView(
+                    child: LayoutBuilder(
+                      builder: (context, storyConstraints) => _Story(
+                        compact: compact,
+                        isDark: isDark,
+                        maxTitleSize: storyConstraints.maxWidth / 6.8,
+                      ),
+                    ),
+                  ),
                 ),
-                // Bagian tengah sengaja dibiarkan terbuka: foto latar, awan, dan
-                // daun jatuh yang berbicara.
-                const Spacer(flex: 10),
+                Expanded(flex: 10, child: MaintenanceScene(isDark: isDark)),
+                const SizedBox(width: 16),
                 SizedBox(
-                  width: 430,
+                  width: constraints.maxWidth < 1380 ? 390 : 430,
                   child: SingleChildScrollView(
                     child: _StatusCard(
-                        controller: controller, onAdminLogin: onAdminLogin),
+                      controller: controller,
+                      onAdminLogin: onAdminLogin,
+                    ),
                   ),
                 ),
               ],
@@ -193,7 +212,12 @@ class _Mobile extends StatelessWidget {
               const _TopBar(compact: true),
               const SizedBox(height: 18),
               _Story(compact: true, isDark: isDark, showFeatures: false),
-              const SizedBox(height: 24),
+              SizedBox(
+                height: MediaQuery.sizeOf(context).width < 600 ? 300 : 380,
+                width: double.infinity,
+                child: MaintenanceScene(isDark: isDark),
+              ),
+              const SizedBox(height: 8),
               _StatusCard(controller: controller, onAdminLogin: onAdminLogin),
               const SizedBox(height: 14),
               _StatusStrip(controller: controller),
@@ -223,7 +247,7 @@ class _TopBar extends StatelessWidget {
         spacing: 12,
         children: [
           CemTrackBrand(compact: compact),
-          AuthDisplayControls(compact: compact),
+          AuthDisplayControls(showWeather: true, compact: compact),
         ],
       ),
     );
@@ -235,18 +259,20 @@ class _Story extends StatelessWidget {
     required this.compact,
     required this.isDark,
     this.showFeatures = true,
+    this.maxTitleSize = 64,
   });
 
   final bool compact;
   final bool isDark;
   final bool showFeatures;
+  final double maxTitleSize;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final ink = isDark ? const Color(0xFFF4F7FF) : const Color(0xFF071B45);
     final body = isDark ? const Color(0xFFC5D2E8) : const Color(0xFF1A315F);
-    final titleSize = compact ? 40.0 : 64.0;
+    final titleSize = compact ? 40.0 : maxTitleSize.clamp(40.0, 64.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -618,11 +644,14 @@ class _ProgressBar extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
       child: Container(
+        key: const ValueKey('maintenance-progress-track'),
         height: 10,
         color: track,
         alignment: Alignment.centerLeft,
         child: FractionallySizedBox(
+          key: const ValueKey('maintenance-progress-fill'),
           widthFactor: value!.clamp(0.02, 1.0),
+          heightFactor: 1,
           child: const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -648,29 +677,33 @@ class _StatusStrip extends StatelessWidget {
     final time = checked == null
         ? '--:--:--'
         : '${checked.hour.toString().padLeft(2, '0')}:'
-            '${checked.minute.toString().padLeft(2, '0')}:'
-            '${checked.second.toString().padLeft(2, '0')}';
+              '${checked.minute.toString().padLeft(2, '0')}:'
+              '${checked.second.toString().padLeft(2, '0')}';
 
     Widget item(IconData icon, Color color, String title, String value) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 20, color: color),
-            const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(title,
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color:
-                            isDark ? Colors.white : const Color(0xFF0C214C))),
-                Text(value, style: TextStyle(fontSize: 12, color: color)),
-              ],
-            ),
-          ],
-        );
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 20, color: color),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: isDark ? Colors.white : const Color(0xFF0C214C),
+                ),
+              ),
+              Text(value, style: TextStyle(fontSize: 12, color: color)),
+            ],
+          ),
+        ),
+      ],
+    );
 
     final reachable = controller.isReachable;
     return Container(
@@ -681,7 +714,8 @@ class _StatusStrip extends StatelessWidget {
             : Colors.white.withValues(alpha: .92),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-            color: isDark ? const Color(0xFF354965) : const Color(0xFFE2EBF5)),
+          color: isDark ? const Color(0xFF354965) : const Color(0xFFE2EBF5),
+        ),
       ),
       child: Wrap(
         spacing: 28,
@@ -697,12 +731,17 @@ class _StatusStrip extends StatelessWidget {
                 : l10n.maintenanceServerOffline,
           ),
           item(
-              Icons.autorenew_rounded,
-              const Color(0xFF4F7BEA),
-              l10n.maintenanceStatusAutoCheck,
-              l10n.maintenanceEveryFifteenSeconds),
-          item(Icons.schedule_rounded, const Color(0xFF7A5CE6),
-              l10n.maintenanceStatusLastChecked, time),
+            Icons.autorenew_rounded,
+            const Color(0xFF4F7BEA),
+            l10n.maintenanceStatusAutoCheck,
+            l10n.maintenanceEveryFifteenSeconds,
+          ),
+          item(
+            Icons.schedule_rounded,
+            const Color(0xFF7A5CE6),
+            l10n.maintenanceStatusLastChecked,
+            time,
+          ),
         ],
       ),
     );
@@ -722,8 +761,9 @@ String _remainingText(AppLocalizations l10n, Duration? remaining) {
 
 String _formatTime(BuildContext context, DateTime utc) {
   final local = utc.toLocal();
-  final tag =
-      Localizations.localeOf(context).languageCode == 'id' ? 'id_ID' : 'en_US';
+  final tag = Localizations.localeOf(context).languageCode == 'id'
+      ? 'id_ID'
+      : 'en_US';
   try {
     return DateFormat('d MMM, HH:mm', tag).format(local);
   } catch (_) {
@@ -735,5 +775,7 @@ String _formatTime(BuildContext context, DateTime utc) {
 /// Dipakai pengujian untuk memastikan teks sisa waktu.
 @visibleForTesting
 String maintenanceRemainingTextForTest(
-        AppLocalizations l10n, MaintenanceStatus s, DateTime now) =>
-    _remainingText(l10n, s.remaining(now));
+  AppLocalizations l10n,
+  MaintenanceStatus s,
+  DateTime now,
+) => _remainingText(l10n, s.remaining(now));
