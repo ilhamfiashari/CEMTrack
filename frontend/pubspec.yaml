@@ -70,11 +70,11 @@ dependencies:
   latlong2: ^0.10.1
   # Dibatasi di 1.8.0: 1.8.1+ butuh dbus ^0.8, sedangkan geolocator_linux (dari geolocator) masih di dbus ^0.7.
   wakelock_plus: ">=1.8.0 <1.8.1"
-  geocoding: ^5.0.0
+  geocoding: ^5.0.1
   pdf: ^3.13.0
   image: ^4.12.0
   printing: ^5.15.1
-  flutter_cache_manager: ^3.4.2
+  flutter_cache_manager: ^3.4.6
   qr_flutter: ^4.1.0
 dev_dependencies:
   flutter_test:
