@@ -43,6 +43,7 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
 
   void _onTick(Duration elapsed) {
     final dt = _frameBudget.take(elapsed);
+    if (_frameBudget.isStill) _syncTicker();
     if (dt != null) _motion.advance(dt);
   }
 
@@ -62,7 +63,9 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
   void _syncTicker() {
     final enabled =
         _foreground &&
+        !_frameBudget.isStill &&
         !MediaQuery.disableAnimationsOf(context) &&
+        (ModalRoute.isCurrentOf(context) ?? true) &&
         TickerMode.valuesOf(context).enabled;
     if (enabled && !_ticker.isActive) {
       _frameBudget.reset();

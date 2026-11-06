@@ -43,14 +43,38 @@ class _SkyAmbienceState extends State<SkyAmbience>
   final _SkyClock _clock = _SkyClock();
   final _frameBudget = SceneFrameBudget();
   bool _foreground = true;
+  bool _watchingTimings = false;
+  bool _preparingSkyMask = false;
+  ui.Image? _skyMask;
 
   AtmosphereConditions get _conditions =>
       widget.conditions ?? AtmosphereConditions(now: DateTime.now());
 
   void _onTick(Duration elapsed) {
+    final previous = _frameBudget.quality;
     final dt = _frameBudget.take(elapsed);
+    _qualityChanged(previous);
     if (dt == null) return;
     _clock.advance(dt, _conditions);
+  }
+
+  void _onTimings(List<ui.FrameTiming> timings) {
+    final previous = _frameBudget.quality;
+    for (final timing in timings) {
+      _frameBudget.recordFrameCost(
+        timing.buildDuration > timing.rasterDuration
+            ? timing.buildDuration
+            : timing.rasterDuration,
+      );
+    }
+    _qualityChanged(previous);
+  }
+
+  void _qualityChanged(SceneQuality previous) {
+    if (!mounted || previous == _frameBudget.quality) return;
+    setState(() {});
+    _prepareSkyMask();
+    _syncTicker();
   }
 
   @override
@@ -63,14 +87,47 @@ class _SkyAmbienceState extends State<SkyAmbience>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _frameBudget.setViewport(MediaQuery.sizeOf(context));
+    _prepareSkyMask();
     _syncTicker();
+  }
+
+  Future<void> _prepareSkyMask() async {
+    if (!widget.photographic ||
+        _frameBudget.quality == SceneQuality.rich ||
+        _preparingSkyMask ||
+        _skyMask != null) {
+      return;
+    }
+    _preparingSkyMask = true;
+    try {
+      final mask = await AuthLandscapeGeometry.prepareSkyMask();
+      if (!mounted) {
+        mask.dispose();
+        return;
+      }
+      setState(() => _skyMask = mask);
+    } catch (_) {
+      // Retain the full feathered mask on engines without image snapshots.
+    } finally {
+      _preparingSkyMask = false;
+    }
   }
 
   void _syncTicker() {
     final enabled =
         _foreground &&
+        !_frameBudget.isStill &&
         !MediaQuery.disableAnimationsOf(context) &&
+        (ModalRoute.isCurrentOf(context) ?? true) &&
         TickerMode.valuesOf(context).enabled;
+    if (enabled != _watchingTimings) {
+      _watchingTimings = enabled;
+      if (enabled) {
+        SchedulerBinding.instance.addTimingsCallback(_onTimings);
+      } else {
+        SchedulerBinding.instance.removeTimingsCallback(_onTimings);
+      }
+    }
     if (enabled && !_ticker.isActive) {
       _frameBudget.reset();
       _ticker.start();
@@ -87,9 +144,13 @@ class _SkyAmbienceState extends State<SkyAmbience>
 
   @override
   void dispose() {
+    if (_watchingTimings) {
+      SchedulerBinding.instance.removeTimingsCallback(_onTimings);
+    }
     WidgetsBinding.instance.removeObserver(this);
     _ticker.dispose();
     _clock.dispose();
+    _skyMask?.dispose();
     super.dispose();
   }
 
@@ -97,19 +158,42 @@ class _SkyAmbienceState extends State<SkyAmbience>
   Widget build(BuildContext context) => ExcludeSemantics(
     child: IgnorePointer(
       child: RepaintBoundary(
-        child: CustomPaint(
-          painter: _SkyPainter(
-            clock: _clock,
-            conditions: _conditions,
-            animate: !MediaQuery.disableAnimationsOf(context),
-            landscapeImage: widget.landscapeImage,
-            cloudImage: widget.cloudImage,
-            duckImage: widget.duckImage,
-            landscapeAlignment: widget.landscapeAlignment,
-            photographic: widget.photographic,
-            scene: widget.scene,
-          ),
-          size: Size.infinite,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Keep the full photograph out of the animated display list on
+            // constrained devices. Only the transparent overlay repaints.
+            if (widget.landscapeImage != null &&
+                (_frameBudget.quality != SceneQuality.rich ||
+                    MediaQuery.disableAnimationsOf(context)))
+              RepaintBoundary(
+                child: RawImage(
+                  image: widget.landscapeImage,
+                  fit: BoxFit.cover,
+                  alignment: widget.landscapeAlignment,
+                  filterQuality: FilterQuality.medium,
+                ),
+              ),
+            RepaintBoundary(
+              child: CustomPaint(
+                key: ValueKey('sky-${_frameBudget.quality.name}'),
+                painter: _SkyPainter(
+                  clock: _clock,
+                  conditions: _conditions,
+                  animate: !MediaQuery.disableAnimationsOf(context),
+                  quality: _frameBudget.quality,
+                  skyMask: _skyMask,
+                  landscapeImage: widget.landscapeImage,
+                  cloudImage: widget.cloudImage,
+                  duckImage: widget.duckImage,
+                  landscapeAlignment: widget.landscapeAlignment,
+                  photographic: widget.photographic,
+                  scene: widget.scene,
+                ),
+                size: Size.infinite,
+              ),
+            ),
+          ],
         ),
       ),
     ),
@@ -127,12 +211,13 @@ class _SkyClock extends ChangeNotifier {
     gust = AuthSceneMotion.gustAt(t);
     final speed = weather?.windSpeed ?? 2;
     final peak = math.max(speed, weather?.windGusts ?? 4);
-    final direction = -math.sin(
-      (weather?.windDirection ?? 270) * math.pi / 180,
-    );
     wind +=
-        (12 + speed * 3.5 + (peak - speed) * gust * 5) *
-        (direction.abs() < .2 ? .2 : direction) *
+        AuthSceneMotion.horizontalWindVelocity(
+          speed: speed,
+          peak: peak,
+          direction: weather?.windDirection ?? 270,
+          gust: gust,
+        ) *
         dt;
     notifyListeners();
   }
@@ -143,6 +228,8 @@ class _SkyPainter extends CustomPainter {
     required this.clock,
     required this.conditions,
     required this.animate,
+    required this.quality,
+    this.skyMask,
     this.landscapeImage,
     this.cloudImage,
     this.duckImage,
@@ -154,6 +241,11 @@ class _SkyPainter extends CustomPainter {
   final _SkyClock clock;
   final AtmosphereConditions conditions;
   final bool animate;
+  final SceneQuality quality;
+  final ui.Image? skyMask;
+  bool get _rich => quality == SceneQuality.rich;
+  bool get _lite => quality.index >= SceneQuality.lite.index;
+  int _count(int full) => math.max(1, (full * quality.particleScale).round());
   final ui.Image? landscapeImage;
   final ui.Image? cloudImage;
   final ui.Image? duckImage;
@@ -167,8 +259,8 @@ class _SkyPainter extends CustomPainter {
   );
   final LivingCloudMesh _cloudMesh = LivingCloudMesh();
   final LivingCloudMesh _compactCloudMesh = LivingCloudMesh(
-    columns: 8,
-    rows: 4,
+    columns: 12,
+    rows: 6,
   );
   static const _tau = math.pi * 2;
   // Stable, deterministic noise: clouds, leaves, and precipitation do not
@@ -188,7 +280,7 @@ class _SkyPainter extends CustomPainter {
     if (size.isEmpty) return;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    if (landscapeImage != null) {
+    if (landscapeImage != null && _rich && animate) {
       (size.shortestSide < 600 ? _compactMesh : _mesh).paint(
         canvas,
         size,
@@ -210,37 +302,11 @@ class _SkyPainter extends CustomPainter {
       ).intersect(Offset.zero & size);
       // A feathered depth mask lets vapour disappear behind the canopy without
       // cutting a straight polygon edge through a moving cloud bank.
-      final sky = Path()
-        ..moveTo(rect.left, rect.top)
-        ..lineTo(rect.left + rect.width * .40, rect.top)
-        ..cubicTo(
-          rect.left + rect.width * .47,
-          rect.top + rect.height * .07,
-          rect.left + rect.width * .57,
-          rect.top + rect.height * .12,
-          rect.left + rect.width * .60,
-          rect.top + rect.height * .23,
-        )
-        ..cubicTo(
-          rect.left + rect.width * .62,
-          rect.top + rect.height * .31,
-          rect.left + rect.width * .50,
-          rect.top + rect.height * .38,
-          rect.left + rect.width * .55,
-          rect.top + rect.height * .44,
-        )
-        ..quadraticBezierTo(
-          rect.left + rect.width * .57,
-          rect.top + rect.height * .49,
-          rect.left + rect.width * .68,
-          rect.top + rect.height * .50,
-        )
-        ..lineTo(rect.left, rect.top + rect.height * .55)
-        ..close();
+      final sky = AuthLandscapeGeometry.skyMaskFor(rect);
       canvas.saveLayer(bounds, Paint());
       // Both celestial objects and birds belong behind the photographed canopy.
       _celestial(canvas, size);
-      _clouds(canvas, size);
+      if (quality != SceneQuality.still) _clouds(canvas, size);
       if (!conditions.storm &&
           conditions.kind != SkyWeather.snow &&
           !conditions.night) {
@@ -250,23 +316,50 @@ class _SkyPainter extends CustomPainter {
         _birds(canvas);
         canvas.restore();
       }
-      canvas.saveLayer(bounds, Paint()..blendMode = BlendMode.dstIn);
-      canvas.drawPath(
-        sky,
-        Paint()
-          ..color = Colors.white
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16),
-      );
-      canvas.restore();
+      if (!_rich && skyMask != null) {
+        // One bounded composite with a cached feather mask replaces the two
+        // full-resolution layers and live mask blur on the lightweight path.
+        canvas.drawImageRect(
+          skyMask!,
+          Rect.fromLTWH(
+            0,
+            0,
+            skyMask!.width.toDouble(),
+            skyMask!.height.toDouble(),
+          ),
+          Rect.fromLTWH(
+            rect.left,
+            rect.top,
+            rect.width * .74,
+            rect.height * .57,
+          ),
+          Paint()
+            ..blendMode = BlendMode.dstIn
+            ..filterQuality = FilterQuality.low,
+        );
+      } else {
+        canvas.saveLayer(bounds, Paint()..blendMode = BlendMode.dstIn);
+        canvas.drawPath(
+          sky,
+          Paint()
+            ..color = Colors.white
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16),
+        );
+        canvas.restore();
+      }
       canvas.restore();
     } else {
       _celestial(canvas, size);
       _clouds(canvas, size);
     }
-    if (photographic) _landscapeLife(canvas, size);
+    if (photographic && quality != SceneQuality.still) {
+      _landscapeLife(canvas, size);
+    }
     if (conditions.kind == SkyWeather.fog) _fog(canvas, size);
-    _wind(canvas, size);
-    _leaves(canvas, size);
+    if (quality != SceneQuality.still) {
+      _wind(canvas, size);
+      _leaves(canvas, size);
+    }
     if (conditions.wet) _rain(canvas, size);
     if (conditions.kind == SkyWeather.snow) _snow(canvas, size);
     if (conditions.kind == SkyWeather.hail) _hail(canvas, size);
@@ -279,7 +372,7 @@ class _SkyPainter extends CustomPainter {
     final p = conditions.sunProgress;
     final night = conditions.night;
     if (night) {
-      for (var i = 0; i < 70; i++) {
+      for (var i = 0; i < _count(70); i++) {
         final s = _seeds[i];
         final twinkle =
             .25 +
@@ -330,7 +423,7 @@ class _SkyPainter extends CustomPainter {
         : const Color(0xFFFFF7D5);
     final visible = (1 - obscured * .9) * (conditions.storm ? .28 : 1);
     final glowRadius =
-        radius * (night ? 3 : 7) * (1 + math.sin(clock.t * .32) * .025);
+        radius * (night ? 3.8 : 7) * (1 + math.sin(clock.t * .32) * .025);
     canvas.drawCircle(
       center,
       glowRadius,
@@ -339,8 +432,8 @@ class _SkyPainter extends CustomPainter {
           center,
           glowRadius,
           [
-            light.withValues(alpha: visible * (night ? .13 : .28)),
-            light.withValues(alpha: visible * .06),
+            light.withValues(alpha: visible * (night ? .20 : .28)),
+            light.withValues(alpha: visible * (night ? .08 : .06)),
             light.withValues(alpha: 0),
           ],
           const [0, .32, 1],
@@ -378,40 +471,126 @@ class _SkyPainter extends CustomPainter {
         );
       }
     }
-    if (night) {
-      canvas.save();
-      canvas.clipPath(
-        Path()..addOval(Rect.fromCircle(center: center, radius: radius)),
-      );
-      // Layer irregular, translucent lunar maria and crater rims over the disk.
-      for (var i = 0; i < 45; i++) {
-        final s = _seeds[80 + i];
-        final crater =
-            center +
-            Offset((s[0] - .5) * radius * 1.8, (s[1] - .5) * radius * 1.8);
-        final craterRadius = radius * (.025 + s[2] * .14);
-        canvas.drawOval(
-          Rect.fromCenter(
-            center: crater,
-            width: craterRadius * 2,
-            height: craterRadius * (1.1 + s[3] * .8),
-          ),
-          Paint()
-            ..color = const Color(0xFF7D90B1).withValues(alpha: visible * .18),
-        );
-        canvas.drawArc(
-          Rect.fromCircle(center: crater, radius: craterRadius),
-          .2,
-          2.1,
-          false,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = radius * .025
-            ..color = Colors.white.withValues(alpha: visible * .16),
-        );
+    if (night) _moonSurface(canvas, center, radius, visible);
+  }
+
+  void _moonSurface(
+    Canvas canvas,
+    Offset center,
+    double radius,
+    double visible,
+  ) {
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.scale(radius);
+    canvas.clipPath(Path()..addOval(const Rect.fromLTWH(-1, -1, 2, 2)));
+    // Broad, irregular maria establish a recognisable lunar face. Craters are
+    // secondary surface relief, with their highlights facing the same light.
+    const seas = [
+      (Offset(-.32, -.36), .34, .24, -.3),
+      (Offset(.19, -.49), .27, .31, .5),
+      (Offset(.40, -.10), .28, .36, -.2),
+      (Offset(-.42, .08), .23, .33, .3),
+      (Offset(.04, .16), .20, .17, -.4),
+    ];
+    for (var i = 0; i < seas.length; i++) {
+      final (point, width, height, rotation) = seas[i];
+      final coast = Path();
+      for (var j = 0; j <= 24; j++) {
+        final angle = j / 24 * _tau;
+        final edge =
+            1 + math.sin(angle * 5 + i) * .12 + math.cos(angle * 7 - i) * .07;
+        final x = math.cos(angle) * width * edge;
+        final y = math.sin(angle) * height * edge;
+        final px = point.dx + x * math.cos(rotation) - y * math.sin(rotation);
+        final py = point.dy + x * math.sin(rotation) + y * math.cos(rotation);
+        if (j == 0) {
+          coast.moveTo(px, py);
+        } else {
+          coast.lineTo(px, py);
+        }
       }
-      canvas.restore();
+      coast.close();
+      canvas.drawPath(
+        coast,
+        Paint()
+          ..color = const Color(0xFF64758C).withValues(alpha: visible * .32)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, .035),
+      );
     }
+    for (var i = 0; i < 90; i++) {
+      final seed = _seeds[80 + i];
+      final angle = seed[0] * _tau;
+      final distance = math.sqrt(seed[1]) * .96;
+      final point = Offset(math.cos(angle), math.sin(angle)) * distance;
+      final r = .009 + seed[2] * seed[2] * .09;
+      final oval = Rect.fromCenter(
+        center: point,
+        width: r * 2,
+        height: r * (1.35 + seed[3] * .5),
+      );
+      canvas.drawOval(
+        oval,
+        Paint()
+          ..shader = ui.Gradient.radial(point - Offset(r * .25, r * .25), r, [
+            const Color(0xFF5D6F88).withValues(alpha: visible * .32),
+            const Color(0xFFA5B2C3).withValues(alpha: visible * .09),
+          ]),
+      );
+      canvas.drawArc(
+        oval,
+        .25,
+        2.1,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = .009
+          ..color = const Color(0xFFF7F6EB).withValues(alpha: visible * .32),
+      );
+    }
+    // A bright rayed impact near the southern highlands, kept fine enough to
+    // read as terrain at phone sizes rather than a ring pattern.
+    const impact = Offset(.17, .57);
+    for (var ray = 0; ray < 11; ray++) {
+      final angle = ray * _tau / 11 + .2;
+      final end =
+          impact +
+          Offset(math.cos(angle), math.sin(angle)) *
+              (.16 + _seeds[ray][0] * .31);
+      canvas.drawLine(
+        impact,
+        end,
+        Paint()
+          ..strokeWidth = .007
+          ..shader = ui.Gradient.linear(impact, end, [
+            const Color(0xFFFFF9E7).withValues(alpha: visible * .28),
+            Colors.transparent,
+          ]),
+      );
+    }
+    canvas.drawCircle(
+      impact,
+      .042,
+      Paint()..color = const Color(0xFFF4F0DC).withValues(alpha: visible * .6),
+    );
+    // Limb darkening rounds the disk; a narrow illuminated edge sits inside
+    // the silhouette, with a diffuse halo outside it drawn by _celestial.
+    canvas.drawCircle(
+      Offset.zero,
+      1,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          const Offset(-.28, -.24),
+          1.38,
+          [
+            Colors.transparent,
+            const Color(0xFF31445F).withValues(alpha: visible * .08),
+            const Color(0xFF223650).withValues(alpha: visible * .46),
+          ],
+          const [0, .65, 1],
+        ),
+    );
+    canvas.restore();
   }
 
   // Union the lobes once so overlap never looks like transparent bubbles.
@@ -445,9 +624,16 @@ class _SkyPainter extends CustomPainter {
 
   void _clouds(Canvas canvas, Size size) {
     final cover = conditions.cloudCover;
-    final count = photographic
-        ? 4 + (cover * 4).round()
-        : 2 + (cover * 7).round();
+    final count = math.max(
+      2,
+      ((photographic ? 4 + (cover * 4).round() : 2 + (cover * 7).round()) *
+              (_rich
+                  ? 1
+                  : _lite
+                  ? .5
+                  : .75))
+          .round(),
+    );
     final night = conditions.night;
     final warm =
         conditions.phase == SkyPhase.sunrise ||
@@ -478,21 +664,15 @@ class _SkyPainter extends CustomPainter {
           : (size.width * (.17 + s[2] * .16)).clamp(120.0, 420.0);
       final height = width * (.20 + s[3] * .06);
       final span = size.width + width * 1.5;
-      final direction = -math.sin(
-        (conditions.current?.windDirection ?? 270) * math.pi / 180,
-      );
-      final x = photographic
-          ? ((i / count * span +
-                        s[0] * 80 +
-                        clock.wind * (.25 + s[4] * .13) +
-                        clock.t * (8 + s[3] * 7) * (direction < 0 ? -1 : 1)) %
-                    span) -
-                width
-          : (s[0] * span +
-                        clock.wind * (.12 + s[4] * .08) +
-                        clock.t * (1 + s[3] * 2)) %
-                    span -
-                width;
+      // Every bank is advected by the same signed wind as gusts and leaves.
+      // No extra time-based drift can overpower or reverse that direction.
+      final origin = photographic ? i / count * span + s[0] * 80 : s[0] * span;
+      final x =
+          (origin +
+                  clock.wind *
+                      (photographic ? .65 + s[4] * .28 : .3 + s[4] * .2)) %
+              span -
+          width;
       final y = photographic
           ? size.height * (.015 + (i * .147) % .30) +
                 math.sin(clock.t * .17 + i) * 7
@@ -501,17 +681,54 @@ class _SkyPainter extends CustomPainter {
           (photographic ? .70 + cover * .24 : .68 + cover * .27) *
           (i % 3 == 0 ? .9 : 1);
       if (x + width < 0 || x > size.width) continue;
+      // While the photo texture loads, retain the photographed sky instead
+      // of briefly flashing the rounded vector fallback over it.
+      if (photographic && cloudImage == null) continue;
       if (photographic && cloudImage != null) {
         final cloud = cloudImage!;
-        (size.shortestSide < 600 ? _compactCloudMesh : _cloudMesh).paint(
-          canvas,
-          cloud,
-          Rect.fromLTWH(x, y, width, width * cloud.height / cloud.width),
-          clock.t,
-          i * 1.7,
-          upper,
-          opacity,
+        final target = Rect.fromLTWH(
+          x,
+          y,
+          width,
+          width * cloud.height / cloud.width * (.84 + s[5] * .24),
         );
+        if (_lite) {
+          // The prepared alpha edge stays smooth without per-frame mesh
+          // allocation or a blur pass on the lightweight path.
+          canvas.save();
+          if (i.isOdd) {
+            canvas.translate(target.left + target.right, 0);
+            canvas.scale(-1, 1);
+          }
+          canvas.drawImageRect(
+            cloud,
+            Rect.fromLTWH(
+              0,
+              0,
+              cloud.width.toDouble(),
+              cloud.height.toDouble(),
+            ),
+            target,
+            Paint()
+              ..filterQuality = FilterQuality.medium
+              ..colorFilter = ColorFilter.mode(
+                upper.withValues(alpha: opacity),
+                BlendMode.modulate,
+              ),
+          );
+          canvas.restore();
+        } else {
+          (_rich ? _cloudMesh : _compactCloudMesh).paint(
+            canvas,
+            cloud,
+            target,
+            clock.t,
+            i * 1.7,
+            upper,
+            opacity,
+            mirrored: i.isOdd,
+          );
+        }
         continue;
       }
       final path = _cloudShapes[i];
@@ -567,14 +784,93 @@ class _SkyPainter extends CustomPainter {
     canvas.save();
     canvas.translate(rect.left, rect.top);
     canvas.scale(rect.width / 1555, rect.height / 1011);
+    if (conditions.night) _cityLights(canvas, visibleLeft, visibleRight);
     _lake(canvas, visibleLeft, visibleRight);
     _ducks(canvas, visibleLeft, visibleRight);
     if (scene == AuthLandscapeScene.roadside &&
         visibleLeft <= AuthLandscapeGeometry.tailpipe.dx + 80 &&
         visibleRight >= AuthLandscapeGeometry.tailpipe.dx - 80) {
-      _exhaust(canvas);
+      if (!_lite) _exhaust(canvas);
     }
     canvas.restore();
+  }
+
+  // Window groups follow the facades in each photograph's world coordinates.
+  // Cropping on phones uses the same transform as the city underneath.
+  static final _cityWindows = {
+    AuthLandscapeScene.roadside: _windowGroups(const [
+      (587.0, 551.0, 3, 8, 6.0, 7.0, 2.7, 2.3),
+      (530.0, 569.0, 2, 6, 5.0, 6.0, 2.0, 2.2),
+      (662.0, 582.0, 2, 5, 5.0, 6.0, 2.0, 2.4),
+      (677.0, 579.0, 2, 5, 5.0, 6.0, 2.0, 2.3),
+      (708.0, 543.0, 2, 10, 6.0, 6.5, 1.8, 2.4),
+      (781.0, 538.0, 2, 11, 5.0, 6.5, 2.0, 2.3),
+      (855.0, 565.0, 2, 7, 5.0, 6.0, 2.0, 2.0),
+      (898.0, 579.0, 2, 5, 4.0, 6.0, 1.5, 2.0),
+    ]),
+    AuthLandscapeScene.resetLake: _windowGroups(const [
+      (507.0, 581.0, 3, 5, 6.0, 7.0, 2.0, 2.5),
+      (693.0, 569.0, 4, 6, 7.0, 7.0, 3.0, 3.0),
+      (806.0, 541.0, 4, 8, 7.0, 8.0, 3.0, 3.0),
+      (876.0, 533.0, 3, 3, 7.0, 7.0, 3.0, 3.0),
+      (927.0, 512.0, 4, 5, 8.0, 8.0, 3.0, 3.2),
+      (1081.0, 510.0, 4, 6, 8.0, 8.0, 3.0, 3.0),
+      (1131.0, 498.0, 4, 8, 9.0, 8.0, 3.0, 3.0),
+    ]),
+  };
+
+  static List<Rect> _windowGroups(
+    List<(double, double, int, int, double, double, double, double)> groups,
+  ) => [
+    for (final (x, y, columns, floors, dx, dy, width, height) in groups)
+      for (var row = 0; row < floors; row++)
+        for (var column = 0; column < columns; column++)
+          Rect.fromLTWH(x + column * dx, y + row * dy, width, height),
+  ];
+
+  void _cityLights(Canvas canvas, double visibleLeft, double visibleRight) {
+    final windows = _cityWindows[scene]!;
+    for (
+      var i = 0;
+      i < windows.length;
+      i += _rich
+          ? 1
+          : _lite
+          ? 6
+          : 3
+    ) {
+      final window = windows[i];
+      if (window.right < visibleLeft || window.left > visibleRight) continue;
+      final seed = _seeds[i];
+      // Independent, slow fades: occupied floors glow steadily while some
+      // rooms dim and brighten. The skyline never flashes as one block.
+      final wave = math.sin(clock.t * (.24 + seed[2] * .38) + seed[0] * _tau);
+      final brightness = (.35 + wave * .65).clamp(0.0, 1.0);
+      final warm = Color.lerp(
+        const Color(0xFFFFBE66),
+        const Color(0xFFFFE9B8),
+        seed[3],
+      )!;
+      canvas.drawRect(
+        window.inflate(.35),
+        Paint()
+          ..color = const Color(
+            0xFF172639,
+          ).withValues(alpha: (1 - brightness) * .7),
+      );
+      if (_rich) {
+        canvas.drawRect(
+          window.inflate(.8),
+          Paint()
+            ..color = warm.withValues(alpha: brightness * .34)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
+        );
+      }
+      canvas.drawRect(
+        window,
+        Paint()..color = warm.withValues(alpha: brightness * .84),
+      );
+    }
   }
 
   void _lake(Canvas canvas, double visibleLeft, double visibleRight) {
@@ -583,7 +879,7 @@ class _SkyPainter extends CustomPainter {
     canvas.clipPath(AuthLandscapeGeometry.lakeFor(scene));
     // Travelling wavelets have a shaded trough and a moving specular crest.
     // Perspective makes ripples wider near the camera, not larger circles.
-    for (var i = 0; i < 190; i++) {
+    for (var i = 0; i < _count(190); i++) {
       final s = _seeds[440 + i];
       final depth = s[1];
       final span = scene == AuthLandscapeScene.resetLake ? 1555.0 : 1300.0;
@@ -639,7 +935,7 @@ class _SkyPainter extends CustomPainter {
         conditions.phase == SkyPhase.sunrise ||
         conditions.phase == SkyPhase.sunset) {
       final light = night ? const Color(0xFFBFD4EC) : const Color(0xFFFFD19A);
-      for (var i = 0; i < 20; i++) {
+      for (var i = 0; i < _count(20); i++) {
         final y = 699.0 + i * 5;
         final x = 557 + math.sin(clock.t * 1.2 + i * 1.7) * (3 + i * .35);
         canvas.drawOval(
@@ -654,7 +950,7 @@ class _SkyPainter extends CustomPainter {
   void _birds(Canvas canvas) {
     final visibility = conditions.wet ? .55 : .90;
     // A small flock glides above the far shore, with independent wing beats.
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < (_lite ? 2 : 5); i++) {
       final t = (clock.t * 20 + i * 190 + 260) % 1800;
       final x = t - 120;
       final y = 422 + math.sin(t / 310 + i * .4) * 45 + i * 11;
@@ -692,7 +988,16 @@ class _SkyPainter extends CustomPainter {
   void _ducks(Canvas canvas, double visibleLeft, double visibleRight) {
     canvas.save();
     canvas.clipPath(AuthLandscapeGeometry.lakeFor(scene));
-    for (var i = 0; i < AuthDuckSchool.countFor(scene); i++) {
+    for (
+      var i = 0;
+      i <
+          (_rich
+              ? AuthDuckSchool.countFor(scene)
+              : _lite
+              ? 3
+              : 6);
+      i++
+    ) {
       final pose = AuthDuckSchool.poseAt(i, clock.t, scene: scene);
       if (pose.center.dx < visibleLeft - 100 ||
           pose.center.dx > visibleRight + 100) {
@@ -703,7 +1008,16 @@ class _SkyPainter extends CustomPainter {
       canvas.scale(pose.direction * pose.scale, pose.scale);
       // The wake stretches with swimming speed and opens behind the tail.
       final wakeLength = 36 + pose.velocity.abs() * 1.2;
-      for (var ripple = 0; ripple < 4; ripple++) {
+      for (
+        var ripple = 0;
+        ripple <
+            (_lite
+                ? 0
+                : _rich
+                ? 4
+                : 2);
+        ripple++
+      ) {
         final life = (clock.t * .65 + ripple / 4 + i * .23) % 1;
         canvas.drawOval(
           Rect.fromCenter(
@@ -719,37 +1033,39 @@ class _SkyPainter extends CustomPainter {
             ).withValues(alpha: (1 - life) * .48),
         );
       }
-      for (final side in [-1.0, 1.0]) {
-        final trail = Path()
-          ..moveTo(-4, 2)
-          ..cubicTo(
-            -18,
-            2 + side * 3,
-            -wakeLength * .6,
-            3 + side * 7,
-            -wakeLength,
-            3 + side * 12,
+      if (!_lite) {
+        for (final side in [-1.0, 1.0]) {
+          final trail = Path()
+            ..moveTo(-4, 2)
+            ..cubicTo(
+              -18,
+              2 + side * 3,
+              -wakeLength * .6,
+              3 + side * 7,
+              -wakeLength,
+              3 + side * 12,
+            );
+          canvas.drawPath(
+            trail,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.0
+              ..shader = ui.Gradient.linear(
+                const Offset(-4, 2),
+                Offset(-wakeLength, 4),
+                [
+                  const Color(0xFFE3F2F1).withValues(alpha: .42),
+                  Colors.transparent,
+                ],
+              ),
           );
-        canvas.drawPath(
-          trail,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.0
-            ..shader = ui.Gradient.linear(
-              const Offset(-4, 2),
-              Offset(-wakeLength, 4),
-              [
-                const Color(0xFFE3F2F1).withValues(alpha: .42),
-                Colors.transparent,
-              ],
-            ),
-        );
+        }
+        canvas.save();
+        canvas.translate(0, 4);
+        canvas.scale(1, -.32);
+        _duckVisual(canvas, i % 3 != 0, .22);
+        canvas.restore();
       }
-      canvas.save();
-      canvas.translate(0, 4);
-      canvas.scale(1, -.32);
-      _duckVisual(canvas, i % 3 != 0, .22);
-      canvas.restore();
       canvas.rotate(math.sin(clock.t * 3.4 + i * 1.7) * .016);
       _duckVisual(canvas, i % 3 != 0, conditions.night ? .78 : 1);
       canvas.restore();
@@ -929,7 +1245,7 @@ class _SkyPainter extends CustomPainter {
           const [0, .35, 1],
         ),
     );
-    for (var i = 0; i < 17; i++) {
+    for (var i = 0; i < _count(17); i++) {
       final life = (clock.t * .32 + i / 17) % 1;
       final center = Offset(
         origin.dx -
@@ -975,10 +1291,17 @@ class _SkyPainter extends CustomPainter {
 
   void _wind(Canvas canvas, Size size) {
     final speed = conditions.current?.windSpeed ?? 2;
+    final direction = AuthSceneMotion.horizontalWindVelocity(
+      speed: speed,
+      peak: conditions.current?.windGusts ?? 4,
+      direction: conditions.current?.windDirection ?? 270,
+      gust: clock.gust,
+    ).sign;
+    if (direction == 0) return;
     final strength = (.20 + speed / 160 + clock.gust * .24).clamp(.22, .50);
     // Air is revealed as passing, tapered veils and coherent leaf motion.
     // The darker underside makes each gust readable against a pale sky too.
-    for (var i = 0; i < (speed > 8 ? 19 : 11); i++) {
+    for (var i = 0; i < _count(speed > 8 ? 19 : 11); i++) {
       final s = _seeds[220 + i];
       final span = size.width + 500;
       final x = (s[0] * span + clock.wind * (3 + s[3])) % span - 200;
@@ -986,15 +1309,16 @@ class _SkyPainter extends CustomPainter {
       final length = 110 + s[2] * 170;
       final life = (clock.t * .19 + s[4]) % 1;
       final opacity = strength * math.sin(life * math.pi);
-      for (var strand = 0; strand < 2; strand++) {
+      for (var strand = 0; strand < (_lite ? 1 : 2); strand++) {
         final yy = y + strand * (3 + s[5] * 3);
         final bend = math.sin(clock.t * .9 + s[2] * _tau) * 10;
+        final tail = x - length * direction;
         final path = Path()
-          ..moveTo(x - length, yy + 3)
+          ..moveTo(tail, yy + 3)
           ..cubicTo(
-            x - length * .65,
+            x - length * .65 * direction,
             yy + bend,
-            x - length * .28,
+            x - length * .28 * direction,
             yy - bend * .5,
             x,
             yy,
@@ -1011,7 +1335,7 @@ class _SkyPainter extends CustomPainter {
             ..strokeWidth = strand == 0 ? 1.8 : 2.4
             ..strokeCap = StrokeCap.round
             ..shader = ui.Gradient.linear(
-              Offset(x - length, yy),
+              Offset(tail, yy),
               Offset(x, yy),
               [
                 color.withValues(alpha: 0),
@@ -1026,13 +1350,15 @@ class _SkyPainter extends CustomPainter {
   }
 
   void _leaves(Canvas canvas, Size size) {
-    final count = conditions.kind == SkyWeather.snow
-        ? 3
-        : conditions.wet
-        ? 24
-        : size.width > 900
-        ? 46
-        : 27;
+    final count = _count(
+      conditions.kind == SkyWeather.snow
+          ? 3
+          : conditions.wet
+          ? 24
+          : size.width > 900
+          ? 46
+          : 27,
+    );
     final speed = conditions.current?.windSpeed ?? 2;
     for (var i = count - 1; i >= 0; i--) {
       final s = _seeds[250 + i];
@@ -1042,9 +1368,9 @@ class _SkyPainter extends CustomPainter {
       final spanY = size.height + 100;
       final x =
           (s[0] * spanX +
-                  clock.wind * depth * 3.2 +
-                  math.sin(clock.t * (.7 + s[3]) + s[4] * _tau) *
-                      (20 + speed + clock.gust * 18)) %
+                  // Flutter stays smaller than advection, so a leaf can roll
+                  // and tumble without travelling against the breeze.
+                  AuthSceneMotion.leafDrift(clock.wind, depth, s[4] * _tau)) %
               spanX -
           45;
       final y =
@@ -1064,11 +1390,8 @@ class _SkyPainter extends CustomPainter {
           : conditions.storm
           ? .23
           : 0.0;
-      Color tone(Color c) => Color.lerp(
-        c,
-        const Color(0xFF112934),
-        dim + (flip < 0 ? .12 : 0),
-      )!.withValues(alpha: near ? .75 : .62 + depth * .3);
+      Color tone(Color c) =>
+          Color.lerp(c, const Color(0xFF112934), dim + (flip < 0 ? .12 : 0))!;
       canvas.save();
       canvas.translate(x, y);
       canvas.rotate(
@@ -1088,12 +1411,12 @@ class _SkyPainter extends CustomPainter {
             ],
             const [0, .5, 1],
           )
-          ..maskFilter = near
+          ..maskFilter = near && _rich
               ? const MaskFilter.blur(BlurStyle.normal, .035)
               : null,
       );
       final veins = Paint()
-        ..color = tone(const Color(0xFFCCD491)).withValues(alpha: .4)
+        ..color = tone(const Color(0xFFCCD491))
         ..strokeWidth = .035
         ..style = PaintingStyle.stroke;
       canvas.drawPath(
@@ -1112,7 +1435,7 @@ class _SkyPainter extends CustomPainter {
 
   void _rain(Canvas canvas, Size size) {
     final intensity = conditions.rainStrength;
-    final count = ((size.width > 900 ? 380 : 210) * intensity).round();
+    final count = _count(((size.width > 900 ? 380 : 210) * intensity).round());
     final wind = conditions.current?.windSpeed ?? 2;
     final direction = -math.sin(
       (conditions.current?.windDirection ?? 270) * math.pi / 180,
@@ -1147,7 +1470,7 @@ class _SkyPainter extends CustomPainter {
       );
     }
     // Fleeting, elliptical impacts on the lower road plane.
-    for (var i = 0; i < (intensity * 25).round(); i++) {
+    for (var i = 0; i < (_lite ? 0 : _count((intensity * 25).round())); i++) {
       final s = _seeds[400 + i];
       final phase = (clock.t * (1.6 + s[3]) + s[0]) % 1;
       final c = Offset(s[1] * size.width, size.height * (.88 + s[2] * .12));
@@ -1169,7 +1492,9 @@ class _SkyPainter extends CustomPainter {
 
   void _snow(Canvas canvas, Size size) {
     final heavy = const [75, 86].contains(conditions.current?.code);
-    final count = size.width > 900 ? (heavy ? 125 : 75) : (heavy ? 80 : 45);
+    final count = _count(
+      size.width > 900 ? (heavy ? 125 : 75) : (heavy ? 80 : 45),
+    );
     for (var i = 0; i < count; i++) {
       final s = _seeds[i];
       final depth = .25 + s[2] * .75;
@@ -1205,7 +1530,7 @@ class _SkyPainter extends CustomPainter {
   }
 
   void _hail(Canvas canvas, Size size) {
-    for (var i = 0; i < (size.width > 900 ? 85 : 45); i++) {
+    for (var i = 0; i < _count(size.width > 900 ? 85 : 45); i++) {
       final s = _seeds[440 + i];
       final x =
           (s[0] * (size.width + 90) + clock.wind * 2) % (size.width + 90) - 45;
@@ -1282,6 +1607,8 @@ class _SkyPainter extends CustomPainter {
   bool shouldRepaint(_SkyPainter old) =>
       old.conditions != conditions ||
       old.animate != animate ||
+      old.quality != quality ||
+      old.skyMask != skyMask ||
       old.landscapeImage != landscapeImage ||
       old.cloudImage != cloudImage ||
       old.duckImage != duckImage ||

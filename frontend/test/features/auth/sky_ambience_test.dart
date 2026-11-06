@@ -21,6 +21,57 @@ Widget _host({
 }
 
 void main() {
+  testWidgets('sustained browser lag eventually stops decorative tickers', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host(isDark: true));
+    for (var i = 0; i < 100; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    expect(find.byKey(const ValueKey('sky-still')), findsOneWidget);
+    expect(tester.binding.transientCallbackCount, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('opening a modal pauses scenery and closing it resumes', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Stack(
+            children: [
+              const Positioned.fill(child: SkyAmbience(isDark: true)),
+              Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    builder: (context) => TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Close'),
+                    ),
+                  ),
+                  child: const Text('Open'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(tester.binding.transientCallbackCount, greaterThan(0));
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(tester.binding.transientCallbackCount, 0);
+    await tester.tap(find.text('Close'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.binding.transientCallbackCount, greaterThan(0));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   for (final code in [0, 3, 45, 51, 65, 71, 75, 95, 96, 99]) {
     testWidgets('renders weather $code in motion and with reduced motion', (
       tester,

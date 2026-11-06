@@ -64,6 +64,58 @@ class AuthLandscapeGeometry {
     ..lineTo(0, 937)
     ..close();
 
+  /// The canopy mask is shared by full and lightweight rendering paths.
+  static Path skyMaskFor(Rect rect) {
+    return Path()
+      ..moveTo(rect.left, rect.top)
+      ..lineTo(rect.left + rect.width * .40, rect.top)
+      ..cubicTo(
+        rect.left + rect.width * .47,
+        rect.top + rect.height * .07,
+        rect.left + rect.width * .57,
+        rect.top + rect.height * .12,
+        rect.left + rect.width * .60,
+        rect.top + rect.height * .23,
+      )
+      ..cubicTo(
+        rect.left + rect.width * .62,
+        rect.top + rect.height * .31,
+        rect.left + rect.width * .50,
+        rect.top + rect.height * .38,
+        rect.left + rect.width * .55,
+        rect.top + rect.height * .44,
+      )
+      ..quadraticBezierTo(
+        rect.left + rect.width * .57,
+        rect.top + rect.height * .49,
+        rect.left + rect.width * .68,
+        rect.top + rect.height * .50,
+      )
+      ..lineTo(rect.left, rect.top + rect.height * .55)
+      ..close();
+  }
+
+  static Future<ui.Image> prepareSkyMask() async {
+    const scale = .5;
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)..scale(scale);
+    canvas.drawPath(
+      skyMaskFor(Offset.zero & referenceSize),
+      Paint()
+        ..color = Colors.white
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16),
+    );
+    final picture = recorder.endRecording();
+    try {
+      return await picture.toImage(
+        (referenceSize.width * .74 * scale).ceil(),
+        (referenceSize.height * .57 * scale).ceil(),
+      );
+    } finally {
+      picture.dispose();
+    }
+  }
+
   static Rect imageRect(Size viewport, Alignment alignment) {
     final scale = math.max(
       viewport.width / referenceSize.width,
@@ -81,6 +133,23 @@ class AuthLandscapeGeometry {
 }
 
 class AuthSceneMotion {
+  /// Weather directions describe where wind comes FROM. A west wind (270°)
+  /// carries everything east, which is right on this canvas.
+  static double horizontalWindVelocity({
+    required double speed,
+    required double peak,
+    required double direction,
+    required double gust,
+  }) {
+    final horizontal = -math.sin(direction * math.pi / 180);
+    if (horizontal.abs() < 1e-6) return 0;
+    return (12 + speed * 3.5 + math.max(0, peak - speed) * gust * 5) *
+        horizontal;
+  }
+
+  static double leafDrift(double wind, double depth, double phase) =>
+      wind * depth * 3.2 + math.sin(wind * .025 + phase) * (3 + depth * 3);
+
   static double gustAt(double time) {
     final swell = .5 + .5 * math.sin(time * .55 - .3);
     return .22 +
@@ -148,6 +217,23 @@ class AuthDuckSchool {
 /// Texture deformation gives the cloud bank changing wispy edges instead of
 /// translating a rigid cutout. All cells retain the sprite's original alpha.
 class LivingCloudMesh {
+  /// Feather the alpha texture once at load time. Per-frame image filters on
+  /// each cloud otherwise create expensive offscreen passes on mobile WebKit.
+  static Future<ui.Image> prepareTexture(ui.Image source) async {
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawImage(
+      source,
+      Offset.zero,
+      Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+    );
+    final picture = recorder.endRecording();
+    try {
+      return await picture.toImage(source.width, source.height);
+    } finally {
+      picture.dispose();
+    }
+  }
+
   final int columns;
   final int rows;
   late final Float32List _positions = Float32List(
@@ -156,7 +242,7 @@ class LivingCloudMesh {
   late final Float32List _texture = Float32List((columns + 1) * (rows + 1) * 2);
   late final Uint16List _indices = Uint16List(columns * rows * 6);
 
-  LivingCloudMesh({this.columns = 12, this.rows = 6}) {
+  LivingCloudMesh({this.columns = 16, this.rows = 8}) {
     var offset = 0;
     for (var row = 0; row < rows; row++) {
       for (var column = 0; column < columns; column++) {
@@ -182,8 +268,9 @@ class LivingCloudMesh {
     double time,
     double phase,
     Color tint,
-    double opacity,
-  ) {
+    double opacity, {
+    bool mirrored = false,
+  }) {
     for (var row = 0; row <= rows; row++) {
       final v = row / rows;
       for (var column = 0; column <= columns; column++) {
@@ -198,7 +285,7 @@ class LivingCloudMesh {
             rect.top +
             (v + math.sin(time * .31 + u * 8 + phase) * .045 * envelope) *
                 rect.height;
-        _texture[i] = u * image.width;
+        _texture[i] = (mirrored ? 1 - u : u) * image.width;
         _texture[i + 1] = v * image.height;
       }
     }
@@ -222,7 +309,11 @@ class LivingCloudMesh {
           tint.withValues(alpha: opacity),
           BlendMode.modulate,
         )
-        ..filterQuality = FilterQuality.medium,
+        // The texture is feathered once at load time. Do not antialias
+        // internal triangle edges separately:
+        // translucent triangles would reveal the mesh as fine seams.
+        ..isAntiAlias = false
+        ..filterQuality = FilterQuality.high,
     );
     vertices.dispose();
   }

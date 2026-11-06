@@ -40,6 +40,39 @@ void main() {
     resetImage.dispose();
   });
 
+  test('west and east winds carry the scene in the matching direction', () {
+    for (final speed in [0.0, 2.0, 18.0, 60.0]) {
+      for (final gust in [0.0, .5, 1.0]) {
+        double velocity(double direction) =>
+            AuthSceneMotion.horizontalWindVelocity(
+              speed: speed,
+              peak: speed + 12,
+              direction: direction,
+              gust: gust,
+            );
+        expect(velocity(270), greaterThan(0));
+        expect(velocity(90), lessThan(0));
+        expect(velocity(0), closeTo(0, 1e-10));
+        expect(velocity(180), closeTo(0, 1e-10));
+        // A slightly westward crosswind must not be forced to the right.
+        expect(velocity(5), lessThan(0));
+        expect(velocity(355), greaterThan(0));
+      }
+    }
+  });
+
+  test('leaf flutter never reverses horizontal travel against the wind', () {
+    for (final depth in [.3, .5, .8, 1.0]) {
+      for (final phase in [0.0, 1.5, 3.0, 4.5]) {
+        for (var wind = -400.0; wind < 400; wind += .5) {
+          final before = AuthSceneMotion.leafDrift(wind, depth, phase);
+          final after = AuthSceneMotion.leafDrift(wind + .5, depth, phase);
+          expect(after, greaterThan(before));
+        }
+      }
+    }
+  });
+
   test('reset lake has six moving ducks without changing the login school', () {
     const scene = AuthLandscapeScene.resetLake;
     expect(AuthDuckSchool.countFor(scene), 6);
@@ -128,6 +161,28 @@ void main() {
         if ((before[i] - after[i]).abs() > 16) changingPixels++;
       }
       expect(changingPixels, greaterThan(500));
+    },
+  );
+
+  test(
+    'cached canopy mask retains feathered alpha and clears the canopy',
+    () async {
+      final mask = await AuthLandscapeGeometry.prepareSkyMask();
+      final data = await mask.toByteData(format: ui.ImageByteFormat.rawRgba);
+      final pixels = data!.buffer.asUint8List();
+      var feathered = 0;
+      for (var i = 3; i < pixels.length; i += 4) {
+        if (pixels[i] > 5 && pixels[i] < 250) feathered++;
+      }
+      expect(feathered, greaterThan(1000));
+      int alpha(double x, double y) =>
+          pixels[((y * mask.height).floor() * mask.width +
+                      (x * mask.width).floor()) *
+                  4 +
+              3];
+      expect(alpha(.2, .5), greaterThan(250));
+      expect(alpha(.94, .1), lessThan(5));
+      mask.dispose();
     },
   );
 

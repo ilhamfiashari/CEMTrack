@@ -39,6 +39,7 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
   ImageStreamListener? _cloudListener;
   ImageInfo? _cloudInfo;
   bool? _cloudCompact;
+  int _cloudRevision = 0;
   ImageStream? _duckStream;
   ImageStreamListener? _duckListener;
   ImageInfo? _duckInfo;
@@ -79,21 +80,38 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
       WidgetsBinding.instance.addPostFrameCallback((_) => oldCloud.dispose());
     }
     _cloudCompact = compact;
+    final revision = ++_cloudRevision;
     _cloudStream = ResizeImage.resizeIfNeeded(
-      compact ? 1024 : null,
+      compact ? 1536 : null,
       null,
       const AssetImage(AuthLandscapeGeometry.cloudAsset),
     ).resolve(createLocalImageConfiguration(context));
-    _cloudListener = ImageStreamListener((info, synchronous) {
-      if (synchronous) {
-        _cloudInfo = info;
-      } else if (mounted) {
-        setState(() => _cloudInfo = info);
-      } else {
-        info.dispose();
-      }
-    });
+    _cloudListener = ImageStreamListener(
+      (info, _) => _prepareCloud(info, revision),
+    );
     _cloudStream!.addListener(_cloudListener!);
+  }
+
+  Future<void> _prepareCloud(ImageInfo info, int revision) async {
+    ImageInfo prepared;
+    try {
+      final image = await LivingCloudMesh.prepareTexture(info.image);
+      prepared = ImageInfo(image: image, scale: info.scale);
+      info.dispose();
+    } catch (_) {
+      // Keep the original soft-alpha texture if offscreen image creation is
+      // unavailable; never lose the photographic cloud or fail the form.
+      prepared = info;
+    }
+    if (!mounted || revision != _cloudRevision) {
+      prepared.dispose();
+      return;
+    }
+    final previous = _cloudInfo;
+    setState(() => _cloudInfo = prepared);
+    if (previous != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+    }
   }
 
   void _resolvePhoto(String asset) {
@@ -173,6 +191,7 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
 
   @override
   void dispose() {
+    _cloudRevision++;
     _disconnect();
     if (_photoListener != null) _photoStream?.removeListener(_photoListener!);
     _photoInfo?.dispose();
@@ -319,10 +338,15 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
             duration: MediaQuery.disableAnimationsOf(context)
                 ? Duration.zero
                 : const Duration(seconds: 3),
-            builder: (context, color, child) => ColorFiltered(
-              colorFilter: ColorFilter.mode(color ?? tint, BlendMode.modulate),
-              child: child!,
-            ),
+            builder: (context, color, child) => color == Colors.white
+                ? child!
+                : ColorFiltered(
+                    colorFilter: ColorFilter.mode(
+                      color ?? tint,
+                      BlendMode.modulate,
+                    ),
+                    child: child!,
+                  ),
             child: Stack(
               fit: StackFit.expand,
               children: [

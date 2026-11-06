@@ -24,8 +24,8 @@ class LanguageBottomSheet extends StatelessWidget {
 
     return BlocBuilder<LocaleCubit, Locale>(
       builder: (context, currentLocale) {
-        final isDark = ThemeCubit.isDarkActive;
-        final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
+        final theme = Theme.of(context);
+        final textColor = theme.colorScheme.onSurface;
 
         return SafeArea(
           child: Padding(
@@ -37,9 +37,10 @@ class LanguageBottomSheet extends StatelessWidget {
                 Text(
                   l10n.languagePickerTitle,
                   style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      color: textColor),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: textColor,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 _buildOption(
@@ -69,10 +70,11 @@ class LanguageBottomSheet extends StatelessWidget {
     required Locale currentLocale,
   }) {
     final selected = locale.languageCode == currentLocale.languageCode;
-    final isDark = ThemeCubit.isDarkActive;
-    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
-    final unselectedBorder = isDark ? Colors.white24 : Colors.grey.shade200;
-    final unselectedRadio = isDark ? Colors.white38 : Colors.grey.shade400;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final textColor = theme.colorScheme.onSurface;
+    final unselectedBorder = theme.colorScheme.outlineVariant;
+    final unselectedRadio = theme.colorScheme.onSurfaceVariant;
 
     return InkWell(
       borderRadius: BorderRadius.circular(12),
@@ -89,11 +91,11 @@ class LanguageBottomSheet extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: selected
-              ? kPrimaryColor.withAlpha(isDark ? 30 : 15)
+              ? theme.colorScheme.primary.withAlpha(isDark ? 30 : 15)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? kPrimaryColor : unselectedBorder,
+            color: selected ? theme.colorScheme.primary : unselectedBorder,
           ),
         ),
         child: Row(
@@ -108,7 +110,7 @@ class LanguageBottomSheet extends StatelessWidget {
               selected
                   ? Icons.radio_button_checked
                   : Icons.radio_button_off_outlined,
-              color: selected ? kPrimaryColor : unselectedRadio,
+              color: selected ? theme.colorScheme.primary : unselectedRadio,
               size: 20,
             ),
           ],

@@ -23,9 +23,9 @@ class ThemeModeBottomSheet extends StatelessWidget {
     return BlocBuilder<ThemeCubit, ThemeMode>(
       bloc: sl<ThemeCubit>(),
       builder: (context, currentMode) {
-        final isDark = ThemeCubit.isDarkActive;
-        final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
-        final greyColor = isDark ? Colors.white60 : Colors.grey;
+        final theme = Theme.of(context);
+        final textColor = theme.colorScheme.onSurface;
+        final greyColor = theme.colorScheme.onSurfaceVariant;
 
         return SafeArea(
           child: Padding(
@@ -37,9 +37,10 @@ class ThemeModeBottomSheet extends StatelessWidget {
                 Text(
                   l10n.settingsDisplayMode,
                   style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      color: textColor),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: textColor,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -88,12 +89,13 @@ class ThemeModeBottomSheet extends StatelessWidget {
     required ThemeMode currentMode,
   }) {
     final selected = mode == currentMode;
-    final isDark = ThemeCubit.isDarkActive;
-    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
-    final greyColor = isDark ? Colors.white60 : Colors.grey;
-    final unselectedBorder = isDark ? Colors.white24 : Colors.grey.shade200;
-    final unselectedIcon = isDark ? Colors.white60 : Colors.grey.shade600;
-    final unselectedRadio = isDark ? Colors.white38 : Colors.grey.shade400;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final textColor = theme.colorScheme.onSurface;
+    final greyColor = theme.colorScheme.onSurfaceVariant;
+    final unselectedBorder = theme.colorScheme.outlineVariant;
+    final unselectedIcon = theme.colorScheme.onSurfaceVariant;
+    final unselectedRadio = theme.colorScheme.onSurfaceVariant;
 
     return InkWell(
       borderRadius: BorderRadius.circular(12),
@@ -110,16 +112,19 @@ class ThemeModeBottomSheet extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: selected
-              ? kPrimaryColor.withAlpha(isDark ? 30 : 15)
+              ? theme.colorScheme.primary.withAlpha(isDark ? 30 : 15)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? kPrimaryColor : unselectedBorder,
+            color: selected ? theme.colorScheme.primary : unselectedBorder,
           ),
         ),
         child: Row(
           children: [
-            Icon(icon, color: selected ? kPrimaryColor : unselectedIcon),
+            Icon(
+              icon,
+              color: selected ? theme.colorScheme.primary : unselectedIcon,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -128,7 +133,9 @@ class ThemeModeBottomSheet extends StatelessWidget {
                   Text(
                     label,
                     style: TextStyle(
-                        fontWeight: FontWeight.bold, color: textColor),
+                      fontWeight: FontWeight.bold,
+                      color: textColor,
+                    ),
                   ),
                   Text(
                     description,
@@ -141,7 +148,7 @@ class ThemeModeBottomSheet extends StatelessWidget {
               selected
                   ? Icons.radio_button_checked
                   : Icons.radio_button_off_outlined,
-              color: selected ? kPrimaryColor : unselectedRadio,
+              color: selected ? theme.colorScheme.primary : unselectedRadio,
               size: 20,
             ),
           ],
