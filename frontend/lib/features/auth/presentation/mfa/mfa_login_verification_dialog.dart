@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 import '../widgets/auth_sky_backdrop.dart';
+import '../widgets/sky_ambience.dart';
 
 /// Full-page login step. The six visual cells share one editable field so
 /// browser paste and OS one-time-code autofill arrive as a complete code.
@@ -45,6 +46,7 @@ class _MfaLoginVerificationDialogState
   @override
   void initState() {
     super.initState();
+    SkyAmbience.transparentOverlays.value++;
     _cooldown = widget.resendAfterSeconds;
     _emailHint = widget.emailHint;
     if (!widget.isAuthenticator) _startCooldown(_cooldown);
@@ -52,6 +54,7 @@ class _MfaLoginVerificationDialogState
 
   @override
   void dispose() {
+    SkyAmbience.transparentOverlays.value--;
     _timer?.cancel();
     _codeController.dispose();
     _recoveryController.dispose();
@@ -539,6 +542,9 @@ class _MfaLoginVerificationDialogState
                 style: const TextStyle(fontSize: 1, color: Colors.transparent),
                 cursorColor: Colors.transparent,
                 decoration: const InputDecoration(
+                  filled: false,
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,

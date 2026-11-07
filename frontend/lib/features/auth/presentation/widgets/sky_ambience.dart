@@ -62,6 +62,11 @@ class SkyAmbience extends StatefulWidget {
   /// Tests only. A pinned `still` never starts the ticker.
   final SceneQuality? debugQuality;
 
+  /// Jumlah halaman transparan (langkah MFA login) yang sedang menutupi scene
+  /// ini tetapi membiarkannya terlihat. Selama > 0 scene tetap bergerak
+  /// walau bukan rute teratas; modal biasa tetap menjeda scene.
+  static final ValueNotifier<int> transparentOverlays = ValueNotifier(0);
+
   @override
   State<SkyAmbience> createState() => _SkyAmbienceState();
 }
@@ -116,6 +121,7 @@ class _SkyAmbienceState extends State<SkyAmbience>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    SkyAmbience.transparentOverlays.addListener(_syncTicker);
     _bakeCutout();
   }
 
@@ -217,7 +223,8 @@ class _SkyAmbienceState extends State<SkyAmbience>
         _foreground &&
         _quality != SceneQuality.still &&
         !MediaQuery.disableAnimationsOf(context) &&
-        (ModalRoute.isCurrentOf(context) ?? true) &&
+        ((ModalRoute.isCurrentOf(context) ?? true) ||
+            SkyAmbience.transparentOverlays.value > 0) &&
         TickerMode.valuesOf(context).enabled;
     if (enabled != _watchingTimings) {
       _watchingTimings = enabled;
@@ -247,6 +254,7 @@ class _SkyAmbienceState extends State<SkyAmbience>
       SchedulerBinding.instance.removeTimingsCallback(_onTimings);
     }
     WidgetsBinding.instance.removeObserver(this);
+    SkyAmbience.transparentOverlays.removeListener(_syncTicker);
     _ticker.dispose();
     _clock.dispose();
     for (final (key, cutout) in _cutouts) {
