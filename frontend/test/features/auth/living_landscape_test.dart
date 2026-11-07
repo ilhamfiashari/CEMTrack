@@ -5,6 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_emission_tracker/core/atmosphere/atmosphere_conditions.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/living_landscape.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene/canopy_cutout.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene/canopy_layer.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene/scene_clock.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene/scene_descriptor.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene/scene_frame.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene/sky_layer.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene_frame_budget.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/sky_ambience.dart';
 
 void main() {
@@ -13,6 +20,8 @@ void main() {
   late ui.Image cloud;
   late ui.Image ducks;
   late ui.Image resetImage;
+  late ui.Image dayCutout;
+  late ui.Image resetCutout;
 
   setUpAll(() async {
     final bytes = await rootBundle.load(AuthLandscapeGeometry.dayAsset);
@@ -32,33 +41,16 @@ void main() {
     resetImage = await load(
       AuthLandscapeGeometry.dayFor(AuthLandscapeScene.resetLake),
     );
+    dayCutout = await CanopyCutout.bake(image);
+    resetCutout = await CanopyCutout.bake(resetImage);
   });
   tearDownAll(() {
     image.dispose();
     cloud.dispose();
     ducks.dispose();
     resetImage.dispose();
-  });
-
-  test('west and east winds carry the scene in the matching direction', () {
-    for (final speed in [0.0, 2.0, 18.0, 60.0]) {
-      for (final gust in [0.0, .5, 1.0]) {
-        double velocity(double direction) =>
-            AuthSceneMotion.horizontalWindVelocity(
-              speed: speed,
-              peak: speed + 12,
-              direction: direction,
-              gust: gust,
-            );
-        expect(velocity(270), greaterThan(0));
-        expect(velocity(90), lessThan(0));
-        expect(velocity(0), closeTo(0, 1e-10));
-        expect(velocity(180), closeTo(0, 1e-10));
-        // A slightly westward crosswind must not be forced to the right.
-        expect(velocity(5), lessThan(0));
-        expect(velocity(355), greaterThan(0));
-      }
-    }
+    dayCutout.dispose();
+    resetCutout.dispose();
   });
 
   test('leaf flutter never reverses horizontal travel against the wind', () {
@@ -130,84 +122,124 @@ void main() {
   );
 
   test(
-    'cloud texture deforms visibly without moving its placement rectangle',
+    'cloud texture keeps its shape and drifts right with the wind '
+    '(the LivingCloudMesh deformation was removed for a lighter frame)',
     () async {
-      Future<Uint8List> cloudFrame(double time) async {
+      Future<Uint8List> cloudFrame(double wind) async {
+        final clock = SceneClock()
+          ..t = 20
+          ..wind = wind;
         final recorder = ui.PictureRecorder();
-        LivingCloudMesh().paint(
-          Canvas(recorder),
-          cloud,
-          const Rect.fromLTWH(20, 20, 580, 250),
-          time,
-          .4,
-          Colors.white,
-          .9,
-        );
+        SkyLayerPainter(
+          SceneFrame(
+            clock: clock,
+            conditions: AtmosphereConditions(now: DateTime(2026, 10, 29, 12)),
+            quality: SceneQuality.rich,
+            descriptor: AuthSceneDescriptor.of(AuthLandscapeScene.roadside),
+            photographic: true,
+            animate: true,
+            alignment: Alignment.centerRight,
+          ),
+          cloudImage: cloud,
+        ).paint(Canvas(recorder), AuthLandscapeGeometry.referenceSize);
         final picture = recorder.endRecording();
-        final image = await picture.toImage(640, 320);
+        final image = await picture.toImage(1555, 1011);
         final bytes = await image.toByteData(
           format: ui.ImageByteFormat.rawRgba,
         );
         final pixels = Uint8List.fromList(bytes!.buffer.asUint8List());
         image.dispose();
         picture.dispose();
+        clock.dispose();
         return pixels;
       }
 
-      final before = await cloudFrame(0);
-      final after = await cloudFrame(4);
-      var changingPixels = 0;
-      for (var i = 3; i < before.length; i += 4) {
-        if ((before[i] - after[i]).abs() > 16) changingPixels++;
+      // Horizontal shift that best maps one frame's cloud alpha onto the
+      // next: a rigid bank carried by the wind moves right, never left.
+      int bestShift(Uint8List a, Uint8List b) {
+        var best = 0;
+        var bestError = double.infinity;
+        for (var d = -40; d <= 40; d += 2) {
+          var error = 0.0;
+          for (var y = 0; y < 400; y += 2) {
+            for (var x = 60; x < 1000; x += 2) {
+              error +=
+                  (a[(y * 1555 + x) * 4 + 3] - b[(y * 1555 + x + d) * 4 + 3])
+                      .abs();
+            }
+          }
+          if (error < bestError) {
+            bestError = error;
+            best = d;
+          }
+        }
+        return best;
       }
-      expect(changingPixels, greaterThan(500));
+
+      final before = await cloudFrame(500);
+      final after = await cloudFrame(530);
+      // Same wind, same picture: the bank is rigid and does not wobble.
+      expect(await cloudFrame(500), before);
+      expect(bestShift(before, after), greaterThan(0));
     },
   );
 
-  test(
-    'cached canopy mask retains feathered alpha and clears the canopy',
-    () async {
-      final mask = await AuthLandscapeGeometry.prepareSkyMask();
-      final data = await mask.toByteData(format: ui.ImageByteFormat.rawRgba);
-      final pixels = data!.buffer.asUint8List();
-      var feathered = 0;
-      for (var i = 3; i < pixels.length; i += 4) {
-        if (pixels[i] > 5 && pixels[i] < 250) feathered++;
-      }
-      expect(feathered, greaterThan(1000));
-      int alpha(double x, double y) =>
-          pixels[((y * mask.height).floor() * mask.width +
-                      (x * mask.width).floor()) *
-                  4 +
-              3];
-      expect(alpha(.2, .5), greaterThan(250));
-      expect(alpha(.94, .1), lessThan(5));
-      mask.dispose();
-    },
-  );
+  test('canopy cutout keeps a feathered sky edge and erases the open sky '
+      '(the baked cutout replaced the cached sky mask)', () async {
+    final cutout = await CanopyCutout.bake(image);
+    final data = await cutout.toByteData(format: ui.ImageByteFormat.rawRgba);
+    final pixels = data!.buffer.asUint8List();
+    var feathered = 0;
+    for (var i = 3; i < pixels.length; i += 4) {
+      if (pixels[i] > 5 && pixels[i] < 250) feathered++;
+    }
+    expect(feathered, greaterThan(1000));
+    int alpha(double x, double y) =>
+        pixels[((y * cutout.height).floor() * cutout.width +
+                    (x * cutout.width).floor()) *
+                4 +
+            3];
+    // The same probes the old mask used, now inverted: sky is erased and
+    // the canopy is kept.
+    expect(alpha(.2, .5), lessThan(5));
+    expect(alpha(.94, .1), greaterThan(250));
+    cutout.dispose();
+  });
 
   Future<Uint8List> frame(
     double time, {
     bool animate = true,
     AuthLandscapeScene scene = AuthLandscapeScene.roadside,
   }) async {
-    final recorder = ui.PictureRecorder();
-    LivingLandscapeMesh().paint(
-      Canvas(recorder),
-      AuthLandscapeGeometry.referenceSize,
-      scene == AuthLandscapeScene.resetLake ? resetImage : image,
-      Alignment.centerRight,
-      time,
-      8,
-      animate,
-      scene: scene,
+    final plate = scene == AuthLandscapeScene.resetLake ? resetImage : image;
+    final cutout = scene == AuthLandscapeScene.resetLake
+        ? resetCutout
+        : dayCutout;
+    final clock = SceneClock()..t = time;
+    final sceneFrame = SceneFrame(
+      clock: clock,
+      conditions: AtmosphereConditions(now: DateTime(2026, 10, 29, 12)),
+      quality: SceneQuality.rich,
+      descriptor: AuthSceneDescriptor.of(scene),
+      photographic: true,
+      animate: animate,
+      alignment: Alignment.centerRight,
     );
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    canvas.drawImage(plate, Offset.zero, Paint());
+    CanopyLayerPainter(
+      sceneFrame,
+      plate: plate,
+      cutout: cutout,
+    ).paint(canvas, AuthLandscapeGeometry.referenceSize);
     final picture = recorder.endRecording();
     final rendered = await picture.toImage(1555, 1011);
     final data = await rendered.toByteData(format: ui.ImageByteFormat.rawRgba);
     final pixels = Uint8List.fromList(data!.buffer.asUint8List());
     rendered.dispose();
     picture.dispose();
+    clock.dispose();
     return pixels;
   }
 
@@ -220,59 +252,47 @@ void main() {
         ),
   ];
 
-  test(
-    'reset water and canopy move while the skyline and shore rocks stay fixed',
-    () async {
-      const scene = AuthLandscapeScene.resetLake;
-      final first = await frame(0, scene: scene);
-      final second = await frame(3, scene: scene);
+  test('reset canopy moves while the skyline and shore rocks stay fixed '
+      '(lake ripples moved to the water layer)', () async {
+    const scene = AuthLandscapeScene.resetLake;
+    final first = await frame(0, scene: scene);
+    final second = await frame(3, scene: scene);
+    expect(region(first, 1000, 80), isNot(equals(region(second, 1000, 80))));
+    for (final point in [const Offset(850, 580), const Offset(600, 960)]) {
       expect(
-        region(first, 1000, 850),
-        isNot(equals(region(second, 1000, 850))),
+        region(first, point.dx.toInt(), point.dy.toInt()),
+        region(second, point.dx.toInt(), point.dy.toInt()),
       );
-      expect(region(first, 1000, 80), isNot(equals(region(second, 1000, 80))));
-      for (final point in [const Offset(850, 580), const Offset(600, 960)]) {
-        expect(
-          region(first, point.dx.toInt(), point.dy.toInt()),
-          region(second, point.dx.toInt(), point.dy.toInt()),
-        );
-      }
-      expect(
-        await frame(0, scene: scene, animate: false),
-        await frame(5, scene: scene, animate: false),
-      );
-    },
-  );
+    }
+    expect(
+      await frame(0, scene: scene, animate: false),
+      await frame(5, scene: scene, animate: false),
+    );
+  });
 
-  test(
-    'water and leaves move while buildings, road and car remain anchored',
-    () async {
-      final first = await frame(0);
-      final second = await frame(3);
-      expect(region(first, 700, 760), isNot(equals(region(second, 700, 760))));
+  test('leaves move while buildings, road and car remain anchored '
+      '(the canopy mesh no longer deforms the lake)', () async {
+    final first = await frame(0);
+    final second = await frame(3);
+    expect(region(first, 1200, 100), isNot(equals(region(second, 1200, 100))));
+    expect(region(first, 900, 150), isNot(equals(region(second, 900, 150))));
+    for (final point in [
+      const Offset(700, 570),
+      const Offset(700, 760),
+      const Offset(1300, 960),
+      const Offset(1490, 850),
+    ]) {
       expect(
-        region(first, 1200, 100),
-        isNot(equals(region(second, 1200, 100))),
+        region(first, point.dx.toInt(), point.dy.toInt()),
+        region(second, point.dx.toInt(), point.dy.toInt()),
       );
-      for (final point in [
-        const Offset(700, 570),
-        const Offset(1300, 960),
-        const Offset(1490, 850),
-      ]) {
-        expect(
-          region(first, point.dx.toInt(), point.dy.toInt()),
-          region(second, point.dx.toInt(), point.dy.toInt()),
-        );
-      }
-    },
-  );
+    }
+  });
 
-  test(
-    'reduced motion leaves the photograph unchanged as time advances',
-    () async {
-      expect(await frame(0, animate: false), await frame(10, animate: false));
-    },
-  );
+  test('reduced motion keeps the canopy still as time advances '
+      '(canopy layer instead of the plate mesh)', () async {
+    expect(await frame(0, animate: false), await frame(10, animate: false));
+  });
 
   testWidgets(
     'all weather and wildlife paint on the photograph without errors',

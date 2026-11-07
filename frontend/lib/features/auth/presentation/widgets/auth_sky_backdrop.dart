@@ -3,6 +3,8 @@ import 'package:smart_emission_tracker/core/atmosphere/atmosphere_conditions.dar
 import 'package:smart_emission_tracker/core/atmosphere/atmosphere_controller.dart';
 import 'package:smart_emission_tracker/core/theme.dart';
 
+import 'scene/scene_descriptor.dart';
+import 'scene/scene_sprites.dart';
 import 'sky_ambience.dart';
 import 'living_landscape.dart';
 
@@ -44,6 +46,20 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
   ImageStreamListener? _duckListener;
   ImageInfo? _duckInfo;
   bool? _duckCompact;
+  SceneSprites? _sprites;
+
+  @override
+  void initState() {
+    super.initState();
+    SceneSprites.shared().then(
+      (sprites) {
+        if (mounted) setState(() => _sprites = sprites);
+      },
+      onError: (Object _) {
+        // Layers paint without sprites; the scene never fails the page.
+      },
+    );
+  }
 
   void _resolveDucks(bool compact) {
     if (_duckStream != null && _duckCompact == compact) return;
@@ -87,28 +103,20 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
       const AssetImage(AuthLandscapeGeometry.cloudAsset),
     ).resolve(createLocalImageConfiguration(context));
     _cloudListener = ImageStreamListener(
-      (info, _) => _prepareCloud(info, revision),
+      (info, _) => _takeCloud(info, revision),
     );
     _cloudStream!.addListener(_cloudListener!);
   }
 
-  Future<void> _prepareCloud(ImageInfo info, int revision) async {
-    ImageInfo prepared;
-    try {
-      final image = await LivingCloudMesh.prepareTexture(info.image);
-      prepared = ImageInfo(image: image, scale: info.scale);
-      info.dispose();
-    } catch (_) {
-      // Keep the original soft-alpha texture if offscreen image creation is
-      // unavailable; never lose the photographic cloud or fail the form.
-      prepared = info;
-    }
+  /// The cloud texture's own soft alpha edge is drawn as is: no blur pass at
+  /// load time and none per frame.
+  void _takeCloud(ImageInfo info, int revision) {
     if (!mounted || revision != _cloudRevision) {
-      prepared.dispose();
+      info.dispose();
       return;
     }
     final previous = _cloudInfo;
-    setState(() => _cloudInfo = prepared);
+    setState(() => _cloudInfo = info);
     if (previous != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
     }
@@ -235,28 +243,23 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            // The tint is the image's own paint colour filter: the same
+            // modulate as a ColorFiltered, without an offscreen layer.
             TweenAnimationBuilder<Color?>(
               tween: ColorTween(end: tint),
               duration: MediaQuery.disableAnimationsOf(context)
                   ? Duration.zero
                   : const Duration(seconds: 5),
-              builder: (context, color, child) => ColorFiltered(
-                colorFilter: ColorFilter.mode(
-                  color ?? tint,
-                  BlendMode.modulate,
-                ),
-                child: child!,
-              ),
-              child: Image.asset(
-                conditions.night
-                    ? 'assets/images/login_eco_city_dark.webp'
-                    : 'assets/images/login_eco_city.webp',
+              builder: (context, color, _) => Image.asset(
+                _illustratedAsset(conditions.night),
                 key: ValueKey(
                   conditions.night ? 'atmosphere-night' : 'atmosphere-day',
                 ),
                 fit: BoxFit.cover,
                 alignment: widget.alignment,
                 gaplessPlayback: true,
+                color: color ?? tint,
+                colorBlendMode: BlendMode.modulate,
               ),
             ),
             AnimatedContainer(
@@ -293,11 +296,29 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
                       : .12,
                 ),
               ),
-            SkyAmbience(isDark: conditions.night, conditions: conditions),
+            SkyAmbience(
+              isDark: conditions.night,
+              conditions: conditions,
+              scene: widget.scene,
+              landscapeAlignment: widget.alignment,
+              sprites: _sprites,
+            ),
           ],
         ),
       ),
     );
+  }
+
+  /// The illustrated plate. Only scenes with their own illustration use the
+  /// descriptor; the roadside default keeps the eco city plate it always had.
+  String _illustratedAsset(bool night) {
+    if (widget.scene == AuthLandscapeScene.ecoCity) {
+      final descriptor = AuthSceneDescriptor.of(widget.scene);
+      return night ? descriptor.nightAsset : descriptor.dayAsset;
+    }
+    return night
+        ? 'assets/images/login_eco_city_dark.webp'
+        : 'assets/images/login_eco_city.webp';
   }
 
   Widget _photographicScene(AtmosphereConditions conditions) {
@@ -320,34 +341,28 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
         : conditions.wet || conditions.kind == SkyWeather.overcast
         ? const Color(0xFFBDC7CE)
         : Colors.white;
+    final target = Color.lerp(
+      tint,
+      weatherTint,
+      conditions.storm
+          ? .72
+          : conditions.wet
+          ? .48
+          : 0,
+    )!;
+    // The tint is each image's own colour filter (plate, canopy), never a
+    // ColorFiltered over the animated stack: that would be an offscreen
+    // layer on every frame, and wrapping or unwrapping it would remount
+    // SkyAmbience. The tree below keeps one shape whatever the tint.
     return ExcludeSemantics(
       child: IgnorePointer(
         child: ClipRect(
           child: TweenAnimationBuilder<Color?>(
-            tween: ColorTween(
-              end: Color.lerp(
-                tint,
-                weatherTint,
-                conditions.storm
-                    ? .72
-                    : conditions.wet
-                    ? .48
-                    : 0,
-              ),
-            ),
+            tween: ColorTween(end: target),
             duration: MediaQuery.disableAnimationsOf(context)
                 ? Duration.zero
                 : const Duration(seconds: 3),
-            builder: (context, color, child) => color == Colors.white
-                ? child!
-                : ColorFiltered(
-                    colorFilter: ColorFilter.mode(
-                      color ?? tint,
-                      BlendMode.modulate,
-                    ),
-                    child: child!,
-                  ),
-            child: Stack(
+            builder: (context, color, _) => Stack(
               fit: StackFit.expand,
               children: [
                 if (_photoInfo == null)
@@ -356,11 +371,14 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
                     fit: BoxFit.cover,
                     alignment: widget.alignment,
                     gaplessPlayback: true,
+                    color: color ?? target,
+                    colorBlendMode: BlendMode.modulate,
                     key: ValueKey(
                       conditions.night ? 'atmosphere-night' : 'atmosphere-day',
                     ),
                   ),
                 SkyAmbience(
+                  key: const ValueKey('auth-sky-ambience'),
                   isDark: conditions.night,
                   conditions: conditions,
                   photographic: true,
@@ -369,6 +387,8 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
                   cloudImage: _cloudInfo?.image,
                   duckImage: _duckInfo?.image,
                   landscapeAlignment: widget.alignment,
+                  sprites: _sprites,
+                  plateTint: color ?? target,
                 ),
               ],
             ),

@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene/scene_sprites.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene/scene_wind.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene_frame_budget.dart';
 
 /// A locally rendered maintenance scene. Only its canvas repaints per frame;
@@ -24,6 +26,7 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
   bool _foreground = true;
   ImageStream? _stream;
   ImageInfo? _technician;
+  ui.Image? _shadow;
   late final ImageStreamListener _listener = ImageStreamListener((info, _) {
     if (!mounted) {
       info.dispose();
@@ -39,6 +42,14 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    SceneSprites.shared().then(
+      (sprites) {
+        if (mounted) setState(() => _shadow = sprites.shadow);
+      },
+      onError: (Object _) {
+        // Shadows are decoration; the scene paints without them.
+      },
+    );
   }
 
   void _onTick(Duration elapsed) {
@@ -100,6 +111,7 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
           painter: _MaintenancePainter(
             motion: _motion,
             technician: _technician?.image,
+            shadow: _shadow,
             isDark: widget.isDark,
           ),
           size: Size.infinite,
@@ -110,26 +122,88 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
 }
 
 class _MaintenanceClock extends ChangeNotifier {
+  /// Loops every 24 seconds; the gears and the technician's poses divide it
+  /// evenly, so the wrap is invisible.
   double time = 0;
+
+  /// Unwrapped seconds, so the gust envelope has no seam at the 24 s wrap.
+  double _elapsed = 0;
+  double get elapsed => _elapsed;
+
+  /// Canvas distance the wind has carried the airflow, wrapped to one span.
+  double travel = 0;
+
+  static const _windScale = 3.0;
+
+  /// Distance the shared wind carries the air during [dt] seconds starting at
+  /// [elapsed], scaled up from the full-screen scene to this 480 x 620 canvas.
+  static double travelStep(double elapsed, double dt) =>
+      SceneWind.direction *
+      SceneWind.velocity(speed: 2, peak: 4, gust: SceneWind.gustAt(elapsed)) *
+      _windScale *
+      dt;
 
   void advance(double dt) {
     time = (time + dt) % 24;
+    travel = (travel + travelStep(_elapsed, dt)) % _MaintenancePainter.span;
+    _elapsed += dt;
     notifyListeners();
   }
 }
+
+/// A painter over a still clock, for tests.
+@visibleForTesting
+CustomPainter debugMaintenancePainter({
+  double time = 0,
+  double? elapsed,
+  double travel = 0,
+  ui.Image? shadow,
+  bool isDark = false,
+}) => _MaintenancePainter(
+  motion: _MaintenanceClock()
+    ..time = time
+    .._elapsed = elapsed ?? time
+    ..travel = travel,
+  technician: null,
+  shadow: shadow,
+  isDark: isDark,
+);
+
+/// Horizontal head position of airflow streak [lane] after the wind has
+/// carried the air [travel] canvas pixels.
+@visibleForTesting
+double debugMaintenanceAirflowX(double travel, int lane) =>
+    _MaintenancePainter.airflowX(travel, lane);
+
+/// Canvas pixels the shared wind carries the air in [dt] seconds.
+@visibleForTesting
+double debugMaintenanceTravel({required double elapsed, required double dt}) =>
+    _MaintenanceClock.travelStep(elapsed, dt);
 
 class _MaintenancePainter extends CustomPainter {
   _MaintenancePainter({
     required this.motion,
     required this.technician,
+    required this.shadow,
     required this.isDark,
   }) : super(repaint: motion);
 
   final _MaintenanceClock motion;
   final ui.Image? technician;
+
+  /// Baked soft ellipse from [SceneSprites]; shadows are skipped until loaded.
+  final ui.Image? shadow;
   final bool isDark;
 
   static const _tau = math.pi * 2;
+
+  /// Airflow wraps over the canvas plus a streak's length on either side.
+  static const span = 480.0 + _streakLength;
+  static const _streakLength = 170.0;
+  static const _laneY = [92.0, 188.0, 318.0];
+
+  static double airflowX(double travel, int lane) =>
+      (travel + lane * span / 3) % span;
   static final _largeGear = _gearPath(122, 12);
   static final _smallGear = _gearPath(55, 8);
   static final _leaf = Path()
@@ -187,8 +261,8 @@ class _MaintenancePainter extends CustomPainter {
     );
     canvas.scale(scale);
 
-    _shadow(canvas, const Rect.fromLTWH(70, 550, 345, 32), .15, 15);
-    _airflow(canvas, t);
+    _shadow(canvas, const Rect.fromLTWH(70, 550, 345, 32), .15);
+    _airflow(canvas, motion.elapsed, motion.travel);
 
     // The two gears turn in opposite directions at their tooth-count ratio.
     _gear(
@@ -213,14 +287,38 @@ class _MaintenancePainter extends CustomPainter {
     canvas.restore();
   }
 
-  void _shadow(Canvas canvas, Rect rect, double opacity, double blur) {
-    canvas.drawOval(
-      rect,
+  // The baked sprite is a black ellipse at (18, 14, 92, 36) inside 128 x 64,
+  // already softened once at load time.
+  static const _shadowCore = Rect.fromLTWH(18, 14, 92, 36);
+
+  /// Draws the baked soft ellipse so its core fills [rect].
+  void _softEllipse(Canvas canvas, Rect rect, Color color) {
+    final image = shadow;
+    if (image == null) return;
+    final sx = rect.width / _shadowCore.width;
+    final sy = rect.height / _shadowCore.height;
+    canvas.drawImageRect(
+      image,
+      Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+      Rect.fromLTWH(
+        rect.left - _shadowCore.left * sx,
+        rect.top - _shadowCore.top * sy,
+        image.width * sx,
+        image.height * sy,
+      ),
       Paint()
-        ..color = const Color(
-          0xFF102C4C,
-        ).withValues(alpha: isDark ? opacity * 1.8 : opacity)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur),
+        ..filterQuality = FilterQuality.low
+        ..colorFilter = ColorFilter.mode(color, BlendMode.srcIn),
+    );
+  }
+
+  void _shadow(Canvas canvas, Rect rect, double opacity) {
+    _softEllipse(
+      canvas,
+      rect,
+      const Color(
+        0xFF102C4C,
+      ).withValues(alpha: isDark ? opacity * 1.8 : opacity),
     );
   }
 
@@ -236,11 +334,11 @@ class _MaintenancePainter extends CustomPainter {
     canvas.translate(center.dx, center.dy);
     final transform = Matrix4.rotationZ(angle).storage;
     final face = path.transform(transform);
-    canvas.drawPath(
-      face.shift(const Offset(8, 22)),
-      Paint()
-        ..color = const Color(0xFF284F79).withValues(alpha: .16)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+    // A round gear casts the same footprint whatever its angle.
+    _softEllipse(
+      canvas,
+      Rect.fromCircle(center: const Offset(8, 22), radius: radius * .95),
+      const Color(0xFF284F79).withValues(alpha: .16),
     );
     for (var z = depth; z > 0; z -= 2) {
       canvas.drawPath(
@@ -378,7 +476,7 @@ class _MaintenancePainter extends CustomPainter {
       height,
     );
     const target = Rect.fromLTWH(155, 196, 285, 380);
-    _shadow(canvas, const Rect.fromLTWH(280, 552, 116, 14), .3, 5);
+    _shadow(canvas, const Rect.fromLTWH(280, 552, 116, 14), .3);
     canvas.drawImageRect(
       image,
       source(poses[index]),
@@ -393,7 +491,7 @@ class _MaintenancePainter extends CustomPainter {
   }
 
   void _toolbox(Canvas canvas) {
-    _shadow(canvas, const Rect.fromLTWH(119, 542, 104, 17), .25, 6);
+    _shadow(canvas, const Rect.fromLTWH(119, 542, 104, 17), .25);
     final side = Path()
       ..moveTo(203, 497)
       ..lineTo(221, 488)
@@ -452,33 +550,47 @@ class _MaintenancePainter extends CustomPainter {
     canvas.restore();
   }
 
-  void _airflow(Canvas canvas, double t) {
-    // Travelling segments and lift share one smooth gust envelope. The full
-    // screen's SkyAmbience supplies drifting clouds and tumbling foliage.
-    final gust = .5 + .5 * math.sin(t * _tau / 8);
-    for (var i = 0; i < 3; i++) {
-      final phase = (t / 6 + i / 3) % 1;
-      final path = Path()
-        ..moveTo(32, 398 + i * 19)
-        ..cubicTo(-25, 263, 50, 90, 194, 89 + i * 13)
-        ..cubicTo(343, 78, 398, 198, 384, 314);
-      final metric = path.computeMetrics().first;
-      final head = phase;
-      final tail = math.max(0.0, phase - .27);
-      final opacity = math.sin(phase * math.pi) * (.25 + gust * .35);
+  void _airflow(Canvas canvas, double elapsed, double travel) {
+    // Streaks ride the shared wind from left to right, leaning downwind, and
+    // fade in and out over one crossing so the wrap never shows. Their lift
+    // follows the same gust envelope as the background's foliage, on
+    // unwrapped time so it does not pop when the 24 s pose loop wraps.
+    final gust = SceneWind.gustAt(elapsed);
+    for (var lane = 0; lane < _laneY.length; lane++) {
+      final head = airflowX(travel, lane);
+      final progress = head / span;
+      final opacity = math.sin(progress * math.pi) * (.25 + gust * .35);
+      if (opacity <= .01) continue;
+      final path = Path();
+      const steps = 10;
+      for (var step = 0; step <= steps; step++) {
+        final x = head - _streakLength + _streakLength * step / steps;
+        final y =
+            _laneY[lane] +
+            14 * math.sin(x / 70 + lane * 1.7) +
+            SceneWind.slope * x * .5;
+        if (step == 0) {
+          path.moveTo(x, y);
+        } else {
+          path.lineTo(x, y);
+        }
+      }
       canvas.drawPath(
-        metric.extractPath(metric.length * tail, metric.length * head),
+        path,
         Paint()
           ..color = (isDark ? const Color(0xFFABCFE8) : Colors.white)
               .withValues(alpha: opacity)
           ..style = PaintingStyle.stroke
           ..strokeCap = StrokeCap.round
-          ..strokeWidth = i == 0 ? 2.2 : 1.2,
+          ..strokeJoin = StrokeJoin.round
+          ..strokeWidth = lane == 0 ? 2.2 : 1.2,
       );
     }
   }
 
   @override
   bool shouldRepaint(_MaintenancePainter oldDelegate) =>
-      oldDelegate.isDark != isDark || oldDelegate.technician != technician;
+      oldDelegate.isDark != isDark ||
+      oldDelegate.technician != technician ||
+      oldDelegate.shadow != shadow;
 }

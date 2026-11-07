@@ -6,6 +6,7 @@ import 'package:smart_emission_tracker/core/web/reload_page.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/auth_language_button.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/cemtrack_brand.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/auth_sky_backdrop.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/living_landscape.dart';
 import 'package:smart_emission_tracker/features/maintenance/presentation/widgets/maintenance_scene.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
@@ -84,7 +85,9 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
           : const Color(0xFFF9FCFF),
       body: Stack(
         children: [
-          const Positioned.fill(child: AuthSkyBackdrop()),
+          const Positioned.fill(
+            child: AuthSkyBackdrop(scene: AuthLandscapeScene.ecoCity),
+          ),
           Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(

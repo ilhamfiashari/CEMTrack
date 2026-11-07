@@ -3,7 +3,7 @@
 Asset: `images/maintenance_technician.png` (1536 × 1024 RGBA).
 Generated with the built-in `imagegen` tool, then refined with its background-extraction edit. No external image service or runtime download is required.
 
-The atlas has four columns and two rows, each cell 384 × 512 pixels. The character faces left and holds a wrench. `MaintenanceScene` crops a curated sequence of poses directly from the shared image. Pose 4 (zero based) is deliberately skipped because its crouch shifts the feet. Gears, toolkit, contact shadows, and local airflow are drawn in Flutter; clouds and windblown leaves come from the existing `SkyAmbience` widget. Animation stops for reduced motion and disabled `TickerMode`.
+The atlas has four columns and two rows, each cell 384 × 512 pixels. The character faces left and holds a wrench. `MaintenanceScene` crops a curated sequence of poses directly from the shared image. Pose 4 (zero based) is deliberately skipped because its crouch shifts the feet. Gears, toolkit and local airflow are drawn in Flutter; contact shadows reuse the baked soft ellipse of `SceneSprites`, and the airflow follows the shared left-to-right `SceneWind`. Clouds, ripples, windblown leaves, the moon and the building lights come from the `SkyAmbience` layers (`ecoCity` descriptor, no ducks). Animation stops for reduced motion and disabled `TickerMode`.
 
 Generation prompt:
 
