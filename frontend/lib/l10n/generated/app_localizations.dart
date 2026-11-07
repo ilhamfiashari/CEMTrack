@@ -6756,6 +6756,84 @@ abstract class AppLocalizations {
   /// **'Verifikasi Dua Langkah'**
   String get mfaLoginTitle;
 
+  /// No description provided for @mfaBackToLogin.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali ke Login'**
+  String get mfaBackToLogin;
+
+  /// No description provided for @mfaUseRecoveryCode.
+  ///
+  /// In id, this message translates to:
+  /// **'Gunakan kode pemulihan'**
+  String get mfaUseRecoveryCode;
+
+  /// No description provided for @mfaUseOtpInstead.
+  ///
+  /// In id, this message translates to:
+  /// **'Gunakan kode verifikasi'**
+  String get mfaUseOtpInstead;
+
+  /// No description provided for @mfaRecoveryLoginBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan satu kode pemulihan yang Anda simpan saat mengaktifkan autentikasi dua faktor.'**
+  String get mfaRecoveryLoginBody;
+
+  /// No description provided for @mfaRecoveryCodeLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode pemulihan'**
+  String get mfaRecoveryCodeLabel;
+
+  /// No description provided for @mfaRecoveryEnterCode.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan kode pemulihan Anda.'**
+  String get mfaRecoveryEnterCode;
+
+  /// No description provided for @mfaRecoveryManage.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola kode pemulihan'**
+  String get mfaRecoveryManage;
+
+  /// No description provided for @mfaRecoveryRemaining.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} kode tersisa. Tiap kode hanya dapat digunakan sekali.'**
+  String mfaRecoveryRemaining(int count);
+
+  /// No description provided for @mfaRecoveryGenerate.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat kode pemulihan baru'**
+  String get mfaRecoveryGenerate;
+
+  /// No description provided for @mfaRecoveryRegenerate.
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti semua kode pemulihan'**
+  String get mfaRecoveryRegenerate;
+
+  /// No description provided for @mfaRecoveryWarning.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan kode ini di tempat aman. Kode hanya ditampilkan sekali; membuat ulang akan membatalkan kode lama.'**
+  String get mfaRecoveryWarning;
+
+  /// No description provided for @mfaRecoveryCopy.
+  ///
+  /// In id, this message translates to:
+  /// **'Salin semua kode'**
+  String get mfaRecoveryCopy;
+
+  /// No description provided for @mfaRecoveryCopied.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode pemulihan disalin. Simpan di tempat aman.'**
+  String get mfaRecoveryCopied;
+
   /// No description provided for @mfaLoginBody.
   ///
   /// In id, this message translates to:

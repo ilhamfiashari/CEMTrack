@@ -78,6 +78,64 @@ class MfaApiTest extends TestCase
             ->assertUnprocessable();
     }
 
+    public function test_kode_pemulihan_perlu_reautentikasi_dan_hanya_berlaku_sekali(): void
+    {
+        Mail::fake();
+        $user = $this->userWithPassword();
+        $user->forceFill(['mfa_method' => 'email_otp'])->save();
+
+        $this->actingAs($user, 'sanctum')->postJson('/api/mfa/recovery/regenerate')
+            ->assertUnprocessable();
+        $this->actingAs($user, 'sanctum')->postJson('/api/mfa/recovery/regenerate', [
+            'current_password' => 'wrong',
+        ])->assertUnprocessable();
+        $generated = $this->actingAs($user, 'sanctum')->postJson('/api/mfa/recovery/regenerate', [
+            'current_password' => 'Password123',
+        ])->assertOk()->assertJsonCount(10, 'codes')->assertJsonPath('remaining', 10);
+        $code = $generated->json('codes.0');
+        $this->assertMatchesRegularExpression('/\A[0-9A-F]{4}(?:-[0-9A-F]{4}){4}\z/', $code);
+        $this->assertDatabaseMissing('mfa_recovery_codes', ['code_hash' => $code]);
+
+        // Subsequent login grants are independent; a used code never works twice.
+        $token = $this->postJson('/api/login', [
+            'email' => $user->email, 'password' => 'Password123',
+        ])->assertStatus(202)->json('mfa_token');
+        $this->postJson('/api/mfa/recovery/verify', [
+            'mfa_token' => $token, 'code' => $code,
+        ])->assertOk()->assertJsonStructure(['access_token']);
+        $this->assertSame(9, $this->actingAs($user, 'sanctum')->getJson('/api/mfa')->json('recovery_codes_remaining'));
+
+        $secondToken = $this->postJson('/api/login', [
+            'email' => $user->email, 'password' => 'Password123',
+        ])->assertStatus(202)->json('mfa_token');
+        $this->postJson('/api/mfa/recovery/verify', [
+            'mfa_token' => $secondToken, 'code' => $code,
+        ])->assertUnprocessable();
+    }
+
+    public function test_membuat_ulang_kode_menghapus_set_lama_dan_nonaktif_mfa_menghapus_kode(): void
+    {
+        Mail::fake();
+        $user = $this->userWithPassword();
+        $user->forceFill(['mfa_method' => 'email_otp'])->save();
+        $old = $this->actingAs($user, 'sanctum')->postJson('/api/mfa/recovery/regenerate', [
+            'current_password' => 'Password123',
+        ])->json('codes.0');
+        $this->actingAs($user, 'sanctum')->postJson('/api/mfa/recovery/regenerate', [
+            'current_password' => 'Password123',
+        ])->assertOk();
+        $token = $this->postJson('/api/login', [
+            'email' => $user->email, 'password' => 'Password123',
+        ])->json('mfa_token');
+        $this->postJson('/api/mfa/recovery/verify', [
+            'mfa_token' => $token, 'code' => $old,
+        ])->assertUnprocessable();
+
+        $this->actingAs($user, 'sanctum')->postJson('/api/mfa/method', [
+            'method' => 'off', 'current_password' => 'Password123',
+        ])->assertOk()->assertJsonPath('recovery_codes_remaining', 0);
+    }
+
     public function test_kode_otp_hangus_setelah_terlalu_banyak_percobaan_salah(): void
     {
         Mail::fake();

@@ -3622,6 +3622,50 @@ class AppLocalizationsId extends AppLocalizations {
   String get mfaLoginTitle => 'Verifikasi Dua Langkah';
 
   @override
+  String get mfaBackToLogin => 'Kembali ke Login';
+
+  @override
+  String get mfaUseRecoveryCode => 'Gunakan kode pemulihan';
+
+  @override
+  String get mfaUseOtpInstead => 'Gunakan kode verifikasi';
+
+  @override
+  String get mfaRecoveryLoginBody =>
+      'Masukkan satu kode pemulihan yang Anda simpan saat mengaktifkan autentikasi dua faktor.';
+
+  @override
+  String get mfaRecoveryCodeLabel => 'Kode pemulihan';
+
+  @override
+  String get mfaRecoveryEnterCode => 'Masukkan kode pemulihan Anda.';
+
+  @override
+  String get mfaRecoveryManage => 'Kelola kode pemulihan';
+
+  @override
+  String mfaRecoveryRemaining(int count) {
+    return '$count kode tersisa. Tiap kode hanya dapat digunakan sekali.';
+  }
+
+  @override
+  String get mfaRecoveryGenerate => 'Buat kode pemulihan baru';
+
+  @override
+  String get mfaRecoveryRegenerate => 'Ganti semua kode pemulihan';
+
+  @override
+  String get mfaRecoveryWarning =>
+      'Simpan kode ini di tempat aman. Kode hanya ditampilkan sekali; membuat ulang akan membatalkan kode lama.';
+
+  @override
+  String get mfaRecoveryCopy => 'Salin semua kode';
+
+  @override
+  String get mfaRecoveryCopied =>
+      'Kode pemulihan disalin. Simpan di tempat aman.';
+
+  @override
   String mfaLoginBody(String email) {
     return 'Kami mengirim kode 6 digit ke $email. Masukkan kode tersebut untuk menyelesaikan login.';
   }

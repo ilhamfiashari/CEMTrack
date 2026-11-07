@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:smart_emission_tracker/core/security/passkey_platform.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/mfa/totp_enrollment_dialog.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/mfa/recovery_codes_dialog.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/passkey/passkey_enrollment_dialog.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
@@ -32,9 +33,9 @@ enum _Method {
   final String wire;
 
   static _Method parse(Object? value) => _Method.values.firstWhere(
-        (m) => m.wire == value,
-        orElse: () => _Method.off,
-      );
+    (m) => m.wire == value,
+    orElse: () => _Method.off,
+  );
 }
 
 class _MfaSettingsDialog extends StatefulWidget {
@@ -63,6 +64,7 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
   _Method _current = _Method.off;
   _Method _selected = _Method.off;
   int _passkeyCount = 0;
+  int _recoveryRemaining = 0;
   bool _totpEnabled = false;
   bool _hasPassword = true;
   String _emailHint = '';
@@ -85,6 +87,8 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
   void _apply(Map data) {
     _current = _Method.parse(data['method']);
     _passkeyCount = (data['passkey_count'] as num?)?.toInt() ?? 0;
+    _recoveryRemaining =
+        (data['recovery_codes_remaining'] as num?)?.toInt() ?? 0;
     _totpEnabled = data['totp_enabled'] as bool? ?? false;
     _hasPassword = data['has_password'] as bool? ?? true;
     _emailHint = data['email_hint'] as String? ?? '';
@@ -269,16 +273,15 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
                 child: Center(child: CircularProgressIndicator()),
               )
             : _loadError != null
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(_loadError!,
-                          style: const TextStyle(color: colorDanger)),
-                      TextButton(onPressed: _load, child: Text(_l10n.mfaRetry)),
-                    ],
-                  )
-                : SingleChildScrollView(child: _buildBody()),
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_loadError!, style: const TextStyle(color: colorDanger)),
+                  TextButton(onPressed: _load, child: Text(_l10n.mfaRetry)),
+                ],
+              )
+            : SingleChildScrollView(child: _buildBody()),
       ),
       actions: [
         TextButton(
@@ -328,8 +331,8 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
           subtitle: !passkeySupported
               ? l10n.mfaPasskeyUnsupported
               : _passkeyCount == 0
-                  ? l10n.mfaPasskeyDescNew
-                  : l10n.mfaPasskeyDescRegistered(_passkeyCount),
+              ? l10n.mfaPasskeyDescNew
+              : l10n.mfaPasskeyDescRegistered(_passkeyCount),
           enabled: passkeySupported || _passkeyCount > 0,
         ),
         _optionTile(
@@ -347,7 +350,9 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
               onPressed: _isBusy
                   ? null
                   : () async {
-                      final confirmed = await TotpEnrollmentDialog.show(context);
+                      final confirmed = await TotpEnrollmentDialog.show(
+                        context,
+                      );
                       if (confirmed == true) {
                         await _load();
                       }
@@ -355,6 +360,26 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
               icon: const Icon(Icons.autorenew, size: 16),
               label: Text(l10n.mfaTotpManageReset),
             ),
+          ),
+        ],
+        if (_current != _Method.off) ...[
+          const Divider(height: 28),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.key_outlined),
+            title: Text(l10n.mfaRecoveryManage),
+            subtitle: Text(l10n.mfaRecoveryRemaining(_recoveryRemaining)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: _isBusy
+                ? null
+                : () async {
+                    await RecoveryCodesDialog.show(
+                      context,
+                      hasPassword: _hasPassword,
+                      remaining: _recoveryRemaining,
+                    );
+                    if (mounted) await _load();
+                  },
           ),
         ],
         if (_selected != _current) ...[
@@ -408,9 +433,11 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
                             height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Text(_cooldown > 0
-                            ? l10n.mfaSecondsShort(_cooldown)
-                            : l10n.mfaSendCode),
+                        : Text(
+                            _cooldown > 0
+                                ? l10n.mfaSecondsShort(_cooldown)
+                                : l10n.mfaSendCode,
+                          ),
                   ),
                 ),
               ],
@@ -419,13 +446,17 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
         ],
         if (_info != null) ...[
           const SizedBox(height: 8),
-          Text(_info!,
-              style: const TextStyle(color: colorSuccess, fontSize: 13)),
+          Text(
+            _info!,
+            style: const TextStyle(color: colorSuccess, fontSize: 13),
+          ),
         ],
         if (_error != null) ...[
           const SizedBox(height: 8),
-          Text(_error!,
-              style: const TextStyle(color: colorDanger, fontSize: 13)),
+          Text(
+            _error!,
+            style: const TextStyle(color: colorDanger, fontSize: 13),
+          ),
         ],
       ],
     );
@@ -476,24 +507,32 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
                       Row(
                         children: [
                           Flexible(
-                            child: Text(title,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.bold)),
+                            child: Text(
+                              title,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                           if (isCurrent) ...[
                             const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 2),
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: colorSuccess.withAlpha(30),
                                 borderRadius: BorderRadius.circular(20),
                               ),
-                              child: Text(_l10n.mfaActiveBadge,
-                                  style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: colorSuccess)),
+                              child: Text(
+                                _l10n.mfaActiveBadge,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: colorSuccess,
+                                ),
+                              ),
                             ),
                           ],
                         ],

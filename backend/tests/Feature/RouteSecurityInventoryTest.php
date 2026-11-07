@@ -37,6 +37,9 @@ class RouteSecurityInventoryTest extends TestCase
         'POST api/mfa/email/resend',
         'POST api/mfa/email/verify',
         'POST api/mfa/totp/verify',
+        // Dilindungi grant MFA sekali pakai dari langkah login pertama dan
+        // throttle sendiri, sama seperti endpoint verifikasi OTP/TOTP.
+        'POST api/mfa/recovery/verify',
         'POST api/passkeys/login/options',
         'POST api/passkeys/login/verify',
         // Diunduh lewat navigasi browser (tab baru), tidak bisa membawa

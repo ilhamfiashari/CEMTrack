@@ -12,15 +12,26 @@ class EmailOtpLoginDialog {
     final context = rootNavigatorKey.currentState?.overlay?.context;
     if (context == null) return Future.value(null);
 
-    return showDialog<Map<String, dynamic>>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => MfaLoginVerificationDialog(
-        mfaToken: mfaToken,
-        verificationEndpoint: '/mfa/email/verify',
-        isAuthenticator: false,
-        emailHint: emailHint,
-        resendAfterSeconds: resendAfterSeconds,
+    return Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push<Map<String, dynamic>>(
+      PageRouteBuilder<Map<String, dynamic>>(
+        opaque: false,
+        barrierDismissible: false,
+        barrierColor: Colors.transparent,
+        transitionDuration: const Duration(milliseconds: 220),
+        reverseTransitionDuration: const Duration(milliseconds: 160),
+        pageBuilder: (_, animation, secondaryAnimation) =>
+            MfaLoginVerificationDialog(
+              mfaToken: mfaToken,
+              verificationEndpoint: '/mfa/email/verify',
+              isAuthenticator: false,
+              emailHint: emailHint,
+              resendAfterSeconds: resendAfterSeconds,
+            ),
+        transitionsBuilder: (_, animation, secondaryAnimation, child) =>
+            FadeTransition(opacity: animation, child: child),
       ),
     );
   }

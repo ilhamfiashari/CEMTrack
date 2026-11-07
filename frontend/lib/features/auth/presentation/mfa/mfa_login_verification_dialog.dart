@@ -3,15 +3,11 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
-/// Dialog verifikasi MFA yang dipakai oleh kode dari email dan aplikasi
-/// autentikator. Tampilan kotak per-digit membuat kode lebih mudah dipindai.
-class MfaLoginVerificationDialog extends StatefulWidget {
-  final String mfaToken;
-  final String verificationEndpoint;
-  final bool isAuthenticator;
-  final String? emailHint;
-  final int resendAfterSeconds;
+import '../widgets/auth_sky_backdrop.dart';
 
+/// Full-page login step. The six visual cells share one editable field so
+/// browser paste and OS one-time-code autofill arrive as a complete code.
+class MfaLoginVerificationDialog extends StatefulWidget {
   const MfaLoginVerificationDialog({
     super.key,
     required this.mfaToken,
@@ -21,6 +17,12 @@ class MfaLoginVerificationDialog extends StatefulWidget {
     this.resendAfterSeconds = 60,
   });
 
+  final String mfaToken;
+  final String verificationEndpoint;
+  final bool isAuthenticator;
+  final String? emailHint;
+  final int resendAfterSeconds;
+
   @override
   State<MfaLoginVerificationDialog> createState() =>
       _MfaLoginVerificationDialogState();
@@ -28,13 +30,15 @@ class MfaLoginVerificationDialog extends StatefulWidget {
 
 class _MfaLoginVerificationDialogState
     extends State<MfaLoginVerificationDialog> {
-  static const _codeLength = 6;
-  final _controllers = List.generate(_codeLength, (_) => TextEditingController());
-  final _focusNodes = List.generate(_codeLength, (_) => FocusNode());
+  final _codeController = TextEditingController();
+  final _recoveryController = TextEditingController();
+  final _codeFocus = FocusNode();
+  final _recoveryFocus = FocusNode();
   Timer? _timer;
   late int _cooldown;
   String? _emailHint;
   String? _error;
+  bool _usingRecovery = false;
   bool _isVerifying = false;
   bool _isResending = false;
 
@@ -44,26 +48,17 @@ class _MfaLoginVerificationDialogState
     _cooldown = widget.resendAfterSeconds;
     _emailHint = widget.emailHint;
     if (!widget.isAuthenticator) _startCooldown(_cooldown);
-    for (final node in _focusNodes) {
-      node.addListener(() {
-        if (mounted) setState(() {});
-      });
-    }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
-    for (final controller in _controllers) {
-      controller.dispose();
-    }
-    for (final node in _focusNodes) {
-      node.dispose();
-    }
+    _codeController.dispose();
+    _recoveryController.dispose();
+    _codeFocus.dispose();
+    _recoveryFocus.dispose();
     super.dispose();
   }
-
-  String get _code => _controllers.map((controller) => controller.text).join();
 
   void _startCooldown(int seconds) {
     _timer?.cancel();
@@ -76,33 +71,32 @@ class _MfaLoginVerificationDialogState
     });
   }
 
-  void _onDigitChanged(int index, String value) {
-    if (_error != null) setState(() => _error = null);
-    if (value.isNotEmpty && index < _codeLength - 1) {
-      _focusNodes[index + 1].requestFocus();
-    }
-    if (_code.length == _codeLength) _verify();
-  }
-
-  KeyEventResult _onKeyEvent(int index, KeyEvent event) {
-    if (event is KeyDownEvent &&
-        event.logicalKey == LogicalKeyboardKey.backspace &&
-        _controllers[index].text.isEmpty &&
-        index > 0) {
-      _focusNodes[index - 1].requestFocus();
-      _controllers[index - 1].clear();
-      return KeyEventResult.handled;
-    }
-    return KeyEventResult.ignored;
+  void _toggleRecovery() {
+    setState(() {
+      _usingRecovery = !_usingRecovery;
+      _error = null;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        (_usingRecovery ? _recoveryFocus : _codeFocus).requestFocus();
+      }
+    });
   }
 
   Future<void> _verify() async {
     if (_isVerifying) return;
     final l10n = AppLocalizations.of(context)!;
-    if (_code.length != _codeLength) {
+    final code = _usingRecovery
+        ? _recoveryController.text.trim()
+        : _codeController.text.trim();
+    if (!_usingRecovery && code.length != 6) {
       setState(() => _error = l10n.mfaEnter6Digits);
-      _focusNodes[_controllers.indexWhere((controller) => controller.text.isEmpty)]
-          .requestFocus();
+      _codeFocus.requestFocus();
+      return;
+    }
+    if (_usingRecovery && code.isEmpty) {
+      setState(() => _error = l10n.mfaRecoveryEnterCode);
+      _recoveryFocus.requestFocus();
       return;
     }
     setState(() {
@@ -111,8 +105,10 @@ class _MfaLoginVerificationDialogState
     });
     try {
       final response = await sl<DioClient>().post(
-        endpoint: widget.verificationEndpoint,
-        body: {'mfa_token': widget.mfaToken, 'code': _code},
+        endpoint: _usingRecovery
+            ? '/mfa/recovery/verify'
+            : widget.verificationEndpoint,
+        body: {'mfa_token': widget.mfaToken, 'code': code},
       );
       if (response is! Map) throw Exception(l10n.mfaInvalidVerifyResponse);
       if (mounted) Navigator.pop(context, Map<String, dynamic>.from(response));
@@ -140,16 +136,18 @@ class _MfaLoginVerificationDialogState
       if (response is Map && response['email_hint'] is String) {
         _emailHint = response['email_hint'] as String;
       }
-      for (final controller in _controllers) {
-        controller.clear();
-      }
-      _focusNodes.first.requestFocus();
-      _startCooldown(response is Map && response['resend_after_seconds'] is int
-          ? response['resend_after_seconds'] as int
-          : 60);
+      _codeController.clear();
+      _codeFocus.requestFocus();
+      _startCooldown(
+        response is Map && response['resend_after_seconds'] is int
+            ? response['resend_after_seconds'] as int
+            : 60,
+      );
     } catch (error) {
       if (mounted) {
-        setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+        setState(
+          () => _error = error.toString().replaceFirst('Exception: ', ''),
+        );
       }
     } finally {
       if (mounted) setState(() => _isResending = false);
@@ -159,254 +157,403 @@ class _MfaLoginVerificationDialogState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final foreground = isDark ? Colors.white : const Color(0xFF101B35);
-    final muted = isDark ? Colors.white70 : const Color(0xFF66728C);
-    final surface = isDark ? const Color(0xFF121C31) : Colors.white;
-    final canResend = !widget.isAuthenticator &&
-        _cooldown <= 0 &&
-        !_isResending &&
-        !_isVerifying;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = dark ? const Color(0xFFF4F7FF) : const Color(0xFF102444);
+    final muted = dark ? const Color(0xFFC2CEE0) : const Color(0xFF60718A);
     final body = widget.isAuthenticator
         ? l10n.mfaLoginTotpBody
         : l10n.mfaLoginBody(_emailHint ?? l10n.mfaYourEmail);
 
     return PopScope(
       canPop: false,
-      child: Dialog(
-        insetPadding: const EdgeInsets.all(20),
-        backgroundColor: surface,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1040, maxHeight: 720),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final compact = constraints.maxWidth < 760;
-              final content = _VerificationContent(
-                title: l10n.mfaLoginTitle,
-                description: body,
-                codeLabel: l10n.mfaLoginCodeLabel,
-                cancelLabel: l10n.mfaCancel,
-                verifyLabel: l10n.mfaVerify,
-                showResend: !widget.isAuthenticator,
-                resendLabel: _cooldown > 0
-                    ? l10n.mfaResendIn(_cooldown)
-                    : l10n.mfaResend,
-                isLoading: _isVerifying,
-                isResending: _isResending,
-                error: _error,
-                foreground: foreground,
-                muted: muted,
-                onCancel: _isVerifying ? null : () => Navigator.pop(context),
-                onVerify: _isVerifying ? null : _verify,
-                onResend: canResend ? _resend : null,
-                codeFields: _buildCodeFields(isDark),
-              );
+      child: Material(
+        color: Colors.transparent,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final card = _verificationCard(
+              l10n: l10n,
+              dark: dark,
+              ink: ink,
+              muted: muted,
+              body: body,
+              isMobile: constraints.maxWidth < 1150,
+              compact: constraints.maxHeight < 960,
+            );
+            return constraints.maxWidth < 1150
+                ? _mobileCardSlot(card, l10n, dark)
+                : _desktopCardSlot(card, constraints);
+          },
+        ),
+      ),
+    );
+  }
 
-              if (compact) {
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-                  child: Column(
+  Widget _desktopCardSlot(Widget card, BoxConstraints constraints) {
+    final horizontalPadding = constraints.maxWidth >= 1440 ? 64.0 : 40.0;
+    final compact = constraints.maxHeight < 800;
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: horizontalPadding,
+          vertical: compact ? 16 : 24,
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1580),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Tingginya sama dengan wordmark pada LoginScreen. Elemen
+                // asli tetap terlihat dari route login transparan di bawah.
+                SizedBox(height: compact ? 58 : 78),
+                SizedBox(height: compact ? 12 : 20),
+                Expanded(
+                  child: Row(
                     children: [
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: _CloseButton(
-                          onPressed: _isVerifying
-                              ? null
-                              : () => Navigator.pop(context),
+                      const Expanded(child: SizedBox()),
+                      const SizedBox(width: 36),
+                      SizedBox(
+                        width: constraints.maxWidth >= 1280 ? 500 : 440,
+                        child: LayoutBuilder(
+                          builder: (context, cardConstraints) =>
+                              SingleChildScrollView(
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: cardConstraints.maxHeight,
+                                  ),
+                                  child: Center(
+                                    child: Transform.translate(
+                                      offset: Offset(
+                                        0,
+                                        -((constraints.maxHeight - 800) * .12)
+                                            .clamp(0, 32)
+                                            .toDouble(),
+                                      ),
+                                      child: card,
+                                    ),
+                                  ),
+                                ),
+                              ),
                         ),
                       ),
-                      Image.asset('assets/images/mfa_login_security.png', height: 150),
-                      const SizedBox(height: 8),
-                      content,
                     ],
                   ),
-                );
-              }
-              return Stack(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 4,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF172545) : const Color(0xFFF2F4FF),
-                            borderRadius: const BorderRadius.horizontal(left: Radius.circular(28)),
-                          ),
-                          child: Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(40),
-                              child: Image.asset('assets/images/mfa_login_security.png', fit: BoxFit.contain),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 6,
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(48, 54, 48, 36),
-                          child: content,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Positioned(
-                    top: 16,
-                    right: 16,
-                    child: _CloseButton(onPressed: _isVerifying ? null : () => Navigator.pop(context)),
-                  ),
-                ],
-              );
-            },
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildCodeFields(bool isDark) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: List.generate(_codeLength, (index) {
-        return SizedBox(
-          width: 48,
-          height: 58,
-          child: Focus(
-            onKeyEvent: (_, event) => _onKeyEvent(index, event),
-            child: TextField(
-              controller: _controllers[index],
-              focusNode: _focusNodes[index],
-              enabled: !_isVerifying,
-              autofocus: index == 0,
-              textAlign: TextAlign.center,
-              keyboardType: TextInputType.number,
-              textInputAction: index == _codeLength - 1
-                  ? TextInputAction.done
-                  : TextInputAction.next,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              maxLength: 1,
-              onChanged: (value) => _onDigitChanged(index, value),
-              onSubmitted: (_) => index == _codeLength - 1
-                  ? _verify()
-                  : _focusNodes[index + 1].requestFocus(),
-              style: TextStyle(
-                fontSize: 23,
-                fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white : const Color(0xFF1D2A55),
-              ),
-              decoration: InputDecoration(
-                counterText: '',
-                contentPadding: EdgeInsets.zero,
-                filled: true,
-                fillColor: isDark ? const Color(0xFF1C2943) : const Color(0xFFF8F9FF),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: isDark ? Colors.white24 : const Color(0xFFE0E4F3), width: 2),
+  Widget _mobileCardSlot(Widget card, AppLocalizations l10n, bool dark) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 34),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Visibility(
+                  visible: false,
+                  maintainSize: true,
+                  maintainAnimation: true,
+                  maintainState: true,
+                  child: AuthSceneTheme(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 58),
+                        const SizedBox(height: 52),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 16),
+                          child: Text(
+                            l10n.loginMobileHeroLine1,
+                            style: TextStyle(
+                              color: dark
+                                  ? const Color(0xFF63D99A)
+                                  : const Color(0xFF078B43),
+                              fontSize: 24,
+                              height: 1.28,
+                              fontWeight: FontWeight.w600,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 42),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 16),
+                          child: Text(
+                            l10n.loginMobileHeroLine2,
+                            style: TextStyle(
+                              color: dark
+                                  ? const Color(0xFFE6ECF8)
+                                  : const Color(0xFF112A5A),
+                              fontSize: 21,
+                              height: 1.45,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: kPrimaryColor, width: 3),
+                const SizedBox(height: 40),
+                card,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _verificationCard({
+    required AppLocalizations l10n,
+    required bool dark,
+    required Color ink,
+    required Color muted,
+    required String body,
+    required bool isMobile,
+    required bool compact,
+  }) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 22 : 38,
+        vertical: isMobile ? 30 : (compact ? 24 : 36),
+      ),
+      decoration: BoxDecoration(
+        color: dark ? const Color(0xF216263F) : Colors.white.withAlpha(247),
+        borderRadius: BorderRadius.circular(isMobile ? 24 : 22),
+        border: Border.all(
+          color: dark ? const Color(0xFF354965) : const Color(0xFFE2EBF5),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: dark ? const Color(0x66000000) : const Color(0x1A3B6E9E),
+            blurRadius: 34,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: _isVerifying ? null : () => Navigator.pop(context),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              icon: const Icon(Icons.arrow_back_rounded),
+              label: Text(l10n.mfaBackToLogin),
+            ),
+          ),
+          Image.asset(
+            'assets/images/mfa_login_security.png',
+            height: isMobile ? 112 : (compact ? 104 : 122),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.mfaLoginTitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: isMobile ? 28 : 29,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -.5,
+              color: ink,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            _usingRecovery ? l10n.mfaRecoveryLoginBody : body,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 15, height: 1.42, color: muted),
+          ),
+          const SizedBox(height: 24),
+          if (_usingRecovery)
+            TextField(
+              key: const ValueKey('mfa-recovery-input'),
+              controller: _recoveryController,
+              focusNode: _recoveryFocus,
+              enabled: !_isVerifying,
+              textCapitalization: TextCapitalization.characters,
+              autocorrect: false,
+              decoration: InputDecoration(
+                labelText: l10n.mfaRecoveryCodeLabel,
+                hintText: 'XXXX-XXXX-XXXX-XXXX-XXXX',
+                border: const OutlineInputBorder(),
+              ),
+              onSubmitted: (_) => _verify(),
+            )
+          else ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                l10n.mfaLoginCodeLabel,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: muted,
                 ),
               ),
             ),
+            const SizedBox(height: 9),
+            _codeCells(dark),
+          ],
+          if (_error != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              _error!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: colorDanger, fontSize: 14),
+            ),
+          ],
+          if (!widget.isAuthenticator && !_usingRecovery) ...[
+            const SizedBox(height: 10),
+            TextButton(
+              onPressed: _cooldown == 0 && !_isResending && !_isVerifying
+                  ? _resend
+                  : null,
+              child: Text(
+                _cooldown > 0 ? l10n.mfaResendIn(_cooldown) : l10n.mfaResend,
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            height: 56,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF4E7CFA), Color(0xFF6040C4)],
+                ),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: ElevatedButton.icon(
+                onPressed: _isVerifying ? null : _verify,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  disabledBackgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                ),
+                icon: _isVerifying
+                    ? const SizedBox(
+                        width: 19,
+                        height: 19,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.verified_user_outlined),
+                label: Text(l10n.mfaVerify),
+              ),
+            ),
           ),
-        );
-      }),
+          const SizedBox(height: 12),
+          TextButton(
+            onPressed: _isVerifying ? null : _toggleRecovery,
+            child: Text(
+              _usingRecovery ? l10n.mfaUseOtpInstead : l10n.mfaUseRecoveryCode,
+            ),
+          ),
+          TextButton(
+            onPressed: _isVerifying ? null : () => Navigator.pop(context),
+            child: Text(l10n.mfaCancel, style: TextStyle(color: muted)),
+          ),
+        ],
+      ),
     );
   }
-}
 
-class _VerificationContent extends StatelessWidget {
-  final String title;
-  final String description;
-  final String codeLabel;
-  final String cancelLabel;
-  final String verifyLabel;
-  final bool showResend;
-  final String resendLabel;
-  final bool isLoading;
-  final bool isResending;
-  final String? error;
-  final Color foreground;
-  final Color muted;
-  final VoidCallback? onCancel;
-  final VoidCallback? onVerify;
-  final VoidCallback? onResend;
-  final Widget codeFields;
-
-  const _VerificationContent({
-    required this.title, required this.description, required this.codeLabel,
-    required this.cancelLabel, required this.verifyLabel, required this.showResend,
-    required this.resendLabel,
-    required this.isLoading, required this.isResending,
-    required this.error, required this.foreground, required this.muted,
-    required this.onCancel, required this.onVerify, required this.onResend,
-    required this.codeFields,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: TextStyle(fontSize: 32, height: 1.15, fontWeight: FontWeight.w800, color: foreground)),
-        const SizedBox(height: 16),
-        Text(description, style: TextStyle(fontSize: 16, height: 1.55, color: muted)),
-        const SizedBox(height: 30),
-        Text(codeLabel, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: kPrimaryColor)),
-        const SizedBox(height: 12),
-        codeFields,
-        if (error != null) ...[
-          const SizedBox(height: 10),
-          Text(error!, style: const TextStyle(color: colorDanger, fontSize: 13)),
-        ],
-        if (showResend) ...[
-          const SizedBox(height: 10),
-          TextButton.icon(
-            onPressed: onResend,
-            icon: isResending
-                ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.refresh_rounded, size: 18),
-            label: Text(resendLabel),
-          ),
-        ],
-        const SizedBox(height: 20),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
+  Widget _codeCells(bool dark) {
+    final value = _codeController.text;
+    return Semantics(
+      label: AppLocalizations.of(context)!.mfaLoginCodeLabel,
+      child: SizedBox(
+        height: 64,
+        child: Stack(
           children: [
-            TextButton(onPressed: onCancel, child: Text(cancelLabel)),
-            const SizedBox(width: 12),
-            FilledButton.icon(
-              onPressed: onVerify,
-              style: FilledButton.styleFrom(
-                backgroundColor: kPrimaryColor,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ExcludeSemantics(
+              child: Row(
+                children: List.generate(6, (index) {
+                  final active = index == value.length && !_isVerifying;
+                  return Expanded(
+                    child: Container(
+                      margin: EdgeInsets.only(right: index == 5 ? 0 : 8),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: dark
+                            ? const Color(0xFF1C304B)
+                            : const Color(0xFFF8FAFE),
+                        borderRadius: BorderRadius.circular(13),
+                        border: Border.all(
+                          color: active
+                              ? kPrimaryColor
+                              : dark
+                              ? const Color(0xFF52637E)
+                              : const Color(0xFFD6E0EC),
+                          width: active ? 2 : 1.5,
+                        ),
+                      ),
+                      child: Text(
+                        index < value.length ? value[index] : '',
+                        style: TextStyle(
+                          fontSize: 25,
+                          fontWeight: FontWeight.w700,
+                          color: dark ? Colors.white : const Color(0xFF1D2A55),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
               ),
-              icon: isLoading
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Icon(Icons.arrow_forward_rounded),
-              label: Text(verifyLabel),
+            ),
+            Positioned.fill(
+              child: TextField(
+                key: const ValueKey('mfa-otp-input'),
+                controller: _codeController,
+                focusNode: _codeFocus,
+                autofocus: true,
+                enabled: !_isVerifying,
+                keyboardType: TextInputType.number,
+                autofillHints: const [AutofillHints.oneTimeCode],
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(6),
+                ],
+                maxLength: 6,
+                showCursor: false,
+                style: const TextStyle(fontSize: 1, color: Colors.transparent),
+                cursorColor: Colors.transparent,
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  counterText: '',
+                ),
+                onChanged: (text) {
+                  setState(() => _error = null);
+                  if (text.length == 6) _verify();
+                },
+                onSubmitted: (_) => _verify(),
+              ),
             ),
           ],
         ),
-      ],
+      ),
     );
   }
-}
-
-class _CloseButton extends StatelessWidget {
-  final VoidCallback? onPressed;
-  const _CloseButton({required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) => IconButton.filledTonal(
-        onPressed: onPressed,
-        icon: const Icon(Icons.close_rounded),
-        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-      );
 }

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Mail\MfaOtpMail;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -123,6 +124,66 @@ class MfaService
         }
 
         $this->checkCode($this->loginKey($mfaToken), $code);
+        $this->passkeys->consumeMfaGrant($mfaToken);
+
+        return $user;
+    }
+
+    /** @return list<string> Codes are returned only once and never stored in plaintext. */
+    public function regenerateRecoveryCodes(User $user): array
+    {
+        $codes = [];
+        $rows = [];
+        for ($i = 0; $i < 10; $i++) {
+            $raw = strtoupper(bin2hex(random_bytes(10)));
+            $codes[] = implode('-', str_split($raw, 4));
+            $rows[] = [
+                'user_id' => $user->id,
+                'code_hash' => $this->hash($raw),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+        DB::transaction(function () use ($user, $rows): void {
+            DB::table('mfa_recovery_codes')->where('user_id', $user->id)->delete();
+            DB::table('mfa_recovery_codes')->insert($rows);
+        });
+
+        return $codes;
+    }
+
+    public function remainingRecoveryCodes(User $user): int
+    {
+        return DB::table('mfa_recovery_codes')->where('user_id', $user->id)->count();
+    }
+
+    public function deleteRecoveryCodes(User $user): void
+    {
+        DB::table('mfa_recovery_codes')->where('user_id', $user->id)->delete();
+    }
+
+    public function verifyRecoveryCode(string $mfaToken, string $code): User
+    {
+        $user = $this->passkeys->verifyGrantUser($mfaToken);
+        if ($this->effectiveMethod($user) === null) {
+            throw ValidationException::withMessages(['mfa_token' => 'Akun ini tidak memerlukan MFA.']);
+        }
+        $normalized = strtoupper(preg_replace('/[\s-]/', '', $code));
+        if (! preg_match('/\A[0-9A-F]{20}\z/', $normalized)) {
+            throw ValidationException::withMessages(['code' => 'Kode pemulihan tidak valid.']);
+        }
+        $used = DB::transaction(function () use ($user, $normalized): bool {
+            $row = DB::table('mfa_recovery_codes')
+                ->where('user_id', $user->id)
+                ->where('code_hash', $this->hash($normalized))
+                ->lockForUpdate()->first();
+            if ($row === null) return false;
+            DB::table('mfa_recovery_codes')->where('id', $row->id)->delete();
+            return true;
+        });
+        if (! $used) {
+            throw ValidationException::withMessages(['code' => 'Kode pemulihan tidak valid atau sudah digunakan.']);
+        }
         $this->passkeys->consumeMfaGrant($mfaToken);
 
         return $user;

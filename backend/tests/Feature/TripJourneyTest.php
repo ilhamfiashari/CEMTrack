@@ -169,6 +169,10 @@ class TripJourneyTest extends TestCase
         $this->withHeaders($auth)->postJson("/api/notifications/{$tripId}/read")
             ->assertSuccessful();
 
+        $this->withHeaders($auth)
+            ->postJson('/api/notifications/'.str_repeat('9', 100).'/read')
+            ->assertNotFound();
+
         $this->withHeaders($auth)->getJson('/api/notifications/unread-count')
             ->assertSuccessful()
             ->assertJsonPath('data.count', 0);

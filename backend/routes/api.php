@@ -90,6 +90,8 @@ Route::post('/mfa/email/verify', [MfaController::class, 'verifyLoginCode'])
     ->middleware('throttle:10,1,mfa-email-verify');
 Route::post('/mfa/totp/verify', [MfaController::class, 'verifyLoginTotp'])
     ->middleware('throttle:10,1,mfa-totp-verify');
+Route::post('/mfa/recovery/verify', [MfaController::class, 'verifyRecoveryCode'])
+    ->middleware('throttle:10,1,mfa-recovery-verify');
 Route::post('/resend-verification', [AuthController::class, 'resendVerification'])
     ->middleware('throttle:3,1,resend-verification');
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])
@@ -152,6 +154,8 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
     Route::delete('/passkeys/{passkey}', [PasskeyController::class, 'destroy'])
         ->middleware('throttle:5,1,passkey-write');
     Route::get('/mfa', [MfaController::class, 'show']);
+    Route::post('/mfa/recovery/regenerate', [MfaController::class, 'regenerateRecoveryCodes'])
+        ->middleware('throttle:3,60,mfa-recovery-regenerate');
     Route::post('/mfa/code', [MfaController::class, 'sendCode'])
         ->middleware('throttle:5,1,mfa-code');
     Route::post('/mfa/method', [MfaController::class, 'update'])

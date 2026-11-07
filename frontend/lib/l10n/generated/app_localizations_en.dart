@@ -3618,6 +3618,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mfaLoginTitle => 'Two-Step Verification';
 
   @override
+  String get mfaBackToLogin => 'Back to login';
+
+  @override
+  String get mfaUseRecoveryCode => 'Use a recovery code';
+
+  @override
+  String get mfaUseOtpInstead => 'Use a verification code';
+
+  @override
+  String get mfaRecoveryLoginBody =>
+      'Enter one of the recovery codes you saved when enabling two-factor authentication.';
+
+  @override
+  String get mfaRecoveryCodeLabel => 'Recovery code';
+
+  @override
+  String get mfaRecoveryEnterCode => 'Enter your recovery code.';
+
+  @override
+  String get mfaRecoveryManage => 'Manage recovery codes';
+
+  @override
+  String mfaRecoveryRemaining(int count) {
+    return '$count codes remaining. Each code can only be used once.';
+  }
+
+  @override
+  String get mfaRecoveryGenerate => 'Generate recovery codes';
+
+  @override
+  String get mfaRecoveryRegenerate => 'Replace all recovery codes';
+
+  @override
+  String get mfaRecoveryWarning =>
+      'Store these codes safely. They are shown only once; generating a new set invalidates the old codes.';
+
+  @override
+  String get mfaRecoveryCopy => 'Copy all codes';
+
+  @override
+  String get mfaRecoveryCopied => 'Recovery codes copied. Store them safely.';
+
+  @override
   String mfaLoginBody(String email) {
     return 'We sent a 6-digit code to $email. Enter it to finish signing in.';
   }

@@ -60,9 +60,19 @@ class NotificationController extends Controller
      * Idempotent - dipanggil ulang pada notifikasi yang sudah dibaca tidak
      * mengubah apa pun.
      */
-    public function markRead(Request $request, int $id)
+    public function markRead(Request $request, string $id)
     {
-        $tracking = $request->user()->chemTrackings()->find($id);
+        // whereNumber() hanya membatasi bentuk string. Digit yang jauh lebih
+        // besar dari PHP_INT_MAX tetap cocok dengan route dan sebelumnya
+        // gagal saat dikonversi ke parameter `int`, lalu berubah menjadi 500.
+        $validatedId = filter_var($id, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]);
+        if ($validatedId === false) {
+            return response()->json(['message' => 'Notification not found.'], 404);
+        }
+
+        $tracking = $request->user()->chemTrackings()->find($validatedId);
 
         if (! $tracking) {
             return response()->json(['message' => 'Notification not found.'], 404);

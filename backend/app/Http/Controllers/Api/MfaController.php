@@ -111,6 +111,9 @@ class MfaController extends Controller
 
         $user->mfa_method = $method === 'off' ? null : $method;
         $user->save();
+        if ($method === 'off') {
+            $this->mfa->deleteRecoveryCodes($user);
+        }
 
         $message = match ($method) {
             'off' => 'Autentikasi dua faktor dinonaktifkan.',
@@ -295,6 +298,47 @@ class MfaController extends Controller
         return $auth->completeLogin($user, $request);
     }
 
+    /** Show a new set once; the previous set immediately stops working. */
+    public function regenerateRecoveryCodes(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        if ($this->mfa->effectiveMethod($user) === null) {
+            return response()->json(['message' => 'Aktifkan autentikasi dua faktor terlebih dahulu.'], 422);
+        }
+        if ($response = $this->verifySensitiveAction($request, $user)) {
+            return $response;
+        }
+        $codes = $this->mfa->regenerateRecoveryCodes($user);
+        $this->activityLogs->record($user, ActivityLog::TYPE_MFA_CHANGE, 'Kode pemulihan MFA dibuat ulang', $request);
+
+        return response()->json(['codes' => $codes, 'remaining' => count($codes)]);
+    }
+
+    /** A one-time recovery code completes the same pending MFA grant as OTP. */
+    public function verifyRecoveryCode(Request $request, AuthController $auth): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'mfa_token' => 'required|string|size:43',
+            'code' => 'required|string|max:32',
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+        try {
+            $user = $this->mfa->verifyRecoveryCode(
+                $request->string('mfa_token')->toString(),
+                $request->string('code')->toString(),
+            );
+        } catch (ValidationException $exception) {
+            return response()->json(['errors' => $exception->errors()], 422);
+        }
+        if (! $user->is_active) {
+            return response()->json(['message' => 'Akun Anda tidak aktif. Silakan hubungi admin.'], 403);
+        }
+
+        return $auth->completeLogin($user, $request);
+    }
+
     private function needsConfirmationToDisable(User $user, string $method): bool
     {
         return $method === 'off' && $user->mfa_method !== null;
@@ -309,6 +353,7 @@ class MfaController extends Controller
             'totp_enabled' => (bool) $user->totp_secret,
             'email_hint' => $this->mfa->maskEmail($user->email),
             'has_password' => (bool) $user->password,
+            'recovery_codes_remaining' => $this->mfa->remainingRecoveryCodes($user),
         ];
     }
 }
