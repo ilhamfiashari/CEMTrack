@@ -158,9 +158,9 @@ class SceneSprites {
         const Rect.fromLTWH(9, 6, 78, 12),
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.4
+          ..strokeWidth = 2.8
           ..color = const Color(0xFFFFFFFF)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
       );
     });
     final streak = await _picture(256, 8, (c) {

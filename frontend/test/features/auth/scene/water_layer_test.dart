@@ -136,6 +136,9 @@ void main() {
     for (final quality in SceneQuality.values) {
       final expected = SceneTierPolicy(quality).rippleLayers;
       for (final scene in AuthLandscapeScene.values) {
+        final sceneExpected = scene == AuthLandscapeScene.ecoCity
+            ? expected
+            : 0;
         expect(
           _tiledRects(
             WaterLayerPainter(
@@ -144,7 +147,7 @@ void main() {
             ),
             _size,
           ),
-          expected,
+          sceneExpected,
           reason: '$quality $scene',
         );
       }

@@ -72,7 +72,13 @@ class WaterLayerPainter extends SceneLayerPainter {
     canvas.save();
     canvas.clipPath(lake);
     if (sprites != null) {
-      _ripples(canvas, sprites.rippleTile, water);
+      // The photographic lake already has detailed water. A rectangular
+      // moving texture clipped to the hand-drawn shore makes an obvious
+      // diagonal edge against the photographed trees. Keep the extra tiled
+      // ripples on the illustrated city scene only; duck wakes stay local.
+      if (!photographic) {
+        _ripples(canvas, sprites.rippleTile, water);
+      }
       _glints(canvas, sprites.glint);
     }
     if (photographic && duckImage != null) {
@@ -192,11 +198,11 @@ class WaterLayerPainter extends SceneLayerPainter {
     final wakeCell = atlas.wakeCell;
     final wakes = wakeCell == null
         ? 0
-        : lite
-        ? 0
         : rich
         ? 4
-        : 2;
+        : lite
+        ? 2
+        : 3;
     final tint = conditions.night
         ? const Color(0xFF8094B6)
         : conditions.storm
@@ -235,18 +241,29 @@ class WaterLayerPainter extends SceneLayerPainter {
       final variant = (i % 3 != 0 ? 1 : 0) + (pose.direction < 0 ? 2 : 0);
       // The wake stretches with swimming speed and opens behind the tail.
       final wakeLength = 36 + pose.velocity.abs() * 1.2;
+      // A short bow wave remains next to the breast even in lite mode.
+      // Atlas rendering keeps every duck and ripple in the same draw call.
+      if (wakeCell != null) {
+        add(
+          wakeCell,
+          0,
+          29 * pose.scale / _DuckAtlas.wakeWidth,
+          pose.center + Offset(pose.direction * 7 * pose.scale, 3 * pose.scale),
+          const Color(0xFFEAF8FC).withValues(alpha: .70),
+        );
+      }
       for (var ripple = 0; ripple < wakes; ripple++) {
         final life = (clock.t * .65 + ripple / 4 + i * .23) % 1;
         add(
           wakeCell!,
           0,
-          (24 + life * 38) * pose.scale / _DuckAtlas.wakeWidth,
+          (30 + life * 44) * pose.scale / _DuckAtlas.wakeWidth,
           pose.center +
               Offset(
                 -pose.direction * life * wakeLength * .65 * pose.scale,
                 3 * pose.scale,
               ),
-          const Color(0xFFDCEEF3).withValues(alpha: (1 - life) * .48),
+          const Color(0xFFDCEEF3).withValues(alpha: (1 - life) * .68),
         );
       }
       final scale = pose.scale / atlas.unit;
