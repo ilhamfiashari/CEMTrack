@@ -92,7 +92,7 @@ Test backend juga menjaga keamanan secara otomatis: setiap route diperiksa harus
 ## Keamanan di CI
 
 - `.github/workflows/ci.yml`: gerbang deploy (test, `composer audit`, `npm audit`, `flutter analyze`, build image).
-- `.github/workflows/security.yml` (non-blocking, tiap push, PR, dan Senin 03:00 WIB): Semgrep (PHP, Python, OWASP, aturan Flutter di `security/semgrep-flutter.yml`), gitleaks, pip-audit, OSV-Scanner, Trivy, zizmor, hadolint, SBOM CycloneDX, fuzz testing seed acak, pemeriksa EOL dan masa berlaku sertifikat, serta paket usang. Terjadwal/manual: OWASP ZAP baseline dan sslyze ke produksi. Veracode Static Analysis aktif setelah secret `VERACODE_API_ID` dan `VERACODE_API_KEY` diisi.
+- `.github/workflows/security.yml` (non-blocking, tiap push, PR, dan Senin 03:00 WIB): Semgrep (PHP, Python, OWASP, aturan Flutter di `security/semgrep-flutter.yml`), gitleaks, pip-audit, OSV-Scanner, Trivy, zizmor, hadolint, SBOM CycloneDX, fuzz testing seed acak, pemeriksa EOL dan masa berlaku sertifikat, serta paket usang. Terjadwal/manual: OWASP ZAP baseline dan sslyze ke produksi.
 - Semua aksi GitHub dikunci ke commit SHA, checkout memakai `persist-credentials: false`. Dependabot menjaga pembaruannya.
 - Laporan proses: [`docs/Laporan-Microsoft-SDL-CEMTrack.pdf`](docs/Laporan-Microsoft-SDL-CEMTrack.pdf) (Microsoft SDL).
 

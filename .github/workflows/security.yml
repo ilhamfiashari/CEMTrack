@@ -137,52 +137,6 @@ jobs:
           pip install -r requirements-dev.txt
           python -m unittest tests.test_fuzz -v
 
-  veracode:
-    name: SAST (Veracode Static Analysis, pipeline scan)
-    # Butuh akun Veracode. Tanpa secret VERACODE_API_ID dan VERACODE_API_KEY di environment
-    # repo (Settings > Secrets and variables > Actions), job ini terlewati dengan jelas,
-    # bukan gagal. Veracode TIDAK mendukung Dart/Flutter, jadi hanya backend PHP dan
-    # layanan AI Python yang dikirim; frontend dicakup Semgrep (aturan Flutter).
-    # Kode sumber diunggah ke Veracode; hanya jalan di push ke main dan jadwal mingguan.
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    continue-on-error: true
-    env:
-      VERACODE_ID: ${{ secrets.VERACODE_API_ID }}
-      VERACODE_KEY: ${{ secrets.VERACODE_API_KEY }}
-    steps:
-      - name: Cek kredensial
-        id: creds
-        run: |
-          if [ -z "$VERACODE_ID" ] || [ -z "$VERACODE_KEY" ]; then
-            echo "::notice title=Veracode dilewati::Isi secret VERACODE_API_ID dan VERACODE_API_KEY untuk mengaktifkan."
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        if: steps.creds.outputs.enabled == 'true'
-        with:
-          persist-credentials: false  # token tidak tersisa di .git/config
-      - name: Paketkan sumber (PHP + Python, tanpa vendor/tes)
-        if: steps.creds.outputs.enabled == 'true'
-        run: |
-          zip -qr cemtrack-veracode.zip \
-            backend/app backend/routes backend/config backend/database backend/bootstrap \
-            backend/composer.json backend/composer.lock \
-            ai-service/app ai-service/requirements.txt
-          ls -lh cemtrack-veracode.zip
-      - name: Veracode pipeline scan
-        if: steps.creds.outputs.enabled == 'true'
-        uses: veracode/Veracode-pipeline-scan-action@7f47f30da5b5675f0362c7ddd904c714a8207940 # v1.0.25
-        with:
-          vid: ${{ secrets.VERACODE_API_ID }}
-          vkey: ${{ secrets.VERACODE_API_KEY }}
-          file: cemtrack-veracode.zip
-          fail_build: false
-          project_name: CEMTrack
-
   trivy:
     name: Trivy (repo + image Docker)
     runs-on: ubuntu-24.04

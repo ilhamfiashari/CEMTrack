@@ -22,9 +22,7 @@ bisa diterapkan otomatis karena bentrok dengan SHA; tinjau manual atau tutup den
 Terpisah dari `ci.yml` supaya temuan tidak memblokir deploy; semua job `continue-on-error` sampai temuan awal bersih.
 Jalan di push `main`, PR, Senin 03:00 WIB, dan manual: Semgrep, gitleaks, pip-audit + OSV, Trivy, zizmor, hadolint, SBOM,
 fuzz (seed acak, dicetak di log), EOL + sertifikat, paket usang. Hanya terjadwal/manual: ZAP baseline dan sslyze.
-**Veracode** (pipeline scan, hanya PHP dan Python; Dart tidak didukung) terlewati sampai secret repo
-`VERACODE_API_ID` dan `VERACODE_API_KEY` diisi (Settings > Secrets and variables > Actions); kode sumber diunggah ke
-Veracode. Pengecualian gitleaks yang sudah ditinjau ada di `.gitleaksignore` (beserta alasannya).
+Pengecualian gitleaks yang sudah ditinjau ada di `.gitleaksignore` (beserta alasannya).
 
 ## Deploy (CD) - `.github/workflows/deploy.yml`, MANUAL
 Actions -> "Deploy production" -> Run workflow -> pilih `backend`, `web`, atau `all` (+ `with_ai`).

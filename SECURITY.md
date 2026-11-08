@@ -30,7 +30,7 @@ Dependensi: `composer audit` dan `npm audit --omit=dev` bersih; Dependabot, OSV-
 
 ## Pemindaian otomatis (`.github/workflows/security.yml`)
 
-SAST (Semgrep dengan aturan Flutter buatan sendiri di `security/semgrep-flutter.yml`, Veracode bila secret diisi),
+SAST (Semgrep dengan aturan Flutter buatan sendiri di `security/semgrep-flutter.yml`),
 pemindaian rahasia (gitleaks), dependensi (pip-audit, OSV), image dan repo (Trivy), keamanan workflow (zizmor),
 Dockerfile (hadolint), SBOM, fuzz testing, DAST pasif (ZAP baseline) dan TLS (sslyze) ke produksi, serta pemeriksa
 EOL. Semua non-blocking sampai temuan awal bersih. Aksi GitHub dikunci ke SHA.
@@ -43,11 +43,11 @@ respons 422 menyalin input.
 ## Yang masih terbuka
 
 1. **Kunci Google Cloud lama**: `MAP_API_KEY` pernah ter-commit (`lib/core/constants/private_consts.dart`, commit awal
-   `1ef6d11`). Berkas dihapus tetapi kunci masih terbaca di riwayat git. Cabut/rotasi atau batasi di Google Cloud
-   Console (referrer/aplikasi + API), lalu abaikan sidik jarinya di `.gitleaksignore` (sudah disiapkan, dikomentari).
+   `1ef6d11`) dan tidak pernah dipakai kode mana pun. Berkas sudah dihapus dan sidik jarinya diabaikan di
+   `.gitleaksignore`; kuncinya tetap terbaca di riwayat git, jadi pastikan sudah dihapus di Google Cloud Console.
 2. **CSP aplikasi web (Flutter)**: masih `Content-Security-Policy-Report-Only` di nginx. Kumpulkan pelanggaran lalu
    ganti ke mode memblokir (lihat `deploy/docker/HARDENING.md`).
-3. **Veracode** menunggu secret `VERACODE_API_ID` dan `VERACODE_API_KEY`; DAST terautentikasi belum ada.
+3. DAST terautentikasi belum ada.
 4. Belum ada fitur hapus akun dan ekspor data oleh pengguna; cakupan tes frontend masih rendah.
 
 Yang sudah selesai dan tidak lagi perlu dijalankan manual: patch OS (`dnf-automatic`, kernel terbaru), nginx non-root
