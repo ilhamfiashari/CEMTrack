@@ -127,6 +127,19 @@ void main() {
     expect(_dusk.phase, SkyPhase.sunset);
   });
 
+  test('water reflections: off at noon, partial at dusk, full at night', () {
+    expect(NightLayerPainter.waterReflectionLevel(SkyPhase.day), 0);
+    expect(NightLayerPainter.waterReflectionLevel(SkyPhase.afternoon), 0);
+    expect(NightLayerPainter.waterReflectionLevel(SkyPhase.night), 1);
+    for (final phase in [SkyPhase.sunset, SkyPhase.sunrise]) {
+      final level = NightLayerPainter.waterReflectionLevel(phase);
+      expect(level, greaterThan(0), reason: '$phase');
+      expect(level, lessThan(1), reason: '$phase');
+    }
+    // The still frame has its static exposure; only live tiers shimmer.
+    expect(const SceneTierPolicy(SceneQuality.still).lightFlickerHz, 0);
+  });
+
   test('night layer draws lights only at night, dimmer at dusk', () {
     for (final scene in AuthLandscapeScene.values) {
       final day = auditFrame(
@@ -139,15 +152,16 @@ void main() {
         NightLayerPainter(frameFor(SceneQuality.rich, _night, scene: scene)),
         _size,
       );
-      expect(night, hasLength(1), reason: '$scene');
+      // Water reflections and the windows, each one raw-atlas call.
+      expect(night, hasLength(2), reason: '$scene');
       final dusk = _rawAtlases(
         NightLayerPainter(frameFor(SceneQuality.rich, _dusk, scene: scene)),
         _size,
       );
-      expect(dusk, hasLength(1), reason: '$scene');
+      expect(dusk, hasLength(2), reason: '$scene');
 
       // Additive glow sprites, tinted per window by the atlas colours.
-      final call = night.single;
+      final call = night.last;
       expect(call.positionalArguments[0], same(sprites.glow));
       expect((call.positionalArguments[6] as Paint).blendMode, BlendMode.plus);
 
@@ -155,10 +169,10 @@ void main() {
           (call.positionalArguments[3] as Int32List)
               .map(_alphaOf)
               .reduce((a, b) => a > b ? a : b);
-      expect(maxAlpha(dusk.single), greaterThan(0), reason: '$scene');
+      expect(maxAlpha(dusk.last), greaterThan(0), reason: '$scene');
       expect(
-        maxAlpha(dusk.single),
-        lessThan(maxAlpha(night.single)),
+        maxAlpha(dusk.last),
+        lessThan(maxAlpha(night.last)),
         reason: '$scene',
       );
     }
@@ -178,7 +192,7 @@ void main() {
           (windows / stride).ceil(),
           reason: '$scene $quality',
         );
-        final atlas = _rawAtlases(painter, _size).single;
+        final atlas = _rawAtlases(painter, _size).last;
         expect(
           (atlas.positionalArguments[1] as Float32List).length,
           4 * (windows / stride).ceil(),
@@ -194,7 +208,7 @@ void main() {
       return (_rawAtlases(
                 NightLayerPainter(frameFor(quality, _night)),
                 _size,
-              ).single.positionalArguments[3]
+              ).last.positionalArguments[3]
               as Int32List)
           .map(_alphaOf)
           .toList();
@@ -216,6 +230,33 @@ void main() {
         reason: '$quality',
       );
     }
+  });
+
+  test('water reflections shimmer on the clock, clipped to the lake', () {
+    List<int> colors(double t) {
+      clock.t = t;
+      final calls = _rawAtlases(
+        NightLayerPainter(frameFor(SceneQuality.rich, _dusk)),
+        _size,
+      );
+      return (calls.first.positionalArguments[3] as Int32List)
+          .map(_alphaOf)
+          .toList();
+    }
+
+    expect(colors(12), isNot(equals(colors(13))));
+
+    final canvas = TestRecordingCanvas();
+    NightLayerPainter(frameFor(SceneQuality.rich, _dusk)).paint(canvas, _size);
+    final names = canvas.invocations.map((r) => r.invocation.memberName);
+    expect(names, contains(#clipPath));
+    // Still one additive atlas draw for the reflections, no blur or layer.
+    final audit = auditFrame(
+      NightLayerPainter(frameFor(SceneQuality.rich, _dusk)),
+      _size,
+    );
+    expect(audit.saveLayers, 0);
+    expect(audit.blurredPaints, 0);
   });
 
   test('window fades are slow: per-window periods match the old 10-26 s', () {
@@ -348,7 +389,8 @@ void main() {
     final sky = _imageRects(SkyLayerPainter(frame), _size);
     expect(sky.map((e) => e.$1), contains(same(sprites.moon)));
     expect(auditFrame(SkyLayerPainter(frame), _size).drawAtlasCalls, 1);
-    expect(auditFrame(NightLayerPainter(frame), _size).drawAtlasCalls, 1);
+    // Water reflections and the lit windows.
+    expect(auditFrame(NightLayerPainter(frame), _size).drawAtlasCalls, 2);
     // The moon's column of glints on the lake.
     expect(auditFrame(WaterLayerPainter(frame), _size).drawAtlasCalls, 1);
     // No leaves or streaks in a still frame: only save, clipRect, restore.
