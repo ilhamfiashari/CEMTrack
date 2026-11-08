@@ -5,9 +5,8 @@
 # domain/quota di dasbor Geoapify. Lihat komentar di CommonConstants.geoapifyApiKey.
 ff89a74452841ffdbe3a3881ec55b475b3c30cc3:frontend/lib/core/constants/common_constants.dart:generic-api-key:36
 #
-# SENGAJA TIDAK diabaikan: kunci Google Cloud (MAP_API_KEY) di
-# lib/core/constants/private_consts.dart, commit 1ef6d11 (riwayat awal). Berkasnya
-# sudah tidak ada di HEAD, tetapi kunci tetap terbaca dari riwayat git. Cabut/rotasi
-# atau batasi kuncinya di Google Cloud Console (API restrictions + app restrictions),
-# lalu tambahkan sidik jarinya di sini:
-#   1ef6d1172228396bf0bb268eb0093e831e85a655:lib/core/constants/private_consts.dart:gcp-api-key:4
+# Kunci Google Cloud (MAP_API_KEY) di lib/core/constants/private_consts.dart,
+# commit 1ef6d11 (riwayat awal). Tidak pernah dipakai kode mana pun (konstanta
+# yatim) dan berkasnya sudah dihapus di c684aa2. Kuncinya DICABUT/dihapus di
+# Google Cloud Console (2026-11-08); temuan ini tinggal sisa riwayat git.
+1ef6d1172228396bf0bb268eb0093e831e85a655:lib/core/constants/private_consts.dart:gcp-api-key:4
