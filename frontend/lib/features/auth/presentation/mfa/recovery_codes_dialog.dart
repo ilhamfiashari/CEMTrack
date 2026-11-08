@@ -37,6 +37,7 @@ class _RecoveryCodesDialogState extends State<RecoveryCodesDialog> {
   final _password = TextEditingController();
   StreamSubscription<GoogleSignInAuthenticationEvent>? _googleSub;
   String? _googleToken;
+  String? _googleEmail;
   List<String>? _codes;
   String? _error;
   bool _busy = false;
@@ -47,7 +48,10 @@ class _RecoveryCodesDialogState extends State<RecoveryCodesDialog> {
     if (!widget.hasPassword && kIsWeb) {
       _googleSub = GoogleSignIn.instance.authenticationEvents.listen((event) {
         if (event is GoogleSignInAuthenticationEventSignIn && mounted) {
-          setState(() => _googleToken = event.user.authentication.idToken);
+          setState(() {
+            _googleToken = event.user.authentication.idToken;
+            _googleEmail = event.user.email;
+          });
         }
       });
     }
@@ -97,6 +101,7 @@ class _RecoveryCodesDialogState extends State<RecoveryCodesDialog> {
       setState(() => _codes = List<String>.from(response['codes'] as List));
       _password.clear();
       _googleToken = null;
+      _googleEmail = null;
     } catch (error) {
       if (mounted) {
         setState(
@@ -140,13 +145,29 @@ class _RecoveryCodesDialogState extends State<RecoveryCodesDialog> {
                     ),
                   )
                 else if (kIsWeb) ...[
-                  Text(
-                    _googleToken?.isNotEmpty == true
-                        ? l10n.mfaGoogleConfirmed
-                        : l10n.mfaGoogleReauthNeeded,
-                  ),
-                  const SizedBox(height: 10),
-                  SizedBox(height: 44, child: buildGoogleSignInWebButton()),
+                  if (_googleToken?.isNotEmpty == true)
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.check_circle,
+                          color: Colors.green,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _googleEmail == null
+                                ? l10n.mfaGoogleConfirmed
+                                : '${l10n.mfaGoogleConfirmed}\n$_googleEmail',
+                          ),
+                        ),
+                      ],
+                    )
+                  else ...[
+                    Text(l10n.mfaGoogleReauthNeeded),
+                    const SizedBox(height: 10),
+                    SizedBox(height: 44, child: buildGoogleSignInWebButton()),
+                  ],
                 ],
               ] else ...[
                 const SizedBox(height: 18),
