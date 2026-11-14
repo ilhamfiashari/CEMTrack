@@ -166,7 +166,7 @@ class AuthController extends Controller
         // di path URL (dianggap pemisah segmen tambahan oleh Laravel).
         // Jangan membangun URL dari host request atau APP_URL yang kebetulan
         // masih berupa IP VPS. Sertifikat TLS diterbitkan untuk domain
-        // cemtrack.id, bukan untuk 103.247.10.78; link HTTPS ke IP akan
+        // cemtrack.id, bukan untuk <IP-SERVER-LAMA>; link HTTPS ke IP akan
         // selalu ditolak browser dengan ERR_CERT_COMMON_NAME_INVALID.
         $verifyUrl = rtrim((string) config('app.email_verification_url'), '/')
             .'/verify-email/'.rawurlencode($token);

@@ -15,7 +15,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Server lama (root@103.247.10.78) sudah dimatikan sejak migrasi 2026-10-13/14
+# Server lama (root@<IP-SERVER-LAMA>) sudah dimatikan sejak migrasi 2026-10-13/14
 # - lihat README/memory deploy. Produksi sekarang di sini, user non-root
 # dengan passwordless sudo.
 SERVER="${SERVER:-CEMTrack@103.250.11.63}"

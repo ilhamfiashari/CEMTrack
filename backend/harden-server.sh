@@ -2,8 +2,8 @@
 # Pengerasan konfigurasi nginx + PHP di VPS CEMTrack (AlmaLinux 8).
 #
 # Jalankan dari lokal:
-#   ssh root@103.247.10.78 'bash -s' < backend/harden-server.sh
-#   BIND_IP_BLOCK_TO_LOOPBACK=1 ssh root@103.247.10.78 'bash -s' < backend/harden-server.sh   # + langkah 3
+#   ssh root@<IP-SERVER-LAMA> 'bash -s' < backend/harden-server.sh
+#   BIND_IP_BLOCK_TO_LOOPBACK=1 ssh root@<IP-SERVER-LAMA> 'bash -s' < backend/harden-server.sh   # + langkah 3
 #
 # Aman diulang. Sebelum mengubah apa pun, /etc/nginx dan php.d dicadangkan;
 # kalau `nginx -t` gagal, konfigurasi otomatis dikembalikan dan nginx tidak

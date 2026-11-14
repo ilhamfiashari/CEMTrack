@@ -156,7 +156,7 @@ Skrip mengunggah `cemtrack.apk` dan `cemtrack.apk.sha256` ke `backend/storage/ap
 ./deploy-web.sh
 ```
 
-Script ini menjalankan `flutter build web --release`, memeriksa bahwa semua plugin web terdaftar, mengirim hasilnya lewat SSH ke server (`CEMTrack@103.250.11.63`, lewat `sudo bash` karena user login bukan root), memasangnya menggantikan `/var/www/CEMTrack/frontend/build/web` (dengan backup otomatis ke `/root/cemtrack_web_backup_<timestamp>.tar.gz` dan pemulihan label SELinux otomatis), lalu verifikasi `https://cemtrack.id/` merespons 200.
+Script ini menjalankan `flutter build web --release`, memeriksa bahwa semua plugin web terdaftar, mengirim hasilnya lewat SSH ke server (`CEMTrack@<IP-SERVER>`, lewat `sudo bash` karena user login bukan root), memasangnya menggantikan `/var/www/CEMTrack/frontend/build/web` (dengan backup otomatis ke `/root/cemtrack_web_backup_<timestamp>.tar.gz` dan pemulihan label SELinux otomatis), lalu verifikasi `https://cemtrack.id/` merespons 200.
 
 Sebelum deploy, pastikan `network_conts.dart` menunjuk ke `https://cemtrack.id/api` dan `git status` bersih (build web memakai isi working tree, bukan commit).
 
@@ -165,7 +165,7 @@ Sebelum deploy, pastikan `network_conts.dart` menunjuk ke `https://cemtrack.id/a
 **Jaringan ke VPS lambat/putus-putus**: `deploy-web.sh` mengirim seluruh build (±20 MB terkompres) dan bisa menggantung. Alternatifnya kirim hanya selisih file lewat staging (pasang HANYA bila `rsync` sukses penuh):
 
 ```bash
-H=CEMTrack@103.250.11.63
+H=CEMTrack@<IP-SERVER>
 SSHO="ssh -o ServerAliveInterval=5 -o ServerAliveCountMax=6 -o ConnectTimeout=30 -o IPQoS=none -o KexAlgorithms=curve25519-sha256"
 $SSHO $H 'rm -rf ~/web-stage && sudo cp -a /var/www/CEMTrack/frontend/build/web ~/web-stage && sudo chown -R CEMTrack:CEMTrack ~/web-stage'
 rsync -e "$SSHO" -rz --checksum --delete --exclude=.DS_Store --exclude='._*' --partial --timeout=60 build/web/ $H:~/web-stage/   # ulangi sampai sukses

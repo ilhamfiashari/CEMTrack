@@ -46,9 +46,9 @@ ssh-keygen -t ed25519 -N "" -C github-actions-cemtrack -f ~/.ssh/cemtrack_ci
 **2. Pasang skrip & kunci di server (kamu yang menjalankan; skrip dipasang root-owned):**
 ```bash
 cd "/Users/ilhamfirmanashari/Documents/Project/CEM TRACK/CEMTrack"
-scp deploy/server/ci-gate.sh deploy/server/release-backend.sh frontend/deploy-frontend-apply.sh CEMTrack@103.250.11.63:/tmp/
+scp deploy/server/ci-gate.sh deploy/server/release-backend.sh frontend/deploy-frontend-apply.sh CEMTrack@<IP-SERVER>:/tmp/
 PUB="$(cat ~/.ssh/cemtrack_ci.pub)"
-ssh CEMTrack@103.250.11.63 "
+ssh CEMTrack@<IP-SERVER> "
   sudo install -d -o root -g root -m 755 /opt/cemtrack-docker/ci &&
   sudo install -o root -g root -m 755 /tmp/ci-gate.sh /tmp/release-backend.sh /tmp/deploy-frontend-apply.sh /opt/cemtrack-docker/ci/ &&
   rm /tmp/ci-gate.sh /tmp/release-backend.sh /tmp/deploy-frontend-apply.sh &&
@@ -57,15 +57,15 @@ ssh CEMTrack@103.250.11.63 "
 ```
 Uji gerbangnya (harus ditolak / hanya aksi yang diizinkan):
 ```bash
-ssh -i ~/.ssh/cemtrack_ci -o IdentitiesOnly=yes CEMTrack@103.250.11.63 id        # -> "perintah ditolak"
-ssh -i ~/.ssh/cemtrack_ci -o IdentitiesOnly=yes CEMTrack@103.250.11.63 tag-previous && echo ok
+ssh -i ~/.ssh/cemtrack_ci -o IdentitiesOnly=yes CEMTrack@<IP-SERVER> id        # -> "perintah ditolak"
+ssh -i ~/.ssh/cemtrack_ci -o IdentitiesOnly=yes CEMTrack@<IP-SERVER> tag-previous && echo ok
 ```
 
 **3. Secret & environment di GitHub** (Settings):
 - Environment `production`: batasi **Deployment branches and tags** ke `main` (rahasia hanya terbaca dari main). Kalau paket GitHub mendukung, aktifkan juga **Required reviewers**. Di paket Free (repo privat) opsi itu tidak ada, jadi workflow meminta konfirmasi ketik `DEPLOY` dan menolak branch selain `main`.
-- Secrets pada environment itu: `DEPLOY_HOST` (103.250.11.63), `DEPLOY_USER` (CEMTrack),
+- Secrets pada environment itu: `DEPLOY_HOST` (<IP-SERVER>), `DEPLOY_USER` (CEMTrack),
   `DEPLOY_SSH_KEY` (isi `~/.ssh/cemtrack_ci`), `DEPLOY_KNOWN_HOSTS` (hasil
-  `ssh-keygen -F 103.250.11.63 -f ~/.ssh/known_hosts`, atau `ssh-keyscan -t ed25519 103.250.11.63` lalu cocokkan
+  `ssh-keygen -F <IP-SERVER> -f ~/.ssh/known_hosts`, atau `ssh-keyscan -t ed25519 <IP-SERVER>` lalu cocokkan
   fingerprint dengan yang sudah kamu percaya).
 - Branch protection `main`: wajibkan job CI lulus sebelum merge.
 

@@ -131,7 +131,7 @@ Untuk menghasilkan line coverage backend, pasang PCOV atau Xdebug terlebih dahul
 
 ## Deploy ke Produksi
 
-Produksi berjalan di Docker (`/opt/cemtrack-docker` pada `CEMTrack@103.250.11.63`, AlmaLinux 10.2) dengan empat container: `nginx`, `app` (php-fpm, image dari `Dockerfile.prod`), `db` (MariaDB 10.11), dan `ai`. Jalur utama adalah workflow GitHub **Deploy production** (lihat [`../deploy/docker/CICD.md`](../deploy/docker/CICD.md)); cadangan dari Mac:
+Produksi berjalan di Docker (`/opt/cemtrack-docker` pada `CEMTrack@<IP-SERVER>`, AlmaLinux 10.2) dengan empat container: `nginx`, `app` (php-fpm, image dari `Dockerfile.prod`), `db` (MariaDB 10.11), dan `ai`. Jalur utama adalah workflow GitHub **Deploy production** (lihat [`../deploy/docker/CICD.md`](../deploy/docker/CICD.md)); cadangan dari Mac:
 
 ```bash
 bash deploy/docker/deploy-backend.sh [ai]   # dari root repo: build amd64, kirim, recreate app, restart nginx, migrate

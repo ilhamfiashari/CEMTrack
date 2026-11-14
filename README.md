@@ -98,7 +98,7 @@ Test backend juga menjaga keamanan secara otomatis: setiap route diperiksa harus
 
 ## Deploy
 
-Produksi berjalan di Docker (`/opt/cemtrack-docker` di server `CEMTrack@103.250.11.63`), bukan lagi nginx/PHP-FPM langsung di host. Jalur utama: GitHub Actions, workflow **Deploy production** (manual, konfirmasi `DEPLOY`, hanya `main`, CI harus lulus, rollback otomatis); lihat [`deploy/docker/CICD.md`](deploy/docker/CICD.md). Cadangan dari Mac:
+Produksi berjalan di Docker (`/opt/cemtrack-docker` di server `CEMTrack@<IP-SERVER>`), bukan lagi nginx/PHP-FPM langsung di host. Jalur utama: GitHub Actions, workflow **Deploy production** (manual, konfirmasi `DEPLOY`, hanya `main`, CI harus lulus, rollback otomatis); lihat [`deploy/docker/CICD.md`](deploy/docker/CICD.md). Cadangan dari Mac:
 
 ```bash
 bash deploy/docker/deploy-backend.sh [ai]   # build image amd64, kirim, recreate app, migrate (ai = ikut layanan AI)

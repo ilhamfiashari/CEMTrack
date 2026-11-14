@@ -2,7 +2,7 @@
 
 Prinsip: **server lama tidak disentuh sampai Docker terbukti jalan**, DB lama tidak
 dihapus, dan rollback = nyalakan lagi service lama (~1 menit). Semua perintah dijalankan
-manual di server (`ssh CEMTrack@103.250.11.63`). Jalankan satu fase, cek hasilnya, baru lanjut.
+manual di server (`ssh CEMTrack@<IP-SERVER>`). Jalankan satu fase, cek hasilnya, baru lanjut.
 
 ## Fase 0 - Pengecekan (hanya membaca)
 ```bash
@@ -49,10 +49,10 @@ file yang dipakai situs live.
 Dari Mac (ship image + file konfigurasi):
 ```bash
 bash deploy/docker/build-and-ship.sh
-ssh CEMTrack@103.250.11.63 'sudo mkdir -p /opt/cemtrack-docker/{backend,deploy/docker/nginx,frontend/build} && sudo chown -R CEMTrack /opt/cemtrack-docker'
-scp docker-compose.prod.yml CEMTrack@103.250.11.63:/opt/cemtrack-docker/
-scp deploy/docker/nginx/cemtrack.conf CEMTrack@103.250.11.63:/opt/cemtrack-docker/deploy/docker/nginx/
-scp deploy/docker/.env.example CEMTrack@103.250.11.63:/opt/cemtrack-docker/deploy/docker/.env
+ssh CEMTrack@<IP-SERVER> 'sudo mkdir -p /opt/cemtrack-docker/{backend,deploy/docker/nginx,frontend/build} && sudo chown -R CEMTrack /opt/cemtrack-docker'
+scp docker-compose.prod.yml CEMTrack@<IP-SERVER>:/opt/cemtrack-docker/
+scp deploy/docker/nginx/cemtrack.conf CEMTrack@<IP-SERVER>:/opt/cemtrack-docker/deploy/docker/nginx/
+scp deploy/docker/.env.example CEMTrack@<IP-SERVER>:/opt/cemtrack-docker/deploy/docker/.env
 ```
 
 Di server:
