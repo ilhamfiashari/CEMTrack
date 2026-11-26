@@ -86,7 +86,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^3.0.0
-  build_runner: ^2.13.1
+  # Dibatasi <2.17.0: 2.17.1+ menarik analyzer ^14.3.0 yang konflik dengan bloc_test ^10.0.0 + flutter_test.
+  build_runner: ">=2.13.1 <2.17.0"
   json_serializable: ^6.15.2
   freezed: ^3.2.5
   mocktail: ^1.0.5
