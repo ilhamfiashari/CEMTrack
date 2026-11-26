@@ -13,7 +13,9 @@ FROM php:8.5.12-fpm
 # zlib1g dan linux-libc-dev dicantumkan eksplisit supaya ikut naik ke versi perbaikan
 # (CVE-2026-76844/85091 dan CVE kernel-headers); base image php sering tertinggal beberapa hari.
 # hadolint ignore=DL3008
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends \
         zlib1g linux-libc-dev libonig-dev libxml2-dev libzip-dev libicu-dev libpng-dev libjpeg-dev libfreetype6-dev \
         mariadb-client \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \

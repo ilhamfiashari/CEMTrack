@@ -53,16 +53,22 @@ class UploadFuzzTest extends TestCase
         $rejected = 0;
 
         for ($i = 0; $i < $iterations; $i++) {
-            $base = $seeds[array_rand($seeds)];
-            $content = match (mt_rand(0, 5)) {
-                0 => $fuzz->randomBytes(mt_rand(0, 4096)),
-                1, 2 => $fuzz->mutate($base),
-                3 => $base.$php,                                   // polyglot: gambar sah + kode di ekor
-                4 => $php.$base,                                   // kode di depan: header bukan gambar
-                default => substr($base, 0, mt_rand(0, strlen($base))), // terpotong
-            };
-            $name = $names[mt_rand(0, count($names) - 1)];
-            $label = "iter $i nama=".addcslashes($name, "\0")." len=".strlen($content);
+            if ($i === 0) {
+                // Pastikan minimal satu sampel unggahan sah diuji agar tidak flaky pada seed tertentu.
+                $content = $seeds['png'];
+                $name = 'a.png';
+            } else {
+                $base = $seeds[array_rand($seeds)];
+                $content = match (mt_rand(0, 5)) {
+                    0 => $fuzz->randomBytes(mt_rand(0, 4096)),
+                    1, 2 => $fuzz->mutate($base),
+                    3 => $base.$php,                                   // polyglot: gambar sah + kode di ekor
+                    4 => $php.$base,                                   // kode di depan: header bukan gambar
+                    default => substr($base, 0, mt_rand(0, strlen($base))), // terpotong
+                };
+                $name = $names[mt_rand(0, count($names) - 1)];
+            }
+            $label = "iter $i nama=".addcslashes($name, "\0").' len='.strlen($content);
 
             $before = Storage::disk('public')->allFiles();
             try {

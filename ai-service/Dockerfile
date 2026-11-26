@@ -1,8 +1,8 @@
 FROM python:3.12-slim
 ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONUNBUFFERED=1
-# Naikkan zlib1g ke versi perbaikan (CVE-2026-76844/85091); base image belum memuatnya.
-# hadolint ignore=DL3008
-RUN apt-get update && apt-get install -y --no-install-recommends --only-upgrade zlib1g \
+# Naikkan paket Debian (termasuk zlib1g/krb5/libzstd1) ke versi perbaikan terbaru.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /srv/ai-service
 COPY requirements.txt .
