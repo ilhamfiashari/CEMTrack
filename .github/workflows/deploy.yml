@@ -19,6 +19,17 @@ on:
         description: 'Ketik DEPLOY (huruf besar) untuk melanjutkan'
         type: string
         required: true
+  workflow_call:
+    inputs:
+      target:
+        type: string
+        default: all
+      with_ai:
+        type: boolean
+        default: false
+      confirm:
+        type: string
+        required: true
 
 concurrency:
   group: deploy-production

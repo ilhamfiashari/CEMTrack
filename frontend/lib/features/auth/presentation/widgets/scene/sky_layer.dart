@@ -278,6 +278,57 @@ class SkyLayerPainter extends SceneLayerPainter {
         : (top: .025 + l[1] * .28, height: .20 + l[3] * .06);
   }
 
+  /// Smoothstep fade in [0..1] between [edge0] and [edge1].
+  static double _smoothstep(double edge0, double edge1, double x) {
+    if (edge1 <= edge0) return 1.0;
+    final t = ((x - edge0) / (edge1 - edge0)).clamp(0.0, 1.0);
+    return t * t * (3 - 2 * t);
+  }
+
+  /// Harmonious cloud tint for [conditions]. Photographic plates already apply
+  /// `plateTint` via `frame.applyTint`, so wet/overcast states stay luminous
+  /// pearl-silver instead of double-darkening into muddy grey.
+  @visibleForTesting
+  static Color cloudTintFor(AtmosphereConditions conditions) {
+    if (conditions.storm) return const Color(0xFF9FB0C4);
+    if (conditions.night) return const Color(0xFF95ACC9);
+    if (conditions.wet || conditions.kind == SkyWeather.overcast) {
+      return const Color(0xFFEAF0F6);
+    }
+    return switch (conditions.phase) {
+      SkyPhase.sunrise => const Color(0xFFFFEFE0),
+      SkyPhase.sunset => const Color(0xFFFFE4D2),
+      SkyPhase.afternoon => const Color(0xFFFFF8EE),
+      _ => const Color(0xFFFFFFFF),
+    };
+  }
+
+  /// Soft atmospheric fade near the visible sky boundaries so drifting clouds
+  /// enter gently and dissolve naturally behind the foliage/viewport edge
+  /// instead of abruptly popping out when clipped.
+  @visibleForTesting
+  static double cloudEdgeFade({
+    required double left,
+    required double width,
+    required double visibleLeft,
+    required double visibleRight,
+  }) {
+    final center = left + width * .5;
+    final fadeIn = _smoothstep(
+      visibleLeft - width * .42,
+      visibleLeft + width * .20,
+      center,
+    );
+    final fadeOut =
+        1 -
+        _smoothstep(
+          visibleRight - width * .52,
+          visibleRight + width * .16,
+          center,
+        );
+    return (fadeIn * fadeOut).clamp(0.0, 1.0);
+  }
+
   /// Cloud banks are sprites translated by the shared wind: the photographed
   /// cloud texture on the plates, the baked vector cumulus elsewhere. No
   /// mesh, no blur and no path union per frame.
@@ -296,20 +347,15 @@ class SkyLayerPainter extends SceneLayerPainter {
                   : .75))
           .round(),
     );
-    final night = conditions.night;
-    final warm =
-        conditions.phase == SkyPhase.sunrise ||
-        conditions.phase == SkyPhase.sunset;
-    final grey = conditions.wet || conditions.kind == SkyWeather.overcast;
-    final tint = conditions.storm
-        ? const Color(0xFF8191A3)
-        : night
-        ? const Color(0xFF7284A1)
-        : grey
-        ? const Color(0xFFC7D0D7)
-        : warm
-        ? const Color(0xFFFFE7D5)
-        : const Color(0xFFFFFEFA);
+    final tint = cloudTintFor(conditions);
+    final compact = size.width < 600;
+    final skyRegion = photographic
+        ? CanopyCutout.region(
+            AuthLandscapeGeometry.imageRect(size, landscapeAlignment),
+          )
+        : Offset.zero & size;
+    final visibleLeft = math.max(0.0, skyRegion.left);
+    final visibleRight = math.min(size.width, skyRegion.right);
     // A gust briefly stretches every bank along the wind, then it settles.
     final stretch = 1 + .06 * clock.gust;
     final source = Rect.fromLTWH(
@@ -321,13 +367,15 @@ class SkyLayerPainter extends SceneLayerPainter {
     for (var i = 0; i < count; i++) {
       final s = SceneNoise.seeds[100 + i];
       final width = photographic
-          ? (size.width * (.25 + s[2] * .20)).clamp(220.0, 620.0)
+          ? compact
+                ? (size.width * (.46 + s[2] * .26)).clamp(160.0, 320.0)
+                : (size.width * (.24 + s[2] * .18)).clamp(220.0, 560.0)
           : (size.width * (.17 + s[2] * .16)).clamp(120.0, 420.0);
       final span = size.width + width * 1.5;
       // Every bank is advected by the same wind as gusts and leaves. No
       // extra time-based drift can overpower or reverse that direction.
       final origin = photographic ? i / count * span + s[0] * 80 : s[0] * span;
-      final parallax = photographic ? .65 + s[4] * .28 : .3 + s[4] * .2;
+      final parallax = photographic ? .58 + s[4] * .30 : .3 + s[4] * .2;
       final x = cloudX(
         origin: origin,
         wind: clock.wind,
@@ -348,12 +396,27 @@ class SkyLayerPainter extends SceneLayerPainter {
       final height = photographic
           ? width * image.height / image.width * pass.height
           : width * pass.height;
-      final y = size.height * pass.top + math.sin(clock.t * .17 + i) * 7;
-      final opacity =
-          (photographic ? .70 + cover * .24 : .68 + cover * .27) *
-          (i % 3 == 0 ? .9 : 1);
+      // Gentle thermal drift keeps motion serene and atmospheric.
+      final y = size.height * pass.top + math.sin(clock.t * .11 + i * 1.4) * 2.5;
+      // Deeper/higher clouds sit slightly softer for atmospheric perspective.
+      final depthScale = photographic ? .78 + s[4] * .22 : 1.0;
+      final baseOpacity =
+          (photographic ? .66 + cover * .22 : .68 + cover * .27) *
+          depthScale *
+          (i % 3 == 0 ? .92 : 1.0);
+      final edgeFade = photographic
+          ? cloudEdgeFade(
+              left: x,
+              width: width * stretch,
+              visibleLeft: visibleLeft,
+              visibleRight: visibleRight,
+            )
+          : 1.0;
+      final opacity = (baseOpacity * edgeFade).clamp(0.0, 1.0);
       final target = Rect.fromLTWH(x, y, width * stretch, height);
-      if (target.right < 0 || target.left > size.width) continue;
+      if (opacity <= .01 || target.right < 0 || target.left > size.width) {
+        continue;
+      }
       final paint = Paint()
         ..filterQuality = FilterQuality.medium
         ..colorFilter = ColorFilter.mode(

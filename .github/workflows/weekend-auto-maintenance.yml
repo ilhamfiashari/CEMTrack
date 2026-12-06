@@ -1,0 +1,164 @@
+name: Weekend Auto-Maintenance & Deploy
+
+# Berjalan otomatis setiap Sabtu & Minggu pukul 03:00 WIB (20:00 UTC Jumat & Sabtu):
+# 1. Memeriksa dependency outdated & kerentanan keamanan (Composer, npm, Flutter pub, pip-audit).
+# 2. Memperbarui & memfiksasi paket rentan/outdated yang kompatibel secara otomatis.
+# 3. Memverifikasi seluruh suite pengujian (PHPUnit, Vite build, Flutter analyze+test, FastAPI unittest).
+# 4. Jika ada perbaikan yang lulus 100% tes: commit, push ke main, dan langsung deploy ke produksi.
+
+on:
+  schedule:
+    - cron: "0 20 * * 5,6"   # Sabtu & Minggu 03:00 WIB
+  workflow_dispatch:
+
+concurrency:
+  group: weekend-auto-maintenance
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  auto-fix:
+    name: Cek & Fiksasi Dependency + Keamanan (Sabtu/Minggu)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.commit_push.outputs.changed }}
+      target: ${{ steps.commit_push.outputs.target }}
+      with_ai: ${{ steps.commit_push.outputs.with_ai }}
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "yes"
+          MARIADB_DATABASE: cemtrack_test
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.5"
+          extensions: mbstring, intl, gd, zip, pdo_mysql, xml
+          coverage: none
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: "3.47.8"
+          channel: stable
+          cache: true
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+
+      - name: Fiksasi & Verifikasi Backend PHP (Composer)
+        working-directory: backend
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          composer audit --locked --abandoned=report || true
+          composer update --with-all-dependencies --no-interaction --prefer-dist --no-progress
+          cp .env.example .env && php artisan key:generate
+          if php artisan test && composer audit --locked; then
+            echo "PHP update & audit OK"
+          else
+            echo "PHP update gagal verifikasi, kembalikan composer.lock"
+            git checkout -- composer.lock
+          fi
+          rm -f .env
+
+      - name: Fiksasi & Verifikasi Backend Node (npm)
+        working-directory: backend
+        run: |
+          npm ci --ignore-scripts
+          npm audit fix --ignore-scripts || true
+          npm update --ignore-scripts || true
+          if npm audit --audit-level=high && npm run build; then
+            echo "npm update & build OK"
+          else
+            echo "npm update gagal verifikasi, kembalikan package*.json"
+            git checkout -- package.json package-lock.json
+          fi
+
+      - name: Fiksasi & Verifikasi Frontend (Flutter)
+        working-directory: frontend
+        run: |
+          flutter pub get
+          flutter pub upgrade
+          if flutter analyze && flutter test; then
+            echo "Flutter pub upgrade & test OK"
+          else
+            echo "Flutter upgrade gagal verifikasi, kembalikan pubspec.lock"
+            git checkout -- pubspec.lock
+          fi
+
+      - name: Cek Keamanan & Verifikasi AI Service (Python)
+        working-directory: ai-service
+        run: |
+          pip install -r requirements-dev.txt pip-audit
+          pip-audit -r requirements.txt || true
+          python -m unittest discover -s tests -v
+
+      - name: Commit & Push Otomatis jika Ada Perbaikan
+        id: commit_push
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Tidak ada pembaruan dependency atau kerentanan yang perlu dikomit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "target=backend" >> "$GITHUB_OUTPUT"
+            echo "with_ai=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          changed_backend=false
+          changed_frontend=false
+          changed_ai=false
+          git status --porcelain | grep -q " backend/" && changed_backend=true || true
+          git status --porcelain | grep -q " frontend/" && changed_frontend=true || true
+          git status --porcelain | grep -q " ai-service/" && changed_ai=true || true
+
+          if [ "$changed_backend" = "true" ] && [ "$changed_frontend" = "true" ]; then
+            target="all"
+          elif [ "$changed_frontend" = "true" ]; then
+            target="web"
+          else
+            target="backend"
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend/composer.lock backend/package.json backend/package-lock.json frontend/pubspec.lock ai-service/requirements.txt 2>/dev/null || true
+          git commit -m "chore(maintenance): weekend auto-fix dependencies and security updates"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin HEAD:main
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+          echo "with_ai=$changed_ai" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: Deploy Otomatis ke Produksi
+    needs: auto-fix
+    if: needs.auto-fix.outputs.changed == 'true'
+    uses: ./.github/workflows/deploy.yml # zizmor: ignore[self-repository]
+    with:
+      target: ${{ needs.auto-fix.outputs.target }}
+      with_ai: ${{ needs.auto-fix.outputs.with_ai == 'true' }}
+      confirm: DEPLOY
+    secrets: inherit

@@ -450,4 +450,65 @@ void main() {
     auditFrame(bare, _size);
     expect(bare.streakEntriesDrawn, 0);
   });
+
+  test('cloudEdgeFade smoothly enters from left and dissolves near right canopy '
+      'on both desktop and mobile viewports', () {
+    for (final (visibleLeft, visibleRight, width) in [
+      (0.0, 1065.0, 380.0), // desktop
+      (0.0, 390.0, 210.0), // mobile
+    ]) {
+      final farLeft = SkyLayerPainter.cloudEdgeFade(
+        left: visibleLeft - width,
+        width: width,
+        visibleLeft: visibleLeft,
+        visibleRight: visibleRight,
+      );
+      final midSky = SkyLayerPainter.cloudEdgeFade(
+        left: (visibleLeft + visibleRight - width) * .45,
+        width: width,
+        visibleLeft: visibleLeft,
+        visibleRight: visibleRight,
+      );
+      final nearRight = SkyLayerPainter.cloudEdgeFade(
+        left: visibleRight - width * .45,
+        width: width,
+        visibleLeft: visibleLeft,
+        visibleRight: visibleRight,
+      );
+      final pastRight = SkyLayerPainter.cloudEdgeFade(
+        left: visibleRight,
+        width: width,
+        visibleLeft: visibleLeft,
+        visibleRight: visibleRight,
+      );
+      expect(farLeft, 0.0);
+      expect(midSky, greaterThan(.95));
+      expect(nearRight, inExclusiveRange(0.0, midSky));
+      expect(pastRight, 0.0);
+    }
+  });
+
+  test('cloudTintFor keeps daytime, afternoon, and wet clouds luminous', () {
+    final now = DateTime(2026, 10, 29, 16, 20);
+    final rainyAfternoon = AtmosphereConditions(
+      now: now,
+      weather: AtmosphereWeather(
+        code: 61,
+        observedAt: now,
+        isDay: true,
+        cloudCover: .6,
+        sunrise: [DateTime(2026, 10, 29, 6)],
+        sunset: [DateTime(2026, 10, 29, 18)],
+      ),
+    );
+    final dayTint = SkyLayerPainter.cloudTintFor(_noon);
+    final wetTint = SkyLayerPainter.cloudTintFor(rainyAfternoon);
+    expect(dayTint.r, greaterThan(.98));
+    expect(dayTint.g, greaterThan(.98));
+    expect(dayTint.b, greaterThan(.98));
+    // Wet clouds stay airy pearl-silver rather than muddy dark charcoal.
+    expect(wetTint.r, greaterThan(.88));
+    expect(wetTint.g, greaterThan(.90));
+    expect(wetTint.b, greaterThan(.92));
+  });
 }

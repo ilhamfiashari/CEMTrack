@@ -6,7 +6,7 @@ version: 2
 updates:
   - package-ecosystem: composer
     directory: /backend
-    schedule: { interval: weekly, day: monday, timezone: Asia/Jakarta }
+    schedule: { interval: weekly, day: saturday, timezone: Asia/Jakarta }
     open-pull-requests-limit: 3
     groups:
       php-deps:
@@ -17,7 +17,7 @@ updates:
 
   - package-ecosystem: npm
     directory: /backend
-    schedule: { interval: weekly, day: monday, timezone: Asia/Jakarta }
+    schedule: { interval: weekly, day: saturday, timezone: Asia/Jakarta }
     open-pull-requests-limit: 2
     groups:
       npm-deps:
@@ -28,7 +28,7 @@ updates:
 
   - package-ecosystem: pub
     directory: /frontend
-    schedule: { interval: weekly, day: monday, timezone: Asia/Jakarta }
+    schedule: { interval: weekly, day: saturday, timezone: Asia/Jakarta }
     open-pull-requests-limit: 3
     groups:
       flutter-deps:
@@ -46,7 +46,7 @@ updates:
   # Naik minor/mayor harus lewat uji prediksi sungguhan, bukan sekadar tes lulus.
   - package-ecosystem: pip
     directory: /ai-service
-    schedule: { interval: weekly, day: monday, timezone: Asia/Jakarta }
+    schedule: { interval: weekly, day: saturday, timezone: Asia/Jakarta }
     open-pull-requests-limit: 2
     groups:
       ai-patches:
@@ -67,7 +67,7 @@ updates:
 
   - package-ecosystem: docker
     directory: /ai-service
-    schedule: { interval: weekly, day: monday, timezone: Asia/Jakarta }
+    schedule: { interval: weekly, day: saturday, timezone: Asia/Jakarta }
     open-pull-requests-limit: 1
     ignore:
       - dependency-name: "*"
@@ -75,7 +75,7 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly, day: monday, timezone: Asia/Jakarta }
+    schedule: { interval: weekly, day: saturday, timezone: Asia/Jakarta }
     open-pull-requests-limit: 2
     groups:
       actions:
