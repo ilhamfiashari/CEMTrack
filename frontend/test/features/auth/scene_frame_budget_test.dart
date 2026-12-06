@@ -54,7 +54,7 @@ void main() {
   test('sustained GPU cost lowers detail swiftly through to a still scene', () {
     final budget = SceneFrameBudget(conservative: false, preferStatic: false)
       ..setViewport(const Size(1440, 900));
-    for (var i = 1; i <= 80; i++) {
+    for (var i = 1; i <= 140; i++) {
       budget.take(Duration(microseconds: i * 16667));
     }
     for (final expected in [
@@ -62,7 +62,7 @@ void main() {
       SceneQuality.lite,
       SceneQuality.still,
     ]) {
-      for (var i = 0; i < 15; i++) {
+      for (var i = 0; i < 20; i++) {
         budget.recordFrameCost(const Duration(milliseconds: 100));
       }
       expect(budget.quality, expected);
@@ -71,6 +71,16 @@ void main() {
     budget.reset();
     budget.setViewport(const Size(1600, 1000));
     expect(budget.quality, SceneQuality.still);
+  });
+
+  test('unfocused idle browser cadence does not degrade animation quality', () {
+    final budget = SceneFrameBudget(conservative: false, preferStatic: false)
+      ..setViewport(const Size(1440, 900));
+    for (var i = 1; i <= 120; i++) {
+      budget.take(Duration(milliseconds: i * 50), allowDegrade: false);
+    }
+    expect(budget.quality, SceneQuality.rich);
+    expect(budget.isStill, isFalse);
   });
 
   test('slow desktop browser cadence adapts quickly without GPU timing support', () {

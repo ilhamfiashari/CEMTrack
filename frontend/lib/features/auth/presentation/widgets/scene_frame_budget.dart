@@ -82,17 +82,17 @@ class SceneFrameBudget {
   /// Native renderers supply GPU/build timings. Some web engines do not, so
   /// take() also monitors actual animation-frame cadence as a fallback.
   void recordFrameCost(Duration cost) {
-    if (isStill || _lastTick < const Duration(seconds: 1)) return;
+    if (isStill || _lastTick < const Duration(seconds: 2)) return;
     final limit = switch (_quality) {
-      SceneQuality.rich => 24000,
-      SceneQuality.balanced => 36000,
-      SceneQuality.lite => 60000,
+      SceneQuality.rich => 32000,
+      SceneQuality.balanced => 48000,
+      SceneQuality.lite => 75000,
       SceneQuality.still => 0,
     };
     _costSamples++;
     if (cost.inMicroseconds > limit) _slowCosts++;
-    if (_costSamples < 15) return;
-    if (_slowCosts / _costSamples >= .4) {
+    if (_costSamples < 20) return;
+    if (_slowCosts / _costSamples >= .45) {
       _degrade();
     } else {
       _costSamples = 0;
@@ -100,20 +100,26 @@ class SceneFrameBudget {
     }
   }
 
-  double? take(Duration elapsed) {
+  /// Small tolerance so slight 60 Hz frame jitter (e.g. 32.5 ms vs 33.3 ms)
+  /// never skips an entire extra frame and causes visible micro-pauses.
+  static const _jitterToleranceUs = 2000;
+
+  double? take(Duration elapsed, {bool allowDegrade = true}) {
     if (isStill) return null;
     final tickDelta = (elapsed - _lastTick).inMicroseconds;
     _lastTick = elapsed;
-    // Ignore initial image decoding, a resumed tab, and isolated long pauses.
-    if (elapsed > const Duration(seconds: 1) &&
+    // Ignore initial image decoding, unfocused/idle browser throttling,
+    // resumed tabs, and isolated long pauses.
+    if (allowDegrade &&
+        elapsed > const Duration(seconds: 2) &&
         tickDelta > 0 &&
         tickDelta < 1000000) {
       _cadenceTime += tickDelta;
       _cadenceSamples++;
-      final limit = _quality == SceneQuality.lite ? 75000 : 42000;
+      final limit = _quality == SceneQuality.lite ? 95000 : 65000;
       if (tickDelta > limit) _slowCadenceTime += tickDelta;
-      if (_cadenceTime >= 1200000 && _cadenceSamples >= 8) {
-        if (_slowCadenceTime / _cadenceTime >= .4) {
+      if (_cadenceTime >= 2000000 && _cadenceSamples >= 12) {
+        if (_slowCadenceTime / _cadenceTime >= .45) {
           _degrade();
         } else {
           _cadenceTime = 0;
@@ -122,11 +128,14 @@ class SceneFrameBudget {
         }
       }
     }
-    if (isStill || elapsed < _next) return null;
+    if (isStill ||
+        elapsed.inMicroseconds + _jitterToleranceUs < _next.inMicroseconds) {
+      return null;
+    }
     final delta = elapsed - _last;
     _last = elapsed;
     final step = interval.inMicroseconds;
-    final slot = elapsed.inMicroseconds ~/ step;
+    final slot = (elapsed.inMicroseconds + _jitterToleranceUs) ~/ step;
     _next = Duration(microseconds: (slot + 1) * step);
     return (delta.inMicroseconds / 1000000).clamp(0.0, .25);
   }

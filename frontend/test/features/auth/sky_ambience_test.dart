@@ -180,4 +180,26 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'inactive lifecycle (e.g. clicking URL bar) keeps desktop animation running while hidden pauses it',
+    (tester) async {
+      await tester.pumpWidget(_host(isDark: false));
+      await tester.pump(const Duration(milliseconds: 34));
+      expect(tester.binding.transientCallbackCount, greaterThan(0));
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump(const Duration(milliseconds: 34));
+      expect(tester.binding.transientCallbackCount, greaterThan(0));
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pump();
+      expect(tester.binding.transientCallbackCount, 0);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump(const Duration(milliseconds: 34));
+      expect(tester.binding.transientCallbackCount, greaterThan(0));
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 }

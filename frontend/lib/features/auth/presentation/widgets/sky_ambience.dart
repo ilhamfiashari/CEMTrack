@@ -82,6 +82,7 @@ class _SkyAmbienceState extends State<SkyAmbience>
   final SceneClock _clock = SceneClock();
   final _frameBudget = SceneFrameBudget();
   bool _foreground = true;
+  bool _focused = true;
   bool _watchingTimings = false;
 
   /// Baked canopy cutouts, least recently used first: one per plate image,
@@ -100,13 +101,14 @@ class _SkyAmbienceState extends State<SkyAmbience>
 
   void _onTick(Duration elapsed) {
     final previous = _frameBudget.quality;
-    final dt = _frameBudget.take(elapsed);
+    final dt = _frameBudget.take(elapsed, allowDegrade: _focused);
     _qualityChanged(previous);
     if (dt == null) return;
     _clock.advance(dt, _conditions);
   }
 
   void _onTimings(List<ui.FrameTiming> timings) {
+    if (!_focused) return;
     final previous = _frameBudget.quality;
     for (final timing in timings) {
       _frameBudget.recordFrameCost(
@@ -257,7 +259,13 @@ class _SkyAmbienceState extends State<SkyAmbience>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    _foreground = state == AppLifecycleState.resumed;
+    // Clicking the browser URL bar or leaving the window unfocused emits
+    // `inactive` while the scene is still visible on screen — keep animating
+    // smoothly and only pause when the tab/app is actually hidden or paused.
+    _focused = state == AppLifecycleState.resumed;
+    _foreground =
+        state == AppLifecycleState.resumed ||
+        state == AppLifecycleState.inactive;
     _syncTicker();
   }
 

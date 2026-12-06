@@ -27,6 +27,7 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
   final _frameBudget = SceneFrameBudget();
   final _motion = _MaintenanceClock();
   bool _foreground = true;
+  bool _focused = true;
   ImageStream? _stream;
   ImageInfo? _technician;
   ui.Image? _shadow;
@@ -62,7 +63,7 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
   }
 
   void _onTick(Duration elapsed) {
-    final dt = _frameBudget.take(elapsed);
+    final dt = _frameBudget.take(elapsed, allowDegrade: _focused);
     if (_frameBudget.isStill) _syncTicker();
     if (dt != null) _motion.advance(dt);
   }
@@ -106,7 +107,10 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    _foreground = state == AppLifecycleState.resumed;
+    _focused = state == AppLifecycleState.resumed;
+    _foreground =
+        state == AppLifecycleState.resumed ||
+        state == AppLifecycleState.inactive;
     _syncTicker();
   }
 
