@@ -267,7 +267,8 @@ class AdminVehicleController extends Controller
     private function generateVehicleResponse(Request $request)
     {
         $queryStr = $request->query('q');
-        $statusFilter = $request->query('status');
+        $status = $request->query('status');
+        $statusFilter = is_string($status) ? strtolower($status) : null;
 
         // Semua angka & baris di halaman ini dibatasi ke kendaraan milik
         // role yang boleh dilihat pemanggil (lihat visibleOwnerRoles) -
@@ -300,7 +301,7 @@ class AdminVehicleController extends Controller
         $query = $visibleScope(Vehicle::with('user'));
 
         // Filter Pencarian (Nama Kendaraan atau Plat Nomor)
-        if (!empty($queryStr)) {
+        if (is_string($queryStr) && !empty($queryStr)) {
             $query->where(function ($q) use ($queryStr) {
                 $q->where('vehicle_name', 'LIKE', "%{$queryStr}%");
             });
@@ -308,8 +309,8 @@ class AdminVehicleController extends Controller
 
         // Filter Status
         // Mengabaikan filter jika valuenya kosong atau "Semua Status" dari mobile
-        if (!empty($statusFilter) && strtolower($statusFilter) !== 'semua status') {
-            if (strtolower($statusFilter) === 'aktif') {
+        if (!empty($statusFilter) && $statusFilter !== 'semua status') {
+            if ($statusFilter === 'aktif') {
                 $query->where('status', 'aktif');
             } else {
                 // Cocokkan semua variasi string non-aktif ('nonaktif',
@@ -373,10 +374,12 @@ class AdminVehicleController extends Controller
         $totalDistanceKm = $data->sum('metrics.distance_km');
 
         // Filter Sorting (jarak tempuh, total emisi, bensin/solar, CO2, CH4, N2O)
-        $sortBy = $request->query('sort_by');
-        $sortOrder = strtolower($request->query('sort_order', 'desc')) === 'asc' ? 'asc' : 'desc';
+        $sortKey = $request->query('sort_by');
+        $sortBy = is_string($sortKey) && isset(self::SORTABLE_FIELDS[$sortKey]) ? $sortKey : null;
+        $order = $request->query('sort_order');
+        $sortOrder = is_string($order) && strtolower($order) === 'asc' ? 'asc' : 'desc';
 
-        if ($sortBy && isset(self::SORTABLE_FIELDS[$sortBy])) {
+        if ($sortBy !== null) {
             $path = self::SORTABLE_FIELDS[$sortBy]['path'];
             $data = $sortOrder === 'asc'
                 ? $data->sortBy($path)
@@ -391,7 +394,7 @@ class AdminVehicleController extends Controller
                 'total_distance_km' => round($totalDistanceKm, 0), // Dibulatkan tanpa desimal sesuai desain
             ],
             'sort' => [
-                'applied' => $sortBy && isset(self::SORTABLE_FIELDS[$sortBy]) ? $sortBy : null,
+                'applied' => $sortBy,
                 'order' => $sortOrder,
                 'options' => collect(self::SORTABLE_FIELDS)->map(function ($field, $key) {
                     return ['key' => $key, 'label' => $field['label']];
