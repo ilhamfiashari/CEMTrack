@@ -768,12 +768,11 @@ class _LiveMap extends StatelessWidget {
                       ),
                     ],
             ),
-            const RichAttributionWidget(
-              alignment: AttributionAlignment.bottomLeft,
-              showFlutterMapAttribution: false,
-              attributions: [
-                TextSourceAttribution('OpenStreetMap contributors'),
-              ],
+            ExpandableAttributionLayer(
+              alignment: Alignment.bottomLeft,
+              initialExpansionDuration: Duration.zero,
+              expandedBuilder: (context) =>
+                  const Text('© OpenStreetMap contributors'),
             ),
           ],
         ),

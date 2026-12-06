@@ -349,12 +349,11 @@ class _RouteMapViewState extends State<_RouteMapView> {
               // default-nya cuma ikon kecil yang baru menampilkan teks
               // atribusi saat disentuh - tetap memenuhi syarat wajib atribusi
               // OpenStreetMap tanpa mengganggu tampilan peta.
-              const RichAttributionWidget(
-                alignment: AttributionAlignment.bottomRight,
-                showFlutterMapAttribution: false,
-                attributions: [
-                  TextSourceAttribution('OpenStreetMap contributors'),
-                ],
+              ExpandableAttributionLayer(
+                alignment: Alignment.bottomRight,
+                initialExpansionDuration: Duration.zero,
+                expandedBuilder: (context) =>
+                    const Text('© OpenStreetMap contributors'),
               ),
             ],
           ),

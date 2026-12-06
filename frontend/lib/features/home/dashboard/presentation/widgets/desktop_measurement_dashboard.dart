@@ -272,12 +272,12 @@ class _MapCard extends StatelessWidget {
                             'com.example.smart_emission_tracker'),
                     PolylineLayer(polylines: polylines),
                     MarkerLayer(markers: markers),
-                    const RichAttributionWidget(
-                        alignment: AttributionAlignment.bottomLeft,
-                        showFlutterMapAttribution: false,
-                        attributions: [
-                          TextSourceAttribution('OpenStreetMap contributors')
-                        ]),
+                    ExpandableAttributionLayer(
+                      alignment: Alignment.bottomLeft,
+                      initialExpansionDuration: Duration.zero,
+                      expandedBuilder: (context) =>
+                          const Text('© OpenStreetMap contributors'),
+                    ),
                   ],
                 ),
                 if (!isLocationAcquired)
