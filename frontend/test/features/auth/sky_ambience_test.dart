@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/auth_sky_backdrop.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/sky_ambience.dart';
 import 'package:smart_emission_tracker/core/atmosphere/atmosphere_conditions.dart';
 
@@ -148,4 +149,35 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'mobile viewport renders crisp static photographic backdrop with zero tickers',
+    (tester) async {
+      final conditions = AtmosphereConditions(now: DateTime(2026, 12, 6, 12));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(size: Size(390, 844), devicePixelRatio: 2),
+            child: AuthSkyBackdrop(
+              photographic: true,
+              conditions: conditions,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('atmosphere-day')), findsOneWidget);
+      final sky = tester.widget<SkyAmbience>(find.byType(SkyAmbience));
+      expect(sky.staticOnly, isTrue);
+      expect(
+        find.descendant(
+          of: find.byType(AuthSkyBackdrop),
+          matching: find.byType(CustomPaint),
+        ),
+        findsNothing,
+      );
+      expect(tester.binding.transientCallbackCount, 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

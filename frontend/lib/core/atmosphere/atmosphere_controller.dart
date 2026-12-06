@@ -212,11 +212,13 @@ class AtmosphereScope extends InheritedWidget {
 
   final AtmosphereController controller;
 
-  static AtmosphereController of(BuildContext context) =>
+  static AtmosphereController? maybeOf(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<AtmosphereScope>()
-          ?.controller ??
-      AtmosphereController.shared;
+          ?.controller;
+
+  static AtmosphereController of(BuildContext context) =>
+      maybeOf(context) ?? AtmosphereController.shared;
 
   @override
   bool updateShouldNotify(AtmosphereScope oldWidget) =>

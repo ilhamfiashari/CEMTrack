@@ -35,6 +35,7 @@ class SkyAmbience extends StatefulWidget {
     this.scene = AuthLandscapeScene.roadside,
     this.sprites,
     this.plateTint = SceneFrame.noTint,
+    this.staticOnly = false,
     @visibleForTesting this.debugQuality,
   });
 
@@ -57,6 +58,10 @@ class SkyAmbience extends StatefulWidget {
   /// ColorFiltered over the stack it costs no offscreen layer, and changing
   /// it never changes the widget tree.
   final Color plateTint;
+
+  /// When true (mobile devices, compact viewports, or constrained hardware),
+  /// skips all sprite/canopy baking, tickers, and animated overlay painters.
+  final bool staticOnly;
 
   /// Pins the quality tier instead of letting the frame budget choose it.
   /// Tests only. A pinned `still` never starts the ticker.
@@ -86,7 +91,9 @@ class _SkyAmbienceState extends State<SkyAmbience>
   final Set<ui.Image> _baking = {};
   static const _cachedCutouts = 2;
 
-  SceneQuality get _quality => widget.debugQuality ?? _frameBudget.quality;
+  SceneQuality get _quality => widget.staticOnly
+      ? SceneQuality.still
+      : (widget.debugQuality ?? _frameBudget.quality);
 
   AtmosphereConditions get _conditions =>
       widget.conditions ?? AtmosphereConditions(now: DateTime.now());
@@ -128,10 +135,14 @@ class _SkyAmbienceState extends State<SkyAmbience>
   @override
   void didUpdateWidget(SkyAmbience oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.debugQuality != widget.debugQuality) _syncTicker();
+    if (oldWidget.debugQuality != widget.debugQuality ||
+        oldWidget.staticOnly != widget.staticOnly) {
+      _syncTicker();
+    }
     if (oldWidget.landscapeImage != widget.landscapeImage ||
         oldWidget.photographic != widget.photographic ||
-        oldWidget.scene != widget.scene) {
+        oldWidget.scene != widget.scene ||
+        oldWidget.staticOnly != widget.staticOnly) {
       _bakeCutout();
     }
   }
@@ -178,6 +189,7 @@ class _SkyAmbienceState extends State<SkyAmbience>
   /// disposes its handle after the frame that swaps plates, and a disposed
   /// handle must never be asked `isCloneOf`.
   void _bakeCutout() {
+    if (widget.staticOnly) return;
     final plate = widget.landscapeImage;
     if (!_hasCanopy || plate == null) return;
     if (_cutoutFor(plate) != null ||
@@ -220,6 +232,7 @@ class _SkyAmbienceState extends State<SkyAmbience>
 
   void _syncTicker() {
     final enabled =
+        !widget.staticOnly &&
         _foreground &&
         _quality != SceneQuality.still &&
         !MediaQuery.disableAnimationsOf(context) &&
@@ -269,6 +282,27 @@ class _SkyAmbienceState extends State<SkyAmbience>
 
   @override
   Widget build(BuildContext context) {
+    if (widget.staticOnly) {
+      if (!widget.photographic || widget.landscapeImage == null) {
+        return const SizedBox.shrink();
+      }
+      final hasTint = widget.plateTint != SceneFrame.noTint;
+      return ExcludeSemantics(
+        child: IgnorePointer(
+          child: RepaintBoundary(
+            key: const ValueKey(SceneLayerKeys.plate),
+            child: RawImage(
+              image: widget.landscapeImage,
+              fit: BoxFit.cover,
+              alignment: widget.landscapeAlignment,
+              filterQuality: FilterQuality.medium,
+              color: hasTint ? widget.plateTint : null,
+              colorBlendMode: BlendMode.modulate,
+            ),
+          ),
+        ),
+      );
+    }
     final animate = !MediaQuery.disableAnimationsOf(context);
     // In `still` the ticker is stopped and every layer paints one finished
     // frame at the clock's current time: lights steady, moon and glints on.

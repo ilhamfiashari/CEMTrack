@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:smart_emission_tracker/core/atmosphere/atmosphere_controller.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/living_landscape.dart';
 import 'package:smart_emission_tracker/imports.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
@@ -14,20 +18,78 @@ class LandingScreen extends StatefulWidget {
 class _LandingScreenState extends State<LandingScreen> {
   final _controller = PageController(initialPage: 0, keepPage: true);
   int _page = 0;
+  bool _navigating = false;
+  bool _precachedLoginHero = false;
 
   @override
   void initState() {
-    _controller.addListener(
-      () {
-        final page = _controller.page?.toInt();
-        _page = page ?? 0;
-
-        if (page != null && page == 2) {
-          setState(() {});
-        }
-      },
-    );
     super.initState();
+    _controller.addListener(_onPageScroll);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_precachedLoginHero) {
+      _precachedLoginHero = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _precacheLoginHero();
+      });
+    }
+  }
+
+  void _precacheLoginHero() {
+    final media = MediaQuery.of(context);
+    final logicalWidth = media.size.width > 0 ? media.size.width : 480.0;
+    final cacheWidth = (logicalWidth * media.devicePixelRatio)
+        .round()
+        .clamp(720, 1440);
+    final atmosphere = AtmosphereScope.maybeOf(context);
+    final hour = DateTime.now().hour;
+    final isNight = atmosphere != null
+        ? atmosphere.conditions.night
+        : (hour < 6 || hour >= 18);
+    final asset = isNight
+        ? AuthLandscapeGeometry.nightAsset
+        : AuthLandscapeGeometry.dayAsset;
+    // Pre-decode the login background at exact viewport width while the user
+    // reads onboarding slides, so tapping "Mulai Sekarang" opens Login
+    // instantaneously with zero decode jank.
+    unawaited(
+      precacheImage(
+        ResizeImage.resizeIfNeeded(cacheWidth, null, AssetImage(asset)),
+        context,
+      ).catchError((Object _) {}),
+    );
+  }
+
+  void _onPageScroll() {
+    final page = _controller.page?.round();
+    if (page != null && page != _page && mounted) {
+      setState(() => _page = page);
+    }
+  }
+
+  void _startNow() {
+    if (_navigating) return;
+    _navigating = true;
+    // Persist onboarding completion asynchronously so Android Keystore
+    // encryption never stalls the button tap before navigating to Login.
+    unawaited(
+      CommonUtils.writeToSecureStorage(
+        key: CommonConstants.isInit,
+        value: 'true',
+      ).catchError((Object _) {}),
+    );
+    context.go(Routes.login);
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onPageScroll);
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
@@ -95,19 +157,14 @@ class _LandingScreenState extends State<LandingScreen> {
                   child: WidgetElevatedButton(
                     label: 'Mulai Sekarang',
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
-                    onPressed: () async {
-                      await CommonUtils.writeToSecureStorage(
-                          key: CommonConstants.isInit, value: 'true');
-
-                      if (context.mounted) {
-                        context.go(Routes.login);
-                      }
-                    },
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    onPressed: _startNow,
                     labelStyle: styleTextWhite(),
                   ),
                 ),
-              )
+              ),
             ],
           ),
         ),

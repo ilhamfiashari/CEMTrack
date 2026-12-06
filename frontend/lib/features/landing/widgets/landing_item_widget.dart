@@ -24,6 +24,12 @@ class LandingItemWidget extends StatelessWidget {
     // + tagline-nya sendiri, jadi tidak perlu diulang lagi lewat Text di sini.
     final asset = 'assets/images/gambar_${index}_${isDark ? 'dark' : 'light'}.png';
 
+    final media = MediaQuery.of(context);
+    final logicalWidth = media.size.width > 0 ? media.size.width : 400.0;
+    final cacheWidth = (logicalWidth * media.devicePixelRatio)
+        .round()
+        .clamp(480, 1200);
+
     return Column(
       children: [
         Expanded(
@@ -32,6 +38,9 @@ class LandingItemWidget extends StatelessWidget {
             child: Image.asset(
               asset,
               fit: BoxFit.fitWidth,
+              cacheWidth: cacheWidth,
+              filterQuality: FilterQuality.medium,
+              gaplessPlayback: true,
             ),
           ),
         ),

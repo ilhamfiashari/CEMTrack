@@ -5,6 +5,9 @@ import 'package:smart_emission_tracker/core/theme.dart';
 
 import 'scene/scene_descriptor.dart';
 import 'scene/scene_sprites.dart';
+import 'scene_device_hints_stub.dart'
+    if (dart.library.js_interop) 'scene_device_hints_web.dart'
+    as device;
 import 'sky_ambience.dart';
 import 'living_landscape.dart';
 
@@ -47,10 +50,24 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
   ImageInfo? _duckInfo;
   bool? _duckCompact;
   SceneSprites? _sprites;
+  bool _requestedSprites = false;
 
-  @override
-  void initState() {
-    super.initState();
+  bool _isStaticMode(BuildContext context) {
+    if (device.preferStaticScene) return true;
+    if (MediaQuery.disableAnimationsOf(context)) return true;
+    final shortestSide = MediaQuery.sizeOf(context).shortestSide;
+    return shortestSide > 0 && shortestSide < 600;
+  }
+
+  int _staticCacheWidth(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final logicalWidth = media.size.width > 0 ? media.size.width : 480.0;
+    return (logicalWidth * media.devicePixelRatio).round().clamp(720, 1440);
+  }
+
+  void _ensureSprites() {
+    if (_requestedSprites) return;
+    _requestedSprites = true;
     SceneSprites.shared().then(
       (sprites) {
         if (mounted) setState(() => _sprites = sprites);
@@ -213,7 +230,11 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
   @override
   Widget build(BuildContext context) {
     final conditions = widget.conditions ?? _controller!.conditions;
-    if (widget.photographic) return _photographicScene(conditions);
+    final staticMode = _isStaticMode(context);
+    if (!staticMode) _ensureSprites();
+    if (widget.photographic) {
+      return _photographicScene(conditions, staticMode: staticMode);
+    }
     final phase = conditions.phase;
     final tint = switch (phase) {
       SkyPhase.sunrise => const Color(0xFFFFD8B4),
@@ -238,52 +259,67 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
         : grey && !conditions.night
         ? const Color(0xFF9AAEBE)
         : daylightSky;
+    final overlayDecoration = BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          skyColor.withValues(
+            alpha: grey
+                ? .62
+                : phase == SkyPhase.day
+                ? .12
+                : .48,
+          ),
+          skyColor.withValues(alpha: .02),
+        ],
+        stops: const [0, .68],
+      ),
+    );
+    final plateAsset = _illustratedAsset(conditions.night);
+    final plateKey = ValueKey(
+      conditions.night ? 'atmosphere-night' : 'atmosphere-day',
+    );
     return ExcludeSemantics(
       child: IgnorePointer(
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // The tint is the image's own paint colour filter: the same
-            // modulate as a ColorFiltered, without an offscreen layer.
-            TweenAnimationBuilder<Color?>(
-              tween: ColorTween(end: tint),
-              duration: MediaQuery.disableAnimationsOf(context)
-                  ? Duration.zero
-                  : const Duration(seconds: 5),
-              builder: (context, color, _) => Image.asset(
-                _illustratedAsset(conditions.night),
-                key: ValueKey(
-                  conditions.night ? 'atmosphere-night' : 'atmosphere-day',
-                ),
+            if (staticMode)
+              Image.asset(
+                plateAsset,
+                key: plateKey,
                 fit: BoxFit.cover,
                 alignment: widget.alignment,
+                cacheWidth: _staticCacheWidth(context),
+                filterQuality: FilterQuality.medium,
                 gaplessPlayback: true,
-                color: color ?? tint,
+                color: tint,
                 colorBlendMode: BlendMode.modulate,
-              ),
-            ),
-            AnimatedContainer(
-              duration: MediaQuery.disableAnimationsOf(context)
-                  ? Duration.zero
-                  : const Duration(seconds: 5),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    skyColor.withValues(
-                      alpha: grey
-                          ? .62
-                          : phase == SkyPhase.day
-                          ? .12
-                          : .48,
-                    ),
-                    skyColor.withValues(alpha: .02),
-                  ],
-                  stops: const [0, .68],
+              )
+            else
+              // The tint is the image's own paint colour filter: the same
+              // modulate as a ColorFiltered, without an offscreen layer.
+              TweenAnimationBuilder<Color?>(
+                tween: ColorTween(end: tint),
+                duration: const Duration(seconds: 5),
+                builder: (context, color, _) => Image.asset(
+                  plateAsset,
+                  key: plateKey,
+                  fit: BoxFit.cover,
+                  alignment: widget.alignment,
+                  gaplessPlayback: true,
+                  color: color ?? tint,
+                  colorBlendMode: BlendMode.modulate,
                 ),
               ),
-            ),
+            if (staticMode)
+              DecoratedBox(decoration: overlayDecoration)
+            else
+              AnimatedContainer(
+                duration: const Duration(seconds: 5),
+                decoration: overlayDecoration,
+              ),
             if (conditions.wet ||
                 conditions.kind == SkyWeather.overcast ||
                 conditions.kind == SkyWeather.snow)
@@ -301,7 +337,8 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
               conditions: conditions,
               scene: widget.scene,
               landscapeAlignment: widget.alignment,
-              sprites: _sprites,
+              sprites: staticMode ? null : _sprites,
+              staticOnly: staticMode,
             ),
           ],
         ),
@@ -321,14 +358,13 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
         : 'assets/images/login_eco_city.webp';
   }
 
-  Widget _photographicScene(AtmosphereConditions conditions) {
-    final compact = MediaQuery.sizeOf(context).shortestSide < 600;
-    _resolveCloud(compact);
-    _resolveDucks(compact);
+  Widget _photographicScene(
+    AtmosphereConditions conditions, {
+    required bool staticMode,
+  }) {
     final asset = conditions.night
         ? AuthLandscapeGeometry.nightFor(widget.scene)
         : AuthLandscapeGeometry.dayFor(widget.scene);
-    _resolvePhoto(asset);
     final tint = switch (conditions.phase) {
       SkyPhase.sunrise => const Color(0xFFFFCFAD),
       SkyPhase.day => Colors.white,
@@ -350,6 +386,74 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
           ? .48
           : 0,
     )!;
+    if (staticMode) {
+      // Crisp, zero-lag photographic presentation for mobile and constrained
+      // devices: no sprite baking, no cloud/duck texture decode, no canopy
+      // blur cutout, no ticker, and exact physical-width decode for sharp UI.
+      final glazeTop = switch (conditions.phase) {
+        SkyPhase.sunrise => const Color(0x28FFB98A),
+        SkyPhase.day => const Color(0x1493D8FF),
+        SkyPhase.afternoon => const Color(0x22FFD599),
+        SkyPhase.sunset => const Color(0x2CD67E8A),
+        SkyPhase.night => const Color(0x260A1931),
+      };
+      return ExcludeSemantics(
+        child: IgnorePointer(
+          child: ClipRect(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                RepaintBoundary(
+                  child: Image.asset(
+                    asset,
+                    key: ValueKey(
+                      conditions.night ? 'atmosphere-night' : 'atmosphere-day',
+                    ),
+                    fit: BoxFit.cover,
+                    alignment: widget.alignment,
+                    cacheWidth: _staticCacheWidth(context),
+                    filterQuality: FilterQuality.medium,
+                    gaplessPlayback: true,
+                    color: target,
+                    colorBlendMode: BlendMode.modulate,
+                  ),
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        glazeTop,
+                        Colors.transparent,
+                        conditions.night
+                            ? const Color(0x2E061022)
+                            : const Color(0x160C2233),
+                      ],
+                      stops: const [0.0, 0.45, 1.0],
+                    ),
+                  ),
+                ),
+                SkyAmbience(
+                  key: const ValueKey('auth-sky-ambience'),
+                  isDark: conditions.night,
+                  conditions: conditions,
+                  photographic: true,
+                  scene: widget.scene,
+                  landscapeAlignment: widget.alignment,
+                  plateTint: target,
+                  staticOnly: true,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    final compact = MediaQuery.sizeOf(context).shortestSide < 600;
+    _resolveCloud(compact);
+    _resolveDucks(compact);
+    _resolvePhoto(asset);
     // The tint is each image's own colour filter (plate, canopy), never a
     // ColorFiltered over the animated stack: that would be an offscreen
     // layer on every frame, and wrapping or unwrapping it would remount
@@ -359,9 +463,7 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
         child: ClipRect(
           child: TweenAnimationBuilder<Color?>(
             tween: ColorTween(end: target),
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(seconds: 3),
+            duration: const Duration(seconds: 3),
             builder: (context, color, _) => Stack(
               fit: StackFit.expand,
               children: [

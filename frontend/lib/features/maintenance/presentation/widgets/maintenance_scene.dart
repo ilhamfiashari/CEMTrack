@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene/scene_sprites.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene/scene_wind.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene_device_hints_stub.dart'
+    if (dart.library.js_interop) 'package:smart_emission_tracker/features/auth/presentation/widgets/scene_device_hints_web.dart'
+    as device;
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene_frame_budget.dart';
 
 /// A locally rendered maintenance scene. Only its canvas repaints per frame;
@@ -27,6 +30,7 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
   ImageStream? _stream;
   ImageInfo? _technician;
   ui.Image? _shadow;
+  bool _requestedSprites = false;
   late final ImageStreamListener _listener = ImageStreamListener((info, _) {
     if (!mounted) {
       info.dispose();
@@ -42,6 +46,11 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+  }
+
+  void _ensureSprites() {
+    if (_requestedSprites) return;
+    _requestedSprites = true;
     SceneSprites.shared().then(
       (sprites) {
         if (mounted) setState(() => _shadow = sprites.shadow);
@@ -61,10 +70,19 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _frameBudget.setViewport(MediaQuery.sizeOf(context));
+    final size = MediaQuery.sizeOf(context);
+    _frameBudget.setViewport(size);
+    final staticScene =
+        device.preferStaticScene ||
+        _frameBudget.isStill ||
+        MediaQuery.disableAnimationsOf(context);
+    if (!staticScene) _ensureSprites();
     if (_stream == null) {
-      _stream = const AssetImage(
-        'assets/images/maintenance_technician.png',
+      final compact = size.shortestSide > 0 && size.shortestSide < 600;
+      _stream = ResizeImage.resizeIfNeeded(
+        compact ? 960 : null,
+        null,
+        const AssetImage('assets/images/maintenance_technician.png'),
       ).resolve(createLocalImageConfiguration(context));
       _stream!.addListener(_listener);
     }

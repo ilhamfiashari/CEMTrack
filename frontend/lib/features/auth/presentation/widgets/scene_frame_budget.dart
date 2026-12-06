@@ -15,14 +15,17 @@ enum SceneQuality {
   final double particleScale;
 }
 
-/// Decorations yield to the form. Start conservatively on WebKit/low-core
-/// browsers, then lower detail after sustained slow rendering. Never oscillate
-/// between tiers while the user is trying to interact with a page.
+/// Decorations yield to the form. Mobile viewports and constrained/older
+/// devices stay crisp and static ([SceneQuality.still]) with zero animation
+/// loops; capable desktops animate smoothly and degrade quickly to [still]
+/// whenever frame rendering becomes heavy.
 class SceneFrameBudget {
-  SceneFrameBudget({bool? conservative})
-    : _conservative = conservative ?? device.preferLightweightScene;
+  SceneFrameBudget({bool? conservative, bool? preferStatic})
+    : _preferStatic = preferStatic ?? device.preferStaticScene,
+      _conservative = conservative ?? device.preferLightweightScene;
 
   static const compactInterval = Duration(microseconds: 41667);
+  final bool _preferStatic;
   final bool _conservative;
   bool compact = false;
   bool _configured = false;
@@ -43,11 +46,11 @@ class SceneFrameBudget {
   int _slowCosts = 0;
 
   void setViewport(Size size) {
-    compact = size.shortestSide < 600;
-    final initial = _conservative
+    compact = size.shortestSide > 0 && size.shortestSide < 600;
+    final initial = (_preferStatic || compact)
+        ? SceneQuality.still
+        : _conservative
         ? SceneQuality.lite
-        : compact
-        ? SceneQuality.balanced
         : SceneQuality.rich;
     if (!_configured || initial.index > _quality.index) _quality = initial;
     _configured = true;
@@ -79,16 +82,16 @@ class SceneFrameBudget {
   /// Native renderers supply GPU/build timings. Some web engines do not, so
   /// take() also monitors actual animation-frame cadence as a fallback.
   void recordFrameCost(Duration cost) {
-    if (isStill || _lastTick < const Duration(seconds: 2)) return;
+    if (isStill || _lastTick < const Duration(seconds: 1)) return;
     final limit = switch (_quality) {
-      SceneQuality.rich => 25000,
-      SceneQuality.balanced => 40000,
-      SceneQuality.lite => 75000,
+      SceneQuality.rich => 24000,
+      SceneQuality.balanced => 36000,
+      SceneQuality.lite => 60000,
       SceneQuality.still => 0,
     };
     _costSamples++;
     if (cost.inMicroseconds > limit) _slowCosts++;
-    if (_costSamples < 30) return;
+    if (_costSamples < 15) return;
     if (_slowCosts / _costSamples >= .4) {
       _degrade();
     } else {
@@ -102,15 +105,15 @@ class SceneFrameBudget {
     final tickDelta = (elapsed - _lastTick).inMicroseconds;
     _lastTick = elapsed;
     // Ignore initial image decoding, a resumed tab, and isolated long pauses.
-    if (elapsed > const Duration(seconds: 2) &&
+    if (elapsed > const Duration(seconds: 1) &&
         tickDelta > 0 &&
         tickDelta < 1000000) {
       _cadenceTime += tickDelta;
       _cadenceSamples++;
-      final limit = _quality == SceneQuality.lite ? 90000 : 45000;
+      final limit = _quality == SceneQuality.lite ? 75000 : 42000;
       if (tickDelta > limit) _slowCadenceTime += tickDelta;
-      if (_cadenceTime >= 2000000 && _cadenceSamples >= 12) {
-        if (_slowCadenceTime / _cadenceTime >= .45) {
+      if (_cadenceTime >= 1200000 && _cadenceSamples >= 8) {
+        if (_slowCadenceTime / _cadenceTime >= .4) {
           _degrade();
         } else {
           _cadenceTime = 0;
