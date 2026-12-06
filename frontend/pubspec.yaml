@@ -56,7 +56,7 @@ dependencies:
   geolocator: ^14.1.2
   permission_handler: ^12.0.1
   url_launcher: ^6.3.1
-  fl_chart: ^1.3.1
+  fl_chart: ^1.3.2
   firebase_core: ^4.7.0
   firebase_auth: ^6.4.0
   google_sign_in: ^7.2.0
@@ -66,7 +66,7 @@ dependencies:
   flutter_foreground_task: ^9.1.0
   flutter_launcher_icons: ^0.14.4
   web: ^1.1.2
-  flutter_map: ^8.3.2
+  flutter_map: ^8.4.0
   latlong2: ^0.10.1
   # Dibatasi di 1.8.0: 1.8.1+ butuh dbus ^0.8, sedangkan geolocator_linux (dari geolocator) masih di dbus ^0.7.
   wakelock_plus: ">=1.8.0 <1.8.1"
