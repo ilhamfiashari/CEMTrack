@@ -2,3 +2,7 @@
 
 # Archives
 *.zip
+
+# QA reports (Word & PDF) — lokal saja, tidak dilacak di git
+docs/*.docx
+docs/*.pdf

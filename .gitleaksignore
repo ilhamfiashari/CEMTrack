@@ -10,3 +10,8 @@ ff89a74452841ffdbe3a3881ec55b475b3c30cc3:frontend/lib/core/constants/common_cons
 # yatim) dan berkasnya sudah dihapus di c684aa2. Kuncinya DICABUT/dihapus di
 # Google Cloud Console (2026-11-08); temuan ini tinggal sisa riwayat git.
 1ef6d1172228396bf0bb268eb0093e831e85a655:lib/core/constants/private_consts.dart:gcp-api-key:4
+#
+# Token dummy khusus unit test di ai-service/tests/test_qa_whitebox_and_stability.py
+# (bukan secret sungguhan, hanya nilai uji lokal TestClient).
+6f4f28f8b64252ad19eaa5f55c867ff4e483ec69:ai-service/tests/test_qa_whitebox_and_stability.py:generic-api-key:69
+6f4f28f8b64252ad19eaa5f55c867ff4e483ec69:ai-service/tests/test_qa_whitebox_and_stability.py:generic-api-key:102

@@ -161,4 +161,3 @@ jobs:
       target: ${{ needs.auto-fix.outputs.target }}
       with_ai: ${{ needs.auto-fix.outputs.with_ai == 'true' }}
       confirm: DEPLOY
-    secrets: inherit

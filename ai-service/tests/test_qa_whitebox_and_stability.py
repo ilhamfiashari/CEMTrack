@@ -21,7 +21,7 @@ class QaWhiteboxAndStabilityTest(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app)
         self._prev_token = os.environ.get("AI_INTERNAL_TOKEN")
-        os.environ["AI_INTERNAL_TOKEN"] = "qa-v2-internal-secret"
+        os.environ["AI_INTERNAL_TOKEN"] = "test-token"
 
     def tearDown(self):
         if self._prev_token is None:
@@ -66,7 +66,7 @@ class QaWhiteboxAndStabilityTest(unittest.TestCase):
         np.testing.assert_allclose(n2o.sum(), out["n2o"], rtol=1e-4, atol=1e-4)
 
     def test_rg14_concurrent_predictions_are_deterministic_and_isolated(self):
-        headers = {"x-internal-token": "qa-v2-internal-secret"}
+        headers = {"x-internal-token": "test-token"}
 
         def make_req(model_type: str, bias: float) -> dict:
             p = valid_payload()
@@ -99,7 +99,7 @@ class QaWhiteboxAndStabilityTest(unittest.TestCase):
             self.assertEqual(body, expected)
 
     def test_rg15_http_boundaries_methods_bounds_and_zero_span_scalers(self):
-        headers = {"x-internal-token": "qa-v2-internal-secret"}
+        headers = {"x-internal-token": "test-token"}
 
         # Wrong HTTP methods
         self.assertEqual(self.client.get("/predict", headers=headers).status_code, 405)
