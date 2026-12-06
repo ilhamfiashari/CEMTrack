@@ -529,26 +529,41 @@ class AuthSceneTheme extends StatelessWidget {
         final retheme = light && source.conditions.night;
         final dark = !light || retheme;
         final inner = Builder(
-          builder: (context) => DefaultTextStyle.merge(
-            style: TextStyle(
-              shadows: [
-                Shadow(
-                  color: dark
-                      ? const Color(0x8C040B16)
-                      : const Color(0xB3FFFFFF),
-                  blurRadius: 10,
-                ),
-                Shadow(
-                  color: dark
-                      ? const Color(0x66040B16)
-                      : const Color(0x80FFFFFF),
-                  blurRadius: 2,
-                  offset: const Offset(0, 1),
-                ),
-              ],
-            ),
-            child: builder != null ? Builder(builder: builder!) : child!,
-          ),
+          builder: (context) {
+            final shortest = MediaQuery.sizeOf(context).shortestSide;
+            final lightweightShadow =
+                device.preferStaticScene || (shortest > 0 && shortest < 600);
+            return DefaultTextStyle.merge(
+              style: TextStyle(
+                shadows: lightweightShadow
+                    ? [
+                        Shadow(
+                          color: dark
+                              ? const Color(0x88040B16)
+                              : const Color(0xA6FFFFFF),
+                          blurRadius: 3,
+                          offset: const Offset(0, 1),
+                        ),
+                      ]
+                    : [
+                        Shadow(
+                          color: dark
+                              ? const Color(0x8C040B16)
+                              : const Color(0xB3FFFFFF),
+                          blurRadius: 10,
+                        ),
+                        Shadow(
+                          color: dark
+                              ? const Color(0x66040B16)
+                              : const Color(0x80FFFFFF),
+                          blurRadius: 2,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+              ),
+              child: builder != null ? Builder(builder: builder!) : child!,
+            );
+          },
         );
         if (!retheme) return inner;
         return Theme(data: appTheme(isDark: true), child: inner);

@@ -20,9 +20,9 @@ class LandingItemWidget extends StatelessWidget {
     final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
     final greyColor = isDark ? Colors.white60 : Colors.grey;
 
-    // Ilustrasi gambar_$index_light/dark.png sudah memuat wordmark "CEMTrack"
+    // Ilustrasi gambar_$index_light/dark.webp sudah memuat wordmark "CEMTrack"
     // + tagline-nya sendiri, jadi tidak perlu diulang lagi lewat Text di sini.
-    final asset = 'assets/images/gambar_${index}_${isDark ? 'dark' : 'light'}.png';
+    final asset = 'assets/images/gambar_${index}_${isDark ? 'dark' : 'light'}.webp';
 
     final media = MediaQuery.of(context);
     final logicalWidth = media.size.width > 0 ? media.size.width : 400.0;

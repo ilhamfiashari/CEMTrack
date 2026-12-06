@@ -1,14 +1,15 @@
+import 'dart:async';
+
+import 'package:smart_emission_tracker/core/auth/google_auth_bootstrap.dart';
 import 'package:smart_emission_tracker/core/maintenance/maintenance_controller.dart';
-import 'package:firebase_core/firebase_core.dart';
+import 'package:smart_emission_tracker/features/splash/bloc/splash_bloc.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import './core/widgets/copyright_overlay.dart';
 import './imports.dart';
-import 'firebase_options.dart';
 
 /// Titik masuk aplikasi.
 ///
@@ -28,75 +29,32 @@ void main() async {
   ]);
 
   // GetIt cuma mendaftarkan resep (registerLazySingleton/registerFactory),
-  // tidak menjalankan apa pun - murah, jadi aman dipanggil paling awal
-  // supaya sl<DioClient>() sudah siap dipakai authSession.verifyWithServer()
-  // di bawah.
+  // tidak menjalankan apa pun - murah, jadi aman dipanggil paling awal.
   await init();
 
-  // AuthSession WAJIB di-hydrate duluan (dan TERPISAH dari Future.wait di
-  // bawah) supaya authSession.verifyWithServer() - yang butuh token hasil
-  // hydrate() - bisa langsung jalan BERBARENGAN dengan Firebase/GoogleSignIn,
-  // bukan menunggu keduanya selesai dulu baru mulai. hydrate() sendiri cuma
-  // satu pembacaan secure storage, jadi tambahan waktunya kecil.
   final authSession = AuthSession();
-  await authSession.hydrate();
   sl.registerSingleton<AuthSession>(authSession);
 
-  // Status maintenance dibaca SEBELUM runApp() supaya frame pertama pun sudah
-  // dijaga (pengguna biasa tidak sempat melihat login/beranda saat server
-  // sedang maintenance). Didaftarkan dulu agar 503 dari verifyWithServer()
-  // di bawah juga tertangkap.
   final maintenance = MaintenanceController();
   sl.registerSingleton<MaintenanceController>(maintenance);
-  final maintenanceFuture =
-      maintenance.refresh().timeout(const Duration(seconds: 3), onTimeout: () {});
 
-  // Role dari perangkat cuma dugaan awal - konfirmasikan ke server supaya
-  // role hasil sunting localStorage (di web) tidak bisa dipakai membuka
-  // kerangka halaman admin. Timeout dibuat singkat (bukan 5 detik seperti
-  // sebelumnya) supaya jaringan lambat/offline tidak menahan splash lama;
-  // server tetap menolak sendiri tiap request yang tidak berhak.
-  final verifyFuture = authSession
-      .verifyWithServer()
-      .timeout(const Duration(seconds: 2), onTimeout: () {});
-
-  // Langkah-langkah di bawah ini saling independen (tidak ada yang butuh
-  // hasil yang lain) - dijalankan SEKALIGUS, bukan berurutan, supaya total
-  // waktu tunggu = yang paling lambat di antaranya, bukan jumlah semuanya.
-  // Ini penyebab utama splash yang lama sebelumnya.
-  final firebaseFuture =
-      Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  // Di web, google_sign_in_web butuh `clientId` (bukan `serverClientId`,
-  // yang memang tidak didukung di web) - nilainya sama dengan Web OAuth
-  // Client ID (client_type 3) yang juga dipakai sebagai serverClientId
-  // di Android/iOS.
-  final googleSignInFuture = GoogleSignIn.instance.initialize(
-    clientId: kIsWeb ? CommonConstants.googleServerClientId : null,
-    serverClientId: kIsWeb ? null : CommonConstants.googleServerClientId,
-  );
-  // 'en_US' juga diinisialisasi eksplisit (bukan cuma andalkan default
-  // bawaan intl) supaya DateFormat locale-aware (mis. nama hari/bulan di
-  // Detail Perjalanan Riwayat) tidak melempar LocaleDataException saat
-  // LocaleCubit di-set ke Bahasa Inggris.
-  final dateIdFuture = initializeDateFormatting('id_ID', null);
-  final dateEnFuture = initializeDateFormatting('en_US', null);
-  // Resolve preferensi mode tampilan & bahasa dari secure storage SEBELUM
-  // runApp(), supaya build pertama seluruh widget tree (termasuk yang pakai
-  // styleTextBlack()/styleTextGrey() yang tidak reaktif terhadap
-  // Theme.of(context)) langsung dapat warna/bahasa yang benar - lihat
-  // komentar di ThemeCubit/LocaleCubit untuk kenapa ini penting.
+  // Hanya baca data lokal cepat sebelum runApp() dalam satu batch paralel
+  // (tanpa menunggu jaringan HTTP, Firebase, atau GoogleSignIn) supaya layar
+  // pertama & halaman Login muncul seketika.
+  final hydrateFuture = authSession.hydrate();
+  final initFlagFuture = SplashBloc.preloadInitFlag();
   final themeModeFuture = ThemeCubit.loadInitial();
   final localeFuture = LocaleCubit.loadInitial();
+  final dateIdFuture = initializeDateFormatting('id_ID', null);
+  final dateEnFuture = initializeDateFormatting('en_US', null);
 
   await Future.wait([
-    firebaseFuture,
-    googleSignInFuture,
-    dateIdFuture,
-    dateEnFuture,
+    hydrateFuture,
+    initFlagFuture,
     themeModeFuture,
     localeFuture,
-    verifyFuture,
-    maintenanceFuture,
+    dateIdFuture,
+    dateEnFuture,
   ]);
 
   sl.registerSingleton<ThemeCubit>(ThemeCubit(await themeModeFuture));
@@ -118,6 +76,26 @@ void main() async {
       },
     });
   }
+
+  // Mulai pengecekan jaringan & SDK berat di latar belakang agar tidak
+  // menahan frame pertama. GoRouter sudah berlangganan AuthSession dan
+  // MaintenanceController (lihat routes.dart), sehingga bila server sedang
+  // maintenance atau sesi tidak valid, rute langsung dialihkan otomatis.
+  unawaited(
+    maintenance
+        .refresh()
+        .timeout(const Duration(seconds: 3), onTimeout: () {})
+        .catchError((Object _) {}),
+  );
+  if (authSession.isLoggedIn) {
+    unawaited(
+      authSession
+          .verifyWithServer()
+          .timeout(const Duration(seconds: 2), onTimeout: () {})
+          .catchError((Object _) {}),
+    );
+  }
+  GoogleAuthBootstrap.warmUp();
 
   runApp(const MyApp());
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:smart_emission_tracker/core/auth/google_auth_bootstrap.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 import '../login/google_signin_button_stub.dart'
@@ -80,6 +81,7 @@ class _RecoveryCodesDialogState extends State<RecoveryCodesDialog> {
         if (kIsWeb) {
           googleToken = _googleToken;
         } else {
+          await GoogleAuthBootstrap.ensureInitialized();
           googleToken = (await GoogleSignIn.instance.authenticate())
               .authentication
               .idToken;

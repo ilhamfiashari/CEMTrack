@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:smart_emission_tracker/core/auth/google_auth_bootstrap.dart';
 import 'package:smart_emission_tracker/features/auth/data/models/user_model.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
@@ -98,6 +99,7 @@ class _TotpEnrollmentDialogState extends State<_TotpEnrollmentDialog> {
       }
       return {'oauth_id_token': _webIdToken};
     }
+    await GoogleAuthBootstrap.ensureInitialized();
     final account = await GoogleSignIn.instance.authenticate();
     final idToken = account.authentication.idToken;
     if (idToken == null || idToken.isEmpty) {

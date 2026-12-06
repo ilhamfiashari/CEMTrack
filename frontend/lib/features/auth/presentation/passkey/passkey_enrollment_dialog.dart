@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:smart_emission_tracker/core/auth/google_auth_bootstrap.dart';
 import 'package:smart_emission_tracker/core/security/passkey_platform.dart';
 import 'package:smart_emission_tracker/features/auth/data/models/user_model.dart';
 import 'package:smart_emission_tracker/imports.dart';
@@ -211,6 +212,7 @@ class PasskeyEnrollmentDialog {
       }
       return {'oauth_id_token': webIdToken};
     }
+    await GoogleAuthBootstrap.ensureInitialized();
     final account = await GoogleSignIn.instance.authenticate();
     final idToken = account.authentication.idToken;
     if (idToken == null || idToken.isEmpty) {

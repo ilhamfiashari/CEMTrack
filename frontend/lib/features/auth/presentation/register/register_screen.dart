@@ -6,6 +6,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
+import '../../../../core/auth/google_auth_bootstrap.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
@@ -39,13 +40,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void initState() {
     super.initState();
     if (kIsWeb) {
-      _googleAuthSub = GoogleSignIn.instance.authenticationEvents.listen((
-        event,
-      ) {
-        if (event is GoogleSignInAuthenticationEventSignIn) {
-          _completeGoogleSignIn(event.user);
-        }
-      }, onError: (Object error) => _showGoogleError(error));
+      unawaited(
+        GoogleAuthBootstrap.ensureInitialized().then((_) {
+          if (!mounted) return;
+          _googleAuthSub = GoogleSignIn.instance.authenticationEvents.listen((
+            event,
+          ) {
+            if (event is GoogleSignInAuthenticationEventSignIn) {
+              _completeGoogleSignIn(event.user);
+            }
+          }, onError: (Object error) => _showGoogleError(error));
+        }).catchError((Object _) {}),
+      );
     }
   }
 
@@ -257,6 +263,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _handleGoogleSignIn() async {
     try {
+      await GoogleAuthBootstrap.ensureInitialized();
       final account = await GoogleSignIn.instance.authenticate();
       await _completeGoogleSignIn(account);
     } on GoogleSignInException catch (error) {

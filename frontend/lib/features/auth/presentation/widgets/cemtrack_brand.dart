@@ -132,7 +132,10 @@ class CemTrackLogoMark extends StatelessWidget {
         'assets/images/new_logo_safe.png',
         key: const ValueKey('cemtrack-logo-image'),
         fit: BoxFit.contain,
-        filterQuality: FilterQuality.high,
+        cacheWidth: (size * MediaQuery.devicePixelRatioOf(context))
+            .round()
+            .clamp(128, 320),
+        filterQuality: FilterQuality.medium,
       ),
     );
   }

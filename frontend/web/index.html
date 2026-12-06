@@ -34,8 +34,81 @@
 
   <title>CEMTrack (Carbon Emission Tracking Application)</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #f4f8f6;
+    }
+    @media (prefers-color-scheme: dark) {
+      html, body { background: #0b1628; }
+    }
+    #cemtrack-boot-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: #f4f8f6;
+      color: #0f2942;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: opacity .22s ease-out;
+    }
+    @media (prefers-color-scheme: dark) {
+      #cemtrack-boot-splash { background: #0b1628; color: #edf4ff; }
+    }
+    #cemtrack-boot-splash.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .cemtrack-boot-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      object-fit: contain;
+    }
+    .cemtrack-boot-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -.4px;
+    }
+    .cemtrack-boot-title span { color: #24a51f; }
+    .cemtrack-boot-bar {
+      width: 112px;
+      height: 3px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(22, 138, 155, .18);
+    }
+    .cemtrack-boot-bar::after {
+      content: "";
+      display: block;
+      width: 44%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #24a51f, #168a9b);
+      animation: cemtrackSlide 1.05s ease-in-out infinite;
+    }
+    @keyframes cemtrackSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cemtrack-boot-bar::after { animation: none; width: 65%; }
+    }
+  </style>
 </head>
 <body>
+  <div id="cemtrack-boot-splash" aria-hidden="true">
+    <img class="cemtrack-boot-logo" src="icons/Icon-192.png" alt="">
+    <div class="cemtrack-boot-title"><span>CEM</span>Track</div>
+    <div class="cemtrack-boot-bar"></div>
+  </div>
   <!--
     Seluruh UI CEMTrack digambar di <canvas> oleh Flutter (renderer
     CanvasKit) - artinya TIDAK ADA teks nyata di DOM untuk dibaca crawler
@@ -139,7 +212,19 @@
       window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
     };
   </script>
-  <script src="passkey.js"></script>
+  <script>
+    (function () {
+      function hideBootSplash() {
+        var el = document.getElementById('cemtrack-boot-splash');
+        if (!el || el.classList.contains('is-hidden')) return;
+        el.classList.add('is-hidden');
+        window.setTimeout(function () { if (el.parentNode) el.remove(); }, 260);
+      }
+      window.addEventListener('flutter-first-frame', hideBootSplash, { once: true });
+      window.setTimeout(hideBootSplash, 12000);
+    })();
+  </script>
+  <script src="passkey.js" defer></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

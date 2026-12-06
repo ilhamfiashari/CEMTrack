@@ -13,6 +13,7 @@ import '../widgets/auth_language_button.dart';
 import '../widgets/cemtrack_brand.dart';
 import '../widgets/maintenance_login_notice.dart';
 import '../widgets/auth_sky_backdrop.dart';
+import '../../../../core/auth/google_auth_bootstrap.dart';
 import '../../../../core/security/google_redirect.dart';
 import 'google_signin_button_stub.dart'
     if (dart.library.js_interop) 'google_signin_button_web.dart';
@@ -55,23 +56,28 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (kIsWeb) {
       _consumeGoogleRedirect();
-      _googleAuthSub = GoogleSignIn.instance.authenticationEvents.listen(
-        (event) {
-          if (event is GoogleSignInAuthenticationEventSignIn) {
-            _completeGoogleSignIn(event.user);
-          }
-        },
-        onError: (Object e) {
-          if (mounted) {
-            CommonUtils.showSnackbar(
-              context: context,
-              content: AppLocalizations.of(
-                context,
-              )!.authGoogleSignInFailed(e.toString()),
-              bgColor: Colors.red,
-            );
-          }
-        },
+      unawaited(
+        GoogleAuthBootstrap.ensureInitialized().then((_) {
+          if (!mounted) return;
+          _googleAuthSub = GoogleSignIn.instance.authenticationEvents.listen(
+            (event) {
+              if (event is GoogleSignInAuthenticationEventSignIn) {
+                _completeGoogleSignIn(event.user);
+              }
+            },
+            onError: (Object e) {
+              if (mounted) {
+                CommonUtils.showSnackbar(
+                  context: context,
+                  content: AppLocalizations.of(
+                    context,
+                  )!.authGoogleSignInFailed(e.toString()),
+                  bgColor: Colors.red,
+                );
+              }
+            },
+          );
+        }).catchError((Object _) {}),
       );
     }
   }
@@ -135,6 +141,7 @@ class _LoginScreenState extends State<LoginScreen> {
   /// Di web, alur ini tidak dipakai; tombol Google memakai redirect same-origin.
   Future<void> _handleGoogleSignIn() async {
     try {
+      await GoogleAuthBootstrap.ensureInitialized();
       final GoogleSignIn googleSignIn = GoogleSignIn.instance;
       final GoogleSignInAccount googleUser = await googleSignIn.authenticate();
       await _completeGoogleSignIn(googleUser);

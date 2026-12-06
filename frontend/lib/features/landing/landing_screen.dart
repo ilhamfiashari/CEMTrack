@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:smart_emission_tracker/core/atmosphere/atmosphere_controller.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/living_landscape.dart';
+import 'package:smart_emission_tracker/features/splash/bloc/splash_bloc.dart';
 import 'package:smart_emission_tracker/imports.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
@@ -74,6 +75,7 @@ class _LandingScreenState extends State<LandingScreen> {
   void _startNow() {
     if (_navigating) return;
     _navigating = true;
+    SplashBloc.markOnboardingCompleted();
     // Persist onboarding completion asynchronously so Android Keystore
     // encryption never stalls the button tap before navigating to Login.
     unawaited(
