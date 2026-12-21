@@ -41,9 +41,13 @@ updates:
         versions: [">= 2.17.0"]
       - dependency-name: "freezed"
         versions: [">= 4.0.0"]
-      # bloc_test >=10.0.2 butuh Dart SDK ^3.14.0 (CI memakai Flutter 3.47.8 / Dart 3.13.7).
+      # bloc_test >=10.0.2, bloc >=9.2.3, flutter_bloc >=9.1.4 butuh Dart SDK ^3.14.0 (CI memakai Flutter 3.47.8 / Dart 3.13.7).
       - dependency-name: "bloc_test"
         versions: [">= 10.0.2"]
+      - dependency-name: "bloc"
+        versions: [">= 9.2.3"]
+      - dependency-name: "flutter_bloc"
+        versions: [">= 9.1.4"]
 
   # Bobot model (models/cemtrack_models.npz) diekspor untuk versi runtime tertentu: HANYA patch.
   # Naik minor/mayor harus lewat uji prediksi sungguhan, bukan sekadar tes lulus.
