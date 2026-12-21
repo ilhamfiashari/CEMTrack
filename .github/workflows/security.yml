@@ -111,7 +111,7 @@ jobs:
           persist-credentials: false  # token tidak tersisa di .git/config
       - name: Seed acak untuk run ini
         run: echo "FUZZ_SEED=$RANDOM$RANDOM" >> "$GITHUB_ENV"
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: "8.5"
           extensions: mbstring, intl, gd, zip, pdo_mysql, xml
@@ -296,7 +296,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false  # token tidak tersisa di .git/config
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: "8.5"
           coverage: none
@@ -335,7 +335,7 @@ jobs:
           for p in rows:
               print(f"  {p['name']} {p['version']} -> {p['latest_version']}")
           PY
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version: "3.47.8"
           channel: stable
