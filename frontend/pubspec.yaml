@@ -72,7 +72,7 @@ dependencies:
   # Dibatasi di 1.8.0: 1.8.1+ butuh dbus ^0.8, sedangkan geolocator_linux (dari geolocator) masih di dbus ^0.7.
   wakelock_plus: ">=1.8.0 <1.8.1"
   geocoding: ^5.0.1
-  pdf: ^3.13.0
+  pdf: ^3.14.0
   image: ^4.13.1
   printing: ^5.15.1
   flutter_cache_manager: ^3.5.0
