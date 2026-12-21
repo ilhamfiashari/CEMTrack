@@ -91,7 +91,8 @@ dev_dependencies:
   json_serializable: ^6.15.2
   freezed: ^4.0.1
   mocktail: ^1.0.5
-  bloc_test: ^10.0.1
+  # Dibatasi <10.0.2: 10.0.2+ butuh Dart SDK ^3.14.0, sedangkan CI memakai Flutter 3.47.8 (Dart 3.13.7).
+  bloc_test: ">=10.0.0 <10.0.2"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
