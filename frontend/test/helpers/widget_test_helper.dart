@@ -4,6 +4,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:smart_emission_tracker/core/atmosphere/atmosphere_controller.dart';
 import 'package:smart_emission_tracker/core/error/failures.dart';
 import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/core/settings/notification_prefs_cubit.dart';
@@ -690,3 +691,12 @@ class _StubSecurityRepository implements SecurityRepository {
   ) async =>
       Right(policy);
 }
+
+/// Runs [child] under the sky of a clear noon, without asking the server.
+Widget withStillAtmosphere(Widget child) => AtmosphereScope(
+  controller: AtmosphereController(
+    automaticallyRefresh: false,
+    now: () => DateTime(2026, 12, 21, 12),
+  ),
+  child: child,
+);

@@ -8,7 +8,9 @@ import 'package:smart_emission_tracker/imports.dart';
 /// [GetEcoTipsUseCase]; kalau daftar kosong atau gagal dimuat, jatuh ke satu
 /// tip statis bawaan supaya kartu tidak pernah terlihat kosong/rusak.
 class EcoTipCarousel extends StatefulWidget {
-  const EcoTipCarousel({super.key});
+  const EcoTipCarousel({super.key, this.lines = 4});
+
+  final int lines;
 
   @override
   State<EcoTipCarousel> createState() => _EcoTipCarouselState();
@@ -43,6 +45,7 @@ class _EcoTipCarouselState extends State<EcoTipCarousel> {
 
   @override
   Widget build(BuildContext context) => AppTextCarousel(
+    lines: widget.lines,
     items: [
       for (final tip in _tips.isEmpty ? [_fallback] : _tips)
         (title: null, text: tip.description),

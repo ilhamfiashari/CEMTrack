@@ -173,11 +173,15 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           BlocProvider<HistoryBloc>.value(
             value: _historyBloc,
-            child: UserOverviewWidget(
-              onStartMeasurement: () => _onTabChanged(1),
-              onHistoryTap: () => _onTabChanged(2),
-              onProfileTap: () => _onTabChanged(5),
-              onVehiclesTap: () => _onTabChanged(4),
+            // Pemandangan di beranda beristirahat selama tab lain terbuka.
+            child: TickerMode(
+              enabled: _index == 0,
+              child: UserOverviewWidget(
+                onStartMeasurement: () => _onTabChanged(1),
+                onHistoryTap: () => _onTabChanged(2),
+                onProfileTap: () => _onTabChanged(5),
+                onVehiclesTap: () => _onTabChanged(4),
+              ),
             ),
           ),
           BlocProvider<DashboardBloc>(

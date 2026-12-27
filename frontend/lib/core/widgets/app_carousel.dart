@@ -2,9 +2,12 @@ import '../../imports.dart';
 
 /// A few short texts one at a time, with a counter and arrows.
 class AppTextCarousel extends StatefulWidget {
-  const AppTextCarousel({super.key, required this.items});
+  const AppTextCarousel({super.key, required this.items, this.lines = 4});
 
   final List<({String? title, String text})> items;
+
+  /// Lines kept free for the text; a wide panel needs fewer.
+  final int lines;
 
   @override
   State<AppTextCarousel> createState() => _AppTextCarouselState();
@@ -31,14 +34,14 @@ class _AppTextCarouselState extends State<AppTextCarousel> {
     final p = AppPalette.of(context);
     final items = widget.items;
     final hasTitle = items.any((item) => item.title != null);
-    // Follows the text size of the system, so that four lines always fit.
+    // Follows the text size of the system, so that the lines always fit.
     final line = MediaQuery.textScalerOf(context).scale(14) * 1.5;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          height: line * (hasTitle ? 5 : 4) + 4,
+          height: line * (widget.lines + (hasTitle ? 1 : 0)) + 4,
           child: PageView.builder(
             controller: _controller,
             itemCount: items.length,
@@ -61,7 +64,7 @@ class _AppTextCarouselState extends State<AppTextCarousel> {
                 Flexible(
                   child: Text(
                     items[i].text,
-                    maxLines: 4,
+                    maxLines: widget.lines,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: hasTitle ? p.inkSoft : p.ink,
