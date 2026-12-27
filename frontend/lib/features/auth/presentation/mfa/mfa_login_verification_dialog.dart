@@ -166,7 +166,13 @@ class _MfaLoginVerificationDialogState
       color: AppPalette.of(context).surface,
       child: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+          // Room for the keyboard, so that the button can be reached.
+          padding: EdgeInsets.fromLTRB(
+            20,
+            16,
+            20,
+            32 + MediaQuery.viewInsetsOf(context).bottom,
+          ),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
@@ -230,7 +236,7 @@ class _MfaLoginVerificationDialogState
                 )
               : AuthOtpInput(
                   key: ValueKey('mfa-code-$_codeGeneration'),
-                  firstBoxKey: const ValueKey('mfa-otp-input'),
+                  fieldKey: const ValueKey('mfa-otp-input'),
                   autofocus: true,
                   enabled: !_isVerifying,
                   onChanged: (code) {
