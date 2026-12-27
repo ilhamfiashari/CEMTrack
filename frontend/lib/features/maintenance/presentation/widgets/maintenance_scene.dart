@@ -93,12 +93,13 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
     _syncTicker();
   }
 
+  /// A menu or dialog leaves the scene in view, so it keeps moving behind it;
+  /// a page that covers it turns [TickerMode] off.
   void _syncTicker() {
     final enabled =
         _foreground &&
         !_frameBudget.isStill &&
         !MediaQuery.disableAnimationsOf(context) &&
-        (ModalRoute.isCurrentOf(context) ?? true) &&
         TickerMode.valuesOf(context).enabled;
     final interval = _frameBudget.pace;
     if (_pacer.isActive && (!enabled || _pacer.interval != interval)) {

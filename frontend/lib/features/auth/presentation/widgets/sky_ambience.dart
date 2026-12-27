@@ -287,6 +287,8 @@ class _SkyAmbienceState extends State<SkyAmbience>
     if (mounted) _syncTicker();
   }
 
+  /// A menu, sheet or dialog leaves the scene in view, so it keeps moving
+  /// behind them; a page that covers it turns [TickerMode] off.
   void _syncTicker() {
     final enabled =
         !widget.staticOnly &&
@@ -294,7 +296,6 @@ class _SkyAmbienceState extends State<SkyAmbience>
         _quality != SceneQuality.still &&
         !_typing &&
         !MediaQuery.disableAnimationsOf(context) &&
-        (ModalRoute.isCurrentOf(context) ?? true) &&
         TickerMode.valuesOf(context).enabled;
     if (enabled != _watchingTimings) {
       _watchingTimings = enabled;
