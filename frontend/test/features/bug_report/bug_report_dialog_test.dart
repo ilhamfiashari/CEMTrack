@@ -262,6 +262,7 @@ void main() {
     testWidgets('layar sempit menampilkan daftar lalu detail dengan tombol kembali',
         (tester) async {
       await pumpAndOpen(tester, const Size(390, 900));
+      await tester.ensureVisible(find.text('Tracking Laporan'));
       await tester.tap(find.text('Tracking Laporan'));
       await tester.pumpAndSettle();
 

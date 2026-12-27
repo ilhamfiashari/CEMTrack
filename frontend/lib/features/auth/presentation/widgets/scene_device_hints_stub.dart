@@ -1,12 +1,13 @@
 import 'dart:io' show Platform;
 
-/// Native mobile devices (Android/iOS) render a crisp static photographic
-/// backdrop with zero continuous ticker overhead so route transitions and
-/// form interactions stay instant even on older or low-RAM phones.
-///
 /// Uses `dart:io` [Platform] so desktop widget/golden tests keep exercising
-/// the desktop animation pipeline unless a compact viewport or reduced-motion
-/// flag is requested.
-bool get preferStaticScene => Platform.isAndroid || Platform.isIOS;
+/// the desktop animation pipeline.
+bool get mobileDevice => Platform.isAndroid || Platform.isIOS;
 
-bool get preferLightweightScene => preferStaticScene;
+/// Installed apps move too. Reduced motion is read from MediaQuery, and the
+/// frame budget stops the scene on a phone that cannot keep up.
+bool get preferStaticScene => false;
+
+/// The Android and iOS apps start with sprites only: no GPU programs over the
+/// whole screen, so forms and page changes stay instant.
+bool get preferLightweightScene => mobileDevice;

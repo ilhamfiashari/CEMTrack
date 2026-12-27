@@ -664,6 +664,10 @@ class AdminController extends Controller
         $target->is_active = $request->is_active;
         $target->save();
 
+        if (! $target->is_active) {
+            $target->tokens()->delete();
+        }
+
         $this->activityLogs->record(
             $caller,
             ActivityLog::TYPE_USER_UPDATE,
@@ -998,6 +1002,7 @@ class AdminController extends Controller
         }
 
         $targetUserName = $target->user_name;
+        $target->tokens()->delete();
         $target->delete();
 
         $this->activityLogs->record(

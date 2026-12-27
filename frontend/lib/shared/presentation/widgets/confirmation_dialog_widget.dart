@@ -1,80 +1,45 @@
 import 'package:smart_emission_tracker/imports.dart';
 
+/// Meminta kepastian sebelum tindakan yang tidak bisa dibatalkan begitu saja.
 class ConfirmationDialogWidget extends StatelessWidget {
-  final String content;
-  final Function() onConfirm;
-
   const ConfirmationDialogWidget({
     super.key,
     required this.content,
     required this.onConfirm,
+    this.title,
+    this.confirmLabel,
+    this.danger = false,
   });
+
+  final String content;
+  final VoidCallback onConfirm;
+  final String? title;
+  final String? confirmLabel;
+
+  /// Untuk menghapus.
+  final bool danger;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = ThemeCubit.isDarkActive;
-    final textColor = isDark ? Colors.white : const Color(0xFF1A1A24);
-
-    return Dialog(
-      backgroundColor: isDark ? const Color(0xFF14162A) : Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadiusGeometry.circular(16),
-      ),
-      child: ConstrainedBox(
-        // Tanpa batas ini, WidgetElevatedButton di bawah (default
-        // width: double.infinity) melebar mengikuti constraint LONGGAR
-        // bawaan Dialog (insetPadding default cuma 40px tiap sisi), jadi
-        // popup konfirmasi ini bisa selebar hampir seluruh layar desktop -
-        // dibatasi ke lebar modal yang wajar di sini.
-        constraints: const BoxConstraints(maxWidth: 420),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: colorDanger.withAlpha(25),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.info_outline,
-                  color: colorDanger,
-                  size: 48,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Perhatian!',
-                style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                    color: textColor),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                content,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: textColor),
-              ),
-              const SizedBox(height: 32),
-              WidgetElevatedButton(
-                label: 'Ya',
-                labelStyle: styleTextWhite(),
-                onPressed: () {
-                  onConfirm();
-                },
-              ),
-              TextButton(
-                onPressed: () {
-                  context.pop();
-                },
-                child: const Text('Batal'),
-              )
-            ],
-          ),
+    final l10n = AppLocalizations.of(context)!;
+    final p = AppPalette.of(context);
+    return AppDialog(
+      title: title ?? l10n.confirmTitle,
+      maxWidth: 420,
+      actions: [
+        OutlinedButton(
+          onPressed: () => context.pop(),
+          child: Text(l10n.profileCancelButton),
         ),
+        FilledButton(
+          style: danger ? appDangerButtonStyle(p) : null,
+          onPressed: onConfirm,
+          child: Text(confirmLabel ?? l10n.confirmYes),
+        ),
+      ],
+      child: Text(
+        content,
+        style: TextStyle(color: p.inkSoft, fontSize: 14, height: 1.5),
       ),
     );
   }

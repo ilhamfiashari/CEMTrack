@@ -1,72 +1,180 @@
 import '../imports.dart';
 
 /// Font bawaan aplikasi (dibundel di assets/google_fonts, lihat pubspec.yaml).
-const kAppFontFamily = 'Inter';
+const kAppFontFamily = 'Plus Jakarta Sans';
 
-/// Membangun tema aplikasi bersama.
-///
-/// Cakupan saat ini: chrome inti Material (Scaffold, AppBar, BottomNavigationBar,
-/// Card, Dialog, teks default, tombol, TextField, SnackBar). Layar yang
-/// memakai warna hardcoded sendiri (mis. DashboardColors, UserColors di
-/// modul admin) belum ikut berubah lewat tema ini - itu di luar cakupan
-/// perubahan ini dan perlu disesuaikan per-layar secara terpisah.
+/// Tema aplikasi: warna dari [AppPalette], permukaan datar dengan garis 1px,
+/// satu warna aksen, tanpa gradien.
 ThemeData appTheme({required bool isDark}) {
-  final colorScheme = ColorScheme.fromSeed(
-    seedColor: kPrimaryColor,
-    brightness: isDark ? Brightness.dark : Brightness.light,
+  final p = isDark ? AppPalette.dark : AppPalette.light;
+  final brightness = isDark ? Brightness.dark : Brightness.light;
+  final colorScheme =
+      ColorScheme.fromSeed(
+        seedColor: kPrimaryColor,
+        brightness: brightness,
+      ).copyWith(
+        primary: p.accent,
+        onPrimary: isDark ? p.ground : Colors.white,
+        primaryContainer: p.accentTint,
+        onPrimaryContainer: p.ink,
+        secondary: p.info,
+        secondaryContainer: p.sunken,
+        onSecondaryContainer: p.ink,
+        tertiary: p.warning,
+        error: p.danger,
+        surface: p.surface,
+        onSurface: p.ink,
+        onSurfaceVariant: p.inkSoft,
+        surfaceContainerLowest: p.surface,
+        surfaceContainerLow: p.surface,
+        surfaceContainer: p.surface,
+        surfaceContainerHigh: p.surface,
+        surfaceContainerHighest: p.sunken,
+        surfaceTint: Colors.transparent,
+        outline: p.lineStrong,
+        outlineVariant: p.line,
+      );
+  final control = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(AppPalette.controlRadius),
   );
-
-  final scaffoldBg = isDark ? colorBlackSolid : kScaffoldColor;
-  final surfaceColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
-  final onSurface = isDark ? Colors.white : const Color(0xFF1E232C);
-
+  final panel = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(AppPalette.panelRadius),
+    side: BorderSide(color: p.line),
+  );
+  const label = TextStyle(
+    fontFamily: kAppFontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+  );
   return ThemeData(
     useMaterial3: true,
     fontFamily: kAppFontFamily,
-    brightness: isDark ? Brightness.dark : Brightness.light,
+    // The typeface is spaced for text sizes as it is.
+    typography: Typography.material2021(
+      platform: defaultTargetPlatform,
+      englishLike: Typography.englishLike2021.apply(letterSpacingFactor: 0),
+    ),
+    brightness: brightness,
     colorScheme: colorScheme,
     primarySwatch: getPrimarySwatch(),
-    scaffoldBackgroundColor: scaffoldBg,
-    canvasColor: scaffoldBg,
-    cardColor: surfaceColor,
-    dividerColor: isDark ? Colors.white24 : Colors.grey.shade200,
+    scaffoldBackgroundColor: p.ground,
+    canvasColor: p.surface,
+    cardColor: p.surface,
+    dividerColor: p.line,
+    dividerTheme: DividerThemeData(color: p.line, thickness: 1, space: 1),
+    splashFactory: InkSparkle.splashFactory,
     appBarTheme: AppBarTheme(
-      backgroundColor: surfaceColor,
-      foregroundColor: onSurface,
+      backgroundColor: p.surface,
+      foregroundColor: p.ink,
       elevation: 0,
+      scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
-    ),
-    bottomNavigationBarTheme: BottomNavigationBarThemeData(
-      backgroundColor: surfaceColor,
-      selectedItemColor: kPrimaryColor,
-      unselectedItemColor: isDark ? Colors.grey.shade500 : Colors.grey,
+      shape: Border(bottom: BorderSide(color: p.line)),
+      titleTextStyle: TextStyle(
+        fontFamily: kAppFontFamily,
+        fontSize: 17,
+        fontWeight: FontWeight.w700,
+        color: p.ink,
+      ),
     ),
     cardTheme: CardThemeData(
-      color: surfaceColor,
+      color: p.surface,
       surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: panel,
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: surfaceColor,
+      backgroundColor: p.surface,
       surfaceTintColor: Colors.transparent,
+      shape: panel,
+      titleTextStyle: TextStyle(
+        fontFamily: kAppFontFamily,
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        color: p.ink,
+      ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: surfaceColor,
+      backgroundColor: p.surface,
       surfaceTintColor: Colors.transparent,
+      dragHandleColor: p.lineStrong,
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: p.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 6,
+      shadowColor: Colors.black38,
+      shape: panel,
+    ),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(
+        color: isDark ? p.lineStrong : p.ink,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      textStyle: const TextStyle(
+        fontFamily: kAppFontFamily,
+        fontSize: 12,
+        color: Colors.white,
+      ),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: isDark ? const Color(0xFF2C2C2C) : null,
-      contentTextStyle: TextStyle(color: isDark ? Colors.white : null),
+      behavior: SnackBarBehavior.floating,
+      insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      shape: control,
+      backgroundColor: isDark ? p.sunken : p.ink,
+      contentTextStyle: const TextStyle(
+        fontFamily: kAppFontFamily,
+        color: Colors.white,
+      ),
     ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: p.button,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        shape: control,
+        textStyle: label,
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: p.button,
+        foregroundColor: Colors.white,
+        shape: control,
+        textStyle: label,
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: p.ink,
+        side: BorderSide(color: p.lineStrong),
+        shape: control,
+        textStyle: label,
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: p.accent,
+        shape: control,
+        textStyle: label,
+      ),
+    ),
+    // Only the default border: `enabledBorder` and the like set here would
+    // draw a box inside every field that asks for `InputBorder.none`. The
+    // colours come from the outline, primary and error of the scheme.
     inputDecorationTheme: InputDecorationTheme(
-      filled: isDark,
-      fillColor: isDark ? const Color(0xFF1E1E1E) : null,
+      hintStyle: TextStyle(color: p.inkFaint),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppPalette.controlRadius),
+      ),
     ),
     textTheme:
         (isDark ? Typography.whiteMountainView : Typography.blackMountainView)
             .apply(
-      fontFamily: kAppFontFamily,
-      bodyColor: onSurface,
-      displayColor: onSurface,
-    ),
+              fontFamily: kAppFontFamily,
+              bodyColor: p.ink,
+              displayColor: p.ink,
+            ),
   );
 }

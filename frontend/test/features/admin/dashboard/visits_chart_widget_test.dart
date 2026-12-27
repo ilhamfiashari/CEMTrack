@@ -93,10 +93,10 @@ void main() {
 
     await _pump(tester);
 
-    expect(find.text('Grafik Jumlah Kunjungan User'), findsOneWidget);
+    expect(find.text('Kunjungan Pengguna'), findsOneWidget);
     expect(fake.calls.single?['period'], 'weekly');
     expect(find.text('Total Kunjungan'), findsOneWidget);
-    expect(find.text('User Unik'), findsOneWidget);
+    expect(find.text('Pengguna Unik'), findsOneWidget);
     expect(find.textContaining('Min, 7'), findsOneWidget);
   });
 
@@ -156,7 +156,7 @@ void main() {
 
     await _pump(tester, locale: const Locale('en'));
 
-    expect(find.text('User Visits Chart'), findsOneWidget);
+    expect(find.text('User Visits'), findsOneWidget);
     expect(find.text('Total Visits'), findsOneWidget);
     expect(find.text('Unique Users'), findsOneWidget);
   });

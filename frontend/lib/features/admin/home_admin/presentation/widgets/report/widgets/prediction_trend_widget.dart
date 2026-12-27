@@ -1,363 +1,254 @@
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
-import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_bloc.dart';
-import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_event.dart';
+
 import '../../../../../../../imports.dart';
 import '../../../../domain/models/ai_report_model.dart';
+import '../report_format.dart';
 
+/// Nilai aktual terakhir dan empat prediksi sesudahnya, untuk satu gas.
+///
+/// Satu gas per grafik: CH₄ dan N₂O terlalu kecil untuk terbaca pada skala
+/// CO₂.
 class PredictionTrendWidget extends StatefulWidget {
+  const PredictionTrendWidget({
+    super.key,
+    required this.data,
+    required this.period,
+    required this.model,
+  });
+
   final AiReportModel data;
-  const PredictionTrendWidget({super.key, required this.data});
+  final String period;
+  final String model;
 
   @override
   State<PredictionTrendWidget> createState() => _PredictionTrendWidgetState();
 }
 
 class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
+  String _gas = 'co2';
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = ThemeCubit.isDarkActive;
-    final cardColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
-    final cardBorder = isDark ? Colors.white12 : const Color(0xFFE2E8F0);
-    final textPrimary = isDark ? Colors.white : const Color(0xFF1E2661);
-    final textSecondary =
-        isDark ? Colors.grey.shade400 : const Color(0xFF94A3B8);
-    final chipBg = isDark ? Colors.white10 : const Color(0xFFF1F5F9);
-    final gridLine = isDark ? Colors.white12 : const Color(0xFFF1F5F9);
-    final legendLabel = isDark ? Colors.grey.shade400 : const Color(0xFF5A607F);
+    final p = AppPalette.of(context);
+    final data = widget.data;
+    final (actual, forecast, color) = switch (_gas) {
+      'ch4' => (data.actualCh4Daily, data.ch4Daily, p.ch4),
+      'n2o' => (data.actualN2oDaily, data.n2oDaily, p.n2o),
+      _ => (data.actualCo2Daily, data.co2Daily, p.co2),
+    };
+    // Titik terakhir data aktual adalah periode berjalan (x = 0).
+    final start = actual.isEmpty ? 0 : 1 - actual.length;
+    final actualSpots = [
+      for (final (i, value) in actual.indexed)
+        FlSpot((start + i).toDouble(), value),
+    ];
+    final forecastSpots = [
+      ?actualSpots.lastOrNull,
+      for (final (i, value) in forecast.indexed) FlSpot(i + 1, value),
+    ];
+    final values = [...actual, ...forecast];
+    final max = values.isEmpty ? 0.0 : values.reduce(math.max);
+    final interval = _niceInterval(max);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isDesktop = constraints.maxWidth >= 1024;
-
-        return Container(
-          width: double.infinity,
-          padding: EdgeInsets.all(isDesktop ? 28 : 20),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: cardBorder),
+    LineChartBarData line(List<FlSpot> spots, {required bool dashed}) =>
+        LineChartBarData(
+          spots: spots,
+          color: color,
+          barWidth: 2,
+          dashArray: dashed ? [5, 4] : null,
+          dotData: FlDotData(
+            getDotPainter: (spot, _, _, _) => FlDotCirclePainter(
+              radius: 4,
+              // Prediksi berupa lingkaran kosong, aktual lingkaran penuh.
+              color: spot.x > 0 ? p.surface : color,
+              strokeWidth: 2,
+              strokeColor: color,
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        );
+    final axisStyle = TextStyle(
+      color: p.inkFaint,
+      fontSize: 12,
+      fontFeatures: AppPalette.figures,
+    );
+    const hidden = AxisTitles(sideTitles: SideTitles(showTitles: false));
+
+    return AppPanel(
+      title: l10n.adminTrendChartTitle(switch (widget.period) {
+        'weekly' => l10n.adminNext4Days,
+        'yearly' => l10n.adminNext4Years,
+        _ => l10n.adminNext4Months,
+      }),
+      trailing: AppSegmented<String>(
+        options: const {'co2': 'CO₂', 'ch4': 'CH₄', 'n2o': 'N₂O'},
+        selected: _gas,
+        onChanged: (gas) => setState(() => _gas = gas),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 20,
+            runSpacing: 6,
             children: [
-              Row(
-                children: [
-                  Text(
-                    l10n.adminTrendChartTitle(_getPeriodTitle(l10n,
-                        context.read<HomeAdminBloc>().state.selectedPeriod)),
-                    style: TextStyle(
-                      color: textPrimary,
-                      fontSize: isDesktop ? 18 : 14,
-                      fontWeight: FontWeight.bold,
+              _Mark(color: color, filled: true, label: l10n.adminActualLegend),
+              _Mark(
+                color: color,
+                filled: false,
+                label: l10n.adminPredictedModelLegend(widget.model),
+              ),
+              Text('kg', style: TextStyle(color: p.inkFaint, fontSize: 13)),
+            ],
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 240,
+            child: LineChart(
+              LineChartData(
+                minX: math.min(0, start).toDouble() - .2,
+                maxX: math.max(1, forecast.length) + .2,
+                minY: 0,
+                maxY: interval * math.max(1, (max / interval).ceil()),
+                borderData: FlBorderData(show: false),
+                gridData: FlGridData(
+                  drawVerticalLine: false,
+                  horizontalInterval: interval,
+                  getDrawingHorizontalLine: (_) =>
+                      FlLine(color: p.line, strokeWidth: 1),
+                ),
+                titlesData: FlTitlesData(
+                  topTitles: hidden,
+                  rightTitles: hidden,
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      reservedSize: 48,
+                      interval: interval,
+                      getTitlesWidget: (value, _) =>
+                          Text(_axisLabel(value, interval), style: axisStyle),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Icon(Icons.info_outline,
-                      size: isDesktop ? 19 : 16, color: textSecondary),
-                ],
-              ),
-              SizedBox(height: isDesktop ? 20 : 16),
-              // Model Selector Toggle
-              SizedBox(
-                width: isDesktop ? 420 : double.infinity,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: chipBg,
-                    borderRadius: BorderRadius.circular(12),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      reservedSize: 30,
+                      interval: 1,
+                      getTitlesWidget: (value, _) =>
+                          value != value.roundToDouble()
+                          ? const SizedBox.shrink()
+                          : Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                _dateLabel(value.toInt()),
+                                style: axisStyle,
+                              ),
+                            ),
+                    ),
                   ),
-                  child: Row(
-                    children: [
-                      _buildModelTab("LSTM", textSecondary, isDesktop),
-                      _buildModelTab("N-BEATS", textSecondary, isDesktop),
+                ),
+                lineTouchData: LineTouchData(
+                  touchTooltipData: LineTouchTooltipData(
+                    fitInsideHorizontally: true,
+                    fitInsideVertically: true,
+                    getTooltipColor: (_) => AppPalette.light.ink,
+                    getTooltipItems: (spots) => [
+                      for (final (i, spot) in spots.indexed)
+                        // Titik sambungan ada di kedua garis; sebut sekali.
+                        i > 0
+                            ? null
+                            : LineTooltipItem(
+                                '${_dateLabel(spot.x.toInt())}\n${formatKg(spot.y)} kg',
+                                const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 12,
+                                ),
+                              ),
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              _buildLegends(l10n, legendLabel, isDesktop),
-              const SizedBox(height: 24),
-              Stack(
-                children: [
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    child: Text(
-                      "(Kg)",
-                      style: TextStyle(
-                        color: legendLabel,
-                        fontSize: isDesktop ? 12 : 10,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  Container(
-                    height: isDesktop ? 340 : 220,
-                    padding: const EdgeInsets.only(top: 20),
-                    child: LineChart(
-                      LineChartData(
-                        gridData: FlGridData(
-                          show: true,
-                          drawVerticalLine: false,
-                          getDrawingHorizontalLine: (value) => FlLine(
-                            color: gridLine,
-                            strokeWidth: 1,
-                          ),
-                        ),
-                        titlesData: FlTitlesData(
-                          rightTitles: const AxisTitles(
-                              sideTitles: SideTitles(showTitles: false)),
-                          topTitles: const AxisTitles(
-                              sideTitles: SideTitles(showTitles: false)),
-                          leftTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              reservedSize: 30,
-                              getTitlesWidget: (value, meta) => Text(
-                                value.toInt().toString(),
-                                style: TextStyle(
-                                  color: textSecondary,
-                                  fontSize: isDesktop ? 12 : 10,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ),
-                          bottomTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              reservedSize: 30,
-                              interval: 1,
-                              getTitlesWidget: (value, meta) {
-                                final state =
-                                    context.read<HomeAdminBloc>().state;
-                                final now = DateTime.now();
-                                final int index = value.toInt();
-
-                                String label = "";
-                                if (state.selectedPeriod == 'weekly') {
-                                  if (index < 0 || index > 4) {
-                                    return const SizedBox.shrink();
-                                  }
-                                  int daysOffset = index; // index 0 is today
-                                  final date =
-                                      now.add(Duration(days: daysOffset));
-                                  label = "${date.day}/${date.month}";
-                                } else if (state.selectedPeriod == 'yearly') {
-                                  if (index < 0 || index > 4) {
-                                    return const SizedBox.shrink();
-                                  }
-                                  int yearOffset =
-                                      index; // index 0 is this year
-                                  label = "${now.year + yearOffset}";
-                                } else {
-                                  if (index < 0 || index > 4) {
-                                    return const SizedBox.shrink();
-                                  }
-                                  int monthOffset =
-                                      index; // index 0 is this month
-                                  int m = now.month + monthOffset;
-                                  while (m > 12) {
-                                    m -= 12;
-                                  }
-                                  final monthDate = DateTime(now.year, m);
-                                  label = DateFormat.MMM(
-                                          Localizations.localeOf(context)
-                                              .toString())
-                                      .format(monthDate);
-                                }
-
-                                return Padding(
-                                  padding: const EdgeInsets.only(top: 12),
-                                  child: Text(
-                                    label,
-                                    style: TextStyle(
-                                      color: textPrimary,
-                                      fontSize: isDesktop ? 12 : 10,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ),
-                        borderData: FlBorderData(show: false),
-                        lineBarsData: [
-                          _buildLine(widget.data.actualCo2Daily,
-                              const Color(0xFF10B981),
-                              isDashed: false),
-                          _buildLine(widget.data.actualCh4Daily,
-                              const Color(0xFF3B82F6),
-                              isDashed: false),
-                          _buildLine(widget.data.actualN2oDaily,
-                              const Color(0xFF6366F1),
-                              isDashed: false),
-                          _buildLine(
-                              widget.data.actualCo2Daily.isNotEmpty
-                                  ? [
-                                      widget.data.actualCo2Daily.last,
-                                      ...widget.data.co2Daily
-                                    ]
-                                  : widget.data.co2Daily,
-                              const Color(0xFF10B981),
-                              isDashed: true,
-                              startX: widget.data.actualCo2Daily.isNotEmpty
-                                  ? widget.data.actualCo2Daily.length - 1.0
-                                  : 0.0),
-                          _buildLine(
-                              widget.data.actualCh4Daily.isNotEmpty
-                                  ? [
-                                      widget.data.actualCh4Daily.last,
-                                      ...widget.data.ch4Daily
-                                    ]
-                                  : widget.data.ch4Daily,
-                              const Color(0xFF3B82F6),
-                              isDashed: true,
-                              startX: widget.data.actualCh4Daily.isNotEmpty
-                                  ? widget.data.actualCh4Daily.length - 1.0
-                                  : 0.0),
-                          _buildLine(
-                              widget.data.actualN2oDaily.isNotEmpty
-                                  ? [
-                                      widget.data.actualN2oDaily.last,
-                                      ...widget.data.n2oDaily
-                                    ]
-                                  : widget.data.n2oDaily,
-                              const Color(0xFF6366F1),
-                              isDashed: true,
-                              startX: widget.data.actualN2oDaily.isNotEmpty
-                                  ? widget.data.actualN2oDaily.length - 1.0
-                                  : 0.0),
-                        ],
-                      ),
-                    ),
-                  ),
+                lineBarsData: [
+                  if (forecastSpots.isNotEmpty)
+                    line(forecastSpots, dashed: true),
+                  if (actualSpots.isNotEmpty) line(actualSpots, dashed: false),
                 ],
               ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  LineChartBarData _buildLine(List<double> points, Color color,
-      {required bool isDashed, double startX = 0}) {
-    return LineChartBarData(
-      spots: points
-          .asMap()
-          .entries
-          .map((e) => FlSpot(startX + e.key.toDouble(), e.value))
-          .toList(),
-      isCurved: true,
-      color: color,
-      barWidth: 2,
-      dotData: const FlDotData(show: false),
-      dashArray: isDashed ? [5, 5] : null,
-    );
-  }
-
-  Widget _buildModelTab(String title, Color inactiveColor, bool isDesktop) {
-    final state = context.watch<HomeAdminBloc>().state;
-    bool isSelected = state.selectedModelType == title;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          context
-              .read<HomeAdminBloc>()
-              .add(HomeAdminEvent.fetchAiReport(modelType: title));
-        },
-        child: Container(
-          padding: EdgeInsets.symmetric(vertical: isDesktop ? 12 : 10),
-          decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF4F46E5) : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: isSelected ? Colors.white : inactiveColor,
-              fontWeight: FontWeight.bold,
-              fontSize: isDesktop ? 14 : 13,
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildLegends(
-      AppLocalizations l10n, Color labelColor, bool isDesktop) {
-    final state = context.read<HomeAdminBloc>().state;
-    return Wrap(
-      spacing: 12,
-      runSpacing: 10,
-      children: [
-        _legendItem(l10n.adminActualLegend, const Color(0xFF1E2661), labelColor,
-            isDesktop,
-            isDashed: false),
-        _legendItem(l10n.adminPredictedModelLegend(state.selectedModelType),
-            const Color(0xFF1E2661), labelColor, isDesktop,
-            isDashed: true),
-        _legendItem("CO₂", const Color(0xFF10B981), labelColor, isDesktop,
-            isDashed: false),
-        _legendItem("CH₄", const Color(0xFF3B82F6), labelColor, isDesktop,
-            isDashed: false),
-        _legendItem("N₂O", const Color(0xFF6366F1), labelColor, isDesktop,
-            isDashed: false),
-      ],
-    );
+  String _dateLabel(int offset) {
+    final now = DateTime.now();
+    final locale = Localizations.localeOf(context).toString();
+    return switch (widget.period) {
+      'weekly' => DateFormat(
+        'd MMM',
+        locale,
+      ).format(DateTime(now.year, now.month, now.day + offset)),
+      'yearly' => '${now.year + offset}',
+      _ => DateFormat.MMM(
+        locale,
+      ).format(DateTime(now.year, now.month + offset)),
+    };
   }
 
-  Widget _legendItem(
-      String label, Color color, Color labelColor, bool isDesktop,
-      {required bool isDashed}) {
+  /// Langkah sumbu yang bulat: 1, 2 atau 5 kali pangkat sepuluh.
+  static double _niceInterval(double max) {
+    if (max <= 0) return 1;
+    final raw = max / 4;
+    final magnitude = math
+        .pow(10, (math.log(raw) / math.ln10).floor())
+        .toDouble();
+    final n = raw / magnitude;
+    return magnitude *
+        (n <= 1
+            ? 1
+            : n <= 2
+            ? 2
+            : n <= 5
+            ? 5
+            : 10);
+  }
+
+  static String _axisLabel(double value, double interval) {
+    if (value == 0) return '0';
+    if (interval >= 1) return value.toStringAsFixed(0);
+    final decimals = (-math.log(interval) / math.ln10 - 1e-9).ceil();
+    return value.toStringAsFixed(decimals.clamp(1, 6));
+  }
+}
+
+class _Mark extends StatelessWidget {
+  const _Mark({required this.color, required this.filled, required this.label});
+
+  final Color color;
+  final bool filled;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (isDashed)
-          Row(
-            children: List.generate(
-              2,
-              (index) => Container(
-                width: 6,
-                height: 2,
-                margin: const EdgeInsets.only(right: 2),
-                color: color,
-              ),
-            ),
-          )
-        else
-          Container(
-            width: 14,
-            height: 2,
-            color: color,
-          ),
-        const SizedBox(width: 6),
-        Text(
-          label,
-          style: TextStyle(
-            color: labelColor,
-            fontSize: isDesktop ? 12 : 10,
-            fontWeight: FontWeight.bold,
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(
+            color: filled ? color : null,
+            shape: BoxShape.circle,
+            border: Border.all(color: color, width: 2),
           ),
         ),
+        const SizedBox(width: 7),
+        Text(label, style: TextStyle(color: p.inkSoft, fontSize: 13)),
       ],
     );
-  }
-
-  String _getPeriodTitle(AppLocalizations l10n, String period) {
-    switch (period) {
-      case 'weekly':
-        return l10n.adminNext4Days;
-      case 'yearly':
-        return l10n.adminNext4Years;
-      case 'monthly':
-      default:
-        return l10n.adminNext4Months;
-    }
   }
 }

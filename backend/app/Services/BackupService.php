@@ -49,11 +49,11 @@ class BackupService
 
         $filename = 'cemtrack_backup_'.now()->format('Ymd_His').'_'.Str::random(6).'.zip';
         $backupsDir = storage_path('app/private/backups');
-        File::ensureDirectoryExists($backupsDir);
+        File::ensureDirectoryExists($backupsDir, 0700);
         $zipPath = $backupsDir.'/'.$filename;
 
         $tmpDir = storage_path('app/private/tmp_backup_'.Str::random(12));
-        File::ensureDirectoryExists($tmpDir);
+        File::ensureDirectoryExists($tmpDir, 0700);
 
         try {
             $zip = new ZipArchive();
@@ -108,7 +108,9 @@ class BackupService
                 'includes' => $includes,
                 'type' => $type,
                 'status' => DataBackup::STATUS_FAILED,
-                'failure_reason' => $e->getMessage(),
+                // Tanpa getMessage(): isinya bisa memuat perintah, path, dan
+                // host database. Rinciannya dicatat controller lewat report().
+                'failure_reason' => 'Proses backup gagal ('.class_basename($e).'). Lihat log server.',
                 'created_by' => $user->id,
             ]);
 
@@ -141,7 +143,7 @@ class BackupService
         $this->create([DataBackup::INCLUDE_DATABASE, DataBackup::INCLUDE_UPLOADS], $user, DataBackup::TYPE_AUTO_BEFORE_RESTORE);
 
         $tmpDir = storage_path('app/private/tmp_restore_'.Str::random(12));
-        File::ensureDirectoryExists($tmpDir);
+        File::ensureDirectoryExists($tmpDir, 0700);
 
         try {
             $zip = new ZipArchive();
@@ -286,8 +288,11 @@ class BackupService
             $contents .= "skip-ssl\n";
         }
 
-        file_put_contents($path, $contents);
-        chmod($path, 0600);
+        // Berkas dibuat kosong dan dikunci DULU, baru diisi. Urutan sebaliknya
+        // menyisakan jeda saat password database terbaca user lain (CWE-732).
+        if (! touch($path) || ! chmod($path, 0600) || file_put_contents($path, $contents) === false) {
+            throw new RuntimeException('Gagal menulis berkas kredensial sementara.');
+        }
     }
 
     /**

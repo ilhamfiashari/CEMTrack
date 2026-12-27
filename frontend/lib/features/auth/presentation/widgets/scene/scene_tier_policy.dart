@@ -9,6 +9,19 @@ class SceneTierPolicy {
 
   final SceneQuality quality;
 
+  /// Whether the GPU programs run (water, photographed sky, lit clouds).
+  /// Lite and still use sprites and the photograph alone.
+  bool get shaders => switch (quality) {
+    SceneQuality.rich || SceneQuality.balanced => true,
+    SceneQuality.lite || SceneQuality.still => false,
+  };
+
+  /// Boats on the lake. A still frame keeps one: it costs a single image.
+  int get boats => switch (quality) {
+    SceneQuality.rich || SceneQuality.balanced => 2,
+    SceneQuality.lite || SceneQuality.still => 1,
+  };
+
   /// Canopy mesh resolution; lite and still draw no mesh.
   int get canopyColumns => switch (quality) {
     SceneQuality.rich => 12,

@@ -14,6 +14,8 @@ class TripDetailCubit extends Cubit<TripDetailState> {
 
     final result = await fetchTripDetailUsecase
         .call(FetchTripDetailParam(tripId: tripId, asAdmin: asAdmin));
+    // Layarnya bisa sudah ditutup sebelum jawaban datang.
+    if (isClosed) return;
 
     result.fold(
       (failure) => emit(state.copyWith(

@@ -105,7 +105,7 @@ Kolom **Batas** adalah `throttle` khusus route itu (per IP untuk publik, per pen
 
 | Method | Endpoint | Deskripsi | Batas |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/forgot-password` | Meminta OTP reset password via email | 10/jam |
+| `POST` | `/api/forgot-password` | Meminta OTP reset password via email. Jawabannya sama untuk email yang tidak terdaftar | 10/jam |
 | `POST` | `/api/google/redirect` | Callback Google Identity Services (mode redirect untuk browser HP); mengalihkan ke `/login?google_redirect_code=...` | 10/mnt |
 | `POST` | `/api/login` | Login email/password (`auth_type: normal`) atau Google (`auth_type: google`); dapat membalas 202 bila akun memakai MFA | 5/mnt |
 | `GET` | `/api/media/{directory}/{filename}` | Foto publik JPG/PNG dari direktori `users`, `vehicles`, `branding` | 300/mnt |
@@ -114,9 +114,9 @@ Kolom **Batas** adalah `throttle` khusus route itu (per IP untuk publik, per pen
 | `POST` | `/api/passkeys/login/options` | Opsi verifikasi passkey pada login (butuh `mfa_token`) | 10/mnt |
 | `POST` | `/api/passkeys/login/verify` | Verifikasi passkey pada login; sukses = token akses diterbitkan | 10/mnt |
 | `POST` | `/api/register` | Mendaftarkan akun baru; email verifikasi dikirim (tidak ada token sebelum email diverifikasi) | 5/mnt |
-| `POST` | `/api/resend-verification` | Kirim ulang email verifikasi | 3/mnt |
-| `POST` | `/api/reset-password-otp` | Mengganti password memakai OTP terverifikasi | 5/mnt |
-| `POST` | `/api/verify-otp` | Memverifikasi OTP reset password | 10/mnt |
+| `POST` | `/api/resend-verification` | Kirim ulang email verifikasi. Jawabannya sama untuk email yang tidak terdaftar; maks. 5/jam/akun | 3/mnt |
+| `POST` | `/api/reset-password-otp` | Mengganti password; wajib menyertakan `reset_token` dari `/api/verify-otp` (sekali pakai) | 5/mnt |
+| `POST` | `/api/verify-otp` | Memverifikasi OTP reset password; sukses membalas `reset_token` (64 karakter) | 10/mnt |
 
 ### B. Terproteksi (Bearer token)
 
@@ -173,7 +173,7 @@ Kolom **Batas** adalah `throttle` khusus route itu (per IP untuk publik, per pen
 #### Konten & utilitas
 | Method | Endpoint | Deskripsi | Batas |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/about` | Informasi aplikasi; baris `abouts` TERBARU dipakai (versi saat ini 1.4.3) | - |
+| `GET` | `/api/about` | Informasi aplikasi; baris `abouts` TERBARU dipakai (versi saat ini 1.5.0) | - |
 | `GET` | `/api/eco-tips` | Tips ramah lingkungan (aktif) | - |
 | `GET` | `/api/emission-insight` | Insight emisi (aktif) | - |
 | `GET` | `/api/geocode/reverse` | Reverse-geocode satu koordinat (throttle ketat, kuota Nominatim) | 20/mnt |

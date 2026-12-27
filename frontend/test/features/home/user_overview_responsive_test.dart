@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_bloc.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_event.dart';
@@ -86,5 +87,25 @@ void main() {
     expect(find.text('Mulai Pengukuran'), findsOneWidget);
     expect(find.byType(SingleChildScrollView), findsOneWidget);
     expectNoOverflow(tester);
+  });
+
+  testWidgets('gagal memuat tidak ditampilkan sebagai belum ada kendaraan', (
+    tester,
+  ) async {
+    whenListen(
+      historyBloc,
+      const Stream<HistoryState>.empty(),
+      initialState: const HistoryState(errorMessage: 'offline'),
+    );
+    await pumpOverview(tester, const Size(1440, 900));
+
+    expect(find.text('Data gagal dimuat.'), findsOneWidget);
+    expect(find.textContaining('Belum ada kendaraan'), findsNothing);
+
+    clearInteractions(historyBloc);
+    await tester.tap(find.text('Coba lagi'));
+    verify(
+      () => historyBloc.add(const HistoryEvent.fetchRecap()),
+    ).called(1);
   });
 }

@@ -51,7 +51,10 @@ class PhotoUploadTest extends TestCase
             ->assertHeader('Content-Type', $mime)
             ->assertHeader('Access-Control-Allow-Origin', '*')
             ->assertHeader('X-Content-Type-Options', 'nosniff');
-        $this->assertSame(PhotoUpload::MAX_BYTES - 1, $response->baseResponse->getFile()->getSize());
+        // Padding setelah akhir gambar dibuang saat disimpan (ImageMetadata).
+        $stored = (string) file_get_contents($response->baseResponse->getFile()->getPathname());
+        $this->assertLessThan(PhotoUpload::MAX_BYTES - 1, strlen($stored));
+        $this->assertSame([10, 10], array_slice((array) getimagesizefromstring($stored), 0, 2));
     }
 
     #[DataProvider('photoTypes')]
@@ -120,7 +123,7 @@ class PhotoUploadTest extends TestCase
         $user = User::factory()->create(['photo' => '/storage/users/old.png']);
         $photo = $this->photo('png');
         $disk = Mockery::mock(FilesystemAdapter::class);
-        $disk->shouldReceive('putFile')->once()->with('users', Mockery::type(UploadedFile::class))->andReturn(false);
+        $disk->shouldReceive('put')->once()->with(Mockery::pattern('#^users/#'), Mockery::type('string'))->andReturn(false);
         Storage::shouldReceive('disk')->with('public')->andReturn($disk);
 
         $this->actingAs($user)->postJson('/api/user', ['name' => $user->name, 'photo' => $photo])

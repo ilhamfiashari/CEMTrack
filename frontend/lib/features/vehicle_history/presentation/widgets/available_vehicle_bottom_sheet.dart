@@ -73,7 +73,7 @@ class AvailableVehicleBottomSheet extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,
-                  color: Color(0xFF6B7280),
+                  color: Color(0xFF66756C),
                 ),
               ),
               const SizedBox(height: 20),
@@ -122,10 +122,10 @@ class _VehicleItem extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFEEF2FF) : Colors.white,
+          color: selected ? const Color(0xFFF5F7F5) : Colors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: selected ? const Color(0xFF2336D6) : const Color(0xFFE5E7EB),
+            color: selected ? const Color(0xFF178045) : const Color(0xFFE1E7E2),
             width: selected ? 2 : 1,
           ),
         ),
@@ -135,12 +135,12 @@ class _VehicleItem extends StatelessWidget {
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                color: const Color(0xFFF5F7FB),
+                color: const Color(0xFFF5F7F5),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: const Icon(
                 Icons.directions_car_filled_rounded,
-                color: Color(0xFFBFC7D5),
+                color: Color(0xFFB0BCB5),
                 size: 28,
               ),
             ),
@@ -161,7 +161,7 @@ class _VehicleItem extends StatelessWidget {
                     plate,
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF6B7280),
+                      color: Color(0xFF66756C),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -171,7 +171,7 @@ class _VehicleItem extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFF4D6),
+                      color: const Color(0xFFFBF0DC),
                       borderRadius: BorderRadius.circular(
                         100,
                       ),
@@ -181,7 +181,7 @@ class _VehicleItem extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFFD97706),
+                        color: Color(0xFFE09A2B),
                       ),
                     ),
                   ),
@@ -191,7 +191,7 @@ class _VehicleItem extends StatelessWidget {
             if (selected)
               const Icon(
                 Icons.check_circle_rounded,
-                color: Color(0xFF2336D6),
+                color: Color(0xFF178045),
               ),
           ],
         ),

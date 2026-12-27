@@ -71,7 +71,9 @@ class ChemTrackingController extends Controller
             return response()->json(['message' => 'Vehicle not found for this user.'], 404);
         }
 
-        $data = $request->all();
+        // Hanya field yang lolos validasi. `$request->all()` ikut membawa kolom
+        // yang fillable tetapi bukan milik klien, mis. read_at (CWE-915).
+        $data = $validator->validated();
 
         // Nama titik lokasi diturunkan dari lat/lng lewat reverse geocoding,
         // bukan dikirim langsung oleh mobile, supaya penamaannya konsisten.

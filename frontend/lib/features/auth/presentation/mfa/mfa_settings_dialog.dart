@@ -7,6 +7,8 @@ import 'package:smart_emission_tracker/features/auth/presentation/mfa/recovery_c
 import 'package:smart_emission_tracker/features/auth/presentation/passkey/passkey_enrollment_dialog.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
+import 'reauthentication.dart';
+
 /// Pengaturan autentikasi dua faktor (MFA): nonaktif, OTP email, passkey,
 /// atau aplikasi autentikator (TOTP - Google Authenticator, Microsoft
 /// Authenticator, dll).
@@ -50,6 +52,7 @@ class _MfaSettingsDialog extends StatefulWidget {
 class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
   final _passwordController = TextEditingController();
   final _codeController = TextEditingController();
+  final _confirmationKey = GlobalKey();
   Timer? _timer;
 
   AppLocalizations get _l10n => AppLocalizations.of(context)!;
@@ -123,6 +126,21 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
       _selected = method;
       _error = null;
       _info = null;
+    });
+    // Konfirmasi muncul di bawah pilihan; di layar pendek letaknya di luar
+    // pandangan, jadi digulir sampai terlihat.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _confirmationKey.currentContext;
+      if (target == null) return;
+      Scrollable.ensureVisible(
+        target,
+        alignment: 1,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        duration: MediaQuery.disableAnimationsOf(target)
+            ? Duration.zero
+            : const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
     });
   }
 
@@ -253,298 +271,268 @@ class _MfaSettingsDialogState extends State<_MfaSettingsDialog> {
     };
     Navigator.pop(context);
     if (widget.parentContext.mounted) {
-      CommonUtils.showSnackbar(
-        context: widget.parentContext,
-        content: message,
-        bgColor: colorSuccess,
-      );
+      CommonUtils.showSnackbar(context: widget.parentContext, content: message);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(_l10n.mfaTitle),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440),
-        child: _isLoading
-            ? const SizedBox(
-                height: 120,
-                child: Center(child: CircularProgressIndicator()),
-              )
-            : _loadError != null
-            ? Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(_loadError!, style: const TextStyle(color: colorDanger)),
-                  TextButton(onPressed: _load, child: Text(_l10n.mfaRetry)),
-                ],
-              )
-            : SingleChildScrollView(child: _buildBody()),
-      ),
+    final l10n = _l10n;
+    final ready = !_isLoading && _loadError == null;
+    return AppDialog(
+      title: l10n.mfaTitle,
+      maxWidth: 500,
       actions: [
-        TextButton(
+        OutlinedButton(
           onPressed: _isBusy ? null : () => Navigator.pop(context),
-          child: Text(_l10n.mfaClose),
+          child: Text(l10n.mfaClose),
         ),
-        if (!_isLoading && _loadError == null)
-          FilledButton(
-            onPressed: _isBusy || _selected == _current ? null : _save,
-            child: _isBusy
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(_l10n.mfaSave),
+        if (ready)
+          AppSubmitButton(
+            label: l10n.mfaSave,
+            isLoading: _isBusy,
+            onPressed: _selected == _current ? null : _save,
           ),
+      ],
+      child: ready
+          ? _body(l10n)
+          : _isLoading
+          ? const SizedBox(
+              height: 120,
+              child: Center(child: CircularProgressIndicator()),
+            )
+          : AppMessage(
+              text: _loadError!,
+              actionLabel: l10n.mfaRetry,
+              onAction: _load,
+            ),
+    );
+  }
+
+  Widget _body(AppLocalizations l10n) {
+    final p = AppPalette.of(context);
+    final passkeySupported = PasskeyPlatform.isSupported;
+    final options = [
+      _option(_Method.off, l10n.mfaOptionOff, l10n.mfaOptionOffDesc),
+      _option(
+        _Method.emailOtp,
+        l10n.mfaOptionEmail,
+        l10n.mfaOptionEmailDesc(_emailHint),
+      ),
+      _option(
+        _Method.passkey,
+        l10n.mfaOptionPasskey,
+        !passkeySupported
+            ? l10n.mfaPasskeyUnsupported
+            : _passkeyCount == 0
+            ? l10n.mfaPasskeyDescNew
+            : l10n.mfaPasskeyDescRegistered(_passkeyCount),
+        enabled: passkeySupported || _passkeyCount > 0,
+      ),
+      _option(
+        _Method.totp,
+        l10n.mfaOptionTotp,
+        _totpEnabled
+            ? l10n.mfaOptionTotpDescRegistered
+            : l10n.mfaOptionTotpDescNew,
+      ),
+    ];
+    return SecurityDialogBody(
+      text: l10n.mfaIntro,
+      error: _error,
+      children: [
+        Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppPalette.controlRadius),
+            border: Border.all(color: p.line),
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: RadioGroup<_Method>(
+              groupValue: _selected,
+              onChanged: (method) {
+                if (method != null) _select(method);
+              },
+              child: Column(
+                children: [
+                  for (final (i, option) in options.indexed) ...[
+                    if (i > 0) const Divider(),
+                    option,
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (_selected != _current)
+          Column(
+            key: _confirmationKey,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: _confirmation(l10n, p),
+          ),
+        if (_info != null) ...[
+          const SizedBox(height: 10),
+          Text(_info!, style: TextStyle(color: p.accent, fontSize: 13.5)),
+        ],
+        if (_totpEnabled || _current != _Method.off) const SizedBox(height: 14),
+        if (_totpEnabled)
+          _link(l10n.mfaTotpManageReset, () async {
+            final confirmed = await TotpEnrollmentDialog.show(context);
+            if (confirmed == true) await _load();
+          }),
+        if (_current != _Method.off)
+          _link(l10n.mfaRecoveryManage, () async {
+            await RecoveryCodesDialog.show(
+              context,
+              hasPassword: _hasPassword,
+              remaining: _recoveryRemaining,
+            );
+            if (mounted) await _load();
+          }, note: l10n.mfaRecoveryRemaining(_recoveryRemaining)),
       ],
     );
   }
 
-  Widget _buildBody() {
-    final l10n = _l10n;
-    final passkeySupported = PasskeyPlatform.isSupported;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l10n.mfaIntro),
-        const SizedBox(height: 12),
-        _optionTile(
-          method: _Method.off,
-          icon: Icons.lock_open_outlined,
-          title: l10n.mfaOptionOff,
-          subtitle: l10n.mfaOptionOffDesc,
+  /// Password atau kode email yang diminta sebelum perubahan disimpan.
+  List<Widget> _confirmation(AppLocalizations l10n, AppPalette p) => [
+    if (_needsPassword) ...[
+      const SizedBox(height: 18),
+      AppField(
+        label: l10n.mfaCurrentPassword,
+        note: l10n.mfaCurrentPasswordHelper,
+        child: TextField(
+          key: const ValueKey('mfa-password'),
+          controller: _passwordController,
+          obscureText: true,
+          enabled: !_isBusy,
+          style: TextStyle(color: p.ink, fontSize: 14),
+          decoration: appInputDecoration(context),
         ),
-        _optionTile(
-          method: _Method.emailOtp,
-          icon: Icons.mark_email_read_outlined,
-          title: l10n.mfaOptionEmail,
-          subtitle: l10n.mfaOptionEmailDesc(_emailHint),
-        ),
-        _optionTile(
-          method: _Method.passkey,
-          icon: Icons.phonelink_lock_outlined,
-          title: l10n.mfaOptionPasskey,
-          subtitle: !passkeySupported
-              ? l10n.mfaPasskeyUnsupported
-              : _passkeyCount == 0
-              ? l10n.mfaPasskeyDescNew
-              : l10n.mfaPasskeyDescRegistered(_passkeyCount),
-          enabled: passkeySupported || _passkeyCount > 0,
-        ),
-        _optionTile(
-          method: _Method.totp,
-          icon: Icons.vpn_key_outlined,
-          title: l10n.mfaOptionTotp,
-          subtitle: _totpEnabled
-              ? l10n.mfaOptionTotpDescRegistered
-              : l10n.mfaOptionTotpDescNew,
-        ),
-        if (_totpEnabled) ...[
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: _isBusy
-                  ? null
-                  : () async {
-                      final confirmed = await TotpEnrollmentDialog.show(
-                        context,
-                      );
-                      if (confirmed == true) {
-                        await _load();
-                      }
-                    },
-              icon: const Icon(Icons.autorenew, size: 16),
-              label: Text(l10n.mfaTotpManageReset),
-            ),
-          ),
-        ],
-        if (_current != _Method.off) ...[
-          const Divider(height: 28),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.key_outlined),
-            title: Text(l10n.mfaRecoveryManage),
-            subtitle: Text(l10n.mfaRecoveryRemaining(_recoveryRemaining)),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: _isBusy
-                ? null
-                : () async {
-                    await RecoveryCodesDialog.show(
-                      context,
-                      hasPassword: _hasPassword,
-                      remaining: _recoveryRemaining,
-                    );
-                    if (mounted) await _load();
-                  },
-          ),
-        ],
-        if (_selected != _current) ...[
-          const SizedBox(height: 12),
-          if (_needsPassword)
-            TextField(
-              controller: _passwordController,
-              obscureText: true,
-              enabled: !_isBusy,
-              decoration: InputDecoration(
-                labelText: l10n.mfaCurrentPassword,
-                helperText: l10n.mfaCurrentPasswordHelper,
-                border: const OutlineInputBorder(),
+      ),
+    ],
+    if (_needsEmailCode) ...[
+      const SizedBox(height: 18),
+      Text(
+        _selected == _Method.emailOtp
+            ? l10n.mfaEnableConfirmHint(_emailHint)
+            : l10n.mfaDisableConfirmHint(_emailHint),
+        style: TextStyle(color: p.inkSoft, fontSize: 13.5, height: 1.45),
+      ),
+      const SizedBox(height: 10),
+      AppField(
+        label: l10n.mfaCodeLabel,
+        child: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                key: const ValueKey('mfa-code'),
+                controller: _codeController,
+                enabled: !_isBusy,
+                keyboardType: TextInputType.number,
+                autofillHints: const [AutofillHints.oneTimeCode],
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(6),
+                ],
+                style: TextStyle(
+                  color: p.ink,
+                  fontSize: 15,
+                  letterSpacing: 2,
+                  fontFeatures: AppPalette.figures,
+                ),
+                decoration: appInputDecoration(context),
               ),
             ),
-          if (_needsEmailCode) ...[
-            Text(
-              _selected == _Method.emailOtp
-                  ? l10n.mfaEnableConfirmHint(_emailHint)
-                  : l10n.mfaDisableConfirmHint(_emailHint),
-              style: styleTextGrey(fontSize: 13.5),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _codeController,
-                    enabled: !_isBusy,
-                    keyboardType: TextInputType.number,
-                    maxLength: 6,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(
-                      labelText: l10n.mfaCodeLabel,
-                      border: const OutlineInputBorder(),
-                      counterText: '',
+            const SizedBox(width: 10),
+            OutlinedButton(
+              onPressed: _isBusy || _isSendingCode || _cooldown > 0
+                  ? null
+                  : _sendCode,
+              child: _isSendingCode
+                  ? const SizedBox.square(
+                      dimension: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(
+                      _cooldown > 0
+                          ? l10n.mfaSecondsShort(_cooldown)
+                          : l10n.mfaSendCode,
                     ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                SizedBox(
-                  height: 56,
-                  child: OutlinedButton(
-                    onPressed: _isBusy || _isSendingCode || _cooldown > 0
-                        ? null
-                        : _sendCode,
-                    child: _isSendingCode
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(
-                            _cooldown > 0
-                                ? l10n.mfaSecondsShort(_cooldown)
-                                : l10n.mfaSendCode,
-                          ),
-                  ),
-                ),
-              ],
             ),
           ],
-        ],
-        if (_info != null) ...[
-          const SizedBox(height: 8),
-          Text(
-            _info!,
-            style: const TextStyle(color: colorSuccess, fontSize: 13),
+        ),
+      ),
+    ],
+  ];
+
+  Widget _option(
+    _Method method,
+    String title,
+    String description, {
+    bool enabled = true,
+  }) {
+    final p = AppPalette.of(context);
+    return RadioListTile<_Method>(
+      value: method,
+      enabled: enabled && !_isBusy,
+      contentPadding: const EdgeInsets.fromLTRB(8, 4, 16, 4),
+      title: Row(
+        children: [
+          Flexible(
+            child: Text(
+              title,
+              style: TextStyle(
+                color: enabled ? p.ink : p.inkFaint,
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
+          if (method == _current) ...[
+            const SizedBox(width: 10),
+            AppStatus(label: _l10n.mfaActiveBadge, color: p.co2),
+          ],
         ],
-        if (_error != null) ...[
-          const SizedBox(height: 8),
-          Text(
-            _error!,
-            style: const TextStyle(color: colorDanger, fontSize: 13),
-          ),
-        ],
-      ],
+      ),
+      subtitle: Text(
+        description,
+        style: TextStyle(color: p.inkSoft, fontSize: 13, height: 1.4),
+      ),
     );
   }
 
-  Widget _optionTile({
-    required _Method method,
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    bool enabled = true,
-  }) {
-    final selected = _selected == method;
-    final isCurrent = _current == method;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: enabled ? () => _select(method) : null,
-        child: Opacity(
-          opacity: enabled ? 1 : 0.5,
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: selected ? kPrimaryColor : Colors.grey.withAlpha(90),
-                width: selected ? 1.6 : 1,
+  Widget _link(String label, VoidCallback onTap, {String? note}) {
+    final p = AppPalette.of(context);
+    return InkWell(
+      onTap: _isBusy ? null : onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: p.accent,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (note != null)
+                    Text(
+                      note,
+                      style: TextStyle(color: p.inkFaint, fontSize: 13),
+                    ),
+                ],
               ),
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  selected
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_unchecked,
-                  color: selected ? kPrimaryColor : Colors.grey,
-                  size: 22,
-                ),
-                const SizedBox(width: 10),
-                Icon(icon, size: 22, color: kPrimaryColor),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              title,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          if (isCurrent) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: colorSuccess.withAlpha(30),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                _l10n.mfaActiveBadge,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: colorSuccess,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(subtitle, style: styleTextGrey(fontSize: 13)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+            Icon(Icons.chevron_right_rounded, size: 20, color: p.inkFaint),
+          ],
         ),
       ),
     );

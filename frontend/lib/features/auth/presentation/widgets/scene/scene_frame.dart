@@ -3,8 +3,10 @@ import 'package:smart_emission_tracker/core/atmosphere/atmosphere_conditions.dar
 
 import '../living_landscape.dart';
 import '../scene_frame_budget.dart';
+import 'scene_art.dart';
 import 'scene_clock.dart';
 import 'scene_descriptor.dart';
+import 'scene_models.dart';
 import 'scene_sprites.dart';
 import 'scene_tier_policy.dart';
 
@@ -20,6 +22,8 @@ class SceneFrame {
     required this.animate,
     required this.alignment,
     this.sprites,
+    this.art,
+    this.models,
     this.tint = noTint,
   });
 
@@ -36,6 +40,12 @@ class SceneFrame {
 
   /// Baked sprites; null until [SceneSprites.shared] completes.
   final SceneSprites? sprites;
+
+  /// Shaders and textures; null until [SceneArt.shared] completes.
+  final SceneArt? art;
+
+  /// Boats, ducks and gulls in 3D; null where the platform has sprites.
+  final SceneModels? models;
 
   /// Light of the hour multiplied into the whole scene (`BlendMode.modulate`):
   /// warm at sunrise and sunset, grey in rain or a storm. The plate and the
@@ -99,6 +109,8 @@ class SceneFrame {
       other.animate == animate &&
       other.alignment == alignment &&
       other.sprites == sprites &&
+      other.art == art &&
+      other.models == models &&
       other.tint == tint;
 
   @override
@@ -111,6 +123,8 @@ class SceneFrame {
     animate,
     alignment,
     sprites,
+    art,
+    models,
     tint,
   );
 }

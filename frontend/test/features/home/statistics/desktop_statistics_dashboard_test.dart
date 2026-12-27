@@ -69,6 +69,19 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('gagal memuat grafik menampilkan pesan dan tombol coba lagi', (
+    tester,
+  ) async {
+    whenListen(
+      historyBloc,
+      const Stream<HistoryState>.empty(),
+      initialState: const HistoryState(errorMessage: 'offline'),
+    );
+    await pumpDashboard(tester, const Size(1440, 900));
+    expect(find.text('Data gagal dimuat.'), findsWidgets);
+    expect(find.text('Tidak ada data'), findsNothing);
+  });
+
   testWidgets('lebar desktop (1440px) tanpa overflow', (tester) async {
     await pumpDashboard(tester, const Size(1440, 900));
     expect(find.text('Statistik'), findsOneWidget);

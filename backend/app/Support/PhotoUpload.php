@@ -6,6 +6,7 @@ use App\Models\UploadEndpointSetting;
 use Closure;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
 /**
@@ -33,15 +34,8 @@ final class PhotoUpload
      * tidak bisa). Mengembalikan null kalau tidak cocok format manapun
      * yang didukung.
      *
-     * Catatan jujur: ini memverifikasi file SUNGGUHAN berupa gambar dengan
-     * format yang diklaim (menutup pemalsuan ekstensi/MIME) - ini BUKAN
-     * pemindaian payload tersembunyi yang disisipkan SETELAH data gambar
-     * valid (file "polyglot"). Pertahanan terhadap itu butuh decode+encode
-     * ulang gambarnya (mis. lewat GD), yang sengaja tidak dilakukan di sini
-     * karena mengubah isi file yang diunggah pengguna dan menambah beban
-     * pemrosesan - risikonya dianggap rendah karena file yang tersimpan
-     * tidak pernah dieksekusi sebagai kode (disajikan lewat MediaController
-     * dengan Content-Type tetap, nama file acak, bukan di-include PHP).
+     * Metadata (GPS, model HP) dan data yang disisipkan setelah akhir gambar
+     * dibuang saat penyimpanan - lihat store() dan ImageMetadata.
      */
     private static function detectSignature(string $path): ?string
     {
@@ -160,10 +154,21 @@ final class PhotoUpload
     public static function store(UploadedFile $photo, string $directory): string
     {
         $disk = Storage::disk('public');
-        $path = $disk->putFile($directory, $photo);
+        $original = (string) file_get_contents($photo->getRealPath());
+        $clean = ImageMetadata::strip($original, (string) self::detectSignature($photo->getRealPath()));
 
-        if (! is_string($path) || $path === '' || ! $disk->exists($path)
-            || $disk->size($path) !== $photo->getSize()) {
+        // Strukturnya lolos getimagesize() tetapi tidak utuh saat dibaca bagian
+        // demi bagian: ditolak, bukan disimpan beserta metadatanya.
+        if ($clean === null) {
+            throw ValidationException::withMessages([
+                'photo' => 'File foto rusak atau tidak lengkap. Coba simpan ulang fotonya, lalu unggah lagi.',
+            ]);
+        }
+
+        $path = $photo->hashName($directory);
+        $stored = $disk->put($path, $clean);
+
+        if (! $stored || ! $disk->exists($path) || $disk->size($path) !== strlen($clean)) {
             throw new RuntimeException('Foto gagal disimpan. Silakan coba kembali.');
         }
 

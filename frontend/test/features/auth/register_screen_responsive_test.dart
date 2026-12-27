@@ -85,7 +85,7 @@ void main() {
     expect(find.text('Daftar Akun'), findsOneWidget);
     expect(find.text('Nama Lengkap'), findsOneWidget);
     expect(find.text('Konfirmasi Password'), findsOneWidget);
-    expect(find.byType(SingleChildScrollView), findsNothing);
+    expectNothingToScroll(tester);
     expect(find.byKey(const ValueKey('auth-theme-button')), findsOneWidget);
     expectNoOverflow(tester);
   });
@@ -93,7 +93,7 @@ void main() {
   testWidgets('desktop pendek tetap satu layar tanpa overflow', (tester) async {
     await pumpScreen(tester, const Size(1366, 768));
 
-    expect(find.byType(SingleChildScrollView), findsNothing);
+    expectNothingToScroll(tester);
     expect(find.text('Sudah punya akun? '), findsOneWidget);
     expectNoOverflow(tester);
   });

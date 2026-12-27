@@ -14,7 +14,6 @@
         body { font-family: 'Inter', sans-serif; background: #f7f9fc; color: #111827; }
         .card { max-width: 600px; margin: 30px auto; background: #ffffff; padding: 24px; border-radius: 12px; box-shadow: 0 6px 18px rgba(15,23,42,0.06); }
         .logo { display: block; width: 80px; height: auto; }
-        .brand { color: #4f46e5; font-weight: 700; font-size: 20px; text-align: center; }
         .otp { display: inline-block; padding: 10px 16px; background: #f3f4f6; border-radius: 8px; font-weight: 700; letter-spacing: 4px; font-size: 22px; }
         .muted { color: #6b7280; }
         .footer { margin-top: 18px; font-size: 12px; color: #9ca3af; }
@@ -25,8 +24,8 @@
         {{-- Piringan PUTIH SOLID ada di dalam gambar logo (bukan latar CSS/bgcolor):
              client email mode gelap (Gmail dll.) membalik warna latar CSS, tetapi
              tidak mengubah isi gambar, jadi logo tetap terbaca di mode gelap. --}}
-        <img src="https://cemtrack.id/storage/branding/cemtrack-logo-email.png" alt="CEMTrack App" class="logo" width="88" height="88" style="display:block; margin:0 auto 14px; width:88px; height:88px; border-radius:50%;">
-        <div class="brand">CEMTrack App</div>
+        <img src="https://cemtrack.id/storage/branding/cemtrack-logo-email.png" alt="CEMTrack" class="logo" width="88" height="88" style="display:block; margin:0 auto 14px; width:88px; height:88px; border-radius:50%;">
+        @include('partials.brand')
         <p>Halo, {{ $name }}.</p>
         <p class="muted">Kami menerima permintaan untuk mereset password akun Anda. Gunakan kode OTP di bawah ini untuk melanjutkan. Kode berlaku selama {{ $minutes }} menit.</p>
         <div style="text-align:center; margin:18px 0;">

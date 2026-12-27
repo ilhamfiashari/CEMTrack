@@ -17,8 +17,8 @@ class BgWidgets extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF6A82FB),
-            Color(0xFF533E9E),
+            Color(0xFF2B7FA6),
+            Color(0xFF178045),
           ],
           stops: [0.0, 1.0],
         ),

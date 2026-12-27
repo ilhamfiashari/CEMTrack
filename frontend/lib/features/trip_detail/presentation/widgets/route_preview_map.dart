@@ -210,7 +210,7 @@ class _MapLoadingPlaceholder extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        color: isDark ? const Color(0xFF1B1D33) : Colors.grey.shade100,
+        color: isDark ? const Color(0xFF1F2622) : Colors.grey.shade100,
         child: const Center(
           child: SizedBox(
             width: 24,
@@ -285,7 +285,7 @@ class _RouteMapViewState extends State<_RouteMapView> {
             mapController: _mapController,
             // Gestur sentuh/scroll dimatikan di semua peta app ini - lihat
             // catatan yang sama di dashboard_widget.dart. Zoom lewat tombol
-            // +/- di pojok kiri atas saja.
+            // +/- di pojok kanan atas saja.
             options: _isDegenerate
                 ? MapOptions(
                     initialCenter: points.first,
@@ -312,7 +312,7 @@ class _RouteMapViewState extends State<_RouteMapView> {
                 polylines: [
                   Polyline(
                     points: points,
-                    color: const Color(0xFF2563EB),
+                    color: const Color(0xFF2B7FA6),
                     strokeWidth: 4,
                   ),
                 ],
@@ -326,7 +326,7 @@ class _RouteMapViewState extends State<_RouteMapView> {
                     alignment: Alignment.topCenter,
                     child: const Icon(
                       Icons.location_on,
-                      color: Color(0xFFDC2626),
+                      color: Color(0xFFC8433A),
                       size: 32,
                     ),
                   ),
@@ -337,7 +337,7 @@ class _RouteMapViewState extends State<_RouteMapView> {
                     alignment: Alignment.topCenter,
                     child: const Icon(
                       Icons.location_on,
-                      color: Color(0xFF16A34A),
+                      color: Color(0xFF1C8A4B),
                       size: 32,
                     ),
                   ),
@@ -358,38 +358,11 @@ class _RouteMapViewState extends State<_RouteMapView> {
             ],
           ),
           Positioned(
-            top: 8,
-            left: 8,
-            child: Material(
-              color: Colors.white,
-              elevation: 2,
-              borderRadius: BorderRadius.circular(8),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: 32,
-                    height: 32,
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      tooltip: 'Perbesar peta',
-                      onPressed: () => _changeZoom(true),
-                      icon: const Icon(Icons.add, size: 16),
-                    ),
-                  ),
-                  const SizedBox(width: 22, child: Divider(height: 1)),
-                  SizedBox(
-                    width: 32,
-                    height: 32,
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      tooltip: 'Perkecil peta',
-                      onPressed: () => _changeZoom(false),
-                      icon: const Icon(Icons.remove, size: 16),
-                    ),
-                  ),
-                ],
-              ),
+            top: 12,
+            right: 12,
+            child: AppMapZoom(
+              onIn: () => _changeZoom(true),
+              onOut: () => _changeZoom(false),
             ),
           ),
         ],

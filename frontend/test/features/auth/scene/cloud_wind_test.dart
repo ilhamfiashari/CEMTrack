@@ -172,7 +172,7 @@ void main() {
       final c = SceneClock();
       double x() => SkyLayerPainter.cloudX(
         origin: 300,
-        wind: c.wind,
+        wind: c.sky,
         parallax: .65,
         span: 1800,
         width: 400,
@@ -186,7 +186,7 @@ void main() {
         }
         previous = next;
       }
-      expect(c.wind, greaterThan(0));
+      expect(c.sky, greaterThan(0));
       c.dispose();
     }
   });
@@ -200,9 +200,9 @@ void main() {
         frameFor(SceneQuality.rich, _noon, scene: scene),
         cloudImage: cloud,
       );
-      clock.wind = 400;
+      clock.sky = 400;
       final before = _imageRects(painter, _size);
-      clock.wind = 440;
+      clock.sky = 440;
       final after = _imageRects(painter, _size);
       final image = scene == AuthLandscapeScene.ecoCity ? sprites.cloud : cloud;
       expect(before, isNotEmpty, reason: '$scene');
@@ -235,7 +235,7 @@ void main() {
       final perFrame = _imageRects(painter, _size).length;
       final bands = <(double, double)>{};
       for (var wind = 0.0; wind < 40000; wind += 250) {
-        clock.wind = wind;
+        clock.sky = wind;
         for (final (_, rect) in _imageRects(painter, _size)) {
           bands.add((
             (rect.top * 10).roundToDouble(),
@@ -311,7 +311,7 @@ void main() {
     }
   });
 
-  test('a gust stretches clouds along the wind', () {
+  test('a gust leaves clouds alone: they are far too large to flinch', () {
     final painter = SkyLayerPainter(
       frameFor(SceneQuality.rich, _noon, scene: AuthLandscapeScene.ecoCity),
     );
@@ -325,8 +325,41 @@ void main() {
       final (_, b) = gusty[i];
       expect(b.left, a.left);
       expect(b.height, a.height);
-      expect(b.width / a.width, closeTo((1 + .06) / (1 + .06 * .22), 1e-6));
+      expect(b.width, a.width);
     }
+  });
+
+  test('clouds drift slowly: minutes to cross the view, gusts ignored', () {
+    // Pixels per second at a calm, a breezy and a stormy wind speed.
+    for (final speed in [0.0, 9.0, 45.0, 120.0]) {
+      final velocity = SceneWind.cloudVelocity(speed);
+      expect(velocity, greaterThan(1), reason: '$speed km/h');
+      expect(velocity, lessThan(6), reason: '$speed km/h');
+    }
+    final calm = SceneClock(), gusty = SceneClock();
+    addTearDown(calm.dispose);
+    addTearDown(gusty.dispose);
+    AtmosphereConditions gusts(double value) {
+      final now = DateTime(2026, 10, 29, 12);
+      return AtmosphereConditions(
+        now: now,
+        weather: AtmosphereWeather(
+          code: 2,
+          observedAt: now,
+          isDay: true,
+          windSpeed: 9,
+          windGusts: value,
+        ),
+      );
+    }
+
+    for (var i = 0; i < 60 * 30; i++) {
+      calm.advance(1 / 30, gusts(9));
+      gusty.advance(1 / 30, gusts(60));
+    }
+    expect(gusty.sky, closeTo(calm.sky, 1e-6));
+    // A minute moves a cloud by less than a sixth of a desktop view.
+    expect(calm.sky, lessThan(_size.width / 6));
   });
 
   test('non-photographic clouds wait for the baked sprite', () {
@@ -451,42 +484,45 @@ void main() {
     expect(bare.streakEntriesDrawn, 0);
   });
 
-  test('cloudEdgeFade smoothly enters from left and dissolves near right canopy '
-      'on both desktop and mobile viewports', () {
-    for (final (visibleLeft, visibleRight, width) in [
-      (0.0, 1065.0, 380.0), // desktop
-      (0.0, 390.0, 210.0), // mobile
-    ]) {
-      final farLeft = SkyLayerPainter.cloudEdgeFade(
-        left: visibleLeft - width,
-        width: width,
-        visibleLeft: visibleLeft,
-        visibleRight: visibleRight,
-      );
-      final midSky = SkyLayerPainter.cloudEdgeFade(
-        left: (visibleLeft + visibleRight - width) * .45,
-        width: width,
-        visibleLeft: visibleLeft,
-        visibleRight: visibleRight,
-      );
-      final nearRight = SkyLayerPainter.cloudEdgeFade(
-        left: visibleRight - width * .45,
-        width: width,
-        visibleLeft: visibleLeft,
-        visibleRight: visibleRight,
-      );
-      final pastRight = SkyLayerPainter.cloudEdgeFade(
-        left: visibleRight,
-        width: width,
-        visibleLeft: visibleLeft,
-        visibleRight: visibleRight,
-      );
-      expect(farLeft, 0.0);
-      expect(midSky, greaterThan(.95));
-      expect(nearRight, inExclusiveRange(0.0, midSky));
-      expect(pastRight, 0.0);
-    }
-  });
+  test(
+    'cloudEdgeFade smoothly enters from left and dissolves near right canopy '
+    'on both desktop and mobile viewports',
+    () {
+      for (final (visibleLeft, visibleRight, width) in [
+        (0.0, 1065.0, 380.0), // desktop
+        (0.0, 390.0, 210.0), // mobile
+      ]) {
+        final farLeft = SkyLayerPainter.cloudEdgeFade(
+          left: visibleLeft - width,
+          width: width,
+          visibleLeft: visibleLeft,
+          visibleRight: visibleRight,
+        );
+        final midSky = SkyLayerPainter.cloudEdgeFade(
+          left: (visibleLeft + visibleRight - width) * .45,
+          width: width,
+          visibleLeft: visibleLeft,
+          visibleRight: visibleRight,
+        );
+        final nearRight = SkyLayerPainter.cloudEdgeFade(
+          left: visibleRight - width * .45,
+          width: width,
+          visibleLeft: visibleLeft,
+          visibleRight: visibleRight,
+        );
+        final pastRight = SkyLayerPainter.cloudEdgeFade(
+          left: visibleRight,
+          width: width,
+          visibleLeft: visibleLeft,
+          visibleRight: visibleRight,
+        );
+        expect(farLeft, 0.0);
+        expect(midSky, greaterThan(.95));
+        expect(nearRight, inExclusiveRange(0.0, midSky));
+        expect(pastRight, 0.0);
+      }
+    },
+  );
 
   test('cloudTintFor keeps daytime, afternoon, and wet clouds luminous', () {
     final now = DateTime(2026, 10, 29, 16, 20);
