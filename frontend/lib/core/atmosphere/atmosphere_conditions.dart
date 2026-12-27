@@ -147,6 +147,43 @@ class AtmosphereConditions {
   }
 
   bool get night => phase == SkyPhase.night;
+
+  /// Minutes the sun has been up at sunrise, or has left at sunset; negative
+  /// when it is still below, or still above, the horizon.
+  double? get _lowSunMinutes {
+    final low = phase;
+    if (low != SkyPhase.sunrise && low != SkyPhase.sunset) return null;
+    final data = current;
+    if (data != null) {
+      for (final at in low == SkyPhase.sunrise ? data.sunrise : data.sunset) {
+        final minutes = now.difference(at).inSeconds / 60;
+        if (minutes.abs() <= 80) return minutes;
+      }
+    }
+    final hour = now.hour + now.minute / 60;
+    return (hour - (low == SkyPhase.sunrise ? 6 : 17.9)) * 60;
+  }
+
+  /// How far the sun is below the horizon around sunrise and sunset: 0 while
+  /// it is up, 1 when the sky is about to turn to night.
+  double get twilight {
+    final minutes = _lowSunMinutes;
+    if (minutes == null) return 0;
+    return phase == SkyPhase.sunrise
+        ? (-minutes / 45).clamp(0, 1)
+        : (minutes / 40).clamp(0, 1);
+  }
+
+  /// How golden the light is around sunrise and sunset: 1 with the sun on the
+  /// horizon, falling to 0 an hour away from it.
+  double get goldenHour {
+    final minutes = _lowSunMinutes;
+    if (minutes == null) return 0;
+    return phase == SkyPhase.sunrise
+        ? (1 - (minutes - 10) / 60).clamp(0, 1)
+        : (1 + (minutes + 15) / 60).clamp(0, 1);
+  }
+
   bool get storm => kind == SkyWeather.storm || kind == SkyWeather.hail;
   bool get wet =>
       kind == SkyWeather.drizzle || kind == SkyWeather.rain || storm;
