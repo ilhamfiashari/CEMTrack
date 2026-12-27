@@ -16,28 +16,20 @@ void main() {
   // Teks kartu sungguhan dari layar Pengaturan dan Pengukuran Emisi.
   List<MiniStatCard> settingsCards(AppLocalizations l) => [
         MiniStatCard(
-          icon: Icons.shield_outlined,
-          iconColor: Colors.indigo,
           label: l.settingsSecurityLabel,
           value: l.settingsSecurityValue,
           subtitle: l.settingsSecuritySubtitle,
         ),
         MiniStatCard(
-          icon: Icons.notifications_none_rounded,
-          iconColor: Colors.indigo,
           label: l.settingsNotifLabel,
           value: l.settingsNotifActive,
           subtitle: l.settingsNotifSubtitleOn,
         ),
         MiniStatCard(
-          icon: Icons.sync_rounded,
-          iconColor: Colors.blue,
           label: l.settingsSyncLabel,
           value: l.settingsSyncAutomatic,
         ),
         MiniStatCard(
-          icon: Icons.settings_outlined,
-          iconColor: Colors.orange,
           label: l.settingsLanguageModeLabel,
           value: l.languageIndonesian,
           subtitle: l.settingsLanguageModeSubtitle,
@@ -46,31 +38,23 @@ void main() {
 
   List<MiniStatCard> measurementCards(AppLocalizations l) => [
         MiniStatCard(
-          icon: Icons.route_rounded,
-          iconColor: Colors.indigo,
           label: l.overviewTableDistance,
           value: '0.00',
           unit: 'km',
           subtitle: l.measurementDistanceUpdatedFromGps,
         ),
         MiniStatCard(
-          icon: Icons.timer_outlined,
-          iconColor: Colors.blue,
           label: l.measurementDurationLabel,
           value: '00:00:00',
           subtitle: l.measurementSinceStarted,
         ),
         MiniStatCard(
-          icon: Icons.speed_rounded,
-          iconColor: Colors.indigo,
           label: l.measurementAvgSpeedLabel,
           value: '0.0',
           unit: 'km/h',
           subtitle: l.measurementGpsSampleSubtitle,
         ),
         MiniStatCard(
-          icon: Icons.eco_rounded,
-          iconColor: Colors.green,
           label: l.measurementTotalEmissionEstimate,
           value: '0.00',
           unit: 'g',
@@ -109,9 +93,9 @@ void main() {
 
   for (final locale in const [Locale('id'), Locale('en')]) {
     for (final width in const [280.0, 360.0, 420.0, 640.0, 1000.0, 1400.0]) {
-      final columns = width >= 900
+      final columns = width >= 820
           ? 4
-          : width >= 560
+          : width >= 320
               ? 2
               : 1;
       testWidgets(
@@ -172,8 +156,6 @@ void main() {
     await tester.pumpWidget(wrapForTest(
       const MiniStatCardGrid(cards: [
         MiniStatCard(
-          icon: Icons.settings_outlined,
-          iconColor: Colors.orange,
           label: 'Bahasa / Mode Tampilan Aplikasi',
           value: 'Bahasa Indonesia Standar',
           subtitle: 'Sesuai preferensi Anda yang tersimpan di perangkat ini',

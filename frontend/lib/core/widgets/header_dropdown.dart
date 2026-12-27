@@ -50,8 +50,6 @@ class _HeaderDropdownTriggerState extends State<HeaderDropdownTrigger> {
       showModalBottomSheet(
         context: context,
         isScrollControlled: true,
-        backgroundColor:
-            ThemeCubit.isDarkActive ? const Color(0xFF14162A) : Colors.white,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
@@ -130,19 +128,17 @@ class HeaderDropdownPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = ThemeCubit.isDarkActive;
+    final p = AppPalette.of(context);
     return Container(
       margin: const EdgeInsets.all(4),
       constraints: BoxConstraints(maxHeight: maxHeight),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF14162A) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? Colors.white12 : const Color(0xFFE4EAF3),
-        ),
+      decoration: AppPanel.decoration(p).copyWith(
         boxShadow: const [
           BoxShadow(
-              color: Colors.black26, blurRadius: 24, offset: Offset(0, 10)),
+            color: Color(0x24000000),
+            blurRadius: 20,
+            offset: Offset(0, 8),
+          ),
         ],
       ),
       clipBehavior: Clip.antiAlias,

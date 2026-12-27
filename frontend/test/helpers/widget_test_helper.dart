@@ -456,6 +456,20 @@ void expectNoOverflow(WidgetTester tester, {String? reason}) {
   );
 }
 
+/// Halaman muat satu layar: tidak ada area gulir yang punya sisa isi.
+void expectNothingToScroll(WidgetTester tester) {
+  for (final state in tester.stateList<ScrollableState>(
+    find.descendant(
+      of: find.byType(SingleChildScrollView),
+      matching: find.byType(Scrollable),
+    ),
+  )) {
+    if (state.position.axis == Axis.vertical) {
+      expect(state.position.maxScrollExtent, 0);
+    }
+  }
+}
+
 /// SecurityAccessScreen (tab "Keamanan & Akses" di shell admin) memanggil
 /// beberapa use case langsung dari initState/tab default-nya - tanpa stub
 /// ini, widget test yang merender HomeAdminScreen penuh (IndexedStack
