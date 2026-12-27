@@ -1,7 +1,5 @@
-import 'dart:math' as math;
-
-import 'package:fl_chart/fl_chart.dart';
-
+import '../../../../../../../core/widgets/charts/chart_parts.dart';
+import '../../../../../../../core/widgets/charts/trend_chart.dart';
 import '../../../../../../../imports.dart';
 import '../../../../domain/models/ai_report_model.dart';
 import '../report_format.dart';
@@ -39,42 +37,9 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
       'n2o' => (data.actualN2oDaily, data.n2oDaily, p.n2o),
       _ => (data.actualCo2Daily, data.co2Daily, p.co2),
     };
-    // Titik terakhir data aktual adalah periode berjalan (x = 0).
-    final start = actual.isEmpty ? 0 : 1 - actual.length;
-    final actualSpots = [
-      for (final (i, value) in actual.indexed)
-        FlSpot((start + i).toDouble(), value),
-    ];
-    final forecastSpots = [
-      ?actualSpots.lastOrNull,
-      for (final (i, value) in forecast.indexed) FlSpot(i + 1, value),
-    ];
+    // Titik terakhir data aktual adalah periode berjalan (offset 0).
+    final start = actual.isEmpty ? 1 : 1 - actual.length;
     final values = [...actual, ...forecast];
-    final max = values.isEmpty ? 0.0 : values.reduce(math.max);
-    final interval = _niceInterval(max);
-
-    LineChartBarData line(List<FlSpot> spots, {required bool dashed}) =>
-        LineChartBarData(
-          spots: spots,
-          color: color,
-          barWidth: 2,
-          dashArray: dashed ? [5, 4] : null,
-          dotData: FlDotData(
-            getDotPainter: (spot, _, _, _) => FlDotCirclePainter(
-              radius: 4,
-              // Prediksi berupa lingkaran kosong, aktual lingkaran penuh.
-              color: spot.x > 0 ? p.surface : color,
-              strokeWidth: 2,
-              strokeColor: color,
-            ),
-          ),
-        );
-    final axisStyle = TextStyle(
-      color: p.inkFaint,
-      fontSize: 12,
-      fontFeatures: AppPalette.figures,
-    );
-    const hidden = AxisTitles(sideTitles: SideTitles(showTitles: false));
 
     return AppPanel(
       title: l10n.adminTrendChartTitle(switch (widget.period) {
@@ -105,77 +70,17 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
           ),
           const SizedBox(height: 20),
           SizedBox(
-            height: 240,
-            child: LineChart(
-              LineChartData(
-                minX: math.min(0, start).toDouble() - .2,
-                maxX: math.max(1, forecast.length) + .2,
-                minY: 0,
-                maxY: interval * math.max(1, (max / interval).ceil()),
-                borderData: FlBorderData(show: false),
-                gridData: FlGridData(
-                  drawVerticalLine: false,
-                  horizontalInterval: interval,
-                  getDrawingHorizontalLine: (_) =>
-                      FlLine(color: p.line, strokeWidth: 1),
-                ),
-                titlesData: FlTitlesData(
-                  topTitles: hidden,
-                  rightTitles: hidden,
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 48,
-                      interval: interval,
-                      getTitlesWidget: (value, _) =>
-                          Text(_axisLabel(value, interval), style: axisStyle),
-                    ),
-                  ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 30,
-                      interval: 1,
-                      getTitlesWidget: (value, _) =>
-                          value != value.roundToDouble()
-                          ? const SizedBox.shrink()
-                          : Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: Text(
-                                _dateLabel(value.toInt()),
-                                style: axisStyle,
-                              ),
-                            ),
-                    ),
-                  ),
-                ),
-                lineTouchData: LineTouchData(
-                  touchTooltipData: LineTouchTooltipData(
-                    fitInsideHorizontally: true,
-                    fitInsideVertically: true,
-                    getTooltipColor: (_) => AppPalette.light.ink,
-                    getTooltipItems: (spots) => [
-                      for (final (i, spot) in spots.indexed)
-                        // Titik sambungan ada di kedua garis; sebut sekali.
-                        i > 0
-                            ? null
-                            : LineTooltipItem(
-                                '${_dateLabel(spot.x.toInt())}\n${formatKg(spot.y)} kg',
-                                const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 12,
-                                ),
-                              ),
-                    ],
-                  ),
-                ),
-                lineBarsData: [
-                  if (forecastSpots.isNotEmpty)
-                    line(forecastSpots, dashed: true),
-                  if (actualSpots.isNotEmpty) line(actualSpots, dashed: false),
-                ],
-              ),
+            width: double.infinity,
+            child: TrendChart(
+              height: 260,
+              labels: [
+                for (var i = 0; i < values.length; i++) _dateLabel(start + i),
+              ],
+              series: [
+                ChartSeries(label: _gas, color: color, values: values),
+              ],
+              forecastFrom: actual.length - 1,
+              format: (value) => '${formatKg(value)} kg',
             ),
           ),
         ],
@@ -196,31 +101,6 @@ class _PredictionTrendWidgetState extends State<PredictionTrendWidget> {
         locale,
       ).format(DateTime(now.year, now.month + offset)),
     };
-  }
-
-  /// Langkah sumbu yang bulat: 1, 2 atau 5 kali pangkat sepuluh.
-  static double _niceInterval(double max) {
-    if (max <= 0) return 1;
-    final raw = max / 4;
-    final magnitude = math
-        .pow(10, (math.log(raw) / math.ln10).floor())
-        .toDouble();
-    final n = raw / magnitude;
-    return magnitude *
-        (n <= 1
-            ? 1
-            : n <= 2
-            ? 2
-            : n <= 5
-            ? 5
-            : 10);
-  }
-
-  static String _axisLabel(double value, double interval) {
-    if (value == 0) return '0';
-    if (interval >= 1) return value.toStringAsFixed(0);
-    final decimals = (-math.log(interval) / math.ln10 - 1e-9).ceil();
-    return value.toStringAsFixed(decimals.clamp(1, 6));
   }
 }
 
