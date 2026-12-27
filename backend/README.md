@@ -12,7 +12,7 @@ Produksi: **https://cemtrack.id** (API di `https://cemtrack.id/api`)
 - **MySQL** (produksi) / **SQLite** (default lokal via `.env.example`)
 - **Nominatim/OpenStreetMap** — reverse geocoding gratis (nama lokasi dari lat/lng)
 - **FastAPI AI service** — inference LSTM/N-BEATS melalui koneksi internal dan token bersama
-- **Versi aplikasi**: 1.5.0 (data "Tentang Aplikasi" di tabel `abouts`, lihat catatan migrasi di bawah)
+- **Versi aplikasi**: 1.6.0 (data "Tentang Aplikasi" di tabel `abouts`, lihat catatan migrasi di bawah)
 
 ## Struktur Fitur
 

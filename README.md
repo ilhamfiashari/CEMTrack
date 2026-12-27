@@ -2,7 +2,7 @@
 
 **CEMTrack (Carbon Emission Track)** — aplikasi pelacak emisi kendaraan (CO₂, CH₄, N₂O) berbasis GPS, dengan panel admin dan laporan prediksi emisi. Monorepo berisi frontend **Flutter** (Android, iOS, dan Web), backend API **Laravel**, serta inference service **FastAPI**.
 
-🌐 Produksi: **https://cemtrack.id** · Versi aplikasi: **1.5.0**
+🌐 Produksi: **https://cemtrack.id** · Versi aplikasi: **1.6.0**
 
 ## Struktur Repo
 
@@ -32,6 +32,13 @@ Dokumentasi setup, arsitektur, dan cara deploy masing-masing ada di dalam tiap f
 3. Saat perjalanan dihentikan, hasilnya (jarak, durasi, emisi, titik GPS penuh, lokasi awal/akhir) dikirim ke API dan disimpan.
 4. Pengguna melihat rekap emisi (harian/mingguan/bulanan), riwayat per-trip dengan preview rute, statistik per kendaraan, serta insight edukasi. Ringkasan statistik dan riwayat perjalanan dapat **diekspor ke PDF**. Riwayat Aktivitas pribadi (login, ubah password/MFA, ubah profil, dsb.) bisa dilihat di Pengaturan.
 5. Admin/superadmin memantau seluruh aktivitas lewat panel terpisah: dashboard metrik agregat (termasuk grafik kunjungan/login harian), manajemen user (aktif/nonaktif, promosi role), manajemen kendaraan, konten (About, FAQ, tips, insight, kebijakan privasi), laporan berbasis prediksi, dan halaman Keamanan & Akses (kebijakan password/lockout, sesi aktif lintas pengguna, pemantauan percobaan login, log aktivitas keamanan).
+
+## Yang Baru di 1.6.0
+
+- **Beranda dan grafik baru.** Beranda pengguna dan admin dibuka dengan pemandangan danau yang hidup, angka utama minggu ini, dan target. Grafik menampilkan data per hari; arahkan kursor, sentuh, atau pakai tombol panah untuk melihat nilainya.
+- **Cuaca dan waktu yang nyata.** Cahaya berubah menurut jam dan cuaca. Saat hujan, kabut dan badai lampu mobil, gedung dan kapal menyala; badai mengencangkan dahan dan membesarkan ombak; bebek menepi saat malam dan hujan.
+- **Masuk lebih nyaman di HP.** Halaman masuk muat satu layar, kode OTP diisi di satu kolom, dan tombol verifikasi tetap terlihat saat papan ketik terbuka.
+- **Email bisa diuji.** `php artisan mail:test` menampilkan penyebab bila pengiriman gagal.
 
 ## Yang Baru di 1.5.0
 
