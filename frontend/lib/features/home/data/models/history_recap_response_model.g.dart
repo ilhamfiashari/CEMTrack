@@ -7,37 +7,36 @@ part of 'history_recap_response_model.dart';
 // **************************************************************************
 
 _HistoryRecapResponseModel _$HistoryRecapResponseModelFromJson(
-        Map<String, dynamic> json) =>
-    _HistoryRecapResponseModel(
-      summary:
-          SummaryRecapModel.fromJson(json['summary'] as Map<String, dynamic>),
-      weeklyStats: json['weekly_stats'] == null
-          ? null
-          : WeeklyStatsModel.fromJson(
-              json['weekly_stats'] as Map<String, dynamic>),
-      insight: json['insight'] == null
-          ? null
-          : InsightModel.fromJson(json['insight'] as Map<String, dynamic>),
-      recentTrips: (json['recent_trips'] as List<dynamic>?)
-              ?.map((e) => RecentTripModel.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          const [],
-      vehicles: (json['vehicles'] as List<dynamic>)
-          .map((e) => VehicleRecapModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      trend: TrendRecapModel.fromJson(json['trend'] as Map<String, dynamic>),
-    );
+  Map<String, dynamic> json,
+) => _HistoryRecapResponseModel(
+  summary: SummaryRecapModel.fromJson(json['summary'] as Map<String, dynamic>),
+  weeklyStats: json['weekly_stats'] == null
+      ? null
+      : WeeklyStatsModel.fromJson(json['weekly_stats'] as Map<String, dynamic>),
+  insight: json['insight'] == null
+      ? null
+      : InsightModel.fromJson(json['insight'] as Map<String, dynamic>),
+  recentTrips:
+      (json['recent_trips'] as List<dynamic>?)
+          ?.map((e) => RecentTripModel.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  vehicles: (json['vehicles'] as List<dynamic>)
+      .map((e) => VehicleRecapModel.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  trend: TrendRecapModel.fromJson(json['trend'] as Map<String, dynamic>),
+);
 
 Map<String, dynamic> _$HistoryRecapResponseModelToJson(
-        _HistoryRecapResponseModel instance) =>
-    <String, dynamic>{
-      'summary': instance.summary,
-      'weekly_stats': instance.weeklyStats,
-      'insight': instance.insight,
-      'recent_trips': instance.recentTrips,
-      'vehicles': instance.vehicles,
-      'trend': instance.trend,
-    };
+  _HistoryRecapResponseModel instance,
+) => <String, dynamic>{
+  'summary': instance.summary,
+  'weekly_stats': instance.weeklyStats,
+  'insight': instance.insight,
+  'recent_trips': instance.recentTrips,
+  'vehicles': instance.vehicles,
+  'trend': instance.trend,
+};
 
 _StatMetricModel _$StatMetricModelFromJson(Map<String, dynamic> json) =>
     _StatMetricModel(
@@ -54,20 +53,30 @@ Map<String, dynamic> _$StatMetricModelToJson(_StatMetricModel instance) =>
 _WeeklyStatsModel _$WeeklyStatsModelFromJson(Map<String, dynamic> json) =>
     _WeeklyStatsModel(
       totalEmission: TotalEmissionMetricModel.fromJson(
-          json['total_emission'] as Map<String, dynamic>),
-      totalTrips:
-          StatMetricModel.fromJson(json['total_trips'] as Map<String, dynamic>),
+        json['total_emission'] as Map<String, dynamic>,
+      ),
+      totalTrips: StatMetricModel.fromJson(
+        json['total_trips'] as Map<String, dynamic>,
+      ),
       totalDistance: StatMetricModel.fromJson(
-          json['total_distance'] as Map<String, dynamic>),
+        json['total_distance'] as Map<String, dynamic>,
+      ),
       avgEmissionPerKm: StatMetricModel.fromJson(
-          json['avg_emission_per_km'] as Map<String, dynamic>),
+        json['avg_emission_per_km'] as Map<String, dynamic>,
+      ),
       avgSpeed: json['avg_speed'] == null
           ? const StatMetricModel(value: 0, changePct: 0)
           : StatMetricModel.fromJson(json['avg_speed'] as Map<String, dynamic>),
       efficiencyScore: json['efficiency_score'] == null
           ? const StatMetricModel(value: 0, changePct: 0)
           : StatMetricModel.fromJson(
-              json['efficiency_score'] as Map<String, dynamic>),
+              json['efficiency_score'] as Map<String, dynamic>,
+            ),
+      daily:
+          (json['daily'] as List<dynamic>?)
+              ?.map((e) => DayStatsModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$WeeklyStatsModelToJson(_WeeklyStatsModel instance) =>
@@ -78,27 +87,52 @@ Map<String, dynamic> _$WeeklyStatsModelToJson(_WeeklyStatsModel instance) =>
       'avg_emission_per_km': instance.avgEmissionPerKm,
       'avg_speed': instance.avgSpeed,
       'efficiency_score': instance.efficiencyScore,
+      'daily': instance.daily,
     };
 
-_TotalEmissionMetricModel _$TotalEmissionMetricModelFromJson(
-        Map<String, dynamic> json) =>
-    _TotalEmissionMetricModel(
-      value: (json['value'] as num).toDouble(),
-      changePct: (json['change_pct'] as num).toDouble(),
+_DayStatsModel _$DayStatsModelFromJson(Map<String, dynamic> json) =>
+    _DayStatsModel(
+      date: DateTime.parse(json['date'] as String),
+      trips: (json['trips'] as num?)?.toDouble() ?? 0,
+      distance: (json['distance'] as num?)?.toDouble() ?? 0,
+      avgSpeed: (json['avg_speed'] as num?)?.toDouble() ?? 0,
+      emission: (json['emission'] as num?)?.toDouble() ?? 0,
       co2: (json['co2'] as num?)?.toDouble() ?? 0,
       ch4: (json['ch4'] as num?)?.toDouble() ?? 0,
       n2o: (json['n2o'] as num?)?.toDouble() ?? 0,
     );
 
-Map<String, dynamic> _$TotalEmissionMetricModelToJson(
-        _TotalEmissionMetricModel instance) =>
+Map<String, dynamic> _$DayStatsModelToJson(_DayStatsModel instance) =>
     <String, dynamic>{
-      'value': instance.value,
-      'change_pct': instance.changePct,
+      'date': instance.date.toIso8601String(),
+      'trips': instance.trips,
+      'distance': instance.distance,
+      'avg_speed': instance.avgSpeed,
+      'emission': instance.emission,
       'co2': instance.co2,
       'ch4': instance.ch4,
       'n2o': instance.n2o,
     };
+
+_TotalEmissionMetricModel _$TotalEmissionMetricModelFromJson(
+  Map<String, dynamic> json,
+) => _TotalEmissionMetricModel(
+  value: (json['value'] as num).toDouble(),
+  changePct: (json['change_pct'] as num).toDouble(),
+  co2: (json['co2'] as num?)?.toDouble() ?? 0,
+  ch4: (json['ch4'] as num?)?.toDouble() ?? 0,
+  n2o: (json['n2o'] as num?)?.toDouble() ?? 0,
+);
+
+Map<String, dynamic> _$TotalEmissionMetricModelToJson(
+  _TotalEmissionMetricModel instance,
+) => <String, dynamic>{
+  'value': instance.value,
+  'change_pct': instance.changePct,
+  'co2': instance.co2,
+  'ch4': instance.ch4,
+  'n2o': instance.n2o,
+};
 
 _PeakTripModel _$PeakTripModelFromJson(Map<String, dynamic> json) =>
     _PeakTripModel(
@@ -135,10 +169,7 @@ _SummaryRecapModel _$SummaryRecapModelFromJson(Map<String, dynamic> json) =>
     );
 
 Map<String, dynamic> _$SummaryRecapModelToJson(_SummaryRecapModel instance) =>
-    <String, dynamic>{
-      'bensin': instance.bensin,
-      'diesel': instance.diesel,
-    };
+    <String, dynamic>{'bensin': instance.bensin, 'diesel': instance.diesel};
 
 _FuelSummaryModel _$FuelSummaryModelFromJson(Map<String, dynamic> json) =>
     _FuelSummaryModel(
@@ -233,15 +264,18 @@ _TrendRecapModel _$TrendRecapModelFromJson(Map<String, dynamic> json) =>
       n2o: (json['n2o'] as List<dynamic>)
           .map((e) => TrendItemModel.fromJson(e as Map<String, dynamic>))
           .toList(),
-      distance: (json['distance'] as List<dynamic>?)
+      distance:
+          (json['distance'] as List<dynamic>?)
               ?.map((e) => TrendItemModel.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const <TrendItemModel>[],
-      avgSpeed: (json['avg_speed'] as List<dynamic>?)
+      avgSpeed:
+          (json['avg_speed'] as List<dynamic>?)
               ?.map((e) => TrendItemModel.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const <TrendItemModel>[],
-      efficiencyScore: (json['efficiency_score'] as List<dynamic>?)
+      efficiencyScore:
+          (json['efficiency_score'] as List<dynamic>?)
               ?.map((e) => TrendItemModel.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const <TrendItemModel>[],
@@ -283,9 +317,9 @@ _TrendBreakdownModel _$TrendBreakdownModelFromJson(Map<String, dynamic> json) =>
     );
 
 Map<String, dynamic> _$TrendBreakdownModelToJson(
-        _TrendBreakdownModel instance) =>
-    <String, dynamic>{
-      'vehicle_name': instance.vehicleName,
-      'fuel_type': instance.fuelType,
-      'value': instance.value,
-    };
+  _TrendBreakdownModel instance,
+) => <String, dynamic>{
+  'vehicle_name': instance.vehicleName,
+  'fuel_type': instance.fuelType,
+  'value': instance.value,
+};

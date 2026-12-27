@@ -51,6 +51,29 @@ class StatMetricEntity {
   bool get isIncrease => changePct > 0;
 }
 
+/// Satu hari dalam minggu berjalan.
+class DayStatsEntity {
+  final DateTime date;
+  final double trips;
+  final double distanceKm;
+  final double avgSpeed;
+  final double emissionGram;
+  final double co2Gram;
+  final double ch4Gram;
+  final double n2oGram;
+
+  const DayStatsEntity({
+    required this.date,
+    this.trips = 0,
+    this.distanceKm = 0,
+    this.avgSpeed = 0,
+    this.emissionGram = 0,
+    this.co2Gram = 0,
+    this.ch4Gram = 0,
+    this.n2oGram = 0,
+  });
+}
+
 class WeeklyStatsEntity {
   final StatMetricEntity totalEmission;
   final double totalEmissionCo2Gram;
@@ -62,6 +85,9 @@ class WeeklyStatsEntity {
   final StatMetricEntity avgSpeed;
   final StatMetricEntity efficiencyScore;
 
+  /// Senin sampai Minggu; kosong bila server belum mengirimnya.
+  final List<DayStatsEntity> daily;
+
   const WeeklyStatsEntity({
     required this.totalEmission,
     this.totalEmissionCo2Gram = 0,
@@ -72,6 +98,7 @@ class WeeklyStatsEntity {
     required this.avgEmissionPerKm,
     required this.avgSpeed,
     required this.efficiencyScore,
+    this.daily = const [],
   });
 }
 

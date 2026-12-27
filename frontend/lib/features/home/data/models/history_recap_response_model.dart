@@ -72,6 +72,8 @@ abstract class WeeklyStatsModel with _$WeeklyStatsModel {
     @JsonKey(name: 'efficiency_score')
     @Default(StatMetricModel(value: 0, changePct: 0))
     StatMetricModel efficiencyScore,
+    // Kosong bila backend belum mengirim rincian per hari.
+    @Default([]) List<DayStatsModel> daily,
   }) = _WeeklyStatsModel;
 
   factory WeeklyStatsModel.fromJson(Map<String, dynamic> json) =>
@@ -87,6 +89,37 @@ abstract class WeeklyStatsModel with _$WeeklyStatsModel {
         avgEmissionPerKm: avgEmissionPerKm.toEntity(),
         avgSpeed: avgSpeed.toEntity(),
         efficiencyScore: efficiencyScore.toEntity(),
+        daily: [for (final day in daily) day.toEntity()],
+      );
+}
+
+@freezed
+abstract class DayStatsModel with _$DayStatsModel {
+  const DayStatsModel._();
+
+  const factory DayStatsModel({
+    required DateTime date,
+    @Default(0) double trips,
+    @Default(0) double distance,
+    @JsonKey(name: 'avg_speed') @Default(0) double avgSpeed,
+    @Default(0) double emission,
+    @Default(0) double co2,
+    @Default(0) double ch4,
+    @Default(0) double n2o,
+  }) = _DayStatsModel;
+
+  factory DayStatsModel.fromJson(Map<String, dynamic> json) =>
+      _$DayStatsModelFromJson(json);
+
+  DayStatsEntity toEntity() => DayStatsEntity(
+        date: date,
+        trips: trips,
+        distanceKm: distance,
+        avgSpeed: avgSpeed,
+        emissionGram: emission,
+        co2Gram: co2,
+        ch4Gram: ch4,
+        n2oGram: n2o,
       );
 }
 
