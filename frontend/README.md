@@ -2,7 +2,7 @@
 
 Aplikasi Flutter **CEMTrack (Carbon Emission Track)** — melacak emisi kendaraan (CO₂, CH₄, N₂O) secara real-time lewat GPS, dengan panel admin terintegrasi. Satu codebase untuk **Android, iOS, dan Web**.
 
-Versi: **1.4.1** (`pubspec.yaml`: `1.4.1+3`). Produksi: **https://cemtrack.id** (web). Build Android didistribusikan sebagai APK dan build iOS dipasang melalui Xcode/provisioning developer; aplikasi belum dipublikasikan ke Play Store atau App Store.
+Versi: **1.5.0** (`pubspec.yaml`: `1.5.0+6`). Produksi: **https://cemtrack.id** (web). Build Android didistribusikan sebagai APK dan build iOS dipasang melalui Xcode/provisioning developer; aplikasi belum dipublikasikan ke Play Store atau App Store.
 
 Backend API: [`../backend`](../backend) (Laravel, lihat README di sana untuk endpoint & setup server).
 
@@ -56,7 +56,7 @@ Komponen bersama ada di `lib/core/widgets` (mis. `MiniStatCard` + `StatCardGrid`
 ## Catatan Desain Penting
 
 - **Preview rute BUKAN peta interaktif.** Percobaan menanam `flutter_osm_plugin` gagal konsisten (blank/crash) baik di web maupun APK release Android. Solusinya: gambar PNG statis dari Geoapify (polyline + marker digambar server-side), plus tombol "Buka di Google Maps" untuk navigasi sungguhan. Kalau suatu saat ingin coba peta interaktif lagi, uji dulu secara menyeluruh di **release mode** APK asli (bukan cuma debug/web), karena masalahnya sebelumnya tidak muncul di semua target build.
-- **Base URL API dan foto** dikonfigurasikan di `lib/core/constants/network_conts.dart`. Bawaan (yang di-commit dan di-deploy) adalah `https://cemtrack.id`. Untuk menguji ke backend lokal, ganti sementara ke `http://127.0.0.1:8000/api` dan **kembalikan sebelum commit atau deploy** (risikonya: build produksi yang menunjuk ke localhost).
+- **Base URL API dan foto** dikonfigurasikan di `lib/core/constants/network_conts.dart`. Alamatnya `https://cemtrack.id`, kecuali halaman dibuka dari `localhost`: web memakai asalnya sendiri dan server lokal (`web_dev_config.yaml` atau `tool/local_server.dart`) meneruskan `/api` dan `/storage`. Backend lokal dipilih di server itu, bukan di kode.
 - **Login Google di web** menyesuaikan perangkat (`buildGoogleWebButton`): di **desktop** tombol Google resmi tampil langsung di halaman (satu klik, pilih akun di popup Google); di **browser HP** (Android/iOS) memakai tombol Flutter yang membuka popup berisi tombol Google resmi dalam mode *redirect*, karena popup Google gagal di Chrome Android ("document is not focused") dan sering diblokir di Safari. Setelah memilih akun, Google mengarahkan ke `/login?google_redirect_code=...`; router (`guardRedirect`) mengirim splash/landing langsung ke login bila kode itu ada, lalu `LoginScreen` menukarnya menjadi sesi dan menghapus kode dari URL.
 - **MFA opsional**: akun yang tidak memilih MFA login seperti biasa. Bila memilih OTP email, repository login menampilkan `EmailOtpLoginDialog` (lewat `rootNavigatorKey`) sebelum menyimpan token; pilihan diatur di Pengaturan → Autentikasi Dua Faktor (`MfaSettingsDialog`).
 - **Teks tidak boleh terpotong**: kartu statistik (`MiniStatCard`), ubin ringkasan, dan tabel membungkus teks alih-alih memakai `maxLines: 1` + ellipsis; `StatCardGrid` menyamakan tinggi kartu dalam satu baris. Jangan menambah pembatasan satu baris pada teks yang informatif (label, nilai, alamat). Item dropdown boleh tetap satu baris.
@@ -82,15 +82,14 @@ Setelah mengubah teks di `lib/l10n/*.arb`, regenerasi terjemahan dengan `flutter
 Jalankan sebagai web (dipakai untuk testing cepat tanpa build APK):
 
 ```bash
-flutter run -d web-server --web-port 8765 --web-hostname 0.0.0.0
-# buka http://localhost:8765
+flutter run -d chrome --web-port=5001
 ```
 
 Untuk preview build rilis pada `http://localhost:5001` (jauh lebih andal daripada server debug DDC yang kadang tidak menampilkan apa pun setelah koneksi pertama), hentikan server development sebelum membangun ulang agar berkas debug dan rilis tidak tercampur:
 
 ```bash
 flutter build web --release
-python3 -m http.server 5001 --bind 127.0.0.1 --directory build/web
+dart run tool/local_server.dart            # --port=5001 --api=https://cemtrack.id
 ```
 
 Backend lokal dijalankan dari direktori `backend` pada terminal terpisah:
@@ -183,7 +182,7 @@ flutter analyze
 flutter test --coverage --reporter expanded
 ```
 
-Hasil verifikasi terakhir (30 Okt 2026): **347 test lulus**, `flutter analyze` bersih. Ada test untuk kartu statistik (dua bahasa, enam lebar layar), pager, dialog MFA/TOTP/peringatan login tidak lazim, guard router, label hak cipta, parser entity, grafik dashboard admin, dan layar riwayat/Pengaturan/admin; `test/fuzz/` memberi JSON acak ke parser respons server (seed tetap; ulangi dengan `flutter test test/fuzz --dart-define=FUZZ_SEED=123`); alur tracking GPS dan sebagian BLoC/datasource masih minim. (Angka line coverage terakhir yang tercatat: 35,63% dari 23.004 baris yang dimuat test — perlu dihitung ulang kalau butuh angka terbaru, `flutter test --coverage` tidak dijalankan ulang di tiap sesi.)
+Hasil verifikasi terakhir (27 Des 2026): **546 test lulus**, `flutter analyze` bersih. Ada test untuk kartu statistik (dua bahasa, enam lebar layar), pager, dialog MFA/TOTP/peringatan login tidak lazim, guard router, label hak cipta, parser entity, grafik dashboard admin, dan layar riwayat/Pengaturan/admin; `test/fuzz/` memberi JSON acak ke parser respons server (seed tetap; ulangi dengan `flutter test test/fuzz --dart-define=FUZZ_SEED=123`); alur tracking GPS dan sebagian BLoC/datasource masih minim. (Angka line coverage terakhir yang tercatat: 35,63% dari 23.004 baris yang dimuat test — perlu dihitung ulang kalau butuh angka terbaru, `flutter test --coverage` tidak dijalankan ulang di tiap sesi.)
 
 Catatan menulis test widget: layar yang punya animasi berulang (indikator muat, carousel) tidak pernah "settle", jadi pakai beberapa `tester.pump(...)` alih-alih `pumpAndSettle()`; dan daftarkan stub yang dibutuhkan di GetIt (lihat `test/helpers/widget_test_helper.dart`).
 
