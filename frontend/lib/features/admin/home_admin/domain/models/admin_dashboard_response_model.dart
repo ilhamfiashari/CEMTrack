@@ -10,6 +10,11 @@ abstract class AdminDashboardResponse with _$AdminDashboardResponse {
     @JsonKey(name: "summary_trends")
     @Default({})
     Map<String, SummaryTrend> summaryTrends,
+    /// Values per day (per month in the yearly view) behind the summary cards;
+    /// null on days without a trip where an average has nothing to average.
+    @JsonKey(name: "summary_series")
+    @Default({})
+    Map<String, List<double?>> summarySeries,
     @JsonKey(name: "total_emissions_kg")
     required Map<String, TotalEmissionsKg> totalEmissionsKg,
     @JsonKey(name: "distribution_per_gas_kg")
