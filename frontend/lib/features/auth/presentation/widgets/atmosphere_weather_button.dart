@@ -139,6 +139,8 @@ void _showSceneOptions(
 ) {
   showDialog<void>(
     context: context,
+    // Barely dimmed: the scene behind is what is being chosen.
+    barrierColor: const Color(0x1F06121F),
     builder: (dialogContext) => AlertDialog(
       title: Text(english ? 'Preview the landscape' : 'Pratinjau suasana'),
       content: SizedBox(
