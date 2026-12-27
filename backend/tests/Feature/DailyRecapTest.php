@@ -237,4 +237,36 @@ class DailyRecapTest extends TestCase
             ->assertSuccessful()
             ->assertJsonPath('trend.vehicle_filter', (string) $a->id);
     }
+
+    public function test_rincian_harian_memuat_tujuh_hari_minggu_ini(): void
+    {
+        // Rabu siang, supaya ada hari sebelum dan sesudahnya di minggu yang sama.
+        $this->travelTo(now()->startOfWeek()->addDays(2)->setTime(12, 0));
+        $vehicle = Vehicle::factory()->for($this->user)->create();
+        $senin = now()->startOfWeek()->addHours(8);
+
+        ChemTracking::factory()->for($this->user)->for($vehicle)
+            ->withEmission(10, 200, 4, 1)->onDate($senin)->create();
+        ChemTracking::factory()->for($this->user)->for($vehicle)
+            ->withEmission(5, 100, 2, 1)->onDate($senin->copy()->addHours(2))->create();
+        ChemTracking::factory()->for($this->user)->for($vehicle)
+            ->withEmission(7, 50, 1, 0)->onDate($senin->copy()->subWeek())->create();
+
+        $json = $this->actingAs($this->user)->getJson('/api/daily-recap')
+            ->assertSuccessful()->json();
+        $daily = $json['weekly_stats']['daily'];
+
+        $this->assertCount(7, $daily);
+        $this->assertSame($senin->toDateString(), $daily[0]['date']);
+        $this->assertSame(2, $daily[0]['trips']);
+        $this->assertEquals(15, $daily[0]['distance']);
+        $this->assertEquals(300, $daily[0]['co2']);
+        $this->assertSame(0, $daily[1]['trips']);
+        // Jumlah tujuh hari sama dengan angka minggu ini.
+        $this->assertEqualsWithDelta(
+            $json['weekly_stats']['total_emission']['value'],
+            array_sum(array_column($daily, 'emission')),
+            0.05
+        );
+    }
 }

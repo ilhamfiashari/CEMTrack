@@ -1145,6 +1145,9 @@ class ChemTrackingController extends Controller
                 'value' => $currentEfficiencyScore,
                 'change_pct' => $this->percentChange($currentEfficiencyScore, $previousEfficiencyScore),
             ],
+            // Tujuh hari minggu ini (Senin-Minggu), untuk grafik di beranda.
+            // Hari tanpa perjalanan tetap dikirim dengan angka nol.
+            'daily' => $this->dailyStats($currentWeekTrackings, $weekStart),
         ];
 
         // 7. Insight minggu ini: perubahan CO2 & perjalanan dengan emisi
@@ -1306,6 +1309,30 @@ class ChemTrackingController extends Controller
      * naik 100% jika current > 0 (menghindari pembagian dengan nol), sama
      * seperti pola calculateChange() di AdminController.
      */
+    /**
+     * Rincian per hari untuk satu minggu yang dimulai di $weekStart.
+     */
+    private function dailyStats($trackings, Carbon $weekStart): array
+    {
+        $byDate = $trackings->groupBy(fn ($t) => $t->created_at->toDateString());
+
+        return collect(range(0, 6))->map(function ($offset) use ($byDate, $weekStart) {
+            $date = $weekStart->copy()->addDays($offset)->toDateString();
+            $day = $byDate->get($date, collect());
+
+            return [
+                'date' => $date,
+                'trips' => $day->count(),
+                'distance' => round((float) $day->sum('distance'), 1),
+                'avg_speed' => round((float) ($day->whereNotNull('avg_speed')->avg('avg_speed') ?? 0), 1),
+                'emission' => round($this->calculateTotalEmissionGram($day), 2),
+                'co2' => round((float) $day->sum('co2'), 4),
+                'ch4' => round((float) $day->sum('ch4'), 4),
+                'n2o' => round((float) $day->sum('n2o'), 4),
+            ];
+        })->all();
+    }
+
     private function percentChange($current, $previous)
     {
         // Pembanding di bawah 0,005 tampil sebagai 0,00, jadi dianggap "belum ada

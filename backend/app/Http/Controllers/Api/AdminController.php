@@ -266,6 +266,13 @@ class AdminController extends Controller
         $chartData = $this->getChartDataEloquent($period, $date, $getBensinQuery, $getDieselQuery);
 
         return response()->json([
+            // Riwayat kecil di kartu ringkasan: periode yang sama dengan trennya.
+            'summary_series' => $this->summarySeries(
+                $period,
+                $trendStart,
+                min($trendEnd, $date->copy()->endOfDay()),
+                $getAllQuery
+            ),
             'summary_cards' => [
                 'total_user' => $totalUsers,
                 'avg_co2_kg' => (float) round($avgCo2 , 2),
@@ -351,6 +358,59 @@ class AdminController extends Controller
             'top_vehicles' => $topVehicles,
             'top_users' => $topUsers
         ]);
+    }
+
+    /**
+     * Jumlah per hari (per bulan untuk tampilan tahunan) dari awal periode
+     * sampai hari ini; hari tanpa data berisi nol.
+     */
+    private function summarySeries($period, Carbon $start, Carbon $end, callable $trackings): array
+    {
+        $monthly = $period === 'yearly';
+        $key = fn (string $day) => $monthly ? substr($day, 0, 7) : substr($day, 0, 10);
+
+        $buckets = [];
+        for ($day = $start->copy()->startOfDay(); $day <= $end; $monthly ? $day->addMonthNoOverflow() : $day->addDay()) {
+            $buckets[$key($day->toDateString())] = 0.0;
+        }
+
+        $fill = function ($rows, string $column) use ($buckets, $key) {
+            foreach ($rows as $row) {
+                $bucket = $key((string) $row->day);
+                if (array_key_exists($bucket, $buckets)) {
+                    $buckets[$bucket] += (float) $row->{$column};
+                }
+            }
+
+            return array_map(fn ($value) => round($value, 2), array_values($buckets));
+        };
+        $perDay = fn ($query, string $sums = '') => $query
+            ->selectRaw('DATE(created_at) as day, COUNT(*) as total'.$sums)
+            ->groupByRaw('DATE(created_at)')
+            ->toBase()
+            ->get();
+
+        $trips = $perDay($trackings($start, $end), ', SUM(distance) as distance, SUM(co2) as co2');
+        $counts = $fill($trips, 'total');
+
+        return [
+            'total_trips' => $counts,
+            'total_distance_km' => $fill($trips, 'distance'),
+            // Rata-rata per perjalanan; null pada hari tanpa perjalanan.
+            'avg_co2_kg' => array_map(
+                fn ($sum, $count) => $count > 0 ? round($sum / $count, 4) : null,
+                $fill($trips, 'co2'),
+                $counts
+            ),
+            'total_user' => $fill(
+                $perDay(User::where('role', 'user')->whereBetween('created_at', [$start, $end])),
+                'total'
+            ),
+            'total_vehicle' => $fill(
+                $perDay(Vehicle::whereBetween('created_at', [$start, $end])),
+                'total'
+            ),
+        ];
     }
 
     /**
