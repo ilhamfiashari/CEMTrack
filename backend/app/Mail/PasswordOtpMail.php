@@ -26,7 +26,7 @@ class PasswordOtpMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Kode OTP Reset Password — CEMTrack App',
+            subject: 'Kode reset password CEMTrack: '.$this->otp,
         );
     }
 

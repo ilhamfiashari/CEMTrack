@@ -106,7 +106,7 @@ class WhiteBoxSecurityServicesTest extends TestCase
     public function test_mailables_build_expected_envelopes_views_and_rendered_content(): void
     {
         $resetMail = new ResetPasswordMail('https://cemtrack.example/reset?token=abc123', 'Ilham QA');
-        $this->assertSame('Reset Password CEMTrack App', $resetMail->envelope()->subject);
+        $this->assertSame('Reset password CEMTrack', $resetMail->envelope()->subject);
         $this->assertSame('emails.reset-password', $resetMail->content()->view);
         $this->assertSame([], $resetMail->attachments());
         $resetHtml = $resetMail->render();
@@ -114,7 +114,7 @@ class WhiteBoxSecurityServicesTest extends TestCase
         $this->assertStringContainsString('https://cemtrack.example/reset?token=abc123', $resetHtml);
 
         $verifyMail = new VerifyEmailMail('https://cemtrack.example/verify?sig=xyz', 'Budi QA');
-        $this->assertSame('Verifikasi Email CEMTrack App', $verifyMail->envelope()->subject);
+        $this->assertSame('Verifikasi email Anda di CEMTrack', $verifyMail->envelope()->subject);
         $this->assertSame('emails.verify-email', $verifyMail->content()->view);
         $this->assertSame([], $verifyMail->attachments());
         $verifyHtml = $verifyMail->render();
@@ -122,20 +122,20 @@ class WhiteBoxSecurityServicesTest extends TestCase
         $this->assertStringContainsString('https://cemtrack.example/verify?sig=xyz', $verifyHtml);
 
         $otpMail = new PasswordOtpMail('482910', 'Sari QA', 15);
-        $this->assertSame('Kode OTP Reset Password — CEMTrack App', $otpMail->envelope()->subject);
+        $this->assertSame('Kode reset password CEMTrack: 482910', $otpMail->envelope()->subject);
         $this->assertSame('emails.reset-password-otp', $otpMail->content()->view);
         $this->assertSame([], $otpMail->attachments());
         $otpHtml = $otpMail->render();
         $this->assertStringContainsString('482910', $otpHtml);
 
         $mfaLogin = new MfaOtpMail('739104', 'Rina QA', 10, 'login');
-        $this->assertSame('Kode Verifikasi Login — CEMTrack App', $mfaLogin->envelope()->subject);
+        $this->assertSame('Kode verifikasi CEMTrack: 739104', $mfaLogin->envelope()->subject);
         $this->assertSame('emails.mfa-otp', $mfaLogin->content()->view);
         $this->assertSame([], $mfaLogin->attachments());
         $this->assertStringContainsString('739104', $mfaLogin->render());
 
         $mfaChange = new MfaOtpMail('190283', 'Rina QA', 10, 'change');
-        $this->assertSame('Kode Konfirmasi Keamanan — CEMTrack App', $mfaChange->envelope()->subject);
+        $this->assertSame('Kode konfirmasi keamanan CEMTrack: 190283', $mfaChange->envelope()->subject);
         $this->assertStringContainsString('190283', $mfaChange->render());
     }
 }

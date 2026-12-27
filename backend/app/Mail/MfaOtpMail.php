@@ -24,9 +24,9 @@ class MfaOtpMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: $this->purpose === 'login'
-                ? 'Kode Verifikasi Login — CEMTrack App'
-                : 'Kode Konfirmasi Keamanan — CEMTrack App',
+            subject: ($this->purpose === 'login'
+                ? 'Kode verifikasi CEMTrack: '
+                : 'Kode konfirmasi keamanan CEMTrack: ').$this->otp,
         );
     }
 
