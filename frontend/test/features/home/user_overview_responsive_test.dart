@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
+import 'package:smart_emission_tracker/core/widgets/scene_hero.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_bloc.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_event.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_state.dart';
@@ -50,6 +51,7 @@ void main() {
         locale: const Locale('id'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: (_, child) => withStillAtmosphere(child!),
         home: BlocProvider<LocaleCubit>.value(
           value: sl<LocaleCubit>(),
           child: Scaffold(
@@ -101,6 +103,24 @@ void main() {
 
     expect(find.text('Data gagal dimuat.'), findsOneWidget);
     expect(find.textContaining('Belum ada kendaraan'), findsNothing);
+    // Without a figure the cover still spans the page.
+    expect(
+      tester.getSize(find.byType(SceneHero)).width,
+      greaterThan(1100),
+    );
+    expect(
+      tester
+          .getSize(
+            find
+                .descendant(
+                  of: find.byType(SceneHero),
+                  matching: find.byType(ClipRRect),
+                )
+                .first,
+          )
+          .width,
+      greaterThan(1100),
+    );
 
     clearInteractions(historyBloc);
     await tester.tap(find.text('Coba lagi'));

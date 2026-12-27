@@ -3,7 +3,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:smart_emission_tracker/core/widgets/app_header_bar.dart';
 import 'package:smart_emission_tracker/core/widgets/mini_stat_card.dart';
-import 'package:smart_emission_tracker/features/add_vehicle/presentation/widgets/add_vehicle_dialog.dart';
+import 'package:smart_emission_tracker/core/widgets/metric_tile.dart';
+import 'package:smart_emission_tracker/core/widgets/scene_hero.dart';
 import 'package:smart_emission_tracker/features/eco_tips/presentation/widgets/eco_tip_carousel.dart';
 import 'package:smart_emission_tracker/features/home/history/domain/entities/history_recap_entity.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_bloc.dart';
@@ -14,6 +15,10 @@ import 'package:smart_emission_tracker/features/trip_detail/presentation/cubit/t
 import 'package:smart_emission_tracker/features/trip_detail/presentation/trip_detail_dialog.dart';
 import 'package:smart_emission_tracker/features/trip_detail/presentation/widgets/route_preview_map.dart';
 import 'package:smart_emission_tracker/imports.dart';
+
+import 'widgets/overview_emission_card.dart';
+import 'widgets/overview_hero.dart';
+import 'widgets/overview_vehicle_card.dart';
 
 /// Beranda ringkas pengguna untuk web/desktop dan mobile.
 ///
@@ -100,7 +105,41 @@ class _UserOverviewWidgetState extends State<UserOverviewWidget> {
             },
             child: LayoutBuilder(
               builder: (context, constraints) {
+                final l10n = AppLocalizations.of(context)!;
                 final desktop = constraints.maxWidth >= 1100;
+                final gap = constraints.maxWidth >= 600 ? 18.0 : 14.0;
+                final inner =
+                    constraints.maxWidth -
+                    AppPanel.pagePadding(context).horizontal;
+                final latest = visibleTrips.firstOrNull;
+                Widget map(RecentTripEntity? trip) => _JourneyMapCard(
+                  mapController: _mapController,
+                  currentLocation: _currentLocation,
+                  onLocate: _locateUser,
+                  latestTrip: trip,
+                  onMapReady: () {
+                    final location = _currentLocation;
+                    if (location != null) _mapController.move(location, 14);
+                  },
+                );
+                final emission = OverviewEmissionCard(
+                  recap: state.recap,
+                  weekGram: state.recap?.weeklyStats == null
+                      ? null
+                      : [numbers.co2, numbers.ch4, numbers.n2o],
+                );
+                Widget side(Widget main, Widget aside) => Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 7, child: main),
+                    SizedBox(width: gap),
+                    Expanded(flex: 3, child: aside),
+                  ],
+                );
+                final vehicle = OverviewVehicleCard(
+                  vehicle: _activeVehicle(state.recap),
+                  tall: desktop,
+                );
                 return SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: AppPanel.pagePadding(context),
@@ -117,130 +156,74 @@ class _UserOverviewWidgetState extends State<UserOverviewWidget> {
                           onVehiclesTap: widget.onVehiclesTap,
                         ),
                         const SizedBox(height: 22),
-                        if (failed)
+                        OverviewHero(
+                          emissionGram: numbers.totalEmission,
+                          changePct:
+                              state.recap?.weeklyStats?.totalEmission.changePct,
+                          hasTrips: numbers.totalTrips > 0,
+                          failed: failed,
+                          onStart: widget.onStartMeasurement,
+                        ),
+                        SizedBox(height: gap),
+                        if (failed) ...[
                           AppPanel(
                             child: AppLoadFailed(
                               onRetry: () => context.read<HistoryBloc>().add(
                                 const HistoryEvent.fetchRecap(),
                               ),
                             ),
-                          )
-                        else
-                          _MetricGrid(
-                            stats: state.recap?.weeklyStats,
-                            numbers: numbers,
                           ),
-                        const SizedBox(height: 18),
-                        if (failed) ...[
-                          _JourneyMapCard(
-                            onStartMeasurement: widget.onStartMeasurement,
-                            mapController: _mapController,
-                            currentLocation: _currentLocation,
-                            onLocate: _locateUser,
-                            latestTrip: null,
-                            onMapReady: () {
-                              final location = _currentLocation;
-                              if (location != null) {
-                                _mapController.move(location, 14);
-                              }
-                            },
-                          ),
-                          const SizedBox(height: 18),
+                          SizedBox(height: gap),
+                          map(null),
+                          SizedBox(height: gap),
                           const _EcoTipCard(),
-                        ] else if (desktop)
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                flex: 7,
-                                child: Column(
-                                  children: [
-                                    _JourneyMapCard(
-                                      onStartMeasurement:
-                                          widget.onStartMeasurement,
-                                      mapController: _mapController,
-                                      currentLocation: _currentLocation,
-                                      onLocate: _locateUser,
-                                      latestTrip:
-                                          state.recap?.recentTrips.firstOrNull,
-                                      onMapReady: () {
-                                        final location = _currentLocation;
-                                        if (location != null) {
-                                          _mapController.move(location, 14);
-                                        }
-                                      },
-                                    ),
-                                    const SizedBox(height: 18),
-                                    _TodayEmissionCard(
-                                      stats: state.recap?.weeklyStats,
-                                      numbers: numbers,
-                                    ),
-                                    const SizedBox(height: 18),
-                                    _RecentJourneyTable(
-                                      trips: visibleTrips,
-                                      onHistoryTap: widget.onHistoryTap,
-                                    ),
-                                  ],
+                        ] else ...[
+                          // On wide screens it floats on the hero.
+                          if (!SceneHero.isWide(inner)) ...[
+                            OverviewTargetCard(
+                              emissionGram: numbers.totalEmission,
+                              row: true,
+                            ),
+                            SizedBox(height: gap),
+                          ],
+                          _MetricGrid(recap: state.recap, numbers: numbers),
+                          SizedBox(height: gap),
+                          if (desktop) ...[
+                            side(emission, vehicle),
+                            SizedBox(height: gap),
+                            side(
+                              map(latest),
+                              ConstrainedBox(
+                                // As tall as the map beside it.
+                                constraints: const BoxConstraints(
+                                  minHeight: 489,
+                                ),
+                                child: _LatestTripsCard(
+                                  title: l10n.overviewRecentTripsTitle,
+                                  trips: visibleTrips,
+                                  most: 5,
+                                  onHistoryTap: widget.onHistoryTap,
                                 ),
                               ),
-                              const SizedBox(width: 18),
-                              Expanded(
-                                flex: 3,
-                                child: Column(
-                                  children: [
-                                    _VehicleCard(
-                                      vehicle: _activeVehicle(state.recap),
-                                    ),
-                                    const SizedBox(height: 18),
-                                    _EmissionTargetCard(
-                                      emissionGram: numbers.totalEmission,
-                                    ),
-                                    const SizedBox(height: 18),
-                                    const _EcoTipCard(),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          )
-                        else
-                          Column(
-                            children: [
-                              _JourneyMapCard(
-                                onStartMeasurement: widget.onStartMeasurement,
-                                mapController: _mapController,
-                                currentLocation: _currentLocation,
-                                onLocate: _locateUser,
-                                latestTrip:
-                                    state.recap?.recentTrips.firstOrNull,
-                                onMapReady: () {
-                                  final location = _currentLocation;
-                                  if (location != null) {
-                                    _mapController.move(location, 14);
-                                  }
-                                },
-                              ),
-                              const SizedBox(height: 14),
-                              _VehicleCard(
-                                vehicle: _activeVehicle(state.recap),
-                              ),
-                              const SizedBox(height: 14),
-                              _EmissionTargetCard(
-                                emissionGram: numbers.totalEmission,
-                              ),
-                              const SizedBox(height: 14),
-                              _TodayEmissionCard(
-                                stats: state.recap?.weeklyStats,
-                                numbers: numbers,
-                              ),
-                              const SizedBox(height: 14),
-                              const _EcoTipCard(),
-                              const SizedBox(height: 14),
-                              _LatestTripsCard(
-                                trips: visibleTrips,
-                                onHistoryTap: widget.onHistoryTap,
-                              ),
-                            ],
-                          ),
+                            ),
+                            SizedBox(height: gap),
+                            const _EcoTipCard(lines: 2),
+                          ] else ...[
+                            emission,
+                            SizedBox(height: gap),
+                            map(latest),
+                            SizedBox(height: gap),
+                            vehicle,
+                            SizedBox(height: gap),
+                            _LatestTripsCard(
+                              title: l10n.overviewLatestTripsTitle,
+                              trips: visibleTrips,
+                              onHistoryTap: widget.onHistoryTap,
+                            ),
+                            SizedBox(height: gap),
+                            const _EcoTipCard(),
+                          ],
+                        ],
                       ],
                     ),
                   ),
@@ -319,54 +302,70 @@ class _OverviewNumbers {
 }
 
 class _MetricGrid extends StatelessWidget {
-  final WeeklyStatsEntity? stats;
+  final HistoryRecapEntity? recap;
   final _OverviewNumbers numbers;
 
-  const _MetricGrid({this.stats, required this.numbers});
+  const _MetricGrid({this.recap, required this.numbers});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return MiniStatCardGrid(
-      cards: [
-        MiniStatCard(
+    final p = AppPalette.of(context);
+    final stats = recap?.weeklyStats;
+    final today = DateUtils.dateOnly(DateTime.now());
+    // Hari yang belum terjadi tidak digambar sebagai nol.
+    List<double?> days(double? Function(DayStatsEntity day) of) => [
+      for (final day in stats?.daily ?? const <DayStatsEntity>[])
+        day.date.isAfter(today) ? null : of(day),
+    ];
+    TrendNote? trend(StatMetricEntity? metric, {bool goodWhenUp = true}) =>
+        metric == null
+        ? null
+        : TrendNote(
+            change: metric.changePct,
+            text: '${metric.changePct.abs().toStringAsFixed(1)}%',
+            goodWhenUp: goodWhenUp,
+            label: l10n.adminTrendVsLastWeek,
+          );
+    String figure(double value, int decimals) =>
+        stats == null && value == 0 ? '-' : value.toStringAsFixed(decimals);
+    final perKm = stats?.avgEmissionPerKm.value ?? 0;
+    return MetricTileGrid(
+      tiles: [
+        MetricTile(
           label: l10n.overviewTripsLabel,
-          value: stats == null && numbers.totalTrips == 0
-              ? '-'
-              : numbers.totalTrips.toInt().toString(),
+          value: figure(numbers.totalTrips, 0),
           unit: l10n.overviewTripsUnit,
-          trendChangePct: stats?.totalTrips.changePct,
-          trendLabel: l10n.adminTrendVsLastWeek,
+          trend: trend(stats?.totalTrips),
+          series: days((day) => day.trips),
         ),
-        MiniStatCard(
+        MetricTile(
           label: l10n.overviewDistanceLabel,
-          value: stats == null && numbers.totalDistance == 0
-              ? '-'
-              : numbers.totalDistance.toStringAsFixed(1),
+          value: figure(numbers.totalDistance, 1),
           unit: 'km',
-          trendChangePct: stats?.totalDistance.changePct,
-          trendLabel: l10n.adminTrendVsLastWeek,
+          trend: trend(stats?.totalDistance),
+          series: days((day) => day.distanceKm),
+          color: p.n2o,
         ),
-        MiniStatCard(
-          label: l10n.overviewEmissionLabel,
-          value: stats == null && numbers.totalEmission == 0
-              ? '-'
-              : massParts(numbers.totalEmission).value,
-          unit: massParts(numbers.totalEmission).unit,
-          trendChangePct: stats?.totalEmission.changePct,
-          // Emisi itu kebalikan dari metrik lain - TURUN yang baik (lebih
-          // sedikit polusi), jadi harus tetap hijau saat turun, bukan merah.
-          trendGoodWhenUp: false,
-          trendLabel: l10n.adminTrendVsLastWeek,
+        MetricTile(
+          label: l10n.overviewPerKmLabel,
+          value: figure(perKm, 1),
+          unit: 'g',
+          // Emisi kebalikan dari metrik lain: turun yang baik.
+          trend: trend(stats?.avgEmissionPerKm, goodWhenUp: false),
+          series: days(
+            (day) =>
+                day.distanceKm > 0 ? day.emissionGram / day.distanceKm : null,
+          ),
+          color: p.ch4,
         ),
-        MiniStatCard(
+        MetricTile(
           label: l10n.overviewSpeedLabel,
-          value: stats == null && numbers.avgSpeed == 0
-              ? '-'
-              : numbers.avgSpeed.toStringAsFixed(1),
+          value: figure(numbers.avgSpeed, 1),
           unit: l10n.overviewSpeedUnit,
-          trendChangePct: stats?.avgSpeed.changePct,
-          trendLabel: l10n.adminTrendVsLastWeek,
+          trend: trend(stats?.avgSpeed),
+          series: days((day) => day.avgSpeed > 0 ? day.avgSpeed : null),
+          color: p.n2o,
         ),
       ],
     );
@@ -374,7 +373,6 @@ class _MetricGrid extends StatelessWidget {
 }
 
 class _JourneyMapCard extends StatefulWidget {
-  final VoidCallback onStartMeasurement;
   final MapController mapController;
   final LatLng? currentLocation;
   final VoidCallback onLocate;
@@ -382,7 +380,6 @@ class _JourneyMapCard extends StatefulWidget {
   final RecentTripEntity? latestTrip;
 
   const _JourneyMapCard({
-    required this.onStartMeasurement,
     required this.mapController,
     required this.currentLocation,
     required this.onLocate,
@@ -434,10 +431,6 @@ class _JourneyMapCardState extends State<_JourneyMapCard> {
       onMapReady: widget.onMapReady,
     );
 
-    final startButton = FilledButton(
-      onPressed: widget.onStartMeasurement,
-      child: Text(l10n.overviewStartMeasurement),
-    );
     final routeButton = trip == null
         ? null
         : OutlinedButton(
@@ -465,18 +458,7 @@ class _JourneyMapCardState extends State<_JourneyMapCard> {
                   subtitle: trip == null
                       ? l10n.overviewMapSubtitleEmpty
                       : l10n.overviewMapSubtitleTrip,
-                  trailing: narrow
-                      ? null
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (routeButton != null) ...[
-                              routeButton,
-                              const SizedBox(width: 8),
-                            ],
-                            startButton,
-                          ],
-                        ),
+                  trailing: narrow ? null : routeButton,
                 ),
               ),
               SizedBox(
@@ -553,13 +535,9 @@ class _JourneyMapCardState extends State<_JourneyMapCard> {
                         ),
                       ],
                     ),
-                    if (narrow) ...[
+                    if (narrow && routeButton != null) ...[
                       const SizedBox(height: 18),
-                      startButton,
-                      if (routeButton != null) ...[
-                        const SizedBox(height: 8),
-                        routeButton,
-                      ],
+                      routeButton,
                     ],
                   ],
                 ),
@@ -649,171 +627,16 @@ class _LiveMap extends StatelessWidget {
   }
 }
 
-class _TodayEmissionCard extends StatelessWidget {
-  final WeeklyStatsEntity? stats;
-  final _OverviewNumbers numbers;
-
-  const _TodayEmissionCard({this.stats, required this.numbers});
-
-  @override
-  Widget build(BuildContext context) {
-    final p = AppPalette.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    String gram(double value) => stats == null ? '-' : formatMass(value);
-    return AppPanel(
-      title: l10n.overviewWeeklyEmissionTitle,
-      subtitle: l10n.overviewWeeklyEmissionSubtitle,
-      child: AppFigures(
-        large: true,
-        items: [
-          (label: 'CO₂', value: gram(numbers.co2), color: p.co2),
-          (label: 'CH₄', value: gram(numbers.ch4), color: p.ch4),
-          (label: 'N₂O', value: gram(numbers.n2o), color: p.n2o),
-        ],
-      ),
-    );
-  }
-}
-
-class _VehicleCard extends StatelessWidget {
-  final VehicleRecapEntity? vehicle;
-
-  const _VehicleCard({this.vehicle});
-
-  @override
-  Widget build(BuildContext context) {
-    final p = AppPalette.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    final vehicle = this.vehicle;
-    return AppPanel(
-      title: l10n.overviewVehicleCardTitle,
-      trailing: vehicle == null
-          ? null
-          : TextButton(
-              onPressed: () => AddVehicleDialog.show(context),
-              child: Text(l10n.overviewManage),
-            ),
-      child: vehicle == null
-          ? AppMessage(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              text: l10n.overviewNoVehicleText,
-              actionLabel: l10n.profileAddVehicle,
-              onAction: () => AddVehicleDialog.show(context),
-            )
-          : Row(
-              children: [
-                AppThumbnail(
-                  imageUrl: vehicle.photo,
-                  name: vehicle.vehicleName,
-                  size: 64,
-                  radius: 10,
-                  icon: Icons.directions_car_filled_rounded,
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        vehicle.vehicleName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: p.ink,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${vehicle.plateNumber ?? '-'} · ${vehicle.fuelType}',
-                        style: TextStyle(color: p.inkSoft, fontSize: 13),
-                      ),
-                      const SizedBox(height: 4),
-                      AppStatus(
-                        label: vehicle.isActive
-                            ? l10n.overviewActive
-                            : l10n.overviewInactive,
-                        color: vehicle.isActive ? p.accent : p.inkFaint,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-    );
-  }
-}
-
-class _EmissionTargetCard extends StatelessWidget {
-  final double emissionGram;
-
-  const _EmissionTargetCard({required this.emissionGram});
-
-  @override
-  Widget build(BuildContext context) {
-    const target = 25000.0;
-    final p = AppPalette.of(context);
-    final progress = (emissionGram / target).clamp(0.0, 1.0);
-    final onTrack = progress <= .75;
-    final l10n = AppLocalizations.of(context)!;
-    return AppPanel(
-      title: l10n.overviewEmissionTargetTitle,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.end,
-            spacing: 12,
-            runSpacing: 2,
-            children: [
-              Text(
-                l10n.overviewWeeklyTarget,
-                style: TextStyle(color: p.inkSoft, fontSize: 13),
-              ),
-              Text(
-                '${(emissionGram / 1000).toStringAsFixed(1)} / 25 kg CO₂e',
-                style: TextStyle(
-                  color: p.ink,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: AppPalette.figures,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              minHeight: 8,
-              value: progress,
-              color: onTrack ? p.accent : p.warning,
-              backgroundColor: p.sunken,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            onTrack
-                ? l10n.overviewTargetGoodMessage
-                : l10n.overviewTargetAlmostMessage,
-            style: TextStyle(color: p.inkSoft, fontSize: 13, height: 1.5),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _EcoTipCard extends StatelessWidget {
-  const _EcoTipCard();
+  const _EcoTipCard({this.lines = 4});
+
+  final int lines;
 
   @override
   Widget build(BuildContext context) {
     return AppPanel(
       title: AppLocalizations.of(context)!.overviewEcoTipsTitle,
-      child: const EcoTipCarousel(),
+      child: EcoTipCarousel(lines: lines),
     );
   }
 }
@@ -821,18 +644,25 @@ class _EcoTipCard extends StatelessWidget {
 String _routeOf(RecentTripEntity trip) =>
     '${trip.startLocationName ?? '-'} → ${trip.endLocationName ?? '-'}';
 
-/// Perjalanan terakhir di layar sempit; di desktop [_RecentJourneyTable].
+/// Perjalanan terakhir; satu sentuhan membuka rinciannya.
 class _LatestTripsCard extends StatelessWidget {
+  final String title;
   final List<RecentTripEntity> trips;
+  final int most;
   final VoidCallback onHistoryTap;
 
-  const _LatestTripsCard({required this.trips, required this.onHistoryTap});
+  const _LatestTripsCard({
+    required this.title,
+    required this.trips,
+    this.most = 3,
+    required this.onHistoryTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AppPanel(
-      title: l10n.overviewLatestTripsTitle,
+      title: title,
       trailing: trips.isEmpty
           ? null
           : TextButton(
@@ -843,7 +673,7 @@ class _LatestTripsCard extends StatelessWidget {
           ? AppMessage(text: l10n.overviewNoTripsText)
           : Column(
               children: [
-                for (final (i, trip) in trips.take(3).indexed) ...[
+                for (final (i, trip) in trips.take(most).indexed) ...[
                   if (i > 0) const Divider(),
                   _CompactTrip(trip: trip),
                 ],
@@ -891,73 +721,33 @@ class _CompactTrip extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Text(
-              '${trip.distanceKm.toStringAsFixed(1)} km',
-              style: TextStyle(
-                color: p.ink,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                fontFeatures: AppPalette.figures,
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  '${trip.distanceKm.toStringAsFixed(1)} km',
+                  style: TextStyle(
+                    color: p.ink,
+                    fontSize: 14,
+                    height: 1.4,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: AppPalette.figures,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  formatMass(trip.totalEmissionGram),
+                  style: TextStyle(
+                    color: p.inkSoft,
+                    fontSize: 13,
+                    fontFeatures: AppPalette.figures,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _RecentJourneyTable extends StatelessWidget {
-  final List<RecentTripEntity> trips;
-  final VoidCallback onHistoryTap;
-
-  const _RecentJourneyTable({required this.trips, required this.onHistoryTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    // RecentTripEntity tidak menyimpan kecepatan rata-rata: dihitung dari
-    // jarak dan durasi, atau '-' kalau durasinya belum tercatat.
-    String speed(RecentTripEntity trip) => trip.durationMinutes > 0
-        ? '${(trip.distanceKm / (trip.durationMinutes / 60)).toStringAsFixed(0)}'
-              ' ${l10n.overviewSpeedUnit}'
-        : '-';
-    return AppPanel(
-      title: l10n.overviewRecentTripsTitle,
-      trailing: trips.isEmpty
-          ? null
-          : TextButton(
-              onPressed: onHistoryTap,
-              child: Text(l10n.overviewViewAll),
-            ),
-      child: trips.isEmpty
-          ? AppMessage(text: l10n.overviewNoTripsText)
-          : AppTable(
-              minWidth: 720,
-              columns: [
-                AppColumn(l10n.overviewTableRoute, flex: 5),
-                AppColumn(l10n.overviewTableDate, flex: 3),
-                AppColumn(l10n.overviewTableDistance, numeric: true),
-                AppColumn(l10n.overviewTableDuration, numeric: true),
-                AppColumn(l10n.overviewTableEmission, numeric: true),
-                AppColumn(l10n.overviewTableAvgSpeed, flex: 3, numeric: true),
-              ],
-              rows: [
-                for (final trip in trips.take(4))
-                  AppTableRow(
-                    [
-                      _routeOf(trip),
-                      trip.dateLabel,
-                      '${trip.distanceKm.toStringAsFixed(1)} km',
-                      '${trip.durationMinutes} ${l10n.overviewMinuteUnit}',
-                      '${trip.totalEmissionGram.toStringAsFixed(1)} g',
-                      speed(trip),
-                    ],
-                    onTap: () =>
-                        TripDetailDialog.show(context, tripId: trip.id),
-                  ),
-              ],
-            ),
     );
   }
 }
