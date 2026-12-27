@@ -86,7 +86,7 @@ class SceneMood {
   final double lamps;
 
   /// Whether copy on the sky must be light to be read.
-  bool get readsDark => night || zenith.computeLuminance() < .145;
+  bool get readsDark => night || zenith.computeLuminance() < .17;
 
   /// Sunlight on the water and in the air: none under a closed deck.
   double get clear => (1 - deck) * (1 - fog.clamp(0.0, 1.0));
@@ -218,12 +218,12 @@ class SceneMood {
     lamps: .35,
   );
   static const _dusk = SceneMood(
-    fog: .08,
+    fog: .03,
     low: .9,
     glowHeight: .12,
     twilight: 1,
     burst: 1,
-    exposure: .25,
+    exposure: .36,
     direct: .2,
     saturation: .75,
     zenith: Color(0xFF1D4260),
@@ -231,7 +231,7 @@ class SceneMood {
     glow: Color(0xFFEF9440),
     cloudLit: Color(0xFFB98A62),
     cloudShade: Color(0xFF3A5066),
-    haze: Color(0xFF5F7079),
+    haze: Color(0xFF56697A),
     key: Color(0xFFD8B090),
     fill: Color(0xFFA4B8C6),
     objects: Color(0xFF6C7880),
@@ -239,7 +239,7 @@ class SceneMood {
   );
   static const _overcast = SceneMood(
     deck: 1,
-    fog: .16,
+    fog: .12,
     burst: 1,
     exposure: .72,
     saturation: .62,
@@ -251,10 +251,11 @@ class SceneMood {
     haze: Color(0xFFC6D1D3),
     fill: Color(0xFFDFE7E7),
     objects: Color(0xFFC3CECD),
+    lamps: .10,
   );
   static const _rain = SceneMood(
     deck: 1,
-    fog: .36,
+    fog: .15,
     wet: 1,
     burst: 1,
     exposure: .60,
@@ -266,11 +267,11 @@ class SceneMood {
     haze: Color(0xFFA9B7BC),
     fill: Color(0xFFD3DDDF),
     objects: Color(0xFF9CAAA9),
-    lamps: .25,
+    lamps: .75,
   );
   static const _storm = SceneMood(
     deck: 1,
-    fog: .50,
+    fog: .24,
     wet: 1,
     burst: 1,
     exposure: .27,
@@ -283,11 +284,11 @@ class SceneMood {
     haze: Color(0xFF76858A),
     fill: Color(0xFFC4D2D5),
     objects: Color(0xFF6B7878),
-    lamps: .8,
+    lamps: .95,
   );
   static const _fog = SceneMood(
     deck: 1,
-    fog: 1.05,
+    fog: .74,
     wet: .2,
     burst: 1,
     exposure: .80,
@@ -300,6 +301,7 @@ class SceneMood {
     haze: Color(0xFFD5DEDD),
     fill: Color(0xFFE2E9E7),
     objects: Color(0xFFCBD5D2),
+    lamps: .7,
   );
   static const _snow = SceneMood(
     deck: 1,
@@ -317,10 +319,11 @@ class SceneMood {
     haze: Color(0xFFD3DDDF),
     fill: Color(0xFFE3ECEE),
     objects: Color(0xFFCFDADB),
+    lamps: .5,
   );
   static const _lowRain = SceneMood(
     deck: 1,
-    fog: .42,
+    fog: .20,
     wet: 1,
     low: .45,
     glowHeight: .14,
@@ -336,7 +339,7 @@ class SceneMood {
     haze: Color(0xFF8E928F),
     fill: Color(0xFFC8D1D3),
     objects: Color(0xFF7D8481),
-    lamps: .7,
+    lamps: .9,
   );
   static const _lowFog = SceneMood(
     deck: 1,
@@ -356,7 +359,7 @@ class SceneMood {
     haze: Color(0xFFBFB6A6),
     fill: Color(0xFFD0D2D6),
     objects: Color(0xFFA7A69C),
-    lamps: .6,
+    lamps: .8,
   );
   static const _nightCloud = SceneMood(
     night: true,
@@ -377,7 +380,7 @@ class SceneMood {
   static const _nightRain = SceneMood(
     night: true,
     deck: 1,
-    fog: .42,
+    fog: .20,
     wet: 1,
     low: .45,
     glowHeight: .25,
@@ -396,7 +399,7 @@ class SceneMood {
   static const _nightStorm = SceneMood(
     night: true,
     deck: 1,
-    fog: .52,
+    fog: .26,
     wet: 1,
     low: .35,
     glowHeight: .22,
