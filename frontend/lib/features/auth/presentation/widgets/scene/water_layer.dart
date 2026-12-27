@@ -7,6 +7,7 @@ import 'package:smart_emission_tracker/core/atmosphere/atmosphere_conditions.dar
 
 import '../living_landscape.dart';
 import '../scene_frame_budget.dart';
+import 'scene_art.dart';
 import 'scene_clock.dart';
 import 'scene_layers.dart';
 import 'scene_wind.dart';
@@ -16,10 +17,14 @@ import 'scene_wind.dart';
 /// baked images: two tiled ripple rects and at most three `drawAtlas` calls
 /// (glints, ducks, exhaust) per frame, with no blur and no offscreen layer.
 class WaterLayerPainter extends SceneLayerPainter {
-  WaterLayerPainter(super.frame, {this.duckImage});
+  WaterLayerPainter(super.frame, {this.duckImage, this.plate});
 
   /// The mallard sheet; ducks are skipped until it has loaded.
   final ui.Image? duckImage;
+
+  /// The photograph the water program refracts; without it the lake stays
+  /// the still picture below.
+  final ui.Image? plate;
 
   /// Ripple tile size per layer, in reference units per tile pixel. Squashed
   /// vertically so crests read as horizontal wavelets seen at a low angle.
@@ -66,6 +71,7 @@ class WaterLayerPainter extends SceneLayerPainter {
     final water = lake.getBounds().intersect(visible);
     if (water.isEmpty) return;
     final sprites = frame.sprites;
+    if (photographic) _surface(canvas, size, rect);
     canvas.save();
     canvas.translate(rect.left, rect.top);
     canvas.scale(rect.width / reference.width, rect.height / reference.height);
@@ -81,7 +87,15 @@ class WaterLayerPainter extends SceneLayerPainter {
       }
       _glints(canvas, sprites.glint);
     }
-    if (photographic && duckImage != null) {
+    canvas.restore();
+    // Masts rise above the shoreline, so bodies are outside the lake clip;
+    // only wakes and mirror images are held inside it.
+    if (photographic) {
+      frame.models?.paintWater(canvas, lake);
+    }
+    canvas.save();
+    canvas.clipPath(lake);
+    if (photographic && duckImage != null && frame.models == null) {
       _ducks(canvas, duckImage!, sprites?.wake, visible);
     }
     canvas.restore();
@@ -94,6 +108,94 @@ class WaterLayerPainter extends SceneLayerPainter {
       _exhaust(canvas, sprites.glow);
     }
     canvas.restore();
+  }
+
+  static final _programShaders = Expando<ui.FragmentShader>();
+
+  /// The first plate row the water program draws: cloud shadows start on the
+  /// hills above the far shore.
+  static const _surfaceTop = .575;
+
+  /// The photographed lake refracted by moving waves, with fresnel sky,
+  /// sun glitter, caustics at the shore and cloud shadows. One quad.
+  void _surface(Canvas canvas, Size size, Rect plateRect) {
+    final photo = plate;
+    final art = frame.art;
+    final program = art?.water;
+    final mask = art?.masks[scene];
+    final noise = art?.noise;
+    if (!frame.tier.shaders ||
+        photo == null ||
+        program == null ||
+        mask == null ||
+        noise == null) {
+      return;
+    }
+    final area = Rect.fromLTRB(
+      0,
+      plateRect.top + plateRect.height * _surfaceTop,
+      size.width,
+      size.height,
+    ).intersect(plateRect);
+    if (area.isEmpty) return;
+    final night = conditions.night;
+    final phase = conditions.phase;
+    final low = phase == SkyPhase.sunrise || phase == SkyPhase.sunset;
+    final grey =
+        conditions.wet ||
+        conditions.kind == SkyWeather.overcast ||
+        conditions.kind == SkyWeather.fog ||
+        conditions.kind == SkyWeather.snow;
+    final clear = grey ? 0.0 : 1 - conditions.cloudCover * .6;
+    final wind = conditions.current?.windSpeed ?? 6;
+    final p = conditions.sunProgress;
+    // The low sun and the moon keep the column of light the night layer
+    // draws; by day the photographed sun decides.
+    final sunU = night
+        ? .36
+        : low
+        ? .30 + (1 - (p - .5).abs() * 2).clamp(0.0, 1.0) * .22
+        : (frame.descriptor.sun?.dx ?? 777) /
+              frame.descriptor.referenceSize.width;
+    final waves = (.78 + wind * .012).clamp(.78, 1.35) + (grey ? .15 : 0);
+    final shader = (_programShaders[program] ??= program.fragmentShader())
+      ..setFloats([
+        plateRect.left, plateRect.top, plateRect.width, plateRect.height, //
+        clock.t, clock.gust, clock.sky / plateRect.width * .52, waves,
+        (frame.descriptor.camera?.horizon ?? 640) /
+            frame.descriptor.referenceSize.height,
+        sunU,
+        clear *
+            (night
+                ? .30
+                : low
+                ? .55
+                : .42),
+        clear * (night ? 0 : .20),
+        clear * (night ? .10 : .22 + math.min(.2, conditions.cloudCover * .35)),
+        night ? .7 : 1, 0, 0,
+        ...sceneRgb(
+          night
+              ? const Color(0xFFBFD4EC)
+              : low
+              ? const Color(0xFFFFD6A0)
+              : const Color(0xFFFFF6DF),
+        ),
+        ...sceneRgb(
+          night
+              ? const Color(0xFF26395A)
+              : grey
+              ? const Color(0xFFAEBAC4)
+              : low
+              ? const Color(0xFFFFE2CF)
+              : const Color(0xFFD3EBFF),
+        ),
+        ...sceneRgb(frame.tint),
+      ])
+      ..setImageSampler(0, photo, filterQuality: FilterQuality.low)
+      ..setImageSampler(1, mask, filterQuality: FilterQuality.low)
+      ..setImageSampler(2, noise, filterQuality: FilterQuality.low);
+    canvas.drawRect(area, Paint()..shader = shader);
   }
 
   void _ripples(Canvas canvas, ui.Image tile, Rect water) {
@@ -406,7 +508,9 @@ class WaterLayerPainter extends SceneLayerPainter {
 
   @override
   bool shouldRepaint(WaterLayerPainter oldDelegate) =>
-      super.shouldRepaint(oldDelegate) || oldDelegate.duckImage != duckImage;
+      super.shouldRepaint(oldDelegate) ||
+      oldDelegate.duckImage != duckImage ||
+      oldDelegate.plate != plate;
 }
 
 /// A region of [_DuckAtlas.image] and the point in it that sits on the
@@ -477,7 +581,7 @@ class _DuckAtlas {
     );
     final female = male.shift(Offset(ducks.width / 2, 0));
     final height = 48 * male.height / male.width;
-    final unit = (male.width / 48).clamp(1.0, 4.0);
+    final unit = (male.width / 48).clamp(1.0, 2.0);
     final body = Rect.fromLTRB(-24 - _pad, -height - _pad, 24 + _pad, 3 + _pad);
     final reflection = Rect.fromLTRB(
       -24 - _pad,
@@ -513,7 +617,8 @@ class _DuckAtlas {
       ducks,
       source,
       Rect.fromLTWH(-24, -height, 48, height),
-      Paint()..filterQuality = FilterQuality.high,
+      // The sheet is several times larger: mipmaps, or feathers alias.
+      Paint()..filterQuality = FilterQuality.medium,
     );
 
     final bodies = <_DuckCell>[];
