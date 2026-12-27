@@ -531,4 +531,38 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox());
   });
+
+  test('hazard and tail lamps follow the weather', () {
+    AtmosphereConditions at(int code) {
+      final now = DateTime(2026, 10, 29, 12);
+      return AtmosphereConditions(
+        now: now,
+        weather: AtmosphereWeather(code: code, observedAt: now, isDay: true),
+      );
+    }
+
+    for (final code in [45, 53, 63, 82, 95, 96]) {
+      // Drizzle asks for lamps, not for a warning.
+      expect(NightLayerPainter.hazard(at(code)), code != 53, reason: '$code');
+      expect(NightLayerPainter.tailLevel(at(code), 0), 1, reason: '$code');
+    }
+    expect(NightLayerPainter.hazard(at(0)), isFalse);
+    expect(NightLayerPainter.tailLevel(at(0), 0), 0);
+    expect(NightLayerPainter.hazard(_night), isFalse);
+    expect(NightLayerPainter.tailLevel(_night, 0), 1);
+  });
+
+  test('brake and hazard lamps come and go, never faster than is safe', () {
+    expect(NightLayerPainter.brake(5), 1);
+    expect(NightLayerPainter.brake(12), 0);
+    var starts = 0;
+    var lit = false;
+    for (var t = 0.0; t < 60; t += .01) {
+      final now = NightLayerPainter.blink(t) > .5;
+      if (now && !lit) starts++;
+      lit = now;
+    }
+    // Car rules ask for 60 to 120 a minute; three a second can harm.
+    expect(starts, inInclusiveRange(60, 120));
+  });
 }
