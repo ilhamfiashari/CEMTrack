@@ -1,45 +1,35 @@
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/widgets/vehicle_picker_bottom_sheet.dart';
-import 'package:smart_emission_tracker/features/vehicle_history/presentation/widgets/emission_aggregate_cards.dart';
 
 import '../../../imports.dart';
-
 import '../../add_vehicle/presentation/bloc/add_vehicle_bloc.dart';
+import '../domain/entities/vehicle_history_summary_entity.dart';
 import 'bloc/vehicle_history_bloc.dart';
 import 'bloc/vehicle_history_event.dart';
 import 'bloc/vehicle_history_state.dart';
 import 'bloc/vehicle_trip_history_bloc.dart';
 import 'bloc/vehicle_trip_history_event.dart';
-import 'widgets/emission_detail_section.dart';
 import 'widgets/trend_chart_filter_section.dart';
 import 'widgets/trip_history_table_section.dart';
-import 'widgets/vehicle_header_section.dart';
 
-/// Popup "Emisi Per Kendaraan" - dibuka dari tombol "Riwayat" di kartu
-/// kendaraan pada My Vehicles, MENGGANTIKAN [VehicleHistorySummaryScreen]
-/// versi halaman penuh sebelumnya (yang headernya sendiri, tanpa lonceng
-/// notifikasi seperti tab lain, bikin lonceng "hilang" saat halaman itu
-/// dibuka). Sebagai popup, halaman di baliknya (yang sudah punya
-/// AppHeaderBar+lonceng) tetap terlihat.
+/// Popup "Emisi Per Kendaraan", dari tombol "Riwayat" di Kendaraan Saya.
 class VehicleHistoryDialog {
-  static Future<void> show(BuildContext context, {required int vehicleId}) {
-    return showDialog(
-      context: context,
-      builder: (_) => MultiBlocProvider(
-        providers: [
-          BlocProvider<AddVehicleBloc>(create: (context) => sl()),
-          BlocProvider<VehicleHistoryBloc>(create: (context) => sl()),
-          BlocProvider<VehicleTripHistoryBloc>(create: (context) => sl()),
-        ],
-        child: _VehicleHistoryDialogBody(vehicleId: vehicleId.toString()),
-      ),
-    );
-  }
+  static Future<void> show(BuildContext context, {required int vehicleId}) =>
+      showDialog<void>(
+        context: context,
+        builder: (_) => MultiBlocProvider(
+          providers: [
+            BlocProvider<VehicleHistoryBloc>(create: (_) => sl()),
+            BlocProvider<VehicleTripHistoryBloc>(create: (_) => sl()),
+          ],
+          child: _VehicleHistoryDialogBody(vehicleId: '$vehicleId'),
+        ),
+      );
 }
 
 class _VehicleHistoryDialogBody extends StatefulWidget {
-  final String vehicleId;
-
   const _VehicleHistoryDialogBody({required this.vehicleId});
+
+  final String vehicleId;
 
   @override
   State<_VehicleHistoryDialogBody> createState() =>
@@ -47,217 +37,188 @@ class _VehicleHistoryDialogBody extends StatefulWidget {
 }
 
 class _VehicleHistoryDialogBodyState extends State<_VehicleHistoryDialogBody> {
-  late String vehicleId;
+  late String _vehicleId = widget.vehicleId;
 
   @override
   void initState() {
     super.initState();
-
-    vehicleId = widget.vehicleId;
-    context.read<VehicleHistoryBloc>().add(
-          VehicleHistoryEvent.getVehicleHistory(
-            vehicleId: vehicleId,
-            period: 'weekly',
-          ),
-        );
+    _load();
   }
+
+  void _load() => context.read<VehicleHistoryBloc>().add(
+    VehicleHistoryEvent.getVehicleHistory(vehicleId: _vehicleId),
+  );
+
+  /// Memuat ulang dengan periode dan rentang yang sedang dipilih.
+  void _applyFilter() => context.read<VehicleHistoryBloc>().add(
+    VehicleHistoryEvent.filterPeriod(vehicleId: _vehicleId),
+  );
+
+  void _pickVehicle() => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (sheetContext) => BlocProvider(
+      create: (_) => AddVehicleBloc(),
+      child: VehiclePickerBottomSheet(
+        showInactiveVehicles: true,
+        onVehicleSelected: (vehicle) {
+          Navigator.of(sheetContext).pop();
+          setState(() => _vehicleId = '${vehicle.id}');
+          _applyFilter();
+          context.read<VehicleTripHistoryBloc>().add(
+            VehicleTripHistoryEvent.clearFilters(vehicleId: _vehicleId),
+          );
+        },
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = ThemeCubit.isDarkActive;
-
-    return Dialog(
-      backgroundColor: isDark ? colorBlackSolid : const Color(0xFFF5F7FB),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      insetPadding: const EdgeInsets.all(24),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: 640,
-          maxHeight: MediaQuery.of(context).size.height * 0.9,
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: BlocConsumer<VehicleHistoryBloc, VehicleHistoryState>(
-            listener: (context, state) {
-              if (state.errorMessage != null) {
-                CommonUtils.showSnackbar(
-                  context: context,
-                  content: state.errorMessage!,
-                  bgColor: colorDanger,
-                );
-              }
-            },
-            builder: (context, state) {
-              final data = state.summaryData;
-
-              if (state.isLoading && data.vehicle.id == 0) {
-                return const SizedBox(
-                  height: 300,
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-
-              return RefreshIndicator(
-                onRefresh: () async {
-                  context.read<VehicleHistoryBloc>().add(
-                        VehicleHistoryEvent.getVehicleHistory(
-                          vehicleId: vehicleId,
-                        ),
-                      );
-                },
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  child: Column(
-                    children: [
-                      Stack(
-                        children: [
-                          Container(
-                            width: double.infinity,
-                            height: 128,
-                            color: const Color(0xFF0A369D),
-                            padding: const EdgeInsets.all(24),
-                            child: Stack(
-                              children: [
-                                Column(
-                                  children: [
-                                    Text(
-                                      l10n.vehicleHistoryDialogTitle,
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      l10n.vehicleHistoryDialogSubtitle,
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        color: Colors.white70,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Align(
-                                  alignment: Alignment.topRight,
-                                  child: InkWell(
-                                    onTap: () => Navigator.of(context).pop(),
-                                    child: const Icon(Icons.close,
-                                        color: Colors.white, size: 20),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                                left: 8, top: 80, right: 8),
-                            child: VehicleHeaderSection(
-                              vehicle: data.vehicle,
-                              onPressedChange: () {
-                                _showVehicleBottomSheet();
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                      Padding(
-                        padding: const EdgeInsetsGeometry.all(8),
-                        child: Column(
-                          children: [
-                            EmissionAggregateCards(
-                              emissions: state.summaryData.summary.emissions,
-                            ),
-                            const SizedBox(height: 16),
-                            TrendChartFilterSection(
-                              trendChart: data.trendChart,
-                              onFilterChanged: () {
-                                context.read<VehicleHistoryBloc>().add(
-                                      VehicleHistoryEvent.filterPeriod(
-                                        vehicleId: vehicleId,
-                                      ),
-                                    );
-                              },
-                            ),
-                            const SizedBox(height: 16),
-                            EmissionDetailSection(
-                              emissions: data.summary.emissions,
-                            ),
-                            const SizedBox(height: 16),
-                            TripHistoryTableSection(
-                              key: ValueKey(vehicleId),
-                              vehicleId: vehicleId,
-                            ),
-                            const SizedBox(height: 24),
-                            if (state.errorMessage != null)
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? colorDanger.withAlpha(35)
-                                      : Colors.red.shade50,
-                                  borderRadius: BorderRadius.circular(
-                                    12,
-                                  ),
-                                ),
-                                child: Text(
-                                  state.errorMessage!,
-                                  style: TextStyle(
-                                    color: isDark
-                                        ? Colors.red.shade200
-                                        : Colors.red.shade700,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      )
-                    ],
-                  ),
+    return AppDialog(
+      title: l10n.vehicleHistoryDialogTitle,
+      maxWidth: 760,
+      child: BlocConsumer<VehicleHistoryBloc, VehicleHistoryState>(
+        listener: (context, state) {
+          // Tanpa data sama sekali, pesannya sudah menggantikan isi popup.
+          if (state.errorMessage != null && state.summaryData.vehicle.id != 0) {
+            CommonUtils.showSnackbar(
+              context: context,
+              content: state.errorMessage!,
+              bgColor: colorDanger,
+            );
+          }
+        },
+        builder: (context, state) {
+          final data = state.summaryData;
+          final loaded = data.vehicle.id != 0;
+          return AppListBody(
+            isLoading: !loaded && state.errorMessage == null,
+            hasError: !loaded,
+            isEmpty: false,
+            onRetry: _load,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _VehicleRow(vehicle: data.vehicle, onChange: _pickVehicle),
+                const SizedBox(height: 22),
+                Text(
+                  l10n.vehicleDailyAverageTitle,
+                  style: appPanelTitleStyle(AppPalette.of(context)),
                 ),
-              );
-            },
-          ),
-        ),
+                const SizedBox(height: 10),
+                _DailyAverage(emissions: data.summary.emissions),
+                const SizedBox(height: 28),
+                TrendChartFilterSection(
+                  trendChart: data.trendChart,
+                  isLoading: state.isLoading,
+                  onFilterChanged: _applyFilter,
+                ),
+                const SizedBox(height: 28),
+                TripHistoryTableSection(
+                  key: ValueKey(_vehicleId),
+                  vehicleId: _vehicleId,
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
+}
 
-  Future<void> _showVehicleBottomSheet() async {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(24),
+class _VehicleRow extends StatelessWidget {
+  const _VehicleRow({required this.vehicle, required this.onChange});
+
+  final VehicleSummaryDataEntity vehicle;
+  final VoidCallback onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final p = AppPalette.of(context);
+    final isActive = vehicle.status == 'aktif';
+    return Row(
+      children: [
+        AppThumbnail(
+          imageUrl: vehicle.photo,
+          name: vehicle.name,
+          size: 52,
+          radius: AppPalette.controlRadius,
+          icon: Icons.directions_car_outlined,
         ),
-      ),
-      builder: (_) {
-        return BlocProvider(
-          create: (context) => AddVehicleBloc(),
-          child: VehiclePickerBottomSheet(
-            showInactiveVehicles: true,
-            onVehicleSelected: (vehicle) {
-              vehicleId = vehicle.id.toString();
-              context.pop();
-
-              context.read<VehicleHistoryBloc>().add(
-                    VehicleHistoryEvent.filterPeriod(
-                      vehicleId: vehicleId,
-                    ),
-                  );
-              context.read<VehicleTripHistoryBloc>().add(
-                    VehicleTripHistoryEvent.clearFilters(
-                      vehicleId: vehicleId,
-                    ),
-                  );
-            },
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                vehicle.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: appPanelTitleStyle(p),
+              ),
+              Text(
+                [
+                  vehicle.plateNumber,
+                  switch (vehicle.fuelType) {
+                    'Bensin' => l10n.adminFuelGasoline,
+                    'Solar' => l10n.vehicleFuelSolarLabel,
+                    final other => other,
+                  },
+                  '${vehicle.year}',
+                  '${vehicle.engineCapacity} cc',
+                ].join(' · '),
+                style: TextStyle(color: p.inkSoft, fontSize: 13.5),
+              ),
+              const SizedBox(height: 3),
+              AppStatus(
+                label: isActive
+                    ? l10n.adminStatusActive
+                    : l10n.adminStatusInactive,
+                color: isActive ? p.accent : p.inkFaint,
+              ),
+            ],
           ),
-        );
-      },
+        ),
+        const SizedBox(width: 12),
+        OutlinedButton(
+          onPressed: onChange,
+          child: Text(l10n.vehicleChangeButton),
+        ),
+      ],
+    );
+  }
+}
+
+class _DailyAverage extends StatelessWidget {
+  const _DailyAverage({required this.emissions});
+
+  final EmissionSummaryEntity emissions;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final p = AppPalette.of(context);
+    final co2 = emissions.co2.value;
+    final ch4 = emissions.ch4.value;
+    final n2o = emissions.n2o.value;
+    String perDay(double grams) => '${formatMass(grams)}/${l10n.perDaySuffix}';
+    return AppFigures(
+      minCellWidth: 150,
+      items: [
+        (
+          label: l10n.vehicleHistoryTotalEmission,
+          value: perDay(co2 + ch4 + n2o),
+          color: null,
+        ),
+        (label: 'CO₂', value: perDay(co2), color: p.co2),
+        (label: 'CH₄', value: perDay(ch4), color: p.ch4),
+        (label: 'N₂O', value: perDay(n2o), color: p.n2o),
+      ],
     );
   }
 }

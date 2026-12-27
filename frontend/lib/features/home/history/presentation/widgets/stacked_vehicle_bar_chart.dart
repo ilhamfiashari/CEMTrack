@@ -1,9 +1,13 @@
+import 'dart:math' as math;
+
 import '../../../../../imports.dart';
 
-/// Grafik batang bertumpuk (stacked bar) di mana tiap segmen mewakili satu
-/// kendaraan - dipakai berulang di beberapa section riwayat (Tren Emisi,
-/// Statistik Perjalanan) supaya bentuk & interaksi grafiknya konsisten satu
-/// sama lain di seluruh app, bukan cuma soal DRY kode.
+/// Grafik batang per periode dengan satu warna per kendaraan, dipakai
+/// berulang di statistik supaya bentuk & interaksinya konsisten.
+///
+/// Bawaannya bertumpuk, cocok untuk nilai yang boleh dijumlahkan (jarak,
+/// emisi). Untuk rata-rata dan skor pakai [stacked] false: batangnya
+/// berdampingan, karena menumpuk km/jam dua kendaraan tidak berarti apa-apa.
 class StackedVehicleBarChart extends StatefulWidget {
   /// Identitas unik chart ini dalam layar yang sama - dipakai sebagai key
   /// widget supaya state tap-nya tidak ketuker kalau beberapa instance
@@ -12,11 +16,12 @@ class StackedVehicleBarChart extends StatefulWidget {
   final List<String> vehicleNames;
 
   /// Satu elemen per periode (mis. per minggu). Tiap elemen adalah list
-  /// [nilai kendaraan 1, nilai kendaraan 2, ..., label total periode itu] -
-  /// elemen terakhir SELALU label String, bukan angka mentah.
+  /// [nilai kendaraan 1, nilai kendaraan 2, ..., total periode itu] - elemen
+  /// terakhir SELALU total (angka atau teks angka), bukan kendaraan.
   final List<List<dynamic>> weeksData;
   final List<String> label;
   final String unit;
+  final bool stacked;
 
   /// Null berarti pakai teks default terjemahan (l10n.statisticsNoData) -
   /// dibiarkan bisa di-override eksplisit untuk pemakaian di luar konteks
@@ -30,29 +35,51 @@ class StackedVehicleBarChart extends StatefulWidget {
     required this.weeksData,
     required this.label,
     this.unit = 'g',
+    this.stacked = true,
     this.emptyMessage,
   });
 
-  static const List<Color> defaultPalette = [
-    Color(0xFF43A047), // Kendaraan 1 (Paling bawah) - Colors.green.shade600
-    Color(0xFF1E88E5), // Kendaraan 2 (Tengah) - Colors.blue.shade600
-    Color(0xFF1A237E), // Kendaraan 3 (Atas) - Colors.indigo.shade900
-    Color(0xFFFFA000), // Kendaraan 4 - Colors.amber.shade700
-    Color(0xFF8E24AA), // Kendaraan 5 - Colors.purple.shade600
+  static const _light = [
+    Color(0xFF1C8A4B),
+    Color(0xFF2B7FA6),
+    Color(0xFFE09A2B),
+    Color(0xFFB4527A),
+    Color(0xFF66756C),
   ];
+  static const _dark = [
+    Color(0xFF4DB878),
+    Color(0xFF62AFD2),
+    Color(0xFFE5AC4F),
+    Color(0xFFDB86A8),
+    Color(0xFF9AA8A0),
+  ];
+
+  /// Warna kendaraan ke-[index]; yang kelima dan seterusnya abu-abu.
+  static Color seriesColor(BuildContext context, int index) {
+    final palette = Theme.of(context).brightness == Brightness.dark
+        ? _dark
+        : _light;
+    return palette[math.min(index, palette.length - 1)];
+  }
 
   @override
   State<StackedVehicleBarChart> createState() => _StackedVehicleBarChartState();
 }
 
 class _StackedVehicleBarChartState extends State<StackedVehicleBarChart> {
-  int? _touchedIndex;
+  static const _height = 160.0;
+  static const _axisWidth = 46.0;
+
+  int? _selected;
+
+  static double _number(Object? value) =>
+      double.tryParse(value.toString()) ?? 0;
 
   /// Menampilkan lebih banyak angka desimal untuk nilai yang sangat kecil
-  /// (emisi biasanya dalam skala 0,0x-0,0xxx gram), supaya tidak semuanya
-  /// terbulatkan menjadi "0.0" seperti sebelumnya.
-  String _formatValue(double value) {
-    if (value == 0) return '0.0';
+  /// (emisi CH₄/N₂O bisa di skala 0,00x gram), supaya tidak semuanya
+  /// terbulatkan menjadi nol.
+  static String _format(double value) {
+    if (value == 0) return '0';
     if (value >= 100) return value.toStringAsFixed(0);
     if (value >= 1) return value.toStringAsFixed(1);
     if (value >= 0.1) return value.toStringAsFixed(2);
@@ -60,318 +87,290 @@ class _StackedVehicleBarChartState extends State<StackedVehicleBarChart> {
     return value.toStringAsFixed(4);
   }
 
+  String _withUnit(double value) =>
+      widget.unit.isEmpty ? _format(value) : '${_format(value)} ${widget.unit}';
+
+  /// Jarak antar garis yang enak dibaca: 1, 2, 2,5 atau 5 kali 10ⁿ.
+  static double _step(double max) {
+    final raw = max / 3;
+    final base = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
+    for (final factor in const [1.0, 2.0, 2.5, 5.0]) {
+      if (base * factor >= raw) return base * factor;
+    }
+    return base * 10;
+  }
+
   @override
   Widget build(BuildContext context) {
-    const double chartHeight =
-        150.0; // Hanya digunakan sebagai acuan tinggi maksimum batang
-
+    final p = AppPalette.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final isDark = ThemeCubit.isDarkActive;
-    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
-    final greyColor = isDark ? Colors.white60 : Colors.grey.shade600;
-    final borderColor = isDark ? Colors.white24 : Colors.grey.shade300;
-
-    // 1. PENGAMAN JIKA DATA KOSONG
-    if (widget.weeksData.isEmpty) {
-      return SizedBox(
-        height: chartHeight,
-        child: Center(
-          child: Text(
-            widget.emptyMessage ?? l10n.statisticsNoData,
-            style: TextStyle(fontSize: 15, color: greyColor),
-          ),
-        ),
-      );
+    final periods = [
+      for (final week in widget.weeksData)
+        [
+          for (final value in week.take(math.max(0, week.length - 1)))
+            _number(value),
+        ],
+    ];
+    final tops = [
+      for (final values in periods)
+        if (values.isEmpty)
+          0.0
+        else if (widget.stacked)
+          values.reduce((a, b) => a + b)
+        else
+          values.reduce(math.max),
+    ];
+    final highest = tops.isEmpty ? 0.0 : tops.reduce(math.max);
+    if (highest <= 0) {
+      return AppMessage(text: widget.emptyMessage ?? l10n.statisticsNoData);
     }
 
-    // 2. HITUNG MAX Y SECARA OTOMATIS DARI DATA
-    double highestTotal = 0.0;
-    for (var week in widget.weeksData) {
-      if (week.length > 1) {
-        // Ambil semua elemen angka emisi (kecuali elemen terakhir yang merupakan String totalLabel)
-        final List<dynamic> emissions = week.take(week.length - 1).toList();
-        final double totalWeek = emissions.fold(0.0, (sum, item) {
-          final double val = double.tryParse(item.toString()) ?? 0.0;
-          return sum + val;
-        });
-        if (totalWeek > highestTotal) {
-          highestTotal = totalWeek;
-        }
-      }
-    }
+    final step = _step(highest);
+    final lines = (highest / step).ceil();
+    final max = step * lines;
+    final axisStyle = TextStyle(
+      color: p.inkFaint,
+      fontSize: 12,
+      height: 1.2,
+      fontFeatures: AppPalette.figures,
+    );
+    final selected = _selected;
 
-    // Jika semua data 0, set default ke 1.0 agar tidak division by zero
-    if (highestTotal == 0) highestTotal = 1.0;
-
-    // Bulatkan maxY dengan ruang aman 15% di atasnya agar label total tidak menempel ke atas plafon chart
-    final double maxY = highestTotal * 1.15;
-    final double factor = chartHeight / maxY;
-
-    // 3. GENERATE LABEL INTERVAL SUMBU Y SEGERA SECARA OTOMATIS
-    final List<double> numericIntervals = [maxY, maxY * 0.66, maxY * 0.33, 0.0];
-    final List<String> intervals = numericIntervals.map(_formatValue).toList();
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Sumbu Y (Label Skala Angka Kiri) - Diberi padding atas agar sejajar dengan tinggi bar asli
-        Padding(
-          padding: const EdgeInsets.only(top: 14.0),
-          child: SizedBox(
-            height: chartHeight,
-            // Diperlebar dari 40 - fontSize label sumbu Y dinaikkan, 40
-            // sudah terlalu pas-pasan untuk angka ribuan.
-            width: 46,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: intervals
-                  .map((val) => Text(
-                        val,
-                        style: TextStyle(fontSize: 11, color: greyColor),
-                      ))
-                  .toList(),
-            ),
-          ),
-        ),
-
-        // Area Utama Grafik Batang
-        Expanded(
-          child: Column(
+        SizedBox(
+          // Ruang di atas untuk angka total batang tertinggi.
+          height: _height + 24,
+          child: Stack(
+            // Angka 0 berdiri di garis dasar, separuhnya di bawah batas.
+            clipBehavior: Clip.none,
             children: [
-              // Container ini dilepas height-nya agar text total di atas bebas mengembang
-              Container(
-                padding: const EdgeInsets.only(bottom: 2),
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(color: borderColor, width: 1),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: List.generate(widget.weeksData.length, (index) {
-                    final data = widget.weeksData[index];
-                    final List<dynamic> emissionValues =
-                        data.take(data.length - 1).toList();
-                    final String totalLabel = data.last.toString();
-                    final isTouched = _touchedIndex == index;
-
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _touchedIndex = isTouched ? null : index;
-                        });
-                      },
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // Nilai Total di Atas Batang
-                          Text(
-                            totalLabel,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: textColor,
-                            ),
+              for (var i = 0; i <= lines; i++)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: _height * i / lines - 7,
+                  height: 14,
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: _axisWidth,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _format(step * i).replaceFirst(RegExp(r'\.0$'), ''),
+                            style: axisStyle,
                           ),
-                          const SizedBox(height: 4),
-
-                          // Batang Bertumpuk (Stacked Core) - height dikunci di sini agar kalkulasi factor presisi
-                          Container(
-                            width: 42,
-                            height: chartHeight,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(2),
-                              border: isTouched
-                                  ? Border.all(
-                                      color: const Color(0xFF3B14B7),
-                                      width: 2,
-                                    )
-                                  : null,
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              mainAxisSize: MainAxisSize.min,
-                              children: List.generate(emissionValues.length,
-                                  (vIndex) {
-                                final double element = double.tryParse(
-                                        emissionValues[vIndex].toString()) ??
-                                    0.0;
-
-                                final double segmentHeight = element * factor;
-
-                                final Color segmentColor = vIndex <
-                                        StackedVehicleBarChart
-                                            .defaultPalette.length
-                                    ? StackedVehicleBarChart
-                                        .defaultPalette[vIndex]
-                                    : Colors.grey;
-
-                                return _buildSegment(
-                                  segmentHeight,
-                                  widget.unit.isEmpty
-                                      ? _formatValue(element)
-                                      : '${_formatValue(element)} ${widget.unit}',
-                                  segmentColor,
-                                );
-                              }).reversed.toList(),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
-                ),
-              ),
-
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: widget.label
-                    .map(
-                      (e) => SizedBox(
-                        width: 50,
-                        child: Text(
-                          e,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 11, color: greyColor),
                         ),
                       ),
-                    )
-                    .toList(),
-              ),
-              if (_touchedIndex != null &&
-                  _touchedIndex! < widget.weeksData.length) ...[
-                const SizedBox(height: 12),
-                _buildTouchedDetail(
-                  periodLabel: widget.label[_touchedIndex!],
-                  values: widget.weeksData[_touchedIndex!]
-                      .take(widget.weeksData[_touchedIndex!].length - 1)
-                      .toList(),
+                      Expanded(
+                        child: Divider(color: i == 0 ? p.lineStrong : p.line),
+                      ),
+                    ],
+                  ),
                 ),
-              ],
+              Positioned.fill(
+                left: _axisWidth,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < periods.length; i++)
+                      Expanded(
+                        child: _Period(
+                          key: ValueKey('${widget.chartId}-$i'),
+                          values: periods[i],
+                          // Angka di atas batang: total bila bertumpuk; pada
+                          // batang berdampingan nilainya ada di rincian.
+                          total: widget.stacked
+                              ? _format(_number(widget.weeksData[i].last))
+                              : null,
+                          stacked: widget.stacked,
+                          scale: _height / max,
+                          faded: selected != null && selected != i,
+                          semanticLabel: [
+                            if (i < widget.label.length) widget.label[i],
+                            for (final (v, value) in periods[i].indexed)
+                              '${_name(l10n, v)} ${_withUnit(value)}',
+                          ].join(', '),
+                          onTap: () => setState(
+                            () => _selected = selected == i ? null : i,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _buildTouchedDetail({
-    required String periodLabel,
-    required List<dynamic> values,
-  }) {
-    final isDark = ThemeCubit.isDarkActive;
-    final textColor = isDark ? Colors.white : Colors.black87;
-    final greyColor = isDark ? Colors.white60 : Colors.black54;
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1B1D33) : const Color(0xFFF5F7FB),
-        borderRadius: BorderRadius.circular(10),
-        border:
-            Border.all(color: const Color(0xFF3B14B7).withValues(alpha: .2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            periodLabel,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: textColor,
-            ),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.only(left: _axisWidth),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final text in widget.label)
+                Expanded(
+                  child: Text(
+                    text,
+                    textAlign: TextAlign.center,
+                    style: axisStyle,
+                  ),
+                ),
+            ],
           ),
-          const SizedBox(height: 8),
-          ...List.generate(values.length, (index) {
-            final double value =
-                double.tryParse(values[index].toString()) ?? 0.0;
-            final label = index < widget.vehicleNames.length
-                ? widget.vehicleNames[index]
-                : AppLocalizations.of(context)!
-                    .statisticsVehicleFallback(index + 1);
-            final color = index < StackedVehicleBarChart.defaultPalette.length
-                ? StackedVehicleBarChart.defaultPalette[index]
-                : Colors.grey;
-
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
+        ),
+        if (selected != null && selected < periods.length) ...[
+          const SizedBox(height: 14),
+          const Divider(),
+          const SizedBox(height: 12),
+          if (selected < widget.label.length)
+            Text(
+              widget.label[selected],
+              style: TextStyle(
+                color: p.ink,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          for (final (i, value) in periods[selected].indexed)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
               child: Row(
                 children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration:
-                        BoxDecoration(color: color, shape: BoxShape.circle),
-                  ),
-                  const SizedBox(width: 6),
                   Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 14, color: greyColor),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: AppLegend(
+                        color: StackedVehicleBarChart.seriesColor(context, i),
+                        label: _name(l10n, i),
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 12),
                   Text(
-                    widget.unit.isEmpty
-                        ? _formatValue(value)
-                        : '${_formatValue(value)} ${widget.unit}',
+                    _withUnit(value),
                     style: TextStyle(
-                      fontSize: 14,
+                      color: p.ink,
+                      fontSize: 13.5,
                       fontWeight: FontWeight.w600,
-                      color: textColor,
+                      fontFeatures: AppPalette.figures,
                     ),
                   ),
                 ],
               ),
-            );
-          }),
+            ),
         ],
-      ),
+      ],
     );
   }
 
-  // Builder Item Potongan Batang dengan Angka di Dalamnya
-  Widget _buildSegment(double height, String label, Color color) {
-    // Jika tinggi bar terlalu kecil (misal di bawah 12 unit), sembunyikan teks agar tidak meluber keluar box
-    bool showText = height > 14;
+  String _name(AppLocalizations l10n, int index) =>
+      index < widget.vehicleNames.length
+      ? widget.vehicleNames[index]
+      : l10n.statisticsVehicleFallback(index + 1);
+}
 
-    return Container(
-      height: height,
-      width: double.infinity,
-      color: color,
-      child: Center(
-        child: showText
-            ? Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                // Label + unit (mis. "10.8 km/jam") sering lebih lebar dari
-                // batang (42px) pada fontSize 8 - tanpa FittedBox, Text akan
-                // wrap jadi 2 baris yang lebih tinggi dari segmennya sendiri
-                // sehingga terlihat menempel ke atas/terpotong, bukan
-                // benar-benar di tengah. FittedBox mengecilkan teks agar
-                // tetap satu baris dan benar-benar center di segmennya.
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    label,
+/// Batang satu periode; seluruh kolomnya bisa disentuh.
+class _Period extends StatelessWidget {
+  final List<double> values;
+  final String? total;
+  final bool stacked;
+  final double scale;
+  final bool faded;
+  final String semanticLabel;
+  final VoidCallback onTap;
+
+  const _Period({
+    super.key,
+    required this.values,
+    required this.total,
+    required this.stacked,
+    required this.scale,
+    required this.faded,
+    required this.semanticLabel,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    final shown = [
+      for (final (i, value) in values.indexed)
+        if (value > 0) (index: i, height: math.max(2.0, value * scale)),
+    ];
+
+    Widget bar(({int index, double height}) item, {bool rounded = true}) {
+      final color = StackedVehicleBarChart.seriesColor(context, item.index);
+      return Container(
+        height: item.height,
+        decoration: BoxDecoration(
+          color: faded ? color.withAlpha(90) : color,
+          borderRadius: rounded
+              ? const BorderRadius.vertical(top: Radius.circular(4))
+              : null,
+        ),
+      );
+    }
+
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(6),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = (constraints.maxWidth * .6).clamp(
+              4.0,
+              stacked ? 36.0 : 26.0 * math.max(1, shown.length),
+            );
+            return Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (total != null) ...[
+                  Text(
+                    total!,
                     maxLines: 1,
                     softWrap: false,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
+                    overflow: TextOverflow.visible,
+                    style: TextStyle(
+                      color: faded ? p.inkFaint : p.ink,
+                      fontSize: 12,
+                      height: 1.2,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: AppPalette.figures,
                     ),
                   ),
+                  const SizedBox(height: 4),
+                ],
+                SizedBox(
+                  width: width,
+                  child: stacked
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final (i, item) in shown.reversed.indexed)
+                              bar(item, rounded: i == 0),
+                          ],
+                        )
+                      : Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            for (final (i, item) in shown.indexed) ...[
+                              if (i > 0) const SizedBox(width: 2),
+                              Expanded(child: bar(item)),
+                            ],
+                          ],
+                        ),
                 ),
-              )
-            : const SizedBox.shrink(),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

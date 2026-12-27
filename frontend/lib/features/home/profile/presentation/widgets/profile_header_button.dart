@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:smart_emission_tracker/core/usecases/usecase.dart';
-import 'package:smart_emission_tracker/core/widgets/header_dropdown.dart';
+import 'package:smart_emission_tracker/core/widgets/header_panels.dart';
 import 'package:smart_emission_tracker/features/auth/data/models/user_model.dart';
 import 'package:smart_emission_tracker/features/auth/domain/entities/user_entity.dart';
 import 'package:smart_emission_tracker/features/auth/domain/usecases/logout_usecase.dart';
@@ -16,11 +16,6 @@ import 'package:smart_emission_tracker/imports.dart';
 /// Profil", statistik singkat, dan menu navigasi - menggantikan perilaku
 /// lama yang cuma langsung berpindah tab saat avatar ditekan.
 class ProfileHeaderButton extends StatefulWidget {
-  /// Null di layar yang tidak punya data rekap siap pakai (mis. Pengukuran
-  /// Emisi) - baris statistik disembunyikan sepenuhnya saat keduanya null,
-  /// alih-alih menampilkan angka nol yang menyesatkan.
-  final int? totalTrips;
-  final int? vehicleCount;
   final VoidCallback onProfileTap;
   final VoidCallback onHistoryTap;
   final VoidCallback onVehiclesTap;
@@ -35,8 +30,6 @@ class ProfileHeaderButton extends StatefulWidget {
 
   const ProfileHeaderButton({
     super.key,
-    this.totalTrips,
-    this.vehicleCount,
     required this.onProfileTap,
     required this.onHistoryTap,
     required this.onVehiclesTap,
@@ -92,10 +85,12 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
       await showDialog(
         context: context,
         builder: (_) => Dialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          backgroundColor:
-              ThemeCubit.isDarkActive ? const Color(0xFF14162A) : Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          backgroundColor: ThemeCubit.isDarkActive
+              ? const Color(0xFF171C19)
+              : Colors.white,
           // Batas lebar supaya popup tidak melebar hampir seluruh layar
           // desktop - lihat penjelasan yang sama di ConfirmationDialogWidget.
           child: ConstrainedBox(
@@ -130,323 +125,51 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final textColor =
-        ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF102044);
-    final mutedColor =
-        ThemeCubit.isDarkActive ? Colors.white60 : const Color(0xFF71809D);
-    // Context tombol header ini sendiri (BUKAN context di dalam panelBuilder
-    // di bawah, yang dirender lewat OverlayEntry/bottom sheet dan langsung
-    // unmount begitu close() dipanggil) - dipakai untuk _logout() karena
-    // fungsi itu punya jeda async (menunggu LogoutUseCase), dan by the time
-    // jeda itu selesai, context overlay sudah invalid (context.mounted jadi
-    // false), jadi context.go(Routes.login) tidak pernah terpanggil walau
-    // logout-nya sendiri berhasil (tombol terlihat tidak melakukan apa-apa).
+    // Context tombol header ini sendiri dipakai untuk _logout(): panel menu
+    // sudah dilepas begitu ditutup, sehingga context-nya tidak lagi mounted
+    // saat LogoutUseCase selesai dan perpindahan ke login tidak terjadi.
     final rootContext = context;
 
-    return HeaderDropdownTrigger(
-      panelWidth: 300,
-      childBuilder: (context) => Padding(
-        padding: const EdgeInsets.all(5),
-        child: widget.compact
-            ? _Avatar(user: _user, radius: 19)
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _Avatar(user: _user, radius: 19),
-                  const SizedBox(width: 9),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _user?.name ?? l10n.profileDefaultName,
-                        style: TextStyle(
-                          color: textColor,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(
-                        l10n.profileRoleUser,
-                        style: TextStyle(color: mutedColor, fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-      ),
-      panelBuilder: (context, close) => HeaderDropdownPanel(
-        // Isi panel ini TETAP (avatar, tombol, statistik, menu) - bukan
-        // daftar yang wajar discroll, jadi maxHeight dilonggarkan supaya
-        // tidak kepotong/perlu digulir.
-        maxHeight: 640,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  _Avatar(user: _user, radius: 26),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _user?.name ?? l10n.profileDefaultName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: textColor,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        Text(
-                          _user?.email ?? '-',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: mutedColor, fontSize: 13),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              if (_user?.isActive ?? true)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: colorSuccess.withAlpha(20),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.circle, size: 7, color: colorSuccess),
-                      const SizedBox(width: 5),
-                      Text(l10n.profileAccountActive,
-                          style: const TextStyle(
-                              color: colorSuccess,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700)),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
-                        close();
-                        widget.onProfileTap();
-                      },
-                      child: Text(l10n.profileViewProfile,
-                          style: const TextStyle(fontSize: 14)),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: () {
-                        close();
-                        _editProfile(context);
-                      },
-                      child: Text(l10n.profileEditProfileButton,
-                          style: const TextStyle(fontSize: 14)),
-                    ),
-                  ),
-                ],
-              ),
-              if (widget.totalTrips != null || widget.vehicleCount != null) ...[
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                    color: kPrimaryColor.withAlpha(8),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _StatItem(
-                          icon: Icons.alt_route_rounded,
-                          label: l10n.overviewTripsLabel,
-                          value: '${widget.totalTrips ?? '-'}',
-                        ),
-                      ),
-                      Container(
-                          width: 1,
-                          height: 30,
-                          color: mutedColor.withAlpha(60)),
-                      Expanded(
-                        child: _StatItem(
-                          icon: Icons.directions_car_filled_rounded,
-                          label: l10n.profileRegisteredVehicles,
-                          value: '${widget.vehicleCount ?? '-'}',
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              const SizedBox(height: 6),
-              _MenuTile(
-                icon: Icons.person_outline_rounded,
-                label: l10n.profileMyProfile,
-                onTap: () {
-                  close();
-                  widget.onProfileTap();
-                },
-              ),
-              _MenuTile(
-                icon: Icons.history_rounded,
-                label: l10n.navRiwayatPerjalanan,
-                onTap: () {
-                  close();
-                  widget.onHistoryTap();
-                },
-              ),
-              _MenuTile(
-                icon: Icons.directions_car_filled_rounded,
-                label: l10n.navKendaraanSaya,
-                onTap: () {
-                  close();
-                  widget.onVehiclesTap();
-                },
-              ),
-              _MenuTile(
-                icon: Icons.settings_outlined,
-                label: l10n.navPengaturan,
-                onTap: () {
-                  close();
-                  widget.onProfileTap();
-                },
-              ),
-              _MenuTile(
-                icon: Icons.help_outline_rounded,
-                label: l10n.settingsFaq,
-                onTap: () {
-                  close();
-                  FaqDialog.show(context);
-                },
-              ),
-              const Divider(height: 18),
-              _MenuTile(
-                icon: Icons.logout_rounded,
-                label: l10n.settingsLogout,
-                color: colorDanger,
-                onTap: () {
-                  close();
-                  _logout(rootContext);
-                },
-              ),
-            ],
+    return AccountButton(
+      user: _user,
+      fallbackName: l10n.profileDefaultName,
+      role: l10n.profileRoleUser,
+      compact: widget.compact,
+      onLogout: () => _logout(rootContext),
+      entries: (context, close) {
+        AccountMenuEntry go(IconData icon, String label, VoidCallback action) =>
+            AccountMenuEntry(icon, label, () {
+              close();
+              action();
+            });
+        return [
+          go(
+            Icons.person_outline_rounded,
+            l10n.profileMyProfile,
+            widget.onProfileTap,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Avatar extends StatelessWidget {
-  final UserEntity? user;
-  final double radius;
-
-  const _Avatar({required this.user, required this.radius});
-
-  @override
-  Widget build(BuildContext context) {
-    final photo = NetworkConsts.resolveStorageUrl(user?.imageUrl);
-    if (photo != null) {
-      return CircleAvatar(
-        radius: radius,
-        backgroundColor: kPrimaryColor.withAlpha(25),
-        child: ClipOval(
-          child: WidgetNetworkImage(
-            imageUrl: photo,
-            width: radius * 2,
-            height: radius * 2,
+          go(
+            Icons.edit_outlined,
+            l10n.profileEditProfileButton,
+            () => _editProfile(rootContext),
           ),
-        ),
-      );
-    }
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: kPrimaryColor.withAlpha(25),
-      child: Icon(Icons.person_rounded, color: kPrimaryColor, size: radius + 2),
-    );
-  }
-}
-
-class _StatItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-
-  const _StatItem(
-      {required this.icon, required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    final textColor =
-        ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF102044);
-    final mutedColor =
-        ThemeCubit.isDarkActive ? Colors.white60 : const Color(0xFF71809D);
-    return Column(
-      children: [
-        Icon(icon, size: 16, color: kPrimaryColor),
-        const SizedBox(height: 3),
-        Text(value,
-            style: TextStyle(
-                color: textColor, fontSize: 15, fontWeight: FontWeight.w800)),
-        Text(label,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: mutedColor, fontSize: 11)),
-      ],
-    );
-  }
-}
-
-class _MenuTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final Color? color;
-
-  const _MenuTile({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final textColor = color ??
-        (ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF102044));
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 9),
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: color ?? kPrimaryColor),
-            const SizedBox(width: 12),
-            Text(label,
-                style: TextStyle(
-                    color: textColor,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600)),
-          ],
-        ),
-      ),
+          go(
+            Icons.history_rounded,
+            l10n.navRiwayatPerjalanan,
+            widget.onHistoryTap,
+          ),
+          go(
+            Icons.directions_car_outlined,
+            l10n.navKendaraanSaya,
+            widget.onVehiclesTap,
+          ),
+          go(
+            Icons.help_outline_rounded,
+            l10n.settingsFaq,
+            () => FaqDialog.show(rootContext),
+          ),
+        ];
+      },
     );
   }
 }

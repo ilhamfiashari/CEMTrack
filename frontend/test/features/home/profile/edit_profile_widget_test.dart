@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
-import 'package:smart_emission_tracker/core/widgets/textformfield.dart';
 import 'package:smart_emission_tracker/features/auth/data/models/user_model.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/bloc/profile_bloc.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/edit_profile_widget.dart';
@@ -112,8 +111,8 @@ void main() {
     await pumpDialog(tester, const Size(390, 844));
 
     // Field telepon dicari lewat Column yang membungkus label "Nomor
-    // Telepon" (lihat LabeledTextformfield - label & field-nya satu
-    // Column), supaya tidak tertukar dengan field lain (Nama Lengkap dst.).
+    // Telepon" (label & field-nya satu Column), supaya tidak tertukar
+    // dengan field lain (Nama Lengkap dst.).
     final phoneFieldFinder = find.descendant(
       of: find
           .ancestor(
@@ -138,21 +137,16 @@ void main() {
       'tersimpan kosong', (tester) async {
     await pumpDialog(tester, const Size(390, 844));
 
-    // WidgetTextformfield (bukan LabeledTextformfield seperti field lain)
-    // adalah satu-satunya di form ini - dipakai khusus untuk Nama Lengkap.
-    final nameFieldFinder = find.descendant(
-      of: find.byType(WidgetTextformfield),
-      matching: find.byType(TextFormField),
-    );
+    final nameFieldFinder = find.byKey(const ValueKey('profile-name'));
     await tester.enterText(nameFieldFinder, '');
     await tester.tap(find.text('Simpan'));
     await tester.pump();
 
-    // WidgetTextformfield mengecek "mandatory" (string kosong) duluan
+    // Form mengecek string kosong duluan
     // sebelum validator custom - keduanya sama-sama baru pernah terpanggil
     // sekarang lewat Form.validate(), jadi pesan manapun yang muncul sudah
     // cukup membuktikan validasinya benar-benar berjalan.
-    expect(find.text('Field masih kosong'), findsOneWidget);
+    expect(find.text('Nama Lengkap harus diisi'), findsOneWidget);
 
     // Nama 1 huruf (tidak kosong, jadi lolos cek "mandatory") tetap harus
     // ditolak validator custom panjang minimal.

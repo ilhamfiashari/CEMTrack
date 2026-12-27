@@ -17,16 +17,14 @@ class _FakeHistoryProfileRepository extends _StubProfileRepositoryBase {
   @override
   Future<Either<Failure, LoginHistoryPageEntity>> getMyLoginHistory({
     int? page,
-  }) async =>
-      Right(this.page);
+  }) async => Right(this.page);
 }
 
 class _FailingHistoryProfileRepository extends _StubProfileRepositoryBase {
   @override
   Future<Either<Failure, LoginHistoryPageEntity>> getMyLoginHistory({
     int? page,
-  }) async =>
-      Left(ServerFailure('boom'));
+  }) async => Left(ServerFailure('boom'));
 }
 
 /// Stub minimal untuk method [ProfileRepository] yang TIDAK dipakai test di
@@ -41,8 +39,7 @@ abstract class _StubProfileRepositoryBase implements ProfileRepository {
     String? dateOfBirth,
     String? gender,
     String? address,
-  }) async =>
-      throw UnimplementedError();
+  }) async => throw UnimplementedError();
 
   @override
   Future<Either<Failure, AboutAppData>> getAbout() async =>
@@ -79,8 +76,11 @@ void main() {
     createdAt: DateTime(2024, 1, 10),
   );
 
-  Future<void> pumpDashboard(WidgetTester tester, Size size,
-      {UserEntity? withUser}) async {
+  Future<void> pumpDashboard(
+    WidgetTester tester,
+    Size size, {
+    UserEntity? withUser,
+  }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -114,8 +114,9 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('lengkap dengan data user tanpa overflow di 1440px',
-      (tester) async {
+  testWidgets('lengkap dengan data user tanpa overflow di 1440px', (
+    tester,
+  ) async {
     await pumpDashboard(tester, const Size(1440, 1400), withUser: user);
 
     // Nama tampil dua kali (kartu hero + baris "Nama Lengkap" di Informasi
@@ -133,8 +134,9 @@ void main() {
     expectNoOverflow(tester);
   });
 
-  testWidgets('status akun "Aktif" ditampilkan hijau, "Nonaktif" merah',
-      (tester) async {
+  testWidgets('status akun "Aktif" ditampilkan hijau, "Nonaktif" merah', (
+    tester,
+  ) async {
     await pumpDashboard(tester, const Size(1440, 1400), withUser: user);
     // MiniStatCard merender value lewat Text.rich(TextSpan(children: [...]))
     // - warnanya ada di TextSpan anak pertama, bukan di Text.style langsung.
@@ -154,57 +156,63 @@ void main() {
     final inactiveRoot =
         tester.widget<Text>(find.text('Nonaktif')).textSpan as TextSpan;
     final inactiveSpan = inactiveRoot.children!.first as TextSpan;
-    expect(inactiveSpan.style?.color, colorDanger);
+    expect(inactiveSpan.style?.color, AppPalette.light.danger);
   });
 
   testWidgets(
-      'kartu banner (kiri) dan kartu Informasi Pribadi (kanan) rata atas - '
-      'layout baru: kiri banner+Aktivitas Akun, kanan Informasi Pribadi+tips',
-      (tester) async {
-    await pumpDashboard(tester, const Size(1440, 1400), withUser: user);
+    'kartu banner (kiri) dan kartu Informasi Pribadi (kanan) rata atas - '
+    'layout baru: kiri banner+Aktivitas Akun, kanan Informasi Pribadi+tips',
+    (tester) async {
+      await pumpDashboard(tester, const Size(1440, 1400), withUser: user);
 
-    final bannerTopLeft =
-        tester.getTopLeft(find.byKey(const Key('profile_banner_card')));
-    final infoTopLeft =
-        tester.getTopLeft(find.byKey(const Key('personal_info_card')));
-    expect((bannerTopLeft.dy - infoTopLeft.dy).abs(), lessThan(4));
+      final bannerTopLeft = tester.getTopLeft(
+        find.byKey(const Key('profile_banner_card')),
+      );
+      final infoTopLeft = tester.getTopLeft(
+        find.byKey(const Key('personal_info_card')),
+      );
+      expect((bannerTopLeft.dy - infoTopLeft.dy).abs(), lessThan(4));
 
-    // Informasi Pribadi (kanan) harus di sebelah kanan banner (kiri), bukan
-    // di bawahnya - membuktikan sudah pindah kolom, bukan cuma pindah urutan
-    // dalam kolom yang sama.
-    final bannerLeft = bannerTopLeft.dx;
-    expect(infoTopLeft.dx, greaterThan(bannerLeft));
+      // Informasi Pribadi (kanan) harus di sebelah kanan banner (kiri), bukan
+      // di bawahnya - membuktikan sudah pindah kolom, bukan cuma pindah urutan
+      // dalam kolom yang sama.
+      final bannerLeft = bannerTopLeft.dx;
+      expect(infoTopLeft.dx, greaterThan(bannerLeft));
 
-    // Aktivitas Akun ada di KOLOM KIRI (x sama dengan banner), bukan kanan.
-    final activityLeft = tester.getTopLeft(find.text('Aktivitas Akun')).dx;
-    expect((activityLeft - bannerLeft).abs(), lessThan(4));
-  });
+      // Aktivitas Akun ada di KOLOM KIRI (x sama dengan banner), bukan kanan.
+      final activityLeft = tester.getTopLeft(find.text('Aktivitas Akun')).dx;
+      // Judul berada di dalam panel, jadi bergeser selebar padding-nya.
+      expect(activityLeft - bannerLeft, inInclusiveRange(0, 24));
+      expect(activityLeft, lessThan(infoTopLeft.dx));
+    },
+  );
 
-  testWidgets(
-      'kartu Aktivitas Akun menampilkan tabel riwayat login (waktu, '
+  testWidgets('kartu Aktivitas Akun menampilkan tabel riwayat login (waktu, '
       'perangkat, lokasi, IP, status)', (tester) async {
     if (sl.isRegistered<GetMyLoginHistoryUseCase>()) {
       sl.unregister<GetMyLoginHistoryUseCase>();
     }
     sl.registerFactory<GetMyLoginHistoryUseCase>(
-      () => GetMyLoginHistoryUseCase(_FakeHistoryProfileRepository(
-        LoginHistoryPageEntity(
-          items: [
-            LoginHistoryEntryEntity(
-              id: 1,
-              ipAddress: '182.3.xxx.xxx',
-              userAgent:
-                  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0',
-              loggedInAt: DateTime(2026, 9, 18, 16, 12),
-              location: 'Jakarta, Indonesia',
-              isCurrentSession: true,
-            ),
-          ],
-          currentPage: 1,
-          lastPage: 1,
-          total: 1,
+      () => GetMyLoginHistoryUseCase(
+        _FakeHistoryProfileRepository(
+          LoginHistoryPageEntity(
+            items: [
+              LoginHistoryEntryEntity(
+                id: 1,
+                ipAddress: '182.3.xxx.xxx',
+                userAgent:
+                    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0',
+                loggedInAt: DateTime(2026, 9, 18, 16, 12),
+                location: 'Jakarta, Indonesia',
+                isCurrentSession: true,
+              ),
+            ],
+            currentPage: 1,
+            lastPage: 1,
+            total: 1,
+          ),
         ),
-      )),
+      ),
     );
 
     await pumpDashboard(tester, const Size(1440, 1400), withUser: user);
@@ -221,43 +229,47 @@ void main() {
   });
 
   testWidgets(
-      'kartu Aktivitas Akun menampilkan pesan kosong kalau belum ada riwayat',
-      (tester) async {
-    // registerProfileUseCaseStubs() (dipanggil di setUp) default
-    // mengembalikan riwayat login kosong.
-    await pumpDashboard(tester, const Size(1440, 1400), withUser: user);
-    expect(find.text('Belum ada riwayat'), findsOneWidget);
-  });
+    'kartu Aktivitas Akun menampilkan pesan kosong kalau belum ada riwayat',
+    (tester) async {
+      // registerProfileUseCaseStubs() (dipanggil di setUp) default
+      // mengembalikan riwayat login kosong.
+      await pumpDashboard(tester, const Size(1440, 1400), withUser: user);
+      expect(find.text('Belum ada riwayat'), findsOneWidget);
+    },
+  );
 
   testWidgets(
-      'kartu Aktivitas Akun menampilkan pesan error+tombol coba lagi (BUKAN '
-      'pesan kosong) kalau request-nya gagal - regresi bug myLoginLogs() '
-      'yang sempat balas error tapi UI-nya kelihatan sama seperti kosong',
-      (tester) async {
-    if (sl.isRegistered<GetMyLoginHistoryUseCase>()) {
-      sl.unregister<GetMyLoginHistoryUseCase>();
-    }
-    sl.registerFactory<GetMyLoginHistoryUseCase>(
-      () => GetMyLoginHistoryUseCase(_FailingHistoryProfileRepository()),
-    );
+    'kartu Aktivitas Akun menampilkan pesan error+tombol coba lagi (BUKAN '
+    'pesan kosong) kalau request-nya gagal - regresi bug myLoginLogs() '
+    'yang sempat balas error tapi UI-nya kelihatan sama seperti kosong',
+    (tester) async {
+      if (sl.isRegistered<GetMyLoginHistoryUseCase>()) {
+        sl.unregister<GetMyLoginHistoryUseCase>();
+      }
+      sl.registerFactory<GetMyLoginHistoryUseCase>(
+        () => GetMyLoginHistoryUseCase(_FailingHistoryProfileRepository()),
+      );
 
-    await pumpDashboard(tester, const Size(1440, 1400), withUser: user);
+      await pumpDashboard(tester, const Size(1440, 1400), withUser: user);
 
-    expect(find.text('Gagal memuat riwayat login.'), findsOneWidget);
-    expect(find.text('Coba lagi'), findsOneWidget);
-    expect(find.text('Belum ada riwayat'), findsNothing);
-  });
+      expect(find.text('Gagal memuat riwayat login.'), findsOneWidget);
+      expect(find.text('Coba lagi'), findsOneWidget);
+      expect(find.text('Belum ada riwayat'), findsNothing);
+    },
+  );
 
-  testWidgets('tanpa data user (belum termuat) tetap aman tanpa overflow',
-      (tester) async {
+  testWidgets('tanpa data user (belum termuat) tetap aman tanpa overflow', (
+    tester,
+  ) async {
     await pumpDashboard(tester, const Size(1440, 1400), withUser: null);
 
     expect(find.text('Informasi Pribadi'), findsOneWidget);
     expectNoOverflow(tester);
   });
 
-  testWidgets('lebar sempit (tablet 900px) tetap satu kolom tanpa overflow',
-      (tester) async {
+  testWidgets('lebar sempit (tablet 900px) tetap satu kolom tanpa overflow', (
+    tester,
+  ) async {
     await pumpDashboard(tester, const Size(900, 2200), withUser: user);
 
     expect(find.text('Informasi Pribadi'), findsOneWidget);
