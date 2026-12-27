@@ -1,6 +1,7 @@
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_bloc.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_event.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/dashboard/emission_chart_widget.dart';
+import 'package:smart_emission_tracker/core/widgets/scene_hero.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 import '../../domain/models/admin_dashboard_response_model.dart';
@@ -49,7 +50,9 @@ class _DashboardWidgetState extends State<DashboardWidget> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const HeaderSection(),
-                const SizedBox(height: 24),
+                const SizedBox(height: 22),
+                AdminHero(data: data),
+                const SizedBox(height: 18),
                 if (failed)
                   AppPanel(
                     child: AppMessage(
@@ -82,18 +85,28 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   Widget _sections(AdminDashboardResponse data) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      // Di layar lebar skor eko melayang di atas pemandangan.
+      LayoutBuilder(
+        builder: (context, constraints) =>
+            SceneHero.isWide(constraints.maxWidth)
+            ? const SizedBox.shrink()
+            : Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: EcoScoreCard(data: data, row: true),
+              ),
+      ),
       SummarySection(data: data),
-      const SizedBox(height: 16),
+      const SizedBox(height: 18),
       _Pair(
         firstFlex: 3,
         secondFlex: 2,
         first: EmissionsChartSection(data: data.emissionsChart),
         second: GasBreakdownSection(data: data),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 18),
       // Mandiri: datanya login_logs, bukan data emisi.
       const VisitsChartSection(),
-      const SizedBox(height: 16),
+      const SizedBox(height: 18),
       _Pair(
         first: TopVehiclesSection(data: data),
         second: TopUsersSection(data: data),
@@ -123,7 +136,7 @@ class _Pair extends StatelessWidget {
         if (constraints.maxWidth < 940) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [first, const SizedBox(height: 16), second],
+            children: [first, const SizedBox(height: 18), second],
           );
         }
         return IntrinsicHeight(
@@ -131,7 +144,7 @@ class _Pair extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(flex: firstFlex, child: first),
-              const SizedBox(width: 16),
+              const SizedBox(width: 18),
               Expanded(flex: secondFlex, child: second),
             ],
           ),

@@ -1,5 +1,6 @@
 import '../../../../../../../imports.dart';
 import '../../../../domain/models/ai_report_model.dart';
+import '../../dashboard/emission_chart_widget.dart' show fuelColors;
 import '../report_format.dart';
 
 /// Prediksi per gas untuk tiap bahan bakar, dengan total di baris akhir.
@@ -10,7 +11,7 @@ class FuelPredictionWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final p = AppPalette.of(context);
+    final fuel = fuelColors(AppPalette.of(context));
     final total = data.bensinPrediction + data.dieselPrediction;
     final share = total > 0 ? data.bensinPrediction / total : 0.0;
     String percent(double part) => '${(part * 100).round()}%';
@@ -30,12 +31,12 @@ class FuelPredictionWidget extends StatelessWidget {
                   children: [
                     Expanded(
                       flex: (share * 1000).round(),
-                      child: ColoredBox(color: p.co2),
+                      child: ColoredBox(color: fuel.gasoline),
                     ),
                     const SizedBox(width: 2),
                     Expanded(
                       flex: ((1 - share) * 1000).round(),
-                      child: ColoredBox(color: p.inkFaint),
+                      child: ColoredBox(color: fuel.diesel),
                     ),
                   ],
                 ),
@@ -47,11 +48,11 @@ class FuelPredictionWidget extends StatelessWidget {
               runSpacing: 6,
               children: [
                 AppLegend(
-                  color: p.co2,
+                  color: fuel.gasoline,
                   label: '${l10n.adminFuelGasoline} ${percent(share)}',
                 ),
                 AppLegend(
-                  color: p.inkFaint,
+                  color: fuel.diesel,
                   label: '${l10n.adminFuelDiesel} ${percent(1 - share)}',
                 ),
               ],

@@ -116,6 +116,7 @@ void main() {
         locale: const Locale('id'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: (_, child) => withStillAtmosphere(child!),
         home: MultiBlocProvider(
           providers: [
             BlocProvider<LocaleCubit>.value(value: sl<LocaleCubit>()),

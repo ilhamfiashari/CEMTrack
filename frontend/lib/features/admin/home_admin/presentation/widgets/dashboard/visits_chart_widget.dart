@@ -1,5 +1,5 @@
-import 'package:fl_chart/fl_chart.dart';
-
+import '../../../../../../core/widgets/charts/chart_parts.dart';
+import '../../../../../../core/widgets/charts/trend_chart.dart';
 import '../../../../../../imports.dart';
 
 enum _VisitsPeriod {
@@ -93,7 +93,7 @@ class _VisitsChartSectionState extends State<VisitsChartSection> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final p = AppPalette.of(context);
-    final isDesktop = MediaQuery.of(context).size.width >= 900;
+    final height = MediaQuery.sizeOf(context).width >= 900 ? 280.0 : 230.0;
 
     return AppPanel(
       title: l10n.adminVisitsChartTitle,
@@ -145,7 +145,7 @@ class _VisitsChartSectionState extends State<VisitsChartSection> {
           ),
           const SizedBox(height: 18),
           SizedBox(
-            height: isDesktop ? 260 : 220,
+            height: height,
             child: _isLoading
                 ? const Center(
                     child: SizedBox.square(
@@ -161,7 +161,7 @@ class _VisitsChartSectionState extends State<VisitsChartSection> {
                   )
                 : !_hasAnyData
                 ? AppMessage(text: l10n.adminVisitsEmpty)
-                : _buildChart(isDesktop),
+                : _buildChart(height),
           ),
         ],
       ),
@@ -185,132 +185,32 @@ class _VisitsChartSectionState extends State<VisitsChartSection> {
     ),
   );
 
-  Widget _buildChart(bool isDesktop) {
+  Widget _buildChart(double height) {
+    final l10n = AppLocalizations.of(context)!;
     final p = AppPalette.of(context);
-    // Bucket-nya bisa sampai 30 (harian) atau 12 (bulanan); label dibatasi
-    // supaya sumbu-X tidak sesak - targetnya kira-kira 6-7 label terlihat.
-    final count = _labels.length;
-    final targetLabels = isDesktop ? 7 : 5;
-    final labelInterval = count <= targetLabels
-        ? 1
-        : (count / targetLabels).ceil();
-
-    final maxY = [
-      if (_totalVisits.isNotEmpty) _totalVisits.reduce((a, b) => a > b ? a : b),
-      1,
-    ].reduce((a, b) => a > b ? a : b).toDouble();
-    final yInterval = _niceInterval(maxY);
-
-    return LineChart(
-      LineChartData(
-        minY: 0,
-        maxY: (maxY / yInterval).ceil() * yInterval,
-        gridData: FlGridData(
-          show: true,
-          drawVerticalLine: false,
-          horizontalInterval: yInterval,
-          getDrawingHorizontalLine: (value) =>
-              FlLine(color: p.line, strokeWidth: 1),
+    List<double?> doubles(List<int> values) => [
+      for (final value in values) value.toDouble(),
+    ];
+    return TrendChart(
+      height: height,
+      labels: _labels,
+      wholeNumbers: true,
+      format: (value) => value.toStringAsFixed(value % 1 == 0 ? 0 : 1),
+      average: _average,
+      averageLabel: l10n.chartAverage,
+      series: [
+        ChartSeries(
+          label: l10n.adminVisitsTotalLabel,
+          color: p.co2,
+          values: doubles(_totalVisits),
         ),
-        borderData: FlBorderData(show: false),
-        titlesData: FlTitlesData(
-          rightTitles: const AxisTitles(
-            sideTitles: SideTitles(showTitles: false),
-          ),
-          topTitles: const AxisTitles(
-            sideTitles: SideTitles(showTitles: false),
-          ),
-          leftTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: 30,
-              interval: yInterval,
-              getTitlesWidget: (value, meta) => Text(
-                value.toInt().toString(),
-                style: TextStyle(color: p.inkFaint, fontSize: 12),
-              ),
-            ),
-          ),
-          bottomTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: 28,
-              interval: 1,
-              getTitlesWidget: (value, meta) {
-                final index = value.toInt();
-                if (index < 0 || index >= _labels.length) {
-                  return const SizedBox.shrink();
-                }
-                if ((count - 1 - index) % labelInterval != 0) {
-                  return const SizedBox.shrink();
-                }
-                return Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    _labels[index],
-                    style: TextStyle(color: p.inkFaint, fontSize: 12),
-                  ),
-                );
-              },
-            ),
-          ),
+        ChartSeries(
+          label: l10n.adminVisitsUniqueLabel,
+          color: p.n2o,
+          values: doubles(_uniqueUsers),
         ),
-        lineTouchData: LineTouchData(
-          touchTooltipData: LineTouchTooltipData(
-            getTooltipColor: (_) => p.surface,
-            tooltipBorder: BorderSide(color: p.lineStrong),
-            fitInsideHorizontally: true,
-            fitInsideVertically: true,
-            getTooltipItems: (spots) => spots.map((spot) {
-              final isTotal = spot.barIndex == 0;
-              return LineTooltipItem(
-                '${spot.y.toInt()}',
-                TextStyle(
-                  color: isTotal ? p.co2 : p.n2o,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-        lineBarsData: [
-          _lineSeries(_totalVisits, p.co2),
-          _lineSeries(_uniqueUsers, p.n2o),
-        ],
-      ),
-    );
-  }
-
-  LineChartBarData _lineSeries(List<int> values, Color color) {
-    return LineChartBarData(
-      spots: [
-        for (final (i, value) in values.indexed)
-          FlSpot(i.toDouble(), value.toDouble()),
       ],
-      color: color,
-      barWidth: 2,
-      isStrokeJoinRound: true,
-      dotData: FlDotData(
-        show: values.length <= 12,
-        getDotPainter: (_, _, _, _) =>
-            FlDotCirclePainter(radius: 3, color: color, strokeWidth: 0),
-      ),
     );
-  }
-
-  /// Jarak garis bantu 1, 2, atau 5 x 10^n, kira-kira empat garis.
-  double _niceInterval(double maxValue) {
-    if (maxValue <= 5) return 1;
-    final rough = maxValue / 4;
-    var step = 1.0;
-    while (step * 10 <= rough) {
-      step *= 10;
-    }
-    for (final factor in const [1, 2, 5]) {
-      if (step * factor >= rough) return step * factor;
-    }
-    return step * 10;
   }
 
   String _trendSuffix(double pct) {
