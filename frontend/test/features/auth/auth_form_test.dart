@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/auth_form.dart';
 
@@ -7,53 +6,53 @@ void main() {
   group('AuthOtpInput', () {
     late String code;
 
-    Future<List<EditableText>> pump(WidgetTester tester) async {
+    Future<void> pump(WidgetTester tester) async {
       code = '';
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(body: AuthOtpInput(onChanged: (v) => code = v)),
+          home: Scaffold(
+            body: AuthOtpInput(autofocus: true, onChanged: (v) => code = v),
+          ),
         ),
       );
-      return tester
-          .widgetList<EditableText>(find.byType(EditableText))
-          .toList();
+      await tester.pump();
     }
 
-    testWidgets('a digit moves the cursor to the next box', (tester) async {
-      final boxes = await pump(tester);
-      for (var i = 0; i < 6; i++) {
-        await tester.enterText(find.byType(TextField).at(i), '${i + 1}');
-      }
+    testWidgets('one field takes the code and shows a digit per box', (
+      tester,
+    ) async {
+      await pump(tester);
+      final field = tester.widget<EditableText>(find.byType(EditableText));
+      expect(field.focusNode.hasFocus, isTrue);
+      expect(field.keyboardType, TextInputType.number);
+      await tester.enterText(find.byType(TextField), '123456');
+      await tester.pump();
       expect(code, '123456');
-      expect(boxes.last.focusNode.hasFocus, isTrue);
+      for (var i = 1; i <= 6; i++) {
+        expect(find.text('$i'), findsOneWidget);
+      }
     });
 
-    testWidgets('a pasted code fills every box', (tester) async {
+    testWidgets('a pasted code loses everything but its digits', (
+      tester,
+    ) async {
       await pump(tester);
-      await tester.enterText(find.byType(TextField).at(2), '908 172');
+      await tester.enterText(find.byType(TextField), 'Kode: 908 172');
       expect(code, '908172');
     });
 
-    testWidgets('a new digit replaces the one in the box', (tester) async {
+    testWidgets('a digit after a full code starts a new one', (tester) async {
       await pump(tester);
-      await tester.enterText(find.byType(TextField).first, '4');
-      await tester.enterText(find.byType(TextField).first, '47');
-      expect(code, '7');
-      await tester.enterText(find.byType(TextField).first, '77');
+      await tester.enterText(find.byType(TextField), '123456');
+      await tester.enterText(find.byType(TextField), '1234567');
       expect(code, '7');
     });
 
-    testWidgets('backspace in an empty box clears the one before', (
-      tester,
-    ) async {
-      final boxes = await pump(tester);
-      await tester.enterText(find.byType(TextField).at(0), '1');
-      await tester.enterText(find.byType(TextField).at(1), '2');
-      expect(boxes[2].focusNode.hasFocus, isTrue);
-      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
-      await tester.pump();
+    testWidgets('deleting takes the last digit away', (tester) async {
+      await pump(tester);
+      await tester.enterText(find.byType(TextField), '12');
+      await tester.enterText(find.byType(TextField), '1');
       expect(code, '1');
-      expect(boxes[1].focusNode.hasFocus, isTrue);
     });
   });
 
