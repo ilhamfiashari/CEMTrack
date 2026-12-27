@@ -231,7 +231,7 @@ class AdminSecurityController extends Controller
     public function updatePolicy(Request $request)
     {
         $validated = $request->validate([
-            'min_password_length' => 'required|integer|min:6|max:64',
+            'min_password_length' => 'required|integer|min:8|max:64',
             'max_login_attempts' => 'required|integer|min:3|max:50',
             'login_lockout_minutes' => 'required|integer|min:1|max:1440',
             'session_idle_timeout_minutes' => 'nullable|integer|min:5|max:10080',

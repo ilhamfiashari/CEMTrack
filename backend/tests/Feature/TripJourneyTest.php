@@ -50,8 +50,8 @@ class TripJourneyTest extends TestCase
             'name' => 'Ilham',
             'user_name' => 'ilham_e2e',
             'email' => 'ilham.e2e@example.com',
-            'password' => 'Password123',
-            'password_confirmation' => 'Password123',
+            'password' => 'Perjalanan123',
+            'password_confirmation' => 'Perjalanan123',
         ])->assertStatus(201);
 
         $user = User::where('email', 'ilham.e2e@example.com')->firstOrFail();
@@ -62,7 +62,7 @@ class TripJourneyTest extends TestCase
         // ------------------------------------------------------------
         $this->postJson('/api/login', [
             'email' => 'ilham.e2e@example.com',
-            'password' => 'Password123',
+            'password' => 'Perjalanan123',
         ])->assertStatus(403);
 
         // ------------------------------------------------------------
@@ -81,7 +81,7 @@ class TripJourneyTest extends TestCase
         // ------------------------------------------------------------
         $login = $this->postJson('/api/login', [
             'email' => 'ilham.e2e@example.com',
-            'password' => 'Password123',
+            'password' => 'Perjalanan123',
         ])->assertSuccessful();
 
         $token = $login->json('access_token');
@@ -230,14 +230,15 @@ class TripJourneyTest extends TestCase
         \DB::table('password_otps')->where('id', $record->id)
             ->update(['otp_hash' => \Hash::make($otpAsli)]);
 
-        $this->postJson('/api/verify-otp', [
+        $resetToken = $this->postJson('/api/verify-otp', [
             'email' => 'lupa@example.com',
             'otp' => $otpAsli,
-        ])->assertSuccessful();
+        ])->assertSuccessful()->json('reset_token');
 
         // 4. Mengganti password
         $this->postJson('/api/reset-password-otp', [
             'email' => 'lupa@example.com',
+            'reset_token' => $resetToken,
             'password' => 'PasswordBaru123',
         ])->assertSuccessful();
 
@@ -275,16 +276,18 @@ class TripJourneyTest extends TestCase
         \DB::table('password_otps')->where('id', $record->id)
             ->update(['otp_hash' => \Hash::make('123456')]);
 
-        $this->postJson('/api/verify-otp', ['email' => 'sekali@example.com', 'otp' => '123456'])
-            ->assertSuccessful();
+        $resetToken = $this->postJson('/api/verify-otp', ['email' => 'sekali@example.com', 'otp' => '123456'])
+            ->assertSuccessful()->json('reset_token');
         $this->postJson('/api/reset-password-otp', [
             'email' => 'sekali@example.com',
+            'reset_token' => $resetToken,
             'password' => 'PasswordBaru123',
         ])->assertSuccessful();
 
         // Percobaan kedua dengan OTP yang sama harus ditolak.
         $this->postJson('/api/reset-password-otp', [
             'email' => 'sekali@example.com',
+            'reset_token' => $resetToken,
             'password' => 'PasswordLagi123',
         ])->assertStatus(422);
     }
