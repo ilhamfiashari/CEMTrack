@@ -561,6 +561,21 @@ class _AuthOtpInputState extends State<AuthOtpInput> {
   final _focus = FocusNode();
 
   @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_keepCursorAtEnd);
+  }
+
+  // The field is invisible, so a tap on a box would move its cursor somewhere
+  // nobody can see: at the start, the delete key then removes nothing.
+  void _keepCursorAtEnd() {
+    final selection = _controller.selection;
+    final end = _controller.text.length;
+    if (!selection.isCollapsed || selection.extentOffset == end) return;
+    _controller.selection = TextSelection.collapsed(offset: end);
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     _focus.dispose();
