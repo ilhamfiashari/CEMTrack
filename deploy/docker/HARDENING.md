@@ -37,8 +37,9 @@ Bila sertifikat diperpanjang tetapi nginx tetap memakai yang lama, periksa uruta
 
 ## Header keamanan (nginx)
 `cemtrack.conf`: `server_tokens off`, HSTS `includeSubDomains`, X-Frame-Options DENY, Referrer-Policy, Permissions-Policy,
-dan CSP dalam mode **Report-Only** (belum memblokir). Untuk memaksakan: pakai aplikasi dengan DevTools terbuka (login, peta,
-Google Sign-In), lalu ganti `Content-Security-Policy-Report-Only` menjadi `Content-Security-Policy`.
+CSP yang **memblokir**, dan Cross-Origin-Opener-Policy `same-origin-allow-popups` (popup Google tetap jalan).
+`frontend/tool/local_server.dart` memasang CSP yang sama di localhost, jadi pelanggaran terlihat sebelum deploy. Setelah deploy, buka
+login, peta, dan Google Sign-In dengan DevTools; bila ada sumber sah yang terblokir, tambahkan ke CSP atau kembalikan sementara ke `-Report-Only`.
 Penguji otomatis: Chrome tanpa tampilan menangkap `securitypolicyviolation` (lihat riwayat sesi; halaman utama: 0 pelanggaran).
 `add_header` di dalam `location` MENIMPA header tingkat server, jadi set lengkap diulang di `location /` dan `/storage/`.
 
