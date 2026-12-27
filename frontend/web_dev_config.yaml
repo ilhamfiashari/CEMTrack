@@ -1,0 +1,14 @@
+# Dibaca otomatis oleh `flutter run -d chrome` (mode debug).
+#
+# Browser memblokir panggilan API dari localhost ke https://cemtrack.id karena
+# CORS produksi hanya mengizinkan domainnya sendiri. Aturan di bawah membuat
+# server lokal yang meneruskan permintaannya, jadi bagi browser semuanya satu
+# asal dan login (termasuk Google) bisa dicoba tanpa melonggarkan produksi.
+#
+# Memakai backend sendiri: ganti target menjadi http://127.0.0.1:8000/
+server:
+  proxy:
+    - target: "https://cemtrack.id/"
+      prefix: "/api/"
+    - target: "https://cemtrack.id/"
+      prefix: "/storage/"
