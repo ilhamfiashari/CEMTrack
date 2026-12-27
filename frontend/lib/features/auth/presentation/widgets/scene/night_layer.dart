@@ -27,6 +27,7 @@ class NightLayerPainter extends SceneLayerPainter {
   static bool drawsAnything(SceneFrame frame) =>
       frame.sprites != null &&
       (frame.conditions.night ||
+          _hasCar(frame) ||
           (waterReflectionLevel(frame.conditions.phase) > 0 &&
               _hasWater(frame)) ||
           (_lamps(frame) > 0 && _hasWindows(frame)));
@@ -35,6 +36,11 @@ class NightLayerPainter extends SceneLayerPainter {
   static double _lamps(SceneFrame frame) => frame.conditions.night
       ? lightLevel(frame.conditions.phase)
       : frame.mood?.lamps ?? lightLevel(frame.conditions.phase);
+
+  static bool _hasCar(SceneFrame frame) =>
+      frame.photographic &&
+      frame.scene == AuthLandscapeScene.roadside &&
+      frame.art?.carLights != null;
 
   static bool _hasWindows(SceneFrame frame) =>
       frame.photographic || frame.scene == AuthLandscapeScene.ecoCity;
@@ -125,6 +131,208 @@ class NightLayerPainter extends SceneLayerPainter {
     final level = _lamps(frame);
     if (level > 0 && _plateHasWindows) {
       _windows(canvas, size, sprites.glow, level);
+    }
+    if (level > .3) _boatLamps(canvas, size, sprites.glow, level);
+    if (_hasCar(frame)) _car(canvas, size, sprites.glow);
+  }
+
+  // --- The parked car --------------------------------------------------------
+
+  /// How far the tail lamps are on: whenever a driver would switch the lights
+  /// on, so at dusk, at night and in fog, drizzle, rain or a storm.
+  @visibleForTesting
+  static double tailLevel(AtmosphereConditions conditions, double lamps) =>
+      conditions.night || conditions.wet || conditions.kind == SkyWeather.fog
+      ? 1
+      : (lamps * 1.6).clamp(0.0, 1.0);
+
+  /// Whether the hazard lamps blink: in rain, fog and storms.
+  @visibleForTesting
+  static bool hazard(AtmosphereConditions conditions) =>
+      conditions.storm ||
+      conditions.kind == SkyWeather.rain ||
+      conditions.kind == SkyWeather.fog;
+
+  /// The driver's foot on the brake at [t] seconds: ten seconds on, five off.
+  @visibleForTesting
+  static double brake(double t) {
+    final at = t % 15;
+    return (at / .10).clamp(0.0, 1.0) * (1 - ((at - 10) / .18).clamp(0.0, 1.0));
+  }
+
+  /// The hazard relay at [t] seconds: 80 flashes a minute, as the rules for
+  /// cars ask for, with the short glow of a bulb. Well below the three a
+  /// second that can harm.
+  @visibleForTesting
+  static double blink(double t) {
+    final at = (t * 80 / 60) % 1;
+    return (at / .07).clamp(0.0, 1.0) * (1 - ((at - .5) / .12).clamp(0.0, 1.0));
+  }
+
+  /// Where the three rows of the light sheet lie, in reference pixels.
+  static const _lampArea = Rect.fromLTRB(1420, 806, 1556, 890);
+  static const _roadArea = Rect.fromLTRB(1410, 898, 1556, 960);
+  static const _lampScale = 3.0;
+
+  /// Height of the third brake lamp in [_lampArea].
+  static const _thirdLamp = 14.0;
+
+  void _car(Canvas canvas, Size size, ui.Image glow) {
+    final sheet = frame.art!.carLights!;
+    final area = windowRect(frame, size, _roadArea.expandToInclude(_lampArea));
+    if (!area.overlaps(Offset.zero & size)) return;
+    final night = conditions.night;
+    final tail = tailLevel(conditions, _lamps(frame));
+    // Without motion the lamps simply stay on.
+    final foot = animate ? brake(clock.t) : 1.0;
+    final flash = !hazard(conditions)
+        ? 0.0
+        : animate
+        ? blink(clock.t)
+        : 1.0;
+    final fog = (frame.mood?.fog ?? 0).clamp(0.0, 1.0);
+    final wet = frame.mood?.wet ?? (conditions.wet ? 1.0 : 0.0);
+    // In bright light a lamp shows, but lights nothing around it.
+    final dark = night
+        ? 1.0
+        : (1.15 - (frame.mood?.exposure ?? 1)).clamp(.18, 1.0);
+
+    void piece(Rect plate, double row, Color? colour, double alpha) {
+      if (alpha <= .01) return;
+      final from = Rect.fromLTWH(
+        0,
+        row,
+        plate.width * _lampScale,
+        plate.height * _lampScale,
+      );
+      canvas.drawImageRect(
+        sheet,
+        from,
+        windowRect(frame, size, plate),
+        Paint()
+          ..filterQuality = FilterQuality.medium
+          ..blendMode = colour == null ? BlendMode.srcOver : BlendMode.plus
+          ..colorFilter = ColorFilter.mode(
+            (colour ?? const Color(0xFFFFFFFF)).withValues(alpha: alpha),
+            BlendMode.modulate,
+          ),
+      );
+    }
+
+    void halo(double x, double y, double width, Color colour, double alpha) {
+      if (alpha <= .01) return;
+      canvas.drawImageRect(
+        glow,
+        Rect.fromLTWH(0, 0, glow.width.toDouble(), glow.height.toDouble()),
+        windowRect(
+          frame,
+          size,
+          Rect.fromCenter(
+            center: Offset(x, y),
+            width: width * (1 + fog * .8),
+            height: width * .72 * (1 + fog * .8),
+          ),
+        ),
+        Paint()
+          ..blendMode = BlendMode.plus
+          ..filterQuality = FilterQuality.medium
+          ..colorFilter = ColorFilter.mode(
+            colour.withValues(alpha: alpha),
+            BlendMode.modulate,
+          ),
+      );
+    }
+
+    const red = Color(0xFFFF2A1A);
+    const amber = Color(0xFFFF9A1F);
+    // Light on the road first: a wet road mirrors it.
+    const road = 84 * _lampScale * 2 + 2;
+    final mirror = (.16 + wet * .50) * dark;
+    if (!lite) {
+      piece(_roadArea, road, red, (tail * .45 + foot * .55) * mirror);
+      piece(_roadArea, road, amber, flash * mirror);
+    }
+    // The photograph of the night has its tail lamps on already.
+    final steady = night ? 0.0 : tail * .62;
+    final lit = math.max(steady, foot * (night ? .55 : 1));
+    final split = _lampArea.top + _thirdLamp;
+    piece(
+      Rect.fromLTRB(_lampArea.left, split, _lampArea.right, _lampArea.bottom),
+      _thirdLamp * _lampScale,
+      null,
+      lit,
+    );
+    piece(
+      Rect.fromLTRB(_lampArea.left, _lampArea.top, _lampArea.right, split),
+      0,
+      null,
+      foot,
+    );
+    final shine = (tail * .16 + foot * .30) * dark;
+    halo(1443, 844, 74, red, shine);
+    halo(1527, 844, 74, red, shine);
+    halo(1486, 815, 40, red, foot * .22 * dark);
+    if (flash > 0) {
+      piece(_lampArea, 84 * _lampScale + 1, null, flash);
+      halo(1436, 844, 96, amber, flash * .62 * math.max(dark, .4));
+      halo(1534, 844, 96, amber, flash * .62 * math.max(dark, .4));
+    }
+  }
+
+  // --- Boats -----------------------------------------------------------------
+
+  /// Lanterns on the boats and their broken light on the water.
+  void _boatLamps(Canvas canvas, Size size, ui.Image glow, double level) {
+    final camera = frame.descriptor.camera;
+    final models = frame.models;
+    if (camera == null || models == null) return;
+    final cell = Rect.fromLTWH(
+      0,
+      0,
+      glow.width.toDouble(),
+      glow.height.toDouble(),
+    );
+    void light(Rect plate, Color colour, double alpha) => canvas.drawImageRect(
+      glow,
+      cell,
+      windowRect(frame, size, plate),
+      Paint()
+        ..blendMode = BlendMode.plus
+        ..filterQuality = FilterQuality.medium
+        ..colorFilter = ColorFilter.mode(
+          colour.withValues(alpha: alpha * level),
+          BlendMode.modulate,
+        ),
+    );
+    const warm = Color(0xFFFFC27A);
+    for (final (i, (at, water, scale)) in models.lamps(camera).indexed) {
+      light(
+        Rect.fromCenter(center: at, width: scale * 3.6, height: scale * 3.6),
+        warm,
+        .34,
+      );
+      light(
+        Rect.fromCenter(center: at, width: scale * .7, height: scale * .7),
+        const Color(0xFFFFF0D0),
+        .95,
+      );
+      // Four dashes that wander with the ripples.
+      for (var k = 0; k < 4; k++) {
+        final y = water + scale * (.5 + k * 1.05);
+        final x =
+            at.dx +
+            math.sin(clock.t * (1.4 + k * .3) + k * 2 + i) * scale * .22;
+        light(
+          Rect.fromCenter(
+            center: Offset(x, y),
+            width: scale * (1.0 + k * .16),
+            height: scale * .62,
+          ),
+          warm,
+          (.55 - k * .11) *
+              (.75 + .25 * math.sin(clock.t * 2.6 + k * 1.9 + i * 1.3)),
+        );
+      }
     }
   }
 
@@ -348,7 +556,7 @@ class NightLayerPainter extends SceneLayerPainter {
 
   /// A lit window under a daylight sky covers what is behind it; only in the
   /// dark does its light add up.
-  bool get _byDay => frame.mood != null && !conditions.night;
+  bool get _byDay => (frame.mood?.exposure ?? 0) > .5 && !conditions.night;
 
   void _windows(Canvas canvas, Size size, ui.Image glow, double level) {
     final descriptor = frame.descriptor;
@@ -366,6 +574,7 @@ class NightLayerPainter extends SceneLayerPainter {
     final rects = Float32List(capacity * 4);
     final colors = Int32List(capacity);
     final cellSize = glow.width.toDouble();
+    final fog = _byDay ? frame.mood!.fog.clamp(0.0, 1.0) : 0.0;
     var n = 0;
     for (var i = 0; i < windows.length; i += stride) {
       final window = windows[i];
@@ -389,9 +598,10 @@ class NightLayerPainter extends SceneLayerPainter {
         rect.top + window.center.dy * scale,
       );
       // The glow core covers the window; its falloff is the light spill.
-      // By day the lamp shows but does not spill.
       final diameter =
-          math.max(window.width, window.height) * (_byDay ? 1.7 : 2.6) * scale;
+          math.max(window.width, window.height) *
+          (_byDay ? 3.2 + fog * 1.8 : 2.8) *
+          scale;
       final s = diameter / cellSize;
       final o = n * 4;
       transforms[o] = s;
@@ -403,7 +613,9 @@ class NightLayerPainter extends SceneLayerPainter {
       rects[o + 2] = cellSize;
       rects[o + 3] = glow.height.toDouble();
       final colour = (_byDay ? const Color(0xFFFFC37A) : warm).withValues(
-        alpha: lit * level * (_byDay ? .75 : .9),
+        // Fog spreads the light instead of swallowing it.
+        alpha: ((_byDay ? .35 + lit * .65 : lit) * level * (1 - fog * .25))
+            .clamp(0.0, 1.0),
       );
       colors[n] = (frame.mood == null ? tinted(colour) : colour).toARGB32();
       n++;

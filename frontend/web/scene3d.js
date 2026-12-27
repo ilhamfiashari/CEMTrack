@@ -235,10 +235,31 @@
     return new Float32Array([X[0] * size, X[1] * size, X[2] * size, 0, Y[0] * size, Y[1] * size, Y[2] * size, 0, Z[0] * size, Z[1] * size, Z[2] * size, 0, x, y, z, 1]);
   }
 
+  /*
+    Safari divides the colours of a premultiplied bitmap by their alpha when it
+    becomes a texture, which turns thin foam into solid white. Send a quarter
+    grey through the same door Flutter uses and see how it comes out.
+  */
+  function premultipliedArrives(premultipliedAlpha) {
+    const from = new OffscreenCanvas(4, 4), source = from.getContext('webgl2', { alpha: true, premultipliedAlpha });
+    source.clearColor(.25, .25, .25, .25); source.clear(source.COLOR_BUFFER_BIT);
+    const bitmap = from.transferToImageBitmap();
+    const gl = new OffscreenCanvas(4, 4).getContext('webgl2'), pixel = new Uint8Array(4);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 4, 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, bitmap);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gl.getParameter(gl.TEXTURE_BINDING_2D), 0);
+    gl.readPixels(1, 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    bitmap.close();
+    for (const c of [source, gl]) c.getExtension('WEBGL_lose_context')?.loseContext();
+    return Math.abs(pixel[0] - 64) < 6 && Math.abs(pixel[3] - 64) < 6;
+  }
+
   class Renderer {
     constructor(data) {
+      const premultipliedAlpha = premultipliedArrives(true) || !premultipliedArrives(false);
       this.canvas = new OffscreenCanvas(WIDTH, 512);
-      const gl = this.gl = this.canvas.getContext('webgl2', { alpha: true, antialias: true, depth: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+      const gl = this.gl = this.canvas.getContext('webgl2', { alpha: true, antialias: true, depth: true, premultipliedAlpha, powerPreference: 'high-performance' });
       if (!gl) throw new Error('no webgl2');
       this.canvas.addEventListener('webglcontextlost', () => { this.lost = true; });
       this.body = this.program(BODY_V, BODY_F);

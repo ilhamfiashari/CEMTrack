@@ -118,8 +118,9 @@ class CanopyLayerPainter extends SceneLayerPainter {
     final offsets = displacements(
       columns: columns,
       rows: rows,
-      t: clock.t,
+      t: clock.sway,
       gust: clock.gust,
+      force: clock.force,
       scene: scene,
       region: region,
     );
@@ -195,6 +196,7 @@ class CanopyLayerPainter extends SceneLayerPainter {
     required int rows,
     required double t,
     required double gust,
+    double force = 0,
     AuthLandscapeScene scene = AuthLandscapeScene.roadside,
     Rect region = cutoutRegion,
   }) => [
@@ -209,6 +211,7 @@ class CanopyLayerPainter extends SceneLayerPainter {
             region.top + region.height * row / rows,
             t,
             gust,
+            force,
           ),
   ];
 
@@ -220,21 +223,24 @@ class CanopyLayerPainter extends SceneLayerPainter {
     double u,
     double v,
     double t,
-    double gust,
-  ) {
+    double gust, [
+    double force = 0,
+  ]) {
     final weight = foliageWeight(scene, u, v);
     if (weight == 0) return Offset.zero;
-    final breeze = (.8 + gust * .7) * weight;
+    // [force] turns the breeze into a gale: wider swings, harder flutter and
+    // branches that are pushed over and spring back with every gust.
+    final breeze = (.8 + gust * .7) * weight * (1 + force * 1.3);
     final phase = _phase(u, v);
     // A slow branch sway shared by neighbours, a fast leaf flutter whose
     // phase differs per vertex, and a downwind lean that grows in a gust.
     final sway = math.sin(t * .83 + u * 11 + v * 5) * 3.4;
-    final flutter = math.sin(t * 4.1 + phase) * 1.2 * gust;
-    final lean = gust * 1.4;
+    final flutter = math.sin(t * 4.1 + phase) * 1.2 * gust * (1 + force * 1.6);
+    final lean = gust * (1.4 + force * 4.5);
     final dx = SceneWind.direction * (sway + flutter + lean) * breeze;
     final dy =
         (math.sin(t * 1.05 + u * 15) * 1.1 +
-            math.sin(t * 3.6 + phase * 1.3) * .7 * gust +
+            math.sin(t * 3.6 + phase * 1.3) * .7 * gust * (1 + force * 1.6) +
             lean * SceneWind.slope) *
         breeze;
     return Offset(dx, dy);

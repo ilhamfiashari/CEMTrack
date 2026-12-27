@@ -85,6 +85,10 @@ abstract final class SceneDucks {
   static const _metres = .66;
   static const _pixels = 39.0;
 
+  /// Whether the ducks are out: at night and in the rain they are ashore.
+  static bool swimming(AtmosphereConditions conditions) =>
+      !conditions.night && !conditions.wet;
+
   /// 0 swimming, 1 upended.
   static double dive(int index, double t) {
     final at = (t + index * 7.3) % _cycle - (_cycle - _dive - 2 * _ease);
@@ -280,12 +284,11 @@ class SceneModels {
     final clock = frame.clock;
     final t = clock.t;
     final conditions = frame.conditions;
-    final chop = (.7 + (conditions.current?.windSpeed ?? 6) * .022).clamp(
-      .7,
-      1.8,
-    );
+    // Waves lift and roll the boats: a hand's breadth on a calm day, half a
+    // metre in a storm.
+    final chop = .7 + clock.force * 2.6;
     final poses = <SceneModelPose>[];
-    for (final course in frame.descriptor.boats.take(frame.tier.boats)) {
+    for (final course in frame.descriptor.boats) {
       final at = (window == null ? course : course.within(window, camera))
           .poseAt(t, camera);
       final p = course.phase * _tau;
@@ -294,14 +297,17 @@ class SceneModels {
         SceneModelPose(
           kind: sail ? SceneModelKind.sail : SceneModelKind.ferry,
           x: at.x,
-          y: (math.sin(t * .92 + p) * .040 + math.sin(t * .57) * .025) * chop,
+          y:
+              (math.sin(t * .92 + p) * .040 + math.sin(t * .57) * .025) *
+              chop *
+              (1 + clock.force * 1.6),
           z: at.distance,
           heading: at.heading + math.sin(t * .31 + p) * .025,
           pitch: (math.sin(t * .83 + p * 2) * .014 + (sail ? 0 : .008)) * chop,
           roll:
               (math.sin(t * 1.12 + p) * .018 + math.sin(t * .47) * .010) *
                   chop +
-              (sail ? .035 + clock.gust * .055 : 0),
+              (sail ? .035 + clock.gust * (.045 + clock.force * .13) : 0),
           size: course.size,
           bendA: sail ? clock.gust * .8 : .8,
           speed: sail ? .75 : 1,
@@ -309,7 +315,10 @@ class SceneModels {
         ),
       );
     }
-    for (var i = 0; i < frame.tier.duckCount(frame.descriptor); i++) {
+    final ducks = SceneDucks.swimming(conditions)
+        ? frame.tier.duckCount(frame.descriptor)
+        : 0;
+    for (var i = 0; i < ducks; i++) {
       final (centre, range, waterline, _, _) = AuthDuckSchool.laneOf(
         i,
         frame.scene,
@@ -511,6 +520,34 @@ class SceneModels {
     for (final i in order) {
       _cell(canvas, i, 0);
     }
+  }
+
+  /// Lamps of the boats in the latest picture, in plate coordinates: where
+  /// each burns, the waterline below it and the plate pixels per metre there.
+  List<(Offset lamp, double water, double scale)> lamps(SceneCamera camera) {
+    if (_latest == null) return const [];
+    final eye = camera.depth / camera.focal;
+    return [
+      for (final p in _poses)
+        if (p.kind.boat)
+          for (final (along, up)
+              in p.kind == SceneModelKind.sail
+                  ? const [(.4, 2.6)]
+                  : const [(-1.6, 2.3), (1.8, 2.3)])
+            () {
+              final x = p.x + math.cos(p.heading) * along * p.size;
+              final z = p.z + math.sin(p.heading) * along * p.size;
+              final scale = camera.scaleAt(z);
+              return (
+                Offset(
+                  camera.centre + x * scale,
+                  camera.horizon - (p.y + up * p.size - eye) * scale,
+                ),
+                camera.horizon + eye * scale,
+                scale,
+              );
+            }(),
+    ];
   }
 
   void dispose() {

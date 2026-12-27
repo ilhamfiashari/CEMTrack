@@ -40,14 +40,10 @@ class WeatherLayerPainter extends SceneLayerPainter {
       _banks(canvas, size, count: 9, strength: 1, pace: .55);
     }
     if (conditions.wet) {
-      // Squalls: veils of rain too fine to see as drops, crossing the lake.
-      _banks(
-        canvas,
-        size,
-        count: 5,
-        strength: .20 + conditions.rainStrength * .45,
-        pace: 3.2,
-      );
+      // Rain is drops, not fog. Only a storm whips spray off the lake.
+      if (conditions.storm) {
+        _banks(canvas, size, count: 4, strength: .16, pace: 7);
+      }
       _rings(canvas, size);
       _rain(canvas, size);
     }
@@ -76,22 +72,25 @@ class WeatherLayerPainter extends SceneLayerPainter {
   /// Distance bands, far to near: share of the drops, length, speed (both in
   /// logical pixels), opacity. Near drops are few, long and out of focus.
   static const _bands = [
-    (share: .54, length: 17.0, speed: 760.0, alpha: .40),
-    (share: .34, length: 40.0, speed: 1180.0, alpha: .46),
-    (share: .12, length: 104.0, speed: 1900.0, alpha: .26),
+    (share: .52, length: 20.0, speed: 760.0, alpha: .58),
+    (share: .36, length: 46.0, speed: 1180.0, alpha: .66),
+    (share: .12, length: 116.0, speed: 1900.0, alpha: .38),
   ];
 
   /// Horizontal run per unit of fall. Rain leans with the scene's one wind
   /// (left to right); the report's speed only sets how far it leans.
-  double get _slant {
-    final wind = conditions.current?.windSpeed ?? 2;
-    return SceneWind.direction *
-        (wind / 46 * (.8 + .4 * clock.gust)).clamp(.03, .55);
-  }
+  double get _slant =>
+      SceneWind.direction *
+      (clock.force * .52 * (.75 + .5 * clock.gust)).clamp(.03, .60);
 
-  int _drops(Size size) => particleCount(
-    ((size.width > 900 ? 720 : 360) * conditions.rainStrength).round(),
-  );
+  /// How dense the drops fall. Drizzle is fine but not sparse: many short
+  /// threads instead of a few long ones.
+  double get _density => conditions.kind == SkyWeather.drizzle
+      ? .95
+      : .35 + conditions.rainStrength * .75;
+
+  int _drops(Size size) =>
+      particleCount(((size.width > 900 ? 760 : 380) * _density).round());
 
   /// Tail and head of every drop on a [size] canvas with its opacity.
   @visibleForTesting
@@ -108,9 +107,9 @@ class WeatherLayerPainter extends SceneLayerPainter {
         final length =
             band.length *
             (.7 + s[2] * .6) *
-            (drizzle ? .38 : 1) *
+            (drizzle ? .80 : 1) *
             (.75 + conditions.rainStrength * .4);
-        final speed = band.speed * (.9 + s[3] * .2) * (drizzle ? .42 : 1);
+        final speed = band.speed * (.9 + s[3] * .2) * (drizzle ? .55 : 1);
         final spanY = size.height + length * 2;
         final spanX = size.width + 260;
         final fallen = s[1] * spanY + clock.t * speed;
@@ -123,7 +122,7 @@ class WeatherLayerPainter extends SceneLayerPainter {
         drops.add((
           head - Offset(length * slant, length),
           head,
-          band.alpha * (.55 + s[4] * .45) * (drizzle ? .8 : 1),
+          band.alpha * (.55 + s[4] * .45) * (drizzle ? 1.35 : 1),
         ));
       }
     }

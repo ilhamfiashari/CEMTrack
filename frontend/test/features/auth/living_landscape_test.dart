@@ -215,7 +215,9 @@ void main() {
     final cutout = scene == AuthLandscapeScene.resetLake
         ? resetCutout
         : dayCutout;
-    final clock = SceneClock()..t = time;
+    final clock = SceneClock()
+      ..t = time
+      ..sway = time;
     final sceneFrame = SceneFrame(
       clock: clock,
       conditions: AtmosphereConditions(now: DateTime(2026, 10, 29, 12)),

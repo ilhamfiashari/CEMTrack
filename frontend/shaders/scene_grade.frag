@@ -179,7 +179,7 @@ void main() {
   // --- Air between here and there --------------------------------------------
   float distance = map.r * map.r * 1.5 + map.r * .25;
   float drift = .75 + .5 * fbm(vec2(uv.x * 3.1, uv.y * 9.0) + 2.0);
-  float veil = 1.0 - exp(-(uAir.y * 2.6 * drift + uLow.y * .32 + deck * .20) * distance);
+  float veil = 1.0 - exp(-(uAir.y * 2.6 * drift + uLow.y * .32 * (1.0 - uLow.w * .8) + deck * .20) * distance);
   veil *= 1.0 - lamp * .55;
   land = mix(land, hazeAt(uv), clamp(veil, 0.0, 1.0));
 

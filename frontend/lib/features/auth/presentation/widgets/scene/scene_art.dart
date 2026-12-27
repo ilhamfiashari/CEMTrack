@@ -18,6 +18,7 @@ class SceneArt {
     this.cloud,
     this.grade,
     this.noise,
+    this.carLights,
     this.masks = const {},
     this.depths = const {},
   });
@@ -31,6 +32,11 @@ class SceneArt {
 
   /// Tiling fbm (red, green) and caustic web (blue).
   final ui.Image? noise;
+
+  /// The parked car with its lamps lit, cut out of the night photograph: red
+  /// lamps, amber hazard lamps and their light on the road, one below the
+  /// other (see [NightLayerPainter]).
+  final ui.Image? carLights;
 
   /// Water (red), open sky (green) and shallow shore (blue) of each plate.
   final Map<AuthLandscapeScene, ui.Image> masks;
@@ -62,8 +68,9 @@ class SceneArt {
       _program('shaders/scene_cloud.frag'),
       _program('shaders/scene_grade.frag'),
     ]);
-    final (noise, masks, depths) = await (
+    final (noise, carLights, masks, depths) = await (
       _image('$_root/scene_noise.webp'),
+      _image('$_root/scene_car_lights.webp'),
       _images(_maskAssets),
       _images(_depthAssets),
     ).wait;
@@ -73,6 +80,7 @@ class SceneArt {
       cloud: programs[2],
       grade: programs[3],
       noise: noise,
+      carLights: carLights,
       masks: masks,
       depths: depths,
     );
