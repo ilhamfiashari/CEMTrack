@@ -131,7 +131,7 @@ abstract class AppLocalizations {
   /// No description provided for @navProfile.
   ///
   /// In id, this message translates to:
-  /// **'Profile'**
+  /// **'Profil'**
   String get navProfile;
 
   /// No description provided for @navPengaturan.
@@ -173,7 +173,7 @@ abstract class AppLocalizations {
   /// No description provided for @navProfileShort.
   ///
   /// In id, this message translates to:
-  /// **'Profile'**
+  /// **'Profil'**
   String get navProfileShort;
 
   /// No description provided for @homeTitle.
@@ -296,41 +296,17 @@ abstract class AppLocalizations {
   /// **'Aktif'**
   String get settingsNotifActive;
 
-  /// No description provided for @settingsNotifInactive.
-  ///
-  /// In id, this message translates to:
-  /// **'Nonaktif'**
-  String get settingsNotifInactive;
-
   /// No description provided for @settingsNotifSubtitleOn.
   ///
   /// In id, this message translates to:
   /// **'Notifikasi perjalanan aktif'**
   String get settingsNotifSubtitleOn;
 
-  /// No description provided for @settingsNotifSubtitleOff.
-  ///
-  /// In id, this message translates to:
-  /// **'Notifikasi perjalanan dimatikan'**
-  String get settingsNotifSubtitleOff;
-
   /// No description provided for @settingsSyncLabel.
   ///
   /// In id, this message translates to:
   /// **'Sinkronisasi Data'**
   String get settingsSyncLabel;
-
-  /// No description provided for @settingsSyncValue.
-  ///
-  /// In id, this message translates to:
-  /// **'Tersinkron'**
-  String get settingsSyncValue;
-
-  /// No description provided for @settingsSyncSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Diperbarui otomatis saat online'**
-  String get settingsSyncSubtitle;
 
   /// No description provided for @settingsSyncAutomatic.
   ///
@@ -398,18 +374,6 @@ abstract class AppLocalizations {
   /// **'Tambahkan lapisan keamanan ekstra'**
   String get settings2faDesc;
 
-  /// No description provided for @settings2faSnackbar.
-  ///
-  /// In id, this message translates to:
-  /// **'Autentikasi dua faktor akan segera hadir.'**
-  String get settings2faSnackbar;
-
-  /// No description provided for @settingsComingSoon.
-  ///
-  /// In id, this message translates to:
-  /// **'Segera hadir'**
-  String get settingsComingSoon;
-
   /// No description provided for @settingsActivityHistory.
   ///
   /// In id, this message translates to:
@@ -433,16 +397,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Lihat dan pantau semua aktivitas penting yang terjadi di akun Anda.'**
   String get activityHistorySubtitle;
-
-  /// No description provided for @activityHistoryBreadcrumb.
-  ///
-  /// In id, this message translates to:
-  /// **'{home} / {settings} / {current}'**
-  String activityHistoryBreadcrumb(
-    String home,
-    String settings,
-    String current,
-  );
 
   /// No description provided for @activityHistorySearchHint.
   ///
@@ -498,12 +452,6 @@ abstract class AppLocalizations {
   /// **'Aktivitas'**
   String get activityHistoryColumnActivity;
 
-  /// No description provided for @activityHistoryColumnDetail.
-  ///
-  /// In id, this message translates to:
-  /// **'Detail'**
-  String get activityHistoryColumnDetail;
-
   /// No description provided for @activityHistoryColumnDevice.
   ///
   /// In id, this message translates to:
@@ -533,12 +481,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Coba lagi'**
   String get activityHistoryRetry;
-
-  /// No description provided for @activityHistoryShowingRange.
-  ///
-  /// In id, this message translates to:
-  /// **'Menampilkan {from} - {to} dari {total} aktivitas'**
-  String activityHistoryShowingRange(int from, int to, int total);
 
   /// No description provided for @activityHistoryDetailTitle.
   ///
@@ -581,12 +523,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Status'**
   String get activityHistoryDetailStatus;
-
-  /// No description provided for @activityHistoryDetailExtra.
-  ///
-  /// In id, this message translates to:
-  /// **'Detail Tambahan'**
-  String get activityHistoryDetailExtra;
 
   /// No description provided for @activityHistoryDetailUserAgent.
   ///
@@ -821,18 +757,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Lihat perangkat yang sedang login'**
   String get securityAccessActiveSessionsDesc;
-
-  /// No description provided for @securityAccessIpRestriction.
-  ///
-  /// In id, this message translates to:
-  /// **'Batasi Akses IP (Opsional)'**
-  String get securityAccessIpRestriction;
-
-  /// No description provided for @securityAccessIpRestrictionDesc.
-  ///
-  /// In id, this message translates to:
-  /// **'Atur daftar IP yang diizinkan'**
-  String get securityAccessIpRestrictionDesc;
 
   /// No description provided for @securityAccessRecentActivity.
   ///
@@ -1134,6 +1058,18 @@ abstract class AppLocalizations {
   /// **'Akun terkunci sementara'**
   String get securityAccessReasonAccountLocked;
 
+  /// No description provided for @securityAccessReasonWrongMfaCode.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode verifikasi salah'**
+  String get securityAccessReasonWrongMfaCode;
+
+  /// No description provided for @securityAccessReasonMfaLocked.
+  ///
+  /// In id, this message translates to:
+  /// **'Verifikasi terkunci sementara'**
+  String get securityAccessReasonMfaLocked;
+
   /// No description provided for @settingsAppPreferences.
   ///
   /// In id, this message translates to:
@@ -1283,6 +1219,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Informasi seputar aplikasi CEMTrack'**
   String get settingsAboutDesc;
+
+  /// No description provided for @faqSearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari pertanyaan'**
+  String get faqSearchHint;
+
+  /// No description provided for @faqNotFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Pertanyaan tidak ditemukan.'**
+  String get faqNotFound;
+
+  /// No description provided for @confirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjutkan?'**
+  String get confirmTitle;
+
+  /// No description provided for @confirmYes.
+  ///
+  /// In id, this message translates to:
+  /// **'Ya, lanjutkan'**
+  String get confirmYes;
 
   /// No description provided for @settingsFaq.
   ///
@@ -1470,12 +1430,6 @@ abstract class AppLocalizations {
   /// **'Jelaskan fitur yang Anda usulkan, masalah yang ingin diselesaikan, dan manfaatnya bagi pengguna.'**
   String get bugReportDescHintFeature;
 
-  /// No description provided for @bugReportDescMaxLength.
-  ///
-  /// In id, this message translates to:
-  /// **'Maks. 1000 karakter'**
-  String get bugReportDescMaxLength;
-
   /// No description provided for @bugReportAttachmentLabel.
   ///
   /// In id, this message translates to:
@@ -1517,12 +1471,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kami dapat menghubungi Anda melalui email terkait laporan ini.'**
   String get bugReportAllowContactDesc;
-
-  /// No description provided for @bugReportInfoBanner.
-  ///
-  /// In id, this message translates to:
-  /// **'Masukan Anda membantu kami meningkatkan kualitas layanan CEMTrack. Setiap laporan dan saran sangat berarti untuk pengembangan sistem yang lebih baik.'**
-  String get bugReportInfoBanner;
 
   /// No description provided for @bugReportCancelButton.
   ///
@@ -1595,12 +1543,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Saran Fitur'**
   String get adminBugReportsTabFeature;
-
-  /// No description provided for @adminBugReportsTabStats.
-  ///
-  /// In id, this message translates to:
-  /// **'Statistik'**
-  String get adminBugReportsTabStats;
 
   /// No description provided for @adminBugReportsStatusNew.
   ///
@@ -1806,12 +1748,6 @@ abstract class AppLocalizations {
   /// **'Simpan'**
   String get adminBugReportsSave;
 
-  /// No description provided for @adminBugReportsStatsSummary.
-  ///
-  /// In id, this message translates to:
-  /// **'Ringkasan Statistik'**
-  String get adminBugReportsStatsSummary;
-
   /// No description provided for @adminBugReportsStatusBreakdown.
   ///
   /// In id, this message translates to:
@@ -1968,23 +1904,11 @@ abstract class AppLocalizations {
   /// **'Total Endpoint'**
   String get adminUploadSettingsKpiTotal;
 
-  /// No description provided for @adminUploadSettingsKpiTotalSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Semua endpoint upload'**
-  String get adminUploadSettingsKpiTotalSubtitle;
-
   /// No description provided for @adminUploadSettingsKpiAdmin.
   ///
   /// In id, this message translates to:
   /// **'Endpoint Admin'**
   String get adminUploadSettingsKpiAdmin;
-
-  /// No description provided for @adminUploadSettingsKpiAdminSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Dipakai sisi admin'**
-  String get adminUploadSettingsKpiAdminSubtitle;
 
   /// No description provided for @adminUploadSettingsKpiUser.
   ///
@@ -1992,23 +1916,11 @@ abstract class AppLocalizations {
   /// **'Endpoint User'**
   String get adminUploadSettingsKpiUser;
 
-  /// No description provided for @adminUploadSettingsKpiUserSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Dipakai sisi pengguna'**
-  String get adminUploadSettingsKpiUserSubtitle;
-
   /// No description provided for @adminUploadSettingsKpiActive.
   ///
   /// In id, this message translates to:
   /// **'Aturan Aktif'**
   String get adminUploadSettingsKpiActive;
-
-  /// No description provided for @adminUploadSettingsKpiActiveSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Endpoint yang sedang aktif'**
-  String get adminUploadSettingsKpiActiveSubtitle;
 
   /// No description provided for @adminUploadSettingsGeneralTitle.
   ///
@@ -2154,12 +2066,6 @@ abstract class AppLocalizations {
   /// **'Belum ada laporan yang dikirim.'**
   String get bugReportTrackingEmpty;
 
-  /// No description provided for @bugReportTrackingSubmittedOn.
-  ///
-  /// In id, this message translates to:
-  /// **'Dikirim {date}'**
-  String bugReportTrackingSubmittedOn(String date);
-
   /// No description provided for @bugReportTrackingBackToList.
   ///
   /// In id, this message translates to:
@@ -2208,11 +2114,11 @@ abstract class AppLocalizations {
   /// **'Catatan dari Tim CEMTrack'**
   String get bugReportTrackingNoteTitle;
 
-  /// No description provided for @bugReportTrackingViewFull.
+  /// No description provided for @bugReportViewScreenshot.
   ///
   /// In id, this message translates to:
-  /// **'Lihat Detail Lengkap'**
-  String get bugReportTrackingViewFull;
+  /// **'Lihat Screenshot'**
+  String get bugReportViewScreenshot;
 
   /// No description provided for @bugReportTrackingNoAttachment.
   ///
@@ -2285,12 +2191,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Total Emisi CO₂e'**
   String get overviewEmissionLabel;
-
-  /// No description provided for @overviewGramUnit.
-  ///
-  /// In id, this message translates to:
-  /// **'gram'**
-  String get overviewGramUnit;
 
   /// No description provided for @overviewSpeedLabel.
   ///
@@ -2502,12 +2402,6 @@ abstract class AppLocalizations {
   /// **'Perjalanan Terakhir'**
   String get overviewRecentTripsTitle;
 
-  /// No description provided for @overviewTableNo.
-  ///
-  /// In id, this message translates to:
-  /// **'No'**
-  String get overviewTableNo;
-
   /// No description provided for @overviewTableRoute.
   ///
   /// In id, this message translates to:
@@ -2544,23 +2438,11 @@ abstract class AppLocalizations {
   /// **'Kecepatan Rata-rata'**
   String get overviewTableAvgSpeed;
 
-  /// No description provided for @overviewTableAction.
-  ///
-  /// In id, this message translates to:
-  /// **'Aksi'**
-  String get overviewTableAction;
-
   /// No description provided for @overviewMinuteUnit.
   ///
   /// In id, this message translates to:
   /// **'mnt'**
   String get overviewMinuteUnit;
-
-  /// No description provided for @overviewViewTripDetail.
-  ///
-  /// In id, this message translates to:
-  /// **'Lihat detail perjalanan'**
-  String get overviewViewTripDetail;
 
   /// No description provided for @adminUsersTitle.
   ///
@@ -2669,30 +2551,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'dibanding 7 hari lalu'**
   String get adminTrendVsLastWeek;
-
-  /// No description provided for @adminFilterStatusLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Status '**
-  String get adminFilterStatusLabel;
-
-  /// No description provided for @adminFilterRoleLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Role '**
-  String get adminFilterRoleLabel;
-
-  /// No description provided for @adminFilterFuelLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'BBM '**
-  String get adminFilterFuelLabel;
-
-  /// No description provided for @adminFilterSortLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Urutkan '**
-  String get adminFilterSortLabel;
 
   /// No description provided for @adminStatusAll.
   ///
@@ -2928,23 +2786,11 @@ abstract class AppLocalizations {
   /// **'Jenis BBM'**
   String get adminFuelTypeLabel;
 
-  /// No description provided for @adminLoginHistoryFor.
-  ///
-  /// In id, this message translates to:
-  /// **'Riwayat Login - {name}'**
-  String adminLoginHistoryFor(String name);
-
   /// No description provided for @adminNoLoginHistory.
   ///
   /// In id, this message translates to:
   /// **'Belum ada riwayat login.'**
   String get adminNoLoginHistory;
-
-  /// No description provided for @adminPageOfShort.
-  ///
-  /// In id, this message translates to:
-  /// **'Halaman {current}/{total}'**
-  String adminPageOfShort(int current, int total);
 
   /// No description provided for @adminTripHistoryTitle.
   ///
@@ -2975,12 +2821,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kendaraan'**
   String get adminVehicleLabel;
-
-  /// No description provided for @adminEmissionGasBreakdownLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Emisi\nCO₂ | CH₄ | N₂O'**
-  String get adminEmissionGasBreakdownLabel;
 
   /// No description provided for @adminNoTripHistory.
   ///
@@ -3024,23 +2864,11 @@ abstract class AppLocalizations {
   /// **'Rute'**
   String get adminRouteLabel;
 
-  /// No description provided for @adminShowingRange.
-  ///
-  /// In id, this message translates to:
-  /// **'Menampilkan {start}-{end} dari {total} data'**
-  String adminShowingRange(int start, int end, int total);
-
   /// No description provided for @adminVehicleRouteDetailTitle.
   ///
   /// In id, this message translates to:
   /// **'Detail Rute Kendaraan'**
   String get adminVehicleRouteDetailTitle;
-
-  /// No description provided for @adminNoMatchingTripsSearch.
-  ///
-  /// In id, this message translates to:
-  /// **'Tidak ada perjalanan yang cocok dengan pencarian.'**
-  String get adminNoMatchingTripsSearch;
 
   /// No description provided for @adminSearchRouteHint.
   ///
@@ -3180,29 +3008,11 @@ abstract class AppLocalizations {
   /// **'Tips Berkendara Ramah Lingkungan'**
   String get measurementEcoTipsTitle;
 
-  /// No description provided for @measurementSavingDataEllipsis.
-  ///
-  /// In id, this message translates to:
-  /// **'Menyimpan Data...'**
-  String get measurementSavingDataEllipsis;
-
-  /// No description provided for @measurementRecorded.
-  ///
-  /// In id, this message translates to:
-  /// **'Tercatat'**
-  String get measurementRecorded;
-
   /// No description provided for @measurementSearchingLocation.
   ///
   /// In id, this message translates to:
   /// **'Mencari lokasi...'**
   String get measurementSearchingLocation;
-
-  /// No description provided for @measurementEmissionTodayTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Emisi Hari Ini'**
-  String get measurementEmissionTodayTitle;
 
   /// No description provided for @measurementWaitGpsMessage.
   ///
@@ -3222,18 +3032,6 @@ abstract class AppLocalizations {
   /// **'Menyimpan data'**
   String get measurementSavingDataPlain;
 
-  /// No description provided for @measurementHourUnit.
-  ///
-  /// In id, this message translates to:
-  /// **'jam'**
-  String get measurementHourUnit;
-
-  /// No description provided for @measurementGramPerDayUnit.
-  ///
-  /// In id, this message translates to:
-  /// **'g/hari'**
-  String get measurementGramPerDayUnit;
-
   /// No description provided for @measurementGpsActive.
   ///
   /// In id, this message translates to:
@@ -3246,23 +3044,11 @@ abstract class AppLocalizations {
   /// **'Mencari GPS'**
   String get measurementSearchingGps;
 
-  /// No description provided for @measurementHighAccuracy.
+  /// No description provided for @measurementTrafficLabel.
   ///
   /// In id, this message translates to:
-  /// **'Akurasi tinggi'**
-  String get measurementHighAccuracy;
-
-  /// No description provided for @measurementWaitingSignal.
-  ///
-  /// In id, this message translates to:
-  /// **'Menunggu sinyal...'**
-  String get measurementWaitingSignal;
-
-  /// No description provided for @measurementReadyToMonitor.
-  ///
-  /// In id, this message translates to:
-  /// **'Siap memantau emisi'**
-  String get measurementReadyToMonitor;
+  /// **'Lalu lintas'**
+  String get measurementTrafficLabel;
 
   /// No description provided for @measurementTrafficNone.
   ///
@@ -3305,18 +3091,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Cari rute, lokasi, atau tujuan...'**
   String get historySearchRouteHint;
-
-  /// No description provided for @historyStatusAll.
-  ///
-  /// In id, this message translates to:
-  /// **'Semua Status'**
-  String get historyStatusAll;
-
-  /// No description provided for @historyStatusDone.
-  ///
-  /// In id, this message translates to:
-  /// **'Selesai'**
-  String get historyStatusDone;
 
   /// No description provided for @historyTotalDuration.
   ///
@@ -3383,12 +3157,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Rincian Emisi Gas Rumah Kaca'**
   String get historyGasBreakdownTitle;
-
-  /// No description provided for @historyTableEmissionCo2e.
-  ///
-  /// In id, this message translates to:
-  /// **'Emisi CO₂e'**
-  String get historyTableEmissionCo2e;
 
   /// No description provided for @historyNoMatchingTrips.
   ///
@@ -3480,12 +3248,6 @@ abstract class AppLocalizations {
   /// **'Setara dengan penyerapan karbon oleh {trees} pohon selama 1 tahun.'**
   String statisticsTreeEquivalentText(String trees);
 
-  /// No description provided for @statisticsTripsCount.
-  ///
-  /// In id, this message translates to:
-  /// **'{trips} perjalanan'**
-  String statisticsTripsCount(int trips);
-
   /// No description provided for @statisticsSummaryTableTitle.
   ///
   /// In id, this message translates to:
@@ -3495,13 +3257,13 @@ abstract class AppLocalizations {
   /// No description provided for @statisticsSearchHint.
   ///
   /// In id, this message translates to:
-  /// **'Cari rute, lokasi, atau tanggal...'**
+  /// **'Cari kendaraan...'**
   String get statisticsSearchHint;
 
   /// No description provided for @statisticsExportButton.
   ///
   /// In id, this message translates to:
-  /// **'Export'**
+  /// **'Ekspor PDF'**
   String get statisticsExportButton;
 
   /// No description provided for @statisticsNoTripData.
@@ -3600,23 +3362,17 @@ abstract class AppLocalizations {
   /// **'Status Akun'**
   String get profileAccountStatus;
 
-  /// No description provided for @profileAccountGoodCondition.
-  ///
-  /// In id, this message translates to:
-  /// **'Akun dalam kondisi baik'**
-  String get profileAccountGoodCondition;
-
   /// No description provided for @profileContactAdmin.
   ///
   /// In id, this message translates to:
   /// **'Hubungi admin'**
   String get profileContactAdmin;
 
-  /// No description provided for @profileAllTime.
+  /// No description provided for @profileThisWeek.
   ///
   /// In id, this message translates to:
-  /// **'Sepanjang waktu'**
-  String get profileAllTime;
+  /// **'Minggu ini'**
+  String get profileThisWeek;
 
   /// No description provided for @profileRegisteredVehicles.
   ///
@@ -3624,23 +3380,11 @@ abstract class AppLocalizations {
   /// **'Kendaraan Terdaftar'**
   String get profileRegisteredVehicles;
 
-  /// No description provided for @profileYourActiveVehicles.
-  ///
-  /// In id, this message translates to:
-  /// **'Kendaraan aktif Anda'**
-  String get profileYourActiveVehicles;
-
   /// No description provided for @profileJoinedSince.
   ///
   /// In id, this message translates to:
   /// **'Bergabung Sejak'**
   String get profileJoinedSince;
-
-  /// No description provided for @profileJoinedSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Menjadi bagian CEMTrack'**
-  String get profileJoinedSubtitle;
 
   /// No description provided for @profileRoleAdmin.
   ///
@@ -3653,12 +3397,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pengguna'**
   String get profileRoleUser;
-
-  /// No description provided for @profileQuote.
-  ///
-  /// In id, this message translates to:
-  /// **'Setiap kilometer lebih berarti untuk lingkungan yang lebih bersih.'**
-  String get profileQuote;
 
   /// No description provided for @profilePersonalInfoTitle.
   ///
@@ -3714,59 +3452,17 @@ abstract class AppLocalizations {
   /// **'Aktivitas Akun'**
   String get profileActivityTitle;
 
-  /// No description provided for @profileLastLogin.
-  ///
-  /// In id, this message translates to:
-  /// **'Login Terakhir'**
-  String get profileLastLogin;
-
   /// No description provided for @profileNoHistory.
   ///
   /// In id, this message translates to:
   /// **'Belum ada riwayat'**
   String get profileNoHistory;
 
-  /// No description provided for @profileDevice.
-  ///
-  /// In id, this message translates to:
-  /// **'Perangkat'**
-  String get profileDevice;
-
-  /// No description provided for @profileEstimatedLocation.
-  ///
-  /// In id, this message translates to:
-  /// **'Lokasi Perkiraan'**
-  String get profileEstimatedLocation;
-
   /// No description provided for @profileUnknown.
   ///
   /// In id, this message translates to:
   /// **'Tidak diketahui'**
   String get profileUnknown;
-
-  /// No description provided for @profileIpAddress.
-  ///
-  /// In id, this message translates to:
-  /// **'Alamat IP'**
-  String get profileIpAddress;
-
-  /// No description provided for @profileSessionStatus.
-  ///
-  /// In id, this message translates to:
-  /// **'Status Sesi'**
-  String get profileSessionStatus;
-
-  /// No description provided for @profileLoginMethod.
-  ///
-  /// In id, this message translates to:
-  /// **'Metode Login'**
-  String get profileLoginMethod;
-
-  /// No description provided for @profileLastActive.
-  ///
-  /// In id, this message translates to:
-  /// **'Terakhir Aktif'**
-  String get profileLastActive;
 
   /// No description provided for @profileColumnTime.
   ///
@@ -3888,29 +3584,17 @@ abstract class AppLocalizations {
   /// **'Pengguna CEMTrack'**
   String get profileDefaultName;
 
-  /// No description provided for @profileAccountActive.
-  ///
-  /// In id, this message translates to:
-  /// **'Akun Aktif'**
-  String get profileAccountActive;
-
-  /// No description provided for @profileViewProfile.
-  ///
-  /// In id, this message translates to:
-  /// **'Lihat Profil'**
-  String get profileViewProfile;
-
   /// No description provided for @profileMyProfile.
   ///
   /// In id, this message translates to:
   /// **'Profil Saya'**
   String get profileMyProfile;
 
-  /// No description provided for @profilePhotoLabel.
+  /// No description provided for @profileChangePhoto.
   ///
   /// In id, this message translates to:
-  /// **'Foto Profil'**
-  String get profilePhotoLabel;
+  /// **'Ganti Foto'**
+  String get profileChangePhoto;
 
   /// No description provided for @profilePhotoHint.
   ///
@@ -4074,12 +3758,6 @@ abstract class AppLocalizations {
   /// **'Rata-rata Emisi'**
   String get vehiclesAvgEmission;
 
-  /// No description provided for @vehiclesTotalEmissionThisMonth.
-  ///
-  /// In id, this message translates to:
-  /// **'Total Emisi Bulan Ini'**
-  String get vehiclesTotalEmissionThisMonth;
-
   /// No description provided for @vehiclesListTitle.
   ///
   /// In id, this message translates to:
@@ -4091,18 +3769,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kelola data kendaraan untuk perhitungan emisi yang lebih akurat.'**
   String get vehiclesListSubtitle;
-
-  /// No description provided for @vehiclesYearText.
-  ///
-  /// In id, this message translates to:
-  /// **'Tahun {year}'**
-  String vehiclesYearText(String year);
-
-  /// No description provided for @vehiclesFuelConsumptionUnknown.
-  ///
-  /// In id, this message translates to:
-  /// **'Konsumsi BBM -'**
-  String get vehiclesFuelConsumptionUnknown;
 
   /// No description provided for @vehiclesNoEmissionData.
   ///
@@ -4236,18 +3902,6 @@ abstract class AppLocalizations {
   /// **'Pantau Analisis Emisi dan Aktivitas Pengguna'**
   String get adminDashboardSubtitle;
 
-  /// No description provided for @adminThisPeriod.
-  ///
-  /// In id, this message translates to:
-  /// **'periode ini'**
-  String get adminThisPeriod;
-
-  /// No description provided for @adminEmissionSummaryTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Ringkasan Emisi'**
-  String get adminEmissionSummaryTitle;
-
   /// No description provided for @adminAvgEcoScore.
   ///
   /// In id, this message translates to:
@@ -4266,46 +3920,28 @@ abstract class AppLocalizations {
   /// **'Total Emisi per Gas'**
   String get adminTotalEmissionPerGas;
 
-  /// No description provided for @adminEmissionDistributionPerGas.
-  ///
-  /// In id, this message translates to:
-  /// **'Distribusi Emisi per Gas'**
-  String get adminEmissionDistributionPerGas;
-
-  /// No description provided for @adminTopVehiclesByGas.
-  ///
-  /// In id, this message translates to:
-  /// **'Top Kendaraan Berdasarkan {gas} (Kg)'**
-  String adminTopVehiclesByGas(String gas);
-
-  /// No description provided for @adminTopUsersByGas.
-  ///
-  /// In id, this message translates to:
-  /// **'Top User Berdasarkan {gas} (Kg)'**
-  String adminTopUsersByGas(String gas);
-
   /// No description provided for @adminNoUserData.
   ///
   /// In id, this message translates to:
-  /// **'Belum ada data user.'**
+  /// **'Belum ada data pengguna.'**
   String get adminNoUserData;
 
   /// No description provided for @adminEmissionsChartTitle.
   ///
   /// In id, this message translates to:
-  /// **'Grafik Total Emisi Diesel & Bensin Berdasarkan 3 Jenis Gas'**
+  /// **'Emisi Diesel dan Bensin'**
   String get adminEmissionsChartTitle;
 
   /// No description provided for @adminVisitsChartTitle.
   ///
   /// In id, this message translates to:
-  /// **'Grafik Jumlah Kunjungan User'**
+  /// **'Kunjungan Pengguna'**
   String get adminVisitsChartTitle;
 
   /// No description provided for @adminVisitsChartSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Tren login dan user unik dari waktu ke waktu'**
+  /// **'Jumlah login dan pengguna unik'**
   String get adminVisitsChartSubtitle;
 
   /// No description provided for @adminVisitsTotalLabel.
@@ -4317,7 +3953,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminVisitsUniqueLabel.
   ///
   /// In id, this message translates to:
-  /// **'User Unik'**
+  /// **'Pengguna Unik'**
   String get adminVisitsUniqueLabel;
 
   /// No description provided for @adminVisitsPeriodWeek.
@@ -4367,12 +4003,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal memuat grafik kunjungan.'**
   String get adminVisitsLoadError;
-
-  /// No description provided for @adminRecentActivityTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Aktivitas Terbaru'**
-  String get adminRecentActivityTitle;
 
   /// No description provided for @adminNoSignificantChanges.
   ///
@@ -4428,29 +4058,11 @@ abstract class AppLocalizations {
   /// **'Hubungi superadmin'**
   String get adminContactSuperadmin;
 
-  /// No description provided for @adminAllSystemUsers.
-  ///
-  /// In id, this message translates to:
-  /// **'Seluruh pengguna sistem'**
-  String get adminAllSystemUsers;
-
-  /// No description provided for @adminAllSystemVehicles.
-  ///
-  /// In id, this message translates to:
-  /// **'Seluruh kendaraan sistem'**
-  String get adminAllSystemVehicles;
-
   /// No description provided for @adminSinceLabel.
   ///
   /// In id, this message translates to:
   /// **'Admin Sejak'**
   String get adminSinceLabel;
-
-  /// No description provided for @adminProfileQuote.
-  ///
-  /// In id, this message translates to:
-  /// **'Setiap keputusan admin berdampak pada akurasi data emisi seluruh pengguna.'**
-  String get adminProfileQuote;
 
   /// No description provided for @adminRoleAccessLevel.
   ///
@@ -4487,18 +4099,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Cache aplikasi berhasil dibersihkan.'**
   String get adminCacheCleared;
-
-  /// No description provided for @adminNotifSystemOn.
-  ///
-  /// In id, this message translates to:
-  /// **'Notifikasi sistem aktif'**
-  String get adminNotifSystemOn;
-
-  /// No description provided for @adminNotifSystemOff.
-  ///
-  /// In id, this message translates to:
-  /// **'Notifikasi sistem dimatikan'**
-  String get adminNotifSystemOff;
 
   /// No description provided for @adminSystemNotifTitle.
   ///
@@ -4560,12 +4160,6 @@ abstract class AppLocalizations {
   /// **'Data Aplikasi'**
   String get adminAppDataLabel;
 
-  /// No description provided for @adminBottomNavLaporan.
-  ///
-  /// In id, this message translates to:
-  /// **'Laporan'**
-  String get adminBottomNavLaporan;
-
   /// No description provided for @adminDataUpdateSuccess.
   ///
   /// In id, this message translates to:
@@ -4589,12 +4183,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Edit Tentang Aplikasi'**
   String get adminEditAboutTitle;
-
-  /// No description provided for @adminAboutBannerTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Informasi seputar aplikasi'**
-  String get adminAboutBannerTitle;
 
   /// No description provided for @adminAboutBannerDesc.
   ///
@@ -4728,23 +4316,11 @@ abstract class AppLocalizations {
   /// **'Edit Bantuan & FAQ'**
   String get adminEditFaqTitle;
 
-  /// No description provided for @adminManageFaqBannerTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Kelola pertanyaan & jawaban'**
-  String get adminManageFaqBannerTitle;
-
   /// No description provided for @adminManageFaqBannerDesc.
   ///
   /// In id, this message translates to:
   /// **'Tambah, ubah, atau hapus FAQ yang\nsering ditanyakan pengguna.'**
   String get adminManageFaqBannerDesc;
-
-  /// No description provided for @adminFaqListTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Daftar FAQ'**
-  String get adminFaqListTitle;
 
   /// No description provided for @adminAddFaqNew.
   ///
@@ -4793,12 +4369,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tuliskan jawaban atau deskripsi lengkap di sini...'**
   String get adminAnswerHint;
-
-  /// No description provided for @adminCreateFaqBannerTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Buat FAQ Baru'**
-  String get adminCreateFaqBannerTitle;
 
   /// No description provided for @adminEditFaqBannerDesc.
   ///
@@ -4902,29 +4472,11 @@ abstract class AppLocalizations {
   /// **'Deskripsi aplikasi'**
   String get adminValidatorAppDesc;
 
-  /// No description provided for @adminValidatorTipContent.
-  ///
-  /// In id, this message translates to:
-  /// **'Isi tips'**
-  String get adminValidatorTipContent;
-
   /// No description provided for @adminValidatorOrder.
   ///
   /// In id, this message translates to:
   /// **'Urutan'**
   String get adminValidatorOrder;
-
-  /// No description provided for @adminValidatorInsightTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Judul insight'**
-  String get adminValidatorInsightTitle;
-
-  /// No description provided for @adminValidatorInsightContent.
-  ///
-  /// In id, this message translates to:
-  /// **'Isi insight'**
-  String get adminValidatorInsightContent;
 
   /// No description provided for @adminValidatorQuestion.
   ///
@@ -4962,18 +4514,6 @@ abstract class AppLocalizations {
   /// **'Terjadi kesalahan: {error}'**
   String adminReportErrorMessage(String error);
 
-  /// No description provided for @adminPredictionByGasTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Prediksi Berdasarkan Gas'**
-  String get adminPredictionByGasTitle;
-
-  /// No description provided for @adminSelectPredictionPeriod.
-  ///
-  /// In id, this message translates to:
-  /// **'Pilih Periode Prediksi'**
-  String get adminSelectPredictionPeriod;
-
   /// No description provided for @adminPeriodTabWeek.
   ///
   /// In id, this message translates to:
@@ -4991,18 +4531,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tahun'**
   String get adminPeriodTabYear;
-
-  /// No description provided for @adminLast30DaysDropdown.
-  ///
-  /// In id, this message translates to:
-  /// **'30 Hari Terakhir'**
-  String get adminLast30DaysDropdown;
-
-  /// No description provided for @adminLast1YearDropdown.
-  ///
-  /// In id, this message translates to:
-  /// **'1 Tahun Terakhir'**
-  String get adminLast1YearDropdown;
 
   /// No description provided for @adminPredictionCo2Title.
   ///
@@ -5027,12 +4555,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Total Emisi Prediksi'**
   String get adminTotalPredictedEmission;
-
-  /// No description provided for @adminVsPreviousPeriod.
-  ///
-  /// In id, this message translates to:
-  /// **'vs periode sebelumnya'**
-  String get adminVsPreviousPeriod;
 
   /// No description provided for @adminTrendChartTitle.
   ///
@@ -5070,24 +4592,6 @@ abstract class AppLocalizations {
   /// **'4 Bulan Kedepan'**
   String get adminNext4Months;
 
-  /// No description provided for @adminCo2FullName.
-  ///
-  /// In id, this message translates to:
-  /// **'CO₂ (Karbon Dioksida)'**
-  String get adminCo2FullName;
-
-  /// No description provided for @adminCh4FullName.
-  ///
-  /// In id, this message translates to:
-  /// **'CH₄ (Metana)'**
-  String get adminCh4FullName;
-
-  /// No description provided for @adminN2oFullName.
-  ///
-  /// In id, this message translates to:
-  /// **'N₂O (Dinitrogen Oksida)'**
-  String get adminN2oFullName;
-
   /// No description provided for @adminFuelTypeBensin.
   ///
   /// In id, this message translates to:
@@ -5099,12 +4603,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tipe BBM: Diesel'**
   String get adminFuelTypeDiesel;
-
-  /// No description provided for @adminViewShapAnalysis.
-  ///
-  /// In id, this message translates to:
-  /// **'Lihat analisis SHAP Value'**
-  String get adminViewShapAnalysis;
 
   /// No description provided for @adminPredictionByFuelTitle.
   ///
@@ -5118,35 +4616,23 @@ abstract class AppLocalizations {
   /// **'Faktor Paling Berpengaruh (XAI)'**
   String get adminXaiFactorsTitle;
 
+  /// No description provided for @adminXaiFactorsSource.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai tetap dari analisis SHAP saat model dilatih'**
+  String get adminXaiFactorsSource;
+
   /// No description provided for @vehicleEditSuccessMessage.
   ///
   /// In id, this message translates to:
   /// **'Kendaraan berhasil diubah'**
   String get vehicleEditSuccessMessage;
 
-  /// No description provided for @vehicleManageFormTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Kelola Kendaraan'**
-  String get vehicleManageFormTitle;
-
-  /// No description provided for @vehicleManageFormSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Tambahkan informasi kendaraan anda'**
-  String get vehicleManageFormSubtitle;
-
   /// No description provided for @vehiclePhotoSectionTitle.
   ///
   /// In id, this message translates to:
   /// **'Foto Kendaraan'**
   String get vehiclePhotoSectionTitle;
-
-  /// No description provided for @vehiclePhotoSectionSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Upload foto kendaraan untuk indentifikasi'**
-  String get vehiclePhotoSectionSubtitle;
 
   /// No description provided for @vehicleUploadPhotoLabel.
   ///
@@ -5166,29 +4652,11 @@ abstract class AppLocalizations {
   /// **'Nama Kendaraan'**
   String get vehicleNameSectionTitle;
 
-  /// No description provided for @vehicleNameSectionSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Nama Kendaraan Anda'**
-  String get vehicleNameSectionSubtitle;
-
-  /// No description provided for @vehicleNameHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Masukan Nama Kendaraan'**
-  String get vehicleNameHint;
-
   /// No description provided for @vehicleFuelSectionTitle.
   ///
   /// In id, this message translates to:
   /// **'Jenis Bahan Bakar'**
   String get vehicleFuelSectionTitle;
-
-  /// No description provided for @vehicleFuelSectionSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Pilih jenis bahan bakar yang digunakan kendaraan anda'**
-  String get vehicleFuelSectionSubtitle;
 
   /// No description provided for @vehicleFuelSolarLabel.
   ///
@@ -5202,29 +4670,11 @@ abstract class AppLocalizations {
   /// **'Tahun Pembuatan'**
   String get adminVehicleYearTitle;
 
-  /// No description provided for @adminVehicleYearSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Tahun pembuatan mempengaruhi tingkat emisi'**
-  String get adminVehicleYearSubtitle;
-
-  /// No description provided for @vehicleYearHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Pilih Tahun Pembuatan'**
-  String get vehicleYearHint;
-
   /// No description provided for @vehicleEngineSectionTitle.
   ///
   /// In id, this message translates to:
   /// **'Kapasitas Mesin'**
   String get vehicleEngineSectionTitle;
-
-  /// No description provided for @vehicleEngineSectionSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Kapasitas mesin berpengaruh pada emisi gas buang'**
-  String get vehicleEngineSectionSubtitle;
 
   /// No description provided for @vehicleEngineNotNumberError.
   ///
@@ -5238,23 +4688,11 @@ abstract class AppLocalizations {
   /// **'Kapasitas mesin tidak wajar (1-10000 cc)'**
   String get vehicleEngineRangeError;
 
-  /// No description provided for @vehicleEngineHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Masukan Kapasitas Mesin'**
-  String get vehicleEngineHint;
-
   /// No description provided for @vehicleStatusSectionTitle.
   ///
   /// In id, this message translates to:
   /// **'Status Kendaraan'**
   String get vehicleStatusSectionTitle;
-
-  /// No description provided for @vehicleStatusSectionSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Tentukan status aktif kendaraan untuk pengukuran emisi'**
-  String get vehicleStatusSectionSubtitle;
 
   /// No description provided for @vehicleStatusInUse.
   ///
@@ -5274,53 +4712,11 @@ abstract class AppLocalizations {
   /// **'Plat Kendaraan'**
   String get vehiclePlateSectionTitle;
 
-  /// No description provided for @vehiclePlateSectionSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Masukan plat kendaraan untuk memudahkan identifikasi kendaraan'**
-  String get vehiclePlateSectionSubtitle;
-
-  /// No description provided for @vehiclePlateFormatExamplePrefix.
-  ///
-  /// In id, this message translates to:
-  /// **'Contoh format: '**
-  String get vehiclePlateFormatExamplePrefix;
-
-  /// No description provided for @vehiclePlateFormatExampleSuffix.
-  ///
-  /// In id, this message translates to:
-  /// **' (huruf wilayah, angka, huruf sub wilayah)'**
-  String get vehiclePlateFormatExampleSuffix;
-
-  /// No description provided for @vehiclePlateFormatError.
-  ///
-  /// In id, this message translates to:
-  /// **'Format plat tidak sesuai. Gunakan 1-2 huruf wilayah, 1-4 angka, lalu 1-4 huruf sub wilayah (contoh: B1234ABC)'**
-  String get vehiclePlateFormatError;
-
-  /// No description provided for @vehiclePlateHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Plat Kendaraan (contoh: B1234ABC)'**
-  String get vehiclePlateHint;
-
   /// No description provided for @adminAllFieldsRequiredSnackbar.
   ///
   /// In id, this message translates to:
   /// **'semua field harus diisi'**
   String get adminAllFieldsRequiredSnackbar;
-
-  /// No description provided for @vehiclePhotoFormatHintMax.
-  ///
-  /// In id, this message translates to:
-  /// **'JPG, PNG (maks. 1MB)'**
-  String get vehiclePhotoFormatHintMax;
-
-  /// No description provided for @vehiclePlateDuplicateError.
-  ///
-  /// In id, this message translates to:
-  /// **'Plat nomor ini sudah terdaftar sebelumnya'**
-  String get vehiclePlateDuplicateError;
 
   /// No description provided for @vehicleAddSuccessMessage.
   ///
@@ -5337,7 +4733,7 @@ abstract class AppLocalizations {
   /// No description provided for @updatePasswordSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Masukan password lama dan password baru Anda'**
+  /// **'Masukkan password lama dan password baru Anda'**
   String get updatePasswordSubtitle;
 
   /// No description provided for @updatePasswordOldLabel.
@@ -5349,7 +4745,7 @@ abstract class AppLocalizations {
   /// No description provided for @updatePasswordOldHint.
   ///
   /// In id, this message translates to:
-  /// **'Masukan password lama'**
+  /// **'Masukkan password lama'**
   String get updatePasswordOldHint;
 
   /// No description provided for @updatePasswordNewLabel.
@@ -5361,50 +4757,32 @@ abstract class AppLocalizations {
   /// No description provided for @updatePasswordNewHint.
   ///
   /// In id, this message translates to:
-  /// **'Masukan password baru'**
+  /// **'Masukkan password baru'**
   String get updatePasswordNewHint;
 
   /// No description provided for @updatePasswordMinLengthError.
   ///
   /// In id, this message translates to:
-  /// **'password minimal 8 karakter'**
+  /// **'Password minimal 8 karakter'**
   String get updatePasswordMinLengthError;
 
   /// No description provided for @updatePasswordCaseError.
   ///
   /// In id, this message translates to:
-  /// **'password harus mengandung huruf besar dan kecil'**
+  /// **'Password harus mengandung huruf besar dan kecil'**
   String get updatePasswordCaseError;
 
   /// No description provided for @updatePasswordSymbolError.
   ///
   /// In id, this message translates to:
-  /// **'password harus mengandung angka atau simbol'**
+  /// **'Password harus mengandung angka atau simbol'**
   String get updatePasswordSymbolError;
 
   /// No description provided for @updatePasswordSameAsOldError.
   ///
   /// In id, this message translates to:
-  /// **'password baru tidak boleh sama dengan password lama'**
+  /// **'Password baru tidak boleh sama dengan password lama'**
   String get updatePasswordSameAsOldError;
-
-  /// No description provided for @updatePasswordMinLengthHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Minimal 8 karakter'**
-  String get updatePasswordMinLengthHint;
-
-  /// No description provided for @updatePasswordCaseHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Mengandung huruf besar dan kecil'**
-  String get updatePasswordCaseHint;
-
-  /// No description provided for @updatePasswordSymbolHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Mengandung angka dan simbol'**
-  String get updatePasswordSymbolHint;
 
   /// No description provided for @updatePasswordConfirmLabel.
   ///
@@ -5415,13 +4793,13 @@ abstract class AppLocalizations {
   /// No description provided for @updatePasswordConfirmHint.
   ///
   /// In id, this message translates to:
-  /// **'Konfirmasi password baru'**
+  /// **'Ulangi password baru'**
   String get updatePasswordConfirmHint;
 
   /// No description provided for @updatePasswordMismatchError.
   ///
   /// In id, this message translates to:
-  /// **'password tidak sama'**
+  /// **'Password tidak sama'**
   String get updatePasswordMismatchError;
 
   /// No description provided for @updatePasswordSaveButton.
@@ -5484,6 +4862,36 @@ abstract class AppLocalizations {
   /// **'Tidak bisa membuka Google Maps.'**
   String get tripMapsOpenError;
 
+  /// No description provided for @vehiclePickerTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Kendaraan'**
+  String get vehiclePickerTitle;
+
+  /// No description provided for @vehiclePickerSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kendaraan yang dipilih dipakai untuk menghitung emisi.'**
+  String get vehiclePickerSubtitle;
+
+  /// No description provided for @vehiclePickerEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada kendaraan.'**
+  String get vehiclePickerEmpty;
+
+  /// No description provided for @vehiclePickerEmptyActive.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada kendaraan aktif.'**
+  String get vehiclePickerEmptyActive;
+
+  /// No description provided for @vehicleDailyAverageTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Rata-rata Harian'**
+  String get vehicleDailyAverageTitle;
+
   /// No description provided for @vehicleAddDialogTitle.
   ///
   /// In id, this message translates to:
@@ -5502,23 +4910,11 @@ abstract class AppLocalizations {
   /// **'Lengkapi informasi kendaraan Anda'**
   String get vehicleDialogSubtitle;
 
-  /// No description provided for @vehiclePhotoDialogSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Upload foto kendaraan untuk memudahkan identifikasi (Maks. 1MB, JPG/PNG)'**
-  String get vehiclePhotoDialogSubtitle;
-
   /// No description provided for @vehicleNameDialogHint.
   ///
   /// In id, this message translates to:
   /// **'Masukkan nama kendaraan Anda'**
   String get vehicleNameDialogHint;
-
-  /// No description provided for @vehicleNameExampleHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Contoh: Honda Beat 2021, Toyota Avanza, dll.'**
-  String get vehicleNameExampleHint;
 
   /// No description provided for @vehiclePlateDialogHint.
   ///
@@ -5544,29 +4940,11 @@ abstract class AppLocalizations {
   /// **'Contoh: B1234XYZ (huruf wilayah, angka, huruf sub wilayah)'**
   String get vehiclePlateExampleHint;
 
-  /// No description provided for @vehicleFuelDialogSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Pilih jenis bahan bakar yang digunakan'**
-  String get vehicleFuelDialogSubtitle;
-
   /// No description provided for @vehicleYearDialogHint.
   ///
   /// In id, this message translates to:
   /// **'Pilih tahun pembuatan'**
   String get vehicleYearDialogHint;
-
-  /// No description provided for @vehicleEngineDialogHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Masukkan kapasitas mesin'**
-  String get vehicleEngineDialogHint;
-
-  /// No description provided for @vehicleStatusDialogSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Tentukan status kendaraan untuk pengukuran emisi'**
-  String get vehicleStatusDialogSubtitle;
 
   /// No description provided for @vehicleSaveButton.
   ///
@@ -5585,24 +4963,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Ketuk untuk mengganti foto'**
   String get vehiclePhotoTapToChange;
-
-  /// No description provided for @vehiclePhotoClickToUpload.
-  ///
-  /// In id, this message translates to:
-  /// **'Klik untuk upload foto'**
-  String get vehiclePhotoClickToUpload;
-
-  /// No description provided for @vehiclePhotoDragDropHint.
-  ///
-  /// In id, this message translates to:
-  /// **'atau seret dan lepas di sini'**
-  String get vehiclePhotoDragDropHint;
-
-  /// No description provided for @vehicleEngineExampleHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Contoh: 110, 150, 200, dll.'**
-  String get vehicleEngineExampleHint;
 
   /// No description provided for @notificationEmptyState.
   ///
@@ -5646,12 +5006,6 @@ abstract class AppLocalizations {
     String endClock,
   );
 
-  /// No description provided for @themeModeSheetSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Pilih tampilan aplikasi sesuai preferensi Anda'**
-  String get themeModeSheetSubtitle;
-
   /// No description provided for @themeModeLightLabel.
   ///
   /// In id, this message translates to:
@@ -5694,35 +5048,17 @@ abstract class AppLocalizations {
   /// **'Emisi Per Kendaraan'**
   String get vehicleHistoryDialogTitle;
 
-  /// No description provided for @vehicleHistoryDialogSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Pantau emisi kendaraan'**
-  String get vehicleHistoryDialogSubtitle;
-
   /// No description provided for @vehicleChangeButton.
   ///
   /// In id, this message translates to:
   /// **'Ganti'**
   String get vehicleChangeButton;
 
-  /// No description provided for @vehicleHistorySummaryTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Ringkasan Rata-rata Harian'**
-  String get vehicleHistorySummaryTitle;
-
   /// No description provided for @vehicleHistoryTotalEmission.
   ///
   /// In id, this message translates to:
   /// **'Total Emisi'**
   String get vehicleHistoryTotalEmission;
-
-  /// No description provided for @vehiclePerDayUnit.
-  ///
-  /// In id, this message translates to:
-  /// **'g/hari'**
-  String get vehiclePerDayUnit;
 
   /// No description provided for @perDaySuffix.
   ///
@@ -5760,71 +5096,11 @@ abstract class AppLocalizations {
   /// **'3 Tahun Terakhir'**
   String get vehicleLast3YearsLabel;
 
-  /// No description provided for @vehicleGasFallbackLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Gas {n}'**
-  String vehicleGasFallbackLabel(int n);
-
-  /// No description provided for @vehicleEmissionDetailTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Rincian Emisi'**
-  String get vehicleEmissionDetailTitle;
-
-  /// No description provided for @vehicleEmissionDetailSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Rata-rata harian berdasarkan periode yang dipilih'**
-  String get vehicleEmissionDetailSubtitle;
-
-  /// No description provided for @vehicleCo2FullLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Karbon Dioksida (CO₂)'**
-  String get vehicleCo2FullLabel;
-
-  /// No description provided for @vehicleCh4FullLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Metana (CH₄)'**
-  String get vehicleCh4FullLabel;
-
-  /// No description provided for @vehicleN2oFullLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Dinitrogen Oksida (N₂O)'**
-  String get vehicleN2oFullLabel;
-
-  /// No description provided for @tripHistorySubtitleDetail.
-  ///
-  /// In id, this message translates to:
-  /// **'Jam mulai/selesai, jarak, dan emisi CO2/CH4/N2O per perjalanan'**
-  String get tripHistorySubtitleDetail;
-
   /// No description provided for @tripSearchDateHint.
   ///
   /// In id, this message translates to:
   /// **'Cari tanggal (mis. 2026-08)'**
   String get tripSearchDateHint;
-
-  /// No description provided for @tripClearFilterButton.
-  ///
-  /// In id, this message translates to:
-  /// **'Hapus Filter'**
-  String get tripClearFilterButton;
-
-  /// No description provided for @tripDateTimeColumnHeader.
-  ///
-  /// In id, this message translates to:
-  /// **'Tanggal & Waktu'**
-  String get tripDateTimeColumnHeader;
-
-  /// No description provided for @tripDistanceColumnHeader.
-  ///
-  /// In id, this message translates to:
-  /// **'Jarak (Km)'**
-  String get tripDistanceColumnHeader;
 
   /// No description provided for @tripNoDataInRange.
   ///
@@ -5837,12 +5113,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Dicatat {time}'**
   String tripRecordedAt(String time);
-
-  /// No description provided for @tripPaginationSummary.
-  ///
-  /// In id, this message translates to:
-  /// **'{total} data - Halaman {current}/{last}'**
-  String tripPaginationSummary(int total, int current, int last);
 
   /// No description provided for @speedUnitShort.
   ///
@@ -5928,23 +5198,23 @@ abstract class AppLocalizations {
   /// **'Masuk'**
   String get authSignInLabel;
 
-  /// No description provided for @authFeatureTrackTripsTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Lacak Perjalanan'**
-  String get authFeatureTrackTripsTitle;
-
-  /// No description provided for @authFeatureViewStatsTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Lihat Statistik'**
-  String get authFeatureViewStatsTitle;
-
   /// No description provided for @authOperationCancelled.
   ///
   /// In id, this message translates to:
   /// **'Operasi Dibatalkan'**
   String get authOperationCancelled;
+
+  /// No description provided for @networkErrorTimeout.
+  ///
+  /// In id, this message translates to:
+  /// **'Server terlalu lama menjawab. Coba lagi sebentar lagi.'**
+  String get networkErrorTimeout;
+
+  /// No description provided for @networkErrorUnreachable.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak dapat terhubung ke server. Periksa koneksi internet, lalu coba lagi.'**
+  String get networkErrorUnreachable;
 
   /// No description provided for @loginHeroTitleLine1.
   ///
@@ -5963,42 +5233,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'CEMTrack membantu Anda mencatat perjalanan, mengukur emisi kendaraan, dan berkontribusi untuk masa depan yang lebih hijau.'**
   String get loginHeroDescription;
-
-  /// No description provided for @loginFeatureMeasureTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Ukur Emisi'**
-  String get loginFeatureMeasureTitle;
-
-  /// No description provided for @loginFeatureMeasureSubtitleDesktop.
-  ///
-  /// In id, this message translates to:
-  /// **'Secara real-time'**
-  String get loginFeatureMeasureSubtitleDesktop;
-
-  /// No description provided for @loginFeatureTrackSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Dengan GPS'**
-  String get loginFeatureTrackSubtitle;
-
-  /// No description provided for @loginFeatureStatsSubtitleDesktop.
-  ///
-  /// In id, this message translates to:
-  /// **'Analisis yang mudah'**
-  String get loginFeatureStatsSubtitleDesktop;
-
-  /// No description provided for @loginMobileHeroLine1.
-  ///
-  /// In id, this message translates to:
-  /// **'Bersama menuju lingkungan\nyang lebih bersih'**
-  String get loginMobileHeroLine1;
-
-  /// No description provided for @loginMobileHeroLine2.
-  ///
-  /// In id, this message translates to:
-  /// **'Perjalanan kecil\nuntuk masa depan\nyang lebih hijau.'**
-  String get loginMobileHeroLine2;
 
   /// No description provided for @loginWelcomeBackTitle.
   ///
@@ -6060,96 +5294,6 @@ abstract class AppLocalizations {
   /// **'Daftar sekarang'**
   String get loginRegisterNow;
 
-  /// No description provided for @loginEcoBadgeText.
-  ///
-  /// In id, this message translates to:
-  /// **'Bersama menuju lingkungan yang lebih bersih'**
-  String get loginEcoBadgeText;
-
-  /// No description provided for @loginMobileFeatureMeasureSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Real-time'**
-  String get loginMobileFeatureMeasureSubtitle;
-
-  /// No description provided for @loginMobileFeatureTrackTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Lacak'**
-  String get loginMobileFeatureTrackTitle;
-
-  /// No description provided for @loginMobileFeatureStatsTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Statistik'**
-  String get loginMobileFeatureStatsTitle;
-
-  /// No description provided for @loginMobileFeatureStatsSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Mudah dibaca'**
-  String get loginMobileFeatureStatsSubtitle;
-
-  /// No description provided for @loginStatTripsValue.
-  ///
-  /// In id, this message translates to:
-  /// **'12.450+'**
-  String get loginStatTripsValue;
-
-  /// No description provided for @loginStatTripsLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Perjalanan'**
-  String get loginStatTripsLabel;
-
-  /// No description provided for @loginStatCo2Value.
-  ///
-  /// In id, this message translates to:
-  /// **'8,6 ton'**
-  String get loginStatCo2Value;
-
-  /// No description provided for @loginStatCo2Label.
-  ///
-  /// In id, this message translates to:
-  /// **'CO₂ dipantau'**
-  String get loginStatCo2Label;
-
-  /// No description provided for @loginStatUsersValue.
-  ///
-  /// In id, this message translates to:
-  /// **'1.200+'**
-  String get loginStatUsersValue;
-
-  /// No description provided for @loginStatUsersLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Pengguna aktif'**
-  String get loginStatUsersLabel;
-
-  /// No description provided for @loginStatTreesValue.
-  ///
-  /// In id, this message translates to:
-  /// **'100+'**
-  String get loginStatTreesValue;
-
-  /// No description provided for @loginStatTreesLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Pohon setara'**
-  String get loginStatTreesLabel;
-
-  /// No description provided for @loginQuoteText.
-  ///
-  /// In id, this message translates to:
-  /// **'Setiap perjalanan kecil\nmemberi dampak besar untuk lingkungan.'**
-  String get loginQuoteText;
-
-  /// No description provided for @registerHeaderTagline.
-  ///
-  /// In id, this message translates to:
-  /// **'Menuju Transportasi yang Lebih Bersih'**
-  String get registerHeaderTagline;
-
   /// No description provided for @registerTitleHeroLine1.
   ///
   /// In id, this message translates to:
@@ -6162,47 +5306,11 @@ abstract class AppLocalizations {
   /// **'Bumi yang Lebih Bersih'**
   String get registerTitleHeroLine2;
 
-  /// No description provided for @registerMobileSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Pantau perjalanan dan emisi kendaraan Anda dalam satu aplikasi.'**
-  String get registerMobileSubtitle;
-
   /// No description provided for @registerDesktopSubtitle.
   ///
   /// In id, this message translates to:
   /// **'CEMTrack membantu Anda memantau perjalanan, mengukur emisi, dan berkontribusi pada lingkungan yang lebih hijau melalui teknologi.'**
   String get registerDesktopSubtitle;
-
-  /// No description provided for @registerFeatureEmisiTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Pantau Emisi'**
-  String get registerFeatureEmisiTitle;
-
-  /// No description provided for @registerFeatureEmisiSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Ketahui jejak karbon dari setiap perjalanan kendaraan Anda.'**
-  String get registerFeatureEmisiSubtitle;
-
-  /// No description provided for @registerFeatureTrackSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Simpan dan kelola riwayat perjalanan dengan mudah.'**
-  String get registerFeatureTrackSubtitle;
-
-  /// No description provided for @registerFeatureStatsSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Dapatkan insight untuk berkendara lebih efisien dan ramah lingkungan.'**
-  String get registerFeatureStatsSubtitle;
-
-  /// No description provided for @registerTogetherBadge.
-  ///
-  /// In id, this message translates to:
-  /// **'Bersama CEMTrack'**
-  String get registerTogetherBadge;
 
   /// No description provided for @registerCardTitle.
   ///
@@ -6348,29 +5456,11 @@ abstract class AppLocalizations {
   /// **'Daftar'**
   String get registerSubmitButton;
 
-  /// No description provided for @forgotPasswordHeaderTagline.
-  ///
-  /// In id, this message translates to:
-  /// **'Menuju Masa Depan yang Lebih Bersih'**
-  String get forgotPasswordHeaderTagline;
-
-  /// No description provided for @forgotPasswordSceneBadge.
-  ///
-  /// In id, this message translates to:
-  /// **'Setiap Perjalanan, Dampak Lebih Baik'**
-  String get forgotPasswordSceneBadge;
-
   /// No description provided for @forgotPasswordMobileHeroLine1.
   ///
   /// In id, this message translates to:
   /// **'Bersama Menuju\nLingkungan '**
   String get forgotPasswordMobileHeroLine1;
-
-  /// No description provided for @forgotPasswordDesktopHeroLine1.
-  ///
-  /// In id, this message translates to:
-  /// **'Bersama\nMenuju Lingkungan\n'**
-  String get forgotPasswordDesktopHeroLine1;
 
   /// No description provided for @forgotPasswordHeroHighlight.
   ///
@@ -6378,23 +5468,11 @@ abstract class AppLocalizations {
   /// **'Yang Lebih Baik'**
   String get forgotPasswordHeroHighlight;
 
-  /// No description provided for @forgotPasswordSubtitleMobile.
-  ///
-  /// In id, this message translates to:
-  /// **'Pantau emisi, ambil aksi, wujudkan masa depan yang lebih bersih.'**
-  String get forgotPasswordSubtitleMobile;
-
   /// No description provided for @forgotPasswordDesktopSubtitle.
   ///
   /// In id, this message translates to:
   /// **'Pantau emisi, ambil aksi, wujudkan masa depan yang lebih bersih dan berkelanjutan.'**
   String get forgotPasswordDesktopSubtitle;
-
-  /// No description provided for @forgotPasswordQuote.
-  ///
-  /// In id, this message translates to:
-  /// **'Langkah kecil hari ini,\nberdampak besar untuk bumi esok hari.'**
-  String get forgotPasswordQuote;
 
   /// No description provided for @forgotPasswordTitle.
   ///
@@ -6426,29 +5504,11 @@ abstract class AppLocalizations {
   /// **'Kirim kode OTP'**
   String get forgotPasswordOtpButton;
 
-  /// No description provided for @forgotPasswordOtpHelperText.
-  ///
-  /// In id, this message translates to:
-  /// **'Kami akan mengirimkan kode OTP ke email Anda\nuntuk mengatur ulang password secara aman.'**
-  String get forgotPasswordOtpHelperText;
-
-  /// No description provided for @forgotPasswordOrDivider.
-  ///
-  /// In id, this message translates to:
-  /// **'atau'**
-  String get forgotPasswordOrDivider;
-
   /// No description provided for @forgotPasswordBackToLogin.
   ///
   /// In id, this message translates to:
   /// **'Kembali ke login'**
   String get forgotPasswordBackToLogin;
-
-  /// No description provided for @forgotPasswordInfoTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Pastikan email yang Anda masukkan aktif dan terdaftar di sistem.'**
-  String get forgotPasswordInfoTitle;
 
   /// No description provided for @forgotPasswordInfoSubtitle.
   ///
@@ -6756,12 +5816,6 @@ abstract class AppLocalizations {
   /// **'Verifikasi Dua Langkah'**
   String get mfaLoginTitle;
 
-  /// No description provided for @mfaBackToLogin.
-  ///
-  /// In id, this message translates to:
-  /// **'Kembali ke Login'**
-  String get mfaBackToLogin;
-
   /// No description provided for @mfaUseRecoveryCode.
   ///
   /// In id, this message translates to:
@@ -6813,7 +5867,7 @@ abstract class AppLocalizations {
   /// No description provided for @mfaRecoveryRegenerate.
   ///
   /// In id, this message translates to:
-  /// **'Ganti semua kode pemulihan'**
+  /// **'Ganti semua kode'**
   String get mfaRecoveryRegenerate;
 
   /// No description provided for @mfaRecoveryWarning.
@@ -6978,12 +6032,6 @@ abstract class AppLocalizations {
   /// **'Aktifkan Aplikasi Autentikator'**
   String get mfaTotpEnableTitle;
 
-  /// No description provided for @mfaTotpResetTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Ganti Aplikasi Autentikator'**
-  String get mfaTotpResetTitle;
-
   /// No description provided for @mfaTotpIntro.
   ///
   /// In id, this message translates to:
@@ -7019,12 +6067,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Penyiapan aplikasi autentikator tidak valid.'**
   String get mfaTotpOptionsInvalid;
-
-  /// No description provided for @mfaTotpConfirmed.
-  ///
-  /// In id, this message translates to:
-  /// **'Aplikasi autentikator berhasil dikonfirmasi.'**
-  String get mfaTotpConfirmed;
 
   /// No description provided for @mfaTotpManageReset.
   ///
@@ -7131,7 +6173,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyExportPdf.
   ///
   /// In id, this message translates to:
-  /// **'Export PDF'**
+  /// **'Ekspor PDF'**
   String get historyExportPdf;
 
   /// No description provided for @historyExportSuccess.
@@ -7167,7 +6209,7 @@ abstract class AppLocalizations {
   /// No description provided for @authApkDialogBody.
   ///
   /// In id, this message translates to:
-  /// **'File APK akan diunduh ke ponsel Anda. Setelah selesai, buka file tersebut dan izinkan \"Instal dari sumber ini\" saat Android memintanya. Aplikasi ini tidak dibagikan lewat Google Play, jadi pasang hanya dari cemtrack.id.'**
+  /// **'Setelah file terunduh, buka lalu izinkan \"Instal dari sumber ini\". Aplikasi tidak ada di Google Play, jadi unduh hanya dari cemtrack.id.'**
   String get authApkDialogBody;
 
   /// No description provided for @authApkDialogConfirm.
@@ -7241,12 +6283,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Total Backup'**
   String get adminBackupKpiTotal;
-
-  /// No description provided for @adminBackupKpiTotalSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'cadangan tersimpan'**
-  String get adminBackupKpiTotalSubtitle;
 
   /// No description provided for @adminBackupKpiLast.
   ///
@@ -7341,7 +6377,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminBackupRestoreNotice.
   ///
   /// In id, this message translates to:
-  /// **'Demi keamanan, pemulihan data HANYA bisa dilakukan dari cadangan yang sudah ada di Riwayat Backup di bawah - bukan dari file yang diunggah bebas. Klik ikon pulihkan pada baris yang ingin dipulihkan.'**
+  /// **'Demi keamanan, data hanya bisa dipulihkan dari cadangan di Riwayat Backup, bukan dari file yang diunggah. Buka menu pada baris cadangan, lalu pilih Pulihkan.'**
   String get adminBackupRestoreNotice;
 
   /// No description provided for @adminBackupHistoryTitle.
@@ -7536,59 +6572,11 @@ abstract class AppLocalizations {
   /// **'Pembaruan Sistem Berlangsung'**
   String get maintenanceBadge;
 
-  /// No description provided for @maintenanceTitleLine1.
-  ///
-  /// In id, this message translates to:
-  /// **'Sedang'**
-  String get maintenanceTitleLine1;
-
-  /// No description provided for @maintenanceTitleLine2.
-  ///
-  /// In id, this message translates to:
-  /// **'Maintenance'**
-  String get maintenanceTitleLine2;
-
   /// No description provided for @maintenanceIntro.
   ///
   /// In id, this message translates to:
   /// **'Kami sedang melakukan pemeliharaan sistem untuk meningkatkan performa dan kenyamanan penggunaan CEMTrack.'**
   String get maintenanceIntro;
-
-  /// No description provided for @maintenanceFeatureServerTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Optimalisasi server'**
-  String get maintenanceFeatureServerTitle;
-
-  /// No description provided for @maintenanceFeatureServerDesc.
-  ///
-  /// In id, this message translates to:
-  /// **'Meningkatkan kecepatan dan stabilitas sistem.'**
-  String get maintenanceFeatureServerDesc;
-
-  /// No description provided for @maintenanceFeatureSecurityTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Peningkatan keamanan'**
-  String get maintenanceFeatureSecurityTitle;
-
-  /// No description provided for @maintenanceFeatureSecurityDesc.
-  ///
-  /// In id, this message translates to:
-  /// **'Perlindungan data yang lebih baik.'**
-  String get maintenanceFeatureSecurityDesc;
-
-  /// No description provided for @maintenanceFeatureFixesTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Perbaikan bug minor'**
-  String get maintenanceFeatureFixesTitle;
-
-  /// No description provided for @maintenanceFeatureFixesDesc.
-  ///
-  /// In id, this message translates to:
-  /// **'Pengalaman penggunaan yang lebih lancar.'**
-  String get maintenanceFeatureFixesDesc;
 
   /// No description provided for @maintenanceEstimateLabel.
   ///
@@ -7661,42 +6649,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Terima kasih atas kesabaran Anda.'**
   String get maintenanceThanks;
-
-  /// No description provided for @maintenanceStatusServer.
-  ///
-  /// In id, this message translates to:
-  /// **'Server'**
-  String get maintenanceStatusServer;
-
-  /// No description provided for @maintenanceServerOnline.
-  ///
-  /// In id, this message translates to:
-  /// **'Terhubung'**
-  String get maintenanceServerOnline;
-
-  /// No description provided for @maintenanceServerOffline.
-  ///
-  /// In id, this message translates to:
-  /// **'Tidak terjangkau'**
-  String get maintenanceServerOffline;
-
-  /// No description provided for @maintenanceStatusAutoCheck.
-  ///
-  /// In id, this message translates to:
-  /// **'Pemeriksaan otomatis'**
-  String get maintenanceStatusAutoCheck;
-
-  /// No description provided for @maintenanceEveryFifteenSeconds.
-  ///
-  /// In id, this message translates to:
-  /// **'Tiap 15 detik'**
-  String get maintenanceEveryFifteenSeconds;
-
-  /// No description provided for @maintenanceStatusLastChecked.
-  ///
-  /// In id, this message translates to:
-  /// **'Terakhir diperiksa'**
-  String get maintenanceStatusLastChecked;
 
   /// No description provided for @maintenanceLoginNotice.
   ///
@@ -7818,12 +6770,6 @@ abstract class AppLocalizations {
   /// **'Pilih tanggal'**
   String get adminMaintenancePickDate;
 
-  /// No description provided for @adminMaintenancePickTime.
-  ///
-  /// In id, this message translates to:
-  /// **'Pilih jam'**
-  String get adminMaintenancePickTime;
-
   /// No description provided for @adminMaintenanceMessageLabel.
   ///
   /// In id, this message translates to:
@@ -7931,6 +6877,258 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Terakhir diubah oleh {name}'**
   String adminMaintenanceUpdatedBy(String name);
+
+  /// No description provided for @adminDashboardLoadError.
+  ///
+  /// In id, this message translates to:
+  /// **'Data dashboard belum bisa dimuat. Periksa koneksi, lalu coba lagi.'**
+  String get adminDashboardLoadError;
+
+  /// No description provided for @adminGasTableSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Seluruh data, dalam kg'**
+  String get adminGasTableSubtitle;
+
+  /// No description provided for @adminGasColumn.
+  ///
+  /// In id, this message translates to:
+  /// **'Gas'**
+  String get adminGasColumn;
+
+  /// No description provided for @adminTopVehiclesTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kendaraan dengan Emisi Tertinggi'**
+  String get adminTopVehiclesTitle;
+
+  /// No description provided for @adminTopVehiclesEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada data kendaraan.'**
+  String get adminTopVehiclesEmpty;
+
+  /// No description provided for @adminTopUsersTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna dengan Emisi Tertinggi'**
+  String get adminTopUsersTitle;
+
+  /// No description provided for @adminEmissionsChartSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiga periode terakhir, dalam kg'**
+  String get adminEmissionsChartSubtitle;
+
+  /// No description provided for @adminAvgGas.
+  ///
+  /// In id, this message translates to:
+  /// **'Rata-rata {gas}'**
+  String adminAvgGas(String gas);
+
+  /// No description provided for @adminShowDetail.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat detail'**
+  String get adminShowDetail;
+
+  /// No description provided for @adminHideDetail.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup detail'**
+  String get adminHideDetail;
+
+  /// No description provided for @adminChangeStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah status'**
+  String get adminChangeStatus;
+
+  /// No description provided for @adminUsersEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada pengguna yang cocok. Ubah pencarian atau filter.'**
+  String get adminUsersEmpty;
+
+  /// No description provided for @adminVehiclesEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada kendaraan yang cocok. Ubah pencarian atau filter.'**
+  String get adminVehiclesEmpty;
+
+  /// No description provided for @weeklyReportTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan Emisi'**
+  String get weeklyReportTitle;
+
+  /// No description provided for @weeklyReportAverageDay.
+  ///
+  /// In id, this message translates to:
+  /// **'Rata-rata per hari'**
+  String get weeklyReportAverageDay;
+
+  /// No description provided for @weeklyReportActiveVehicles.
+  ///
+  /// In id, this message translates to:
+  /// **'Kendaraan dipakai'**
+  String get weeklyReportActiveVehicles;
+
+  /// No description provided for @weeklyReportTrend.
+  ///
+  /// In id, this message translates to:
+  /// **'Tren emisi CO₂'**
+  String get weeklyReportTrend;
+
+  /// No description provided for @weeklyReportByVehicle.
+  ///
+  /// In id, this message translates to:
+  /// **'Emisi per kendaraan'**
+  String get weeklyReportByVehicle;
+
+  /// No description provided for @weeklyReportEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada emisi pada periode ini.'**
+  String get weeklyReportEmpty;
+
+  /// No description provided for @weeklyReportShare.
+  ///
+  /// In id, this message translates to:
+  /// **'Porsi'**
+  String get weeklyReportShare;
+
+  /// No description provided for @notFoundTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Halaman tidak ditemukan'**
+  String get notFoundTitle;
+
+  /// No description provided for @notFoundText.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamatnya mungkin salah ketik, atau halamannya sudah dipindahkan.'**
+  String get notFoundText;
+
+  /// No description provided for @notFoundBack.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali'**
+  String get notFoundBack;
+
+  /// No description provided for @maintenanceTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang\nMaintenance'**
+  String get maintenanceTitle;
+
+  /// No description provided for @maintenanceAutoCheck.
+  ///
+  /// In id, this message translates to:
+  /// **'Halaman ini memeriksa server tiap 15 detik dan terbuka sendiri begitu selesai. Terakhir diperiksa {time}.'**
+  String maintenanceAutoCheck(String time);
+
+  /// No description provided for @maintenanceServerUnreachable.
+  ///
+  /// In id, this message translates to:
+  /// **'Server belum bisa dihubungi. Waktu di atas berasal dari pemeriksaan terakhir yang berhasil.'**
+  String get maintenanceServerUnreachable;
+
+  /// No description provided for @landingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tahu emisi\nsetiap perjalanan'**
+  String get landingTitle;
+
+  /// No description provided for @landingLead.
+  ///
+  /// In id, this message translates to:
+  /// **'CEMTrack menghitung emisi kendaraan dari rute yang benar-benar Anda tempuh.'**
+  String get landingLead;
+
+  /// No description provided for @landingHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Yang bisa Anda lakukan'**
+  String get landingHeading;
+
+  /// No description provided for @landingMeasureTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ukur emisi saat berkendara'**
+  String get landingMeasureTitle;
+
+  /// No description provided for @landingMeasureText.
+  ///
+  /// In id, this message translates to:
+  /// **'Rute dan jarak dicatat lewat GPS, lalu dihitung menjadi CO₂, CH₄, dan N₂O.'**
+  String get landingMeasureText;
+
+  /// No description provided for @landingReduceTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kurangi dari perjalanan berikutnya'**
+  String get landingReduceTitle;
+
+  /// No description provided for @landingReduceText.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat kendaraan dan rute mana yang paling boros, lengkap dengan tips berkendara.'**
+  String get landingReduceText;
+
+  /// No description provided for @landingHistoryTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan riwayat dan laporan'**
+  String get landingHistoryTitle;
+
+  /// No description provided for @landingHistoryText.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua perjalanan tersimpan per kendaraan dan bisa diunduh sebagai PDF.'**
+  String get landingHistoryText;
+
+  /// No description provided for @landingStart.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai Sekarang'**
+  String get landingStart;
+
+  /// No description provided for @gpsReadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi tidak bisa dibaca. Izinkan akses lokasi, lalu tekan Lokasi Saya.'**
+  String get gpsReadFailed;
+
+  /// No description provided for @gpsWait.
+  ///
+  /// In id, this message translates to:
+  /// **'Mohon tunggu lokasi GPS dan peta siap.'**
+  String get gpsWait;
+
+  /// No description provided for @gpsNoRoute.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada rute untuk ditampilkan.'**
+  String get gpsNoRoute;
+
+  /// No description provided for @tripRecorded.
+  ///
+  /// In id, this message translates to:
+  /// **'Perjalanan tersimpan.'**
+  String get tripRecorded;
+
+  /// No description provided for @listLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Data gagal dimuat.'**
+  String get listLoadFailed;
+
+  /// No description provided for @navUsersShort.
+  ///
+  /// In id, this message translates to:
+  /// **'User'**
+  String get navUsersShort;
 }
 
 class _AppLocalizationsDelegate
