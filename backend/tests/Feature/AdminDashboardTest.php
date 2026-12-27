@@ -204,4 +204,35 @@ class AdminDashboardTest extends TestCase
             ->getJson("/api/admin/users/{$adminLain->id}/trips")
             ->assertStatus(403);
     }
+
+    public function test_riwayat_kecil_kartu_ringkasan_mengikuti_periode(): void
+    {
+        $this->travelTo(now()->setDate(2026, 5, 20)->setTime(12, 0));
+        $user = User::factory()->create();
+        $vehicle = Vehicle::factory()->for($user)->create();
+        ChemTracking::factory()->count(2)->for($user)->for($vehicle)
+            ->withEmission(10, 100, 1, 1)->onDate(now())->create();
+        ChemTracking::factory()->for($user)->for($vehicle)
+            ->withEmission(4, 100, 1, 1)->onDate(now()->subDays(3))->create();
+
+        $weekly = $this->actingAs($this->admin)->getJson('/api/admin/dashboard')
+            ->assertSuccessful()->json('summary_series');
+        $this->assertCount(7, $weekly['total_trips']);
+        $this->assertEquals(2, $weekly['total_trips'][6]);
+        $this->assertEquals(20, $weekly['total_distance_km'][6]);
+        $this->assertEquals(4, $weekly['total_distance_km'][3]);
+        $this->assertEquals(100, $weekly['avg_co2_kg'][6]);
+        $this->assertNull($weekly['avg_co2_kg'][5]);
+        $this->assertEquals(1, $weekly['total_user'][6]);
+        $this->assertEquals(1, $weekly['total_vehicle'][6]);
+
+        $monthly = $this->getJson('/api/admin/dashboard?period=monthly')
+            ->assertSuccessful()->json('summary_series');
+        $this->assertCount(20, $monthly['total_trips']);
+
+        $yearly = $this->getJson('/api/admin/dashboard?period=yearly')
+            ->assertSuccessful()->json('summary_series');
+        $this->assertCount(5, $yearly['total_trips']);
+        $this->assertEquals(3, $yearly['total_trips'][4]);
+    }
 }
