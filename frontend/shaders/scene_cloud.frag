@@ -56,7 +56,14 @@ void main() {
   float middle = 1.0 - dot(c, c);
   float keep = middle * 1.35 + (large.g - .5) * .95 + (small.r - .5) * .60;
   float edge = smoothstep(uLife.z - .18, uLife.z + .34, keep);
-  float alpha = body.a * edge;
+  // A bank may be only a part of the photograph, so its rectangle can cut
+  // through the cloud: fade out before every side, unevenly, so the fade
+  // does not draw a straight line of its own.
+  float inside = smoothstep(0.0, .12 + .24 * large.r, uv.x) *
+                 smoothstep(0.0, .12 + .24 * large.g, 1.0 - uv.x) *
+                 smoothstep(0.0, .05 + .14 * small.g, uv.y) *
+                 smoothstep(0.0, .05 + .10 * small.r, 1.0 - uv.y);
+  float alpha = body.a * edge * inside;
 
   // The photo's own shading, re-lit for the hour, plus light scattered
   // forward through the thin rim that faces the sun.
