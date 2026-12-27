@@ -38,7 +38,7 @@ void main() {
       failingClient()
           .postMultipartForm(endpoint: '/user', body: {'name': 'Test'}),
       throwsA(isA<Exception>().having(
-          (error) => error.toString(), 'message', contains('Cannot connect'))),
+          (error) => error.toString(), 'message', contains('Tidak dapat terhubung ke server'))),
     );
   });
 

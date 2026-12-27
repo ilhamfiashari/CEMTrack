@@ -7,7 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/core/network/dio_client.dart';
 import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
-import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
+import 'package:smart_emission_tracker/core/theme/app_palette.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_state.dart';
@@ -125,11 +125,11 @@ void main() {
   });
 
   testWidgets(
-      'desktop memakai warna kartu DashboardColors yang sama dengan '
+      'desktop memakai warna kartu AppPalette yang sama dengan '
       'Riwayat/Kendaraan Saya, bukan skema warna mobile', (tester) async {
     await pumpSettings(tester, const Size(1440, 1400));
 
-    // Kartu section (Akun & Keamanan) harus pakai DashboardColors.
+    // Kartu section (Akun & Keamanan) harus pakai AppPalette.
     // cardBackground - warna kartu terang standar (bukan Colors.white
     // polos lewat Card Material seperti versi mobile) yang dipakai semua
     // dashboard desktop lain.
@@ -142,21 +142,22 @@ void main() {
           .last,
     );
     final decoration = accountCardContainer.decoration as BoxDecoration;
-    expect(decoration.color, DashboardColors.cardBackground);
+    expect(decoration.color, AppPalette.current.surface);
     expectNoOverflow(tester);
   });
 
-  testWidgets('toggle Notifikasi Perjalanan mengubah status di kartu ringkasan',
+  testWidgets('toggle Notifikasi Perjalanan mematikan notifikasi',
       (tester) async {
     await pumpSettings(tester, const Size(390, 6000));
 
-    expect(find.text('Aktif'), findsOneWidget);
+    Switch toggle() => tester.widget<Switch>(find.byType(Switch).first);
+    expect(toggle().value, isTrue);
 
     await tester.tap(find.byType(Switch).first);
     await tester.pump();
 
     expect(notifCubit.state, isFalse);
-    expect(find.text('Nonaktif'), findsOneWidget);
+    expect(toggle().value, isFalse);
     expectNoOverflow(tester);
   });
 

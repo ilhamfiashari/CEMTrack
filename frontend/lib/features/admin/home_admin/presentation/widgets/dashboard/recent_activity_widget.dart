@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../../../core/core_imports.dart';
 import '../../../../../../l10n/generated/app_localizations.dart';
 import '../../../domain/models/admin_dashboard_response_model.dart';
-import '../../dashboard_colors.dart';
 
 /// Satu baris "Aktivitas Terbaru" - dibangun dari tren ringkasan ASLI yang
 /// sudah diambil untuk kartu Ringkasan Emisi/Dashboard (summaryCards +
@@ -54,7 +53,9 @@ class AdminActivityItem {
 /// trailing] sengaja diisi label periode ("minggu ini"), bukan jam,
 /// supaya tidak mengarang data yang tidak benar-benar ada.
 List<AdminActivityItem> buildAdminActivityItems(
-    AppLocalizations l10n, AdminDashboardResponse? dashboardData) {
+  AppLocalizations l10n,
+  AdminDashboardResponse? dashboardData,
+) {
   if (dashboardData == null) return const [];
 
   final trends = dashboardData.summaryTrends;
@@ -90,8 +91,9 @@ List<AdminActivityItem> buildAdminActivityItems(
       title: title,
       subtitle: '${value ?? '-'} · $changeLabel',
       destinationTab: destinationTab,
-      trailing:
-          isPeriodLabel ? l10n.adminTrendThisWeek : l10n.adminTrendVsLastWeek,
+      trailing: isPeriodLabel
+          ? l10n.adminTrendThisWeek
+          : l10n.adminTrendVsLastWeek,
       dismissKey: key,
     );
   }
@@ -101,7 +103,7 @@ List<AdminActivityItem> buildAdminActivityItems(
       'total_user',
       l10n.adminTotalUsers,
       Icons.person_add_alt_1_rounded,
-      const Color(0xFF3B41E3),
+      const Color(0xFF178045),
       true,
       1,
     ),
@@ -109,14 +111,26 @@ List<AdminActivityItem> buildAdminActivityItems(
       'total_vehicle',
       l10n.adminTotalVehicles,
       Icons.directions_car_rounded,
-      const Color(0xFFFF9800),
+      const Color(0xFFE09A2B),
       true,
       2,
     ),
-    item('total_trips', l10n.overviewTripsLabel, Icons.alt_route_rounded,
-        colorSuccess, true, 0),
-    item('total_distance_km', l10n.overviewDistanceLabel, Icons.route_rounded,
-        const Color(0xFF2D74FF), false, 0),
+    item(
+      'total_trips',
+      l10n.overviewTripsLabel,
+      Icons.alt_route_rounded,
+      colorSuccess,
+      true,
+      0,
+    ),
+    item(
+      'total_distance_km',
+      l10n.overviewDistanceLabel,
+      Icons.route_rounded,
+      const Color(0xFF2B7FA6),
+      false,
+      0,
+    ),
     item(
       'avg_eco_score_pct',
       l10n.adminAvgEcoScore,
@@ -129,7 +143,7 @@ List<AdminActivityItem> buildAdminActivityItems(
       'avg_co2_kg',
       l10n.adminMetricCo2,
       Icons.cloud_outlined,
-      const Color(0xFF6777EF),
+      const Color(0xFF178045),
       false,
       0,
     ),
@@ -137,7 +151,7 @@ List<AdminActivityItem> buildAdminActivityItems(
       'avg_ch4_kg',
       l10n.adminMetricCh4,
       Icons.bubble_chart_outlined,
-      const Color(0xFFF59E0B),
+      const Color(0xFFE09A2B),
       false,
       0,
     ),
@@ -145,7 +159,7 @@ List<AdminActivityItem> buildAdminActivityItems(
       'avg_n2o_kg',
       l10n.adminMetricN2o,
       Icons.science_outlined,
-      const Color(0xFF8B5CF6),
+      const Color(0xFF178045),
       false,
       0,
     ),
@@ -153,93 +167,9 @@ List<AdminActivityItem> buildAdminActivityItems(
       'total_co2e_kg',
       l10n.overviewEmissionLabel,
       Icons.co2_rounded,
-      const Color(0xFFE45757),
+      const Color(0xFFC8433A),
       false,
       0,
     ),
   ].whereType<AdminActivityItem>().toList();
-}
-
-/// Kartu "Aktivitas Terbaru" di dashboard - posisinya sejajar dengan "Top
-/// Kendaraan" dan "Top User" di baris bawah, seperti mockup.
-class RecentActivityCard extends StatelessWidget {
-  final AdminDashboardResponse data;
-
-  const RecentActivityCard({super.key, required this.data});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final items = buildAdminActivityItems(l10n, data);
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: DashboardColors.cardBackground,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: DashboardColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.adminRecentActivityTitle,
-              style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: DashboardColors.textPrimary)),
-          const SizedBox(height: 16),
-          if (items.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                l10n.adminNoSignificantChanges,
-                style: TextStyle(
-                    fontSize: 12, color: DashboardColors.textSecondary),
-              ),
-            )
-          else
-            ...items.map((item) => Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: item.color.withAlpha(24),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(item.icon, size: 16, color: item.color),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(item.title,
-                                style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: DashboardColors.textPrimary)),
-                            const SizedBox(height: 2),
-                            Text(item.subtitle,
-                                style: TextStyle(
-                                    fontSize: 11,
-                                    color: DashboardColors.textSecondary)),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(item.trailing,
-                          style: TextStyle(
-                              fontSize: 10,
-                              color: DashboardColors.textSecondary)),
-                    ],
-                  ),
-                )),
-        ],
-      ),
-    );
-  }
 }

@@ -1,23 +1,19 @@
-// ignore_for_file: deprecated_member_use
-
 import '../../../../../imports.dart';
 import '../bloc/profile_bloc.dart';
 import '../bloc/profile_event.dart';
 import '../bloc/profile_state.dart';
 
+/// Popup "Tentang Aplikasi"; isinya diatur admin.
 class AboutDialogWidget extends StatefulWidget {
   const AboutDialogWidget({super.key});
 
-  static void show(BuildContext context) {
-    showDialog(
-      context: context,
-      barrierColor: Colors.black.withOpacity(0.5),
-      builder: (_) => BlocProvider<ProfileBloc>(
-        create: (context) => sl(),
-        child: const AboutDialogWidget(),
-      ),
-    );
-  }
+  static void show(BuildContext context) => showDialog<void>(
+    context: context,
+    builder: (_) => BlocProvider<ProfileBloc>(
+      create: (_) => sl(),
+      child: const AboutDialogWidget(),
+    ),
+  );
 
   @override
   State<AboutDialogWidget> createState() => _AboutDialogWidgetState();
@@ -26,244 +22,91 @@ class AboutDialogWidget extends StatefulWidget {
 class _AboutDialogWidgetState extends State<AboutDialogWidget> {
   @override
   void initState() {
-    context.read<ProfileBloc>().add(const ProfileEvent.getAbout());
     super.initState();
+    _load();
   }
+
+  void _load() =>
+      context.read<ProfileBloc>().add(const ProfileEvent.getAbout());
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = ThemeCubit.isDarkActive;
-    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
-    final greyColor = isDark ? Colors.white60 : const Color(0xFF4B5563);
+    final p = AppPalette.of(context);
+    final body = TextStyle(color: p.inkSoft, fontSize: 14, height: 1.55);
 
-    return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
-      backgroundColor: isDark ? const Color(0xFF14162A) : Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      child: ConstrainedBox(
-        constraints:
-            const BoxConstraints(maxWidth: 400), // Batas maksimal lebar dialog
-        child: SingleChildScrollView(
-          child: BlocBuilder<ProfileBloc, ProfileState>(
-            builder: (context, state) {
-              return state.isLoading
-                  ? const Padding(
-                      padding: EdgeInsets.all(32),
-                      child: Center(
-                        child: CircularProgressIndicator(),
-                      ),
-                    )
-                  : Padding(
-                      padding: const EdgeInsets.all(20.0),
+    return AppDialog(
+      title: l10n.settingsAbout,
+      maxWidth: 460,
+      child: BlocBuilder<ProfileBloc, ProfileState>(
+        builder: (context, state) {
+          final about = state.aboutApp;
+          return AppListBody(
+            isLoading: state.isLoading,
+            hasError: about == null,
+            isEmpty: false,
+            onRetry: _load,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const CemTrackEmblem(size: 56),
+                    const SizedBox(width: 14),
+                    Expanded(
                       child: Column(
-                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Header (Title & Close Button)
-                          Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Align(
-                                alignment: Alignment.center,
-                                child: Text(
-                                  l10n.settingsAbout,
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w700,
-                                    color: textColor,
-                                  ),
-                                ),
-                              ),
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: GestureDetector(
-                                  onTap: () => Navigator.of(context).pop(),
-                                  child: Icon(
-                                    Icons.close_rounded,
-                                    color: textColor,
-                                    size: 24,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 24),
-
-                          const AppLogo(
-                            height: 120,
-                            fit: BoxFit.contain,
-                          ),
-                          const SizedBox(height: 16),
-
-                          // Versi Badge
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? kPrimaryColor.withAlpha(35)
-                                  : const Color(
-                                      0xFFF4F2FF), // Ungu sangat pudar
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              '${l10n.profileVersionPrefix}${state.aboutApp?.version}',
-                              style: TextStyle(
-                                color: isDark
-                                    ? kPrimaryColor.withAlpha(220)
-                                    : const Color(
-                                        0xFF4C35F5), // Warna ungu teks
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-
-                          // Deskripsi
+                          const CemTrackWordmark(fontSize: 22),
+                          const SizedBox(height: 6),
                           Text(
-                            '${state.aboutApp?.description}',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 15,
-                              color: greyColor,
-                              height: 1.5,
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-
-                          // Daftar Fitur
-                          _buildFeatureItem(
-                            icon: Icons.bar_chart_rounded,
-                            iconColor: const Color(0xFF22C55E), // Hijau
-                            iconBgColor: isDark
-                                ? const Color(0xFF22C55E).withAlpha(35)
-                                : const Color(0xFFDCFCE7),
-                            title: l10n.profileFeaturePantauEmisiTitle,
-                            description: l10n.profileFeaturePantauEmisiDesc,
-                            isDark: isDark,
-                          ),
-                          const SizedBox(height: 12),
-                          _buildFeatureItem(
-                            icon: Icons.local_gas_station_rounded,
-                            iconColor: const Color(0xFF3B82F6), // Biru
-                            iconBgColor: isDark
-                                ? const Color(0xFF3B82F6).withAlpha(35)
-                                : const Color(0xFFDBEAFE),
-                            title: l10n.profileFeatureFuelTitle,
-                            description: l10n.profileFeatureFuelDesc,
-                            isDark: isDark,
-                          ),
-                          const SizedBox(height: 12),
-                          _buildFeatureItem(
-                            icon: Icons.history_rounded,
-                            iconColor: const Color(0xFF4C35F5), // Ungu
-                            iconBgColor: isDark
-                                ? kPrimaryColor.withAlpha(35)
-                                : const Color(0xFFF4F2FF),
-                            title: l10n.profileFeatureHistoryTitle,
-                            description: l10n.profileFeatureHistoryDesc,
-                            isDark: isDark,
-                          ),
-                          const SizedBox(height: 12),
-                          _buildFeatureItem(
-                            icon: Icons.shield_rounded,
-                            iconColor: const Color(0xFFF59E0B), // Oranye
-                            iconBgColor: isDark
-                                ? const Color(0xFFF59E0B).withAlpha(35)
-                                : const Color(0xFFFEF3C7),
-                            title: l10n.profileFeatureDataTitle,
-                            description: l10n.profileFeatureDataDesc,
-                            isDark: isDark,
-                          ),
-                          const SizedBox(height: 24),
-
-                          // Footer / Copyright
-                          Text(
-                            '© ${DateFormat('yyyy').format(DateTime.now())} '
-                            '${state.aboutApp?.appName}'
-                            '${l10n.profileCopyrightSuffix}',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: isDark
-                                  ? Colors.white38
-                                  : const Color(0xFF9CA3AF),
-                            ),
+                            '${l10n.profileVersionPrefix}${about?.version}',
+                            style: TextStyle(color: p.inkSoft, fontSize: 13),
                           ),
                         ],
                       ),
-                    );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Widget penyusun untuk masing-masing baris fitur
-  Widget _buildFeatureItem({
-    required IconData icon,
-    required Color iconColor,
-    required Color iconBgColor,
-    required String title,
-    required String description,
-    required bool isDark,
-  }) {
-    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
-    final greyColor = isDark ? Colors.white60 : const Color(0xFF6B7280);
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1B1D33) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-            color: isDark ? Colors.white12 : const Color(0xFFF3F4F6),
-            width: 1.5),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: iconBgColor,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              icon,
-              color: iconColor,
-              size: 24,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: textColor,
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  description,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: greyColor,
-                    height: 1.4,
+                const SizedBox(height: 14),
+                Text('${about?.description}', style: body),
+                const SizedBox(height: 18),
+                for (final (title, description) in [
+                  (
+                    l10n.profileFeaturePantauEmisiTitle,
+                    l10n.profileFeaturePantauEmisiDesc,
                   ),
+                  (l10n.profileFeatureFuelTitle, l10n.profileFeatureFuelDesc),
+                  (
+                    l10n.profileFeatureHistoryTitle,
+                    l10n.profileFeatureHistoryDesc,
+                  ),
+                  (l10n.profileFeatureDataTitle, l10n.profileFeatureDataDesc),
+                ]) ...[
+                  const Divider(),
+                  const SizedBox(height: 12),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: p.ink,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(description, style: body.copyWith(fontSize: 13.5)),
+                  const SizedBox(height: 12),
+                ],
+                const Divider(),
+                const SizedBox(height: 14),
+                Text(
+                  '© ${DateTime.now().year} ${about?.appName}'
+                  '${l10n.profileCopyrightSuffix}',
+                  style: TextStyle(color: p.inkFaint, fontSize: 12.5),
                 ),
               ],
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }

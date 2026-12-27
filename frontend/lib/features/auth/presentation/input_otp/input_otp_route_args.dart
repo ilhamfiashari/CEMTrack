@@ -7,3 +7,16 @@ class InputOtpRouteArgs {
   final String email;
   final OtpRequestResult otpRequest;
 }
+
+/// Data yang wajib dibawa dari tahap verifikasi ke tahap password baru.
+class ChangePasswordRouteArgs {
+  const ChangePasswordRouteArgs({
+    required this.email,
+    required this.resetToken,
+  });
+
+  final String email;
+
+  /// Bukti dari server bahwa perangkat ini yang memasukkan kode OTP.
+  final String resetToken;
+}

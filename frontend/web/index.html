@@ -32,6 +32,8 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
+  <link rel="preload" as="image" href="splash/logo.webp">
+
   <title>CEMTrack (Carbon Emission Tracking Application)</title>
   <link rel="manifest" href="manifest.json">
   <style>
@@ -45,70 +47,318 @@
     @media (prefers-color-scheme: dark) {
       html, body { background: #0b1628; }
     }
+    /*
+      Splash: danau yang sama dengan layar login. Foto kecil langsung tampil;
+      di desktop shader WebGL (di worker, jadi tetap mulus selama WASM
+      dimuat) menghidupkan air, awan, dan cahaya. Semua gerak CSS hanya
+      transform/opacity sehingga dikerjakan compositor. Lihat
+      assets/auth_lakeside.md.
+    */
     #cemtrack-boot-splash {
+      --ink: #0b2347;
+      --soft: #24446b;
+      --veil: rgba(255, 255, 255, .62);
+      --plate: 1.5381;
+      --photo: url(splash/day.webp);
+      --boat: url(splash/boat.webp);
       position: fixed;
       inset: 0;
       z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      background: #f4f8f6;
-      color: #0f2942;
+      overflow: hidden;
+      color: var(--ink);
+      background: linear-gradient(#5fb0ee, #d4ebfa 56%, #6b9a76 60%, #8fc3da 64%, #4d93b4);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      transition: opacity .22s ease-out;
+      transition: opacity .42s ease-out;
     }
-    @media (prefers-color-scheme: dark) {
-      #cemtrack-boot-splash { background: #0b1628; color: #edf4ff; }
+    #cemtrack-boot-splash[data-sky="night"] {
+      --ink: #f2f7ff;
+      --soft: #c9d8ee;
+      --veil: rgba(6, 18, 38, .60);
+      --photo: url(splash/night.webp);
+      --boat: url(splash/boat-night.webp);
+      background: linear-gradient(#0a1a38, #1d3358 56%, #12221f 60%, #173150 64%, #0a1b33);
     }
     #cemtrack-boot-splash.is-hidden {
       opacity: 0;
       pointer-events: none;
     }
-    .cemtrack-boot-logo {
-      width: 68px;
-      height: 68px;
-      border-radius: 18px;
-      object-fit: contain;
+    .cemtrack-boot-stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max(100vw, 100vh * var(--plate));
+      aspect-ratio: var(--plate);
+      transform: translate(-50%, -50%);
+    }
+    .cemtrack-boot-camera {
+      position: absolute;
+      inset: 0;
+      animation: cemtrackDolly 9s cubic-bezier(.16, .8, .3, 1) both;
+    }
+    .cemtrack-boot-photo, .cemtrack-boot-live {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--photo) center / 100% 100% no-repeat;
+    }
+    .cemtrack-boot-live { background: none; opacity: 0; transition: opacity .5s ease-out; }
+    .cemtrack-boot-live.is-ready { opacity: 1; }
+    .cemtrack-boot-boat {
+      position: absolute;
+      left: 36%;
+      top: 53%;
+      width: 9.4%;
+      aspect-ratio: 1 / 2;
+      animation: cemtrackSail 40s linear both;
+    }
+    /* Kapal dan pantulannya satu gambar; garis airnya di 59,4% tinggi. */
+    .cemtrack-boot-boat::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--boat) center / 100% 100% no-repeat;
+      transform-origin: 50% 59.4%;
+      animation: cemtrackBob 5.2s ease-in-out infinite;
+    }
+    .cemtrack-boot-brand {
+      position: absolute;
+      left: 30%;
+      top: 37%;
+      width: min(420px, 84vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    .cemtrack-boot-brand::before {
+      content: "";
+      position: absolute;
+      inset: -34% -26%;
+      z-index: -1;
+      background: radial-gradient(closest-side, var(--veil), transparent);
+    }
+    /* Lensa kaca: tubuh terang, tepi fresnel, bayangan kontak + jatuh. */
+    .cemtrack-boot-lens {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 34% 22%, #fff 0 12%, rgba(255, 255, 255, 0) 44%),
+        radial-gradient(circle at 50% 46%, #fdfeff 44%, #dcecf5 66%, #a9d3e4 71%);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, .9),
+        inset 0 -14px 26px rgba(43, 140, 160, .30),
+        0 3px 8px rgba(9, 40, 72, .20),
+        0 26px 48px -10px rgba(9, 40, 72, .42);
+      overflow: hidden;
+      animation: cemtrackRise .9s cubic-bezier(.2, 1.1, .3, 1) both;
+    }
+    .cemtrack-boot-lens img {
+      position: absolute;
+      left: 17px;
+      top: 18px;
+      width: 114px;
+      height: 113px;
+    }
+    .cemtrack-boot-lens::after {
+      content: "";
+      position: absolute;
+      inset: -20% 30%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .8), transparent);
+      transform: translateX(-260%) rotate(18deg);
+      animation: cemtrackGlint 4.2s 0.7s ease-in-out infinite;
     }
     .cemtrack-boot-title {
-      font-size: 20px;
+      margin-top: 20px;
+      font-size: 40px;
       font-weight: 800;
-      letter-spacing: -.4px;
+      letter-spacing: -1.2px;
+      line-height: 1;
+      animation: cemtrackText .7s .16s cubic-bezier(.2, .8, .3, 1) both;
     }
-    .cemtrack-boot-title span { color: #24a51f; }
+    .cemtrack-boot-title span { color: #148a2e; }
+    [data-sky="night"] .cemtrack-boot-title span { color: #5fdc86; }
+    .cemtrack-boot-tagline {
+      margin-top: 9px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--soft);
+      animation: cemtrackText .7s .24s cubic-bezier(.2, .8, .3, 1) both;
+    }
     .cemtrack-boot-bar {
-      width: 112px;
-      height: 3px;
+      position: relative;
+      width: 168px;
+      height: 5px;
+      margin-top: 24px;
       border-radius: 999px;
       overflow: hidden;
-      background: rgba(22, 138, 155, .18);
+      background: rgba(12, 58, 92, .18);
+      box-shadow: inset 0 1px 2px rgba(6, 36, 62, .24);
+      animation: cemtrackText .7s .32s both;
     }
+    [data-sky="night"] .cemtrack-boot-bar { background: rgba(214, 232, 255, .20); }
     .cemtrack-boot-bar::after {
       content: "";
       display: block;
-      width: 44%;
+      width: 46%;
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #24a51f, #168a9b);
-      animation: cemtrackSlide 1.05s ease-in-out infinite;
+      background: linear-gradient(90deg, #35b558, #18a3b4 70%, #c9f6ff);
+      animation: cemtrackSlide 1.5s ease-in-out infinite;
     }
-    @keyframes cemtrackSlide {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(260%); }
+    @media (max-aspect-ratio: 3/4) {
+      #cemtrack-boot-splash { --plate: .5341; --photo: url(splash/day-m.webp); }
+      #cemtrack-boot-splash[data-sky="night"] { --photo: url(splash/night-m.webp); }
+      .cemtrack-boot-boat { left: 26%; width: 27%; }
+      .cemtrack-boot-brand { left: 50%; top: 32%; }
     }
+    @media (max-height: 460px) {
+      .cemtrack-boot-brand { top: 42%; zoom: .72; }
+    }
+    @keyframes cemtrackDolly { from { transform: scale(1.07); } to { transform: scale(1.012); } }
+    @keyframes cemtrackSail { to { transform: translateX(420%); } }
+    @keyframes cemtrackBob {
+      0%, 100% { transform: rotate(-.6deg); }
+      50% { transform: rotate(.7deg) translateY(.4%); }
+    }
+    @keyframes cemtrackRise { from { opacity: 0; transform: translateY(26px) scale(.82); } }
+    @keyframes cemtrackText { from { opacity: 0; transform: translateY(12px); } }
+    @keyframes cemtrackGlint { 0% { transform: translateX(-260%) rotate(18deg); } 45%, 100% { transform: translateX(260%) rotate(18deg); } }
+    @keyframes cemtrackSlide { 0% { transform: translateX(-105%); } 100% { transform: translateX(225%); } }
     @media (prefers-reduced-motion: reduce) {
-      .cemtrack-boot-bar::after { animation: none; width: 65%; }
+      #cemtrack-boot-splash *, #cemtrack-boot-splash *::before, #cemtrack-boot-splash *::after { animation: none !important; }
+      .cemtrack-boot-lens::after { display: none; }
+      .cemtrack-boot-bar::after { width: 65%; }
     }
   </style>
 </head>
 <body>
   <div id="cemtrack-boot-splash" aria-hidden="true">
-    <img class="cemtrack-boot-logo" src="icons/Icon-192.png" alt="">
-    <div class="cemtrack-boot-title"><span>CEM</span>Track</div>
-    <div class="cemtrack-boot-bar"></div>
+    <div class="cemtrack-boot-stage"><div class="cemtrack-boot-camera">
+      <div class="cemtrack-boot-photo"></div>
+      <div class="cemtrack-boot-boat"></div>
+    </div></div>
+    <div class="cemtrack-boot-brand">
+      <div class="cemtrack-boot-lens"><img src="splash/logo.webp" alt=""></div>
+      <div class="cemtrack-boot-title"><span>CEM</span>Track</div>
+      <div class="cemtrack-boot-tagline">Carbon Emission Track</div>
+      <div class="cemtrack-boot-bar"></div>
+    </div>
   </div>
+  <script>
+    (function () {
+      var hour = new Date().getHours();
+      if (hour < 6 || hour >= 18) {
+        document.getElementById('cemtrack-boot-splash').dataset.sky = 'night';
+      }
+    })();
+  </script>
+  <!-- Dijalankan di worker; tidak pernah dieksekusi di halaman ini. -->
+  <script type="text/plain" id="cemtrack-splash-worker">
+    const VERTEX = `attribute vec2 p; varying vec2 uv;
+      void main() { uv = vec2(p.x, 1.0 - p.y); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
+    // Ringkasan shaders/scene_water.frag dan scene_sky.frag.
+    const FRAGMENT = `precision highp float;
+      varying vec2 uv; uniform sampler2D photo, mask, tile; uniform float t, night;
+      vec3 noise(vec2 p) { return texture2D(tile, (fract(p) * 254.0 + 1.0) / 256.0).rgb; }
+      void main() {
+        vec3 m = texture2D(mask, uv).rgb;
+        vec3 c = texture2D(photo, uv).rgb;
+        if (m.g > .004) {
+          float speed = mix(1.0, .45, smoothstep(.05, .45, uv.y)) * m.g;
+          float a = fract(t / 46.0), b = fract(a + .5);
+          vec2 curl = (noise(uv * vec2(1.7, 2.6) + t * .0016).rg - .5) * .010 * m.g;
+          vec2 way = vec2(.060, .002) * speed;
+          vec2 pa = uv - way * (a - .5) + curl, pb = uv - way * (b - .5) + curl;
+          pa = mix(uv, pa, smoothstep(.6, .95, texture2D(mask, pa).g));
+          pb = mix(uv, pb, smoothstep(.6, .95, texture2D(mask, pb).g));
+          c = mix(c, mix(texture2D(photo, pa).rgb, texture2D(photo, pb).rgb,
+            smoothstep(0.0, 1.0, abs(1.0 - 2.0 * a))), m.g);
+        }
+        if (m.r > .004) {
+          float d = max(uv.y - .633, .004), near = smoothstep(.012, .20, d), w = t * .010;
+          vec2 p = vec2((uv.x - .5) * .24 / pow(d, .42), -log(d) * .30);
+          vec2 slope = (noise(p * vec2(2.6, 7.0) + vec2(-w, w * .8)).rg - .5) * .55
+            + (noise(p * vec2(6.3, 19.0) + vec2(-w * 2.4, -w * 1.7) + .37).gr - .5) * .80
+            + (noise(p * vec2(15.0, 43.0) + vec2(-w * 4.6, w * 3.9) + .71).rg - .5) * .60 * near;
+          vec2 bend = slope * vec2(.0060, .0150) * mix(.32, 1.0, near);
+          bend *= smoothstep(.15, .9, texture2D(mask, uv + bend).r);
+          vec3 water = texture2D(photo, uv + bend).rgb;
+          float f = pow(1.0 - clamp(d * 1.9 + .10 + slope.y * .55, 0.0, 1.0), 5.0);
+          float change = f - pow(1.0 - clamp(d * 1.9 + .10, 0.0, 1.0), 5.0);
+          vec3 sky = mix(vec3(.80, .91, .99), vec3(.16, .25, .42), night);
+          water = mix(water, sky, clamp(change, 0.0, 1.0) * .45) * (1.0 + min(change, 0.0) * .42);
+          vec3 n = normalize(vec3(slope.x * 1.25, 1.0, slope.y * 1.25));
+          vec3 l = normalize(vec3((mix(.825, .36, night) - uv.x) * 1.5, .34, -1.0));
+          vec3 v = normalize(vec3((.5 - uv.x) * .6, d * 1.1 + .06, 1.0));
+          float nh = max(dot(n, normalize(l + v)), 0.0), k = nh * nh * -.997 + 1.0;
+          water += mix(vec3(1.0, .95, .82), vec3(.55, .66, .86), night)
+            * min(.003 / (3.1416 * k * k), 3.0) * .20 * (.25 + f);
+          c = mix(c, water, m.r);
+        }
+        // Berkas cahaya dari matahari di balik daun.
+        vec2 ray = (uv - vec2(.825, .138)) * vec2(1.538, 1.0);
+        float r = length(ray), g = atan(ray.y, ray.x);
+        float shaft = smoothstep(.42, .75, noise(vec2(g * .34, t * .006)).r)
+          * smoothstep(1.6, 2.1, g) * smoothstep(3.0, 2.6, g)
+          * smoothstep(.04, .16, r) * smoothstep(.95, .20, r);
+        c += vec3(1.0, .91, .72) * shaft * .20 * (1.0 - night);
+        gl_FragColor = vec4(c, 1.0);
+      }`;
+    onmessage = async ({ data }) => {
+      try {
+        const load = async (url) => {
+          const response = await fetch(url);
+          if (!response.ok) throw 0;
+          return createImageBitmap(await response.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+        };
+        const images = await Promise.all(data.images.map(load));
+        const gl = data.canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });
+        if (!gl) throw 0;
+        const program = gl.createProgram();
+        for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
+          const shader = gl.createShader(type);
+          gl.shaderSource(shader, source);
+          gl.compileShader(shader);
+          gl.attachShader(program, shader);
+        }
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw 0;
+        gl.useProgram(program);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 2, 0, 0, 2]), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0);
+        images.forEach((image, i) => {
+          gl.activeTexture(gl.TEXTURE0 + i);
+          gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.uniform1i(gl.getUniformLocation(program, ['photo', 'mask', 'tile'][i]), i);
+        });
+        gl.uniform1f(gl.getUniformLocation(program, 'night'), data.night ? 1 : 0);
+        const time = gl.getUniformLocation(program, 't');
+        const next = self.requestAnimationFrame ? (f) => requestAnimationFrame(f) : (f) => setTimeout(() => f(performance.now()), 33);
+        const start = performance.now();
+        let last = -100;
+        const frame = (now) => {
+          next(frame);
+          // 30 fps cukup untuk danau tenang dan menyisakan GPU bagi aplikasi.
+          if (now - last < 31) return;
+          last = now;
+          gl.uniform1f(time, (now - start) / 1000 + 23);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        };
+        frame(performance.now());
+        postMessage('ready');
+      } catch (_) { postMessage('failed'); }
+    };
+  </script>
   <!--
     Seluruh UI CEMTrack digambar di <canvas> oleh Flutter (renderer
     CanvasKit) - artinya TIDAK ADA teks nyata di DOM untuk dibaca crawler
@@ -214,14 +464,66 @@
   </script>
   <script>
     (function () {
+      var splash = document.getElementById('cemtrack-boot-splash');
+      var worker = null;
+
+      function stopWorker() {
+        if (worker) worker.terminate();
+        worker = null;
+      }
+
+      // Ponsel dan perangkat ringan mendapat foto + gerak CSS (kapal, kamera,
+      // kilau lensa) tanpa WebGL: selama layar ini CPU dan jaringannya dipakai
+      // memuat aplikasi. Danau yang hidup menyusul begitu Flutter tampil.
+      function wantsLiveScene() {
+        return !/Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(navigator.userAgent) &&
+          !(navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4) &&
+          !(navigator.deviceMemory && navigator.deviceMemory <= 4) &&
+          !(navigator.connection && navigator.connection.saveData) &&
+          !window.matchMedia('(prefers-reduced-motion: reduce), (max-aspect-ratio: 3/4)').matches &&
+          'OffscreenCanvas' in window &&
+          'transferControlToOffscreen' in HTMLCanvasElement.prototype;
+      }
+
+      function startLiveScene() {
+        var night = splash.dataset.sky === 'night';
+        var stage = splash.querySelector('.cemtrack-boot-stage');
+        var canvas = document.createElement('canvas');
+        canvas.className = 'cemtrack-boot-live';
+        canvas.width = Math.min(1200, Math.round(stage.offsetWidth));
+        canvas.height = Math.round(canvas.width / 1.5381);
+        splash.querySelector('.cemtrack-boot-photo').after(canvas);
+        var url = URL.createObjectURL(new Blob(
+          [document.getElementById('cemtrack-splash-worker').textContent],
+          { type: 'text/javascript' }
+        ));
+        worker = new Worker(url);
+        worker.onmessage = function (event) {
+          URL.revokeObjectURL(url);
+          if (event.data === 'ready') canvas.classList.add('is-ready');
+          else { stopWorker(); canvas.remove(); }
+        };
+        worker.onerror = function () { stopWorker(); canvas.remove(); };
+        var offscreen = canvas.transferControlToOffscreen();
+        worker.postMessage({
+          canvas: offscreen,
+          night: night,
+          images: [
+            night ? 'splash/night.webp' : 'splash/day.webp',
+            'assets/assets/images/scene_mask_roadside.webp',
+            'assets/assets/images/scene_noise.webp'
+          ].map(function (path) { return new URL(path, document.baseURI).href; })
+        }, [offscreen]);
+      }
+
       function hideBootSplash() {
-        var el = document.getElementById('cemtrack-boot-splash');
-        if (!el || el.classList.contains('is-hidden')) return;
-        el.classList.add('is-hidden');
-        window.setTimeout(function () { if (el.parentNode) el.remove(); }, 260);
+        if (!splash || splash.classList.contains('is-hidden')) return;
+        splash.classList.add('is-hidden');
+        window.setTimeout(function () { stopWorker(); splash.remove(); }, 460);
       }
       window.addEventListener('flutter-first-frame', hideBootSplash, { once: true });
       window.setTimeout(hideBootSplash, 12000);
+      try { if (wantsLiveScene()) startLiveScene(); } catch (_) { stopWorker(); }
     })();
   </script>
   <script src="passkey.js" defer></script>

@@ -36,6 +36,26 @@ void main() {
     expect(rect.bottom, lessThanOrEqualTo(900));
   });
 
+  testWidgets('menu samping diciutkan: label pendek, lalu kembali utuh', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1400, 900);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final short = '© ${DateTime.now().year}';
+
+    await tester.pumpWidget(
+      app(home: const ShortCopyright(child: SizedBox.expand())),
+    );
+    await tester.pump();
+    expect(find.text(short), findsOneWidget);
+
+    await tester.pumpWidget(app(home: const SizedBox.expand()));
+    await tester.pumpAndSettle();
+    expect(find.text(CopyrightOverlay.label()), findsOneWidget);
+  });
+
   testWidgets('HP: label tidak ditampilkan', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(400, 800);

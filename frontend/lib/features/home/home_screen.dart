@@ -1,4 +1,3 @@
-import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/dashboard_widget.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_bloc.dart';
@@ -127,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
             if (!didPop) _onBackPressed();
           },
           child: Scaffold(
-            backgroundColor: isDesktop ? DashboardColors.background : null,
+            backgroundColor: isDesktop ? AppPalette.of(context).ground : null,
             appBar: PreferredSize(
               preferredSize: Size.zero,
               child: AppBar(),
@@ -217,6 +216,10 @@ class _HomeScreenState extends State<HomeScreen> {
             child: BlocBuilder<HistoryBloc, HistoryState>(
               builder: (context, state) => DesktopVehiclesDashboard(
                 vehicles: state.recap?.vehicles ?? const [],
+                failed:
+                    state.recap == null &&
+                    !state.isLoading &&
+                    state.errorMessage != null,
                 totalEmissionGram:
                     state.recap?.weeklyStats?.totalEmission.value ?? 0,
                 onRefresh: () =>
@@ -254,164 +257,26 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildDesktopNavigation(bool extended) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: DashboardColors.cardBackground,
-        border: Border(right: BorderSide(color: DashboardColors.border)),
-      ),
-      child: NavigationRail(
-        extended: extended,
-        trailing: Expanded(
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: IconButton(
-                tooltip: extended ? 'Ciutkan menu' : 'Perluas menu',
-                onPressed: () =>
-                    setState(() => _manualRailExtended = !extended),
-                icon: Icon(
-                  extended ? Icons.chevron_left : Icons.chevron_right,
-                ),
-                color: DashboardColors.textSecondary,
-              ),
-            ),
-          ),
-        ),
-        minWidth: 80,
-        minExtendedWidth: 248,
-        backgroundColor: DashboardColors.cardBackground,
-        selectedIndex: _index,
-        useIndicator: true,
-        indicatorColor: kPrimaryColor.withAlpha(24),
-        selectedIconTheme: const IconThemeData(
-          color: kPrimaryColor,
-          size: 25,
-        ),
-        unselectedIconTheme: IconThemeData(
-          color: DashboardColors.textSecondary,
-          size: 23,
-        ),
-        selectedLabelTextStyle: const TextStyle(
-          color: kPrimaryColor,
-          fontSize: 15,
-          fontWeight: FontWeight.w700,
-        ),
-        unselectedLabelTextStyle: TextStyle(
-          color: DashboardColors.textSecondary,
-          fontSize: 15,
-          fontWeight: FontWeight.w500,
-        ),
-        groupAlignment: -0.78,
-        leading: Padding(
-          padding: const EdgeInsets.only(top: 20, bottom: 28),
-          child: extended
-              ? SizedBox(
-                  width: 208,
-                  child: Row(
-                    children: [
-                      const AppLogo(width: 54, height: 54),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'CEMTrack',
-                              style: TextStyle(
-                                color: DashboardColors.textPrimary,
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.4,
-                              ),
-                            ),
-                            Text(
-                              AppLocalizations.of(context)!.navPengukuranEmisi,
-                              style: TextStyle(
-                                color: DashboardColors.textSecondary,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              : const AppLogo(width: 54, height: 54),
-        ),
-        onDestinationSelected: _onTabChanged,
-        destinations: [
-          NavigationRailDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home_rounded),
-            label: Text(AppLocalizations.of(context)!.navBeranda),
-          ),
-          NavigationRailDestination(
-            icon: const Icon(Icons.eco_outlined),
-            selectedIcon: const Icon(Icons.eco_rounded),
-            label: Text(AppLocalizations.of(context)!.navPengukuranEmisi),
-          ),
-          NavigationRailDestination(
-            icon: const Icon(Icons.history_outlined),
-            selectedIcon: const Icon(Icons.history_rounded),
-            label: Text(AppLocalizations.of(context)!.navRiwayatPerjalanan),
-          ),
-          NavigationRailDestination(
-            icon: const Icon(Icons.bar_chart_outlined),
-            selectedIcon: const Icon(Icons.bar_chart_rounded),
-            label: Text(AppLocalizations.of(context)!.navStatistik),
-          ),
-          NavigationRailDestination(
-            icon: const Icon(Icons.directions_car_outlined),
-            selectedIcon: const Icon(Icons.directions_car_filled_rounded),
-            label: Text(AppLocalizations.of(context)!.navKendaraanSaya),
-          ),
-          NavigationRailDestination(
-            icon: const Icon(Icons.person_outline),
-            selectedIcon: const Icon(Icons.person_rounded),
-            label: Text(AppLocalizations.of(context)!.navProfile),
-          ),
-          NavigationRailDestination(
-            icon: const Icon(Icons.settings_outlined),
-            selectedIcon: const Icon(Icons.settings_rounded),
-            label: Text(AppLocalizations.of(context)!.navPengaturan),
-          ),
-        ],
-      ),
+    final l10n = AppLocalizations.of(context)!;
+    return AppSidebar(
+      destinations: userDestinations(l10n),
+      selectedIndex: _index,
+      onSelected: _onTabChanged,
+      extended: extended,
+      onToggle: () => setState(() => _manualRailExtended = !extended),
+      caption: l10n.navPengukuranEmisi,
+      accountFrom: 5,
     );
   }
 
   Widget _buildMobileBottomNav() {
-    final l10n = AppLocalizations.of(context)!;
-    return BottomNavigationBar(
-        currentIndex: _index,
-        type: BottomNavigationBarType.fixed,
-        showSelectedLabels: false,
-        showUnselectedLabels: false,
-        selectedItemColor: kPrimaryColor,
-        unselectedItemColor: Colors.grey,
-        onTap: _onTabChanged,
-        items: [
-          BottomNavigationBarItem(
-              icon: const Icon(Icons.home_outlined),
-              label: l10n.navBerandaShort),
-          BottomNavigationBarItem(
-              icon: const Icon(Icons.eco_outlined), label: l10n.navUkurEmisi),
-          BottomNavigationBarItem(
-              icon: const Icon(Icons.history_outlined),
-              label: l10n.navRiwayatShort),
-          BottomNavigationBarItem(
-              icon: const Icon(Icons.bar_chart_outlined),
-              label: l10n.navStatistikShort),
-          BottomNavigationBarItem(
-              icon: const Icon(Icons.directions_car_outlined),
-              label: l10n.navKendaraanShort),
-          BottomNavigationBarItem(
-              icon: const Icon(Icons.person_outline),
-              label: l10n.navProfileShort),
-        ]);
+    return AppBottomBar(
+      destinations: userDestinations(
+        AppLocalizations.of(context)!,
+        short: true,
+      ),
+      selectedIndex: _index,
+      onSelected: _onTabChanged,
+    );
   }
 }

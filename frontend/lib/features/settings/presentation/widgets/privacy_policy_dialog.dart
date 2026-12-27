@@ -12,11 +12,7 @@ class PrivacyPolicyDialog extends StatefulWidget {
   const PrivacyPolicyDialog({super.key});
 
   static void show(BuildContext context) {
-    showDialog(
-      context: context,
-      barrierColor: Colors.black.withAlpha(128),
-      builder: (_) => const PrivacyPolicyDialog(),
-    );
+    showDialog(context: context, builder: (_) => const PrivacyPolicyDialog());
   }
 
   @override
@@ -27,7 +23,8 @@ class _PrivacyPolicyDialogState extends State<PrivacyPolicyDialog> {
   // Fallback kalau kebijakan dari backend gagal/belum sempat dimuat, supaya
   // popup ini tidak pernah tampil kosong - sama persis dengan isi statis
   // yang dulu di-hardcode di sini.
-  String _content = 'Data yang Dikumpulkan\n'
+  String _content =
+      'Data yang Dikumpulkan\n'
       'Lokasi GPS selama perjalanan berlangsung, data kendaraan yang Anda '
       'daftarkan, serta hasil perhitungan emisi (CO2, CH4, N2O) dari setiap '
       'perjalanan.\n\n'
@@ -55,13 +52,10 @@ class _PrivacyPolicyDialogState extends State<PrivacyPolicyDialog> {
     final result = await sl<GetPrivacyPolicyUseCase>().call(NoParams());
     if (!mounted) return;
     setState(() => _isLoading = false);
-    result.fold(
-      (_) => null,
-      (policy) {
-        if (policy.content.trim().isEmpty) return;
-        setState(() => _content = policy.content);
-      },
-    );
+    result.fold((_) => null, (policy) {
+      if (policy.content.trim().isEmpty) return;
+      setState(() => _content = policy.content);
+    });
   }
 
   /// Blok dipisah baris kosong ganda - kalau baris pertama blok pendek
@@ -83,78 +77,35 @@ class _PrivacyPolicyDialogState extends State<PrivacyPolicyDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = ThemeCubit.isDarkActive;
-    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
-    final greyColor = isDark ? Colors.white60 : const Color(0xFF4B5563);
-    final sections = _blocks;
-
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      backgroundColor: isDark ? const Color(0xFF14162A) : Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420, maxHeight: 560),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Kebijakan Privasi',
-                      style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: textColor),
+    final p = AppPalette.of(context);
+    return AppDialog(
+      title: AppLocalizations.of(context)!.settingsPrivacy,
+      maxWidth: 560,
+      child: _isLoading
+          ? const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, (title, body)) in _blocks.indexed) ...[
+                  if (i > 0) const SizedBox(height: 18),
+                  if (title != null) ...[
+                    Text(title, style: appPanelTitleStyle(p)),
+                    const SizedBox(height: 4),
+                  ],
+                  Text(
+                    body,
+                    style: TextStyle(
+                      color: p.inkSoft,
+                      fontSize: 14,
+                      height: 1.6,
                     ),
                   ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close_rounded, color: textColor),
-                  ),
                 ],
-              ),
-              Flexible(
-                child: _isLoading
-                    ? const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 24),
-                        child: Center(child: CircularProgressIndicator()),
-                      )
-                    : SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (final (title, body) in sections) ...[
-                              if (title != null) ...[
-                                Text(
-                                  title,
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 15,
-                                      color: textColor),
-                                ),
-                                const SizedBox(height: 4),
-                              ],
-                              Text(
-                                body,
-                                style: TextStyle(
-                                    fontSize: 14.5,
-                                    color: greyColor,
-                                    height: 1.5),
-                              ),
-                              const SizedBox(height: 16),
-                            ],
-                          ],
-                        ),
-                      ),
-              ),
-            ],
-          ),
-        ),
-      ),
+              ],
+            ),
     );
   }
 }

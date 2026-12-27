@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_emission_tracker/core/widgets/mini_stat_card.dart';
 
@@ -15,8 +14,6 @@ void main() {
   testWidgets('menampilkan label, nilai, dan satuan', (tester) async {
     await tester.pumpWidget(wrapForTest(
       const MiniStatCard(
-        icon: Icons.route_outlined,
-        iconColor: Colors.orange,
         label: 'Total Jarak',
         value: '865.2',
         unit: 'km',
@@ -32,8 +29,6 @@ void main() {
   testWidgets('trendChangePct diformat sebagai persen', (tester) async {
     await tester.pumpWidget(wrapForTest(
       const MiniStatCard(
-        icon: Icons.eco_outlined,
-        iconColor: Colors.green,
         label: 'Total Emisi CO₂e',
         value: '12.3',
         unit: 'kg',
@@ -52,8 +47,6 @@ void main() {
       (tester) async {
     await tester.pumpWidget(wrapForTest(
       MiniStatCard(
-        icon: Icons.people_alt_outlined,
-        iconColor: Colors.blue,
         label: 'Total User',
         value: '32',
         trendChangeValue: 2,
@@ -76,8 +69,6 @@ void main() {
       (tester) async {
     await tester.pumpWidget(wrapForTest(
       MiniStatCard(
-        icon: Icons.route_rounded,
-        iconColor: Colors.orange,
         label: 'Total Jarak',
         value: '2847.3',
         unit: 'km',

@@ -288,18 +288,15 @@ void main() {
     expectNoOverflow(tester);
   });
 
-  testWidgets('tab Statistik menampilkan ringkasan tanpa tabel laporan',
-      (tester) async {
+  testWidgets('hanya ada tiga tab: semua, bug, dan fitur', (tester) async {
     await pumpSettingsAndOpen(tester, const Size(1600, 1000));
 
-    await tester.tap(find.byKey(const ValueKey('admin-bug-reports-tab-3')));
-    await settle(tester);
-
-    expect(find.text('Ringkasan Statistik'), findsWidgets);
-    // Tidak ada tabel laporan di tab ini - header kolom "Judul" tidak
-    // dirender sama sekali (judulnya sendiri tetap tampil di kartu
-    // "Laporan Terbaru" sidebar, yang persisten lintas tab).
-    expect(find.text('Judul'), findsNothing);
+    for (var i = 0; i < 3; i++) {
+      expect(find.byKey(ValueKey('admin-bug-reports-tab-$i')), findsOneWidget);
+    }
+    // Ringkasan status selalu tampil di halaman, tidak perlu tab sendiri.
+    expect(find.byKey(const ValueKey('admin-bug-reports-tab-3')), findsNothing);
+    expect(find.text('Total Laporan'), findsWidgets);
     expectNoOverflow(tester);
   });
 

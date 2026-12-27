@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../living_landscape.dart';
+import 'scene_boats.dart';
 
 typedef _WindowGroup = (
   double,
@@ -26,6 +27,10 @@ class AuthSceneDescriptor {
     required this.windows,
     required this.duckCount,
     this.treeLeafAnchors = const [],
+    this.camera,
+    this.boats = const [],
+    this.sun,
+    this.shafts = (0, 0),
   });
 
   final AuthLandscapeScene scene;
@@ -41,6 +46,19 @@ class AuthSceneDescriptor {
   /// The first five are spread along the edge because the lite tier keeps
   /// only those; lower tiers take a prefix. Empty for the eco-city plate.
   final List<Offset> treeLeafAnchors;
+
+  /// Perspective of the lake; null where no boat sails.
+  final SceneCamera? camera;
+
+  /// The fleet, most important boat first: lower tiers take a prefix.
+  final List<SceneBoatCourse> boats;
+
+  /// The photographed sun, from which light shafts and glitter come.
+  final Offset? sun;
+
+  /// First and last direction of the light shafts, in radians clockwise from
+  /// "to the right".
+  final (double, double) shafts;
 
   static AuthSceneDescriptor of(AuthLandscapeScene scene) => _all[scene]!;
 
@@ -80,6 +98,31 @@ class AuthSceneDescriptor {
         Offset(1096, 212),
         Offset(1340, 501),
       ],
+      camera: const SceneCamera(horizon: 640, depth: 11172),
+      sun: const Offset(1283, 140),
+      shafts: const (1.75, 2.75),
+      // Both courses stay between the far shore and the shrubs in front.
+      boats: const [
+        SceneBoatCourse(
+          kind: SceneBoatKind.ferry,
+          x: -17,
+          z: 94,
+          radiusX: 28,
+          radiusZ: 10,
+          speed: 1.8,
+          phase: .64,
+          clockwise: true,
+        ),
+        SceneBoatCourse(
+          kind: SceneBoatKind.sail,
+          x: 2,
+          z: 124,
+          radiusX: 28,
+          radiusZ: 13,
+          speed: 1.15,
+          phase: .74,
+        ),
+      ],
     ),
     AuthLandscapeScene.resetLake: AuthSceneDescriptor._(
       scene: AuthLandscapeScene.resetLake,
@@ -114,6 +157,30 @@ class AuthSceneDescriptor {
         Offset(909, 129),
         Offset(1374, 233),
         Offset(1161, 248),
+      ],
+      camera: const SceneCamera(horizon: 655, depth: 6730),
+      sun: const Offset(-30, 190),
+      shafts: const (.05, .85),
+      boats: const [
+        SceneBoatCourse(
+          kind: SceneBoatKind.sail,
+          x: -9,
+          z: 84,
+          radiusX: 24,
+          radiusZ: 15,
+          speed: 1.05,
+          phase: .60,
+        ),
+        SceneBoatCourse(
+          kind: SceneBoatKind.ferry,
+          x: -6,
+          z: 122,
+          radiusX: 42,
+          radiusZ: 15,
+          speed: 1.8,
+          phase: .20,
+          clockwise: true,
+        ),
       ],
     ),
     AuthLandscapeScene.ecoCity: AuthSceneDescriptor._(

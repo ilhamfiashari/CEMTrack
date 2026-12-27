@@ -24,7 +24,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get navKendaraanSaya => 'Kendaraan Saya';
 
   @override
-  String get navProfile => 'Profile';
+  String get navProfile => 'Profil';
 
   @override
   String get navPengaturan => 'Pengaturan';
@@ -45,7 +45,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get navKendaraanShort => 'Kendaraan';
 
   @override
-  String get navProfileShort => 'Profile';
+  String get navProfileShort => 'Profil';
 
   @override
   String get homeTitle => 'Dashboard Pengguna';
@@ -113,22 +113,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsNotifActive => 'Aktif';
 
   @override
-  String get settingsNotifInactive => 'Nonaktif';
-
-  @override
   String get settingsNotifSubtitleOn => 'Notifikasi perjalanan aktif';
 
   @override
-  String get settingsNotifSubtitleOff => 'Notifikasi perjalanan dimatikan';
-
-  @override
   String get settingsSyncLabel => 'Sinkronisasi Data';
-
-  @override
-  String get settingsSyncValue => 'Tersinkron';
-
-  @override
-  String get settingsSyncSubtitle => 'Diperbarui otomatis saat online';
 
   @override
   String get settingsSyncAutomatic => 'Diperbaharui Otomatis';
@@ -165,12 +153,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get settings2faDesc => 'Tambahkan lapisan keamanan ekstra';
 
   @override
-  String get settings2faSnackbar => 'Autentikasi dua faktor akan segera hadir.';
-
-  @override
-  String get settingsComingSoon => 'Segera hadir';
-
-  @override
   String get settingsActivityHistory => 'Riwayat Aktivitas';
 
   @override
@@ -183,15 +165,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get activityHistorySubtitle =>
       'Lihat dan pantau semua aktivitas penting yang terjadi di akun Anda.';
-
-  @override
-  String activityHistoryBreadcrumb(
-    String home,
-    String settings,
-    String current,
-  ) {
-    return '$home / $settings / $current';
-  }
 
   @override
   String get activityHistorySearchHint =>
@@ -222,9 +195,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get activityHistoryColumnActivity => 'Aktivitas';
 
   @override
-  String get activityHistoryColumnDetail => 'Detail';
-
-  @override
   String get activityHistoryColumnDevice => 'Perangkat';
 
   @override
@@ -238,11 +208,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get activityHistoryRetry => 'Coba lagi';
-
-  @override
-  String activityHistoryShowingRange(int from, int to, int total) {
-    return 'Menampilkan $from - $to dari $total aktivitas';
-  }
 
   @override
   String get activityHistoryDetailTitle => 'Detail Aktivitas';
@@ -264,9 +229,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get activityHistoryDetailStatus => 'Status';
-
-  @override
-  String get activityHistoryDetailExtra => 'Detail Tambahan';
 
   @override
   String get activityHistoryDetailUserAgent => 'User Agent';
@@ -391,12 +353,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get securityAccessActiveSessionsDesc =>
       'Lihat perangkat yang sedang login';
-
-  @override
-  String get securityAccessIpRestriction => 'Batasi Akses IP (Opsional)';
-
-  @override
-  String get securityAccessIpRestrictionDesc => 'Atur daftar IP yang diizinkan';
 
   @override
   String get securityAccessRecentActivity => 'Aktivitas Keamanan Terbaru';
@@ -570,6 +526,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get securityAccessReasonAccountLocked => 'Akun terkunci sementara';
 
   @override
+  String get securityAccessReasonWrongMfaCode => 'Kode verifikasi salah';
+
+  @override
+  String get securityAccessReasonMfaLocked => 'Verifikasi terkunci sementara';
+
+  @override
   String get settingsAppPreferences => 'Preferensi Aplikasi';
 
   @override
@@ -651,6 +613,18 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsAboutDesc => 'Informasi seputar aplikasi CEMTrack';
+
+  @override
+  String get faqSearchHint => 'Cari pertanyaan';
+
+  @override
+  String get faqNotFound => 'Pertanyaan tidak ditemukan.';
+
+  @override
+  String get confirmTitle => 'Lanjutkan?';
+
+  @override
+  String get confirmYes => 'Ya, lanjutkan';
 
   @override
   String get settingsFaq => 'Bantuan & FAQ';
@@ -750,9 +724,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Jelaskan fitur yang Anda usulkan, masalah yang ingin diselesaikan, dan manfaatnya bagi pengguna.';
 
   @override
-  String get bugReportDescMaxLength => 'Maks. 1000 karakter';
-
-  @override
   String get bugReportAttachmentLabel => 'Lampiran Screenshot (Opsional)';
 
   @override
@@ -774,10 +745,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get bugReportAllowContactDesc =>
       'Kami dapat menghubungi Anda melalui email terkait laporan ini.';
-
-  @override
-  String get bugReportInfoBanner =>
-      'Masukan Anda membantu kami meningkatkan kualitas layanan CEMTrack. Setiap laporan dan saran sangat berarti untuk pengembangan sistem yang lebih baik.';
 
   @override
   String get bugReportCancelButton => 'Batal';
@@ -817,9 +784,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get adminBugReportsTabFeature => 'Saran Fitur';
-
-  @override
-  String get adminBugReportsTabStats => 'Statistik';
 
   @override
   String get adminBugReportsStatusNew => 'Baru';
@@ -929,9 +893,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminBugReportsSave => 'Simpan';
 
   @override
-  String get adminBugReportsStatsSummary => 'Ringkasan Statistik';
-
-  @override
   String get adminBugReportsStatusBreakdown => 'Status Laporan';
 
   @override
@@ -1013,26 +974,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminUploadSettingsKpiTotal => 'Total Endpoint';
 
   @override
-  String get adminUploadSettingsKpiTotalSubtitle => 'Semua endpoint upload';
-
-  @override
   String get adminUploadSettingsKpiAdmin => 'Endpoint Admin';
-
-  @override
-  String get adminUploadSettingsKpiAdminSubtitle => 'Dipakai sisi admin';
 
   @override
   String get adminUploadSettingsKpiUser => 'Endpoint User';
 
   @override
-  String get adminUploadSettingsKpiUserSubtitle => 'Dipakai sisi pengguna';
-
-  @override
   String get adminUploadSettingsKpiActive => 'Aturan Aktif';
-
-  @override
-  String get adminUploadSettingsKpiActiveSubtitle =>
-      'Endpoint yang sedang aktif';
 
   @override
   String get adminUploadSettingsGeneralTitle => 'Aturan Umum Upload';
@@ -1125,11 +1073,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get bugReportTrackingEmpty => 'Belum ada laporan yang dikirim.';
 
   @override
-  String bugReportTrackingSubmittedOn(String date) {
-    return 'Dikirim $date';
-  }
-
-  @override
   String get bugReportTrackingBackToList => 'Kembali ke Daftar';
 
   @override
@@ -1155,7 +1098,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get bugReportTrackingNoteTitle => 'Catatan dari Tim CEMTrack';
 
   @override
-  String get bugReportTrackingViewFull => 'Lihat Detail Lengkap';
+  String get bugReportViewScreenshot => 'Lihat Screenshot';
 
   @override
   String get bugReportTrackingNoAttachment => 'Tidak ada lampiran screenshot.';
@@ -1193,9 +1136,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get overviewEmissionLabel => 'Total Emisi CO₂e';
-
-  @override
-  String get overviewGramUnit => 'gram';
 
   @override
   String get overviewSpeedLabel => 'Rata-rata Kecepatan';
@@ -1309,9 +1249,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get overviewRecentTripsTitle => 'Perjalanan Terakhir';
 
   @override
-  String get overviewTableNo => 'No';
-
-  @override
   String get overviewTableRoute => 'Rute Perjalanan';
 
   @override
@@ -1330,13 +1267,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get overviewTableAvgSpeed => 'Kecepatan Rata-rata';
 
   @override
-  String get overviewTableAction => 'Aksi';
-
-  @override
   String get overviewMinuteUnit => 'mnt';
-
-  @override
-  String get overviewViewTripDetail => 'Lihat detail perjalanan';
 
   @override
   String get adminUsersTitle => 'Manajemen User';
@@ -1392,18 +1323,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get adminTrendVsLastWeek => 'dibanding 7 hari lalu';
-
-  @override
-  String get adminFilterStatusLabel => 'Status ';
-
-  @override
-  String get adminFilterRoleLabel => 'Role ';
-
-  @override
-  String get adminFilterFuelLabel => 'BBM ';
-
-  @override
-  String get adminFilterSortLabel => 'Urutkan ';
 
   @override
   String get adminStatusAll => 'Semua Status';
@@ -1530,17 +1449,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminFuelTypeLabel => 'Jenis BBM';
 
   @override
-  String adminLoginHistoryFor(String name) {
-    return 'Riwayat Login - $name';
-  }
-
-  @override
   String get adminNoLoginHistory => 'Belum ada riwayat login.';
-
-  @override
-  String adminPageOfShort(int current, int total) {
-    return 'Halaman $current/$total';
-  }
 
   @override
   String get adminTripHistoryTitle => 'Riwayat Emisi Perjalanan';
@@ -1557,9 +1466,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get adminVehicleLabel => 'Kendaraan';
-
-  @override
-  String get adminEmissionGasBreakdownLabel => 'Emisi\nCO₂ | CH₄ | N₂O';
 
   @override
   String get adminNoTripHistory => 'Belum ada riwayat perjalanan.';
@@ -1584,16 +1490,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminRouteLabel => 'Rute';
 
   @override
-  String adminShowingRange(int start, int end, int total) {
-    return 'Menampilkan $start-$end dari $total data';
-  }
-
-  @override
   String get adminVehicleRouteDetailTitle => 'Detail Rute Kendaraan';
-
-  @override
-  String get adminNoMatchingTripsSearch =>
-      'Tidak ada perjalanan yang cocok dengan pencarian.';
 
   @override
   String get adminSearchRouteHint => 'Cari rute...';
@@ -1670,16 +1567,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get measurementEcoTipsTitle => 'Tips Berkendara Ramah Lingkungan';
 
   @override
-  String get measurementSavingDataEllipsis => 'Menyimpan Data...';
-
-  @override
-  String get measurementRecorded => 'Tercatat';
-
-  @override
   String get measurementSearchingLocation => 'Mencari lokasi...';
-
-  @override
-  String get measurementEmissionTodayTitle => 'Emisi Hari Ini';
 
   @override
   String get measurementWaitGpsMessage =>
@@ -1692,25 +1580,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get measurementSavingDataPlain => 'Menyimpan data';
 
   @override
-  String get measurementHourUnit => 'jam';
-
-  @override
-  String get measurementGramPerDayUnit => 'g/hari';
-
-  @override
   String get measurementGpsActive => 'GPS Aktif';
 
   @override
   String get measurementSearchingGps => 'Mencari GPS';
 
   @override
-  String get measurementHighAccuracy => 'Akurasi tinggi';
-
-  @override
-  String get measurementWaitingSignal => 'Menunggu sinyal...';
-
-  @override
-  String get measurementReadyToMonitor => 'Siap memantau emisi';
+  String get measurementTrafficLabel => 'Lalu lintas';
 
   @override
   String get measurementTrafficNone => 'Tidak Macet';
@@ -1732,12 +1608,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get historySearchRouteHint => 'Cari rute, lokasi, atau tujuan...';
-
-  @override
-  String get historyStatusAll => 'Semua Status';
-
-  @override
-  String get historyStatusDone => 'Selesai';
 
   @override
   String get historyTotalDuration => 'Total Durasi';
@@ -1775,9 +1645,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get historyGasBreakdownTitle => 'Rincian Emisi Gas Rumah Kaca';
-
-  @override
-  String get historyTableEmissionCo2e => 'Emisi CO₂e';
 
   @override
   String get historyNoMatchingTrips => 'Belum ada perjalanan yang sesuai.';
@@ -1833,18 +1700,13 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String statisticsTripsCount(int trips) {
-    return '$trips perjalanan';
-  }
-
-  @override
   String get statisticsSummaryTableTitle => 'Ringkasan Statistik Perjalanan';
 
   @override
-  String get statisticsSearchHint => 'Cari rute, lokasi, atau tanggal...';
+  String get statisticsSearchHint => 'Cari kendaraan...';
 
   @override
-  String get statisticsExportButton => 'Export';
+  String get statisticsExportButton => 'Ekspor PDF';
 
   @override
   String get statisticsNoTripData => 'Belum ada data perjalanan.';
@@ -1898,35 +1760,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get profileAccountStatus => 'Status Akun';
 
   @override
-  String get profileAccountGoodCondition => 'Akun dalam kondisi baik';
-
-  @override
   String get profileContactAdmin => 'Hubungi admin';
 
   @override
-  String get profileAllTime => 'Sepanjang waktu';
+  String get profileThisWeek => 'Minggu ini';
 
   @override
   String get profileRegisteredVehicles => 'Kendaraan Terdaftar';
 
   @override
-  String get profileYourActiveVehicles => 'Kendaraan aktif Anda';
-
-  @override
   String get profileJoinedSince => 'Bergabung Sejak';
-
-  @override
-  String get profileJoinedSubtitle => 'Menjadi bagian CEMTrack';
 
   @override
   String get profileRoleAdmin => 'Admin';
 
   @override
   String get profileRoleUser => 'Pengguna';
-
-  @override
-  String get profileQuote =>
-      'Setiap kilometer lebih berarti untuk lingkungan yang lebih bersih.';
 
   @override
   String get profilePersonalInfoTitle => 'Informasi Pribadi';
@@ -1956,31 +1805,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get profileActivityTitle => 'Aktivitas Akun';
 
   @override
-  String get profileLastLogin => 'Login Terakhir';
-
-  @override
   String get profileNoHistory => 'Belum ada riwayat';
 
   @override
-  String get profileDevice => 'Perangkat';
-
-  @override
-  String get profileEstimatedLocation => 'Lokasi Perkiraan';
-
-  @override
   String get profileUnknown => 'Tidak diketahui';
-
-  @override
-  String get profileIpAddress => 'Alamat IP';
-
-  @override
-  String get profileSessionStatus => 'Status Sesi';
-
-  @override
-  String get profileLoginMethod => 'Metode Login';
-
-  @override
-  String get profileLastActive => 'Terakhir Aktif';
 
   @override
   String get profileColumnTime => 'Waktu';
@@ -2043,16 +1871,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get profileDefaultName => 'Pengguna CEMTrack';
 
   @override
-  String get profileAccountActive => 'Akun Aktif';
-
-  @override
-  String get profileViewProfile => 'Lihat Profil';
-
-  @override
   String get profileMyProfile => 'Profil Saya';
 
   @override
-  String get profilePhotoLabel => 'Foto Profil';
+  String get profileChangePhoto => 'Ganti Foto';
 
   @override
   String get profilePhotoHint => 'JPG atau PNG, maks. 1MB';
@@ -2142,22 +1964,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get vehiclesAvgEmission => 'Rata-rata Emisi';
 
   @override
-  String get vehiclesTotalEmissionThisMonth => 'Total Emisi Bulan Ini';
-
-  @override
   String get vehiclesListTitle => 'Daftar Kendaraan Saya';
 
   @override
   String get vehiclesListSubtitle =>
       'Kelola data kendaraan untuk perhitungan emisi yang lebih akurat.';
-
-  @override
-  String vehiclesYearText(String year) {
-    return 'Tahun $year';
-  }
-
-  @override
-  String get vehiclesFuelConsumptionUnknown => 'Konsumsi BBM -';
 
   @override
   String get vehiclesNoEmissionData => 'Belum ada data emisi';
@@ -2229,12 +2040,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Pantau Analisis Emisi dan Aktivitas Pengguna';
 
   @override
-  String get adminThisPeriod => 'periode ini';
-
-  @override
-  String get adminEmissionSummaryTitle => 'Ringkasan Emisi';
-
-  @override
   String get adminAvgEcoScore => 'Rata-rata Eco Score';
 
   @override
@@ -2244,37 +2049,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminTotalEmissionPerGas => 'Total Emisi per Gas';
 
   @override
-  String get adminEmissionDistributionPerGas => 'Distribusi Emisi per Gas';
+  String get adminNoUserData => 'Belum ada data pengguna.';
 
   @override
-  String adminTopVehiclesByGas(String gas) {
-    return 'Top Kendaraan Berdasarkan $gas (Kg)';
-  }
+  String get adminEmissionsChartTitle => 'Emisi Diesel dan Bensin';
 
   @override
-  String adminTopUsersByGas(String gas) {
-    return 'Top User Berdasarkan $gas (Kg)';
-  }
+  String get adminVisitsChartTitle => 'Kunjungan Pengguna';
 
   @override
-  String get adminNoUserData => 'Belum ada data user.';
-
-  @override
-  String get adminEmissionsChartTitle =>
-      'Grafik Total Emisi Diesel & Bensin Berdasarkan 3 Jenis Gas';
-
-  @override
-  String get adminVisitsChartTitle => 'Grafik Jumlah Kunjungan User';
-
-  @override
-  String get adminVisitsChartSubtitle =>
-      'Tren login dan user unik dari waktu ke waktu';
+  String get adminVisitsChartSubtitle => 'Jumlah login dan pengguna unik';
 
   @override
   String get adminVisitsTotalLabel => 'Total Kunjungan';
 
   @override
-  String get adminVisitsUniqueLabel => 'User Unik';
+  String get adminVisitsUniqueLabel => 'Pengguna Unik';
 
   @override
   String get adminVisitsPeriodWeek => '7 Hari';
@@ -2299,9 +2089,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get adminVisitsLoadError => 'Gagal memuat grafik kunjungan.';
-
-  @override
-  String get adminRecentActivityTitle => 'Aktivitas Terbaru';
 
   @override
   String get adminNoSignificantChanges =>
@@ -2332,17 +2119,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminContactSuperadmin => 'Hubungi superadmin';
 
   @override
-  String get adminAllSystemUsers => 'Seluruh pengguna sistem';
-
-  @override
-  String get adminAllSystemVehicles => 'Seluruh kendaraan sistem';
-
-  @override
   String get adminSinceLabel => 'Admin Sejak';
-
-  @override
-  String get adminProfileQuote =>
-      'Setiap keputusan admin berdampak pada akurasi data emisi seluruh pengguna.';
 
   @override
   String get adminRoleAccessLevel => 'Peran / Level Akses';
@@ -2361,12 +2138,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get adminCacheCleared => 'Cache aplikasi berhasil dibersihkan.';
-
-  @override
-  String get adminNotifSystemOn => 'Notifikasi sistem aktif';
-
-  @override
-  String get adminNotifSystemOff => 'Notifikasi sistem dimatikan';
 
   @override
   String get adminSystemNotifTitle => 'Notifikasi Sistem';
@@ -2403,9 +2174,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminAppDataLabel => 'Data Aplikasi';
 
   @override
-  String get adminBottomNavLaporan => 'Laporan';
-
-  @override
   String get adminDataUpdateSuccess => 'Sukses mengubah data';
 
   @override
@@ -2419,9 +2187,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get adminEditAboutTitle => 'Edit Tentang Aplikasi';
-
-  @override
-  String get adminAboutBannerTitle => 'Informasi seputar aplikasi';
 
   @override
   String get adminAboutBannerDesc =>
@@ -2493,14 +2258,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminEditFaqTitle => 'Edit Bantuan & FAQ';
 
   @override
-  String get adminManageFaqBannerTitle => 'Kelola pertanyaan & jawaban';
-
-  @override
   String get adminManageFaqBannerDesc =>
       'Tambah, ubah, atau hapus FAQ yang\nsering ditanyakan pengguna.';
-
-  @override
-  String get adminFaqListTitle => 'Daftar FAQ';
 
   @override
   String get adminAddFaqNew => 'Tambah FAQ Baru';
@@ -2527,9 +2286,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get adminAnswerHint =>
       'Tuliskan jawaban atau deskripsi lengkap di sini...';
-
-  @override
-  String get adminCreateFaqBannerTitle => 'Buat FAQ Baru';
 
   @override
   String get adminEditFaqBannerDesc =>
@@ -2597,16 +2353,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminValidatorAppDesc => 'Deskripsi aplikasi';
 
   @override
-  String get adminValidatorTipContent => 'Isi tips';
-
-  @override
   String get adminValidatorOrder => 'Urutan';
-
-  @override
-  String get adminValidatorInsightTitle => 'Judul insight';
-
-  @override
-  String get adminValidatorInsightContent => 'Isi insight';
 
   @override
   String get adminValidatorQuestion => 'Pertanyaan';
@@ -2630,12 +2377,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get adminPredictionByGasTitle => 'Prediksi Berdasarkan Gas';
-
-  @override
-  String get adminSelectPredictionPeriod => 'Pilih Periode Prediksi';
-
-  @override
   String get adminPeriodTabWeek => 'Minggu';
 
   @override
@@ -2643,12 +2384,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get adminPeriodTabYear => 'Tahun';
-
-  @override
-  String get adminLast30DaysDropdown => '30 Hari Terakhir';
-
-  @override
-  String get adminLast1YearDropdown => '1 Tahun Terakhir';
 
   @override
   String get adminPredictionCo2Title => 'Prediksi CO₂';
@@ -2661,9 +2396,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get adminTotalPredictedEmission => 'Total Emisi Prediksi';
-
-  @override
-  String get adminVsPreviousPeriod => 'vs periode sebelumnya';
 
   @override
   String adminTrendChartTitle(String period) {
@@ -2688,22 +2420,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminNext4Months => '4 Bulan Kedepan';
 
   @override
-  String get adminCo2FullName => 'CO₂ (Karbon Dioksida)';
-
-  @override
-  String get adminCh4FullName => 'CH₄ (Metana)';
-
-  @override
-  String get adminN2oFullName => 'N₂O (Dinitrogen Oksida)';
-
-  @override
   String get adminFuelTypeBensin => 'Tipe BBM: Bensin';
 
   @override
   String get adminFuelTypeDiesel => 'Tipe BBM: Diesel';
-
-  @override
-  String get adminViewShapAnalysis => 'Lihat analisis SHAP Value';
 
   @override
   String get adminPredictionByFuelTitle => 'Prediksi Berdasarkan Bahan Bakar';
@@ -2712,20 +2432,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminXaiFactorsTitle => 'Faktor Paling Berpengaruh (XAI)';
 
   @override
+  String get adminXaiFactorsSource =>
+      'Nilai tetap dari analisis SHAP saat model dilatih';
+
+  @override
   String get vehicleEditSuccessMessage => 'Kendaraan berhasil diubah';
 
   @override
-  String get vehicleManageFormTitle => 'Kelola Kendaraan';
-
-  @override
-  String get vehicleManageFormSubtitle => 'Tambahkan informasi kendaraan anda';
-
-  @override
   String get vehiclePhotoSectionTitle => 'Foto Kendaraan';
-
-  @override
-  String get vehiclePhotoSectionSubtitle =>
-      'Upload foto kendaraan untuk indentifikasi';
 
   @override
   String get vehicleUploadPhotoLabel => 'Upload Foto Kendaraan';
@@ -2737,17 +2451,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get vehicleNameSectionTitle => 'Nama Kendaraan';
 
   @override
-  String get vehicleNameSectionSubtitle => 'Nama Kendaraan Anda';
-
-  @override
-  String get vehicleNameHint => 'Masukan Nama Kendaraan';
-
-  @override
   String get vehicleFuelSectionTitle => 'Jenis Bahan Bakar';
-
-  @override
-  String get vehicleFuelSectionSubtitle =>
-      'Pilih jenis bahan bakar yang digunakan kendaraan anda';
 
   @override
   String get vehicleFuelSolarLabel => 'Solar (Diesel)';
@@ -2756,18 +2460,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminVehicleYearTitle => 'Tahun Pembuatan';
 
   @override
-  String get adminVehicleYearSubtitle =>
-      'Tahun pembuatan mempengaruhi tingkat emisi';
-
-  @override
-  String get vehicleYearHint => 'Pilih Tahun Pembuatan';
-
-  @override
   String get vehicleEngineSectionTitle => 'Kapasitas Mesin';
-
-  @override
-  String get vehicleEngineSectionSubtitle =>
-      'Kapasitas mesin berpengaruh pada emisi gas buang';
 
   @override
   String get vehicleEngineNotNumberError => 'hanya boleh menerima angka';
@@ -2777,14 +2470,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Kapasitas mesin tidak wajar (1-10000 cc)';
 
   @override
-  String get vehicleEngineHint => 'Masukan Kapasitas Mesin';
-
-  @override
   String get vehicleStatusSectionTitle => 'Status Kendaraan';
-
-  @override
-  String get vehicleStatusSectionSubtitle =>
-      'Tentukan status aktif kendaraan untuk pengukuran emisi';
 
   @override
   String get vehicleStatusInUse => 'Digunakan';
@@ -2796,32 +2482,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get vehiclePlateSectionTitle => 'Plat Kendaraan';
 
   @override
-  String get vehiclePlateSectionSubtitle =>
-      'Masukan plat kendaraan untuk memudahkan identifikasi kendaraan';
-
-  @override
-  String get vehiclePlateFormatExamplePrefix => 'Contoh format: ';
-
-  @override
-  String get vehiclePlateFormatExampleSuffix =>
-      ' (huruf wilayah, angka, huruf sub wilayah)';
-
-  @override
-  String get vehiclePlateFormatError =>
-      'Format plat tidak sesuai. Gunakan 1-2 huruf wilayah, 1-4 angka, lalu 1-4 huruf sub wilayah (contoh: B1234ABC)';
-
-  @override
-  String get vehiclePlateHint => 'Plat Kendaraan (contoh: B1234ABC)';
-
-  @override
   String get adminAllFieldsRequiredSnackbar => 'semua field harus diisi';
-
-  @override
-  String get vehiclePhotoFormatHintMax => 'JPG, PNG (maks. 1MB)';
-
-  @override
-  String get vehiclePlateDuplicateError =>
-      'Plat nomor ini sudah terdaftar sebelumnya';
 
   @override
   String get vehicleAddSuccessMessage => 'Kendaraan berhasil ditambahkan';
@@ -2831,52 +2492,43 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get updatePasswordSubtitle =>
-      'Masukan password lama dan password baru Anda';
+      'Masukkan password lama dan password baru Anda';
 
   @override
   String get updatePasswordOldLabel => 'Password Lama';
 
   @override
-  String get updatePasswordOldHint => 'Masukan password lama';
+  String get updatePasswordOldHint => 'Masukkan password lama';
 
   @override
   String get updatePasswordNewLabel => 'Password Baru';
 
   @override
-  String get updatePasswordNewHint => 'Masukan password baru';
+  String get updatePasswordNewHint => 'Masukkan password baru';
 
   @override
-  String get updatePasswordMinLengthError => 'password minimal 8 karakter';
+  String get updatePasswordMinLengthError => 'Password minimal 8 karakter';
 
   @override
   String get updatePasswordCaseError =>
-      'password harus mengandung huruf besar dan kecil';
+      'Password harus mengandung huruf besar dan kecil';
 
   @override
   String get updatePasswordSymbolError =>
-      'password harus mengandung angka atau simbol';
+      'Password harus mengandung angka atau simbol';
 
   @override
   String get updatePasswordSameAsOldError =>
-      'password baru tidak boleh sama dengan password lama';
-
-  @override
-  String get updatePasswordMinLengthHint => 'Minimal 8 karakter';
-
-  @override
-  String get updatePasswordCaseHint => 'Mengandung huruf besar dan kecil';
-
-  @override
-  String get updatePasswordSymbolHint => 'Mengandung angka dan simbol';
+      'Password baru tidak boleh sama dengan password lama';
 
   @override
   String get updatePasswordConfirmLabel => 'Konfirmasi Password Baru';
 
   @override
-  String get updatePasswordConfirmHint => 'Konfirmasi password baru';
+  String get updatePasswordConfirmHint => 'Ulangi password baru';
 
   @override
-  String get updatePasswordMismatchError => 'password tidak sama';
+  String get updatePasswordMismatchError => 'Password tidak sama';
 
   @override
   String get updatePasswordSaveButton => 'Simpan Password';
@@ -2911,6 +2563,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get tripMapsOpenError => 'Tidak bisa membuka Google Maps.';
 
   @override
+  String get vehiclePickerTitle => 'Pilih Kendaraan';
+
+  @override
+  String get vehiclePickerSubtitle =>
+      'Kendaraan yang dipilih dipakai untuk menghitung emisi.';
+
+  @override
+  String get vehiclePickerEmpty => 'Belum ada kendaraan.';
+
+  @override
+  String get vehiclePickerEmptyActive => 'Belum ada kendaraan aktif.';
+
+  @override
+  String get vehicleDailyAverageTitle => 'Rata-rata Harian';
+
+  @override
   String get vehicleAddDialogTitle => 'Tambah Kendaraan Baru';
 
   @override
@@ -2920,15 +2588,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get vehicleDialogSubtitle => 'Lengkapi informasi kendaraan Anda';
 
   @override
-  String get vehiclePhotoDialogSubtitle =>
-      'Upload foto kendaraan untuk memudahkan identifikasi (Maks. 1MB, JPG/PNG)';
-
-  @override
   String get vehicleNameDialogHint => 'Masukkan nama kendaraan Anda';
-
-  @override
-  String get vehicleNameExampleHint =>
-      'Contoh: Honda Beat 2021, Toyota Avanza, dll.';
 
   @override
   String get vehiclePlateDialogHint => 'Masukkan plat kendaraan';
@@ -2946,18 +2606,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Contoh: B1234XYZ (huruf wilayah, angka, huruf sub wilayah)';
 
   @override
-  String get vehicleFuelDialogSubtitle =>
-      'Pilih jenis bahan bakar yang digunakan';
-
-  @override
   String get vehicleYearDialogHint => 'Pilih tahun pembuatan';
-
-  @override
-  String get vehicleEngineDialogHint => 'Masukkan kapasitas mesin';
-
-  @override
-  String get vehicleStatusDialogSubtitle =>
-      'Tentukan status kendaraan untuk pengukuran emisi';
 
   @override
   String get vehicleSaveButton => 'Simpan Kendaraan';
@@ -2967,15 +2616,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get vehiclePhotoTapToChange => 'Ketuk untuk mengganti foto';
-
-  @override
-  String get vehiclePhotoClickToUpload => 'Klik untuk upload foto';
-
-  @override
-  String get vehiclePhotoDragDropHint => 'atau seret dan lepas di sini';
-
-  @override
-  String get vehicleEngineExampleHint => 'Contoh: 110, 150, 200, dll.';
 
   @override
   String get notificationEmptyState => 'Belum ada notifikasi.';
@@ -3005,10 +2645,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get themeModeSheetSubtitle =>
-      'Pilih tampilan aplikasi sesuai preferensi Anda';
-
-  @override
   String get themeModeLightLabel => 'Terang';
 
   @override
@@ -3030,19 +2666,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get vehicleHistoryDialogTitle => 'Emisi Per Kendaraan';
 
   @override
-  String get vehicleHistoryDialogSubtitle => 'Pantau emisi kendaraan';
-
-  @override
   String get vehicleChangeButton => 'Ganti';
 
   @override
-  String get vehicleHistorySummaryTitle => 'Ringkasan Rata-rata Harian';
-
-  @override
   String get vehicleHistoryTotalEmission => 'Total Emisi';
-
-  @override
-  String get vehiclePerDayUnit => 'g/hari';
 
   @override
   String get perDaySuffix => 'hari';
@@ -3063,41 +2690,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get vehicleLast3YearsLabel => '3 Tahun Terakhir';
 
   @override
-  String vehicleGasFallbackLabel(int n) {
-    return 'Gas $n';
-  }
-
-  @override
-  String get vehicleEmissionDetailTitle => 'Rincian Emisi';
-
-  @override
-  String get vehicleEmissionDetailSubtitle =>
-      'Rata-rata harian berdasarkan periode yang dipilih';
-
-  @override
-  String get vehicleCo2FullLabel => 'Karbon Dioksida (CO₂)';
-
-  @override
-  String get vehicleCh4FullLabel => 'Metana (CH₄)';
-
-  @override
-  String get vehicleN2oFullLabel => 'Dinitrogen Oksida (N₂O)';
-
-  @override
-  String get tripHistorySubtitleDetail =>
-      'Jam mulai/selesai, jarak, dan emisi CO2/CH4/N2O per perjalanan';
-
-  @override
   String get tripSearchDateHint => 'Cari tanggal (mis. 2026-08)';
-
-  @override
-  String get tripClearFilterButton => 'Hapus Filter';
-
-  @override
-  String get tripDateTimeColumnHeader => 'Tanggal & Waktu';
-
-  @override
-  String get tripDistanceColumnHeader => 'Jarak (Km)';
 
   @override
   String get tripNoDataInRange => 'Tidak ada data perjalanan pada rentang ini.';
@@ -3105,11 +2698,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String tripRecordedAt(String time) {
     return 'Dicatat $time';
-  }
-
-  @override
-  String tripPaginationSummary(int total, int current, int last) {
-    return '$total data - Halaman $current/$last';
   }
 
   @override
@@ -3159,13 +2747,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get authSignInLabel => 'Masuk';
 
   @override
-  String get authFeatureTrackTripsTitle => 'Lacak Perjalanan';
-
-  @override
-  String get authFeatureViewStatsTitle => 'Lihat Statistik';
-
-  @override
   String get authOperationCancelled => 'Operasi Dibatalkan';
+
+  @override
+  String get networkErrorTimeout =>
+      'Server terlalu lama menjawab. Coba lagi sebentar lagi.';
+
+  @override
+  String get networkErrorUnreachable =>
+      'Tidak dapat terhubung ke server. Periksa koneksi internet, lalu coba lagi.';
 
   @override
   String get loginHeroTitleLine1 => 'Pantau Perjalanan,';
@@ -3176,26 +2766,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get loginHeroDescription =>
       'CEMTrack membantu Anda mencatat perjalanan, mengukur emisi kendaraan, dan berkontribusi untuk masa depan yang lebih hijau.';
-
-  @override
-  String get loginFeatureMeasureTitle => 'Ukur Emisi';
-
-  @override
-  String get loginFeatureMeasureSubtitleDesktop => 'Secara real-time';
-
-  @override
-  String get loginFeatureTrackSubtitle => 'Dengan GPS';
-
-  @override
-  String get loginFeatureStatsSubtitleDesktop => 'Analisis yang mudah';
-
-  @override
-  String get loginMobileHeroLine1 =>
-      'Bersama menuju lingkungan\nyang lebih bersih';
-
-  @override
-  String get loginMobileHeroLine2 =>
-      'Perjalanan kecil\nuntuk masa depan\nyang lebih hijau.';
 
   @override
   String get loginWelcomeBackTitle => 'Selamat Datang Kembali';
@@ -3228,82 +2798,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get loginRegisterNow => 'Daftar sekarang';
 
   @override
-  String get loginEcoBadgeText => 'Bersama menuju lingkungan yang lebih bersih';
-
-  @override
-  String get loginMobileFeatureMeasureSubtitle => 'Real-time';
-
-  @override
-  String get loginMobileFeatureTrackTitle => 'Lacak';
-
-  @override
-  String get loginMobileFeatureStatsTitle => 'Statistik';
-
-  @override
-  String get loginMobileFeatureStatsSubtitle => 'Mudah dibaca';
-
-  @override
-  String get loginStatTripsValue => '12.450+';
-
-  @override
-  String get loginStatTripsLabel => 'Perjalanan';
-
-  @override
-  String get loginStatCo2Value => '8,6 ton';
-
-  @override
-  String get loginStatCo2Label => 'CO₂ dipantau';
-
-  @override
-  String get loginStatUsersValue => '1.200+';
-
-  @override
-  String get loginStatUsersLabel => 'Pengguna aktif';
-
-  @override
-  String get loginStatTreesValue => '100+';
-
-  @override
-  String get loginStatTreesLabel => 'Pohon setara';
-
-  @override
-  String get loginQuoteText =>
-      'Setiap perjalanan kecil\nmemberi dampak besar untuk lingkungan.';
-
-  @override
-  String get registerHeaderTagline => 'Menuju Transportasi yang Lebih Bersih';
-
-  @override
   String get registerTitleHeroLine1 => 'Perjalanan Lebih Cerdas\nuntuk ';
 
   @override
   String get registerTitleHeroLine2 => 'Bumi yang Lebih Bersih';
 
   @override
-  String get registerMobileSubtitle =>
-      'Pantau perjalanan dan emisi kendaraan Anda dalam satu aplikasi.';
-
-  @override
   String get registerDesktopSubtitle =>
       'CEMTrack membantu Anda memantau perjalanan, mengukur emisi, dan berkontribusi pada lingkungan yang lebih hijau melalui teknologi.';
-
-  @override
-  String get registerFeatureEmisiTitle => 'Pantau Emisi';
-
-  @override
-  String get registerFeatureEmisiSubtitle =>
-      'Ketahui jejak karbon dari setiap perjalanan kendaraan Anda.';
-
-  @override
-  String get registerFeatureTrackSubtitle =>
-      'Simpan dan kelola riwayat perjalanan dengan mudah.';
-
-  @override
-  String get registerFeatureStatsSubtitle =>
-      'Dapatkan insight untuk berkendara lebih efisien dan ramah lingkungan.';
-
-  @override
-  String get registerTogetherBadge => 'Bersama CEMTrack';
 
   @override
   String get registerCardTitle => 'Daftar Akun';
@@ -3384,32 +2886,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get registerSubmitButton => 'Daftar';
 
   @override
-  String get forgotPasswordHeaderTagline =>
-      'Menuju Masa Depan yang Lebih Bersih';
-
-  @override
-  String get forgotPasswordSceneBadge => 'Setiap Perjalanan, Dampak Lebih Baik';
-
-  @override
   String get forgotPasswordMobileHeroLine1 => 'Bersama Menuju\nLingkungan ';
-
-  @override
-  String get forgotPasswordDesktopHeroLine1 => 'Bersama\nMenuju Lingkungan\n';
 
   @override
   String get forgotPasswordHeroHighlight => 'Yang Lebih Baik';
 
   @override
-  String get forgotPasswordSubtitleMobile =>
-      'Pantau emisi, ambil aksi, wujudkan masa depan yang lebih bersih.';
-
-  @override
   String get forgotPasswordDesktopSubtitle =>
       'Pantau emisi, ambil aksi, wujudkan masa depan yang lebih bersih dan berkelanjutan.';
-
-  @override
-  String get forgotPasswordQuote =>
-      'Langkah kecil hari ini,\nberdampak besar untuk bumi esok hari.';
 
   @override
   String get forgotPasswordTitle => 'Lupa Password';
@@ -3428,18 +2912,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get forgotPasswordOtpButton => 'Kirim kode OTP';
 
   @override
-  String get forgotPasswordOtpHelperText =>
-      'Kami akan mengirimkan kode OTP ke email Anda\nuntuk mengatur ulang password secara aman.';
-
-  @override
-  String get forgotPasswordOrDivider => 'atau';
-
-  @override
   String get forgotPasswordBackToLogin => 'Kembali ke login';
-
-  @override
-  String get forgotPasswordInfoTitle =>
-      'Pastikan email yang Anda masukkan aktif dan terdaftar di sistem.';
 
   @override
   String get forgotPasswordInfoSubtitle =>
@@ -3622,9 +3095,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get mfaLoginTitle => 'Verifikasi Dua Langkah';
 
   @override
-  String get mfaBackToLogin => 'Kembali ke Login';
-
-  @override
   String get mfaUseRecoveryCode => 'Gunakan kode pemulihan';
 
   @override
@@ -3652,7 +3122,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get mfaRecoveryGenerate => 'Buat kode pemulihan baru';
 
   @override
-  String get mfaRecoveryRegenerate => 'Ganti semua kode pemulihan';
+  String get mfaRecoveryRegenerate => 'Ganti semua kode';
 
   @override
   String get mfaRecoveryWarning =>
@@ -3749,9 +3219,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get mfaTotpEnableTitle => 'Aktifkan Aplikasi Autentikator';
 
   @override
-  String get mfaTotpResetTitle => 'Ganti Aplikasi Autentikator';
-
-  @override
   String get mfaTotpIntro =>
       'Pindai kode QR berikut dengan Google Authenticator, Microsoft Authenticator, atau aplikasi TOTP lainnya, lalu masukkan kode 6 digit yang muncul.';
 
@@ -3772,9 +3239,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get mfaTotpOptionsInvalid =>
       'Penyiapan aplikasi autentikator tidak valid.';
-
-  @override
-  String get mfaTotpConfirmed => 'Aplikasi autentikator berhasil dikonfirmasi.';
 
   @override
   String get mfaTotpManageReset => 'Ganti perangkat autentikator';
@@ -3832,7 +3296,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get unusualLoginConfirmed => 'Terima kasih sudah dikonfirmasi.';
 
   @override
-  String get historyExportPdf => 'Export PDF';
+  String get historyExportPdf => 'Ekspor PDF';
 
   @override
   String get historyExportSuccess => 'PDF riwayat perjalanan sedang diunduh.';
@@ -3851,7 +3315,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get authApkDialogBody =>
-      'File APK akan diunduh ke ponsel Anda. Setelah selesai, buka file tersebut dan izinkan \"Instal dari sumber ini\" saat Android memintanya. Aplikasi ini tidak dibagikan lewat Google Play, jadi pasang hanya dari cemtrack.id.';
+      'Setelah file terunduh, buka lalu izinkan \"Instal dari sumber ini\". Aplikasi tidak ada di Google Play, jadi unduh hanya dari cemtrack.id.';
 
   @override
   String get authApkDialogConfirm => 'Unduh APK';
@@ -3892,9 +3356,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get adminBackupKpiTotal => 'Total Backup';
-
-  @override
-  String get adminBackupKpiTotalSubtitle => 'cadangan tersimpan';
 
   @override
   String get adminBackupKpiLast => 'Backup Terakhir';
@@ -3947,7 +3408,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get adminBackupRestoreNotice =>
-      'Demi keamanan, pemulihan data HANYA bisa dilakukan dari cadangan yang sudah ada di Riwayat Backup di bawah - bukan dari file yang diunggah bebas. Klik ikon pulihkan pada baris yang ingin dipulihkan.';
+      'Demi keamanan, data hanya bisa dipulihkan dari cadangan di Riwayat Backup, bukan dari file yang diunggah. Buka menu pada baris cadangan, lalu pilih Pulihkan.';
 
   @override
   String get adminBackupHistoryTitle => 'Riwayat Backup';
@@ -4053,35 +3514,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get maintenanceBadge => 'Pembaruan Sistem Berlangsung';
 
   @override
-  String get maintenanceTitleLine1 => 'Sedang';
-
-  @override
-  String get maintenanceTitleLine2 => 'Maintenance';
-
-  @override
   String get maintenanceIntro =>
       'Kami sedang melakukan pemeliharaan sistem untuk meningkatkan performa dan kenyamanan penggunaan CEMTrack.';
-
-  @override
-  String get maintenanceFeatureServerTitle => 'Optimalisasi server';
-
-  @override
-  String get maintenanceFeatureServerDesc =>
-      'Meningkatkan kecepatan dan stabilitas sistem.';
-
-  @override
-  String get maintenanceFeatureSecurityTitle => 'Peningkatan keamanan';
-
-  @override
-  String get maintenanceFeatureSecurityDesc =>
-      'Perlindungan data yang lebih baik.';
-
-  @override
-  String get maintenanceFeatureFixesTitle => 'Perbaikan bug minor';
-
-  @override
-  String get maintenanceFeatureFixesDesc =>
-      'Pengalaman penggunaan yang lebih lancar.';
 
   @override
   String get maintenanceEstimateLabel => 'Estimasi selesai';
@@ -4122,24 +3556,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get maintenanceThanks => 'Terima kasih atas kesabaran Anda.';
-
-  @override
-  String get maintenanceStatusServer => 'Server';
-
-  @override
-  String get maintenanceServerOnline => 'Terhubung';
-
-  @override
-  String get maintenanceServerOffline => 'Tidak terjangkau';
-
-  @override
-  String get maintenanceStatusAutoCheck => 'Pemeriksaan otomatis';
-
-  @override
-  String get maintenanceEveryFifteenSeconds => 'Tiap 15 detik';
-
-  @override
-  String get maintenanceStatusLastChecked => 'Terakhir diperiksa';
 
   @override
   String get maintenanceLoginNotice =>
@@ -4214,9 +3630,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminMaintenancePickDate => 'Pilih tanggal';
 
   @override
-  String get adminMaintenancePickTime => 'Pilih jam';
-
-  @override
   String get adminMaintenanceMessageLabel => 'Pesan untuk pengguna (opsional)';
 
   @override
@@ -4280,4 +3693,144 @@ class AppLocalizationsId extends AppLocalizations {
   String adminMaintenanceUpdatedBy(String name) {
     return 'Terakhir diubah oleh $name';
   }
+
+  @override
+  String get adminDashboardLoadError =>
+      'Data dashboard belum bisa dimuat. Periksa koneksi, lalu coba lagi.';
+
+  @override
+  String get adminGasTableSubtitle => 'Seluruh data, dalam kg';
+
+  @override
+  String get adminGasColumn => 'Gas';
+
+  @override
+  String get adminTopVehiclesTitle => 'Kendaraan dengan Emisi Tertinggi';
+
+  @override
+  String get adminTopVehiclesEmpty => 'Belum ada data kendaraan.';
+
+  @override
+  String get adminTopUsersTitle => 'Pengguna dengan Emisi Tertinggi';
+
+  @override
+  String get adminEmissionsChartSubtitle => 'Tiga periode terakhir, dalam kg';
+
+  @override
+  String adminAvgGas(String gas) {
+    return 'Rata-rata $gas';
+  }
+
+  @override
+  String get adminShowDetail => 'Lihat detail';
+
+  @override
+  String get adminHideDetail => 'Tutup detail';
+
+  @override
+  String get adminChangeStatus => 'Ubah status';
+
+  @override
+  String get adminUsersEmpty =>
+      'Tidak ada pengguna yang cocok. Ubah pencarian atau filter.';
+
+  @override
+  String get adminVehiclesEmpty =>
+      'Tidak ada kendaraan yang cocok. Ubah pencarian atau filter.';
+
+  @override
+  String get weeklyReportTitle => 'Laporan Emisi';
+
+  @override
+  String get weeklyReportAverageDay => 'Rata-rata per hari';
+
+  @override
+  String get weeklyReportActiveVehicles => 'Kendaraan dipakai';
+
+  @override
+  String get weeklyReportTrend => 'Tren emisi CO₂';
+
+  @override
+  String get weeklyReportByVehicle => 'Emisi per kendaraan';
+
+  @override
+  String get weeklyReportEmpty => 'Belum ada emisi pada periode ini.';
+
+  @override
+  String get weeklyReportShare => 'Porsi';
+
+  @override
+  String get notFoundTitle => 'Halaman tidak ditemukan';
+
+  @override
+  String get notFoundText =>
+      'Alamatnya mungkin salah ketik, atau halamannya sudah dipindahkan.';
+
+  @override
+  String get notFoundBack => 'Kembali';
+
+  @override
+  String get maintenanceTitle => 'Sedang\nMaintenance';
+
+  @override
+  String maintenanceAutoCheck(String time) {
+    return 'Halaman ini memeriksa server tiap 15 detik dan terbuka sendiri begitu selesai. Terakhir diperiksa $time.';
+  }
+
+  @override
+  String get maintenanceServerUnreachable =>
+      'Server belum bisa dihubungi. Waktu di atas berasal dari pemeriksaan terakhir yang berhasil.';
+
+  @override
+  String get landingTitle => 'Tahu emisi\nsetiap perjalanan';
+
+  @override
+  String get landingLead =>
+      'CEMTrack menghitung emisi kendaraan dari rute yang benar-benar Anda tempuh.';
+
+  @override
+  String get landingHeading => 'Yang bisa Anda lakukan';
+
+  @override
+  String get landingMeasureTitle => 'Ukur emisi saat berkendara';
+
+  @override
+  String get landingMeasureText =>
+      'Rute dan jarak dicatat lewat GPS, lalu dihitung menjadi CO₂, CH₄, dan N₂O.';
+
+  @override
+  String get landingReduceTitle => 'Kurangi dari perjalanan berikutnya';
+
+  @override
+  String get landingReduceText =>
+      'Lihat kendaraan dan rute mana yang paling boros, lengkap dengan tips berkendara.';
+
+  @override
+  String get landingHistoryTitle => 'Simpan riwayat dan laporan';
+
+  @override
+  String get landingHistoryText =>
+      'Semua perjalanan tersimpan per kendaraan dan bisa diunduh sebagai PDF.';
+
+  @override
+  String get landingStart => 'Mulai Sekarang';
+
+  @override
+  String get gpsReadFailed =>
+      'Lokasi tidak bisa dibaca. Izinkan akses lokasi, lalu tekan Lokasi Saya.';
+
+  @override
+  String get gpsWait => 'Mohon tunggu lokasi GPS dan peta siap.';
+
+  @override
+  String get gpsNoRoute => 'Belum ada rute untuk ditampilkan.';
+
+  @override
+  String get tripRecorded => 'Perjalanan tersimpan.';
+
+  @override
+  String get listLoadFailed => 'Data gagal dimuat.';
+
+  @override
+  String get navUsersShort => 'User';
 }

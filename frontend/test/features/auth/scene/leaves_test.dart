@@ -83,12 +83,13 @@ void main() {
     sprites: sprites,
   );
 
-  test('leaves are one atlas call beside the streaks', () {
+  test('leaves are one atlas call beside the streaks and the sunlit '
+      'pollen', () {
     for (final conditions in [_noon, _at(2, hour: 18), _at(0, hour: 23)]) {
       final painter = ParticleLayerPainter(frameFor(SceneQuality.rich));
       final frame = frameFor(SceneQuality.rich, conditions: conditions);
       final audit = auditFrame(ParticleLayerPainter(frame), _size);
-      expect(audit.drawAtlasCalls, lessThanOrEqualTo(2));
+      expect(audit.drawAtlasCalls, lessThanOrEqualTo(3));
       expect(audit.saveLayers, 0);
       expect(audit.blurredPaints, 0);
       final atlases = _atlases(ParticleLayerPainter(frame), _size);

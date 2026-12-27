@@ -1,20 +1,19 @@
-import 'dart:async';
-import 'dart:convert';
-
-import 'package:google_sign_in/google_sign_in.dart';
-import 'package:smart_emission_tracker/core/auth/google_auth_bootstrap.dart';
 import 'package:smart_emission_tracker/core/security/passkey_platform.dart';
-import 'package:smart_emission_tracker/features/auth/data/models/user_model.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
-import '../login/google_signin_button_stub.dart'
-    if (dart.library.js_interop) '../login/google_signin_button_web.dart';
+import '../mfa/reauthentication.dart';
 
-/// Dialog aktivasi passkey untuk semua peran.
-///
-/// Akun Google tidak pernah diminta password lokal karena memang tidak
-/// memilikinya. Sebagai gantinya, pengguna melakukan re-autentikasi Google.
-class PasskeyEnrollmentDialog {
+/// Mendaftarkan passkey perangkat ini, untuk semua peran.
+class PasskeyEnrollmentDialog extends StatefulWidget {
+  const PasskeyEnrollmentDialog._({
+    required this.parentContext,
+    required this.hasPassword,
+  });
+
+  /// Tempat pesan berhasil ditampilkan setelah dialog ditutup.
+  final BuildContext parentContext;
+  final bool hasPassword;
+
   static Future<void> show(BuildContext context) async {
     if (!PasskeyPlatform.isSupported) {
       CommonUtils.showSnackbar(
@@ -24,200 +23,95 @@ class PasskeyEnrollmentDialog {
       );
       return;
     }
-
-    final isGoogleAccount = await _isGoogleAccount();
+    final isGoogleAccount = await Reauthentication.isGoogleAccount();
     if (!context.mounted) return;
-    final passwordController = TextEditingController();
-    var isLoading = false;
-    String? webIdToken;
-    StateSetter? updateDialog;
-    final googleReauthSub = isGoogleAccount && kIsWeb
-        ? GoogleSignIn.instance.authenticationEvents.listen((event) {
-            if (event is GoogleSignInAuthenticationEventSignIn) {
-              webIdToken = event.user.authentication.idToken;
-              updateDialog?.call(() {});
-            }
-          })
-        : null;
-    try {
-      await showDialog<void>(
-        context: context,
-        builder: (dialogContext) => StatefulBuilder(
-          builder: (dialogContext, setDialogState) {
-            updateDialog = setDialogState;
-            final l10n = AppLocalizations.of(dialogContext)!;
-            final googleReady = webIdToken?.isNotEmpty == true;
-            return AlertDialog(
-              title: Text(l10n.mfaPasskeyEnableTitle),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isGoogleAccount
-                        ? l10n.mfaPasskeyGoogleIntro
-                        : l10n.mfaPasskeyIntro,
-                  ),
-                  const SizedBox(height: 16),
-                  if (isGoogleAccount) ...[
-                    Row(
-                      children: [
-                        const Icon(Icons.verified_user_outlined,
-                            color: kPrimaryColor),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(googleReady
-                              ? l10n.mfaGoogleConfirmed
-                              : l10n.mfaGoogleReauthNeeded),
-                        ),
-                      ],
-                    ),
-                    if (kIsWeb && !googleReady) ...[
-                      const SizedBox(height: 12),
-                      Text(l10n.mfaPickGoogleAccount),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        height: 44,
-                        child: Center(child: buildGoogleSignInWebButton()),
-                      ),
-                    ],
-                  ] else
-                    TextField(
-                      controller: passwordController,
-                      obscureText: true,
-                      enabled: !isLoading,
-                      decoration: InputDecoration(
-                        labelText: l10n.mfaCurrentPassword,
-                        border: const OutlineInputBorder(),
-                      ),
-                    ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed:
-                      isLoading ? null : () => Navigator.pop(dialogContext),
-                  child: Text(l10n.mfaCancel),
-                ),
-                FilledButton(
-                  onPressed: isLoading
-                      ? null
-                      : () async {
-                          if (!isGoogleAccount &&
-                              passwordController.text.isEmpty) {
-                            CommonUtils.showSnackbar(
-                              context: dialogContext,
-                              content: l10n.mfaEnterPassword,
-                              bgColor: colorDanger,
-                            );
-                            return;
-                          }
-                          setDialogState(() => isLoading = true);
-                          try {
-                            final api = sl<DioClient>();
-                            final reauthentication = isGoogleAccount
-                                ? await _googleReauthentication(
-                                    webIdToken: webIdToken,
-                                  )
-                                : <String, dynamic>{
-                                    'current_password': passwordController.text,
-                                  };
-                            final optionsResult = await api.post(
-                              endpoint: '/passkeys/registration/options',
-                              body: reauthentication,
-                            );
-                            if (optionsResult is! Map ||
-                                optionsResult['publicKey'] is! Map) {
-                              throw Exception(l10n.mfaPasskeyOptionsInvalid);
-                            }
-                            final credential = await PasskeyPlatform.create(
-                              Map<String, dynamic>.from(
-                                optionsResult['publicKey'] as Map,
-                              ),
-                            );
-                            await api.post(
-                              endpoint: '/passkeys',
-                              body: {
-                                'credential': credential,
-                                'name': 'Passkey perangkat ini',
-                              },
-                            );
-                            if (dialogContext.mounted) {
-                              Navigator.pop(dialogContext);
-                            }
-                            if (context.mounted) {
-                              CommonUtils.showSnackbar(
-                                context: context,
-                                content: l10n.mfaPasskeyRegistered,
-                                bgColor: colorSuccess,
-                              );
-                            }
-                          } catch (error) {
-                            if (dialogContext.mounted) {
-                              CommonUtils.showSnackbar(
-                                context: dialogContext,
-                                content: error
-                                    .toString()
-                                    .replaceFirst('Exception: ', ''),
-                                bgColor: colorDanger,
-                              );
-                            }
-                          } finally {
-                            if (dialogContext.mounted) {
-                              setDialogState(() => isLoading = false);
-                            }
-                          }
-                        },
-                  child: isLoading
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(l10n.mfaEnable),
-                ),
-              ],
-            );
-          },
-        ),
-      );
-    } finally {
-      await googleReauthSub?.cancel();
-      passwordController.dispose();
-    }
+    await showDialog<void>(
+      context: context,
+      builder: (_) => PasskeyEnrollmentDialog._(
+        parentContext: context,
+        hasPassword: !isGoogleAccount,
+      ),
+    );
   }
 
-  /// Teks untuk kode non-widget (di luar builder) - mengikuti bahasa aktif.
-  static AppLocalizations _l10n() =>
-      lookupAppLocalizations(sl<LocaleCubit>().state);
+  @override
+  State<PasskeyEnrollmentDialog> createState() =>
+      _PasskeyEnrollmentDialogState();
+}
 
-  static Future<bool> _isGoogleAccount() async {
+class _PasskeyEnrollmentDialogState extends State<PasskeyEnrollmentDialog> {
+  final _reauth = GlobalKey<ReauthenticationState>();
+  bool _isLoading = false;
+  String? _error;
+
+  Future<void> _enroll() async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
     try {
-      final saved = await CommonUtils.readFromSecureStorage(
-        key: CommonConstants.userData,
+      final api = sl<DioClient>();
+      final credentials = await _reauth.currentState!.credentials();
+      final options = await api.post(
+        endpoint: '/passkeys/registration/options',
+        body: credentials,
       );
-      if (saved.isEmpty) return false;
-      return UserModel.fromJson(jsonDecode(saved)).provider == 'google';
-    } catch (_) {
-      return false;
-    }
-  }
-
-  static Future<Map<String, dynamic>> _googleReauthentication({
-    String? webIdToken,
-  }) async {
-    if (kIsWeb) {
-      if (webIdToken == null || webIdToken.isEmpty) {
-        throw StateError(_l10n().mfaGoogleConfirmFirst);
+      if (options is! Map || options['publicKey'] is! Map) {
+        throw Exception(l10n.mfaPasskeyOptionsInvalid);
       }
-      return {'oauth_id_token': webIdToken};
+      final credential = await PasskeyPlatform.create(
+        Map<String, dynamic>.from(options['publicKey'] as Map),
+      );
+      await api.post(
+        endpoint: '/passkeys',
+        body: {'credential': credential, 'name': 'Passkey perangkat ini'},
+      );
+      if (mounted) Navigator.pop(context);
+      if (widget.parentContext.mounted) {
+        CommonUtils.showSnackbar(
+          context: widget.parentContext,
+          content: l10n.mfaPasskeyRegistered,
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _error = authErrorMessage(error);
+      });
     }
-    await GoogleAuthBootstrap.ensureInitialized();
-    final account = await GoogleSignIn.instance.authenticate();
-    final idToken = account.authentication.idToken;
-    if (idToken == null || idToken.isEmpty) {
-      throw StateError(_l10n().mfaGoogleNoToken);
-    }
-    return {'oauth_id_token': idToken};
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AppDialog(
+      title: l10n.mfaPasskeyEnableTitle,
+      actions: [
+        OutlinedButton(
+          onPressed: _isLoading ? null : () => Navigator.pop(context),
+          child: Text(l10n.mfaCancel),
+        ),
+        AppSubmitButton(
+          label: l10n.mfaEnable,
+          isLoading: _isLoading,
+          onPressed: _enroll,
+        ),
+      ],
+      child: SecurityDialogBody(
+        text: widget.hasPassword
+            ? l10n.mfaPasskeyIntro
+            : l10n.mfaPasskeyGoogleIntro,
+        error: _error,
+        children: [
+          Reauthentication(
+            key: _reauth,
+            hasPassword: widget.hasPassword,
+            enabled: !_isLoading,
+          ),
+        ],
+      ),
+    );
   }
 }

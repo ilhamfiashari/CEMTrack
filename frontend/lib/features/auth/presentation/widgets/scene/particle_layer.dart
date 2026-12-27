@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -70,7 +71,7 @@ class ParticleLayerPainter extends SceneLayerPainter {
     required double seed,
   }) {
     final swell = ((gust - .22) / .78).clamp(0.0, 1.0);
-    final strength = (.24 + windSpeed / 120).clamp(.24, .46);
+    final strength = (.10 + windSpeed / 160).clamp(.10, .34);
     return strength * (.15 + .85 * swell) * (.65 + .35 * seed);
   }
 
@@ -81,8 +82,147 @@ class ParticleLayerPainter extends SceneLayerPainter {
     if (quality == SceneQuality.still) return;
     final sprites = frame.sprites;
     if (sprites == null) return;
+    _sunlight(canvas, size, sprites.glow);
     _streaks(canvas, size, sprites.streak);
     _leaves(canvas, size, sprites.leafAtlas);
+  }
+
+  /// How much direct sun reaches the scene: none at night or under a grey
+  /// sky, warm and long at dawn and dusk.
+  @visibleForTesting
+  static double sunlight(AtmosphereConditions conditions) {
+    if (conditions.night ||
+        conditions.wet ||
+        conditions.kind == SkyWeather.overcast ||
+        conditions.kind == SkyWeather.fog ||
+        conditions.kind == SkyWeather.snow) {
+      return 0;
+    }
+    return (1 - conditions.cloudCover * .55).clamp(0.0, 1.0);
+  }
+
+  static const _shafts = 6;
+  static const _motes = 30;
+
+  /// Light shafts from the photographed sun, its breathing bloom, and motes
+  /// of pollen that catch it. One vertex mesh and one atlas, both additive.
+  void _sunlight(Canvas canvas, Size size, ui.Image glow) {
+    final sun = frame.descriptor.sun;
+    final level = sunlight(conditions);
+    if (!photographic || sun == null || level <= 0) return;
+    final rect = frame.imageRect(size);
+    final scale = rect.width / frame.descriptor.referenceSize.width;
+    final origin = rect.topLeft + sun * scale;
+    final warm = tinted(const Color(0xFFFFE9BC));
+    final t = clock.t;
+    if (!lite) {
+      final (from, to) = frame.descriptor.shafts;
+      // Bright along the middle, clear at both sides and at both ends, so a
+      // shaft reads as lit air and never as a line.
+      const across = [0.0, .55, 1.0, .55, 0.0];
+      const along = [(.05, 0.0), (.24, 1.0), (.58, .5), (1.0, 0.0)];
+      const quads = _shafts * 4 * 3;
+      final positions = Float32List(quads * 12);
+      final colors = Int32List(quads * 6);
+      var p = 0;
+      var c = 0;
+      void vertex(Offset at, double alpha) {
+        positions[p++] = at.dx;
+        positions[p++] = at.dy;
+        colors[c++] = warm.withValues(alpha: alpha).toARGB32();
+      }
+
+      for (var i = 0; i < _shafts; i++) {
+        final s = SceneNoise.seeds[260 + i];
+        // Leaves open and close each gap slowly; the fan itself holds still.
+        final open = .5 + .5 * math.sin(t * (.16 + s[0] * .14) + s[1] * _tau);
+        final angle =
+            from +
+            (to - from) * (i + .2 + s[2] * .6) / _shafts +
+            math.sin(t * .05 + i) * .012;
+        final spread = .055 + s[3] * .06;
+        final reach = (620 + s[4] * 420) * scale;
+        final alpha = level * (.03 + .11 * open);
+        void corner(int ray, int ring) {
+          final a = angle + spread * (ray / 2 - 1);
+          final (distance, fade) = along[ring];
+          vertex(
+            origin + Offset(math.cos(a), math.sin(a)) * reach * distance,
+            alpha * across[ray] * fade,
+          );
+        }
+
+        for (var ray = 0; ray < 4; ray++) {
+          for (var ring = 0; ring < 3; ring++) {
+            corner(ray, ring);
+            corner(ray + 1, ring);
+            corner(ray + 1, ring + 1);
+            corner(ray, ring);
+            corner(ray + 1, ring + 1);
+            corner(ray, ring + 1);
+          }
+        }
+      }
+      final mesh = ui.Vertices.raw(
+        ui.VertexMode.triangles,
+        positions,
+        colors: colors,
+      );
+      canvas.drawVertices(
+        mesh,
+        BlendMode.dst,
+        Paint()..blendMode = BlendMode.plus,
+      );
+      mesh.dispose();
+    }
+    final transforms = <RSTransform>[];
+    final rects = <Rect>[];
+    final tints = <Color>[];
+    final cell = glow.width.toDouble();
+    void spot(Offset at, double radius, double alpha) {
+      transforms.add(
+        RSTransform.fromComponents(
+          rotation: 0,
+          scale: radius * 2 / cell,
+          anchorX: cell / 2,
+          anchorY: cell / 2,
+          translateX: at.dx,
+          translateY: at.dy,
+        ),
+      );
+      rects.add(Rect.fromLTWH(0, 0, cell, glow.height.toDouble()));
+      tints.add(warm.withValues(alpha: alpha.clamp(0.0, 1.0)));
+    }
+
+    spot(
+      origin,
+      (150 + math.sin(t * .42) * 14) * scale,
+      level * (.30 + math.sin(t * .9) * .05 + math.sin(t * 2.3) * .03),
+    );
+    for (var i = 0; i < particleCount(_motes); i++) {
+      final s = SceneNoise.seeds[280 + i];
+      final x =
+          (s[0] * size.width + clock.wind * (.10 + s[2] * .14)) % size.width;
+      final y =
+          size.height * (.30 + s[1] * .62) +
+          math.sin(t * (.22 + s[3] * .2) + s[4] * _tau) * 22;
+      final twinkle = math.pow(
+        .5 + .5 * math.sin(t * (.5 + s[5]) + s[6] * _tau),
+        3,
+      );
+      spot(Offset(x, y), 1.8 + s[7] * 3.2, level * twinkle * .75);
+    }
+    canvas.drawAtlas(
+      glow,
+      transforms,
+      rects,
+      tints,
+      BlendMode.modulate,
+      null,
+      Paint()
+        ..blendMode = BlendMode.plus
+        ..filterQuality = FilterQuality.low,
+    );
   }
 
   /// Passing veils of air: one baked tapered stroke per streak, all in one
@@ -117,12 +257,9 @@ class ParticleLayerPainter extends SceneLayerPainter {
         ),
       );
       rects.add(cell);
-      // A darker veil every third streak keeps gusts readable against
-      // pale sky and over the white clouds.
+      // Pale only: a dark streak over the sky reads as a scratch.
       final color = conditions.night
           ? const Color(0xFFD4E6EF)
-          : i % 3 == 0
-          ? const Color(0xFF5F8084)
           : const Color(0xFFF3FAFC);
       colors.add(
         color.withValues(

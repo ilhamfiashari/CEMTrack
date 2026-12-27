@@ -89,7 +89,7 @@ class ThemeCubit extends Cubit<ThemeMode> with WidgetsBindingObserver {
     }
   }
 
-  /// Dipakai oleh palet warna custom per-layar (mis. DashboardColors) yang
+  /// Dipakai oleh palet warna custom per-layar (mis. AppPalette) yang
   /// tidak punya akses ke Theme.of(context) atau sengaja dibuat sebagai
   /// static const/getter. Aman dipanggil kapan saja setelah main() karena
   /// instance ini didaftarkan sebagai singleton sebelum runApp().

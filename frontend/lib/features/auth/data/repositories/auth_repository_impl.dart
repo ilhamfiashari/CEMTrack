@@ -201,18 +201,20 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Either<Failure, String>> changePassword({
     required String email,
+    required String resetToken,
     required String password,
     required String confirmPassword,
   }) async {
     try {
       await remoteDataSource.changePassword(
         email: email,
+        resetToken: resetToken,
         password: password,
         confirmPassword: confirmPassword,
       );
       return const Right('Success');
     } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      return Left(ServerFailure(e.toString().replaceFirst('Exception: ', '')));
     }
   }
 
@@ -264,8 +266,16 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Either<Failure, String>> submitOtp(
       {required String email, required String otp}) async {
     try {
-      await remoteDataSource.submitOtp(email: email, otp: otp);
-      return const Right('Success');
+      final response = await remoteDataSource.submitOtp(email: email, otp: otp);
+      // Bukti bahwa perangkat inilah yang memasukkan kodenya. Server
+      // memintanya kembali saat password baru disimpan.
+      final token = response is Map ? response['reset_token'] : null;
+      if (token is! String || token.isEmpty) {
+        return Left(
+          ServerFailure('Verifikasi belum lengkap. Minta kode baru lalu coba lagi.'),
+        );
+      }
+      return Right(token);
     } catch (e) {
       return Left(ServerFailure(e.toString().replaceFirst('Exception: ', '')));
     }

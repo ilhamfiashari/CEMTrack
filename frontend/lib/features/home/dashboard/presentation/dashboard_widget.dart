@@ -195,7 +195,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     if (!_isLocationAcquired || !_isMapReady) {
       CommonUtils.showSnackbar(
         context: context,
-        content: 'Mohon tunggu lokasi GPS dan peta siap.',
+        content: AppLocalizations.of(context)!.gpsWait,
         bgColor: Colors.orange,
       );
       return;
@@ -352,8 +352,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       if (kIsWeb && mounted) {
         CommonUtils.showSnackbar(
           context: context,
-          content: 'Gagal mengambil lokasi GPS: $e',
-          bgColor: Colors.red,
+          content: AppLocalizations.of(context)!.gpsReadFailed,
+          bgColor: colorDanger,
         );
       }
     }
@@ -368,9 +368,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       if (mounted) {
         CommonUtils.showSnackbar(
           context: context,
-          content:
-              'Izin lokasi ditolak. Aktifkan izin lokasi untuk situs ini di pengaturan browser Anda, lalu muat ulang halaman.',
-          bgColor: Colors.red,
+          content: AppLocalizations.of(context)!.gpsReadFailed,
+          bgColor: colorDanger,
         );
       }
       return;
@@ -658,8 +657,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       if (mounted) {
         CommonUtils.showSnackbar(
           context: context,
-          content: 'Gagal mengambil lokasi saat ini.',
-          bgColor: Colors.red,
+          content: AppLocalizations.of(context)!.gpsReadFailed,
+          bgColor: colorDanger,
         );
       }
     }
@@ -672,7 +671,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     if (_routePoints.length < 2) {
       CommonUtils.showSnackbar(
         context: context,
-        content: 'Belum ada rute untuk ditampilkan.',
+        content: AppLocalizations.of(context)!.gpsNoRoute,
         bgColor: Colors.orange,
       );
       return;
@@ -778,11 +777,13 @@ class _DashboardWidgetState extends State<DashboardWidget> {
 
             CommonUtils.showSnackbar(
               context: context,
-              content: 'Data berhasil direkam',
+              content: AppLocalizations.of(context)!.tripRecorded,
             );
           } else if (state.errorMessage != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.errorMessage!)),
+            CommonUtils.showSnackbar(
+              context: context,
+              content: state.errorMessage!,
+              bgColor: colorDanger,
             );
             _currentStatus = 'idle';
             setState(() {});
@@ -859,8 +860,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
               ),
               Expanded(
                 child: Padding(
-                  // Disamakan dengan margin kiri-kanan header di atas (28).
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Container(
                     // Sebelumnya cuma ClipRRect tanpa border eksplisit, jadi
                     // sudut membulat map nyaris tidak terlihat batasnya.
@@ -942,141 +942,44 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                           if (!_isLocationAcquired)
                             Positioned.fill(
                               child: IgnorePointer(
-                                child: Builder(builder: (context) {
-                                  final isDark = ThemeCubit.isDarkActive;
-                                  final textColor = isDark
-                                      ? Colors.white
-                                      : const Color(0xFF1E232C);
-                                  return Container(
-                                    color: isDark
-                                        ? const Color(0xFF14162A)
-                                        : Colors.grey.shade100,
-                                    child: Center(
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const SizedBox(
-                                            width: 28,
-                                            height: 28,
-                                            child: CircularProgressIndicator(
-                                                strokeWidth: 2.5),
-                                          ),
-                                          const SizedBox(height: 12),
-                                          Text(
-                                            'Menunggu lokasi GPS...',
-                                            style: TextStyle(
-                                                fontSize: 14, color: textColor),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            'Pastikan izin lokasi sudah diaktifkan',
-                                            style: styleTextGrey(fontSize: 13),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }),
+                                child: ColoredBox(
+                                  color: AppPalette.of(context).surface,
+                                  child: AppMessage(
+                                    text:
+                                        '${AppLocalizations.of(context)!.measurementSearchingGps}. '
+                                        '${AppLocalizations.of(context)!.measurementWaitGpsMessage}',
+                                  ),
+                                ),
                               ),
                             ),
                           if (_isLocationAcquired)
                             Positioned(
-                              top: 16,
-                              left: 16,
-                              child: Material(
-                                color: colorWhite,
-                                elevation: 3,
-                                borderRadius: BorderRadius.circular(10),
-                                clipBehavior: Clip.antiAlias,
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    SizedBox(
-                                      width: 42,
-                                      height: 42,
-                                      child: IconButton(
-                                        tooltip: 'Perbesar peta',
-                                        onPressed: () =>
-                                            _changeMapZoom(zoomIn: true),
-                                        icon: const Icon(Icons.add),
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      width: 30,
-                                      child: Divider(height: 1),
-                                    ),
-                                    SizedBox(
-                                      width: 42,
-                                      height: 42,
-                                      child: IconButton(
-                                        tooltip: 'Perkecil peta',
-                                        onPressed: () =>
-                                            _changeMapZoom(zoomIn: false),
-                                        icon: const Icon(Icons.remove),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                              top: 12,
+                              left: 12,
+                              child: AppMapZoom(
+                                onIn: () => _changeMapZoom(zoomIn: true),
+                                onOut: () => _changeMapZoom(zoomIn: false),
                               ),
                             ),
-                          // flutter_map dirender sebagai widget Flutter
-                          // biasa (bukan platform-view/iframe), jadi tombol
-                          // overlay di sini bisa disentuh di SEMUA platform
-                          // termasuk web - tidak perlu lagi dipisah ke row
-                          // di bawah peta khusus untuk web seperti dulu.
-                          Align(
-                            alignment: Alignment.topRight,
-                            child: GestureDetector(
+                          Positioned(
+                            top: 12,
+                            right: 12,
+                            child: AppMapButton(
+                              label: AppLocalizations.of(
+                                context,
+                              )!.overviewMyLocation,
                               onTap: _goToCurrentLocation,
-                              child: Container(
-                                padding: const EdgeInsetsGeometry.all(8),
-                                margin: const EdgeInsets.all(16),
-                                decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: colorWhite,
-                                    boxShadow: [
-                                      BoxShadow(
-                                          color: Colors.black12,
-                                          blurRadius: 4,
-                                          spreadRadius: 2)
-                                    ]),
-                                child: const Icon(
-                                  Icons.location_on_outlined,
-                                  color: kSecondaryColor,
-                                ),
-                              ),
                             ),
                           ),
+                          // Kiri bawah: atribusi peta ada di kanan bawah.
                           Positioned(
-                            right: 16,
-                            bottom: 16,
-                            child: GestureDetector(
+                            left: 12,
+                            bottom: 12,
+                            child: AppMapButton(
+                              label: AppLocalizations.of(
+                                context,
+                              )!.overviewViewRoute,
                               onTap: _showRoute,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: colorWhite,
-                                  borderRadius: BorderRadius.circular(30),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                        color: Colors.black12,
-                                        blurRadius: 4,
-                                        spreadRadius: 2)
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(Icons.alt_route,
-                                        size: 18, color: kPrimaryColor),
-                                    const SizedBox(width: 6),
-                                    Text('Lihat Rute',
-                                        style: styleTextPrimary(
-                                            weight: FontWeight.w600)),
-                                  ],
-                                ),
-                              ),
                             ),
                           ),
                         ],

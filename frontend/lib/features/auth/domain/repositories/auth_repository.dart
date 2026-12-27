@@ -32,6 +32,7 @@ abstract class AuthRepository {
     required String email,
   });
 
+  /// Mengembalikan token reset sekali pakai untuk [changePassword].
   Future<Either<Failure, String>> submitOtp({
     required String email,
     required String otp,
@@ -39,6 +40,7 @@ abstract class AuthRepository {
 
   Future<Either<Failure, String>> changePassword({
     required String email,
+    required String resetToken,
     required String password,
     required String confirmPassword,
   });

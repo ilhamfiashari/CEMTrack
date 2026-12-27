@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_emission_tracker/core/atmosphere/atmosphere_conditions.dart';
 import 'package:smart_emission_tracker/core/atmosphere/atmosphere_controller.dart';
 import 'package:smart_emission_tracker/core/theme.dart';
 
+import 'scene/scene_art.dart';
 import 'scene/scene_descriptor.dart';
+import 'scene/scene_models.dart';
 import 'scene/scene_sprites.dart';
 import 'scene_device_hints_stub.dart'
     if (dart.library.js_interop) 'scene_device_hints_web.dart'
@@ -21,6 +24,8 @@ class AuthSkyBackdrop extends StatefulWidget {
     this.conditions,
     this.photographic = false,
     this.scene = AuthLandscapeScene.roadside,
+    this.cover,
+    this.onReady,
   });
 
   final Alignment alignment;
@@ -28,6 +33,27 @@ class AuthSkyBackdrop extends StatefulWidget {
   final AtmosphereConditions? conditions;
   final bool photographic;
   final AuthLandscapeScene scene;
+
+  /// The card in front of the scene; boats, ducks and gulls keep clear of it.
+  final Rect? cover;
+
+  /// Called once, when the scene is fit to be shown.
+  final VoidCallback? onReady;
+
+  /// Loads the photograph of [scene] for this hour, ahead of the page with it.
+  static void fetch(BuildContext context, AuthLandscapeScene scene) {
+    if (device.preferStaticScene) return;
+    final night = AtmosphereScope.of(context).conditions.night;
+    precacheImage(
+      AssetImage(
+        night
+            ? AuthLandscapeGeometry.nightFor(scene)
+            : AuthLandscapeGeometry.dayFor(scene),
+      ),
+      context,
+      onError: (_, _) {},
+    );
+  }
 
   @override
   State<AuthSkyBackdrop> createState() => _AuthSkyBackdropState();
@@ -50,13 +76,20 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
   ImageInfo? _duckInfo;
   bool? _duckCompact;
   SceneSprites? _sprites;
+  SceneArt? _art;
   bool _requestedSprites = false;
+  bool _reportedReady = false;
+
+  void _reportReady() {
+    if (_reportedReady) return;
+    _reportedReady = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onReady?.call();
+    });
+  }
 
   bool _isStaticMode(BuildContext context) {
-    if (device.preferStaticScene) return true;
-    if (MediaQuery.disableAnimationsOf(context)) return true;
-    final shortestSide = MediaQuery.sizeOf(context).shortestSide;
-    return shortestSide > 0 && shortestSide < 600;
+    return device.preferStaticScene || MediaQuery.disableAnimationsOf(context);
   }
 
   int _staticCacheWidth(BuildContext context) {
@@ -76,6 +109,10 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
         // Layers paint without sprites; the scene never fails the page.
       },
     );
+    if (!widget.photographic) return;
+    SceneArt.shared().then((art) {
+      if (mounted) setState(() => _art = art);
+    });
   }
 
   void _resolveDucks(bool compact) {
@@ -358,6 +395,31 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
         : 'assets/images/login_eco_city.webp';
   }
 
+  /// Stands in while the full photograph downloads: the small copy the web
+  /// splash already fetched, over the colours of the scene. Never blank.
+  Widget _placeholder(bool night) => DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: night
+            ? const [Color(0xFF0A1A38), Color(0xFF1D3358), Color(0xFF0A1B33)]
+            : const [Color(0xFF5FB0EE), Color(0xFFD4EBFA), Color(0xFF4D93B4)],
+      ),
+    ),
+    child:
+        kIsWeb &&
+            widget.scene == AuthLandscapeScene.roadside &&
+            MediaQuery.sizeOf(context).aspectRatio > .75
+        ? Image.network(
+            night ? 'splash/night.webp' : 'splash/day.webp',
+            fit: BoxFit.cover,
+            alignment: widget.alignment,
+            errorBuilder: (_, _, _) => const SizedBox.expand(),
+          )
+        : const SizedBox.expand(),
+  );
+
   Widget _photographicScene(
     AtmosphereConditions conditions, {
     required bool staticMode,
@@ -387,7 +449,7 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
           : 0,
     )!;
     if (staticMode) {
-      // Crisp, zero-lag photographic presentation for mobile and constrained
+      // Crisp photograph for reduced motion, data saver and the smallest
       // devices: no sprite baking, no cloud/duck texture decode, no canopy
       // blur cutout, no ticker, and exact physical-width decode for sharp UI.
       final glazeTop = switch (conditions.phase) {
@@ -414,6 +476,11 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
                     cacheWidth: _staticCacheWidth(context),
                     filterQuality: FilterQuality.medium,
                     gaplessPlayback: true,
+                    frameBuilder: (context, child, frame, _) {
+                      if (frame == null) return _placeholder(conditions.night);
+                      _reportReady();
+                      return child;
+                    },
                     color: target,
                     colorBlendMode: BlendMode.modulate,
                   ),
@@ -452,7 +519,7 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
     }
     final compact = MediaQuery.sizeOf(context).shortestSide < 600;
     _resolveCloud(compact);
-    _resolveDucks(compact);
+    if (!SceneModels.supported) _resolveDucks(compact);
     _resolvePhoto(asset);
     // The tint is each image's own colour filter (plate, canopy), never a
     // ColorFiltered over the animated stack: that would be an offscreen
@@ -473,6 +540,8 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
                     fit: BoxFit.cover,
                     alignment: widget.alignment,
                     gaplessPlayback: true,
+                    frameBuilder: (context, child, frame, _) =>
+                        frame == null ? _placeholder(conditions.night) : child,
                     color: color ?? target,
                     colorBlendMode: BlendMode.modulate,
                     key: ValueKey(
@@ -490,7 +559,10 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
                   duckImage: _duckInfo?.image,
                   landscapeAlignment: widget.alignment,
                   sprites: _sprites,
+                  art: _art,
                   plateTint: color ?? target,
+                  cover: widget.cover,
+                  onReady: _reportReady,
                 ),
               ],
             ),
@@ -532,17 +604,23 @@ class AuthSceneTheme extends StatelessWidget {
           builder: (context) {
             final shortest = MediaQuery.sizeOf(context).shortestSide;
             final lightweightShadow =
-                device.preferStaticScene || (shortest > 0 && shortest < 600);
+                device.preferLightweightScene ||
+                (shortest > 0 && shortest < 600);
             return DefaultTextStyle.merge(
               style: TextStyle(
                 shadows: lightweightShadow
                     ? [
                         Shadow(
                           color: dark
-                              ? const Color(0x88040B16)
-                              : const Color(0xA6FFFFFF),
+                              ? const Color(0xB3040B16)
+                              : const Color(0xE6FFFFFF),
+                          blurRadius: 7,
+                        ),
+                        Shadow(
+                          color: dark
+                              ? const Color(0x99040B16)
+                              : const Color(0xD9FFFFFF),
                           blurRadius: 3,
-                          offset: const Offset(0, 1),
                         ),
                       ]
                     : [
@@ -573,8 +651,8 @@ class AuthSceneTheme extends StatelessWidget {
 }
 
 /// No gradient veil anywhere. Light scenes get nothing over the photo; dark
-/// scenes (dark theme or the night photo) get an even, barely-there dim so
-/// light copy holds up against bright clouds. Copy legibility mostly comes from
+/// scenes (dark theme or the night photo) get an even dim, stronger when the
+/// dark theme meets a daytime photo, so light copy holds up against clouds. Copy legibility mostly comes from
 /// [AuthSceneTheme]'s text shadow.
 class AuthLandscapeScrim extends StatelessWidget {
   const AuthLandscapeScrim({super.key, this.controller});
@@ -593,7 +671,10 @@ class AuthLandscapeScrim extends StatelessWidget {
         }
         return IgnorePointer(
           child: ColoredBox(
-            color: const Color(0xFF081426).withValues(alpha: .16),
+            // Pale copy of the dark theme over a sunlit sky needs more.
+            color: const Color(
+              0xFF081426,
+            ).withValues(alpha: source.conditions.night ? .16 : .42),
             child: const SizedBox.expand(),
           ),
         );

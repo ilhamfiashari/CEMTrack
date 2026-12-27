@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_emission_tracker/core/widgets/app_navigation.dart';
 import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/core/settings/notification_prefs_cubit.dart';
 import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
@@ -122,8 +123,8 @@ void main() {
     expect(find.text('Login Attempt'), findsOneWidget);
     expect(find.text('Pengaturan Cepat'), findsOneWidget);
     expect(find.text('Aktivitas Keamanan Terbaru'), findsOneWidget);
-    expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(BottomNavigationBar), findsNothing);
+    expect(find.byType(AppSidebar), findsOneWidget);
+    expect(find.byType(AppBottomBar), findsNothing);
     expectNoOverflow(tester);
   });
 
@@ -151,7 +152,7 @@ void main() {
     expect(find.text('Keamanan & Akses'), findsWidgets);
     // Tab ini (seperti Pengaturan) sengaja tidak ada di bottom nav mobile -
     // hanya bisa dicapai lewat Profil > Lainnya.
-    expect(find.byType(BottomNavigationBar), findsNothing);
+    expect(find.byType(AppBottomBar), findsNothing);
     expectNoOverflow(tester);
   });
 

@@ -4,22 +4,40 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene_frame_budget.dart';
 
 void main() {
-  test('phone viewport starts immediately in static still mode with zero paints', () {
-    final budget = SceneFrameBudget(conservative: false, preferStatic: false)
-      ..setViewport(const Size(390, 844));
-    expect(budget.quality, SceneQuality.still);
-    expect(budget.isStill, isTrue);
-    expect(budget.interval, Duration.zero);
-    var paints = 0;
-    for (var tick = 1; tick <= 60; tick++) {
-      if (budget.take(Duration(milliseconds: tick * 16)) != null) {
-        paints++;
+  test('a phone moves at 30 fps without the full desktop detail', () {
+    for (final (mobile, size) in const [
+      (false, Size(390, 844)),
+      (true, Size(390, 844)),
+      (true, Size(820, 1180)),
+    ]) {
+      final budget = SceneFrameBudget(
+        conservative: false,
+        preferStatic: false,
+        mobile: mobile,
+      )..setViewport(size);
+      expect(budget.quality, SceneQuality.balanced);
+      var paints = 0;
+      for (var tick = 1; tick <= 60; tick++) {
+        if (budget.take(Duration(microseconds: tick * 16667)) != null) paints++;
       }
+      expect(paints, inInclusiveRange(29, 31));
     }
-    expect(paints, 0);
   });
 
-  test('low-end or native mobile device hint stays static even on wide screens', () {
+  test('a phone that cannot keep up ends on a still picture', () {
+    final budget = SceneFrameBudget(
+      conservative: true,
+      preferStatic: false,
+      mobile: true,
+    )..setViewport(const Size(390, 844));
+    expect(budget.quality, SceneQuality.lite);
+    for (var tick = 1; tick <= 60; tick++) {
+      budget.take(Duration(milliseconds: tick * 120));
+    }
+    expect(budget.isStill, isTrue);
+  });
+
+  test('reduced motion, data saver or a tiny device paints no frame at all', () {
     final budget = SceneFrameBudget(conservative: false, preferStatic: true)
       ..setViewport(const Size(1280, 800));
     expect(budget.quality, SceneQuality.still);
@@ -27,7 +45,7 @@ void main() {
     expect(budget.take(const Duration(seconds: 5)), isNull);
   });
 
-  test('desktop decoration caps at 30 fps even on high-refresh displays', () {
+  test('desktop decoration caps at 60 fps even on high-refresh displays', () {
     final budget = SceneFrameBudget(conservative: false, preferStatic: false)
       ..setViewport(const Size(1440, 900));
     var paints = 0;
@@ -37,18 +55,18 @@ void main() {
         paints++;
       }
     }
-    expect(paints, inInclusiveRange(29, 31));
+    expect(paints, inInclusiveRange(59, 61));
   });
 
-  test('constrained desktop browser starts at low detail while compact stays still', () {
+  test('a constrained device starts at low detail, whatever its size', () {
     final desktop = SceneFrameBudget(conservative: true, preferStatic: false)
       ..setViewport(const Size(1440, 900));
     expect(desktop.quality, SceneQuality.lite);
-    expect(desktop.interval.inMicroseconds, closeTo(1000000 / 12, 1));
+    expect(desktop.interval.inMicroseconds, closeTo(1000000 / 30, 1));
 
     final phone = SceneFrameBudget(conservative: true, preferStatic: false)
       ..setViewport(const Size(390, 844));
-    expect(phone.quality, SceneQuality.still);
+    expect(phone.quality, SceneQuality.lite);
   });
 
   test('sustained GPU cost lowers detail swiftly through to a still scene', () {
