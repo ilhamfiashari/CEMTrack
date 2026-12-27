@@ -52,10 +52,39 @@ void main() {
     clock.advance(.25, conditions);
     clock.advance(.5, conditions);
 
-    final firstWind = (26 + 25 * SceneWind.gustAt(12.25)) * .25;
-    final secondWind = firstWind + (26 + 25 * SceneWind.gustAt(12.75)) * .5;
+    // Rain comes with wind of its own (see SceneWind.force).
+    final rush = 1 + (SceneWind.force(conditions) - .3) * 2.4;
+    final firstWind = (26 + 25 * SceneWind.gustAt(12.25)) * rush * .25;
+    final secondWind =
+        firstWind + (26 + 25 * SceneWind.gustAt(12.75)) * rush * .5;
     expect(snapshots.map((snapshot) => snapshot.$1), [12.25, 12.75]);
     expect(snapshots[0].$2, closeTo(firstWind, 1e-9));
     expect(snapshots[1].$2, closeTo(secondWind, 1e-9));
+  });
+
+  test('a storm hurries the branches and quickens over a few seconds', () {
+    AtmosphereConditions under(int code) => AtmosphereConditions(
+      now: now,
+      weather: AtmosphereWeather(code: code, observedAt: now),
+    );
+    expect(SceneWind.force(under(95)), greaterThanOrEqualTo(.9));
+    expect(
+      SceneWind.force(under(63)),
+      inInclusiveRange(.3, SceneWind.force(under(95))),
+    );
+    expect(SceneWind.force(under(0)), lessThan(.2));
+
+    clock.advance(.1, under(0));
+    final calm = clock.force;
+    clock.advance(.1, under(95));
+    expect(clock.force, greaterThan(calm));
+    expect(clock.force, lessThan(.5));
+    for (var i = 0; i < 200; i++) {
+      clock.advance(.1, under(95));
+    }
+    expect(clock.force, closeTo(SceneWind.force(under(95)), .01));
+    final (sway, t) = (clock.sway, clock.t);
+    clock.advance(1, under(95));
+    expect(clock.sway - sway, greaterThan((clock.t - t) * 1.8));
   });
 }

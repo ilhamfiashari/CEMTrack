@@ -227,7 +227,7 @@ void main() {
   });
 
   test('tree-edge leaves follow the swaying canopy mesh at rich', () {
-    clock.t = 31.7;
+    clock.sway = 31.7;
     clock.gust = .9;
     final frame = frameFor(SceneQuality.rich);
     final painter = ParticleLayerPainter(frame);
@@ -242,8 +242,9 @@ void main() {
         AuthLandscapeScene.roadside,
         u,
         v,
-        clock.t,
+        clock.sway,
         clock.gust,
+        clock.force,
       );
       final expected =
           frame.worldPoint(_size, Offset(u, v)) +
@@ -262,7 +263,8 @@ void main() {
       var low = double.infinity, high = -double.infinity;
       for (var t = 0.0; t < 30; t += .05) {
         clock
-          ..t = t
+          ..sway = t
+          ..force = 0
           ..gust = gust;
         final angle = _angle(painter.leafTransforms(_size)[leaf]);
         low = math.min(low, angle);

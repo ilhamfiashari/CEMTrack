@@ -302,7 +302,10 @@ class ParticleLayerPainter extends SceneLayerPainter {
     particleCount(
       conditions.kind == SkyWeather.snow
           ? 3
-          // Wet leaves are heavy: only a few come down.
+          // A storm tears leaves off; in steady rain they are heavy and only
+          // a few come down.
+          : conditions.storm
+          ? 34
           : conditions.wet
           ? 9
           : conditions.kind == SkyWeather.fog
@@ -323,7 +326,9 @@ class ParticleLayerPainter extends SceneLayerPainter {
 
   /// Rocking amplitude of a tree-edge leaf: up to ±.35 rad in a full gust,
   /// about half of that in the calm between gusts (gust .22).
-  static double treeLeafRock(double gust) => .35 * (.3 + .7 * gust);
+  /// A gale doubles it.
+  static double treeLeafRock(double gust, [double force = 0]) =>
+      .35 * (.3 + .7 * gust) * (1 + force);
 
   /// One transform per leaf of the leaf atlas call, in draw order: the
   /// [treeLeafCount] tree-edge leaves in anchor order, then the falling
@@ -344,7 +349,8 @@ class ParticleLayerPainter extends SceneLayerPainter {
       // Where the canopy mesh sways, the leaves ride on it; at lite the mesh
       // is off and the rocking leaves are the foliage's only motion.
       final follow = animate && frame.tier.canopyColumns > 0;
-      final lean = -SceneWind.direction * .18 * clock.gust;
+      final lean =
+          -SceneWind.direction * (.18 + clock.force * .55) * clock.gust;
       for (var i = 0; i < trees; i++) {
         final s = SceneNoise.seeds[300 + i];
         final u = descriptor.treeLeafAnchors[i].dx / reference.width;
@@ -354,13 +360,14 @@ class ParticleLayerPainter extends SceneLayerPainter {
                 scene,
                 u,
                 v,
-                clock.t,
+                clock.sway,
                 clock.gust,
+                clock.force,
               )
             : Offset.zero;
         final rock =
-            math.sin(clock.t * (1.7 + s[0] * 1.3) + s[1] * _tau) *
-            treeLeafRock(clock.gust);
+            math.sin(clock.sway * (1.7 + s[0] * 1.3) + s[1] * _tau) *
+            treeLeafRock(clock.gust, clock.force);
         final stem = SceneSprites.leafStem(i % 3);
         transforms.add(
           RSTransform.fromComponents(
@@ -413,8 +420,8 @@ class ParticleLayerPainter extends SceneLayerPainter {
           // Rocks side to side while slowly spinning.
           rotation:
               s[6] * _tau +
-              math.sin(clock.t * .65 + s[3] * 4) * .9 +
-              clock.t * .22,
+              math.sin(clock.sway * .65 + s[3] * 4) * .9 +
+              clock.sway * .22,
           scale: radius / SceneSprites.leafUnit,
           anchorX: 32,
           anchorY: 32,
@@ -422,7 +429,7 @@ class ParticleLayerPainter extends SceneLayerPainter {
           translateY: y,
         ),
       );
-      final flip = math.cos(clock.t * (1.1 + s[3]) + s[4] * _tau);
+      final flip = math.cos(clock.sway * (1.1 + s[3]) + s[4] * _tau);
       flips?.add(flip.abs() < .09 ? .09 * (flip < 0 ? -1 : 1) : flip);
     }
     return transforms;
