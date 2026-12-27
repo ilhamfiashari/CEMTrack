@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reset Password - ChemTack</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <title>Reset Password - CEMTrack</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #4f46e5;
-            --primary-hover: #4338ca;
+            --primary: #148a2e;
+            --primary-hover: #0f6f25;
             --bg: #f9fafb;
             --text: #111827;
             --text-muted: #6b7280;
@@ -64,7 +64,7 @@
         input:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+            box-shadow: 0 0 0 3px rgba(20, 138, 46, 0.16);
         }
         button {
             width: 100%;
@@ -99,8 +99,9 @@
 </head>
 <body>
     <div class="card">
+        @include('partials.brand')
         <h1>Reset Password</h1>
-        <p>Silakan masukkan password baru Anda untuk akun ChemTack.</p>
+        <p>Silakan masukkan password baru Anda untuk akun CEMTrack.</p>
 
         @if ($errors->any())
             <div class="alert alert-error">
