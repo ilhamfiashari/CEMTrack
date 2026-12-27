@@ -52,4 +52,27 @@ class TripDetailPropertyTest extends TestCase
             $this->assertEquals($route ?? [], $response->json('route_points'), $context);
         }
     }
+
+    /**
+     * 10,65 km/jam harus menjadi 10,7 dari jarak dan durasi mana pun.
+     * Pasangan pertama meleset kalau dihitung jarak * 60 / menit, yang
+     * kedua kalau dihitung jarak / (menit / 60).
+     */
+    public function test_a_speed_that_falls_on_a_half_is_rounded_up(): void
+    {
+        $user = User::factory()->create();
+        $vehicle = Vehicle::factory()->for($user)->create();
+        $this->actingAs($user, 'sanctum');
+
+        foreach ([[0.71, '00:04:00'], [2.13, '00:12:00']] as [$distance, $duration]) {
+            $trip = ChemTracking::factory()->for($user)->for($vehicle)->create([
+                'duration' => $duration,
+                'distance' => $distance,
+            ]);
+
+            $this->getJson("/api/chem-track/{$trip->id}")
+                ->assertOk()
+                ->assertJsonPath('avg_speed_kmh', 10.7);
+        }
+    }
 }

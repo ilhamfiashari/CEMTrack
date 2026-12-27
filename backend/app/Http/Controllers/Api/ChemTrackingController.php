@@ -189,14 +189,13 @@ class ChemTrackingController extends Controller
     private function buildTripDetailPayload(ChemTracking $tracking): array
     {
         $durationMinutes = $this->parseDurationToMinutes($tracking->duration);
-        $durationHours = $durationMinutes > 0 ? $durationMinutes / 60 : 0;
 
         // Rata-rata kecepatan trip dihitung ulang dari distance/duration di
         // sini - bukan reuse kolom avg_speed, yang sengaja cuma rata-rata
         // 15 detik terakhir sebelum tracking dihentikan (mirip speedometer,
         // lihat _sendUpdateToBloc() di dashboard_widget.dart), jadi tidak
         // representatif sebagai rata-rata SELURUH perjalanan.
-        $avgSpeedKmh = $durationHours > 0 ? ($tracking->distance / $durationHours) : 0;
+        $avgSpeedKmh = $this->averageSpeedKmh($tracking->distance, $durationMinutes);
 
         return [
             'id' => $tracking->id,
@@ -216,7 +215,7 @@ class ChemTrackingController extends Controller
             'end_lng' => $tracking->end_lng !== null ? (float) $tracking->end_lng : null,
             'distance_km' => round($tracking->distance ?? 0, 2),
             'duration_minutes' => $durationMinutes,
-            'avg_speed_kmh' => round($avgSpeedKmh, 1),
+            'avg_speed_kmh' => $avgSpeedKmh,
             'max_speed_kmh' => round($tracking->max_speed ?? 0, 1),
             // Kosong (bukan null) untuk trip lama sebelum kolom ini ada,
             // supaya frontend tinggal cek .isEmpty tanpa null-check terpisah.
@@ -283,8 +282,7 @@ class ChemTrackingController extends Controller
 
         $items = collect($paginated->items())->map(function ($trip) {
             $durationMinutes = $this->parseDurationToMinutes($trip->duration);
-            $durationHours = $durationMinutes > 0 ? $durationMinutes / 60 : 0;
-            $avgSpeedKmh = $durationHours > 0 ? ($trip->distance / $durationHours) : 0;
+            $avgSpeedKmh = $this->averageSpeedKmh($trip->distance, $durationMinutes);
             $co2 = $trip->co2 ?? 0;
             $ch4 = $trip->ch4 ?? 0;
             $n2o = $trip->n2o ?? 0;
@@ -297,7 +295,7 @@ class ChemTrackingController extends Controller
                 'end_time' => $trip->end_time?->toIso8601String(),
                 'distance_km' => round($trip->distance ?? 0, 2),
                 'duration_minutes' => $durationMinutes,
-                'avg_speed_kmh' => round($avgSpeedKmh, 1),
+                'avg_speed_kmh' => $avgSpeedKmh,
                 'total_emission_gram' => round($co2 * 0.1 + $ch4 * 27.2 + $n2o * 273, 2),
                 'co2_gram' => round($co2, 2),
                 'ch4_gram' => round($ch4, 2),
@@ -381,9 +379,7 @@ class ChemTrackingController extends Controller
             $durationMinutesTotal = $items->sum(
                 fn ($t) => $this->parseDurationToMinutes($t->duration)
             );
-            $avgSpeed = $durationMinutesTotal > 0
-                ? $distance / ($durationMinutesTotal / 60)
-                : 0;
+            $avgSpeed = $this->averageSpeedKmh($distance, $durationMinutesTotal);
 
             $rows[] = [
                 'vehicle_id' => $vehicle?->id ?? $groupVehicleId,
@@ -392,7 +388,7 @@ class ChemTrackingController extends Controller
                 'plate_number' => $vehicle?->plate_number,
                 'trips' => $items->count(),
                 'distance_km' => round($distance, 1),
-                'avg_speed_kmh' => round($avgSpeed, 1),
+                'avg_speed_kmh' => $avgSpeed,
                 'co2_gram' => round($co2, 2),
                 'ch4_gram' => round($ch4, 2),
                 'n2o_gram' => round($n2o, 2),
@@ -416,9 +412,7 @@ class ChemTrackingController extends Controller
             fn ($t) => $this->parseDurationToMinutes($t->duration)
         );
         $totalDistance = $trackings->sum('distance') ?? 0;
-        $overallAvgSpeed = $totalDurationMinutes > 0
-            ? $totalDistance / ($totalDurationMinutes / 60)
-            : 0;
+        $overallAvgSpeed = $this->averageSpeedKmh($totalDistance, $totalDurationMinutes);
 
         return response()->json([
             'success' => true,
@@ -427,7 +421,7 @@ class ChemTrackingController extends Controller
                 'total_trips' => $trackings->count(),
                 'total_distance_km' => round($totalDistance, 1),
                 'total_duration_minutes' => (int) $totalDurationMinutes,
-                'avg_speed_kmh' => round($overallAvgSpeed, 1),
+                'avg_speed_kmh' => $overallAvgSpeed,
                 'total_emission_gram' => round($totalEmission, 2),
             ],
         ]);
@@ -1281,6 +1275,20 @@ class ChemTrackingController extends Controller
             return 2;
         }
         return 1;
+    }
+
+    /**
+     * Kecepatan rata-rata, satu desimal. Galat pecahan dibersihkan dulu:
+     * nilai yang tepat di tengah (10,65) bisa terhitung 10,6499... dan PHP
+     * 8.4 ke atas membulatkannya ke bawah.
+     */
+    private function averageSpeedKmh($distanceKm, $minutes): float
+    {
+        if ($minutes <= 0) {
+            return 0.0;
+        }
+
+        return round(round($distanceKm * 60 / $minutes, 8), 1);
     }
 
     /**
