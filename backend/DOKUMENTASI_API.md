@@ -363,6 +363,18 @@ Mengambil data riwayat berdasarkan parameter filter.
 }
 ```
 
+### GET `/api/daily-recap`
+Selain total minggu ini, `weekly_stats.daily` memuat tujuh hari (Senin sampai Minggu). Hari yang belum datang dan hari tanpa perjalanan bernilai 0; emisi dalam gram, jarak dalam km.
+```json
+{
+  "weekly_stats": {
+    "daily": [
+      { "date": "2026-12-21", "trips": 2, "distance": 13.3, "avg_speed": 28.0, "emission": 2148.6, "co2": 2140.0, "ch4": 6.2, "n2o": 2.4 }
+    ]
+  }
+}
+```
+
 ### GET `/api/admin/dashboard`
 **Query Parameters:**
 - `period` (pilihan: `weekly`, `monthly`, `yearly` - default: `weekly`)
@@ -379,6 +391,13 @@ Mengambil data riwayat berdasarkan parameter filter.
     "avg_distance_km": 14.5,
     "total_trips": 180,
     "avg_eco_score_pct": 82.5
+  },
+  "summary_series": {
+    "total_trips": [31, 44, 38, 52, 47, 66, 58],
+    "total_distance_km": [214.2, 330.1, 280.4, 402.8, 351.0, 520.6, 468.2],
+    "avg_co2_kg": [1.9, 2.1, null, 1.7, 1.95, 1.8, 1.72],
+    "total_user": [1, 0, 2, 0, 1, 1, 1],
+    "total_vehicle": [0, 1, 0, 0, 1, 0, 1]
   },
   "total_emissions_kg": {
     "co2": { "total": 150.34, "diesel": 80.20, "bensin": 70.14 },
@@ -417,6 +436,8 @@ Mengambil data riwayat berdasarkan parameter filter.
   ]
 }
 ```
+
+`summary_series` adalah jalannya angka ringkasan: satu nilai per hari, atau per bulan untuk `yearly`. `avg_co2_kg` bernilai `null` pada hari tanpa perjalanan.
 
 ---
 
