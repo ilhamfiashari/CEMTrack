@@ -37,6 +37,7 @@ import 'core/security/google_redirect.dart';
 import 'core/maintenance/maintenance_controller.dart';
 import 'features/maintenance/presentation/maintenance_screen.dart';
 import 'features/not_found/not_found_screen.dart';
+import 'features/auth/presentation/widgets/auth_stage.dart';
 import 'features/weekly_report/presentation/weekly_report_screen.dart';
 import 'imports.dart';
 
@@ -260,54 +261,107 @@ final routes = GoRouter(
           return _themed(() => const MaintenanceScreen());
         },
       ),
-      GoRoute(
-        path: Routes.landing,
-        builder: (context, state) {
-          return _themed(() => const LandingScreen());
-        },
-      ),
-      GoRoute(
-        path: Routes.login,
-        builder: (context, state) {
-          return BlocProvider(
-            create: (context) => sl<AuthBloc>(),
-            child: _themed(() => const LoginScreen()),
-          );
-        },
-      ),
-      GoRoute(
-        path: Routes.forgotPassword,
-        builder: (context, state) {
-          return BlocProvider(
-            create: (context) => sl<AuthBloc>(),
-            child: _themed(() => const ForgotPasswordScreen()),
-          );
-        },
-      ),
-      GoRoute(
-        path: Routes.inputOtp,
-        builder: (context, state) {
-          final args = state.extra as InputOtpRouteArgs;
+      // Halaman sebelum masuk berbagi satu panggung: pemandangan, kepala
+      // halaman dan kartunya tetap di tempat, hanya isi kartu yang berganti.
+      ShellRoute(
+        pageBuilder: (context, state, child) => CustomTransitionPage<void>(
+          key: state.pageKey,
+          transitionDuration: const Duration(milliseconds: 420),
+          transitionsBuilder: (context, animation, _, child) => FadeTransition(
+            opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+            child: child,
+          ),
+          child: _themed(() => AuthStage(child: child)),
+        ),
+        routes: [
+          GoRoute(
+            path: Routes.landing,
+            pageBuilder: (context, state) {
+              return authStagePage(
+                key: state.pageKey,
+                child: _themed(() => const LandingScreen()),
+              );
+            },
+          ),
+          GoRoute(
+            path: Routes.login,
+            pageBuilder: (context, state) {
+              return authStagePage(
+                key: state.pageKey,
+                child: BlocProvider(
+                  create: (context) => sl<AuthBloc>(),
+                  child: _themed(() => const LoginScreen()),
+                ),
+              );
+            },
+          ),
+          GoRoute(
+            path: Routes.forgotPassword,
+            pageBuilder: (context, state) {
+              return authStagePage(
+                key: state.pageKey,
+                child: BlocProvider(
+                  create: (context) => sl<AuthBloc>(),
+                  child: _themed(() => const ForgotPasswordScreen()),
+                ),
+              );
+            },
+          ),
+          GoRoute(
+            path: Routes.inputOtp,
+            // Dibuka langsung lewat URL atau setelah refresh, datanya tidak
+            // ada: kembali ke awal alur, bukan layar galat.
+            redirect: (context, state) => state.extra is InputOtpRouteArgs
+                ? null
+                : Routes.forgotPassword,
+            pageBuilder: (context, state) {
+              final args = state.extra as InputOtpRouteArgs;
 
-          return BlocProvider(
-            create: (context) => sl<AuthBloc>(),
-            child: _themed(() => InputOtpScreen(
-                  email: args.email,
-                  otpRequest: args.otpRequest,
-                )),
-          );
-        },
-      ),
-      GoRoute(
-        path: Routes.changePassword,
-        builder: (context, state) {
-          final email = state.extra as String;
+              return authStagePage(
+                key: state.pageKey,
+                child: BlocProvider(
+                  create: (context) => sl<AuthBloc>(),
+                  child: _themed(() => InputOtpScreen(
+                        email: args.email,
+                        otpRequest: args.otpRequest,
+                      )),
+                ),
+              );
+            },
+          ),
+          GoRoute(
+            path: Routes.changePassword,
+            redirect: (context, state) => state.extra is ChangePasswordRouteArgs
+                ? null
+                : Routes.forgotPassword,
+            pageBuilder: (context, state) {
+              final args = state.extra as ChangePasswordRouteArgs;
 
-          return BlocProvider(
-            create: (context) => sl<AuthBloc>(),
-            child: _themed(() => ChangePasswordScreen(email: email)),
-          );
-        },
+              return authStagePage(
+                key: state.pageKey,
+                child: BlocProvider(
+                  create: (context) => sl<AuthBloc>(),
+                  child: _themed(() => ChangePasswordScreen(
+                        email: args.email,
+                        resetToken: args.resetToken,
+                      )),
+                ),
+              );
+            },
+          ),
+          GoRoute(
+            path: Routes.register,
+            pageBuilder: (context, state) {
+              return authStagePage(
+                key: state.pageKey,
+                child: BlocProvider(
+                  create: (context) => sl<AuthBloc>(),
+                  child: _themed(() => const RegisterScreen()),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       GoRoute(
         path: Routes.updatePassword,
@@ -315,15 +369,6 @@ final routes = GoRouter(
           return BlocProvider(
             create: (context) => sl<AuthBloc>(),
             child: _themed(() => const UpdatePasswordScreen()),
-          );
-        },
-      ),
-      GoRoute(
-        path: Routes.register,
-        builder: (context, state) {
-          return BlocProvider(
-            create: (context) => sl<AuthBloc>(),
-            child: _themed(() => const RegisterScreen()),
           );
         },
       ),

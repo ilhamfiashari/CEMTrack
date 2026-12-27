@@ -42,7 +42,8 @@ class WidgetOutlinedButton extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: GoogleFonts.inter(
+          style: TextStyle(
+            fontFamily: kAppFontFamily,
             fontWeight: FontWeight.w700,
             color: textColor,
           ),

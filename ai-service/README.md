@@ -74,7 +74,7 @@ python3 scripts/export_tflite_weights.py
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Hasil verifikasi terakhir (30 Okt 2026): **19 test lulus** di empat berkas (fuzz test butuh `pip install -r requirements-dev.txt`, dilewati bila `hypothesis` tidak terpasang):
+Hasil verifikasi terakhir (27 Des 2026): **30 test lulus** di empat berkas (fuzz test butuh `pip install -r requirements-dev.txt`, dilewati bila `hypothesis` tidak terpasang):
 
 - `tests/test_inference.py` — bentuk output LSTM/N-BEATS (tiga nilai hingga), recursive forecast sesuai bentuk respons mobile, denormalisasi scaler independen per gas, dan `sigmoid` stabil pada nilai ekstrem.
 - `tests/test_api_contract.py` — kontrak HTTP: `/health` tidak membuka dokumentasi/state, model tidak dikenal ditolak, tepat 24 timestep x 23 fitur, dan kedua jendela bahan bakar dijalankan dengan model dan scaler yang sama.

@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene/scene_pacer.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene/scene_sprites.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene/scene_wind.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/scene_device_hints_stub.dart'
@@ -23,7 +23,7 @@ class MaintenanceScene extends StatefulWidget {
 
 class _MaintenanceSceneState extends State<MaintenanceScene>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  late final Ticker _ticker = createTicker(_onTick);
+  late final ScenePacer _pacer = ScenePacer(this, _onTick);
   final _frameBudget = SceneFrameBudget();
   final _motion = _MaintenanceClock();
   bool _foreground = true;
@@ -62,10 +62,13 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
     );
   }
 
-  void _onTick(Duration elapsed) {
+  bool _onTick(Duration elapsed) {
+    final previous = _frameBudget.quality;
     final dt = _frameBudget.take(elapsed, allowDegrade: _focused);
-    if (_frameBudget.isStill) _syncTicker();
-    if (dt != null) _motion.advance(dt);
+    if (_frameBudget.quality != previous) _syncTicker();
+    if (dt == null) return false;
+    _motion.advance(dt);
+    return true;
   }
 
   @override
@@ -97,11 +100,15 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
         !MediaQuery.disableAnimationsOf(context) &&
         (ModalRoute.isCurrentOf(context) ?? true) &&
         TickerMode.valuesOf(context).enabled;
-    if (enabled && !_ticker.isActive) {
+    final interval = _frameBudget.pace;
+    if (_pacer.isActive && (!enabled || _pacer.interval != interval)) {
+      _pacer.stop();
+    }
+    if (enabled && !_pacer.isActive) {
       _frameBudget.reset();
-      _ticker.start();
-    } else if (!enabled && _ticker.isActive) {
-      _ticker.stop();
+      _pacer
+        ..interval = interval
+        ..start();
     }
   }
 
@@ -119,7 +126,7 @@ class _MaintenanceSceneState extends State<MaintenanceScene>
     WidgetsBinding.instance.removeObserver(this);
     _stream?.removeListener(_listener);
     _technician?.dispose();
-    _ticker.dispose();
+    _pacer.dispose();
     _motion.dispose();
     super.dispose();
   }

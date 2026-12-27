@@ -44,6 +44,8 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
                 emit(state.copyWith(
                   isLoadingFilter: false,
                   errorMessage: l.message,
+                  // The old trends belong to the previous filter.
+                  trends: null,
                 ));
               },
               (r) {
@@ -109,7 +111,7 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
             result.fold(
               (l) {
                 emit(state.copyWith(
-                  isLoadingFilter: false,
+                  isLoading: false,
                   errorMessage: l.message,
                 ));
               },

@@ -27,6 +27,7 @@ class EnforceMaintenance
         'POST api/mfa/email/resend',
         'POST api/mfa/email/verify',
         'POST api/mfa/totp/verify',
+        'POST api/mfa/recovery/verify',
         'POST api/passkeys/login/options',
         'POST api/passkeys/login/verify',
         'POST api/forgot-password',

@@ -2,7 +2,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:smart_emission_tracker/core/widgets/app_header_bar.dart';
 import 'package:smart_emission_tracker/core/widgets/mini_stat_card.dart';
-import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
 import 'package:smart_emission_tracker/features/eco_tips/presentation/widgets/eco_tip_carousel.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc/dashboard_state.dart';
 import 'package:smart_emission_tracker/imports.dart';
@@ -53,12 +52,12 @@ class DesktopMeasurementDashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final tracking = state.trackingEntity;
-    final isDark = ThemeCubit.isDarkActive;
+    final p = AppPalette.of(context);
 
     return ColoredBox(
-      color: DashboardColors.background,
+      color: p.ground,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
+        padding: AppPanel.pagePadding(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -91,17 +90,7 @@ class DesktopMeasurementDashboard extends StatelessWidget {
               onShowRoute: onShowRoute,
               onPrimaryAction: onPrimaryAction,
               onMapReady: onMapReady,
-            ),
-            const SizedBox(height: 14),
-            _TrackingInfoRow(
-              l10n: l10n,
-              startLocation: tracking.startLocationName,
-              endLocation: tracking.endLocationName,
-              startTime: tracking.startTime,
-              endTime: tracking.endTime,
-              isTracking: _isTracking,
-              vehicleName: state.selectedVehicle?.vehicleName,
-              plateNumber: state.selectedVehicle?.plateNumber,
+              details: _details(l10n),
             ),
             const SizedBox(height: 18),
             Row(
@@ -109,34 +98,91 @@ class DesktopMeasurementDashboard extends StatelessWidget {
               children: [
                 Expanded(
                   flex: 2,
-                  child: _EmissionToday(
-                    l10n: l10n,
-                    co2: tracking.co2 ?? 0,
-                    ch4: tracking.nmvoc ?? 0,
-                    n2o: tracking.n2o ?? 0,
-                    isTracking: _isTracking,
+                  child: AppPanel(
+                    title: l10n.measurementCurrentEmissionTitle,
+                    subtitle: _isTracking
+                        ? l10n.measurementEmissionSubtitleTracking
+                        : l10n.measurementEmissionSubtitleIdle,
+                    child: AppFigures(
+                      large: true,
+                      items: [
+                        (
+                          label: 'CO₂',
+                          value: formatMass(tracking.co2 ?? 0),
+                          color: p.co2,
+                        ),
+                        (
+                          label: 'CH₄',
+                          value: formatMass(tracking.nmvoc ?? 0),
+                          color: p.ch4,
+                        ),
+                        (
+                          label: 'N₂O',
+                          value: formatMass(tracking.n2o ?? 0),
+                          color: p.n2o,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(width: 18),
                 Expanded(
-                  child: _EcoTip(l10n: l10n),
+                  child: AppPanel(
+                    title: l10n.measurementEcoTipsTitle,
+                    child: const EcoTipCarousel(),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 18),
-            _ActionBar(
-              l10n: l10n,
-              isTracking: _isTracking,
-              isSaving: _isSaving,
-              canStart: isMapReady && isLocationAcquired,
-              onShowRoute: onShowRoute,
-              onPrimaryAction: onPrimaryAction,
-            ),
-            if (isDark) const SizedBox(height: 2),
           ],
         ),
       ),
     );
+  }
+
+  List<AppFigure> _details(AppLocalizations l10n) {
+    final tracking = state.trackingEntity;
+    final vehicle = state.selectedVehicle;
+    String time(DateTime? value) =>
+        value == null ? '--:--' : DateFormat('d MMM y, HH:mm').format(value);
+    return [
+      (
+        label: l10n.overviewStartLocation,
+        value: tracking.startLocationName ?? l10n.overviewNotStarted,
+        color: null,
+      ),
+      (
+        label: l10n.overviewEndLocation,
+        value:
+            tracking.endLocationName ??
+            (_isTracking ? l10n.measurementTracking : l10n.overviewNotFinished),
+        color: null,
+      ),
+      (
+        label: l10n.measurementStartTime,
+        value: time(tracking.startTime),
+        color: null,
+      ),
+      (
+        label: l10n.measurementEndTime,
+        value: time(tracking.endTime),
+        color: null,
+      ),
+      (
+        label: l10n.overviewGpsStatus,
+        value: _isTracking
+            ? l10n.measurementGpsConnectedRecording
+            : l10n.overviewReadyToUse,
+        color: null,
+      ),
+      (
+        label: l10n.measurementConnectedVehicle,
+        value: vehicle == null
+            ? l10n.measurementSelectAtStart
+            : [vehicle.vehicleName, vehicle.plateNumber].nonNulls.join('\n'),
+        color: null,
+      ),
+    ];
   }
 }
 
@@ -161,35 +207,33 @@ class _MeasurementMetrics extends StatelessWidget {
         ? (emission / 1000).toStringAsFixed(2)
         : emission.toStringAsFixed(2);
     final emissionUnit = emission >= 1000 ? 'kg' : 'g';
-    return MiniStatCardGrid(cards: [
-      MiniStatCard(
-          icon: Icons.alt_route_rounded,
-          iconColor: const Color(0xFF4F46E5),
+    return MiniStatCardGrid(
+      cards: [
+        MiniStatCard(
           label: l10n.adminMetricDistanceLabel,
           value: distance.toStringAsFixed(2),
           unit: 'km',
-          subtitle: l10n.measurementDistanceUpdatedFromGps),
-      MiniStatCard(
-          icon: Icons.timer_outlined,
-          iconColor: const Color(0xFF0EA5E9),
+          subtitle: l10n.measurementDistanceUpdatedFromGps,
+        ),
+        MiniStatCard(
           label: l10n.measurementDurationLabel,
           value: duration,
-          subtitle: l10n.measurementSinceStarted),
-      MiniStatCard(
-          icon: Icons.speed_rounded,
-          iconColor: const Color(0xFF2563EB),
+          subtitle: l10n.measurementSinceStarted,
+        ),
+        MiniStatCard(
           label: l10n.measurementAvgSpeedLabel,
           value: speed.toStringAsFixed(1),
           unit: l10n.overviewSpeedUnit,
-          subtitle: l10n.measurementGpsSampleSubtitle),
-      MiniStatCard(
-          icon: Icons.eco_rounded,
-          iconColor: colorSuccess,
+          subtitle: l10n.measurementGpsSampleSubtitle,
+        ),
+        MiniStatCard(
           label: l10n.measurementTotalEmissionEstimate,
           value: emissionValue,
           unit: emissionUnit,
-          subtitle: l10n.measurementEmissionFromVehicle),
-    ]);
+          subtitle: l10n.measurementEmissionFromVehicle,
+        ),
+      ],
+    );
   }
 }
 
@@ -205,71 +249,90 @@ class _MapCard extends StatelessWidget {
   final VoidCallback onShowRoute;
   final VoidCallback onPrimaryAction;
   final VoidCallback onMapReady;
+  final List<AppFigure> details;
 
-  const _MapCard(
-      {required this.l10n,
-      required this.mapController,
-      required this.markers,
-      required this.polylines,
-      required this.isLocationAcquired,
-      required this.isTracking,
-      required this.isSaving,
-      required this.onLocate,
-      required this.onShowRoute,
-      required this.onPrimaryAction,
-      required this.onMapReady});
+  const _MapCard({
+    required this.l10n,
+    required this.mapController,
+    required this.markers,
+    required this.polylines,
+    required this.isLocationAcquired,
+    required this.isTracking,
+    required this.isSaving,
+    required this.onLocate,
+    required this.onShowRoute,
+    required this.onPrimaryAction,
+    required this.onMapReady,
+    required this.details,
+  });
+
+  void _zoom(double delta) {
+    final camera = mapController.camera;
+    mapController.move(camera.center, camera.zoom + delta);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
     return Container(
-      decoration: _cardDecoration(),
+      decoration: AppPanel.decoration(p),
       clipBehavior: Clip.antiAlias,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-            child: Row(
-              children: [
-                const _IconCircle(
-                    icon: Icons.location_on_rounded, color: Color(0xFF4F46E5)),
-                const SizedBox(width: 10),
-                Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                      Text(l10n.measurementMapTitle,
-                          style: _sectionTitleStyle()),
-                      Text(l10n.measurementMapSubtitle, style: _mutedStyle(14))
-                    ])),
-                OutlinedButton.icon(
-                    onPressed: null,
-                    icon: const Icon(Icons.calendar_today_outlined, size: 15),
-                    label: Text(DateFormat('d MMM y').format(DateTime.now()))),
-              ],
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            child: AppPanelHeader(
+              title: l10n.measurementMapTitle,
+              subtitle: l10n.measurementMapSubtitle,
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  OutlinedButton(
+                    onPressed: onShowRoute,
+                    child: Text(l10n.overviewViewRoute),
+                  ),
+                  const SizedBox(width: 8),
+                  // Tetap aktif saat GPS belum siap: penanganannya memberi
+                  // tahu apa yang ditunggu.
+                  FilledButton(
+                    onPressed: isSaving ? null : onPrimaryAction,
+                    style: isTracking ? appDangerButtonStyle(p) : null,
+                    child: Text(
+                      isSaving
+                          ? l10n.measurementSavingEllipsis
+                          : isTracking
+                          ? l10n.measurementEndTrip
+                          : l10n.overviewStartMeasurement,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           SizedBox(
-            height: 330,
+            height: 380,
             child: Stack(
               children: [
                 FlutterMap(
                   mapController: mapController,
                   options: MapOptions(
-                      initialCenter: const LatLng(-2.5489, 118.0149),
-                      initialZoom: 4,
-                      // Sama seperti versi mobile - matikan gestur sentuh/
-                      // scroll supaya peta tidak ikut bergeser tak sengaja;
-                      // zoom tetap lewat tombol +/- di bawah.
-                      interactionOptions: const InteractionOptions(
-                        flags: InteractiveFlag.none,
-                      ),
-                      onMapReady: onMapReady),
+                    initialCenter: const LatLng(-2.5489, 118.0149),
+                    initialZoom: 4,
+                    // Gestur dimatikan supaya peta tidak bergeser tak
+                    // sengaja; zoom lewat tombol.
+                    interactionOptions: const InteractionOptions(
+                      flags: InteractiveFlag.none,
+                    ),
+                    onMapReady: onMapReady,
+                  ),
                   children: [
                     TileLayer(
-                        urlTemplate:
-                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                        userAgentPackageName:
-                            'com.example.smart_emission_tracker'),
+                      urlTemplate:
+                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                      userAgentPackageName:
+                          'com.example.smart_emission_tracker',
+                    ),
                     PolylineLayer(polylines: polylines),
                     MarkerLayer(markers: markers),
                     ExpandableAttributionLayer(
@@ -282,403 +345,40 @@ class _MapCard extends StatelessWidget {
                 ),
                 if (!isLocationAcquired)
                   Positioned.fill(
-                      child: IgnorePointer(
-                          child: ColoredBox(
-                              color: Colors.white.withAlpha(165),
-                              child: Center(
-                                  child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                    const Icon(Icons.gps_off_rounded,
-                                        color: kPrimaryColor, size: 36),
-                                    const SizedBox(height: 8),
-                                    Text(l10n.measurementUseLocationHint,
-                                        style: _titleStyle(13))
-                                  ]))))),
+                    child: IgnorePointer(
+                      child: ColoredBox(
+                        color: p.surface.withAlpha(190),
+                        child: AppMessage(
+                          text: l10n.measurementUseLocationHint,
+                        ),
+                      ),
+                    ),
+                  ),
                 Positioned(
-                    left: 16,
-                    top: 16,
-                    child: _ZoomControls(mapController: mapController)),
+                  left: 12,
+                  top: 12,
+                  child: AppMapButton(
+                    label: l10n.overviewMyLocation,
+                    onTap: onLocate,
+                  ),
+                ),
                 Positioned(
-                    left: 16,
-                    bottom: 16,
-                    child: _MapButton(
-                        icon: Icons.gps_fixed_rounded,
-                        label: l10n.overviewMyLocation,
-                        onTap: onLocate)),
-                Positioned(
-                    right: 16,
-                    bottom: 16,
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      _MapButton(
-                          icon: Icons.alt_route_rounded,
-                          label: l10n.overviewViewRoute,
-                          onTap: onShowRoute),
-                      const SizedBox(width: 10),
-                      FilledButton.icon(
-                          onPressed: isSaving ? null : onPrimaryAction,
-                          style: FilledButton.styleFrom(
-                              backgroundColor:
-                                  isTracking ? colorDanger : kPrimaryColor,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 18, vertical: 14)),
-                          icon: Icon(isTracking
-                              ? Icons.stop_rounded
-                              : Icons.play_arrow_rounded),
-                          label: Text(isSaving
-                              ? l10n.measurementSavingEllipsis
-                              : isTracking
-                                  ? l10n.measurementEndTrip
-                                  : l10n.overviewStartMeasurement)),
-                    ])),
+                  right: 12,
+                  top: 12,
+                  child: AppMapZoom(
+                    onIn: () => _zoom(1),
+                    onOut: () => _zoom(-1),
+                  ),
+                ),
               ],
             ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+            child: AppFigures(items: details, minCellWidth: 150),
           ),
         ],
       ),
     );
   }
 }
-
-class _ZoomControls extends StatelessWidget {
-  final MapController mapController;
-  const _ZoomControls({required this.mapController});
-  @override
-  Widget build(BuildContext context) => Material(
-      color: Colors.white,
-      elevation: 2,
-      borderRadius: BorderRadius.circular(9),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        IconButton(
-            onPressed: () {
-              final c = mapController.camera;
-              mapController.move(c.center, c.zoom + 1);
-            },
-            icon: const Icon(Icons.add)),
-        const SizedBox(width: 26, child: Divider(height: 1)),
-        IconButton(
-            onPressed: () {
-              final c = mapController.camera;
-              mapController.move(c.center, c.zoom - 1);
-            },
-            icon: const Icon(Icons.remove))
-      ]));
-}
-
-class _MapButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  const _MapButton(
-      {required this.icon, required this.label, required this.onTap});
-  @override
-  Widget build(BuildContext context) => Material(
-      color: Colors.white,
-      elevation: 2,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(10),
-          child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(icon, color: kPrimaryColor, size: 17),
-                const SizedBox(width: 7),
-                Text(label,
-                    style: const TextStyle(
-                        color: kPrimaryColor,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700))
-              ]))));
-}
-
-class _TrackingInfoRow extends StatelessWidget {
-  final AppLocalizations l10n;
-  final String? startLocation;
-  final String? endLocation;
-  final DateTime? startTime;
-  final DateTime? endTime;
-  final bool isTracking;
-  final String? vehicleName;
-  final String? plateNumber;
-  const _TrackingInfoRow(
-      {required this.l10n,
-      required this.startLocation,
-      required this.endLocation,
-      required this.startTime,
-      required this.endTime,
-      required this.isTracking,
-      required this.vehicleName,
-      required this.plateNumber});
-  @override
-  Widget build(BuildContext context) {
-    final items = [
-      _Info(
-          icon: Icons.trip_origin_rounded,
-          color: colorSuccess,
-          label: l10n.overviewStartLocation,
-          value: startLocation ?? l10n.overviewNotStarted),
-      _Info(
-          icon: Icons.location_on_rounded,
-          color: colorDanger,
-          label: l10n.overviewEndLocation,
-          value: endLocation ??
-              (isTracking
-                  ? l10n.measurementTracking
-                  : l10n.overviewNotFinished)),
-      _Info(
-          icon: Icons.play_circle_outline_rounded,
-          color: kPrimaryColor,
-          label: l10n.measurementStartTime,
-          value: startTime == null
-              ? '--:--'
-              : DateFormat('d MMM y\nHH:mm').format(startTime!)),
-      _Info(
-          icon: Icons.stop_circle_outlined,
-          color: const Color(0xFF64748B),
-          label: l10n.measurementEndTime,
-          value: endTime == null
-              ? '--:--'
-              : DateFormat('d MMM y\nHH:mm').format(endTime!)),
-      _Info(
-          icon: Icons.sensors_rounded,
-          color: isTracking ? colorSuccess : const Color(0xFF64748B),
-          label: l10n.overviewGpsStatus,
-          value: isTracking
-              ? l10n.measurementGpsConnectedRecording
-              : l10n.overviewReadyToUse),
-      _Info(
-          icon: Icons.directions_car_filled_rounded,
-          color: kPrimaryColor,
-          label: l10n.measurementConnectedVehicle,
-          value: vehicleName == null
-              ? l10n.measurementSelectAtStart
-              : '$vehicleName\n${plateNumber ?? ''}'),
-    ];
-    return Container(
-        decoration: _cardDecoration(),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(children: [
-          for (var i = 0; i < items.length; i++) ...[
-            Expanded(child: items[i]),
-            if (i < items.length - 1)
-              Container(width: 1, height: 54, color: _borderColor())
-          ]
-        ]));
-  }
-}
-
-class _Info extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String label;
-  final String value;
-  const _Info(
-      {required this.icon,
-      required this.color,
-      required this.label,
-      required this.value});
-  @override
-  Widget build(BuildContext context) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 13),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _IconCircle(icon: icon, color: color),
-        const SizedBox(width: 8),
-        Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label,
-              style: TextStyle(
-                  color: color, fontSize: 12, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 3),
-          Text(value,
-              style: TextStyle(
-                  color: _textColor(),
-                  fontSize: 13,
-                  height: 1.25,
-                  fontWeight: FontWeight.w700))
-        ]))
-      ]));
-}
-
-class _EmissionToday extends StatelessWidget {
-  final AppLocalizations l10n;
-  final double co2;
-  final double ch4;
-  final double n2o;
-  final bool isTracking;
-  const _EmissionToday(
-      {required this.l10n,
-      required this.co2,
-      required this.ch4,
-      required this.n2o,
-      required this.isTracking});
-  @override
-  Widget build(BuildContext context) => _Panel(
-      title: l10n.measurementCurrentEmissionTitle,
-      subtitle: isTracking
-          ? l10n.measurementEmissionSubtitleTracking
-          : l10n.measurementEmissionSubtitleIdle,
-      icon: Icons.eco_rounded,
-      child: Row(children: [
-        Expanded(child: _Gas('CO₂', co2, colorSuccess)),
-        const SizedBox(width: 12),
-        Expanded(child: _Gas('CH₄', ch4, const Color(0xFF6D28D9))),
-        const SizedBox(width: 12),
-        Expanded(child: _Gas('N₂O', n2o, const Color(0xFF2563EB)))
-      ]));
-}
-
-class _Gas extends StatelessWidget {
-  final String label;
-  final double value;
-  final Color color;
-  const _Gas(this.label, this.value, this.color);
-  @override
-  Widget build(BuildContext context) => Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-          color: color.withAlpha(10),
-          border: Border.all(color: color.withAlpha(24)),
-          borderRadius: BorderRadius.circular(12)),
-      child: Row(children: [
-        Icon(Icons.bubble_chart_rounded, color: color, size: 28),
-        const SizedBox(width: 10),
-        Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label,
-              style: TextStyle(
-                  color: color, fontSize: 14, fontWeight: FontWeight.w800)),
-          Text(_formatMass(value), style: _gasValueStyle())
-        ]))
-      ]));
-}
-
-class _EcoTip extends StatelessWidget {
-  final AppLocalizations l10n;
-  const _EcoTip({required this.l10n});
-  @override
-  Widget build(BuildContext context) => _Panel(
-      title: l10n.measurementEcoTipsTitle,
-      icon: Icons.lightbulb_rounded,
-      child: const EcoTipCarousel());
-}
-
-class _ActionBar extends StatelessWidget {
-  final AppLocalizations l10n;
-  final bool isTracking;
-  final bool isSaving;
-  final bool canStart;
-  final VoidCallback onShowRoute;
-  final VoidCallback onPrimaryAction;
-  const _ActionBar(
-      {required this.l10n,
-      required this.isTracking,
-      required this.isSaving,
-      required this.canStart,
-      required this.onShowRoute,
-      required this.onPrimaryAction});
-  @override
-  Widget build(BuildContext context) => Container(
-      padding: const EdgeInsets.all(13),
-      decoration: _cardDecoration(),
-      child: Row(children: [
-        Expanded(
-            child: OutlinedButton.icon(
-                onPressed: onShowRoute,
-                icon: const Icon(Icons.alt_route_rounded),
-                label: Text(l10n.overviewViewRoute),
-                style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16)))),
-        const SizedBox(width: 14),
-        Expanded(
-            child: FilledButton.icon(
-                onPressed: isSaving || (!isTracking && !canStart)
-                    ? null
-                    : onPrimaryAction,
-                icon: Icon(
-                    isTracking ? Icons.stop_rounded : Icons.play_arrow_rounded),
-                label: Text(isSaving
-                    ? l10n.measurementSavingDataEllipsis
-                    : isTracking
-                        ? l10n.measurementEndTrip
-                        : l10n.overviewStartMeasurement),
-                style: FilledButton.styleFrom(
-                    backgroundColor: isTracking ? colorDanger : kPrimaryColor,
-                    padding: const EdgeInsets.symmetric(vertical: 16))))
-      ]));
-}
-
-class _Panel extends StatelessWidget {
-  final String title;
-  final String? subtitle;
-  final IconData icon;
-  final Widget child;
-  const _Panel(
-      {required this.title,
-      this.subtitle,
-      required this.icon,
-      required this.child});
-  @override
-  Widget build(BuildContext context) => Container(
-      padding: const EdgeInsets.all(16),
-      decoration: _cardDecoration(),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          _IconCircle(icon: icon, color: colorSuccess),
-          const SizedBox(width: 9),
-          Expanded(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                Text(title, style: _sectionTitleStyle()),
-                if (subtitle != null) Text(subtitle!, style: _mutedStyle(13))
-              ]))
-        ]),
-        const SizedBox(height: 14),
-        child
-      ]));
-}
-
-class _IconCircle extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  const _IconCircle({required this.icon, required this.color});
-  @override
-  Widget build(BuildContext context) => Container(
-      width: 34,
-      height: 34,
-      decoration:
-          BoxDecoration(color: color.withAlpha(18), shape: BoxShape.circle),
-      child: Icon(icon, color: color, size: 18));
-}
-
-BoxDecoration _cardDecoration({double radius = 14}) => BoxDecoration(
-    color: DashboardColors.cardBackground,
-    borderRadius: BorderRadius.circular(radius),
-    border: Border.all(color: _borderColor()),
-    boxShadow: ThemeCubit.isDarkActive
-        ? null
-        : const [
-            BoxShadow(
-                color: Color(0x0A0F172A), blurRadius: 18, offset: Offset(0, 5))
-          ]);
-Color _textColor() => DashboardColors.textPrimary;
-Color _mutedColor() => DashboardColors.textSecondary;
-Color _borderColor() => DashboardColors.border;
-TextStyle _titleStyle(double size) => TextStyle(
-    color: _textColor(),
-    fontSize: size,
-    fontWeight: FontWeight.w800,
-    letterSpacing: size > 20 ? -0.5 : 0);
-TextStyle _mutedStyle(double size) =>
-    TextStyle(color: _mutedColor(), fontSize: size);
-TextStyle _gasValueStyle() =>
-    TextStyle(color: _textColor(), fontSize: 18, fontWeight: FontWeight.w800);
-TextStyle _sectionTitleStyle() =>
-    TextStyle(color: _textColor(), fontSize: 16, fontWeight: FontWeight.w800);
-String _formatMass(double grams) => grams >= 1000
-    ? '${(grams / 1000).toStringAsFixed(2)} kg'
-    : '${grams.toStringAsFixed(2)} g';

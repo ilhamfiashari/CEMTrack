@@ -1,7 +1,6 @@
 import 'dart:async';
 
-import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
-import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/header/admin_page_header.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/header/admin_sub_page.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 import '../data/admin_maintenance_entity.dart';
@@ -63,11 +62,13 @@ class _AdminMaintenanceScreenState extends State<AdminMaintenanceScreen> {
       _hasError = false;
     });
     try {
-      final response =
-          await sl<DioClient>().get(endpoint: '/admin/maintenance');
+      final response = await sl<DioClient>().get(
+        endpoint: '/admin/maintenance',
+      );
       final json = Map<String, dynamic>.from(response as Map);
       final data = AdminMaintenanceEntity.fromJson(
-          Map<String, dynamic>.from(json['data'] as Map));
+        Map<String, dynamic>.from(json['data'] as Map),
+      );
       if (!mounted) return;
       setState(() {
         _isLoading = false;
@@ -134,7 +135,9 @@ class _AdminMaintenanceScreenState extends State<AdminMaintenanceScreen> {
     final body = _startNow
         ? l10n.adminMaintenanceConfirmBodyNow(_formatFull(end))
         : l10n.adminMaintenanceConfirmBodyLater(
-            _formatFull(_startAt ?? _now), _formatFull(end));
+            _formatFull(_startAt ?? _now),
+            _formatFull(end),
+          );
     final ok = await _confirm(
       title: l10n.adminMaintenanceConfirmTitle,
       body: body,
@@ -143,17 +146,18 @@ class _AdminMaintenanceScreenState extends State<AdminMaintenanceScreen> {
     if (ok != true || !mounted) return;
 
     await _send(
-        () => sl<DioClient>().put(
-              endpoint: '/admin/maintenance',
-              body: {
-                'is_enabled': true,
-                if (!_startNow && _startAt != null)
-                  'starts_at': _startAt!.toUtc().toIso8601String(),
-                'ends_at': end.toUtc().toIso8601String(),
-                'message': _messageCtr.text.trim(),
-              },
-            ),
-        l10n.adminMaintenanceSaved);
+      () => sl<DioClient>().put(
+        endpoint: '/admin/maintenance',
+        body: {
+          'is_enabled': true,
+          if (!_startNow && _startAt != null)
+            'starts_at': _startAt!.toUtc().toIso8601String(),
+          'ends_at': end.toUtc().toIso8601String(),
+          'message': _messageCtr.text.trim(),
+        },
+      ),
+      l10n.adminMaintenanceSaved,
+    );
   }
 
   Future<void> _endNow() async {
@@ -171,7 +175,9 @@ class _AdminMaintenanceScreenState extends State<AdminMaintenanceScreen> {
   }
 
   Future<void> _send(
-      Future<dynamic> Function() call, String successMessage) async {
+    Future<dynamic> Function() call,
+    String successMessage,
+  ) async {
     setState(() => _isSaving = true);
     try {
       final response = await call();
@@ -179,8 +185,11 @@ class _AdminMaintenanceScreenState extends State<AdminMaintenanceScreen> {
       final json = Map<String, dynamic>.from(response as Map);
       setState(() {
         _isSaving = false;
-        _apply(AdminMaintenanceEntity.fromJson(
-            Map<String, dynamic>.from(json['data'] as Map)));
+        _apply(
+          AdminMaintenanceEntity.fromJson(
+            Map<String, dynamic>.from(json['data'] as Map),
+          ),
+        );
       });
       CommonUtils.showSnackbar(context: context, content: successMessage);
     } catch (e) {
@@ -198,26 +207,31 @@ class _AdminMaintenanceScreenState extends State<AdminMaintenanceScreen> {
     required String title,
     required String body,
     required String action,
-  }) {
-    return showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
-          ),
-          FilledButton(
-            key: const ValueKey('maintenance-confirm-action'),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(action),
-          ),
-        ],
+  }) => showDialog<bool>(
+    context: context,
+    builder: (context) => AppDialog(
+      title: title,
+      actions: [
+        OutlinedButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+        ),
+        FilledButton(
+          key: const ValueKey('maintenance-confirm-action'),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(action),
+        ),
+      ],
+      child: Text(
+        body,
+        style: TextStyle(
+          color: AppPalette.of(context).inkSoft,
+          fontSize: 14,
+          height: 1.5,
+        ),
       ),
-    );
-  }
+    ),
+  );
 
   String _formatFull(DateTime dt) {
     final tag = Localizations.localeOf(context).languageCode == 'id'
@@ -230,109 +244,169 @@ class _AdminMaintenanceScreenState extends State<AdminMaintenanceScreen> {
     }
   }
 
-  // ------------------------------------------------------------------- UI
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isMobile = MediaQuery.sizeOf(context).width < 1024;
-
-    return ColoredBox(
-      color: DashboardColors.background,
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(
-            28, 22, 28, 28 + MediaQuery.paddingOf(context).bottom),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                if (isMobile && widget.onBack != null) ...[
-                  IconButton(
-                    tooltip:
-                        MaterialLocalizations.of(context).backButtonTooltip,
-                    onPressed: widget.onBack,
-                    icon: const Icon(Icons.arrow_back),
+    return AdminSubPage(
+      title: l10n.adminMaintenanceTitle,
+      subtitle: l10n.adminMaintenanceSubtitle,
+      onBack: widget.onBack,
+      children: [
+        // Satu kolom selebar formulir; lebih lebar membuat barisnya sulit
+        // diikuti.
+        Align(
+          alignment: Alignment.topLeft,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: _isLoading
+                ? const AppPanel(
+                    child: Padding(
+                      padding: EdgeInsets.all(32),
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                  )
+                : _hasError
+                ? AppPanel(
+                    child: AppMessage(
+                      text: l10n.adminMaintenanceLoadError,
+                      actionLabel: l10n.activityHistoryRetry,
+                      onAction: _load,
+                    ),
+                  )
+                : AppPanel(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: _status(l10n),
+                        ),
+                        const Divider(),
+                        Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: _form(l10n),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: 4),
-                ],
-                Expanded(
-                  child: AdminPageHeader(
-                    title: l10n.adminMaintenanceTitle,
-                    subtitle: l10n.adminMaintenanceSubtitle,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 22),
-            if (_isLoading)
-              const Padding(
-                padding: EdgeInsets.all(48),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (_hasError)
-              _ErrorCard(
-                  message: l10n.adminMaintenanceLoadError, onRetry: _load)
-            else ...[
-              _StatusPanel(data: _data, now: _now, formatter: _formatFull),
-              const SizedBox(height: 18),
-              _buildForm(l10n),
-            ],
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 
-  Widget _buildForm(AppLocalizations l10n) {
-    final canEdit = _canEdit && !_isSaving;
-    final isEnabled = _data.isEnabled;
-
-    return _Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.adminMaintenanceSectionSchedule,
-              style: TextStyle(
+  Widget _status(AppLocalizations l10n) {
+    final p = AppPalette.of(context);
+    final (label, color, description) = _data.active
+        ? (
+            l10n.adminMaintenanceStateActive,
+            p.danger,
+            l10n.adminMaintenanceStateActiveDesc(
+              _data.endsAt == null ? '-' : _formatFull(_data.endsAt!),
+            ),
+          )
+        : _data.isScheduledAt(_now)
+        ? (
+            l10n.adminMaintenanceStateScheduled,
+            p.ch4,
+            l10n.adminMaintenanceStateScheduledDesc(
+              _formatFull(_data.startsAt!),
+            ),
+          )
+        : (
+            l10n.adminMaintenanceStateOff,
+            p.inkFaint,
+            l10n.adminMaintenanceStateOffDesc,
+          );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                label,
+                key: const ValueKey('maintenance-state-chip'),
+                style: TextStyle(
+                  color: p.ink,
                   fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: DashboardColors.textPrimary)),
-          if (!_canEdit) ...[
-            const SizedBox(height: 10),
-            _Notice(
-                icon: Icons.lock_outline,
-                text: l10n.adminMaintenanceSuperadminOnly,
-                color: colorInfo),
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -.2,
+                ),
+              ),
+            ),
           ],
-          const SizedBox(height: 16),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          description,
+          style: TextStyle(color: p.inkSoft, fontSize: 14, height: 1.5),
+        ),
+        if (_data.updatedBy != null)
+          Text(
+            l10n.adminMaintenanceUpdatedBy(_data.updatedBy!),
+            style: TextStyle(color: p.inkFaint, fontSize: 13),
+          ),
+      ],
+    );
+  }
+
+  Widget _form(AppLocalizations l10n) {
+    final p = AppPalette.of(context);
+    final canEdit = _canEdit && !_isSaving;
+
+    Widget start(bool now, String label) => RadioListTile<bool>(
+      key: ValueKey(now ? 'maintenance-start-now' : 'maintenance-start-later'),
+      contentPadding: EdgeInsets.zero,
+      dense: true,
+      enabled: canEdit,
+      value: now,
+      title: Text(label, style: TextStyle(color: p.ink, fontSize: 14)),
+    );
+
+    // Efek tekan RadioListTile butuh Material di atas warna panel.
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.adminMaintenanceSectionSchedule,
+            style: appPanelTitleStyle(p),
+          ),
+          if (!_canEdit) ...[
+            const SizedBox(height: 12),
+            AppNotice(
+              icon: Icons.lock_outline_rounded,
+              text: l10n.adminMaintenanceSuperadminOnly,
+            ),
+          ],
+          const SizedBox(height: 8),
           RadioGroup<bool>(
             groupValue: _startNow,
-            onChanged: (v) {
-              if (!canEdit || v == null) return;
+            onChanged: (value) {
+              if (!canEdit || value == null) return;
               setState(() {
-                _startNow = v;
-                if (!v) _startAt ??= _now.add(const Duration(minutes: 30));
+                _startNow = value;
+                if (!value) _startAt ??= _now.add(const Duration(minutes: 30));
               });
             },
             child: Column(
               children: [
-                RadioListTile<bool>(
-                  key: const ValueKey('maintenance-start-now'),
-                  contentPadding: EdgeInsets.zero,
-                  value: true,
-                  title: Text(l10n.adminMaintenanceStartNow),
-                ),
-                RadioListTile<bool>(
-                  key: const ValueKey('maintenance-start-later'),
-                  contentPadding: EdgeInsets.zero,
-                  value: false,
-                  title: Text(l10n.adminMaintenanceStartLater),
-                ),
+                start(true, l10n.adminMaintenanceStartNow),
+                start(false, l10n.adminMaintenanceStartLater),
               ],
             ),
           ),
-          if (!_startNow)
+          const SizedBox(height: 10),
+          if (!_startNow) ...[
             _DateTimeField(
               label: l10n.adminMaintenanceStartAt,
               value: _startAt == null ? null : _formatFull(_startAt!),
@@ -342,7 +416,8 @@ class _AdminMaintenanceScreenState extends State<AdminMaintenanceScreen> {
                 if (picked != null) setState(() => _startAt = picked);
               },
             ),
-          const SizedBox(height: 12),
+            const SizedBox(height: 16),
+          ],
           _DateTimeField(
             key: const ValueKey('maintenance-end-field'),
             label: l10n.adminMaintenanceEndAt,
@@ -350,222 +425,94 @@ class _AdminMaintenanceScreenState extends State<AdminMaintenanceScreen> {
             enabled: canEdit,
             onTap: () async {
               final picked = await _pickDateTime(
-                  _endAt ?? _now.add(const Duration(hours: 1)));
+                _endAt ?? _now.add(const Duration(hours: 1)),
+              );
               if (picked != null) setState(() => _endAt = picked);
             },
           ),
           const SizedBox(height: 12),
-          Text(l10n.adminMaintenanceQuickDuration,
-              style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: DashboardColors.textSecondary)),
-          const SizedBox(height: 8),
+          Text(
+            l10n.adminMaintenanceQuickDuration,
+            style: TextStyle(color: p.inkFaint, fontSize: 13),
+          ),
+          const SizedBox(height: 7),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final m in _quickMinutes)
+              for (final minutes in _quickMinutes)
                 ActionChip(
-                  key: ValueKey('maintenance-duration-$m'),
-                  label: Text(m < 60
-                      ? l10n.adminMaintenanceDurationMinutes(m)
-                      : l10n.adminMaintenanceDurationHours(m ~/ 60)),
+                  key: ValueKey('maintenance-duration-$minutes'),
+                  label: Text(
+                    minutes < 60
+                        ? l10n.adminMaintenanceDurationMinutes(minutes)
+                        : l10n.adminMaintenanceDurationHours(minutes ~/ 60),
+                  ),
                   onPressed: canEdit
                       ? () => setState(() {
-                            final base = _startNow ? _now : (_startAt ?? _now);
-                            _endAt = base.add(Duration(minutes: m));
-                          })
+                          final from = _startNow ? _now : (_startAt ?? _now);
+                          _endAt = from.add(Duration(minutes: minutes));
+                        })
                       : null,
                 ),
             ],
           ),
           const SizedBox(height: 18),
-          TextField(
-            key: const ValueKey('maintenance-message-field'),
-            controller: _messageCtr,
-            enabled: canEdit,
-            maxLength: _data.messageMaxLength,
-            maxLines: 3,
-            decoration: InputDecoration(
-              labelText: l10n.adminMaintenanceMessageLabel,
-              hintText: l10n.adminMaintenanceMessageHint,
-              border:
-                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          AppField(
+            label: l10n.adminMaintenanceMessageLabel,
+            child: TextField(
+              key: const ValueKey('maintenance-message-field'),
+              controller: _messageCtr,
+              enabled: canEdit,
+              maxLength: _data.messageMaxLength,
+              minLines: 2,
+              maxLines: 4,
+              style: TextStyle(color: p.ink, fontSize: 14),
+              decoration: appInputDecoration(
+                context,
+                hint: l10n.adminMaintenanceMessageHint,
+              ),
             ),
           ),
-          const SizedBox(height: 8),
-          _Notice(
-              icon: Icons.info_outline,
-              text: l10n.adminMaintenanceBlockNote,
-              color: colorWarning),
+          const SizedBox(height: 10),
+          AppNotice(text: l10n.adminMaintenanceBlockNote),
           if (_formError != null) ...[
-            const SizedBox(height: 10),
-            Text(_formError!,
-                key: const ValueKey('maintenance-form-error'),
-                style: const TextStyle(
-                    color: colorDanger, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 12),
+            Text(
+              _formError!,
+              key: const ValueKey('maintenance-form-error'),
+              style: TextStyle(color: p.danger, fontWeight: FontWeight.w600),
+            ),
           ],
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
           Wrap(
-            spacing: 12,
+            alignment: WrapAlignment.end,
+            spacing: 10,
             runSpacing: 10,
             children: [
-              FilledButton.icon(
-                key: const ValueKey('maintenance-activate'),
-                onPressed: canEdit ? _activate : null,
-                icon: _isSaving
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white))
-                    : const Icon(Icons.construction_rounded),
-                label: Text(isEnabled
-                    ? l10n.adminMaintenanceSave
-                    : l10n.adminMaintenanceActivate),
-              ),
-              if (isEnabled)
-                OutlinedButton.icon(
+              if (_data.isEnabled)
+                OutlinedButton(
                   key: const ValueKey('maintenance-end-now'),
                   onPressed: canEdit ? _endNow : null,
-                  style: OutlinedButton.styleFrom(foregroundColor: colorDanger),
-                  icon: const Icon(Icons.stop_circle_outlined),
-                  label: Text(l10n.adminMaintenanceEndNow),
+                  style: OutlinedButton.styleFrom(foregroundColor: p.danger),
+                  child: Text(l10n.adminMaintenanceEndNow),
                 ),
+              FilledButton(
+                key: const ValueKey('maintenance-activate'),
+                onPressed: canEdit ? _activate : null,
+                child: _isSaving
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(
+                        _data.isEnabled
+                            ? l10n.adminMaintenanceSave
+                            : l10n.adminMaintenanceActivate,
+                      ),
+              ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatusPanel extends StatelessWidget {
-  const _StatusPanel({
-    required this.data,
-    required this.now,
-    required this.formatter,
-  });
-
-  final AdminMaintenanceEntity data;
-  final DateTime now;
-  final String Function(DateTime) formatter;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final scheduled = data.isScheduledAt(now);
-    final (label, color, desc) = data.active
-        ? (
-            l10n.adminMaintenanceStateActive,
-            colorDanger,
-            l10n.adminMaintenanceStateActiveDesc(
-                data.endsAt == null ? '-' : formatter(data.endsAt!))
-          )
-        : scheduled
-            ? (
-                l10n.adminMaintenanceStateScheduled,
-                colorWarning,
-                l10n.adminMaintenanceStateScheduledDesc(
-                    formatter(data.startsAt!))
-              )
-            : (
-                l10n.adminMaintenanceStateOff,
-                colorSuccess,
-                l10n.adminMaintenanceStateOffDesc
-              );
-
-    return _Card(
-      child: Row(
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-                shape: BoxShape.circle, color: color.withValues(alpha: .15)),
-            child: Icon(
-                data.active
-                    ? Icons.construction_rounded
-                    : Icons.check_circle_outline,
-                color: color),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  key: const ValueKey('maintenance-state-chip'),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                      color: color.withValues(alpha: .15),
-                      borderRadius: BorderRadius.circular(20)),
-                  child: Text(label,
-                      style:
-                          TextStyle(color: color, fontWeight: FontWeight.w800)),
-                ),
-                const SizedBox(height: 6),
-                Text(desc,
-                    style: TextStyle(color: DashboardColors.textPrimary)),
-                if (data.updatedBy != null)
-                  Text(l10n.adminMaintenanceUpdatedBy(data.updatedBy!),
-                      style: TextStyle(
-                          fontSize: 12, color: DashboardColors.textSecondary)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Card extends StatelessWidget {
-  const _Card({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: DashboardColors.cardBackground,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: DashboardColors.border),
-      ),
-      // Material transparan: ripple RadioListTile terlihat di atas warna kartu
-      // (Flutter 3.47 menolak ListTile di bawah DecoratedBox berwarna tanpa ini).
-      child: Material(type: MaterialType.transparency, child: child),
-    );
-  }
-}
-
-class _Notice extends StatelessWidget {
-  const _Notice({required this.icon, required this.text, required this.color});
-
-  final IconData icon;
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: .1),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: 10),
-          Expanded(
-              child: Text(text,
-                  style: TextStyle(color: DashboardColors.textPrimary))),
         ],
       ),
     );
@@ -588,40 +535,30 @@ class _DateTimeField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return InkWell(
-      onTap: enabled ? onTap : null,
-      borderRadius: BorderRadius.circular(12),
-      child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: label,
-          enabled: enabled,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-          suffixIcon: const Icon(Icons.event_outlined),
+    final p = AppPalette.of(context);
+    return AppField(
+      label: label,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: BorderRadius.circular(AppPalette.controlRadius),
+        child: InputDecorator(
+          decoration: appInputDecoration(
+            context,
+            suffixIcon: Icon(
+              Icons.calendar_today_outlined,
+              size: 17,
+              color: p.inkSoft,
+            ),
+          ).copyWith(enabled: enabled),
+          child: Text(
+            value ?? AppLocalizations.of(context)!.adminMaintenancePickDate,
+            style: TextStyle(
+              color: enabled ? p.ink : p.inkFaint,
+              fontSize: 14,
+              fontFeatures: AppPalette.figures,
+            ),
+          ),
         ),
-        child: Text(value ?? l10n.adminMaintenancePickDate),
-      ),
-    );
-  }
-}
-
-class _ErrorCard extends StatelessWidget {
-  const _ErrorCard({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return _Card(
-      child: Column(
-        children: [
-          Text(message, style: TextStyle(color: DashboardColors.textPrimary)),
-          const SizedBox(height: 12),
-          TextButton(
-              onPressed: onRetry,
-              child: Text(AppLocalizations.of(context)!.activityHistoryRetry)),
-        ],
       ),
     );
   }

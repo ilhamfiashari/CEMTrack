@@ -1,6 +1,5 @@
 // ignore_for_file: deprecated_member_use
 
-import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/profile_widget.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/report/admin_report_widget.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/settings/admin_settings_widget.dart';
@@ -102,7 +101,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
             if (!didPop) _onBackPressed();
           },
           child: Scaffold(
-            backgroundColor: DashboardColors.background,
+            backgroundColor: AppPalette.of(context).ground,
             appBar: PreferredSize(
               preferredSize: Size.zero,
               child: AppBar(),
@@ -180,173 +179,28 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   }
 
   Widget _buildDesktopNavigation(bool extended) {
-    final l10n = AppLocalizations.of(context)!;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: DashboardColors.cardBackground,
-        border: Border(right: BorderSide(color: DashboardColors.border)),
-      ),
-      child: NavigationRail(
-        extended: extended,
-        minWidth: 80,
-        minExtendedWidth: 248,
-        backgroundColor: DashboardColors.cardBackground,
-        trailing: Expanded(
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: IconButton(
-                tooltip:
-                    extended ? l10n.adminCollapseMenu : l10n.adminExpandMenu,
-                onPressed: () =>
-                    setState(() => _manualRailExtended = !extended),
-                icon: Icon(
-                  extended ? Icons.chevron_left : Icons.chevron_right,
-                ),
-                color: DashboardColors.textSecondary,
-              ),
-            ),
-          ),
-        ),
-        selectedIndex: _currentIndex,
-        useIndicator: true,
-        indicatorColor: kPrimaryColor.withAlpha(24),
-        selectedIconTheme: const IconThemeData(
-          color: kPrimaryColor,
-          size: 25,
-        ),
-        unselectedIconTheme: IconThemeData(
-          color: DashboardColors.textSecondary,
-          size: 23,
-        ),
-        selectedLabelTextStyle: const TextStyle(
-          color: kPrimaryColor,
-          fontSize: 15,
-          fontWeight: FontWeight.w700,
-        ),
-        unselectedLabelTextStyle: TextStyle(
-          color: DashboardColors.textSecondary,
-          fontSize: 15,
-          fontWeight: FontWeight.w500,
-        ),
-        groupAlignment: -0.78,
-        leading: Padding(
-          padding: const EdgeInsets.only(top: 20, bottom: 28),
-          child: extended
-              ? SizedBox(
-                  width: 208,
-                  child: Row(
-                    children: [
-                      const AppLogo(width: 54, height: 54),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'CEMTrack',
-                              style: TextStyle(
-                                color: DashboardColors.textPrimary,
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.4,
-                              ),
-                            ),
-                            Text(
-                              'Admin Console',
-                              style: TextStyle(
-                                color: DashboardColors.textSecondary,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              : const AppLogo(width: 54, height: 54),
-        ),
-        onDestinationSelected: (value) {
-          if (_currentIndex == value) return;
-          _goToTab(value);
-        },
-        destinations: [
-          const NavigationRailDestination(
-            icon: Icon(Icons.grid_view_outlined),
-            selectedIcon: Icon(Icons.grid_view_rounded),
-            label: Text('Dashboard'),
-          ),
-          NavigationRailDestination(
-            icon: const Icon(Icons.people_outline_rounded),
-            selectedIcon: const Icon(Icons.people_rounded),
-            label: Text(l10n.adminUsersTitle),
-          ),
-          NavigationRailDestination(
-            icon: const Icon(Icons.directions_car_outlined),
-            selectedIcon: const Icon(Icons.directions_car_rounded),
-            label: Text(l10n.adminVehiclesTitle),
-          ),
-          NavigationRailDestination(
-            icon: const Icon(Icons.analytics_outlined),
-            selectedIcon: const Icon(Icons.analytics_rounded),
-            label: Text(l10n.adminReportTitle),
-          ),
-          NavigationRailDestination(
-            icon: const Icon(Icons.account_circle_outlined),
-            selectedIcon: const Icon(Icons.account_circle_rounded),
-            label: Text(l10n.profileTitle),
-          ),
-          NavigationRailDestination(
-            icon: const Icon(Icons.shield_outlined),
-            selectedIcon: const Icon(Icons.shield_rounded),
-            label: Text(l10n.navKeamananAkses),
-          ),
-          NavigationRailDestination(
-            icon: const Icon(Icons.settings_outlined),
-            selectedIcon: const Icon(Icons.settings_rounded),
-            label: Text(l10n.navPengaturan),
-          ),
-        ],
-      ),
+    return AppSidebar(
+      destinations: adminDestinations(AppLocalizations.of(context)!),
+      selectedIndex: _currentIndex,
+      onSelected: (value) {
+        if (_currentIndex == value) return;
+        _goToTab(value);
+      },
+      extended: extended,
+      onToggle: () => setState(() => _manualRailExtended = !extended),
+      caption: 'Admin Console',
+      accountFrom: 4,
     );
   }
 
   Widget _buildMobileBottomNavigation() {
-    // Tanpa label teks (cuma ikon) - diminta langsung, sebelumnya tiap ikon
-    // dibarengi teks (Dashboard/User/Kendaraan/Laporan/Profile) yang
-    // membuat baris nav lebih padat dari perlu di layar sempit. Label di
-    // bawah tetap diisi (diterjemahkan) walau tersembunyi - dipakai
-    // pembaca layar/aksesibilitas, bukan cuma dekorasi mati.
-    final l10n = AppLocalizations.of(context)!;
-    return BottomNavigationBar(
-      currentIndex: _currentIndex,
-      onTap: _goToTab,
-      selectedItemColor: kPrimaryColor,
-      unselectedItemColor: Colors.grey,
-      type: BottomNavigationBarType.fixed,
-      showSelectedLabels: false,
-      showUnselectedLabels: false,
-      iconSize: 24,
-      items: [
-        const BottomNavigationBarItem(
-            icon: Icon(Icons.grid_view), label: 'Dashboard'),
-        BottomNavigationBarItem(
-            icon: const Icon(Icons.person_outline),
-            label: l10n.adminUsersTitle),
-        BottomNavigationBarItem(
-            icon: const Icon(Icons.directions_car_outlined),
-            label: l10n.adminVehiclesTitle),
-        BottomNavigationBarItem(
-            icon: const Icon(Icons.assignment_outlined),
-            label: l10n.adminReportTitle),
-        BottomNavigationBarItem(
-            icon: const Icon(Icons.account_circle_outlined),
-            label: l10n.profileTitle),
-      ],
+    return AppBottomBar(
+      destinations: adminDestinations(
+        AppLocalizations.of(context)!,
+        short: true,
+      ),
+      selectedIndex: _currentIndex,
+      onSelected: _goToTab,
     );
   }
 }

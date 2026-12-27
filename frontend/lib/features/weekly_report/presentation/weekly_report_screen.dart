@@ -1,18 +1,14 @@
-import 'package:fl_chart/fl_chart.dart';
-import 'package:smart_emission_tracker/features/weekly_report/presentation/widgets/header_widget.dart';
-import 'package:smart_emission_tracker/features/weekly_report/presentation/widgets/tab_widget.dart';
-import 'package:smart_emission_tracker/features/weekly_report/presentation/widgets/vehicle_widget.dart';
-import 'package:smart_emission_tracker/features/weekly_report/presentation/widgets/weekly_card.dart';
+import 'package:smart_emission_tracker/core/widgets/mini_stat_card.dart';
+import 'package:smart_emission_tracker/features/home/history/domain/entities/history_entity.dart';
+import 'package:smart_emission_tracker/features/home/history/presentation/widgets/stacked_vehicle_bar_chart.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
-import '../../home/history/domain/entities/history_entity.dart';
 import 'bloc/weekly_bloc.dart';
 import 'bloc/weekly_event.dart';
 import 'bloc/weekly_state.dart';
 
-/// Layar laporan mingguan.
-///
-/// Menampilkan ringkasan emisi, tren grafik, dan detail kendaraan aktif.
+/// Laporan emisi per minggu, bulan, atau tahun: total, tren empat periode
+/// terakhir, dan porsi tiap kendaraan.
 class WeeklyReportScreen extends StatefulWidget {
   const WeeklyReportScreen({super.key});
 
@@ -21,354 +17,153 @@ class WeeklyReportScreen extends StatefulWidget {
 }
 
 class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
-  String _selectedTab = 'weekly';
-  final DateTime _selectedDate = DateTime.now();
+  String _period = 'weekly';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _load() => context.read<WeeklyBloc>().add(
+    WeeklyEvent.getReport(
+      period: _period,
+      date: DateFormat('yyyy-MM-dd').format(DateTime.now()),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<WeeklyBloc>(
-      create: (context) =>
-          sl<WeeklyBloc>()..add(const WeeklyEvent.getReport(period: 'weekly')),
+    final l10n = AppLocalizations.of(context)!;
+    return AppPage(
+      title: l10n.weeklyReportTitle,
+      onBack: () =>
+          context.canPop() ? context.pop() : context.go(Routes.splash),
       child: BlocBuilder<WeeklyBloc, WeeklyState>(
         builder: (context, state) {
-          return Scaffold(
-            appBar: PreferredSize(preferredSize: Size.zero, child: AppBar()),
-            body: RefreshIndicator(
-              onRefresh: () async => context.read<WeeklyBloc>().add(
-                    WeeklyEvent.getReport(
-                      period:
-                          _selectedTab == 'annualy' ? 'yearly' : _selectedTab,
-                      date: DateFormat('yyyy-MM-dd').format(_selectedDate),
-                    ),
-                  ),
-              child: ListView(
-                children: [
-                  HeaderWidget(selectedTab: _selectedTab),
-                  Padding(
-                    padding: const EdgeInsetsGeometry.all(16),
-                    child: Column(
-                      children: [
-                        TabWidget(
-                          selectedTab: _selectedTab,
-                          onSelectedTab: (tab) {
-                            _selectedTab = tab;
-                            String apiPeriod =
-                                tab == 'annualy' ? 'yearly' : tab;
-                            context.read<WeeklyBloc>().add(
-                                  WeeklyEvent.getReport(
-                                    period: apiPeriod,
-                                    date: DateFormat('yyyy-MM-dd')
-                                        .format(_selectedDate),
-                                  ),
-                                );
-                            setState(() {});
-                          },
-                        ),
-                        Skeletonizer(
-                          enabled: state.isLoading,
-                          child: Column(
-                            children: [
-                              const SizedBox(height: 16),
-                              Row(
-                                children: [
-                                  WeeklyCard(
-                                    cardColor: colorSuccess,
-                                    value:
-                                        '${(state.history?.avgCo2PerDay ?? 0.0).toStringAsFixed(2)}g',
-                                    label: 'Rata-rata Harian',
-                                    icon: const Icon(
-                                      Icons.insert_chart_outlined_rounded,
-                                      color: colorWhite,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  WeeklyCard(
-                                    cardColor: colorWarning,
-                                    value:
-                                        '${state.history?.activeVehicles ?? 0}',
-                                    label: 'Kendaraan Aktif',
-                                    icon: const Icon(
-                                      Icons.directions_car_outlined,
-                                      color: colorWhite,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Card(
-                                color: colorWhite,
-                                shadowColor: Colors.black12,
-                                elevation: 6,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadiusGeometry.circular(8),
-                                ),
-                                child: Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                                  child: Column(
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Container(
-                                            width: 24,
-                                            height: 24,
-                                            margin:
-                                                const EdgeInsets.only(right: 8),
-                                            decoration: BoxDecoration(
-                                              color: kPrimaryColor,
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                            ),
-                                            child: const Icon(
-                                              Icons.bar_chart_outlined,
-                                              color: colorWhite,
-                                              size: 12,
-                                            ),
-                                          ),
-                                          Text(
-                                            'Trend Emisi '
-                                            '${_selectedTab == 'weekly' ? 'mingguan' : _selectedTab == 'monthly' ? 'bulanan' : 'tahunan'}',
-                                            style: styleTextBlack(
-                                                weight: FontWeight.w600),
-                                          )
-                                        ],
-                                      ),
-                                      Container(
-                                        margin: const EdgeInsets.symmetric(
-                                            vertical: 16),
-                                        padding: const EdgeInsets.all(16),
-                                        decoration: BoxDecoration(
-                                          color: Colors.grey.shade100,
-                                          borderRadius:
-                                              BorderRadius.circular(8),
-                                        ),
-                                        child: AspectRatio(
-                                          aspectRatio: 1.7,
-                                          child: BarChart(
-                                            BarChartData(
-                                              alignment:
-                                                  BarChartAlignment.spaceAround,
-                                              maxY: _getMaxTrendValue(state
-                                                      .history?.trendEmisiCo2) *
-                                                  1.2,
-                                              barTouchData: BarTouchData(
-                                                enabled: false,
-                                                touchTooltipData:
-                                                    BarTouchTooltipData(
-                                                  getTooltipColor: (group) =>
-                                                      Colors.transparent,
-                                                  tooltipPadding:
-                                                      EdgeInsets.zero,
-                                                  tooltipMargin: 8,
-                                                  getTooltipItem: (group,
-                                                      groupIndex,
-                                                      rod,
-                                                      rodIndex) {
-                                                    return BarTooltipItem(
-                                                      rod.toY
-                                                          .toInt()
-                                                          .toString(),
-                                                      styleTextBlack(
-                                                          fontSize: 10,
-                                                          weight:
-                                                              FontWeight.w600),
-                                                    );
-                                                  },
-                                                ),
-                                              ),
-                                              titlesData: FlTitlesData(
-                                                show: true,
-                                                bottomTitles: AxisTitles(
-                                                    sideTitles: SideTitles(
-                                                  showTitles: true,
-                                                  getTitlesWidget:
-                                                      (value, meta) {
-                                                    if (state.history
-                                                                ?.trendEmisiCo2 ==
-                                                            null ||
-                                                        value.toInt() >=
-                                                            state
-                                                                .history!
-                                                                .trendEmisiCo2!
-                                                                .length) {
-                                                      return const SizedBox();
-                                                    }
-                                                    return Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                              top: 8),
-                                                      child: Text(
-                                                        state
-                                                            .history!
-                                                            .trendEmisiCo2![
-                                                                value.toInt()]
-                                                            .label,
-                                                        style: styleTextBlack(
-                                                            fontSize: 10),
-                                                      ),
-                                                    );
-                                                  },
-                                                )),
-                                                leftTitles: const AxisTitles(
-                                                    sideTitles: SideTitles(
-                                                        showTitles: false)),
-                                                topTitles: const AxisTitles(
-                                                    sideTitles: SideTitles(
-                                                        showTitles: false)),
-                                                rightTitles: const AxisTitles(
-                                                    sideTitles: SideTitles(
-                                                        showTitles: false)),
-                                              ),
-                                              gridData:
-                                                  const FlGridData(show: false),
-                                              borderData:
-                                                  FlBorderData(show: false),
-                                              barGroups: _getBarGroups(
-                                                  state.history?.trendEmisiCo2),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              Card(
-                                color: colorWhite,
-                                shadowColor: Colors.black12,
-                                elevation: 6,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadiusGeometry.circular(8),
-                                ),
-                                child: Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                                  child: Column(
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Container(
-                                            width: 24,
-                                            height: 24,
-                                            margin:
-                                                const EdgeInsets.only(right: 8),
-                                            decoration: BoxDecoration(
-                                              color: kPrimaryColor,
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                            ),
-                                            child: const Icon(
-                                              Icons.directions_car_outlined,
-                                              color: colorWhite,
-                                              size: 12,
-                                            ),
-                                          ),
-                                          Text(
-                                            'Emisi per Kendaraan',
-                                            style: styleTextBlack(
-                                                weight: FontWeight.w600),
-                                          )
-                                        ],
-                                      ),
-                                      const SizedBox(height: 24),
-                                      if (state.history?.emisiPerKendaraan
-                                              ?.isEmpty ??
-                                          true)
-                                        Padding(
-                                          padding:
-                                              const EdgeInsets.only(bottom: 24),
-                                          child: Text(
-                                              'Tidak ada data kendaraan',
-                                              style: styleTextBlack()),
-                                        )
-                                      else
-                                        ...List.generate(
-                                          state.history?.emisiPerKendaraan
-                                                  ?.length ??
-                                              0,
-                                          (index) {
-                                            final vehicle = state.history!
-                                                .emisiPerKendaraan![index];
-                                            return VehicleWidget(
-                                              percentage: vehicle.persentase,
-                                              icon: vehicle.namaKendaraan ==
-                                                      'Motor'
-                                                  ? Icons.motorcycle_outlined
-                                                  : vehicle.namaKendaraan ==
-                                                          'Mobil'
-                                                      ? Icons
-                                                          .directions_car_outlined
-                                                      : vehicle.namaKendaraan ==
-                                                              'Bus'
-                                                          ? Icons
-                                                              .directions_bus_outlined
-                                                          : Icons
-                                                              .directions_transit_outlined,
-                                              vehicleName:
-                                                  vehicle.namaKendaraan,
-                                              subtitle:
-                                                  '${vehicle.jarak.toStringAsFixed(2)} Km - ${vehicle.totalPerjalanan} Perjalanan',
-                                              amount:
-                                                  '${vehicle.totalCo2.toStringAsFixed(2)}g',
-                                            );
-                                          },
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                ],
+          final report = state.history;
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: AppSegmented<String>(
+                  options: {
+                    'weekly': l10n.statisticsPeriodWeekly,
+                    'monthly': l10n.statisticsPeriodMonthly,
+                    'yearly': l10n.statisticsPeriodYearly,
+                  },
+                  selected: _period,
+                  onChanged: (period) {
+                    setState(() => _period = period);
+                    _load();
+                  },
+                ),
               ),
-            ),
+              const SizedBox(height: 16),
+              if (report == null || state.errorMessage != null)
+                AppPanel(
+                  child: AppListBody(
+                    isLoading: state.isLoading || state.errorMessage == null,
+                    hasError: state.errorMessage != null,
+                    isEmpty: false,
+                    onRetry: _load,
+                    child: const SizedBox.shrink(),
+                  ),
+                )
+              else
+                Opacity(
+                  opacity: state.isLoading ? .5 : 1,
+                  child: _Report(report: report),
+                ),
+            ],
           );
         },
       ),
     );
   }
+}
 
-  /// Menyusun data grup batang untuk grafik tren emisi.
-  List<BarChartGroupData> _getBarGroups(List<TrendDataEntity>? trendData) {
-    if (trendData == null || trendData.isEmpty) return [];
+class _Report extends StatelessWidget {
+  const _Report({required this.report});
 
-    return trendData.asMap().entries.map((entry) {
-      return BarChartGroupData(
-        x: entry.key,
-        barRods: [
-          BarChartRodData(
-            toY: entry.value.value,
-            gradient: const LinearGradient(
-              colors: [Color(0xFF42A5F5), Color(0xFF1E88E5)],
-              begin: Alignment.bottomCenter,
-              end: Alignment.topCenter,
+  final HistoryEntity report;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final total = massParts(report.totalCo2 ?? 0);
+    final average = massParts(report.avgCo2PerDay ?? 0);
+    final trend = report.trendEmisiCo2 ?? const [];
+    final inKg = trend.any((item) => item.value >= 1000);
+    final scale = inKg ? 1000 : 1;
+    final vehicles = report.emisiPerKendaraan ?? const [];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MiniStatCardGrid(
+          cards: [
+            MiniStatCard(
+              label: l10n.overviewEmissionLabel,
+              value: total.value,
+              unit: total.unit,
             ),
-            width: 30,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
-            backDrawRodData: BackgroundBarChartRodData(
-              show: true,
-              toY: _getMaxTrendValue(trendData) * 1.2,
-              color: Colors.transparent,
+            MiniStatCard(
+              label: l10n.weeklyReportAverageDay,
+              value: average.value,
+              unit: average.unit,
             ),
+            MiniStatCard(
+              label: l10n.weeklyReportActiveVehicles,
+              value: '${report.activeVehicles ?? 0}',
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        AppPanel(
+          title: '${l10n.weeklyReportTrend} (${inKg ? 'kg' : 'g'})',
+          child: StackedVehicleBarChart(
+            // Pilihan batang tidak terbawa ke periode lain.
+            key: ValueKey(report.period),
+            chartId: 'report-${report.period}',
+            vehicleNames: const ['CO₂'],
+            weeksData: [
+              for (final item in trend) [item.value / scale, item.value / scale],
+            ],
+            unit: inKg ? 'kg' : 'g',
+            label: [for (final item in trend) item.label],
+            emptyMessage: l10n.weeklyReportEmpty,
           ),
-        ],
-        showingTooltipIndicators: [0],
-      );
-    }).toList();
-  }
-
-  double _getMaxTrendValue(List<TrendDataEntity>? trendData) {
-    if (trendData == null || trendData.isEmpty) return 1.0;
-    double max = 1.0;
-    for (var data in trendData) {
-      if (data.value > max) max = data.value;
-    }
-    return max;
+        ),
+        const SizedBox(height: 16),
+        AppPanel(
+          title: l10n.weeklyReportByVehicle,
+          child: vehicles.isEmpty
+              ? AppMessage(text: l10n.weeklyReportEmpty)
+              : AppTable(
+                  minWidth: 560,
+                  columns: [
+                    AppColumn(l10n.vehiclesTypeGeneric, flex: 3),
+                    AppColumn(l10n.historyStatTrips, numeric: true),
+                    AppColumn(l10n.overviewTableDistance, numeric: true),
+                    AppColumn(l10n.overviewTableEmission, numeric: true),
+                    AppColumn(l10n.weeklyReportShare, numeric: true),
+                  ],
+                  rows: [
+                    for (final vehicle in vehicles)
+                      AppTableRow([
+                        vehicle.namaKendaraan,
+                        '${vehicle.totalPerjalanan}',
+                        '${vehicle.jarak.toStringAsFixed(1)} km',
+                        formatMass(vehicle.totalCo2),
+                        vehicle.persentase.endsWith('%')
+                            ? vehicle.persentase
+                            : '${vehicle.persentase}%',
+                      ]),
+                  ],
+                ),
+        ),
+      ],
+    );
   }
 }

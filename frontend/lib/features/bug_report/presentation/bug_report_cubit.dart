@@ -52,8 +52,10 @@ class BugReportCubit extends Cubit<BugReportState> {
         );
       }
 
-      await sl<DioClient>()
-          .postMultipartForm(endpoint: '/bug-reports', body: body);
+      await sl<DioClient>().postMultipartForm(
+        endpoint: '/bug-reports',
+        body: body,
+      );
 
       emit(const BugReportState(isSuccess: true));
     } catch (e) {

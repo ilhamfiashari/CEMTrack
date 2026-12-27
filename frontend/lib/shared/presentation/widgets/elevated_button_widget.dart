@@ -28,29 +28,13 @@ class ElevatedButtonWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Menentukan dekorasi gradasi
-    final decoration = BoxDecoration(
-      gradient: const LinearGradient(
-        begin: Alignment.centerLeft,
-        end: Alignment.centerRight,
-        colors: [
-          Color(0xFF6A82FB), // kPrimaryColor
-          Color(0xFF533E9E), // kSecondaryColor
-        ],
-      ),
-      borderRadius: BorderRadius.circular(borderRadius),
-    );
-
-    return Container(
-      width:
-          double.infinity, // Agar tombol memenuhi lebar parent jika diperlukan
-      decoration: bgColor == null ? decoration : null,
+    return SizedBox(
+      width: double.infinity,
       child: ElevatedButton(
         onPressed: onTap,
         onLongPress: onLongPress,
         style: ElevatedButton.styleFrom(
-          // Buat background transparan agar gradasi Container terlihat
-          backgroundColor: bgColor ?? Colors.transparent,
+          backgroundColor: bgColor ?? AppPalette.of(context).button,
           shadowColor: Colors.transparent,
           padding: padding ?? const EdgeInsets.all(16),
           shape: RoundedRectangleBorder(

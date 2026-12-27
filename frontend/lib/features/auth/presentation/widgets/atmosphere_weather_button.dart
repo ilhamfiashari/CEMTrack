@@ -3,6 +3,8 @@ import 'package:smart_emission_tracker/core/atmosphere/atmosphere_conditions.dar
 import 'package:smart_emission_tracker/core/atmosphere/atmosphere_controller.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'auth_language_button.dart';
+
 /// Explains the live sky and provides the weather provider's attribution.
 class AtmosphereWeatherButton extends StatelessWidget {
   const AtmosphereWeatherButton({super.key});
@@ -57,39 +59,9 @@ class AtmosphereWeatherButton extends StatelessWidget {
           key: const ValueKey('atmosphere-weather-button'),
           tooltip:
               '$time · $summary${controller.isPreview ? (english ? ' · Preview' : ' · Pratinjau') : ''}',
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            decoration: BoxDecoration(
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0xF21A2B45)
-                  : const Color(0xF7FFFFFF),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  icon,
-                  size: 20,
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? const Color(0xFFE6EDF9)
-                      : const Color(0xFF17325F),
-                ),
-                if (MediaQuery.sizeOf(context).width >= 1280) ...[
-                  const SizedBox(width: 7),
-                  Text(
-                    time,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Theme.of(context).brightness == Brightness.dark
-                          ? const Color(0xFFE6EDF9)
-                          : const Color(0xFF17325F),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+          child: AuthControlSurface(
+            icon: icon,
+            label: MediaQuery.sizeOf(context).width >= 1280 ? time : null,
           ),
           onSelected: (value) async {
             if (value == 'live') {

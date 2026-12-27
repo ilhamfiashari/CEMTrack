@@ -5,9 +5,9 @@ import 'scene_device_hints_stub.dart'
     as device;
 
 enum SceneQuality {
-  rich(30, 1),
-  balanced(24, .5),
-  lite(12, .22),
+  rich(60, 1),
+  balanced(30, .5),
+  lite(30, .22),
   still(0, 0);
 
   const SceneQuality(this.framesPerSecond, this.particleScale);
@@ -15,18 +15,20 @@ enum SceneQuality {
   final double particleScale;
 }
 
-/// Decorations yield to the form. Mobile viewports and constrained/older
-/// devices stay crisp and static ([SceneQuality.still]) with zero animation
-/// loops; capable desktops animate smoothly and degrade quickly to [still]
-/// whenever frame rendering becomes heavy.
+/// Decorations yield to the form. Large screens start at [SceneQuality.rich],
+/// phones at [SceneQuality.balanced], weaker devices at [SceneQuality.lite];
+/// every one of them steps down, as far as [SceneQuality.still], as soon as
+/// drawing becomes heavy. Reduced motion, data saver and very small devices
+/// start still, without an animation loop.
 class SceneFrameBudget {
-  SceneFrameBudget({bool? conservative, bool? preferStatic})
+  SceneFrameBudget({bool? conservative, bool? preferStatic, bool? mobile})
     : _preferStatic = preferStatic ?? device.preferStaticScene,
+      _mobile = mobile ?? device.mobileDevice,
       _conservative = conservative ?? device.preferLightweightScene;
 
-  static const compactInterval = Duration(microseconds: 41667);
   final bool _preferStatic;
   final bool _conservative;
+  final bool _mobile;
   bool compact = false;
   bool _configured = false;
   SceneQuality _quality = SceneQuality.rich;
@@ -35,6 +37,10 @@ class SceneFrameBudget {
   Duration get interval => isStill
       ? Duration.zero
       : Duration(microseconds: (1000000 / _quality.framesPerSecond).round());
+
+  /// How often to ask for a frame; zero follows the display.
+  Duration get pace =>
+      _quality == SceneQuality.rich ? Duration.zero : interval;
 
   Duration _last = Duration.zero;
   Duration _next = Duration.zero;
@@ -47,10 +53,12 @@ class SceneFrameBudget {
 
   void setViewport(Size size) {
     compact = size.shortestSide > 0 && size.shortestSide < 600;
-    final initial = (_preferStatic || compact)
+    final initial = _preferStatic
         ? SceneQuality.still
         : _conservative
         ? SceneQuality.lite
+        : compact || _mobile
+        ? SceneQuality.balanced
         : SceneQuality.rich;
     if (!_configured || initial.index > _quality.index) _quality = initial;
     _configured = true;
@@ -128,8 +136,13 @@ class SceneFrameBudget {
         }
       }
     }
-    if (isStill ||
-        elapsed.inMicroseconds + _jitterToleranceUs < _next.inMicroseconds) {
+    if (isStill) return null;
+    if (_quality == SceneQuality.rich) {
+      // Follow the display instead of a fixed grid: every refresh up to
+      // 75 Hz, every second one above. An even beat is what looks smooth.
+      if ((elapsed - _last).inMicroseconds < 11000) return null;
+    } else if (elapsed.inMicroseconds + _jitterToleranceUs <
+        _next.inMicroseconds) {
       return null;
     }
     final delta = elapsed - _last;

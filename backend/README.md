@@ -12,7 +12,7 @@ Produksi: **https://cemtrack.id** (API di `https://cemtrack.id/api`)
 - **MySQL** (produksi) / **SQLite** (default lokal via `.env.example`)
 - **Nominatim/OpenStreetMap** — reverse geocoding gratis (nama lokasi dari lat/lng)
 - **FastAPI AI service** — inference LSTM/N-BEATS melalui koneksi internal dan token bersama
-- **Versi aplikasi**: 1.4.3 (data "Tentang Aplikasi" di tabel `abouts`, lihat catatan migrasi di bawah)
+- **Versi aplikasi**: 1.5.0 (data "Tentang Aplikasi" di tabel `abouts`, lihat catatan migrasi di bawah)
 
 ## Struktur Fitur
 
@@ -119,7 +119,7 @@ mysql -u root -e "CREATE DATABASE cemtrack_test"
 php artisan test
 ```
 
-Hasil verifikasi terakhir (30 Okt 2026): **442 test lulus, 1.605 assertions** (unit + feature/API + fuzz). Beberapa suite keamanan menjaga regresi secara otomatis:
+Hasil verifikasi terakhir (27 Des 2026): **492 test lulus, 5.523 assertions** (unit + feature/API + fuzz). Beberapa suite keamanan menjaga regresi secara otomatis:
 
 - `RouteSecurityInventoryTest` — setiap route non-publik wajib `auth:sanctum`, route publik wajib di-throttle, route admin menolak pengunjung (401) dan user biasa (403).
 - `EndpointRobustnessTest` — seluruh endpoint dipukul dengan ID aneh, payload rusak, tipe data salah, dan string raksasa (2.300+ permintaan): tidak boleh ada respons 5xx.

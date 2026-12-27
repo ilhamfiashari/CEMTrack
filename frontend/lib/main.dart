@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:smart_emission_tracker/core/auth/google_auth_bootstrap.dart';
 import 'package:smart_emission_tracker/core/maintenance/maintenance_controller.dart';
+import 'package:smart_emission_tracker/core/startup/first_picture.dart';
 import 'package:smart_emission_tracker/features/splash/bloc/splash_bloc.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter/services.dart';
@@ -16,7 +17,7 @@ import './imports.dart';
 /// Menyiapkan binding platform, format lokal, orientasi perangkat,
 /// dan dependency injection sebelum menjalankan widget utama.
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  final binding = WidgetsFlutterBinding.ensureInitialized();
   // FlutterForegroundTask menggunakan dart:isolate (ReceivePort.sendPort)
   // yang tidak didukung di web - lewati inisialisasi ini di platform web.
   if (!kIsWeb) {
@@ -97,6 +98,11 @@ void main() async {
   }
   GoogleAuthBootstrap.warmUp();
 
+  // Di web, pengguna yang sudah masuk langsung ke dashboard tanpa danau.
+  FirstPicture.holdFor(
+    binding,
+    FirstPicture.load(withLandscape: !kIsWeb || !authSession.isLoggedIn),
+  );
   runApp(const MyApp());
 }
 
@@ -121,6 +127,10 @@ class _MyAppState extends State<MyApp> {
           builder: (context, themeMode) {
             return BlocBuilder<LocaleCubit, Locale>(
               builder: (context, locale) {
+                // Nama hari dan bulan ikut bahasa aplikasi.
+                Intl.defaultLocale = locale.languageCode == 'en'
+                    ? 'en_US'
+                    : 'id_ID';
                 return MaterialApp.router(
                   title: 'CEMTrack',
                   theme: appTheme(isDark: false),

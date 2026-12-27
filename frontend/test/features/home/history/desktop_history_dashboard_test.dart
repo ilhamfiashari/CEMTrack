@@ -23,8 +23,7 @@ class _NoDetailRepository implements TripDetailRepository {
   Future<Either<Failure, TripDetailEntity>> fetchTripDetail({
     required int tripId,
     bool asAdmin = false,
-  }) async =>
-      Left(ServerFailure('Detail tidak tersedia di test.'));
+  }) async => Left(ServerFailure('Detail tidak tersedia di test.'));
 }
 
 class _NoRepository implements HistoryRepository {
@@ -39,31 +38,43 @@ class _PagedTripList extends GetTripListUseCase {
 
   @override
   Future<Either<Failure, TripHistoryPageEntity>> call(
-      GetTripListParams params) async {
+    GetTripListParams params,
+  ) async {
     calls.add(params);
-    return Right(TripHistoryPageEntity(
-      items: [
-        for (var i = 0; i < 5; i++)
-          TripHistoryItemEntity(
-            id: params.page * 10 + i,
-            startLocationName: 'Asal ${params.page}-$i',
-            endLocationName: 'Tujuan ${params.page}-$i',
-            startTime: DateTime(2026, 9, 20, 8, i),
-            endTime: DateTime(2026, 9, 20, 8, i + 10),
-            distanceKm: 5.1,
-            durationMinutes: 14,
-            avgSpeedKmh: 22,
-            totalEmissionGram: 12,
-            vehicleName: 'Toyota Avanza',
-          ),
-      ],
-      currentPage: params.page,
-      perPage: 5,
-      total: 132,
-      lastPage: 27,
-      totals: const TripHistoryTotalsEntity(trips: 132),
-    ));
+    return Right(
+      TripHistoryPageEntity(
+        items: [
+          for (var i = 0; i < 5; i++)
+            TripHistoryItemEntity(
+              id: params.page * 10 + i,
+              startLocationName: 'Asal ${params.page}-$i',
+              endLocationName: 'Tujuan ${params.page}-$i',
+              startTime: DateTime(2026, 9, 20, 8, i),
+              endTime: DateTime(2026, 9, 20, 8, i + 10),
+              distanceKm: 5.1,
+              durationMinutes: 14,
+              avgSpeedKmh: 22,
+              totalEmissionGram: 12,
+              vehicleName: 'Toyota Avanza',
+            ),
+        ],
+        currentPage: params.page,
+        perPage: 5,
+        total: 132,
+        lastPage: 27,
+        totals: const TripHistoryTotalsEntity(trips: 132),
+      ),
+    );
   }
+}
+
+class _FailingTripList extends GetTripListUseCase {
+  _FailingTripList() : super(_NoRepository());
+
+  @override
+  Future<Either<Failure, TripHistoryPageEntity>> call(
+    GetTripListParams params,
+  ) async => Left(ServerFailure('Exception: offline'));
 }
 
 void main() {
@@ -79,35 +90,77 @@ void main() {
     unregisterNotificationPrefsCubit();
   });
 
-  testWidgets('riwayat desktop memakai header dan kartu metrik konsisten',
-      (tester) async {
+  testWidgets('riwayat desktop memakai header dan kartu metrik konsisten', (
+    tester,
+  ) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1440, 900);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
 
-    await tester.pumpWidget(MaterialApp(
-      locale: const Locale('id'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: BlocProvider<LocaleCubit>.value(
-        value: sl<LocaleCubit>(),
-        child: Scaffold(
-          body: DesktopHistoryDashboard(
-            recap: null,
-            isLoading: false,
-            onRefresh: () async {},
-            onProfileTap: () {},
-            onVehiclesTap: () {},
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('id'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<LocaleCubit>.value(
+          value: sl<LocaleCubit>(),
+          child: Scaffold(
+            body: DesktopHistoryDashboard(
+              recap: null,
+              isLoading: false,
+              onRefresh: () async {},
+              onProfileTap: () {},
+              onVehiclesTap: () {},
+            ),
           ),
         ),
       ),
-    ));
+    );
 
     expect(find.text('Riwayat Perjalanan'), findsOneWidget);
     expect(find.text('Total Perjalanan'), findsOneWidget);
     expect(find.text('Daftar Riwayat Perjalanan'), findsOneWidget);
     expectNoOverflow(tester);
+  });
+
+  testWidgets('gagal memuat tidak tampil sebagai nol perjalanan', (
+    tester,
+  ) async {
+    if (sl.isRegistered<GetTripListUseCase>()) {
+      sl.unregister<GetTripListUseCase>();
+    }
+    sl.registerSingleton<GetTripListUseCase>(_FailingTripList());
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1440, 900);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('id'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<LocaleCubit>.value(
+          value: sl<LocaleCubit>(),
+          child: Scaffold(
+            body: DesktopHistoryDashboard(
+              recap: null,
+              isLoading: false,
+              onRefresh: () async {},
+              onProfileTap: () {},
+              onVehiclesTap: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Data gagal dimuat.'), findsOneWidget);
+    expect(find.text('Coba lagi'), findsOneWidget);
+    expect(find.textContaining('Exception'), findsNothing);
+    expect(find.text('0'), findsNothing);
   });
 
   group('daftar riwayat dengan banyak halaman', () {
@@ -130,9 +183,13 @@ void main() {
       if (sl.isRegistered<TripDetailCubit>()) {
         sl.unregister<TripDetailCubit>();
       }
-      sl.registerFactory<TripDetailCubit>(() => TripDetailCubit(
-          fetchTripDetailUsecase:
-              FetchTripDetailUsecase(repository: _NoDetailRepository())));
+      sl.registerFactory<TripDetailCubit>(
+        () => TripDetailCubit(
+          fetchTripDetailUsecase: FetchTripDetailUsecase(
+            repository: _NoDetailRepository(),
+          ),
+        ),
+      );
       addTearDown(() {
         if (sl.isRegistered<TripDetailCubit>()) {
           sl.unregister<TripDetailCubit>();
@@ -144,30 +201,33 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(MaterialApp(
-        locale: const Locale('id'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: BlocProvider<LocaleCubit>.value(
-          value: sl<LocaleCubit>(),
-          child: Scaffold(
-            body: DesktopHistoryDashboard(
-              recap: null,
-              isLoading: false,
-              onRefresh: () async {},
-              onProfileTap: () {},
-              onVehiclesTap: () {},
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('id'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider<LocaleCubit>.value(
+            value: sl<LocaleCubit>(),
+            child: Scaffold(
+              body: DesktopHistoryDashboard(
+                recap: null,
+                isLoading: false,
+                onRefresh: () async {},
+                onProfileTap: () {},
+                onVehiclesTap: () {},
+              ),
             ),
           ),
         ),
-      ));
+      );
       await settle(tester);
     }
 
     Finder pageButton(String label) => find.widgetWithText(FilledButton, label);
 
-    testWidgets('pager ringkas: 1 2 3 4 5 ... 27, tidak melebar',
-        (tester) async {
+    testWidgets('pager ringkas: 1 2 3 4 5 ... 27, tidak melebar', (
+      tester,
+    ) async {
       await pumpPaged(tester);
 
       for (final label in ['1', '2', '3', '4', '5', '27']) {
@@ -181,8 +241,9 @@ void main() {
       expectNoOverflow(tester);
     });
 
-    testWidgets('pindah ke halaman terakhir menampilkan 1 ... 23 24 25 26 27',
-        (tester) async {
+    testWidgets('pindah ke halaman terakhir menampilkan 1 ... 23 24 25 26 27', (
+      tester,
+    ) async {
       await pumpPaged(tester);
 
       await tester.tap(pageButton('27'));
@@ -197,19 +258,20 @@ void main() {
       expectNoOverflow(tester);
     });
 
-    testWidgets('tombol Export PDF aktif dan mengambil semua perjalanan',
-        (tester) async {
+    testWidgets('tombol Export PDF aktif dan mengambil semua perjalanan', (
+      tester,
+    ) async {
       await pumpPaged(tester);
 
       final button = find.ancestor(
-        of: find.text('Export PDF'),
+        of: find.text('Ekspor PDF'),
         matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
       );
       expect(button, findsOneWidget);
       expect(tester.widget<ButtonStyleButton>(button).onPressed, isNotNull);
 
       calls.clear();
-      await tester.tap(find.text('Export PDF'));
+      await tester.tap(find.text('Ekspor PDF'));
       await settle(tester);
 
       // Ekspor menarik seluruh riwayat (50 per halaman), terbaru dulu, bukan

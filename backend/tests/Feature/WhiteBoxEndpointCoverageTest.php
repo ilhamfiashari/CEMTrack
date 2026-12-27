@@ -213,17 +213,19 @@ class WhiteBoxEndpointCoverageTest extends TestCase
 
         $this->actingAsGuest()->postJson('/api/resend-verification', [
             'email' => $this->user->email,
-        ])->assertStatus(422);
+        ])->assertOk();
 
         $social = User::factory()->create(['password' => null]);
         $this->actingAsGuest()->postJson('/api/resend-verification', [
             'email' => $social->email,
-        ])->assertStatus(422);
+        ])->assertOk();
+        Mail::assertNothingSent();
 
         $unverified = User::factory()->unverified()->create();
         $this->actingAsGuest()->postJson('/api/resend-verification', [
             'email' => $unverified->email,
         ])->assertSuccessful();
+        Mail::assertSentCount(1);
     }
 
     public function test_email_verification_handles_invalid_expired_missing_and_valid_tokens(): void

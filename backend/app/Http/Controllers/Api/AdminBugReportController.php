@@ -203,6 +203,18 @@ class AdminBugReportController extends Controller
         ]);
     }
 
+    /**
+     * Judul laporan dan nama pelapor ditulis pengguna biasa. Sel yang diawali
+     * = + - @ dijalankan Excel/Sheets sebagai rumus saat admin membuka berkasnya
+     * (CWE-1236), jadi diberi tanda petik supaya dibaca sebagai teks.
+     */
+    private static function csvCell(mixed $value): mixed
+    {
+        return is_string($value) && preg_match('/^[\s]*[=+\-@\t\r]/', $value) === 1
+            ? "'".$value
+            : $value;
+    }
+
     /** CSV rekap sesuai filter aktif - dibatasi 5000 baris supaya tidak menyedot seluruh tabel di satu permintaan. */
     public function export(Request $request): StreamedResponse
     {
@@ -212,7 +224,7 @@ class AdminBugReportController extends Controller
             $handle = fopen('php://output', 'w');
             fputcsv($handle, ['ID', 'Kode', 'Jenis', 'Kategori', 'Halaman', 'Judul', 'Status', 'Prioritas', 'Pelapor', 'Email', 'Tanggal']);
             foreach ($reports as $report) {
-                fputcsv($handle, [
+                fputcsv($handle, array_map(self::csvCell(...), [
                     $report->id,
                     $report->report_code,
                     $report->type,
@@ -224,7 +236,7 @@ class AdminBugReportController extends Controller
                     $report->user?->name,
                     $report->user?->email,
                     $report->created_at->toDateTimeString(),
-                ]);
+                ]));
             }
             fclose($handle);
         };

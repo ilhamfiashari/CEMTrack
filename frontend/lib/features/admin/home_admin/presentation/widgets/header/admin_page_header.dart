@@ -1,4 +1,4 @@
-import 'package:smart_emission_tracker/core/widgets/fit_title.dart';
+import 'package:smart_emission_tracker/core/widgets/header_panels.dart';
 import '../../../../../../imports.dart';
 import 'admin_header_controls.dart';
 
@@ -14,12 +14,14 @@ class AdminPageHeader extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback? onPeriodChanged;
+  final bool showPeriod;
 
   const AdminPageHeader({
     super.key,
     required this.title,
     required this.subtitle,
     this.onPeriodChanged,
+    this.showPeriod = false,
   });
 
   @override
@@ -27,33 +29,15 @@ class AdminPageHeader extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 760;
-        final textColor =
-            ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF102044);
-        final mutedColor =
-            ThemeCubit.isDarkActive ? Colors.white60 : const Color(0xFF71809D);
-
-        final titleColumn = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FitTitle(
-              title,
-              style: TextStyle(
-                color: textColor,
-                fontSize: wide ? 28 : 20,
-                height: 1.05,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.6,
-              ),
-            ),
-            if (wide) ...[
-              const SizedBox(height: 5),
-              Text(subtitle, style: TextStyle(color: mutedColor, fontSize: 13)),
-            ],
-          ],
+        final titleColumn = AppPageTitle(
+          title: title,
+          subtitle: subtitle,
+          wide: wide,
         );
 
         final trailing = AdminHeaderTrailing(
           onPeriodChanged: onPeriodChanged,
+          showPeriod: showPeriod,
           compact: !wide,
         );
 

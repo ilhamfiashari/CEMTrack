@@ -8,10 +8,13 @@ import 'scene/canopy_cutout.dart';
 import 'scene/canopy_layer.dart';
 import 'scene/night_layer.dart';
 import 'scene/particle_layer.dart';
+import 'scene/scene_art.dart';
 import 'scene/scene_clock.dart';
 import 'scene/scene_descriptor.dart';
 import 'scene/scene_frame.dart';
 import 'scene/scene_layers.dart';
+import 'scene/scene_models.dart';
+import 'scene/scene_pacer.dart';
 import 'scene/scene_sprites.dart';
 import 'scene/sky_layer.dart';
 import 'scene/water_layer.dart';
@@ -34,8 +37,11 @@ class SkyAmbience extends StatefulWidget {
     this.photographic = false,
     this.scene = AuthLandscapeScene.roadside,
     this.sprites,
+    this.art,
     this.plateTint = SceneFrame.noTint,
     this.staticOnly = false,
+    this.cover,
+    this.onReady,
     @visibleForTesting this.debugQuality,
   });
 
@@ -52,6 +58,9 @@ class SkyAmbience extends StatefulWidget {
   /// without them.
   final SceneSprites? sprites;
 
+  /// Shaders, boats and masks; null until loaded. The scene paints without.
+  final SceneArt? art;
+
   /// Light of the hour multiplied into the whole scene: the plate and the
   /// canopy take it as their images' colour filter and every other layer
   /// multiplies its own colours (see [SceneFrame.tint]). Unlike a
@@ -59,18 +68,19 @@ class SkyAmbience extends StatefulWidget {
   /// it never changes the widget tree.
   final Color plateTint;
 
-  /// When true (mobile devices, compact viewports, or constrained hardware),
+  /// When true (reduced motion, data saver, or the smallest devices),
   /// skips all sprite/canopy baking, tickers, and animated overlay painters.
   final bool staticOnly;
+
+  /// What stands in front of the scene, in its own coordinates.
+  final Rect? cover;
+
+  /// Called when the plate and its canopy are complete.
+  final VoidCallback? onReady;
 
   /// Pins the quality tier instead of letting the frame budget choose it.
   /// Tests only. A pinned `still` never starts the ticker.
   final SceneQuality? debugQuality;
-
-  /// Jumlah halaman transparan (langkah MFA login) yang sedang menutupi scene
-  /// ini tetapi membiarkannya terlihat. Selama > 0 scene tetap bergerak
-  /// walau bukan rute teratas; modal biasa tetap menjeda scene.
-  static final ValueNotifier<int> transparentOverlays = ValueNotifier(0);
 
   @override
   State<SkyAmbience> createState() => _SkyAmbienceState();
@@ -78,9 +88,15 @@ class SkyAmbience extends StatefulWidget {
 
 class _SkyAmbienceState extends State<SkyAmbience>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  late final Ticker _ticker = createTicker(_onTick);
+  late final ScenePacer _pacer = ScenePacer(this, _onTick);
   final SceneClock _clock = SceneClock();
   final _frameBudget = SceneFrameBudget();
+
+  /// 3D objects of the lakes; null where they stay sprites.
+  SceneModels? _models;
+
+  /// What the layers painted last; the 3D objects are drawn for it.
+  SceneFrame? _frame;
   bool _foreground = true;
   bool _focused = true;
   bool _watchingTimings = false;
@@ -99,12 +115,38 @@ class _SkyAmbienceState extends State<SkyAmbience>
   AtmosphereConditions get _conditions =>
       widget.conditions ?? AtmosphereConditions(now: DateTime.now());
 
-  void _onTick(Duration elapsed) {
+  bool _onTick(Duration elapsed) {
     final previous = _frameBudget.quality;
     final dt = _frameBudget.take(elapsed, allowDegrade: _focused);
     _qualityChanged(previous);
-    if (dt == null) return;
+    if (dt == null) return false;
     _clock.advance(dt, _conditions);
+    _renderModels();
+    return true;
+  }
+
+  void _renderModels() {
+    final frame = _frame;
+    final size = context.size;
+    if (frame == null || size == null) return;
+    _models?.render(
+      frame,
+      size,
+      MediaQuery.devicePixelRatioOf(context),
+      cover: widget.cover,
+    );
+  }
+
+  void _loadModels() {
+    if (widget.staticOnly || !_hasCanopy || _models != null) return;
+    if (!SceneModels.supported) return;
+    _models = SceneModels();
+    SceneModels.load().then((ready) {
+      if (!mounted || !ready || _pacer.isActive) return;
+      // Nothing moves (reduced motion): show one finished frame.
+      _renderModels();
+      _clock.advance(0, _conditions);
+    });
   }
 
   void _onTimings(List<ui.FrameTiming> timings) {
@@ -130,8 +172,8 @@ class _SkyAmbienceState extends State<SkyAmbience>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    SkyAmbience.transparentOverlays.addListener(_syncTicker);
     _bakeCutout();
+    _loadModels();
   }
 
   @override
@@ -146,6 +188,7 @@ class _SkyAmbienceState extends State<SkyAmbience>
         oldWidget.scene != widget.scene ||
         oldWidget.staticOnly != widget.staticOnly) {
       _bakeCutout();
+      _loadModels();
     }
   }
 
@@ -232,14 +275,26 @@ class _SkyAmbienceState extends State<SkyAmbience>
     );
   }
 
+  /// The on-screen keyboard is up: the scene holds its pose, so every frame
+  /// of a phone goes to the field being filled in.
+  bool get _typing {
+    final view = View.of(context);
+    return view.viewInsets.bottom / view.devicePixelRatio > 120;
+  }
+
+  @override
+  void didChangeMetrics() {
+    if (mounted) _syncTicker();
+  }
+
   void _syncTicker() {
     final enabled =
         !widget.staticOnly &&
         _foreground &&
         _quality != SceneQuality.still &&
+        !_typing &&
         !MediaQuery.disableAnimationsOf(context) &&
-        ((ModalRoute.isCurrentOf(context) ?? true) ||
-            SkyAmbience.transparentOverlays.value > 0) &&
+        (ModalRoute.isCurrentOf(context) ?? true) &&
         TickerMode.valuesOf(context).enabled;
     if (enabled != _watchingTimings) {
       _watchingTimings = enabled;
@@ -249,11 +304,15 @@ class _SkyAmbienceState extends State<SkyAmbience>
         SchedulerBinding.instance.removeTimingsCallback(_onTimings);
       }
     }
-    if (enabled && !_ticker.isActive) {
+    final interval = _frameBudget.pace;
+    if (_pacer.isActive && (!enabled || _pacer.interval != interval)) {
+      _pacer.stop();
+    }
+    if (enabled && !_pacer.isActive) {
       _frameBudget.reset();
-      _ticker.start();
-    } else if (!enabled && _ticker.isActive) {
-      _ticker.stop();
+      _pacer
+        ..interval = interval
+        ..start();
     }
   }
 
@@ -275,9 +334,9 @@ class _SkyAmbienceState extends State<SkyAmbience>
       SchedulerBinding.instance.removeTimingsCallback(_onTimings);
     }
     WidgetsBinding.instance.removeObserver(this);
-    SkyAmbience.transparentOverlays.removeListener(_syncTicker);
-    _ticker.dispose();
+    _pacer.dispose();
     _clock.dispose();
+    _models?.dispose();
     for (final (key, cutout) in _cutouts) {
       key.dispose();
       cutout.dispose();
@@ -317,6 +376,7 @@ class _SkyAmbienceState extends State<SkyAmbience>
     final quality = _quality;
     final canopy = _hasCanopy && widget.landscapeImage != null;
     final cutout = canopy ? _cutoutFor(widget.landscapeImage) : null;
+    if (canopy && cutout != null && widget.art != null) widget.onReady?.call();
     final frame = SceneFrame(
       clock: _clock,
       conditions: _conditions,
@@ -326,8 +386,11 @@ class _SkyAmbienceState extends State<SkyAmbience>
       animate: animate,
       alignment: widget.landscapeAlignment,
       sprites: widget.sprites,
+      art: widget.art,
+      models: _hasCanopy ? _models : null,
       tint: widget.plateTint,
     );
+    _frame = frame;
     Widget layer(String key, CustomPainter painter, {Key? paintKey}) =>
         RepaintBoundary(
           key: ValueKey(key),
@@ -361,6 +424,7 @@ class _SkyAmbienceState extends State<SkyAmbience>
                 SceneLayerKeys.sky,
                 SkyLayerPainter(
                   frame,
+                  plate: widget.landscapeImage,
                   cloudImage: widget.cloudImage,
                   canopyReady: !_hasCanopy || cutout != null,
                 ),
@@ -379,7 +443,11 @@ class _SkyAmbienceState extends State<SkyAmbience>
                 ),
               layer(
                 SceneLayerKeys.water,
-                WaterLayerPainter(frame, duckImage: widget.duckImage),
+                WaterLayerPainter(
+                  frame,
+                  duckImage: widget.duckImage,
+                  plate: widget.landscapeImage,
+                ),
               ),
               layer(SceneLayerKeys.night, NightLayerPainter(frame)),
               layer(SceneLayerKeys.particles, ParticleLayerPainter(frame)),

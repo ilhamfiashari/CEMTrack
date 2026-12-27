@@ -1,4 +1,3 @@
-const imageLogo = 'assets/images/in_app_logo_safe.png';
 const imageCash = 'assets/images/img_cash.png';
 const imageRide = 'assets/images/img_ride.webp';
 const imageCar = 'assets/images/img_car.webp';

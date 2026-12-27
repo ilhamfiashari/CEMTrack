@@ -1,6 +1,5 @@
 import '../../imports.dart';
-import '../../shared/presentation/widgets/language_bottom_sheet.dart';
-import '../../shared/presentation/widgets/theme_mode_bottom_sheet.dart';
+import '../../shared/presentation/widgets/preference_dialogs.dart';
 
 /// Aksi preferensi yang selalu terlihat di header. Dipakai oleh area User dan
 /// Admin agar penggantian tampilan/bahasa tidak tersembunyi di dropdown profil.
@@ -22,10 +21,10 @@ class HeaderThemeModeButton extends StatelessWidget {
         return Tooltip(
           message: AppLocalizations.of(context)!.settingsDisplayMode,
           child: IconButton(
-            onPressed: () => ThemeModeBottomSheet.show(context),
+            onPressed: () => ThemeModeDialog.show(context),
             icon: Icon(icon),
-            color: ThemeCubit.isDarkActive ? Colors.white70 : kPrimaryColor,
-            iconSize: compact ? 21 : 23,
+            color: AppPalette.of(context).inkSoft,
+            iconSize: compact ? 21 : 22,
             constraints: BoxConstraints.tightFor(
               width: compact ? 38 : 42,
               height: compact ? 38 : 42,
@@ -48,10 +47,10 @@ class HeaderLanguageButton extends StatelessWidget {
     return Tooltip(
       message: AppLocalizations.of(context)!.settingsLanguage,
       child: IconButton(
-        onPressed: () => LanguageBottomSheet.show(context),
+        onPressed: () => LanguageDialog.show(context),
         icon: const Icon(Icons.language_rounded),
-        color: ThemeCubit.isDarkActive ? Colors.white70 : kPrimaryColor,
-        iconSize: compact ? 21 : 23,
+        color: AppPalette.of(context).inkSoft,
+        iconSize: compact ? 21 : 22,
         constraints: BoxConstraints.tightFor(
           width: compact ? 38 : 42,
           height: compact ? 38 : 42,
