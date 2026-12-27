@@ -18,6 +18,7 @@ class _FakeDio extends DioClient {
 
   final Map<String, dynamic> status;
   final Map<String, Map<String, dynamic>> calls = {};
+  bool rejectCodes = false;
 
   @override
   Future<dynamic> get({
@@ -33,6 +34,9 @@ class _FakeDio extends DioClient {
     Function? onError,
   }) async {
     calls[endpoint] = body;
+    if (rejectCodes && endpoint.endsWith('/verify')) {
+      throw Exception('Kode salah.');
+    }
     return switch (endpoint) {
       '/mfa/code' => {'resend_after_seconds': 60},
       '/mfa/method' => {'method': body['method'], 'message': 'Tersimpan.'},
@@ -307,6 +311,35 @@ void main() {
       'code': '654321',
     });
     expect(result?['access_token'], 'tok');
+  });
+
+  testWidgets('kode yang ditolak dikosongkan dan bisa diisi ulang', (
+    tester,
+  ) async {
+    final fake = _register({})..rejectCodes = true;
+    await _pump(
+      tester,
+      Builder(
+        builder: (context) => ElevatedButton(
+          onPressed: () => TotpLoginDialog.show(mfaToken: 'token-mfa'),
+          child: const Text('Login'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+    await _enterCode(tester, '000000');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kode salah.'), findsOneWidget);
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.controller.text, isEmpty);
+    expect(field.focusNode.hasFocus, isTrue);
+
+    fake.rejectCodes = false;
+    await _enterCode(tester, '123456');
+    await tester.pumpAndSettle();
+    expect(fake.calls['/mfa/totp/verify']?['code'], '123456');
   });
 
   testWidgets(

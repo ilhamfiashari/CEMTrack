@@ -35,6 +35,7 @@ class _TotpEnrollmentDialogState extends State<TotpEnrollmentDialog> {
   bool _isLoading = false;
   String? _error;
   String _code = '';
+  int _rejections = 0;
 
   /// Diisi server setelah langkah pertama.
   ({String secret, String uri})? _setup;
@@ -70,16 +71,26 @@ class _TotpEnrollmentDialogState extends State<TotpEnrollmentDialog> {
     throw Exception(invalid);
   });
 
-  Future<void> _confirm() => _run(() async {
-    if (_code.length != 6) {
-      throw Exception(AppLocalizations.of(context)!.mfaEnter6Digits);
+  Future<void> _confirm() async {
+    final complete = _code.length == 6;
+    await _run(() async {
+      if (!complete) {
+        throw Exception(AppLocalizations.of(context)!.mfaEnter6Digits);
+      }
+      await sl<DioClient>().post(
+        endpoint: '/mfa/totp/confirm',
+        body: {'code': _code},
+      );
+      if (mounted) Navigator.pop(context, true);
+    });
+    // Kode yang ditolak dikosongkan; yang belum lengkap dibiarkan.
+    if (complete && mounted && _error != null) {
+      setState(() {
+        _code = '';
+        _rejections++;
+      });
     }
-    await sl<DioClient>().post(
-      endpoint: '/mfa/totp/confirm',
-      body: {'code': _code},
-    );
-    if (mounted) Navigator.pop(context, true);
-  });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -175,6 +186,7 @@ class _TotpEnrollmentDialogState extends State<TotpEnrollmentDialog> {
         child: AuthOtpInput(
           autofocus: true,
           enabled: !_isLoading,
+          rejections: _rejections,
           onChanged: (code) => _code = code,
         ),
       ),

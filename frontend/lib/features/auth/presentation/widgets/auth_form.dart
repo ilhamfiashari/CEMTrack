@@ -544,9 +544,14 @@ class AuthOtpInput extends StatefulWidget {
     this.enabled = true,
     this.autofocus = false,
     this.fieldKey,
+    this.rejections = 0,
   });
 
   final ValueChanged<String> onChanged;
+
+  /// Counts the codes that were turned down. Each rise empties the boxes and
+  /// brings the keyboard back for another try.
+  final int rejections;
   final int length;
   final bool enabled;
   final bool autofocus;
@@ -564,6 +569,17 @@ class _AuthOtpInputState extends State<AuthOtpInput> {
   void initState() {
     super.initState();
     _controller.addListener(_keepCursorAtEnd);
+  }
+
+  @override
+  void didUpdateWidget(AuthOtpInput old) {
+    super.didUpdateWidget(old);
+    if (widget.rejections == old.rejections) return;
+    _controller.clear();
+    // After this frame, when a field that was busy is enabled again.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
   }
 
   // The field is invisible, so a tap on a box would move its cursor somewhere

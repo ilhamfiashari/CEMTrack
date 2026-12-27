@@ -69,6 +69,45 @@ void main() {
       await tester.pump();
       expect(code, '12345');
     });
+
+    testWidgets('a rejected code empties the boxes and takes focus back', (
+      tester,
+    ) async {
+      var rejections = 0;
+      var enabled = true;
+      late StateSetter update;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                update = setState;
+                return AuthOtpInput(
+                  autofocus: true,
+                  enabled: enabled,
+                  rejections: rejections,
+                  onChanged: (_) {},
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.enterText(find.byType(TextField), '111111');
+      update(() => enabled = false);
+      await tester.pump();
+      update(() {
+        enabled = true;
+        rejections++;
+      });
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('1'), findsNothing);
+      final field = tester.widget<EditableText>(find.byType(EditableText));
+      expect(field.controller.text, isEmpty);
+      expect(field.focusNode.hasFocus, isTrue);
+    });
   });
 
   test('addresses with several domain parts are accepted', () {
