@@ -8,7 +8,7 @@ COPY . .
 RUN composer dump-autoload --no-dev --optimize --no-interaction
 
 # >= 8.5.12: memuat perbaikan php2shell (CVE-2026-109618/109619), rilis 2026-10-22.
-FROM php:8.5.12-fpm
+FROM php:8.5.14-fpm
 # mariadb-client: fitur admin Backup Data memanggil mysqldump (backup) dan mysql (restore); tanpanya fitur itu gagal di container.
 # zlib1g dan linux-libc-dev dicantumkan eksplisit supaya ikut naik ke versi perbaikan
 # (CVE-2026-76844/85091 dan CVE kernel-headers); base image php sering tertinggal beberapa hari.
