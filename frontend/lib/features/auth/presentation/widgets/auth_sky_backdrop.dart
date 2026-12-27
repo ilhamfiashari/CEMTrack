@@ -215,7 +215,11 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop>
 
   void _showPlate(_ScenePlate plate) {
     final old = _plate;
-    final former = old == null || MediaQuery.disableAnimationsOf(context)
+    // The first plate dissolves in as well when its light differs from the
+    // photograph that stood in for it.
+    final former =
+        old == null && plate.mood == null ||
+            MediaQuery.disableAnimationsOf(context)
         ? null
         : _snapshot();
     if (former != null) {
@@ -554,7 +558,7 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop>
 
   /// Stands in while the full photograph downloads: the small copy the web
   /// splash already fetched, over the colours of the scene. Never blank.
-  Widget _placeholder(bool night) => DecoratedBox(
+  Widget _placeholder(bool night, Color tint) => DecoratedBox(
     decoration: BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topCenter,
@@ -572,6 +576,8 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop>
             night ? 'splash/night.webp' : 'splash/day.webp',
             fit: BoxFit.cover,
             alignment: widget.alignment,
+            color: tint,
+            colorBlendMode: BlendMode.modulate,
             errorBuilder: (_, _, _) => const SizedBox.expand(),
           )
         : const SizedBox.expand(),
@@ -607,6 +613,11 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop>
     )!;
     final mood = SceneMood.of(conditions, scene: widget.scene);
     final key = '$asset ${mood?.name}';
+    // The photograph while its relit copy is on the way. Copy on a dark sky
+    // is light already, so the sky must not still be that of noon.
+    final standIn = !conditions.night && (mood?.readsDark ?? false)
+        ? Color.lerp(target, const Color(0xFF000000), .32)!
+        : target;
     if (!staticMode || mood != null) {
       _ensureArt();
       _resolvePhoto(asset);
@@ -663,7 +674,9 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop>
                     filterQuality: FilterQuality.medium,
                     gaplessPlayback: true,
                     frameBuilder: (context, child, frame, _) {
-                      if (frame == null) return _placeholder(conditions.night);
+                      if (frame == null) {
+                        return _placeholder(conditions.night, standIn);
+                      }
                       _reportReady();
                       return child;
                     },
@@ -738,9 +751,9 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop>
                           gaplessPlayback: true,
                           frameBuilder: (context, child, frame, _) =>
                               frame == null
-                              ? _placeholder(conditions.night)
+                              ? _placeholder(conditions.night, standIn)
                               : child,
-                          color: color ?? target,
+                          color: standIn,
                           colorBlendMode: BlendMode.modulate,
                           key: ValueKey(
                             conditions.night
