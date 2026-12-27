@@ -113,6 +113,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             AuthHeading(
               title: l10n.registerCardTitle,
               subtitle: l10n.registerCardSubtitle,
+              brief: true,
             ),
             SizedBox(height: gap + 6),
             AuthField(

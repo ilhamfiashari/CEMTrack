@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_emission_tracker/core/atmosphere/atmosphere_controller.dart';
 import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/mfa/mfa_login_verification_dialog.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/auth_form.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/auth_shell.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/auth_stage.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/sky_ambience.dart';
@@ -101,21 +103,72 @@ void main() {
     expect(cardHeight(tester), before);
   });
 
-  testWidgets('HP: kepala halaman ikut bergulir bersama formulir', (
+  testWidgets('HP: formulir panjang bergulir di lembarnya, pemandangan tetap', (
     tester,
   ) async {
     await pumpStage(tester, const Size(390, 700));
     AuthStage.push<void>(const _Form('Daftar', height: 900));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    final top = tester.getTopLeft(find.text('Judul Daftar')).dy;
+    final title = tester.getTopLeft(find.text('Judul Daftar'));
+    final form = tester.getTopLeft(find.text('Isi Daftar')).dy;
 
     await tester.dragFrom(const Offset(195, 500), const Offset(0, -150));
     await tester.pump();
-    final moved = top - tester.getTopLeft(find.text('Judul Daftar')).dy;
-    expect(moved, greaterThan(100));
+    expect(
+      form - tester.getTopLeft(find.text('Isi Daftar')).dy,
+      greaterThan(100),
+    );
+    expect(tester.getTopLeft(find.text('Judul Daftar')), title);
     expectNoOverflow(tester);
   });
+
+  testWidgets('HP: papan ketik menggeser lembar, bukan menutupinya', (
+    tester,
+  ) async {
+    await pumpStage(tester, const Size(390, 700));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    final form = tester.getRect(find.byType(_Form));
+    expect(form.bottom, lessThanOrEqualTo(400));
+    expect(tester.getRect(find.text('Isi Masuk')).top, lessThan(400));
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('HP: tombol verifikasi dua langkah ada di atas papan ketik', (
+    tester,
+  ) async {
+    // Safari di iPhone: 406 piksel tersisa di atas papan ketik angka.
+    await pumpStage(tester, const Size(402, 710));
+    AuthStage.push<void>(const _MfaPage());
+    await tester.pump();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 304);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+
+    final field = tester.getRect(find.byType(AuthOtpInput));
+    final button = tester.getRect(find.byType(FilledButton));
+    expect(field.top, greaterThan(0));
+    expect(button.bottom, lessThan(406));
+    expectNoOverflow(tester);
+  });
+}
+
+class _MfaPage extends StatelessWidget {
+  const _MfaPage();
+
+  @override
+  Widget build(BuildContext context) => const MfaLoginVerificationDialog(
+    mfaToken: 'token',
+    verificationEndpoint: '/mfa/email/verify',
+    isAuthenticator: false,
+    emailHint: 'n***@contoh.id',
+  );
 }
 
 class _Form extends StatelessWidget {
