@@ -223,4 +223,58 @@ void main() {
     expect(meshes.existsSync(), isTrue);
     expect(meshes.lengthSync(), lessThan(500 * 1024));
   });
+
+  test('ducks go ashore at night and in the rain; both boats stay', () {
+    AtmosphereConditions under(int hour, int code) {
+      final now = DateTime(2026, 10, 29, hour);
+      return AtmosphereConditions(
+        now: now,
+        weather: AtmosphereWeather(
+          code: code,
+          observedAt: now,
+          isDay: hour < 18,
+        ),
+      );
+    }
+
+    final clock = SceneClock();
+    addTearDown(clock.dispose);
+    for (final scene in _scenes) {
+      for (final quality in SceneQuality.values) {
+        for (final (hour, code, out) in [
+          (12, 0, true),
+          (12, 53, false),
+          (12, 63, false),
+          (12, 95, false),
+          (22, 0, false),
+        ]) {
+          final conditions = under(hour, code);
+          expect(SceneDucks.swimming(conditions), out, reason: '$hour $code');
+          final kinds = [
+            for (final pose in SceneModels.layout(
+              SceneFrame(
+                clock: clock,
+                conditions: conditions,
+                quality: quality,
+                descriptor: AuthSceneDescriptor.of(scene),
+                photographic: true,
+                animate: true,
+                alignment: Alignment.centerRight,
+              ),
+            ))
+              pose.kind,
+          ];
+          if (kinds.isEmpty) continue;
+          bool duck(SceneModelKind k) =>
+              k == SceneModelKind.drake || k == SceneModelKind.hen;
+          if (!out) expect(kinds.any(duck), isFalse, reason: '$quality $code');
+          expect(
+            kinds.where((k) => !duck(k) && k != SceneModelKind.gull),
+            hasLength(2),
+            reason: '$scene $quality $hour $code',
+          );
+        }
+      }
+    }
+  });
 }

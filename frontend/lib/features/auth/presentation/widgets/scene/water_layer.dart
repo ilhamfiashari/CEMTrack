@@ -10,6 +10,7 @@ import '../scene_frame_budget.dart';
 import 'scene_art.dart';
 import 'scene_clock.dart';
 import 'scene_layers.dart';
+import 'scene_models.dart';
 import 'scene_wind.dart';
 
 /// Lake ripples and the moon or sun path, ducks with their wakes, and the car
@@ -138,6 +139,17 @@ class WaterLayerPainter extends SceneLayerPainter {
       size.height,
     ).intersect(plateRect);
     if (area.isEmpty) return;
+    final shader = (_programShaders[program] ??= program.fragmentShader())
+      ..setFloats(surfaceUniforms(plateRect))
+      ..setImageSampler(0, photo, filterQuality: FilterQuality.low)
+      ..setImageSampler(1, mask, filterQuality: FilterQuality.low)
+      ..setImageSampler(2, noise, filterQuality: FilterQuality.low);
+    canvas.drawRect(area, Paint()..shader = shader);
+  }
+
+  /// Uniforms of `scene_water.frag` in declaration order.
+  @visibleForTesting
+  List<double> surfaceUniforms(Rect plateRect) {
     final night = conditions.night;
     final phase = conditions.phase;
     final low = phase == SkyPhase.sunrise || phase == SkyPhase.sunset;
@@ -149,7 +161,6 @@ class WaterLayerPainter extends SceneLayerPainter {
     final mood = frame.mood;
     final clear =
         (mood?.clear ?? (grey ? 0.0 : 1.0)) * (1 - conditions.cloudCover * .6);
-    final wind = conditions.current?.windSpeed ?? 6;
     final p = conditions.sunProgress;
     // The low sun and the moon keep the column of light the night layer
     // draws; by day the photographed sun decides.
@@ -161,50 +172,49 @@ class WaterLayerPainter extends SceneLayerPainter {
         ? .30 + (1 - (p - .5).abs() * 2).clamp(0.0, 1.0) * .22
         : (frame.descriptor.sun?.dx ?? 777) /
               frame.descriptor.referenceSize.width;
-    final waves = (.78 + wind * .012).clamp(.78, 1.35) + (grey ? .15 : 0);
-    final shader = (_programShaders[program] ??= program.fragmentShader())
-      ..setFloats([
-        plateRect.left, plateRect.top, plateRect.width, plateRect.height, //
-        clock.t, clock.gust, clock.sky / plateRect.width * .52, waves,
-        (frame.descriptor.camera?.horizon ?? 640) /
-            frame.descriptor.referenceSize.height,
-        sunU,
-        clear *
-            (night
-                ? .30
-                : low
-                ? .55 * (1 - (mood?.twilight ?? 0) * .8)
-                : .42),
-        clear * (night || low ? 0 : .20),
-        clear *
-            (night || low
-                ? .10
-                : .22 + math.min(.2, conditions.cloudCover * .35)),
-        night ? .7 : 1, 0, 0,
-        ...sceneRgb(
-          night
-              ? const Color(0xFFBFD4EC)
+    final force = clock.force;
+    final waves = .85 + force * 1.75;
+    final camera = frame.descriptor.camera;
+    return [
+      plateRect.left, plateRect.top, plateRect.width, plateRect.height, //
+      clock.t, clock.gust, clock.sky / plateRect.width * .52, waves,
+      (camera?.horizon ?? 640) / frame.descriptor.referenceSize.height,
+      sunU,
+      clear *
+          (night
+              ? .30
               : low
-              ? mood?.glow ?? const Color(0xFFFFD6A0)
-              : const Color(0xFFFFF6DF),
-        ),
-        ...sceneRgb(
-          mood != null
-              ? Color.lerp(mood.horizon, mood.haze, .4)!
-              : night
-              ? const Color(0xFF26395A)
-              : grey
-              ? const Color(0xFFAEBAC4)
-              : low
-              ? const Color(0xFFFFE2CF)
-              : const Color(0xFFD3EBFF),
-        ),
-        ...sceneRgb(frame.plateTint),
-      ])
-      ..setImageSampler(0, photo, filterQuality: FilterQuality.low)
-      ..setImageSampler(1, mask, filterQuality: FilterQuality.low)
-      ..setImageSampler(2, noise, filterQuality: FilterQuality.low);
-    canvas.drawRect(area, Paint()..shader = shader);
+              ? .55 * (1 - (mood?.twilight ?? 0) * .8)
+              : .42),
+      clear * (night || low ? 0 : .20),
+      clear *
+          (night || low
+              ? .10
+              : .22 + math.min(.2, conditions.cloudCover * .35)),
+      night ? .7 : 1,
+      // Crests start to break at about 30 km/h.
+      ((force - .5) / .4).clamp(0.0, 1.0),
+      (camera?.depth ?? 11000) / frame.descriptor.referenceSize.height,
+      ...sceneRgb(
+        night
+            ? const Color(0xFFBFD4EC)
+            : low
+            ? mood?.glow ?? const Color(0xFFFFD6A0)
+            : const Color(0xFFFFF6DF),
+      ),
+      ...sceneRgb(
+        mood != null
+            ? Color.lerp(mood.horizon, mood.haze, .4)!
+            : night
+            ? const Color(0xFF26395A)
+            : grey
+            ? const Color(0xFFAEBAC4)
+            : low
+            ? const Color(0xFFFFE2CF)
+            : const Color(0xFFD3EBFF),
+      ),
+      ...sceneRgb(frame.plateTint),
+    ];
   }
 
   void _ripples(Canvas canvas, ui.Image tile, Rect water) {
@@ -317,7 +327,7 @@ class WaterLayerPainter extends SceneLayerPainter {
   /// Wakes, reflections and bodies of the whole school in one atlas call.
   void _ducks(Canvas canvas, ui.Image ducks, ui.Image? wake, Rect visible) {
     final count = frame.tier.duckCount(frame.descriptor);
-    if (count == 0) return;
+    if (count == 0 || !SceneDucks.swimming(conditions)) return;
     final atlas = _DuckAtlas.of(ducks, wake);
     final wakeCell = atlas.wakeCell;
     final wakes = wakeCell == null

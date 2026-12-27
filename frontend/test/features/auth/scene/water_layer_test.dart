@@ -105,7 +105,7 @@ void main() {
   });
 
   test('ducks are one atlas call', () {
-    final frame = frameFor(SceneQuality.rich, _night);
+    final frame = frameFor(SceneQuality.rich, _noon);
     final withDucks = auditFrame(
       WaterLayerPainter(frame, duckImage: ducks),
       _size,
@@ -114,6 +114,16 @@ void main() {
     expect(withDucks.drawAtlasCalls, lessThanOrEqualTo(3));
     final withoutDucks = auditFrame(WaterLayerPainter(frame), _size);
     expect(withDucks.drawAtlasCalls - withoutDucks.drawAtlasCalls, 1);
+  });
+
+  test('no ducks are painted at night', () {
+    final frame = frameFor(SceneQuality.rich, _night);
+    int calls(WaterLayerPainter painter) =>
+        auditFrame(painter, _size).drawAtlasCalls;
+    expect(
+      calls(WaterLayerPainter(frame, duckImage: ducks)),
+      calls(WaterLayerPainter(frame)),
+    );
   });
 
   test('ripples scroll left to right', () {
