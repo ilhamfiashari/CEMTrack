@@ -3833,4 +3833,85 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get navUsersShort => 'User';
+
+  @override
+  String get greetingMorning => 'Selamat pagi';
+
+  @override
+  String get greetingNoon => 'Selamat siang';
+
+  @override
+  String get greetingAfternoon => 'Selamat sore';
+
+  @override
+  String get greetingEvening => 'Selamat malam';
+
+  @override
+  String greetingName(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String get chartAverage => 'Rata-rata';
+
+  @override
+  String overviewEmissionLower(String pct) {
+    return '$pct% lebih rendah dari minggu lalu';
+  }
+
+  @override
+  String overviewEmissionHigher(String pct) {
+    return '$pct% lebih tinggi dari minggu lalu';
+  }
+
+  @override
+  String get overviewEmissionSame => 'Sama dengan minggu lalu';
+
+  @override
+  String get overviewHeroEmpty =>
+      'Belum ada perjalanan minggu ini. Mulai pengukuran untuk melihat emisi Anda.';
+
+  @override
+  String get overviewTargetOverMessage =>
+      'Batas 25 kg minggu ini sudah terlewati. Pilih perjalanan yang lebih efisien.';
+
+  @override
+  String overviewTargetOf(String value) {
+    return '$value dari 25 kg';
+  }
+
+  @override
+  String get overviewPerKmLabel => 'Emisi per Kilometer';
+
+  @override
+  String get overviewDailyChartSubtitle => 'Per hari, Senin sampai Minggu';
+
+  @override
+  String get overviewWeeksChartTitle => 'Emisi Bulan Ini';
+
+  @override
+  String get overviewWeeksChartSubtitle => 'Per minggu, dari seluruh kendaraan';
+
+  @override
+  String get overviewEmissionChartEmpty =>
+      'Grafik muncul setelah ada perjalanan pada periode ini.';
+
+  @override
+  String get overviewVehicleDaily => 'Rata-rata harian';
+
+  @override
+  String get overviewVehiclePer100 => 'Per 100 km';
+
+  @override
+  String get overviewVehicleConsumption => 'Konsumsi';
+
+  @override
+  String get adminEcoScoreNote =>
+      'Makin tinggi, makin rendah emisi dibanding acuan bahan bakarnya.';
+
+  @override
+  String get adminFuelSplit => 'Pembagian bahan bakar';
+
+  @override
+  String get adminAvgPerTrip => 'Rata-rata per perjalanan';
 }

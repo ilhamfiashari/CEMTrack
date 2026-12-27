@@ -1,4 +1,5 @@
 import 'package:smart_emission_tracker/core/widgets/app_header_bar.dart';
+import 'package:smart_emission_tracker/core/widgets/charts/small_charts.dart';
 import 'package:smart_emission_tracker/core/widgets/mini_stat_card.dart';
 import 'package:smart_emission_tracker/features/home/history/domain/entities/history_recap_entity.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/widgets/travel_stats_section.dart';
@@ -340,15 +341,7 @@ class _EmissionSummaryPanel extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 7),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(
-                      minHeight: 6,
-                      value: (vehicle.percentage / 100).clamp(0.0, 1.0),
-                      color: p.co2,
-                      backgroundColor: p.sunken,
-                    ),
-                  ),
+                  ShareBar(share: vehicle.percentage / 100, color: p.co2),
                 ],
               ],
             ),

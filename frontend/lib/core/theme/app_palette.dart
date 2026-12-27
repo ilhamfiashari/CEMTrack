@@ -78,7 +78,7 @@ class AppPalette {
     button: Color(0xFF14743D),
     co2: Color(0xFF1C8A4B),
     ch4: Color(0xFFE09A2B),
-    n2o: Color(0xFF2B7FA6),
+    n2o: Color(0xFF1A78AE),
     danger: Color(0xFFB9342B),
     dangerTint: Color(0xFFFBEAE8),
     warning: Color(0xFF8F5600),
@@ -99,9 +99,9 @@ class AppPalette {
     accent: Color(0xFF62C98A),
     accentTint: Color(0xFF1B3325),
     button: Color(0xFF1F8349),
-    co2: Color(0xFF4DB878),
-    ch4: Color(0xFFE5AC4F),
-    n2o: Color(0xFF62AFD2),
+    co2: Color(0xFF2F9E62),
+    ch4: Color(0xFFC98A2B),
+    n2o: Color(0xFF3A8CC0),
     danger: Color(0xFFF08A80),
     dangerTint: Color(0xFF3A2120),
     warning: Color(0xFFE5AC4F),
@@ -117,7 +117,7 @@ class AppPalette {
   static AppPalette get current => ThemeCubit.isDarkActive ? dark : light;
 
   /// Radii of a panel and of a control inside it.
-  static const panelRadius = 14.0;
+  static const panelRadius = 16.0;
   static const controlRadius = 10.0;
 
   /// Digits of equal width, for figures that stand in columns or change.

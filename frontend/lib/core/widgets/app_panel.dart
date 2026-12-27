@@ -33,6 +33,16 @@ class AppPanel extends StatelessWidget {
     color: p.surface,
     borderRadius: BorderRadius.circular(AppPalette.panelRadius),
     border: Border.all(color: p.line),
+    // A breath of depth on the light ground; the dark one has none to give.
+    boxShadow: identical(p, AppPalette.light)
+        ? const [
+            BoxShadow(
+              color: Color(0x0D15301F),
+              blurRadius: 22,
+              offset: Offset(0, 8),
+            ),
+          ]
+        : null,
   );
 
   @override

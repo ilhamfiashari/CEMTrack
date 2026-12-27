@@ -113,7 +113,7 @@ class MiniStatCard extends StatelessWidget {
           ],
           if (change != null) ...[
             const SizedBox(height: 6),
-            _TrendRow(
+            TrendNote(
               change: change,
               text: trendChangeValue != null
                   ? trendFormatChange?.call(change) ?? change.toStringAsFixed(1)
@@ -143,13 +143,14 @@ class _StatCell extends InheritedWidget {
 }
 
 /// Arah perubahan + angkanya + pembandingnya, di bawah nilai.
-class _TrendRow extends StatelessWidget {
+class TrendNote extends StatelessWidget {
   final num change;
   final String text;
   final bool goodWhenUp;
   final String label;
 
-  const _TrendRow({
+  const TrendNote({
+    super.key,
     required this.change,
     required this.text,
     required this.goodWhenUp,
