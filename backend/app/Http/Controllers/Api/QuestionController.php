@@ -23,6 +23,7 @@ class QuestionController extends Controller
         $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string|max:5000',
+            'position' => 'nullable|integer|min:0|max:100000',
         ]);
 
         $question = Question::create([
@@ -41,11 +42,12 @@ class QuestionController extends Controller
     function editPosition(Request $request)
     {
            $request->validate([
-            'positions' => 'required|array'
+            'positions' => 'required|array|max:1000',
+            'positions.*' => 'required|integer|distinct',
         ]);
 
         DB::transaction(function () use ($request) {
-          foreach ($request->positions as $index => $id) {
+          foreach (array_values($request->positions) as $index => $id) {
                 Question::where('id', $id)->update([
                     'position' => $index + 1
                 ]);
