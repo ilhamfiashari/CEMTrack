@@ -11,79 +11,58 @@ class NotFoundScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final p = AppPalette.of(context);
     return Scaffold(
-      backgroundColor: colorWhite,
+      backgroundColor: p.ground,
       body: SafeArea(
         child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 120,
-                    height: 120,
-                    decoration: BoxDecoration(
-                      color: kPrimaryColor.withAlpha(20),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.signpost_outlined,
-                      size: 56,
-                      color: kPrimaryColor,
-                    ),
-                  ),
-                  const SizedBox(height: 32),
                   Text(
                     '404',
-                    style: styleTextBlack(
-                      weight: FontWeight.w800,
-                      fontSize: 48,
-                    ).copyWith(color: kPrimaryColor, height: 1),
+                    style: TextStyle(
+                      color: p.accent,
+                      fontSize: 72,
+                      height: 1,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -2.5,
+                      fontFeatures: AppPalette.figures,
+                    ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   Text(
-                    'Halaman Tidak Ditemukan',
-                    textAlign: TextAlign.center,
-                    style:
-                        styleTextBlack(weight: FontWeight.w700, fontSize: 20),
+                    l10n.notFoundTitle,
+                    style: TextStyle(
+                      color: p.ink,
+                      fontSize: 24,
+                      height: 1.25,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -.5,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Halaman yang kamu cari tidak tersedia atau sudah dipindahkan.',
-                    textAlign: TextAlign.center,
-                    style: styleTextGrey(fontSize: 14),
-                  ),
-                  const SizedBox(height: 32),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      // Kembali ke halaman terakhir yang berhasil terbuka
-                      // sebelum rute ini (lewat riwayat browser) - berlaku
-                      // sama untuk semua role (user/admin/superadmin) karena
-                      // tidak bergantung pada satu tujuan tetap. Kalau tidak
-                      // ada riwayat untuk ditelusuri (mis. link 404 dibuka
-                      // langsung), baru jatuh ke halaman utama sesuai role.
-                      onPressed: () => goBackInHistory(
-                        () => context.go(Routes.splash),
-                      ),
-                      icon: const Icon(Icons.arrow_back, color: colorWhite),
-                      label: const Text('Kembali'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: kPrimaryColor,
-                        foregroundColor: colorWhite,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        textStyle: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                        ),
-                      ),
+                    l10n.notFoundText,
+                    style: TextStyle(
+                      color: p.inkSoft,
+                      fontSize: 15,
+                      height: 1.5,
                     ),
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    // Kembali ke halaman terakhir yang berhasil terbuka lewat
+                    // riwayat browser. Tanpa riwayat (link 404 dibuka
+                    // langsung), ke halaman utama sesuai role.
+                    onPressed: () =>
+                        goBackInHistory(() => context.go(Routes.splash)),
+                    child: Text(l10n.notFoundBack),
                   ),
                 ],
               ),
