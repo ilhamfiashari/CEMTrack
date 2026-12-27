@@ -37,6 +37,7 @@ class _MfaLoginVerificationDialogState
 
   /// A new number gives six empty boxes.
   int _codeGeneration = 0;
+  int _rejections = 0;
   final _recoveryController = TextEditingController();
   final _recoveryFocus = FocusNode();
   Timer? _timer;
@@ -113,6 +114,8 @@ class _MfaLoginVerificationDialogState
       setState(() {
         _isVerifying = false;
         _error = error.toString().replaceFirst('Exception: ', '');
+        _code = '';
+        _rejections++;
       });
     }
   }
@@ -237,6 +240,7 @@ class _MfaLoginVerificationDialogState
               : AuthOtpInput(
                   key: ValueKey('mfa-code-$_codeGeneration'),
                   fieldKey: const ValueKey('mfa-otp-input'),
+                  rejections: _rejections,
                   autofocus: true,
                   enabled: !_isVerifying,
                   onChanged: (code) {

@@ -35,6 +35,7 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
   // AuthOtpInput dibangun ulang bersih (6 kotak kosong) untuk kode yang
   // baru, bukan menyisakan digit dari kode lama.
   int _otpFieldGeneration = 0;
+  int _otpRejections = 0;
 
   @override
   void initState() {
@@ -146,6 +147,13 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
               content: state.errorMessage!,
               bgColor: colorDanger,
             );
+            // Kode yang ditolak dikosongkan supaya bisa langsung diisi lagi.
+            if (_otpValue.length == 6) {
+              setState(() {
+                _otpValue = '';
+                _otpRejections++;
+              });
+            }
           }
         },
         builder: (context, state) {
@@ -183,6 +191,7 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
           key: ValueKey('otp-input-$_otpFieldGeneration'),
           enabled: !_isOtpExpired && !state.isLoading,
           autofocus: true,
+          rejections: _otpRejections,
           onChanged: (value) {
             setState(() => _otpValue = value);
             if (value.length == 6) _submit();
