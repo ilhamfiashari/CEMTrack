@@ -24,7 +24,8 @@ class TripDetailPropertyTest extends TestCase
 
         for ($index = 0; $index < 24; $index++) {
             $minutes = $index === 0 ? 0 : $random->getInt(1, 720);
-            $distance = $random->getInt(0, 25000) / 100;
+            $hundredths = $random->getInt(0, 25000);
+            $distance = $hundredths / 100;
             $duration = sprintf('%02d:%02d:00', intdiv($minutes, 60), $minutes % 60);
             $route = null;
             if ($index % 3 !== 0) {
@@ -46,10 +47,35 @@ class TripDetailPropertyTest extends TestCase
                 ->assertJsonPath('duration_minutes', $minutes);
 
             $context = "seed={$seed} case={$index}";
-            $expected = $minutes === 0 ? 0 : round($distance * 60 / $minutes, 1);
+            // Dihitung dengan bilangan bulat (6 * d / m, setengah ke atas)
+            // supaya pembandingnya tidak ikut membawa galat pecahan.
+            $expected = $minutes === 0 ? 0 : intdiv(12 * $hundredths + $minutes, 2 * $minutes) / 10;
             $this->assertEqualsWithDelta($expected, $response->json('avg_speed_kmh'), 0.00001, $context);
             $this->assertEqualsWithDelta($distance, $response->json('distance_km'), 0.00001, $context);
             $this->assertEquals($route ?? [], $response->json('route_points'), $context);
+        }
+    }
+
+    /**
+     * 10,65 km/jam harus menjadi 10,7 dari jarak dan durasi mana pun.
+     * Pasangan pertama meleset kalau dihitung jarak * 60 / menit, yang
+     * kedua kalau dihitung jarak / (menit / 60).
+     */
+    public function test_a_speed_that_falls_on_a_half_is_rounded_up(): void
+    {
+        $user = User::factory()->create();
+        $vehicle = Vehicle::factory()->for($user)->create();
+        $this->actingAs($user, 'sanctum');
+
+        foreach ([[0.71, '00:04:00'], [2.13, '00:12:00']] as [$distance, $duration]) {
+            $trip = ChemTracking::factory()->for($user)->for($vehicle)->create([
+                'duration' => $duration,
+                'distance' => $distance,
+            ]);
+
+            $this->getJson("/api/chem-track/{$trip->id}")
+                ->assertOk()
+                ->assertJsonPath('avg_speed_kmh', 10.7);
         }
     }
 }
