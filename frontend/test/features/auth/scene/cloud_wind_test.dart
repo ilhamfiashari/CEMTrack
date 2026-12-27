@@ -107,15 +107,10 @@ void main() {
           windDirection: direction,
         ),
       );
-      final canvas = TestRecordingCanvas();
-      WeatherLayerPainter(
-        frameFor(SceneQuality.rich, rain),
-      ).paint(canvas, _size);
+      final painter = WeatherLayerPainter(frameFor(SceneQuality.rich, rain));
       return [
-        for (final recorded in canvas.invocations)
-          if (recorded.invocation.memberName == #drawLine)
-            (recorded.invocation.positionalArguments[1] as Offset).dx -
-                (recorded.invocation.positionalArguments[0] as Offset).dx,
+        for (final (tail, head, _) in painter.rainStreaks(_size))
+          head.dx - tail.dx,
       ];
     }
 

@@ -22,6 +22,7 @@ class SceneSprites {
     required this.glint,
     required this.wake,
     required this.streak,
+    required this.rain,
     required this.cloud,
     required this.shadow,
   });
@@ -52,6 +53,9 @@ class SceneSprites {
 
   /// 256x8 tapered white stroke.
   final ui.Image streak;
+
+  /// 8x96 falling drop: clear at the top, bright at the bottom, soft sides.
+  final ui.Image rain;
 
   /// 512x128 vector cumulus, white at the top to pale blue-grey below.
   final ui.Image cloud;
@@ -180,6 +184,25 @@ class SceneSprites {
           ),
       );
     });
+    final rain = await _picture(8, 96, (c) {
+      final path = Path()
+        ..moveTo(4, 2)
+        ..quadraticBezierTo(5.6, 60, 5.3, 91)
+        ..quadraticBezierTo(4, 95, 2.7, 91)
+        ..quadraticBezierTo(2.4, 60, 4, 2)
+        ..close();
+      c.drawPath(
+        path,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            const Offset(0, 2),
+            const Offset(0, 95),
+            const [Color(0x00FFFFFF), Color(0x99FFFFFF), Color(0xFFFFFFFF)],
+            const [0, .6, 1],
+          )
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, .7),
+      );
+    });
     final cloud = await _picture(512, 128, _paintCloud);
     final shadow = await _picture(128, 64, (c) {
       c.drawOval(
@@ -198,6 +221,7 @@ class SceneSprites {
       glint: glint,
       wake: wake,
       streak: streak,
+      rain: rain,
       cloud: cloud,
       shadow: shadow,
     );
