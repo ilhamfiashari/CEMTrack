@@ -315,6 +315,7 @@ class _LoginScreenState extends State<LoginScreen> {
             AuthHeading(
               title: l10n.loginWelcomeBackTitle,
               subtitle: l10n.loginWelcomeBackSubtitle,
+              brief: true,
             ),
             const MaintenanceLoginNotice(),
             SizedBox(height: gap + 10),

@@ -10,6 +10,7 @@ Generated with the built-in image generation tool, using the user's attached ref
 - `images/auth_lakeside_night.webp`: matching night plate, 1556 × 1011, WebP quality 90.
 - `images/auth_cloud.webp`: isolated photographic cloud with transparency, 1400 × 425, cleaned up from the older `auth_cloud.png` (no longer loaded).
 - `images/scene_mask_roadside.webp`, `scene_mask_reset.webp`: per plate, red = water, green = open sky, blue = shallow shore. Segmented offline from the plates with OpenCV.
+- `images/scene_car_lights.webp`: the lamps of the parked car cut out of the night photograph: red lamps, amber hazard lamps, and their light on the road.
 - `images/scene_noise.webp`: tiling noise, red and green fbm, blue a caustic web.
 - `web/scene3d.bin`: gzipped meshes of the sailing boat, the ferry, both mallards and the gull, modelled in code for this project by `tool/scene3d/export.py`.
 - `images/boat_sail_still.webp`: one path-traced view of the sailing boat with its reflection, for the splash.
@@ -61,7 +62,7 @@ Keys are `SceneLayerKeys`, back to front.
 
 ### Wind
 
-`SceneWind` is the one wind model. It blows left to right on every screen with a slight downward slope (`direction = 1`, `slope = .12`), whatever direction the weather report gives, so the scene never contradicts itself. `SceneClock` accumulates time, the gust envelope and the distance the air has travelled; cloud drift, ripple scroll, streaks, falling leaves, canopy sway and the maintenance airflow all read from it.
+`SceneWind` is the one wind model. `SceneWind.force` (0 to 1) says how hard: at least .9 in a storm and .34 in rain, whatever the nearest station reports. Trees, falling leaves, waves and boats all answer to it, through `SceneClock.force` and `SceneClock.sway`, which follow a change of weather over a few seconds. It blows left to right on every screen with a slight downward slope (`direction = 1`, `slope = .12`), whatever direction the weather report gives, so the scene never contradicts itself. `SceneClock` accumulates time, the gust envelope and the distance the air has travelled; cloud drift, ripple scroll, streaks, falling leaves, canopy sway and the maintenance airflow all read from it.
 
 - Clouds have their own distance, `SceneClock.sky`, at `SceneWind.cloudVelocity` (about 2 to 5 px/s, no gusts): a bank takes minutes to cross. They re-enter from the left as a different bank. They change shape by boiling and evaporating in `scene_cloud.frag`, not by stretching.
 - Wind streaks are baked tapered strokes, far faster than clouds, because they are near.
@@ -71,7 +72,7 @@ Keys are `SceneLayerKeys`, back to front.
 
 Three fragment programs in `shaders/`, loaded once with their textures by `SceneArt.shared()`. Each is one quad and none needs an offscreen layer. If a program or texture is missing, or the tier is `lite`, the layer draws its sprite version instead.
 
-- `scene_water.frag`: refracts the photographed lake through a perspective wave field, Schlick fresnel towards the sky colour, GGX sun or moon glitter, caustics on the shallow shore, soft cloud shadows on lake and hills, and light bounced from the trees.
+- `scene_water.frag`: several trains of wind waves with narrow crests, seen in the photograph's perspective and fading out where a wave would be finer than a pixel; gusts that travel over the lake as rougher patches; whitecaps and foam in a storm; Schlick fresnel towards the sky colour, GGX sun or moon glitter, caustics on the shallow shore, soft cloud shadows on lake and hills, and light bounced from the trees.
 - `scene_sky.frag`: moves the clouds that are already in the photo (two copies hand over to each other).
 - `scene_cloud.frag`: lights, erodes and rims each cumulus bank, masked so it never veils leaves.
 
@@ -81,7 +82,7 @@ Uniforms are written in declaration order by `SceneUniforms.setFloats`; change b
 
 Boats, ducks and gulls are real meshes, drawn every frame in the photograph's perspective (`SceneCamera`), so they turn through every angle without steps or cross-fades.
 
-- `SceneModels.layout` is pure Dart: it gives each object its position in metres, heading, pitch, roll and joints. `SceneBoatCourse` moves boats on ellipses, `SceneDucks` swims figure-eights with dives for food, `SceneGulls` circles with bursts of wing beats and glides. `layout` also takes the visible part of the plate: gulls turn and boats stay inside it, and ducks keep to lanes no boat crosses, so nothing disappears behind the panel or into another object.
+- `SceneModels.layout` is pure Dart: it gives each object its position in metres, heading, pitch, roll and joints. `SceneBoatCourse` moves boats on ellipses, `SceneDucks` swims figure-eights with dives for food by day in dry weather and stays ashore at night, in rain and in storms, `SceneGulls` circles with bursts of wing beats and glides. `layout` also takes the visible part of the plate: gulls turn and boats stay inside it, and ducks keep to lanes no boat crosses, so nothing disappears behind the panel or into another object.
 - `web/scene3d.js` draws them with WebGL2 on an `OffscreenCanvas`: GGX materials per pixel, a sun shadow map, sky and lake light, a mirrored pass broken by ripples, and the wake. Every object gets its own cell of one image, which the sky and water layers draw at their place in the scene.
 - The renderer and its meshes load after the first frame of the scene. Without WebGL2, and in the installed app, ducks and birds keep their sprites and the lake has no boats.
 
@@ -92,7 +93,7 @@ The object and view layouts are arrays of floats: change `scene_models.dart` and
 `AuthStage` (`auth_stage.dart`) holds what the sign-in pages share: the landscape, the header, the headline and the card. A `ShellRoute` in `lib/routes.dart` keeps one stage alive around the landing page, login, register and the reset steps, so only the form changes between them. Each page wraps its form in `AuthShell`, which tells the stage what to show; on a page without a stage (maintenance) `AuthShell` brings its own.
 
 - **Wide (1000 px and up):** the landscape fills the window. The card floats left of the car, which stands at the right edge of the plate (`AuthLandscapeGeometry.car`), and has the same place on every page. `cover` gives the scene the card's rectangle: boats and gulls stay left of it and ducks whose lane meets it are left out, so nothing vanishes behind it.
-- **Narrow:** the landscape is a band above a sheet with the form, and both scroll as one page.
+- **Narrow:** the landscape fills the upper part of the screen, and the form stands on a sheet that is only as high as the form needs. The usual forms fit one screen; a longer one scrolls over the landscape. When the keyboard opens the sheet moves up and the form gets just the room above it, so the button of the form stays in reach.
 - **Page changes** (`AuthStage.change`, 460 ms): one form fades into the other with a 22 px shift, the card's height follows, and the roadside and reset lakes melt into each other over 800 ms. The next lake is fetched while login is idle. Reduced motion drops the travel and the melt.
 - **Further steps** such as the login verification code open on the same card through `AuthStage.push`.
 
@@ -118,7 +119,7 @@ The object and view layouts are arrays of floats: change `scene_models.dart` and
 |---|---|---|---|---|
 | Frame rate | 60 | 30 | 30 | 0 (one frame) |
 | Shaders | yes | yes | no | no |
-| Boats | 2 | 2 | 1 | 1 |
+| Boats | 2 | 2 | 2 | 2 |
 | Canopy mesh | 12 x 8 | 6 x 4 | none (cutout as one image) | none |
 | Tree-edge leaves | 14 | 8 | 5 | 0 |
 | Ripple layers | 2 | 1 | 1 | 0 |
@@ -139,6 +140,10 @@ The object and view layouts are arrays of floats: change `scene_models.dart` and
 ### Night
 
 Lights fade in at dusk and out at dawn with the sky phase. Every window is one entry of a single additive `drawRawAtlas` of the baked glow sprite, fading on its own slow period (about 10-24 s on `rich`). The moon is a baked disc with a baked halo; a faint cool wash covers the canopy and the lake, and a column of glints shimmers on the lake under the moon, clipped to the lake path.
+
+### Lamps
+
+City windows, boat lamps and the lamps of the parked car also burn in fog, drizzle, rain and storms, dimmer than at night (`SceneMood.lamps`). The driver holds the brake for ten seconds out of fifteen. In rain, fog and storms the hazard lamps blink 80 times a minute, like those of a real car and far below the rate that can harm.
 
 ### Weather and preview
 

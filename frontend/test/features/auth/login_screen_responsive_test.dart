@@ -137,6 +137,21 @@ void main() {
     expectNoOverflow(tester);
   });
 
+  testWidgets('HP: masuk muat satu layar dan pemandangan tetap luas', (
+    tester,
+  ) async {
+    for (final size in const [Size(390, 844), Size(390, 664), Size(430, 932)]) {
+      await pumpLogin(tester, size);
+      await tester.pump(const Duration(seconds: 1));
+      final google = tester.getRect(find.text('Masuk dengan Google'));
+      expect(google.bottom, lessThan(size.height), reason: '$size');
+      final sheet = tester.getRect(find.byKey(const ValueKey('auth-sheet')));
+      expect(sheet.top, greaterThan(size.height * .25), reason: '$size');
+      expectNothingToScroll(tester);
+      expectNoOverflow(tester);
+    }
+  });
+
   testWidgets(
     'mode gelap tetap mengikuti waktu dan membuka pengaturan tampilan',
     (tester) async {

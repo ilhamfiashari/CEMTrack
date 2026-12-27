@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
@@ -5,8 +7,9 @@ import '../login/google_signin_button_stub.dart'
     if (dart.library.js_interop) '../login/google_signin_button_web.dart';
 import 'auth_shell.dart';
 
-/// Parts of the forms on [AuthShell]. Flat fills, one accent, a label above
-/// every field; colours come from [AppPalette].
+/// Parts of the forms on [AuthShell]. Flat fills, one accent, a label on every
+/// field; colours come from [AppPalette]. On phones the parts stand closer, so
+/// that a form leaves half of the screen to the landscape.
 
 /// An address with any number of domain parts, such as `nama@kampus.ac.id`.
 final authEmailPattern = RegExp(
@@ -26,21 +29,42 @@ bool _isShort(BuildContext context, double form) {
   return size.width >= AuthShell.wideBreakpoint && size.height < form;
 }
 
+/// Whether the form lies on the sheet of a phone or tablet.
+bool _onSheet(BuildContext context) =>
+    MediaQuery.sizeOf(context).width < AuthShell.wideBreakpoint;
+
 /// Space between two fields: tighter when the window is short for the form.
 double authFieldGap(BuildContext context, {bool long = false}) {
+  if (_onSheet(context)) {
+    final height = MediaQuery.sizeOf(context).height;
+    return height < 740
+        ? 8
+        : height < 860 || long
+        ? 10
+        : 14;
+  }
   if (long && _isShort(context, 820)) return 6;
   return _isShort(context, long ? 980 : 820) ? 10 : 18;
 }
 
 class AuthHeading extends StatelessWidget {
-  const AuthHeading({super.key, required this.title, required this.subtitle});
+  const AuthHeading({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    this.brief = false,
+  });
 
   final String title;
   final String subtitle;
 
+  /// Leaves the subtitle out on phones: it only repeats the title.
+  final bool brief;
+
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
+    final sheet = _onSheet(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -48,17 +72,23 @@ class AuthHeading extends StatelessWidget {
           title,
           style: TextStyle(
             color: palette.ink,
-            fontSize: 26,
+            fontSize: sheet ? 22 : 26,
             height: 1.2,
             fontWeight: FontWeight.w700,
             letterSpacing: -.5,
           ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          subtitle.replaceAll('\n', ' '),
-          style: TextStyle(color: palette.inkSoft, fontSize: 14.5, height: 1.5),
-        ),
+        if (!sheet || !brief) ...[
+          SizedBox(height: sheet ? 4 : 6),
+          Text(
+            subtitle.replaceAll('\n', ' '),
+            style: TextStyle(
+              color: palette.inkSoft,
+              fontSize: sheet ? 14 : 14.5,
+              height: sheet ? 1.4 : 1.5,
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -111,26 +141,32 @@ class _AuthFieldState extends State<AuthField> {
           borderRadius: BorderRadius.circular(AppPalette.controlRadius),
           borderSide: BorderSide(color: color, width: width),
         );
+    // On a phone the label lies in the field and moves to its edge.
+    final sheet = _onSheet(context);
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: sheet
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                widget.label,
-                style: TextStyle(
-                  color: palette.ink,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
+        if (!sheet) ...[
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.label,
+                  style: TextStyle(
+                    color: palette.ink,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-            if (widget.labelAction != null) widget.labelAction!,
-          ],
-        ),
-        const SizedBox(height: 6),
+              if (widget.labelAction != null) widget.labelAction!,
+            ],
+          ),
+          const SizedBox(height: 6),
+        ],
         TextFormField(
           controller: widget.controller,
           validator: widget.validator,
@@ -148,7 +184,16 @@ class _AuthFieldState extends State<AuthField> {
             fontSize: 15,
             fontWeight: FontWeight.w500,
           ),
+          // Room for the button that follows when the keyboard is up.
+          scrollPadding: const EdgeInsets.only(top: 20, bottom: 72),
           decoration: InputDecoration(
+            labelText: sheet ? widget.label : null,
+            labelStyle: TextStyle(color: palette.inkSoft, fontSize: 15),
+            floatingLabelStyle: TextStyle(
+              color: palette.inkSoft,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
             hintText: widget.hint,
             hintStyle: TextStyle(
               color: palette.inkFaint,
@@ -194,6 +239,10 @@ class _AuthFieldState extends State<AuthField> {
                 : null,
           ),
         ),
+        if (sheet && widget.labelAction != null) ...[
+          const SizedBox(height: 2),
+          widget.labelAction!,
+        ],
       ],
     );
   }
@@ -482,10 +531,11 @@ class AuthPasswordRules extends StatelessWidget {
   }
 }
 
-/// One box per digit, with one controller and focus node each.
+/// Six boxes for a code from an email or an authenticator.
 ///
-/// A digit moves the cursor on, Backspace in an empty box moves it back, a new
-/// digit replaces the one in the box, and a pasted code fills every box.
+/// They are the picture of one field that lies over them, so the keyboard stays
+/// up while the code is typed, and a code pasted or offered by the phone fills
+/// every box at once. A digit after a full code starts a new one.
 class AuthOtpInput extends StatefulWidget {
   const AuthOtpInput({
     super.key,
@@ -493,128 +543,123 @@ class AuthOtpInput extends StatefulWidget {
     this.length = 6,
     this.enabled = true,
     this.autofocus = false,
-    this.firstBoxKey,
+    this.fieldKey,
   });
 
   final ValueChanged<String> onChanged;
   final int length;
   final bool enabled;
   final bool autofocus;
-  final Key? firstBoxKey;
+  final Key? fieldKey;
 
   @override
   State<AuthOtpInput> createState() => _AuthOtpInputState();
 }
 
 class _AuthOtpInputState extends State<AuthOtpInput> {
-  late final _controllers = List.generate(
-    widget.length,
-    (_) => TextEditingController(),
-  );
-  late final _nodes = List.generate(widget.length, (_) => FocusNode());
-  late final _digits = List.filled(widget.length, '');
+  final _controller = TextEditingController();
+  final _focus = FocusNode();
 
   @override
   void dispose() {
-    for (final controller in _controllers) {
-      controller.dispose();
-    }
-    for (final node in _nodes) {
-      node.dispose();
-    }
+    _controller.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
-  void _set(int index, String digit) {
-    _digits[index] = digit;
-    if (_controllers[index].text == digit) return;
-    _controllers[index].value = TextEditingValue(
-      text: digit,
-      selection: TextSelection.collapsed(offset: digit.length),
+  TextEditingValue _format(TextEditingValue old, TextEditingValue next) {
+    var digits = next.text.replaceAll(RegExp('[^0-9]'), '');
+    if (digits.length > widget.length) {
+      digits = digits.length == widget.length + 1 && digits.startsWith(old.text)
+          ? digits.substring(widget.length)
+          : digits.substring(0, widget.length);
+    }
+    return TextEditingValue(
+      text: digits,
+      selection: TextSelection.collapsed(offset: digits.length),
     );
   }
 
-  void _handleChanged(int index, String raw) {
-    if (raw.length <= 1) {
-      _set(index, raw);
-      if (raw.isNotEmpty) _focus(index + 1);
-    } else if (raw.length == 2 && _digits[index].isNotEmpty) {
-      // A digit typed into a filled box: the new one wins.
-      final old = _digits[index];
-      _set(index, raw[0] == old ? raw[1] : raw[0]);
-      _focus(index + 1);
-    } else {
-      final start = raw.length >= widget.length ? 0 : index;
-      var last = start;
-      for (var i = 0; i < raw.length && start + i < widget.length; i++) {
-        _set(last = start + i, raw[i]);
-      }
-      if (start != index && index > last) _set(index, '');
-      _focus(last + 1);
-    }
-    widget.onChanged(_digits.join());
-  }
-
-  void _focus(int index) =>
-      _nodes[index.clamp(0, widget.length - 1)].requestFocus();
-
-  KeyEventResult _handleKey(int index, KeyEvent event) {
-    if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.backspace ||
-        _digits[index].isNotEmpty ||
-        index == 0) {
-      return KeyEventResult.ignored;
-    }
-    _set(index - 1, '');
-    _focus(index - 1);
-    widget.onChanged(_digits.join());
-    return KeyEventResult.handled;
-  }
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SizedBox(
+    height: 54,
+    child: Stack(
+      children: [
+        Positioned.fill(
+          child: ExcludeSemantics(
+            child: ListenableBuilder(
+              listenable: Listenable.merge([_controller, _focus]),
+              builder: (context, _) => _boxes(context),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: TextField(
+            key: widget.fieldKey,
+            controller: _controller,
+            focusNode: _focus,
+            autofocus: widget.autofocus,
+            enabled: widget.enabled,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.oneTimeCode],
+            inputFormatters: [TextInputFormatter.withFunction(_format)],
+            onChanged: widget.onChanged,
+            // Room for the button under the boxes when the keyboard is up.
+            scrollPadding: const EdgeInsets.only(top: 20, bottom: 96),
+            showCursor: false,
+            expands: true,
+            maxLines: null,
+            style: const TextStyle(color: Colors.transparent, fontSize: 16),
+            decoration: const InputDecoration(
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              disabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _boxes(BuildContext context) {
     final palette = AppPalette.of(context);
-    OutlineInputBorder border(Color color, [double width = 1]) =>
-        OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppPalette.controlRadius),
-          borderSide: BorderSide(color: color, width: width),
-        );
+    final code = _controller.text;
+    final next = math.min(code.length, widget.length - 1);
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var index = 0; index < widget.length; index++) ...[
-          if (index > 0) const SizedBox(width: 8),
+          if (index > 0) SizedBox(width: index == widget.length ~/ 2 ? 14 : 8),
           Expanded(
-            child: Focus(
-              canRequestFocus: false,
-              skipTraversal: true,
-              onKeyEvent: (_, event) => _handleKey(index, event),
-              child: TextField(
-                key: index == 0 ? widget.firstBoxKey : null,
-                autofocus: widget.autofocus && index == 0,
-                controller: _controllers[index],
-                focusNode: _nodes[index],
-                enabled: widget.enabled,
-                textAlign: TextAlign.center,
-                keyboardType: TextInputType.number,
-                autofillHints: index == 0
-                    ? const [AutofillHints.oneTimeCode]
-                    : null,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                onChanged: (value) => _handleChanged(index, value),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 120),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: index < code.length
+                    ? palette.accentTint
+                    : palette.ground,
+                borderRadius: BorderRadius.circular(AppPalette.controlRadius),
+                border: Border.all(
+                  color: _focus.hasFocus && index == next
+                      ? palette.accent
+                      : widget.enabled
+                      ? palette.lineStrong
+                      : palette.line,
+                  width: _focus.hasFocus && index == next ? 1.8 : 1,
+                ),
+              ),
+              child: Text(
+                index < code.length ? code[index] : '',
                 style: TextStyle(
                   color: palette.ink,
-                  fontSize: 21,
-                  fontWeight: FontWeight.w600,
-                ),
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: palette.ground,
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 15),
-                  border: border(palette.lineStrong),
-                  enabledBorder: border(palette.lineStrong),
-                  disabledBorder: border(palette.line),
-                  focusedBorder: border(palette.accent, 1.6),
+                  fontSize: 22,
+                  height: 1,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: AppPalette.figures,
                 ),
               ),
             ),

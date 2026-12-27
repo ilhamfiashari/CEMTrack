@@ -88,19 +88,18 @@ class _Plan {
     required this.wide,
     required this.size,
     required this.column,
-    required this.band,
+    required this.top,
     required this.alignment,
     required this.short,
   });
 
   factory _Plan.of(Size size, EdgeInsets safe) {
     if (size.width < AuthShell.wideBreakpoint) {
-      final tablet = size.width >= 600;
       return _Plan._(
         wide: false,
         size: size,
         column: Rect.zero,
-        band: (tablet ? 340 : 268) + safe.top,
+        top: safe.top,
         alignment: _carInSight,
         short: false,
       );
@@ -125,7 +124,7 @@ class _Plan {
         right,
         size.height - safe.bottom - (short ? 10 : 26),
       ),
-      band: 0,
+      top: safe.top,
       alignment: _carInSight,
       short: short,
     );
@@ -140,8 +139,8 @@ class _Plan {
   /// The space a card may take (wide). It stands in the middle of it.
   final Rect column;
 
-  /// Height of the landscape above the form (narrow).
-  final double band;
+  /// What the status bar takes.
+  final double top;
   final Alignment alignment;
 
   /// A desktop window less than 820 px high.
@@ -149,9 +148,20 @@ class _Plan {
 
   bool get tablet => size.width >= 600;
 
-  /// How far the sheet of the form reaches over the landscape (narrow).
-  static const overlap = 20.0;
   static const radius = 24.0;
+
+  /// The lowest the sheet starts (narrow). The landscape is as high as this
+  /// and stays so; the sheet lies over the rest of it.
+  double get lowest => math.max(top + 200, size.height * .56);
+
+  /// Where the sheet starts (narrow): as low as a form of [form] height lets
+  /// it, so that the landscape gets all the room the form does not need. While
+  /// somebody types ([keyboard] high) the form comes first.
+  double sheetTop(double form, double keyboard) {
+    final highest =
+        top + (keyboard > 0 ? 66 : math.min(188, size.height * .26));
+    return (size.height - keyboard - form).clamp(highest, lowest);
+  }
 
   EdgeInsets get cardPadding => short
       ? const EdgeInsets.symmetric(horizontal: 32, vertical: 18)
@@ -165,10 +175,10 @@ class _Plan {
       other is _Plan &&
       other.size == size &&
       other.column == column &&
-      other.band == band;
+      other.top == top;
 
   @override
-  int get hashCode => Object.hash(size, column, band);
+  int get hashCode => Object.hash(size, column, top);
 }
 
 class _StageScope extends InheritedWidget {
@@ -189,9 +199,10 @@ class _StageScope extends InheritedWidget {
 /// The landscape, the header and the card that the sign-in pages share.
 ///
 /// Wide: the landscape fills the window and the card floats in front of it,
-/// beside the car. Narrow: the landscape is a band above a sheet with the
-/// form, and both scroll as one page. [child] holds the pages; each one tells
-/// the stage what to show through [AuthStagePage].
+/// beside the car. Narrow: the form lies on a sheet over the foot of the
+/// landscape, no higher than it needs to be; when the keyboard comes up the
+/// sheet moves above it. [child] holds the pages; each one tells the stage
+/// what to show through [AuthStagePage].
 class AuthStage extends StatefulWidget {
   const AuthStage({super.key, this.initial, required this.child});
 
@@ -244,6 +255,31 @@ class _AuthStageState extends State<AuthStage> with TickerProviderStateMixin {
   /// The height the card is going to; the scene keeps clear of it.
   final _target = ValueNotifier<double>(0);
 
+  /// Where the sheet of the form starts (narrow).
+  late final _sheet = AnimationController.unbounded(vsync: this);
+  double? _sheetTarget;
+  _Plan? _plan;
+  double _keyboard = 0;
+
+  /// Moves the sheet to where the form on it and the keyboard want it.
+  void _placeSheet() {
+    final plan = _plan;
+    if (plan == null || plan.wide || _target.value == 0) return;
+    final top = plan.sheetTop(_target.value, _keyboard);
+    if (top == _sheetTarget) return;
+    final first = _sheetTarget == null;
+    _sheetTarget = top;
+    if (first || _still) {
+      _sheet.value = top;
+    } else {
+      _sheet.animateTo(
+        top,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
   bool get _still => MediaQuery.disableAnimationsOf(context);
 
   void _show(_AuthStagePageState page) {
@@ -271,6 +307,7 @@ class _AuthStageState extends State<AuthStage> with TickerProviderStateMixin {
     if (page != _owner || height == null || height == _target.value) return;
     final first = _target.value == 0;
     _target.value = height;
+    _placeSheet();
     if (first || _still) {
       _height.value = height;
     } else {
@@ -305,6 +342,7 @@ class _AuthStageState extends State<AuthStage> with TickerProviderStateMixin {
   void dispose() {
     if (_live == this) _live = null;
     _height.dispose();
+    _sheet.dispose();
     _scroll.dispose();
     _target.dispose();
     super.dispose();
@@ -314,11 +352,20 @@ class _AuthStageState extends State<AuthStage> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
     final safe = MediaQuery.viewPaddingOf(context);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return Material(
       color: palette.surface,
       child: LayoutBuilder(
         builder: (context, box) {
           final plan = _Plan.of(box.biggest, safe);
+          if (plan != _plan || keyboard != _keyboard) {
+            if (plan != _plan) _sheetTarget = null;
+            _plan = plan;
+            _keyboard = keyboard;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _placeSheet();
+            });
+          }
           return _StageScope(
             stage: this,
             plan: plan,
@@ -402,82 +449,117 @@ class _AuthStageState extends State<AuthStage> with TickerProviderStateMixin {
 
   List<Widget> _narrow(_Plan plan, AppPalette palette) {
     final scenery = _scenery;
-    final top = MediaQuery.viewPaddingOf(context).top;
     final side = plan.tablet ? 32.0 : 20.0;
-    // The band and the header move with the page that is on top.
-    Widget scrolled(Widget child) => AnimatedBuilder(
-      animation: _scroll,
-      child: child,
-      builder: (context, child) => Transform.translate(
-        offset: Offset(0, -math.max(0.0, _scroll.value)),
-        child: child,
-      ),
-    );
+    final headline = plan.tablet ? 32.0 : 24.0;
+    final headlineTop = plan.top + (plan.tablet ? 92 : 74);
+    final moves = Listenable.merge([_sheet, _scroll]);
+    double sheetNow() =>
+        (_sheetTarget == null ? plan.lowest : _sheet.value) -
+        math.max(0.0, _scroll.value);
     return [
+      // The landscape keeps its size and gives way at half the speed.
+      AnimatedBuilder(
+        animation: moves,
+        builder: (context, child) => Positioned(
+          left: 0,
+          right: 0,
+          top: (sheetNow() - plan.lowest) * .5,
+          height: plan.lowest + _Plan.radius,
+          child: child!,
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            _Landscapes(
+              key: _sceneKey,
+              scene: scenery?.scene,
+              alignment: plan.alignment,
+            ),
+            if (scenery?.foreground != null)
+              Align(
+                alignment: Alignment.bottomRight,
+                child: FractionallySizedBox(
+                  widthFactor: .52,
+                  heightFactor: .72,
+                  child: scenery!.foreground,
+                ),
+              ),
+          ],
+        ),
+      ),
+      // On a phone the words stand on the tree: calm the leaves behind them.
       Positioned(
         left: 0,
         right: 0,
         top: 0,
-        height: plan.band,
-        child: scrolled(
-          Stack(
-            fit: StackFit.expand,
-            children: [
-              // Ends behind the sheet: on screens with a fractional pixel ratio
-              // a shared edge would let a hairline of the picture through.
-              Positioned.fill(
-                bottom: _Plan.overlap / 4,
-                child: _Landscapes(
-                  key: _sceneKey,
-                  scene: scenery?.scene,
-                  alignment: plan.alignment,
-                ),
-              ),
-              if (scenery?.foreground != null)
-                Align(
-                  alignment: Alignment.bottomRight,
-                  child: FractionallySizedBox(
-                    widthFactor: .52,
-                    heightFactor: .72,
-                    child: scenery!.foreground,
-                  ),
-                ),
-              Positioned(
-                left: side,
-                right: side,
-                top: top + (plan.tablet ? 92 : 78),
-                child: AuthSceneTheme(
-                  child: _Headline(
-                    scenery: scenery,
-                    size: plan.tablet ? 32 : 24,
-                    withLead: false,
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: _Plan.overlap,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: palette.surface,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(_Plan.radius),
-                    ),
-                  ),
-                ),
+        height: headlineTop + headline * 2.4 + 56,
+        child: const IgnorePointer(
+          child: AuthSceneTheme(child: _HeadlineVeil()),
+        ),
+      ),
+      AnimatedBuilder(
+        animation: moves,
+        builder: (context, child) {
+          // Gone before the sheet reaches the words.
+          final room = sheetNow() - headlineTop - headline * 2.4;
+          return Positioned(
+            left: side,
+            right: side,
+            top: headlineTop,
+            child: Opacity(opacity: (room / 24).clamp(0, 1), child: child),
+          );
+        },
+        child: IgnorePointer(
+          child: AuthSceneTheme(
+            child: _Headline(scenery: scenery, size: headline, withLead: false),
+          ),
+        ),
+      ),
+      AnimatedBuilder(
+        animation: moves,
+        builder: (context, child) => Positioned(
+          left: 0,
+          right: 0,
+          top: sheetNow(),
+          // Far enough down for a form that is scrolled to its end.
+          height: plan.size.height + 400,
+          child: child!,
+        ),
+        child: DecoratedBox(
+          key: const ValueKey('auth-sheet'),
+          decoration: BoxDecoration(
+            color: palette.surface,
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(_Plan.radius),
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x2E101F18),
+                blurRadius: 28,
+                offset: Offset(0, -4),
               ),
             ],
           ),
         ),
       ),
-      _pages,
-      Positioned(
-        left: side,
-        right: plan.tablet ? 32 : 16,
-        top: top + 16,
-        child: scrolled(_Header(scenery: scenery, compact: true)),
+      Positioned.fill(
+        bottom: _keyboard,
+        // The stage makes room for the keyboard; the pages must not do it again.
+        child: MediaQuery.removeViewInsets(
+          context: context,
+          removeBottom: true,
+          child: _pages,
+        ),
+      ),
+      AnimatedBuilder(
+        animation: _scroll,
+        builder: (context, child) => Positioned(
+          left: side,
+          right: plan.tablet ? 32 : 16,
+          top: plan.top + 14 - math.max(0.0, _scroll.value),
+          child: child!,
+        ),
+        child: _Header(scenery: scenery, compact: true),
       ),
     ];
   }
@@ -530,6 +612,32 @@ class _Header extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Haze over the top of the landscape, light under dark words and dark under
+/// light ones.
+class _HeadlineVeil extends StatelessWidget {
+  const _HeadlineVeil();
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final colour = dark ? const Color(0xFF0B1714) : const Color(0xFFF4FAFB);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const [0, .62, 1],
+          colors: [
+            colour.withValues(alpha: dark ? .62 : .78),
+            colour.withValues(alpha: dark ? .44 : .62),
+            colour.withValues(alpha: 0),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// The words over the sky. They change by fading, in the same time as the form.
@@ -826,32 +934,53 @@ class _AuthStagePageState extends State<AuthStagePage> {
       );
     }
     final palette = AppPalette.of(context);
+    final stage = scope.stage;
     return SingleChildScrollView(
       controller: _controller,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minWidth: double.infinity,
-          minHeight: plan.size.height,
-        ),
-        child: Column(
-          children: [
-            SizedBox(height: plan.band),
-            Padding(
-              padding: EdgeInsets.fromLTRB(20, plan.tablet ? 24 : 10, 20, 24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: widget.child,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AnimatedBuilder(
+            animation: stage._sheet,
+            builder: (context, _) => SizedBox(
+              height: stage._sheetTarget == null
+                  ? plan.lowest
+                  : stage._sheet.value,
+            ),
+          ),
+          _Measure(
+            onHeight: _measured,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                plan.tablet ? 28 : 20,
+                20,
+                10 + MediaQuery.viewPaddingOf(context).bottom,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      widget.child,
+                      const SizedBox(height: 8),
+                      Text(
+                        CopyrightOverlay.label(),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: palette.inkFaint,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 20),
-              child: Text(
-                CopyrightOverlay.label(),
-                style: TextStyle(color: palette.inkFaint, fontSize: 12),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
