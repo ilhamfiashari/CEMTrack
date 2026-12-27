@@ -84,8 +84,8 @@ class RateLimitTest extends TestCase
                 'name' => 'Spam ' . $i,
                 'user_name' => 'spam' . $i,
                 'email' => "spam{$i}@example.com",
-                'password' => 'Password123',
-                'password_confirmation' => 'Password123',
+                'password' => 'Perjalanan123',
+                'password_confirmation' => 'Perjalanan123',
             ])->assertStatus(201);
         }
 
@@ -93,8 +93,8 @@ class RateLimitTest extends TestCase
             'name' => 'Spam 6',
             'user_name' => 'spam6',
             'email' => 'spam6@example.com',
-            'password' => 'Password123',
-            'password_confirmation' => 'Password123',
+            'password' => 'Perjalanan123',
+            'password_confirmation' => 'Perjalanan123',
         ])->assertStatus(429);
     }
 
