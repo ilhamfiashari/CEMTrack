@@ -30,10 +30,13 @@ class RecommendationSectionWidget extends StatelessWidget {
 
   Widget _buildRecommendationCard(RecommendationModel rec) {
     bool isHigh = rec.priority == "Tinggi";
-    Color priorityColor =
-        isHigh ? const Color(0xFFEF4444) : const Color(0xFFF59E0B);
-    Color priorityBg = ReportColors.iconBg(priorityColor,
-        isHigh ? const Color(0xFFFEF2F2) : const Color(0xFFFFFBEB));
+    Color priorityColor = isHigh
+        ? const Color(0xFFC8433A)
+        : const Color(0xFFE09A2B);
+    Color priorityBg = ReportColors.iconBg(
+      priorityColor,
+      isHigh ? const Color(0xFFF5F7F5) : const Color(0xFFEDF1ED),
+    );
     final cardBg = ReportColors.cardBg;
     final textPrimary = ReportColors.textPrimary;
     final textSecondary = ReportColors.textSecondary;
@@ -55,9 +58,7 @@ class RecommendationSectionWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         child: Container(
           decoration: BoxDecoration(
-            border: Border(
-              left: BorderSide(color: priorityColor, width: 6),
-            ),
+            border: Border(left: BorderSide(color: priorityColor, width: 6)),
           ),
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -67,8 +68,10 @@ class RecommendationSectionWidget extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: priorityBg,
                       borderRadius: BorderRadius.circular(8),
@@ -82,8 +85,11 @@ class RecommendationSectionWidget extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Icon(Icons.arrow_forward_ios_rounded,
-                      size: 14, color: textSecondary),
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 14,
+                    color: textSecondary,
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -111,7 +117,7 @@ class RecommendationSectionWidget extends StatelessWidget {
                   const Text(
                     "Terapkan Aksi",
                     style: TextStyle(
-                      color: Color(0xFF2D74FF),
+                      color: Color(0xFF2B7FA6),
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                     ),
@@ -121,11 +127,16 @@ class RecommendationSectionWidget extends StatelessWidget {
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
                       color: ReportColors.iconBg(
-                          const Color(0xFF2D74FF), const Color(0xFFF0F5FF)),
+                        const Color(0xFF2B7FA6),
+                        const Color(0xFFF5F7F5),
+                      ),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.chevron_right_rounded,
-                        size: 16, color: Color(0xFF2D74FF)),
+                    child: const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 16,
+                      color: Color(0xFF2B7FA6),
+                    ),
                   ),
                 ],
               ),

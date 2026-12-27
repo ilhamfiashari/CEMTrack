@@ -3,14 +3,13 @@ import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bl
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/dashboard/emission_chart_widget.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
+import '../../domain/models/admin_dashboard_response_model.dart';
 import '../../domain/models/dashboard_dummy.dart';
 import '../bloc/home_admin_state.dart';
-import 'dashboard/distribution_widget.dart';
+import 'dashboard/gas_breakdown_widget.dart';
 import 'dashboard/header_widget.dart';
-import 'dashboard/recent_activity_widget.dart';
+import 'dashboard/ranking_widget.dart';
 import 'dashboard/summary_widget.dart';
-import 'dashboard/top_users_widget.dart';
-import 'dashboard/total_emission_widget.dart';
 import 'dashboard/visits_chart_widget.dart';
 
 class DashboardWidget extends StatefulWidget {
@@ -21,120 +20,121 @@ class DashboardWidget extends StatefulWidget {
 }
 
 class _DashboardWidgetState extends State<DashboardWidget> {
-  final dummy = DashboardDummyData.getDummyData();
+  /// Bentuk kerangka (skeleton) saat data pertama kali dimuat. Isinya
+  /// karangan, jadi tidak pernah ditampilkan sebagai data.
+  final _placeholder = DashboardDummyData.getDummyData();
+
+  /// Sudah ada satu permintaan yang selesai, berhasil atau gagal.
+  bool _answered = false;
+
+  void _load() => context.read<HomeAdminBloc>().add(
+    const HomeAdminEvent.getDashboardData(),
+  );
 
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
-      onRefresh: () async {
-        context.read<HomeAdminBloc>().add(
-              const HomeAdminEvent.getDashboardData(),
-            );
-      },
-      child: BlocBuilder<HomeAdminBloc, HomeAdminState>(
+      onRefresh: () async => _load(),
+      child: BlocConsumer<HomeAdminBloc, HomeAdminState>(
+        listenWhen: (previous, current) =>
+            previous.isLoading && !current.isLoading,
+        listener: (context, state) => setState(() => _answered = true),
         builder: (context, state) {
-          final data = state.dashboardData ?? dummy;
-
-          // Skeleton hanya berlaku pada dashboard. Pointer tetap diterima
-          // agar daftar bisa digulir sewaktu refresh sedang berlangsung.
-          return Skeletonizer(
-            enabled: state.isLoading,
-            ignorePointers: false,
-            child: SingleChildScrollView(
-              // Sama persis dengan padding luar Manajemen User/Kendaraan/
-              // Laporan AI dan sisi User (28 kiri-kanan, 22 atas, 28 bawah) -
-              // sebelumnya 24 rata di semua sisi, beda sendiri dari 3 menu
-              // admin lainnya.
-              padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const HeaderSection(),
-                  const SizedBox(height: 24),
-                  SummarySection(data: data),
-                  const SizedBox(height: 24),
-                  // Grafik kunjungan user - mandiri dari HomeAdminBloc
-                  // (login_logs sungguhan, bukan data emisi), jadi taruh di
-                  // luar BlocBuilder/skeleton dashboard emisi di atas.
-                  const VisitsChartSection(),
-                  const SizedBox(height: 24),
-                  // Baris grafik: tren emisi (lebih lebar) | distribusi per
-                  // gas | total emisi per gas - sejajar 3 kolom seperti
-                  // mockup, bukan ditumpuk vertikal seperti sebelumnya.
-                  _ThreeColumnRow(
-                    first: const EmissionsChartSection(),
-                    firstFlex: 2,
-                    second: EmissionDistributionPieCard(data: data),
-                    third: TotalEmissionsSection(data: data),
+          final data = state.dashboardData;
+          final failed = data == null && _answered && !state.isLoading;
+          return SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: AppPanel.pagePadding(context),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const HeaderSection(),
+                const SizedBox(height: 24),
+                if (failed)
+                  AppPanel(
+                    child: AppMessage(
+                      padding: const EdgeInsets.symmetric(vertical: 56),
+                      text: AppLocalizations.of(
+                        context,
+                      )!.adminDashboardLoadError,
+                      actionLabel: AppLocalizations.of(
+                        context,
+                      )!.profileRetryButton,
+                      onAction: _load,
+                    ),
+                  )
+                else
+                  // Pointer tetap diterima agar halaman bisa digulir sewaktu
+                  // refresh berlangsung.
+                  Skeletonizer(
+                    enabled: state.isLoading || data == null,
+                    ignorePointers: false,
+                    child: _sections(data ?? _placeholder),
                   ),
-                  const SizedBox(height: 24),
-                  // Baris peringkat: top kendaraan | top user | aktivitas
-                  // terbaru - sama-sama sejajar 3 kolom.
-                  _ThreeColumnRow(
-                    first: TopVehiclesRankCard(data: data),
-                    second: TopUsersSection(data: data),
-                    third: RecentActivityCard(data: data),
-                  ),
-                  const SizedBox(height: 40),
-                ],
-              ),
+              ],
             ),
           );
         },
       ),
     );
   }
+
+  Widget _sections(AdminDashboardResponse data) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SummarySection(data: data),
+      const SizedBox(height: 16),
+      _Pair(
+        firstFlex: 3,
+        secondFlex: 2,
+        first: EmissionsChartSection(data: data.emissionsChart),
+        second: GasBreakdownSection(data: data),
+      ),
+      const SizedBox(height: 16),
+      // Mandiri: datanya login_logs, bukan data emisi.
+      const VisitsChartSection(),
+      const SizedBox(height: 16),
+      _Pair(
+        first: TopVehiclesSection(data: data),
+        second: TopUsersSection(data: data),
+      ),
+    ],
+  );
 }
 
-/// 3 kartu sejajar horizontal di layar lebar (>= 1100px), ditumpuk vertikal
-/// di layar sempit - dipakai dua kali (baris grafik & baris peringkat) di
-/// atas supaya perilaku responsifnya konsisten satu sama lain.
-class _ThreeColumnRow extends StatelessWidget {
+/// Dua panel sama tinggi berdampingan, atau ditumpuk kalau tidak muat.
+class _Pair extends StatelessWidget {
   final Widget first;
   final Widget second;
-  final Widget third;
   final int firstFlex;
+  final int secondFlex;
 
-  const _ThreeColumnRow({
+  const _Pair({
     required this.first,
     required this.second,
-    required this.third,
     this.firstFlex = 1,
+    this.secondFlex = 1,
   });
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 1100;
-
-        if (isWide) {
-          // stretch (bukan start) - supaya ketiga kartu SAMA TINGGINYA,
-          // mengikuti kartu yang paling tinggi kontennya (biasanya grafik
-          // di kolom pertama), bukan masing-masing menciut sesuai
-          // kontennya sendiri seperti sebelumnya.
-          return IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(flex: firstFlex, child: first),
-                const SizedBox(width: 16),
-                Expanded(child: second),
-                const SizedBox(width: 16),
-                Expanded(child: third),
-              ],
-            ),
+        if (constraints.maxWidth < 940) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [first, const SizedBox(height: 16), second],
           );
         }
-
-        return Column(
-          children: [
-            first,
-            const SizedBox(height: 16),
-            second,
-            const SizedBox(height: 16),
-            third,
-          ],
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(flex: firstFlex, child: first),
+              const SizedBox(width: 16),
+              Expanded(flex: secondFlex, child: second),
+            ],
+          ),
         );
       },
     );

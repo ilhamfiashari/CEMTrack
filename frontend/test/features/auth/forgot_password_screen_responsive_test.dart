@@ -84,7 +84,7 @@ void main() {
     expect(find.text('Lupa Password'), findsOneWidget);
     expect(find.text('Verifikasi OTP'), findsOneWidget);
     expect(find.text('Kirim kode OTP'), findsOneWidget);
-    expect(find.byType(SingleChildScrollView), findsNothing);
+    expectNothingToScroll(tester);
     expect(find.byKey(const ValueKey('auth-theme-button')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('atmosphere-weather-button')),
@@ -95,13 +95,12 @@ void main() {
     expect(AuthDuckSchool.countFor(sky.scene), 6);
 
     for (final step in ['1', '2', '3']) {
-      final circleCenter = tester.getCenter(
-        find.byKey(ValueKey('reset-step-$step-circle')),
-      );
-      final labelCenter = tester.getCenter(
+      final bar = tester.getRect(find.byKey(ValueKey('reset-step-$step-bar')));
+      final label = tester.getRect(
         find.byKey(ValueKey('reset-step-$step-label')),
       );
-      expect((circleCenter.dx - labelCenter.dx).abs(), lessThan(.5));
+      expect(label.left, bar.left);
+      expect(label.right, lessThanOrEqualTo(bar.right));
     }
     expectNoOverflow(tester);
   });
@@ -109,7 +108,7 @@ void main() {
   testWidgets('desktop pendek tetap satu layar tanpa scroll', (tester) async {
     await pumpScreen(tester, const Size(1366, 768));
 
-    expect(find.byType(SingleChildScrollView), findsNothing);
+    expectNothingToScroll(tester);
     expect(find.text('Kembali ke login'), findsOneWidget);
     expectNoOverflow(tester);
   });
@@ -165,12 +164,13 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.enterText(find.byType(TextFormField), 'member@example.com');
+    // Alamat kampus punya lebih dari dua bagian domain.
+    await tester.enterText(find.byType(TextFormField), 'member@kampus.ac.id');
     await tester.tap(find.text('Kirim kode OTP'));
     await tester.pump();
     verify(
       () =>
-          authBloc.add(const AuthEvent.requestOtp(email: 'member@example.com')),
+          authBloc.add(const AuthEvent.requestOtp(email: 'member@kampus.ac.id')),
     ).called(1);
     expectNoOverflow(tester);
   });

@@ -1,17 +1,17 @@
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_bloc.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_event.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_state.dart';
+
 import '../../../../../../imports.dart';
 import '../../../domain/models/ai_report_model.dart';
-import '../../dashboard_colors.dart';
-import 'widgets/gas_prediction_detail_widget.dart';
-import 'widgets/report_header_widget.dart';
-import 'widgets/report_static_card.dart';
-import 'widgets/report_summary_grid_widget.dart';
-import 'widgets/report_filter_widget.dart';
+import '../header/admin_page_header.dart';
+import 'widgets/fuel_prediction_widget.dart';
 import 'widgets/prediction_trend_widget.dart';
-import 'widgets/report_expansion_list_widget.dart';
+import 'widgets/report_summary_grid_widget.dart';
+import 'widgets/xai_factors_widget.dart';
 
+/// Laporan prediksi: satu pilihan periode untuk seluruh halaman, lalu hasil
+/// per gas, tren satu gas, rincian per bahan bakar, dan faktor model.
 class AdminReportWidget extends StatefulWidget {
   const AdminReportWidget({super.key});
 
@@ -23,129 +23,145 @@ class _AdminReportWidgetState extends State<AdminReportWidget> {
   @override
   void initState() {
     super.initState();
-    // Memicu pengambilan data AI Report saat widget diinisialisasi
     context.read<HomeAdminBloc>().add(const HomeAdminEvent.fetchAiReport());
+  }
+
+  /// Periode dipakai bersama Dashboard, jadi angkanya di sana ikut dimuat
+  /// ulang; laporannya sendiri dimuat oleh pendengar di [build].
+  void _changePeriod(String period) => context.read<HomeAdminBloc>()
+    ..add(HomeAdminEvent.changePeriod(period: period))
+    ..add(const HomeAdminEvent.getDashboardData());
+
+  void _load({String? model}) {
+    final bloc = context.read<HomeAdminBloc>();
+    bloc.add(
+      HomeAdminEvent.fetchAiReport(
+        modelType: model ?? bloc.state.selectedModelType,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      backgroundColor: DashboardColors.background,
-      body: SafeArea(
-        child: BlocBuilder<HomeAdminBloc, HomeAdminState>(
-          builder: (context, state) {
-            // Menangani state error
-            if (state.errorMessage != null && state.aiReportData == null) {
-              return Center(
-                  child:
-                      Text(l10n.adminReportErrorMessage(state.errorMessage!)));
-            }
-
-            return Skeletonizer(
-              enabled: state.isLoadingAiReport,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final isDesktop = constraints.maxWidth >= 1024;
-
-                  // Padding luar SAMA PERSIS dengan Dashboard/Manajemen
-                  // User/Kendaraan (dan sisi User) - sebelumnya halaman ini
-                  // satu-satunya yang beda sendiri (28 desktop/0 mobile,
-                  // plus tiap widget anak menambah padding horizontal 20
-                  // sendiri-sendiri sehingga dobel).
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1440),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Bagian 1: Header (Judul & deskripsi)
-                            const ReportHeaderWidget(),
-                            const SizedBox(height: 24),
-
-                            // Bagian 2: Grid Ringkasan Emisi
-                            ReportSummaryGridWidget(
-                              data: state.aiReportData ?? AiReportModel.dummy(),
-                            ),
-                            const SizedBox(height: 24),
-
-                            // Bagian 3: Filter Periode & Tanggal
-                            const ReportFilterWidget(),
-                            const SizedBox(height: 24),
-
-                            // Bagian 4: Grafik Tren Prediksi + Prediksi per
-                            // Gas berdampingan (bukan ditumpuk) di layar
-                            // lebar, menyamai mockup.
-                            if (isDesktop)
-                              // TIDAK pakai IntrinsicHeight - lihat catatan
-                              // di ReportExpansionListWidget (LayoutBuilder
-                              // di root PredictionTrendWidget/
-                              // ReportStaticCard membuat IntrinsicHeight
-                              // melempar exception & mem-blank-kan halaman).
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    flex: 2,
-                                    child: PredictionTrendWidget(
-                                      data: state.aiReportData ??
-                                          AiReportModel.dummy(),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: ReportStaticCard(
-                                      icon: Icons.cloud_outlined,
-                                      iconColor: const Color(0xFF4F46E5),
-                                      title: l10n.adminPredictionByGasTitle,
-                                      child: GasPredictionDetailWidget(
-                                        data: state.aiReportData ??
-                                            AiReportModel.dummy(),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              )
-                            else
-                              Column(
-                                children: [
-                                  PredictionTrendWidget(
-                                    data: state.aiReportData ??
-                                        AiReportModel.dummy(),
-                                  ),
-                                  const SizedBox(height: 16),
-                                  ReportStaticCard(
-                                    icon: Icons.cloud_outlined,
-                                    iconColor: const Color(0xFF4F46E5),
-                                    title: l10n.adminPredictionByGasTitle,
-                                    child: GasPredictionDetailWidget(
-                                      data: state.aiReportData ??
-                                          AiReportModel.dummy(),
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                            const SizedBox(height: 24),
-
-                            // Bagian 5: Menu Ekspansi Detail
-                            ReportExpansionListWidget(
-                              data: state.aiReportData ?? AiReportModel.dummy(),
-                            ),
-
-                            const SizedBox(height: 24),
-                          ],
+    return ColoredBox(
+      color: AppPalette.of(context).ground,
+      child: SafeArea(
+        child: BlocConsumer<HomeAdminBloc, HomeAdminState>(
+          listenWhen: (before, after) =>
+              before.selectedPeriod != after.selectedPeriod,
+          listener: (context, state) => _load(),
+          builder: (context, state) => SingleChildScrollView(
+            padding: AppPanel.pagePadding(context),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1440),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AdminPageHeader(
+                      title: l10n.adminReportHeaderTitle,
+                      subtitle: l10n.adminReportHeaderSubtitle,
+                    ),
+                    const SizedBox(height: 20),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 10,
+                      children: [
+                        AppSegmented<String>(
+                          options: {
+                            'weekly': l10n.adminNext4Days,
+                            'monthly': l10n.adminNext4Months,
+                            'yearly': l10n.adminNext4Years,
+                          },
+                          selected: state.selectedPeriod,
+                          onChanged: _changePeriod,
+                        ),
+                        AppSegmented<String>(
+                          options: const {'LSTM': 'LSTM', 'N-BEATS': 'N-BEATS'},
+                          selected: state.selectedModelType,
+                          onChanged: (model) => _load(model: model),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    if (state.errorMessage != null &&
+                        !state.isLoadingAiReport &&
+                        state.aiReportData == null)
+                      AppPanel(
+                        child: AppMessage(
+                          text: l10n.adminReportErrorMessage(
+                            state.errorMessage!,
+                          ),
+                          actionLabel: l10n.activityHistoryRetry,
+                          onAction: _load,
+                        ),
+                      )
+                    else
+                      Skeletonizer(
+                        // Angka contoh hanya menjadi bentuk kerangka.
+                        enabled:
+                            state.isLoadingAiReport ||
+                            state.aiReportData == null,
+                        child: _Report(
+                          data: state.aiReportData ?? AiReportModel.dummy(),
+                          period: state.selectedPeriod,
+                          model: state.selectedModelType,
                         ),
                       ),
-                    ),
-                  );
-                },
+                  ],
+                ),
               ),
-            );
-          },
+            ),
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _Report extends StatelessWidget {
+  const _Report({
+    required this.data,
+    required this.period,
+    required this.model,
+  });
+
+  final AiReportModel data;
+  final String period;
+  final String model;
+
+  @override
+  Widget build(BuildContext context) {
+    final trend = PredictionTrendWidget(
+      data: data,
+      period: period,
+      model: model,
+    );
+    final fuel = FuelPredictionWidget(data: data);
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ReportSummaryGridWidget(data: data),
+          const SizedBox(height: 16),
+          if (constraints.maxWidth >= 960)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 3, child: trend),
+                const SizedBox(width: 16),
+                Expanded(flex: 2, child: fuel),
+              ],
+            )
+          else ...[
+            trend,
+            const SizedBox(height: 16),
+            fuel,
+          ],
+          const SizedBox(height: 16),
+          XaiFactorsWidget(data: data),
+        ],
       ),
     );
   }

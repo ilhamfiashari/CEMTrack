@@ -8,7 +8,11 @@ Generated with the built-in image generation tool, using the user's attached ref
 
 - `images/auth_lakeside_day.webp`: daylight plate, 1555 × 1011, WebP quality 90.
 - `images/auth_lakeside_night.webp`: matching night plate, 1556 × 1011, WebP quality 90.
-- `images/auth_cloud.png`: isolated photographic cloud with transparency.
+- `images/auth_cloud.webp`: isolated photographic cloud with transparency, 1400 × 425, cleaned up from the older `auth_cloud.png` (no longer loaded).
+- `images/scene_mask_roadside.webp`, `scene_mask_reset.webp`: per plate, red = water, green = open sky, blue = shallow shore. Segmented offline from the plates with OpenCV.
+- `images/scene_noise.webp`: tiling noise, red and green fbm, blue a caustic web.
+- `web/scene3d.bin`: gzipped meshes of the sailing boat, the ferry, both mallards and the gull, modelled in code for this project by `tool/scene3d/export.py`.
+- `images/boat_sail_still.webp`: one path-traced view of the sailing boat with its reflection, for the splash.
 - `images/auth_mallards.png`: transparent photographic male/female mallard atlas, generated with the built-in image tool; both face right before the renderer applies their swimming direction.
 
 The background plates contain no interface text. All copy and controls are rendered by the application. The original illustrated `login_eco_city` assets are retained for the maintenance scene.
@@ -42,20 +46,55 @@ Keys are `SceneLayerKeys`, back to front.
 | Key | Content |
 |---|---|
 | `scene-plate` | Day/night photograph in a static `RawImage`. Photographic scenes only. |
-| `scene-sky` | Sun or moon, stars, clouds, birds. On photographic scenes it is clipped to the canopy region. |
+| `scene-sky` | Drift of the photographed clouds, cumulus banks, moon, stars, birds; the daytime sun is the photographed one. On photographic scenes it is clipped to the canopy region. |
 | `scene-canopy` | Swaying foliage, drawn over the sky. Photographic scenes only. |
-| `scene-water` | Two scrolled ripple layers, moon or sun glints, ducks with wakes and reflections, car exhaust. |
+| `scene-water` | The water program (or, on the illustrated scene, two scrolled ripple layers), moon or sun glints, boats, ducks with wakes and reflections, car exhaust. |
 | `scene-night` | Lit city windows and the faint moonlight wash. |
-| `scene-particles` | Wind streaks, falling leaves, leaves rocking on the canopy edge. |
+| `scene-particles` | Light shafts, sun bloom, pollen, wind streaks, falling leaves, leaves rocking on the canopy edge. |
 | `scene-weather` | Fog, rain, snow, hail, lightning. |
 
 ### Wind
 
 `SceneWind` is the one wind model. It blows left to right on every screen with a slight downward slope (`direction = 1`, `slope = .12`), whatever direction the weather report gives, so the scene never contradicts itself. `SceneClock` accumulates time, the gust envelope and the distance the air has travelled; cloud drift, ripple scroll, streaks, falling leaves, canopy sway and the maintenance airflow all read from it.
 
-- Clouds are sprites translated along the wind, re-entering from the left after leaving the right edge. No mesh deformation.
-- Wind streaks are baked tapered strokes, three to four times faster than clouds; those in the cloud band cross the clouds as the gust peaks.
+- Clouds have their own distance, `SceneClock.sky`, at `SceneWind.cloudVelocity` (about 2 to 5 px/s, no gusts): a bank takes minutes to cross. They re-enter from the left as a different bank. They change shape by boiling and evaporating in `scene_cloud.frag`, not by stretching.
+- Wind streaks are baked tapered strokes, far faster than clouds, because they are near.
 - Falling leaves tumble and rock while being carried left to right.
+
+### Shaders
+
+Three fragment programs in `shaders/`, loaded once with their textures by `SceneArt.shared()`. Each is one quad and none needs an offscreen layer. If a program or texture is missing, or the tier is `lite`, the layer draws its sprite version instead.
+
+- `scene_water.frag`: refracts the photographed lake through a perspective wave field, Schlick fresnel towards the sky colour, GGX sun or moon glitter, caustics on the shallow shore, soft cloud shadows on lake and hills, and light bounced from the trees.
+- `scene_sky.frag`: moves the clouds that are already in the photo (two copies hand over to each other).
+- `scene_cloud.frag`: lights, erodes and rims each cumulus bank, masked so it never veils leaves.
+
+Uniforms are written in declaration order by `SceneUniforms.setFloats`; change both sides together.
+
+### 3D objects
+
+Boats, ducks and gulls are real meshes, drawn every frame in the photograph's perspective (`SceneCamera`), so they turn through every angle without steps or cross-fades.
+
+- `SceneModels.layout` is pure Dart: it gives each object its position in metres, heading, pitch, roll and joints. `SceneBoatCourse` moves boats on ellipses, `SceneDucks` swims figure-eights with dives for food, `SceneGulls` circles with bursts of wing beats and glides. `layout` also takes the visible part of the plate: gulls turn and boats stay inside it, and ducks keep to lanes no boat crosses, so nothing disappears behind the panel or into another object.
+- `web/scene3d.js` draws them with WebGL2 on an `OffscreenCanvas`: GGX materials per pixel, a sun shadow map, sky and lake light, a mirrored pass broken by ripples, and the wake. Every object gets its own cell of one image, which the sky and water layers draw at their place in the scene.
+- The renderer and its meshes load after the first frame of the scene. Without WebGL2, and in the installed app, ducks and birds keep their sprites and the lake has no boats.
+
+The object and view layouts are arrays of floats: change `scene_models.dart` and `scene3d.js` together. `scene_boats_test.dart` keeps the courses on the water and apart; `scene_models_test.dart` checks that nothing jumps or flips between two frames.
+
+### Page layout
+
+`AuthStage` (`auth_stage.dart`) holds what the sign-in pages share: the landscape, the header, the headline and the card. A `ShellRoute` in `lib/routes.dart` keeps one stage alive around the landing page, login, register and the reset steps, so only the form changes between them. Each page wraps its form in `AuthShell`, which tells the stage what to show; on a page without a stage (maintenance) `AuthShell` brings its own.
+
+- **Wide (1000 px and up):** the landscape fills the window. The card floats left of the car, which stands at the right edge of the plate (`AuthLandscapeGeometry.car`), and has the same place on every page. `cover` gives the scene the card's rectangle: boats and gulls stay left of it and ducks whose lane meets it are left out, so nothing vanishes behind it.
+- **Narrow:** the landscape is a band above a sheet with the form, and both scroll as one page.
+- **Page changes** (`AuthStage.change`, 460 ms): one form fades into the other with a 22 px shift, the card's height follows, and the roadside and reset lakes melt into each other over 800 ms. The next lake is fetched while login is idle. Reduced motion drops the travel and the melt.
+- **Further steps** such as the login verification code open on the same card through `AuthStage.push`.
+
+`foreground` places a widget at the lower right of the landscape (the maintenance technician). Nothing on these pages follows the pointer.
+
+### Splash
+
+`web/index.html` shows the same lake while the engine loads, from small copies in `web/splash/` (under 130 KB each; portrait phones load their own crop). On capable desktops a worker runs a short version of the water and sky programs on an `OffscreenCanvas`, so it stays smooth while WASM compiles; phones, small devices and reduced motion keep the photo with compositor-only CSS motion. It leaves on `flutter-first-frame` and adds no wait. In the installed app `SplashScreen` shows the same picture for at least 0.9 s, and the Android launch window uses its sky colours.
 
 ### Baked sprites
 
@@ -71,7 +110,9 @@ Keys are `SceneLayerKeys`, back to front.
 
 | | rich | balanced | lite | still |
 |---|---|---|---|---|
-| Frame rate | 30 | 24 | 12 | 0 (one frame) |
+| Frame rate | 60 | 30 | 30 | 0 (one frame) |
+| Shaders | yes | yes | no | no |
+| Boats | 2 | 2 | 1 | 1 |
 | Canopy mesh | 12 x 8 | 6 x 4 | none (cutout as one image) | none |
 | Tree-edge leaves | 14 | 8 | 5 | 0 |
 | Ripple layers | 2 | 1 | 1 | 0 |
@@ -81,7 +122,9 @@ Keys are `SceneLayerKeys`, back to front.
 | Ducks (roadside / reset) | 10 / 6 | 6 / 6 | 3 / 3 | 0 |
 | Window fade rate | .07 Hz | .06 Hz | .03 Hz | steady |
 
-`SceneFrameBudget` starts on `lite` for WebKit/iOS or two or fewer cores, `balanced` on phones and `rich` on desktop, then steps down when frames run slow. Reduced motion stops the ticker; backgrounding pauses it.
+`SceneFrameBudget` starts on `rich` on desktop, `balanced` on phones and tablets, and `lite` for Safari/iOS, the installed apps and devices with up to 4 cores or 4 GB. It steps down when frames run slow. Reduced motion, data saver and devices with up to 2 cores or 2 GB get one still picture without a ticker.
+
+`ScenePacer` asks for a frame only when the scene will paint, so a 30 fps scene on a 120 Hz phone does not pay for 120. The scene also stops while the on-screen keyboard is up, behind a dialog and in the background.
 
 ### Still frame
 

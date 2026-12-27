@@ -13,6 +13,7 @@ class ChangePasswordUsecase implements UseCase<String, ChangePasswordParams> {
   Future<Either<Failure, String>> call(ChangePasswordParams params) {
     return repository.changePassword(
       email: params.email,
+      resetToken: params.resetToken,
       password: params.password,
       confirmPassword: params.confirmPassword,
     );
@@ -21,11 +22,13 @@ class ChangePasswordUsecase implements UseCase<String, ChangePasswordParams> {
 
 class ChangePasswordParams {
   final String email;
+  final String resetToken;
   final String password;
   final String confirmPassword;
 
   const ChangePasswordParams({
     required this.email,
+    required this.resetToken,
     required this.password,
     required this.confirmPassword,
   });

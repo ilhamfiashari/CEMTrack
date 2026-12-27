@@ -2,7 +2,7 @@
 
 **CEMTrack (Carbon Emission Track)** — aplikasi pelacak emisi kendaraan (CO₂, CH₄, N₂O) berbasis GPS, dengan panel admin dan laporan prediksi emisi. Monorepo berisi frontend **Flutter** (Android, iOS, dan Web), backend API **Laravel**, serta inference service **FastAPI**.
 
-🌐 Produksi: **https://cemtrack.id** · Versi aplikasi: **1.3.0**
+🌐 Produksi: **https://cemtrack.id** · Versi aplikasi: **1.5.0**
 
 ## Struktur Repo
 
@@ -23,7 +23,7 @@ Dokumentasi setup, arsitektur, dan cara deploy masing-masing ada di dalam tiap f
 | [`frontend/README.md`](frontend/README.md) | Setup, arsitektur, catatan desain, build dan deploy web |
 | [`frontend/DOKUMENTASI_PENGEMBANGAN.md`](frontend/DOKUMENTASI_PENGEMBANGAN.md) | Panduan teknis pengembangan Flutter |
 | [`ai-service/README.md`](ai-service/README.md) | Inference LSTM/N-BEATS, autentikasi internal, deploy |
-| [`SECURITY.md`](SECURITY.md) | Status per CWE, temuan audit, langkah pengerasan server |
+| [`SECURITY.md`](SECURITY.md) | Status terhadap OWASP Top 10:2025 dan CWE Top 25 2026, temuan audit, risiko yang tersisa |
 
 ## Cara Kerja Singkat
 
@@ -32,6 +32,15 @@ Dokumentasi setup, arsitektur, dan cara deploy masing-masing ada di dalam tiap f
 3. Saat perjalanan dihentikan, hasilnya (jarak, durasi, emisi, titik GPS penuh, lokasi awal/akhir) dikirim ke API dan disimpan.
 4. Pengguna melihat rekap emisi (harian/mingguan/bulanan), riwayat per-trip dengan preview rute, statistik per kendaraan, serta insight edukasi. Ringkasan statistik dan riwayat perjalanan dapat **diekspor ke PDF**. Riwayat Aktivitas pribadi (login, ubah password/MFA, ubah profil, dsb.) bisa dilihat di Pengaturan.
 5. Admin/superadmin memantau seluruh aktivitas lewat panel terpisah: dashboard metrik agregat (termasuk grafik kunjungan/login harian), manajemen user (aktif/nonaktif, promosi role), manajemen kendaraan, konten (About, FAQ, tips, insight, kebijakan privasi), laporan berbasis prediksi, dan halaman Keamanan & Akses (kebijakan password/lockout, sesi aktif lintas pengguna, pemantauan percobaan login, log aktivitas keamanan).
+
+## Yang Baru di 1.5.0
+
+- **Satu identitas.** Emblem dan tulisan CEMTrack (hijau `#148A2E` dan biru tua `#0B2347`, versi terangnya untuk latar gelap) memakai komponen yang sama di splash, header, sidebar, verifikasi, Tentang, PDF, dan email.
+- **Pemandangan danau bergerak di HP.** Perahu, bebek, awan, dan daun digambar 30 fps. HP yang tidak kuat otomatis diturunkan sampai gambar diam. Gerakan berhenti saat keyboard terbuka, aplikasi di latar belakang, mode hemat data, atau "kurangi gerakan" aktif.
+- **Login Google bisa dicoba di localhost** lewat server lokal yang meneruskan API (lihat [Development Cepat](#development-cepat)).
+- **Pengerasan keamanan** setelah audit OWASP Top 10:2025 dan CWE Top 25 2026: reset password memakai token sekali pakai, kunci percobaan MFA, metadata lokasi dibuang dari foto, CSP web memblokir (lihat [`SECURITY.md`](SECURITY.md)).
+
+> Reset password kini membutuhkan `reset_token`. APK di bawah 1.5.0 tidak bisa menyelesaikan "Lupa password" setelah backend ini terpasang; pengguna perlu memasang APK baru atau memakai web.
 
 ## Tech Stack
 
@@ -57,7 +66,11 @@ php artisan serve
 # Frontend (terminal terpisah, dari root repo)
 cd frontend
 flutter pub get
-flutter run -d web-server --web-port 8765 --web-hostname 0.0.0.0
+flutter run -d chrome --web-port=5001     # /api diteruskan ke produksi oleh web_dev_config.yaml
+
+# Atau build rilis di alamat yang sama (paling mulus untuk menilai animasi)
+flutter build web --release
+dart run tool/local_server.dart            # http://localhost:5001
 
 # AI service (terminal terpisah, dari root repo; opsional untuk laporan prediksi)
 cd ai-service
@@ -66,13 +79,18 @@ python3 -m venv .venv
 AI_INTERNAL_TOKEN=development-token .venv/bin/uvicorn app.main:app --port 8100
 ```
 
-Frontend memakai `https://cemtrack.id/api` secara bawaan. Untuk menguji terhadap backend lokal, arahkan `baseUrl` di `frontend/lib/core/constants/network_conts.dart` ke `http://127.0.0.1:8000/api` sementara, dan **kembalikan sebelum commit atau deploy**.
+Frontend memakai `https://cemtrack.id/api`. Saat dibuka dari `localhost`, web memanggil `/api` di alamatnya sendiri dan server lokal meneruskannya, karena CORS produksi hanya mengizinkan domainnya sendiri. **Datanya tetap data produksi.** Untuk backend lokal:
+
+- `flutter run`: ganti `target` di `frontend/web_dev_config.yaml` menjadi `http://127.0.0.1:8000/`
+- build rilis: `dart run tool/local_server.dart --api=http://127.0.0.1:8000`
+
+`network_conts.dart` tidak perlu diubah.
 
 Lihat README masing-masing folder untuk detail konfigurasi (API key Geoapify, Firebase, dsb.), build release, dan skrip deploy ke server produksi.
 
 ## Testing
 
-Hasil verifikasi terakhir (30 Oktober 2026): **808 test lulus** (347 Flutter, 442 Laravel dengan 1.605 assertion, dan 19 AI service). `flutter analyze` bersih.
+Hasil verifikasi terakhir (27 Desember 2026): **1.068 test lulus** (546 Flutter, 492 Laravel dengan 5.523 assertion, dan 30 AI service). `flutter analyze` bersih, Semgrep 0 temuan.
 
 ```bash
 # Frontend

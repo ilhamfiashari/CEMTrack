@@ -1,5 +1,6 @@
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:smart_emission_tracker/core/utils/pdf_brand.dart';
 import 'package:printing/printing.dart';
 
 import '../../../imports.dart';
@@ -102,10 +103,7 @@ class TripPdfExporter {
         header: (context) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            pw.Text(
-              'CEMTrack - Laporan Riwayat Perjalanan',
-              style: const pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
-            ),
+            pdfBrandTitle('Laporan Riwayat Perjalanan'),
             pw.SizedBox(height: 2),
             pw.Text('Dibuat pada $generatedAt',
                 style:

@@ -82,7 +82,7 @@ void main() {
     await tester.pumpWidget(host(MaintenanceScreen(controller: controller)));
     await advance(tester);
 
-    expect(find.text('Maintenance'), findsWidgets);
+    expect(find.text('Sedang\nMaintenance'), findsOneWidget);
     expect(find.text('Pembaruan Sistem Berlangsung'), findsOneWidget);
     expect(find.textContaining('Estimasi selesai'), findsOneWidget);
     expect(find.textContaining('menit lagi'), findsOneWidget);
@@ -93,7 +93,7 @@ void main() {
       of: progressFill,
       matching: find.byType(DecoratedBox),
     );
-    expect(tester.getSize(paintedFill).height, 10,
+    expect(tester.getSize(paintedFill).height, 8,
         reason: 'The visible progress fill must occupy the track height.');
     final trackWidth = tester.getSize(
         find.byKey(const ValueKey('maintenance-progress-track'))).width;

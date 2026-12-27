@@ -38,7 +38,7 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
   TripHistoryPageEntity _pageData = TripHistoryPageEntity.empty;
   bool _isLoading = true;
   bool _isExporting = false;
-  String? _errorMessage;
+  bool _failed = false;
 
   @override
   void initState() {
@@ -58,28 +58,32 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
 
   Future<void> _fetch() async {
     setState(() => _isLoading = true);
-    final result = await sl<GetTripListUseCase>().call(GetTripListParams(
-      page: _page,
-      perPage: _perPage,
-      sort: _newestFirst ? 'desc' : 'asc',
-      vehicleId: _vehicleId?.toString(),
-      startDate: _dateRange != null
-          ? DateFormat('yyyy-MM-dd').format(_dateRange!.start)
-          : null,
-      endDate: _dateRange != null
-          ? DateFormat('yyyy-MM-dd').format(_dateRange!.end)
-          : null,
-      query: _query.trim().isEmpty ? null : _query.trim(),
-    ));
+    final result = await sl<GetTripListUseCase>().call(
+      GetTripListParams(
+        page: _page,
+        perPage: _perPage,
+        sort: _newestFirst ? 'desc' : 'asc',
+        vehicleId: _vehicleId?.toString(),
+        startDate: _dateRange != null
+            ? DateFormat('yyyy-MM-dd').format(_dateRange!.start)
+            : null,
+        endDate: _dateRange != null
+            ? DateFormat('yyyy-MM-dd').format(_dateRange!.end)
+            : null,
+        query: _query.trim().isEmpty ? null : _query.trim(),
+      ),
+    );
     if (!mounted) return;
     result.fold(
-      (failure) => setState(() {
+      (_) => setState(() {
         _isLoading = false;
-        _errorMessage = failure.message;
+        _failed = true;
+        // Data lama milik filter/halaman sebelumnya, jangan ditampilkan.
+        _pageData = TripHistoryPageEntity.empty;
       }),
       (page) => setState(() {
         _isLoading = false;
-        _errorMessage = null;
+        _failed = false;
         _pageData = page;
       }),
     );
@@ -117,9 +121,9 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
     final vehicleLabel = _vehicleId == null
         ? null
         : widget.vehicles
-            .where((v) => v.id == _vehicleId)
-            .firstOrNull
-            ?.vehicleName;
+              .where((v) => v.id == _vehicleId)
+              .firstOrNull
+              ?.vehicleName;
     await TripHistoryExport.run(
       context,
       newestFirst: _newestFirst,
@@ -141,223 +145,125 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Wrap (bukan geser horizontal): semua chip, termasuk Export PDF, selalu
-        // terlihat dan turun ke baris berikutnya di layar sempit.
+        // Wrap (bukan geser horizontal): semua kontrol, termasuk Ekspor PDF,
+        // selalu terlihat dan turun ke baris berikutnya di layar sempit.
         Wrap(
           spacing: 8,
           runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            _FilterChip(
-              icon: Icons.calendar_today_outlined,
-              label: _dateRange == null
-                  ? l10n.historyAllPeriods
-                  : '${DateFormat('d MMM').format(_dateRange!.start)} - '
-                      '${DateFormat('d MMM yyyy').format(_dateRange!.end)}',
-              onTap: _pickDateRange,
+            AppDateRangeButton(
+              range: _dateRange,
+              emptyLabel: l10n.historyAllPeriods,
+              onPick: _pickDateRange,
+              onClear: () => _applyFilters(dateRange: null, dateChanged: true),
             ),
-            _VehicleFilterChip(
-              vehicleId: _vehicleId,
-              vehicles: widget.vehicles,
+            AppSelect<int?>(
+              options: {
+                null: l10n.adminAllVehicles,
+                for (final vehicle in widget.vehicles)
+                  vehicle.id: vehicle.vehicleName,
+              },
+              selected: _vehicleId,
               onChanged: (id) =>
                   _applyFilters(vehicleId: id, vehicleChanged: true),
             ),
-            _FilterChip(
-              icon: _newestFirst
-                  ? Icons.arrow_downward_rounded
-                  : Icons.arrow_upward_rounded,
-              label: _newestFirst
-                  ? l10n.historySortNewest
-                  : l10n.historySortOldest,
-              onTap: () {
+            OutlinedButton.icon(
+              onPressed: () {
                 setState(() {
                   _newestFirst = !_newestFirst;
                   _page = 1;
                 });
                 _fetch();
               },
+              icon: const Icon(Icons.swap_vert_rounded, size: 17),
+              label: Text(
+                _newestFirst ? l10n.historySortNewest : l10n.historySortOldest,
+              ),
             ),
-            _FilterChip(
-              icon: Icons.download_rounded,
-              label: l10n.historyExportPdf,
-              onTap: _isExporting || _pageData.total == 0 ? null : _export,
+            OutlinedButton(
+              onPressed: _isExporting || _pageData.total == 0 ? null : _export,
+              child: Text(l10n.historyExportPdf),
             ),
           ],
         ),
         const SizedBox(height: 14),
-        _TotalsRow(l10n: l10n, totals: _pageData.totals),
-        const SizedBox(height: 14),
-        if (_isLoading && _pageData.items.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 40),
-            child: Center(child: CircularProgressIndicator()),
-          )
-        else if (_errorMessage != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Text(_errorMessage!, style: styleTextGrey()),
-          )
-        else if (_pageData.items.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child:
-                Text(l10n.historyNoMatchingTripsShort, style: styleTextGrey()),
-          )
-        else
-          for (final trip in _pageData.items) _TripTile(l10n: l10n, trip: trip),
-        const SizedBox(height: 12),
-        if (_pageData.lastPage > 1)
-          Center(
-            child: _Pager(
-              l10n: l10n,
-              page: _pageData.currentPage,
-              lastPage: _pageData.lastPage,
-              onPrev: _pageData.currentPage > 1
-                  ? () {
-                      setState(() => _page = _pageData.currentPage - 1);
-                      _fetch();
-                    }
-                  : null,
-              onNext: _pageData.currentPage < _pageData.lastPage
-                  ? () {
-                      setState(() => _page = _pageData.currentPage + 1);
-                      _fetch();
-                    }
-                  : null,
-            ),
+        AppPanel(
+          padding: const EdgeInsets.all(16),
+          child: AppFigures(
+            large: true,
+            minCellWidth: 130,
+            items: [
+              (
+                label: l10n.historyStatTrips,
+                value: _failed ? '-' : '${_pageData.totals.trips}',
+                color: null,
+              ),
+              (
+                label: l10n.adminMetricDistanceLabel,
+                value: _failed
+                    ? '-'
+                    : '${_pageData.totals.distanceKm.toStringAsFixed(1)} km',
+                color: null,
+              ),
+              (
+                label: l10n.measurementDurationLabel,
+                value: _failed
+                    ? '-'
+                    : l10n.historyDurationHoursMinutes(
+                        _pageData.totals.durationMinutes ~/ 60,
+                        _pageData.totals.durationMinutes % 60,
+                      ),
+                color: null,
+              ),
+              (
+                label: l10n.overviewTableEmission,
+                value: _failed
+                    ? '-'
+                    : formatMass(_pageData.totals.emissionGram),
+                color: null,
+              ),
+            ],
           ),
-      ],
-    );
-  }
-}
-
-class _FilterChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-
-  /// `null` kalau chip ini cuma dipakai sebagai TAMPILAN di dalam widget
-  /// lain yang sudah punya penangan tap sendiri (mis. `PopupMenuButton.
-  /// child` - lihat [_VehicleFilterChip]). Dulu selalu dibungkus `InkWell`
-  /// sendiri (onTap no-op) di kasus itu, dan dua `InkWell` bertumpuk di
-  /// posisi yang sama membuat `PopupMenuButton` KEHILANGAN gesture tap-nya
-  /// ke `InkWell` dalam yang tidak melakukan apa-apa - menu jadi tidak
-  /// pernah terbuka di HP (dropdown kendaraan terlihat diam saja).
-  final VoidCallback? onTap;
-
-  const _FilterChip({required this.icon, required this.label, this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = ThemeCubit.isDarkActive;
-    final content = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF14162A) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border:
-            Border.all(color: isDark ? Colors.white12 : Colors.grey.shade300),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 15, color: kPrimaryColor),
-          const SizedBox(width: 6),
-          Text(label, style: const TextStyle(fontSize: 14)),
-        ],
-      ),
-    );
-
-    if (onTap == null) return content;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: content,
-    );
-  }
-}
-
-class _VehicleFilterChip extends StatelessWidget {
-  final int? vehicleId;
-  final List<VehicleRecapEntity> vehicles;
-  final ValueChanged<int?> onChanged;
-
-  const _VehicleFilterChip({
-    required this.vehicleId,
-    required this.vehicles,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final label = vehicleId == null
-        ? l10n.adminAllVehicles
-        : vehicles
-            .firstWhere((v) => v.id == vehicleId, orElse: () => vehicles.first)
-            .vehicleName;
-
-    return PopupMenuButton<int?>(
-      onSelected: onChanged,
-      itemBuilder: (context) => [
-        PopupMenuItem<int?>(value: null, child: Text(l10n.adminAllVehicles)),
-        ...vehicles.map(
-          (vehicle) => PopupMenuItem<int?>(
-            value: vehicle.id,
-            child: Text(vehicle.vehicleName),
+        ),
+        const SizedBox(height: 14),
+        Container(
+          decoration: AppPanel.decoration(AppPalette.of(context)),
+          clipBehavior: Clip.antiAlias,
+          child: Material(
+            type: MaterialType.transparency,
+            child: _isLoading && _pageData.items.isEmpty
+                ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 40),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                : _failed
+                ? AppLoadFailed(onRetry: _fetch)
+                : _pageData.items.isEmpty
+                ? AppMessage(text: l10n.historyNoMatchingTripsShort)
+                : Column(
+                    children: [
+                      for (final (i, trip) in _pageData.items.indexed) ...[
+                        if (i > 0) const Divider(),
+                        _TripTile(l10n: l10n, trip: trip),
+                      ],
+                      if (_pageData.lastPage > 1) ...[
+                        const Divider(),
+                        AppPager(
+                          page: _pageData.currentPage,
+                          lastPage: _pageData.lastPage,
+                          padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+                          onChanged: (page) {
+                            setState(() => _page = page);
+                            _fetch();
+                          },
+                        ),
+                      ],
+                    ],
+                  ),
           ),
         ),
       ],
-      child: _FilterChip(
-        icon: Icons.directions_car_filled_rounded,
-        label: label,
-      ),
-    );
-  }
-}
-
-class _TotalsRow extends StatelessWidget {
-  final AppLocalizations l10n;
-  final TripHistoryTotalsEntity totals;
-
-  const _TotalsRow({required this.l10n, required this.totals});
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = ThemeCubit.isDarkActive;
-    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
-
-    Widget stat(String label, String value) => Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(value,
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      color: textColor)),
-              Text(label, style: styleTextGrey(fontSize: 12)),
-            ],
-          ),
-        );
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF14162A) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border:
-            Border.all(color: isDark ? Colors.white12 : Colors.grey.shade200),
-      ),
-      child: Row(
-        children: [
-          stat(l10n.historyStatTrips, '${totals.trips}'),
-          stat(l10n.adminMetricDistanceLabel,
-              '${totals.distanceKm.toStringAsFixed(1)} km'),
-          stat(l10n.measurementDurationLabel,
-              '${totals.durationMinutes} ${l10n.overviewMinuteUnit}'),
-          stat(l10n.overviewTableEmission,
-              '${(totals.emissionGram / 1000).toStringAsFixed(1)} kg'),
-        ],
-      ),
     );
   }
 }
@@ -370,105 +276,73 @@ class _TripTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = ThemeCubit.isDarkActive;
-    final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
-    final cardColor = isDark ? const Color(0xFF14162A) : Colors.white;
-    final borderColor = isDark ? Colors.white12 : Colors.grey.shade200;
-    final dateLabel = trip.startTime != null
-        ? DateFormat('d MMM yyyy, HH:mm').format(trip.startTime!.toLocal())
-        : '-';
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => TripDetailDialog.show(context, tripId: trip.id),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+    final p = AppPalette.of(context);
+    final soft = TextStyle(
+      color: p.inkSoft,
+      fontSize: 13,
+      height: 1.5,
+      fontFeatures: AppPalette.figures,
+    );
+    return InkWell(
+      onTap: () => TripDetailDialog.show(context, tripId: trip.id),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(
-                      '${trip.startLocationName ?? '-'} → ${trip.endLocationName ?? '-'}',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15,
-                          color: textColor),
+                  Text(
+                    '${trip.startLocationName ?? '-'} → ${trip.endLocationName ?? '-'}',
+                    style: TextStyle(
+                      color: p.ink,
+                      fontSize: 14.5,
+                      height: 1.4,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const Icon(Icons.visibility_outlined,
-                      size: 16, color: kPrimaryColor),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(dateLabel, style: styleTextGrey(fontSize: 12)),
-              if (trip.vehicleName != null) ...[
-                const SizedBox(height: 2),
-                Text(trip.vehicleName!, style: styleTextGrey(fontSize: 12)),
-              ],
-              const SizedBox(height: 6),
-              Row(
-                children: [
+                  const SizedBox(height: 2),
                   Text(
-                      '${trip.distanceKm.toStringAsFixed(1)} km  •  '
+                    trip.startTime != null
+                        ? DateFormat(
+                            'd MMM yyyy, HH:mm',
+                          ).format(trip.startTime!.toLocal())
+                        : '-',
+                    style: soft,
+                  ),
+                  Text(
+                    [
+                      ?trip.vehicleName,
                       '${trip.durationMinutes} ${l10n.historyMinutesWord}',
-                      style: styleTextGrey(fontSize: 13)),
-                  const Spacer(),
-                  Text('CO2 ${trip.co2Gram.toStringAsFixed(1)}g',
-                      style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: colorSuccess)),
+                    ].join(' · '),
+                    style: soft,
+                  ),
                 ],
               ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  '${trip.distanceKm.toStringAsFixed(1)} km',
+                  style: TextStyle(
+                    color: p.ink,
+                    fontSize: 14.5,
+                    height: 1.4,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: AppPalette.figures,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text('CO₂ ${formatMass(trip.co2Gram)}', style: soft),
+              ],
+            ),
+          ],
         ),
       ),
-    );
-  }
-}
-
-class _Pager extends StatelessWidget {
-  final AppLocalizations l10n;
-  final int page;
-  final int lastPage;
-  final VoidCallback? onPrev;
-  final VoidCallback? onNext;
-
-  const _Pager({
-    required this.l10n,
-    required this.page,
-    required this.lastPage,
-    required this.onPrev,
-    required this.onNext,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        IconButton(
-          onPressed: onPrev,
-          icon: const Icon(Icons.chevron_left_rounded),
-        ),
-        Text(l10n.adminPageOf(page, lastPage),
-            style: styleTextGrey(fontSize: 14)),
-        IconButton(
-          onPressed: onNext,
-          icon: const Icon(Icons.chevron_right_rounded),
-        ),
-      ],
     );
   }
 }

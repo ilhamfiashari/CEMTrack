@@ -3,8 +3,6 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import '../../../core/settings/notification_prefs_cubit.dart';
 import '../../../core/settings/unit_prefs_cubit.dart';
 import '../../../core/widgets/app_header_bar.dart';
-import '../../../core/widgets/mini_stat_card.dart';
-import '../../admin/home_admin/presentation/dashboard_colors.dart';
 import '../../../imports.dart';
 import '../../auth/presentation/bloc/auth_bloc.dart';
 import '../../auth/presentation/bloc/auth_event.dart';
@@ -15,12 +13,10 @@ import '../../bug_report/presentation/bug_report_dialog.dart';
 import '../../faq/presentation/faq_dialog.dart';
 import '../../home/profile/presentation/widgets/about_dialog_widget.dart';
 import '../../home/profile/presentation/widgets/profile_card.dart';
-import '../../home/profile/presentation/widgets/profile_item_leading.dart';
 import '../../../shared/domain/entities/activity_log_entity.dart';
 import '../../../shared/domain/usecases/report_activity_usecase.dart';
 import '../../../shared/presentation/widgets/activity_history_view.dart';
-import '../../../shared/presentation/widgets/theme_mode_bottom_sheet.dart';
-import '../../../shared/presentation/widgets/measurement_unit_bottom_sheet.dart';
+import '../../../shared/presentation/widgets/preference_dialogs.dart';
 import '../data/trip_pdf_exporter.dart';
 import 'widgets/privacy_policy_dialog.dart';
 
@@ -179,22 +175,17 @@ class _SettingsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = ThemeCubit.isDarkActive;
-    final textColor = isDark ? Colors.white : const Color(0xFF1A1A24);
+    final textColor = AppPalette.of(context).ink;
     final isDesktop = MediaQuery.sizeOf(context).width >= 1024;
     final themeMode = context.watch<ThemeCubit>().state;
     final notifEnabled = context.watch<NotificationPrefsCubit>().state;
 
-    // Padding SATU nilai yang sama di mobile maupun desktop (sebelumnya beda
-    // - 24 rata di mobile vs 28/22/28/28 di desktop), disamakan dengan
-    // dashboard lain (Riwayat/Statistik/Kendaraan Saya - lihat
-    // DashboardColors) supaya margin tidak lagi terasa beda sendiri di
-    // menu ini.
     final content = ListView(
       // + inset bawah sistem: tab ini tanpa bottom nav, jadi tanpa ini ujung
       // daftar tertutup tombol navigasi Android.
-      padding: EdgeInsets.fromLTRB(
-          28, 22, 28, 28 + MediaQuery.paddingOf(context).bottom),
+      padding:
+          AppPanel.pagePadding(context) +
+          EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       children: [
         if (!isDesktop) ...[
           // Subjudul sengaja tidak ditampilkan di mobile - sama seperti
@@ -212,9 +203,10 @@ class _SettingsBody extends StatelessWidget {
               Text(
                 l10n.settingsTitle,
                 style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 22,
-                    color: textColor),
+                  fontWeight: FontWeight.w800,
+                  fontSize: 22,
+                  color: textColor,
+                ),
               ),
             ],
           ),
@@ -227,35 +219,28 @@ class _SettingsBody extends StatelessWidget {
             onVehiclesTap: onVehiclesTap,
           ),
         ],
-        // Disamakan dengan dashboard lain (Riwayat/Statistik/Kendaraan
-        // Saya/Profil) - jarak header->kartu mini 22, kartu mini->section
-        // berikutnya 18 (sebelumnya 16/8, terasa lebih mepet dari menu
-        // lain).
         const SizedBox(height: 22),
-        _StatusCardsRow(notifEnabled: notifEnabled),
-        const SizedBox(height: 18),
         if (showActivityHistory)
           ActivityHistoryView(onBack: onActivityHistoryBack)
         else ...[
-          _AdaptiveRow(
-            left: _AccountSecurityCard(
-              onActivityHistoryTap: onActivityHistoryTap,
-            ),
-            right: _AppPreferencesCard(
-              themeMode: themeMode,
-              notifEnabled: notifEnabled,
-            ),
-          ),
-          const SizedBox(height: 18),
-          _AdaptiveRow(
-            left: _HistoryDataCard(
-              onHistoryTap: onHistoryTap,
-              isExporting: isExporting,
-              isClearingCache: isClearingCache,
-              onExport: onExport,
-              onClearCache: onClearCache,
-            ),
-            right: const _HelpInfoCard(),
+          _TwoColumns(
+            left: [
+              _AccountSecurityCard(onActivityHistoryTap: onActivityHistoryTap),
+              _HistoryDataCard(
+                onHistoryTap: onHistoryTap,
+                isExporting: isExporting,
+                isClearingCache: isClearingCache,
+                onExport: onExport,
+                onClearCache: onClearCache,
+              ),
+            ],
+            right: [
+              _AppPreferencesCard(
+                themeMode: themeMode,
+                notifEnabled: notifEnabled,
+              ),
+              const _HelpInfoCard(),
+            ],
           ),
           const _DangerZoneCard(),
         ],
@@ -263,93 +248,40 @@ class _SettingsBody extends StatelessWidget {
       ],
     );
 
-    return ColoredBox(
-      color: DashboardColors.background,
-      child: content,
-    );
+    return ColoredBox(color: AppPalette.of(context).ground, child: content);
   }
 }
 
-/// Menyusun dua kartu bersebelahan di layar lebar (>= 760), atau ditumpuk
-/// vertikal di layar sempit - dipakai berulang untuk pasangan section
-/// Akun&Keamanan/Preferensi dan Riwayat&Data/Bantuan.
-class _AdaptiveRow extends StatelessWidget {
-  final Widget left;
-  final Widget right;
+/// Dua kolom yang masing-masing disusun rapat di layar lebar (>= 760); di
+/// layar sempit semuanya satu kolom.
+class _TwoColumns extends StatelessWidget {
+  final List<Widget> left;
+  final List<Widget> right;
 
-  const _AdaptiveRow({required this.left, required this.right});
+  const _TwoColumns({required this.left, required this.right});
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 760;
-    if (wide) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: left),
-          const SizedBox(width: 16),
-          Expanded(child: right),
+    Widget column(List<Widget> cards) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, card) in cards.indexed) ...[
+          if (i > 0) const SizedBox(height: 16),
+          card,
         ],
-      );
+      ],
+    );
+    if (MediaQuery.sizeOf(context).width < 760) {
+      return column([left[0], right[0], left[1], right[1]]);
     }
-    return Column(children: [left, const SizedBox(height: 18), right]);
-  }
-}
-
-/// Nama bahasa saat ini untuk ditampilkan (bukan cuma kode 'id'/'en') -
-/// dipakai kartu status ringkas & baris "Bahasa" di Preferensi Aplikasi.
-String _languageLabel(AppLocalizations l10n, Locale locale) =>
-    locale.languageCode == 'en'
-        ? l10n.languageEnglish
-        : l10n.languageIndonesian;
-
-class _StatusCardsRow extends StatelessWidget {
-  final bool notifEnabled;
-
-  const _StatusCardsRow({required this.notifEnabled});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final locale = context.watch<LocaleCubit>().state;
-
-    return MiniStatCardGrid(cards: [
-      MiniStatCard(
-        icon: Icons.shield_outlined,
-        iconColor: kSecondaryColor,
-        label: l10n.settingsSecurityLabel,
-        value: l10n.settingsSecurityValue,
-        valueColor: colorSuccess,
-        subtitle: l10n.settingsSecuritySubtitle,
-      ),
-      MiniStatCard(
-        icon: Icons.notifications_none_rounded,
-        iconColor: kPrimaryColor,
-        label: l10n.settingsNotifLabel,
-        value: notifEnabled
-            ? l10n.settingsNotifActive
-            : l10n.settingsNotifInactive,
-        valueColor: notifEnabled ? colorSuccess : Colors.grey,
-        subtitle: notifEnabled
-            ? l10n.settingsNotifSubtitleOn
-            : l10n.settingsNotifSubtitleOff,
-      ),
-      MiniStatCard(
-        icon: Icons.sync_rounded,
-        iconColor: colorInfo,
-        label: l10n.settingsSyncLabel,
-        value: l10n.settingsSyncAutomatic,
-        valueColor: colorSuccess,
-      ),
-      MiniStatCard(
-        icon: Icons.settings_outlined,
-        iconColor: colorWarning,
-        label: l10n.settingsLanguageModeLabel,
-        value: _languageLabel(l10n, locale),
-        valueColor: kPrimaryColor,
-        subtitle: l10n.settingsLanguageModeSubtitle,
-      ),
-    ]);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: column(left)),
+        const SizedBox(width: 16),
+        Expanded(child: column(right)),
+      ],
+    );
   }
 }
 
@@ -361,66 +293,37 @@ class _AccountSecurityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final textColor =
-        ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1A1A24);
 
     return ProfileCardWidget(
       label: l10n.settingsAccountSecurity,
       child: Column(
         children: [
-          ListTile(
+          SettingsTile(
+            icon: Icons.lock_outline,
+            title: l10n.settingsChangePassword,
+            subtitle: l10n.settingsChangePasswordDesc,
             onTap: () => UpdatePasswordDialog.show(context),
-            leading: const ProfileItemLeading(
-                icon: Icons.lock_outline, color: kSecondaryColor),
-            title: Text(l10n.settingsChangePassword,
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text(l10n.settingsChangePasswordDesc,
-                style: styleTextGrey(fontSize: 15)),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
-          ListTile(
-            leading: const ProfileItemLeading(
-                icon: Icons.mark_email_read_outlined, color: colorSuccess),
-            title: Text(l10n.settingsEmailVerif,
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text(l10n.settingsEmailVerifDesc,
-                style: styleTextGrey(fontSize: 15)),
-            trailing: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: colorSuccess.withAlpha(30),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(l10n.settingsVerified,
-                  style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: colorSuccess)),
+          SettingsTile(
+            icon: Icons.mark_email_read_outlined,
+            title: l10n.settingsEmailVerif,
+            subtitle: l10n.settingsEmailVerifDesc,
+            trailing: AppStatus(
+              label: l10n.settingsVerified,
+              color: AppPalette.of(context).accent,
             ),
           ),
-          ListTile(
+          SettingsTile(
+            icon: Icons.phonelink_lock_outlined,
+            title: l10n.settings2fa,
+            subtitle: l10n.settings2faDesc,
             onTap: () => MfaSettingsDialog.show(context),
-            leading: const ProfileItemLeading(
-                icon: Icons.phonelink_lock_outlined, color: kPrimaryColor),
-            title: Text(l10n.settings2fa,
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle:
-                Text(l10n.settings2faDesc, style: styleTextGrey(fontSize: 15)),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
-          ListTile(
+          SettingsTile(
+            icon: Icons.history_rounded,
+            title: l10n.settingsActivityHistory,
+            subtitle: l10n.settingsActivityHistoryDesc,
             onTap: onActivityHistoryTap,
-            leading: const ProfileItemLeading(
-                icon: Icons.history_rounded, color: colorInfo),
-            title: Text(l10n.settingsActivityHistory,
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text(l10n.settingsActivityHistoryDesc,
-                style: styleTextGrey(fontSize: 15)),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
         ],
       ),
@@ -432,16 +335,16 @@ class _AppPreferencesCard extends StatelessWidget {
   final ThemeMode themeMode;
   final bool notifEnabled;
 
-  const _AppPreferencesCard(
-      {required this.themeMode, required this.notifEnabled});
+  const _AppPreferencesCard({
+    required this.themeMode,
+    required this.notifEnabled,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final locale = context.watch<LocaleCubit>().state;
     final unit = context.watch<UnitPrefsCubit>().state;
-    final textColor =
-        ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1A1A24);
     final isEnglish = locale.languageCode == 'en';
     final themeLabel = switch (themeMode) {
       ThemeMode.light => isEnglish ? 'Light' : 'Terang',
@@ -453,18 +356,12 @@ class _AppPreferencesCard extends StatelessWidget {
       label: l10n.settingsAppPreferences,
       child: Column(
         children: [
-          ListTile(
-            leading: const ProfileItemLeading(
-                icon: Icons.notifications_active_outlined,
-                color: kPrimaryColor),
-            title: Text(l10n.settingsTripNotif,
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text(l10n.settingsTripNotifDesc,
-                style: styleTextGrey(fontSize: 15)),
+          SettingsTile(
+            icon: Icons.notifications_active_outlined,
+            title: l10n.settingsTripNotif,
+            subtitle: l10n.settingsTripNotifDesc,
             trailing: Switch(
               value: notifEnabled,
-              activeThumbColor: kPrimaryColor,
               onChanged: (value) {
                 context.read<NotificationPrefsCubit>().toggle(value);
                 sl<ReportActivityUseCase>().call(
@@ -476,30 +373,19 @@ class _AppPreferencesCard extends StatelessWidget {
               },
             ),
           ),
-          ListTile(
-            onTap: () => ThemeModeBottomSheet.show(context),
-            leading: const ProfileItemLeading(
-                icon: Icons.dark_mode_outlined, color: kSecondaryColor),
-            title: Text(l10n.settingsDisplayMode,
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text(l10n.settingsDisplayModeCurrent(themeLabel),
-                style: styleTextGrey(fontSize: 15)),
-            trailing: const Icon(Icons.chevron_right, size: 20),
+          SettingsTile(
+            icon: Icons.dark_mode_outlined,
+            title: l10n.settingsDisplayMode,
+            subtitle: l10n.settingsDisplayModeCurrent(themeLabel),
+            onTap: () => ThemeModeDialog.show(context),
           ),
-          ListTile(
-            onTap: () => MeasurementUnitBottomSheet.show(context),
-            leading: const ProfileItemLeading(
-                icon: Icons.straighten_outlined, color: colorWarning),
-            title: Text(l10n.settingsUnit,
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text(
-                unit == MeasurementUnit.metric
-                    ? l10n.settingsUnitCurrentMetric
-                    : l10n.settingsUnitCurrentImperial,
-                style: styleTextGrey(fontSize: 15)),
-            trailing: const Icon(Icons.chevron_right, size: 20),
+          SettingsTile(
+            icon: Icons.straighten_outlined,
+            title: l10n.settingsUnit,
+            subtitle: unit == MeasurementUnit.metric
+                ? l10n.settingsUnitCurrentMetric
+                : l10n.settingsUnitCurrentImperial,
+            onTap: () => MeasurementUnitDialog.show(context),
           ),
         ],
       ),
@@ -525,57 +411,30 @@ class _HistoryDataCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final textColor =
-        ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1A1A24);
 
     return ProfileCardWidget(
       label: l10n.settingsHistoryData,
       child: Column(
         children: [
-          ListTile(
+          SettingsTile(
+            icon: Icons.history,
+            title: l10n.settingsCheckHistory,
+            subtitle: l10n.settingsCheckHistoryDesc,
             onTap: onHistoryTap,
-            leading: const ProfileItemLeading(
-                icon: Icons.history, color: colorSuccess),
-            title: Text(l10n.settingsCheckHistory,
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text(l10n.settingsCheckHistoryDesc,
-                style: styleTextGrey(fontSize: 15)),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
-          ListTile(
+          SettingsTile(
+            icon: Icons.picture_as_pdf_outlined,
+            title: l10n.settingsExport,
+            subtitle: l10n.settingsExportDesc,
             onTap: isExporting ? null : onExport,
-            leading: const ProfileItemLeading(
-                icon: Icons.picture_as_pdf_outlined, color: kSecondaryColor),
-            title: Text(l10n.settingsExport,
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text(l10n.settingsExportDesc,
-                style: styleTextGrey(fontSize: 15)),
-            trailing: isExporting
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.arrow_forward_ios, size: 18),
+            trailing: isExporting ? const TileProgress() : null,
           ),
-          ListTile(
+          SettingsTile(
+            icon: Icons.delete_sweep_outlined,
+            title: l10n.settingsClearCache,
+            subtitle: l10n.settingsClearCacheDesc,
             onTap: isClearingCache ? null : onClearCache,
-            leading: const ProfileItemLeading(
-                icon: Icons.delete_sweep_outlined, color: colorDanger),
-            title: Text(l10n.settingsClearCache,
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text(l10n.settingsClearCacheDesc,
-                style: styleTextGrey(fontSize: 15)),
-            trailing: isClearingCache
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.arrow_forward_ios, size: 18),
+            trailing: isClearingCache ? const TileProgress() : null,
           ),
         ],
       ),
@@ -589,56 +448,34 @@ class _HelpInfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final textColor =
-        ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1A1A24);
 
     return ProfileCardWidget(
       label: l10n.settingsHelpInfo,
       child: Column(
         children: [
-          ListTile(
+          SettingsTile(
+            icon: Icons.info_outline,
+            title: l10n.settingsAbout,
+            subtitle: l10n.settingsAboutDesc,
             onTap: () => AboutDialogWidget.show(context),
-            leading: const ProfileItemLeading(
-                icon: Icons.info_outline, color: colorWarning),
-            title: Text(l10n.settingsAbout,
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text(l10n.settingsAboutDesc,
-                style: styleTextGrey(fontSize: 15)),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
-          ListTile(
+          SettingsTile(
+            icon: Icons.help_outline,
+            title: l10n.settingsFaq,
+            subtitle: l10n.settingsFaqDesc,
             onTap: () => FaqDialog.show(context),
-            leading: const ProfileItemLeading(
-                icon: Icons.help_outline, color: colorInfo),
-            title: Text(l10n.settingsFaq,
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle:
-                Text(l10n.settingsFaqDesc, style: styleTextGrey(fontSize: 15)),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
-          ListTile(
+          SettingsTile(
+            icon: Icons.privacy_tip_outlined,
+            title: l10n.settingsPrivacy,
+            subtitle: l10n.settingsPrivacyDesc,
             onTap: () => PrivacyPolicyDialog.show(context),
-            leading: const ProfileItemLeading(
-                icon: Icons.privacy_tip_outlined, color: kPrimaryColor),
-            title: Text(l10n.settingsPrivacy,
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text(l10n.settingsPrivacyDesc,
-                style: styleTextGrey(fontSize: 15)),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
-          ListTile(
+          SettingsTile(
+            icon: Icons.chat_bubble_outline_rounded,
+            title: l10n.settingsBugReport,
+            subtitle: l10n.settingsBugReportDesc,
             onTap: () => BugReportDialog.show(context),
-            leading: const ProfileItemLeading(
-                icon: Icons.chat_bubble_outline_rounded, color: colorDanger),
-            title: Text(l10n.settingsBugReport,
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, color: textColor)),
-            subtitle: Text(l10n.settingsBugReportDesc,
-                style: styleTextGrey(fontSize: 15)),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 18),
           ),
         ],
       ),
@@ -665,7 +502,7 @@ class _DangerZoneCard extends StatelessWidget {
             child: const Text('Batal'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: colorDanger),
+            style: appDangerButtonStyle(AppPalette.of(dialogContext)),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text('Lanjutkan'),
           ),
@@ -681,73 +518,32 @@ class _DangerZoneCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = ThemeCubit.isDarkActive;
-    final textColor = isDark ? Colors.white : const Color(0xFF1A1A24);
-    final wide = MediaQuery.sizeOf(context).width >= 640;
-
-    final logoutButton = OutlinedButton.icon(
-      onPressed: () => context.read<AuthBloc>().add(const AuthEvent.logout()),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: colorDanger,
-        side: const BorderSide(color: colorDanger),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-      ),
-      icon: const Icon(Icons.exit_to_app, size: 18),
-      label: Text(l10n.settingsLogout),
-    );
-
-    final deleteButton = FilledButton.icon(
-      onPressed: () => _confirmDeleteAccount(context),
-      style: FilledButton.styleFrom(
-        backgroundColor: colorDanger,
-        padding: const EdgeInsets.symmetric(vertical: 12),
-      ),
-      icon: const Icon(Icons.delete_outline, size: 18),
-      label: Text(l10n.settingsDeleteAccount),
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 24),
-        Text(l10n.settingsDangerZone,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold, color: colorDanger)),
-        const SizedBox(height: 8),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: colorDanger.withAlpha(isDark ? 20 : 12),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: colorDanger.withAlpha(60)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.settingsDangerZoneWarning,
-                  style: TextStyle(color: textColor, fontSize: 15)),
-              const SizedBox(height: 16),
-              if (wide)
-                Row(
-                  children: [
-                    Expanded(child: logoutButton),
-                    const SizedBox(width: 12),
-                    Expanded(child: deleteButton),
-                  ],
-                )
-              else
-                Column(
-                  children: [
-                    SizedBox(width: double.infinity, child: logoutButton),
-                    const SizedBox(height: 8),
-                    SizedBox(width: double.infinity, child: deleteButton),
-                  ],
-                ),
-            ],
-          ),
+    final p = AppPalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: AppPanel(
+        title: l10n.settingsDangerZone,
+        subtitle: l10n.settingsDangerZoneWarning,
+        child: Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            OutlinedButton(
+              onPressed: () =>
+                  context.read<AuthBloc>().add(const AuthEvent.logout()),
+              child: Text(l10n.settingsLogout),
+            ),
+            OutlinedButton(
+              onPressed: () => _confirmDeleteAccount(context),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: p.danger,
+                side: BorderSide(color: p.danger),
+              ),
+              child: Text(l10n.settingsDeleteAccount),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

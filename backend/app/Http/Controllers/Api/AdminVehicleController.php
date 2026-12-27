@@ -113,7 +113,9 @@ class AdminVehicleController extends Controller
             'photo' => PhotoUpload::rulesForEndpoint(UploadEndpointSetting::KEY_VEHICLE_PHOTO_ADMIN),
             'fuel_type' => 'required|in:Bensin,Solar',
             'year' => 'required|integer|min:1900|max:' . (date('Y') + 1),
-            'engine_capacity' => 'required|integer|min:1',
+            'engine_capacity' => 'required|integer|min:1|max:100000',
+            'fuel_consumption' => 'nullable|integer|min:0|max:100000',
+            'fuel_variant' => 'nullable|string|max:50',
             'status' => 'required|in:aktif,tidak aktif',
             'plate_number' => 'required|string|max:20',
         ]);
@@ -138,6 +140,13 @@ class AdminVehicleController extends Controller
         }
 
         $vehicle->update($data);
+
+        $this->activityLogs->record(
+            $request->user(),
+            ActivityLog::TYPE_VEHICLE_UPDATE,
+            'Memperbarui data kendaraan '.$vehicle->plate_number,
+            $request,
+        );
 
         return response()->json([
             'message' => 'Vehicle updated successfully.',

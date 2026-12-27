@@ -12,6 +12,7 @@ import 'package:smart_emission_tracker/injections.dart';
 import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 
 import '../../helpers/widget_test_helper.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/living_landscape.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/sky_ambience.dart';
 
 class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
@@ -79,20 +80,49 @@ void main() {
 
     expect(find.text('Pantau Perjalanan,\nKurangi Emisi'), findsOneWidget);
     expect(find.text('Selamat Datang Kembali'), findsOneWidget);
-    expect(find.text('12.450+'), findsOneWidget);
     expect(find.byKey(const ValueKey('auth-theme-button')), findsOneWidget);
-    // Sama seperti register/forgot-password - desktop TIDAK BOLEH pernah
-    // bisa di-scroll, kolom story menyusut (compact) untuk selalu muat.
-    expect(find.byType(SingleChildScrollView), findsNothing);
+    // Formulir selalu muat satu layar di desktop.
+    expectNothingToScroll(tester);
     expectNoOverflow(tester);
+  });
+
+  testWidgets('kartu desktop tidak pernah menutupi mobil', (tester) async {
+    for (final size in const [
+      Size(1024, 768),
+      Size(1366, 768),
+      Size(1440, 900),
+      Size(1920, 1080),
+      Size(2560, 1080),
+    ]) {
+      await pumpLogin(tester, size);
+      await tester.pump();
+      final scene = tester.widget<SkyAmbience>(find.byType(SkyAmbience));
+      final plate = AuthLandscapeGeometry.imageRect(
+        size,
+        scene.landscapeAlignment,
+      );
+      final scale = plate.width / AuthLandscapeGeometry.referenceSize.width;
+      const car = AuthLandscapeGeometry.car;
+      final seen = Rect.fromLTRB(
+        plate.left + car.left * scale,
+        plate.top + car.top * scale,
+        plate.left + car.right * scale,
+        plate.top + car.bottom * scale,
+      );
+      final window = (Offset.zero & size).inflate(1);
+      expect(window.contains(seen.topLeft), isTrue, reason: '$size');
+      expect(window.contains(seen.bottomRight), isTrue, reason: '$size');
+      final card = tester.getRect(find.byKey(const ValueKey('auth-card')));
+      expect(card.overlaps(seen), isFalse, reason: '$size');
+      expectNoOverflow(tester);
+    }
   });
 
   testWidgets('desktop pendek tetap satu layar tanpa scroll', (tester) async {
     await pumpLogin(tester, const Size(1366, 768));
 
     expect(find.text('Selamat Datang Kembali'), findsOneWidget);
-    expect(find.text('12.450+'), findsOneWidget);
-    expect(find.byType(SingleChildScrollView), findsNothing);
+    expectNothingToScroll(tester);
     expectNoOverflow(tester);
   });
 
@@ -101,12 +131,9 @@ void main() {
   ) async {
     await pumpLogin(tester, const Size(390, 844));
 
-    expect(
-      find.text('Bersama menuju lingkungan\nyang lebih bersih'),
-      findsOneWidget,
-    );
+    expect(find.text('Pantau Perjalanan,\nKurangi Emisi'), findsOneWidget);
     expect(find.text('Selamat Datang Kembali'), findsOneWidget);
-    expect(find.text('Ukur Emisi'), findsOneWidget);
+    expect(find.text('Masuk dengan Google'), findsOneWidget);
     expectNoOverflow(tester);
   });
 

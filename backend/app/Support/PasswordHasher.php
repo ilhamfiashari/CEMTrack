@@ -2,7 +2,9 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 /**
  * `Hash::check()` biasa TERIKAT ke driver AKTIF (lihat config/hashing.php,
@@ -40,5 +42,20 @@ class PasswordHasher
         }
 
         return Hash::driver($driver)->check($plain, $hash);
+    }
+
+    /**
+     * Kerja hashing tiruan untuk login yang tidak punya hash pembanding.
+     * Selalu false; gunanya hanya menyamakan waktu jawaban.
+     */
+    public static function burn(string $plain): bool
+    {
+        $dummy = Cache::rememberForever(
+            'auth:dummy-hash:'.config('hashing.driver'),
+            fn (): string => Hash::make(Str::random(40)),
+        );
+        self::check($plain, $dummy);
+
+        return false;
     }
 }

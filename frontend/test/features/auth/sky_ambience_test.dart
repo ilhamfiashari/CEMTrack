@@ -151,13 +151,17 @@ void main() {
   });
 
   testWidgets(
-    'mobile viewport renders crisp static photographic backdrop with zero tickers',
+    'reduced motion on a phone renders one crisp photograph with zero tickers',
     (tester) async {
       final conditions = AtmosphereConditions(now: DateTime(2026, 12, 6, 12));
       await tester.pumpWidget(
         MaterialApp(
           home: MediaQuery(
-            data: const MediaQueryData(size: Size(390, 844), devicePixelRatio: 2),
+            data: const MediaQueryData(
+              size: Size(390, 844),
+              devicePixelRatio: 2,
+              disableAnimations: true,
+            ),
             child: AuthSkyBackdrop(
               photographic: true,
               conditions: conditions,
@@ -180,6 +184,40 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('a phone moves, and holds still while the keyboard is up', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(home: SkyAmbience(isDark: false)),
+    );
+
+    /// Frames the scene asked for in the next [count] refreshes at 120 Hz.
+    Future<int> asked(int count) async {
+      var frames = 0;
+      for (var i = 0; i < count; i++) {
+        if (tester.binding.transientCallbackCount > 0) frames++;
+        await tester.pump(const Duration(microseconds: 8333));
+      }
+      return frames;
+    }
+
+    await asked(12);
+    // 30 paints in a second, each with at most one refresh spent waiting.
+    expect(await asked(120), inInclusiveRange(29, 61));
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 600);
+    await tester.pump();
+    expect(await asked(30), 0);
+
+    tester.view.resetViewInsets();
+    await tester.pump();
+    expect(await asked(30), greaterThan(6));
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'inactive lifecycle (e.g. clicking URL bar) keeps desktop animation running while hidden pauses it',

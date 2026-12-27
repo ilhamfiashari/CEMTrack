@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 import 'package:smart_emission_tracker/features/trip_detail/domain/entities/trip_detail_entity.dart';
 import 'package:smart_emission_tracker/features/trip_detail/presentation/widgets/route_preview_map.dart';
 
@@ -40,6 +41,8 @@ void main() {
       'tidak ikut bergeser tak sengaja', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SizedBox(
             width: 400,
@@ -62,6 +65,8 @@ void main() {
       (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SizedBox(
             width: 400,
@@ -73,13 +78,13 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byIcon(Icons.add), findsOneWidget);
-    expect(find.byIcon(Icons.remove), findsOneWidget);
+    expect(find.byIcon(Icons.add_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.remove_rounded), findsOneWidget);
 
     final mapBefore = tester.widget<FlutterMap>(find.byType(FlutterMap));
     final zoomBefore = mapBefore.mapController!.camera.zoom;
 
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(Icons.add_rounded));
     await tester.pump();
 
     final mapAfter = tester.widget<FlutterMap>(find.byType(FlutterMap));

@@ -8,6 +8,7 @@ use App\Mail\VerifyEmailMail;
 use App\Models\ActivityLog;
 use App\Models\LoginAttempt;
 use App\Support\PasswordHasher;
+use App\Support\PasswordRules;
 use App\Models\LoginLog;
 use App\Models\SecurityPolicy;
 use App\Models\User;
@@ -81,6 +82,9 @@ class AuthController extends Controller
 
     const OTP_REQUEST_COOLDOWN_MINUTES = 60;
 
+    /** Link verifikasi email yang boleh dikirim ulang ke satu akun per jam. */
+    const MAX_VERIFICATION_EMAILS_PER_HOUR = 5;
+
     public function __construct(
         private readonly GoogleIdTokenVerifier $googleIdTokens,
         private readonly LoginActivityLocationService $loginActivityLocations,
@@ -92,13 +96,13 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
-        $minPasswordLength = SecurityPolicy::current()->min_password_length;
-
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'user_name' => 'required|string|max:255|unique:users',
             'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:'.$minPasswordLength.'|confirmed',
+            'password' => PasswordRules::rules(confirmed: true),
+        ], [
+            'password.regex' => PasswordRules::FORMAT_MESSAGE,
         ]);
 
         if ($validator->fails()) {
@@ -259,43 +263,43 @@ class AuthController extends Controller
     public function resendVerification(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'email' => 'bail|required|email|exists:users,email',
+            'email' => 'bail|required|string|email|max:255',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $user = User::where('email', $request->email)->first();
+        // Jawaban SAMA untuk email yang tidak terdaftar, akun Google, akun yang
+        // sudah terverifikasi, dan yang benar-benar dikirimi link. Endpoint ini
+        // tidak boleh jadi alat memetakan siapa yang punya akun (CWE-204).
+        $neutralResponse = response()->json([
+            'message' => 'Jika email ini terdaftar dan belum diverifikasi, link baru sudah kami kirim. Kalau sudah diverifikasi, silakan login.',
+        ]);
 
-        if (! $user->password) {
-            return response()->json([
-                'message' => 'Akun ini menggunakan login sosial dan tidak memerlukan verifikasi email.',
-            ], 422);
+        $user = User::where('email', $request->string('email')->toString())->first();
+
+        if (! $user || ! $user->password || $user->email_verified_at) {
+            return $neutralResponse;
         }
 
-        if ($user->email_verified_at) {
-            return response()->json([
-                'message' => 'Email ini sudah terverifikasi. Silakan login.',
-            ], 422);
+        // Batas per alamat: berganti IP tidak bisa membanjiri satu kotak surat.
+        if (RateLimiter::hit('resend-verification:'.$user->id, 3600) > self::MAX_VERIFICATION_EMAILS_PER_HOUR) {
+            return $neutralResponse;
         }
 
         try {
             $this->sendVerificationEmail($user);
         } catch (\Throwable $e) {
-            Log::warning('Failed to send verification email on resend', [
-                'email' => $user->email,
+            // Kegagalan SMTP dicatat, tidak dijawabkan: status yang berbeda
+            // hanya akan muncul untuk email yang memang terdaftar.
+            Log::error('Failed to send verification email on resend', [
+                'user_id' => $user->id,
                 'error' => $e->getMessage(),
             ]);
-
-            return response()->json([
-                'message' => 'Gagal mengirim email verifikasi saat ini. Silakan coba lagi beberapa saat lagi.',
-            ], 503);
         }
 
-        return response()->json([
-            'message' => 'Link verifikasi baru telah dikirim ke email Anda.',
-        ]);
+        return $neutralResponse;
     }
 
     public function login(Request $request)
@@ -366,6 +370,9 @@ class AuthController extends Controller
 
                 LoginAttempt::create([
                     'email' => $request->string('email')->toString(),
+                    // Tanpa user_id, percobaan ke akun superadmin lolos dari
+                    // penyaringan peran di layar keamanan admin biasa.
+                    'user_id' => User::where('email', $request->string('email')->toString())->value('id'),
                     'ip_address' => $request->ip(),
                     'user_agent' => $request->userAgent(),
                     'successful' => false,
@@ -382,7 +389,14 @@ class AuthController extends Controller
                 ->where('is_active', 1)
                 ->first();
 
-            if (! $user || ! PasswordHasher::check($request->password, $user->password)) {
+            // Email tak dikenal (atau akun Google) tetap menjalani satu kali
+            // hashing, supaya lama jawabannya tidak membedakan mana email
+            // yang terdaftar (CWE-208).
+            $passwordMatches = $user?->password
+                ? PasswordHasher::check($request->password, $user->password)
+                : PasswordHasher::burn($request->password);
+
+            if (! $user || ! $passwordMatches) {
                 RateLimiter::hit($accountKey, $lockSeconds);
 
                 LoginAttempt::create([
@@ -695,16 +709,13 @@ class AuthController extends Controller
 
         $now = Carbon::now();
         $expiresAt = $now->copy()->addMinutes(self::PASSWORD_OTP_TTL_MINUTES);
-        $neutralResponse = response()->json($this->otpRequestResponse(
-            $now,
-            $expiresAt,
-            self::MAX_OTP_REQUESTS_PER_EMAIL,
-        ));
-
         $user = User::where('email', $request->email)->first();
 
         if (! $user) {
-            return $neutralResponse;
+            // Jatah per email berlaku juga untuk email yang tidak terdaftar.
+            // Kalau hanya email terdaftar yang pernah dijawab 429, tiga
+            // permintaan cukup untuk membedakan keduanya (CWE-204).
+            return $this->unknownEmailOtpResponse($request->string('email')->toString(), $now, $expiresAt);
         }
 
         // Batas per-EMAIL, bukan cuma per-IP seperti throttle di route.
@@ -726,13 +737,7 @@ class AuthController extends Controller
                 'email' => $user->email,
             ]);
 
-            return response()->json([
-                'message' => 'Batas 3 permintaan OTP telah tercapai. Silakan coba lagi setelah waktu tunggu berakhir.',
-                'code' => 'otp_request_limit_reached',
-                'retry_at' => $retryAt->toIso8601String(),
-                'retry_after_seconds' => $retryAfterSeconds,
-                'request_limit' => self::MAX_OTP_REQUESTS_PER_EMAIL,
-            ], 429);
+            return $this->otpLimitResponse($retryAt, $retryAfterSeconds);
         }
 
         // Generate numeric 6-digit OTP
@@ -775,6 +780,36 @@ class AuthController extends Controller
             $now,
             $expiresAt,
             max(0, self::MAX_OTP_REQUESTS_PER_EMAIL - $recentOtps->count() - 1),
+        ));
+    }
+
+    private function otpLimitResponse(Carbon $retryAt, int $retryAfterSeconds)
+    {
+        return response()->json([
+            'message' => 'Batas 3 permintaan OTP telah tercapai. Silakan coba lagi setelah waktu tunggu berakhir.',
+            'code' => 'otp_request_limit_reached',
+            'retry_at' => $retryAt->toIso8601String(),
+            'retry_after_seconds' => $retryAfterSeconds,
+            'request_limit' => self::MAX_OTP_REQUESTS_PER_EMAIL,
+        ], 429);
+    }
+
+    /** Jawaban forgotPassword() untuk email tanpa akun: sama persis, tanpa kirim apa pun. */
+    private function unknownEmailOtpResponse(string $email, Carbon $now, Carbon $expiresAt)
+    {
+        $key = 'otp-request-unknown:'.hash('sha256', Str::lower($email));
+        $count = RateLimiter::hit($key, self::OTP_REQUEST_COOLDOWN_MINUTES * 60);
+
+        if ($count > self::MAX_OTP_REQUESTS_PER_EMAIL) {
+            $seconds = RateLimiter::availableIn($key);
+
+            return $this->otpLimitResponse($now->copy()->addSeconds($seconds), $seconds);
+        }
+
+        return response()->json($this->otpRequestResponse(
+            $now,
+            $expiresAt,
+            self::MAX_OTP_REQUESTS_PER_EMAIL - $count,
         ));
     }
 
@@ -833,32 +868,40 @@ class AuthController extends Controller
         // menyapu 6 digit (1 juta kemungkinan) secara paralel. Dengan
         // penghitung ini, satu OTP mati setelah beberapa kali salah tanpa
         // peduli dari mana asal requestnya.
-        if ($record->attempts >= self::MAX_OTP_VERIFY_ATTEMPTS) {
+        //
+        // Jatah diambil SEBELUM kodenya dicek, dalam satu UPDATE bersyarat.
+        // Kalau dicek dulu baru dinaikkan, puluhan tebakan yang datang
+        // bersamaan sama-sama membaca angka lama dan semuanya lolos (CWE-362).
+        $reserved = DB::table('password_otps')
+            ->where('id', $record->id)
+            ->where('attempts', '<', self::MAX_OTP_VERIFY_ATTEMPTS)
+            ->increment('attempts', 1, ['updated_at' => Carbon::now()]);
+
+        if ($reserved === 0) {
             return response()->json([
                 'message' => 'Terlalu banyak percobaan OTP. Silakan minta OTP baru.',
             ], 429);
         }
 
         if (! Hash::check($request->otp, $record->otp_hash)) {
-            // Naikkan penghitung lewat increment atomik supaya percobaan
-            // yang datang bersamaan tidak saling menimpa hitungannya.
-            DB::table('password_otps')
-                ->where('id', $record->id)
-                ->increment('attempts', 1, ['updated_at' => Carbon::now()]);
-
             return response()->json(['message' => 'OTP salah.'], 422);
         }
 
         $verifiedAt = Carbon::now();
+        $resetToken = Str::random(64);
 
         DB::table('password_otps')->where('id', $record->id)->update([
             'verified' => true,
             'verified_at' => $verifiedAt,
+            'reset_token_hash' => hash('sha256', $resetToken),
             'updated_at' => $verifiedAt,
         ]);
 
         return response()->json([
             'message' => 'OTP terverifikasi. Anda dapat mengganti password sekarang.',
+            // Hanya perangkat yang memasukkan OTP yang memegang token ini, dan
+            // resetPasswordWithOtp() mewajibkannya. Email saja tidak cukup.
+            'reset_token' => $resetToken,
             'reset_grant_expires_in_minutes' => self::PASSWORD_RESET_GRANT_TTL_MINUTES,
         ]);
     }
@@ -870,21 +913,18 @@ class AuthController extends Controller
         // pencarian record di bawah dan dijawab pesan generik yang sama.
         $validator = Validator::make($request->all(), [
             'email' => 'required|email|max:255',
-            'password' => [
-                'required',
-                'string',
-                'min:'.SecurityPolicy::current()->min_password_length,
-                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*[\d\W]).+$/',
-            ],
+            'reset_token' => 'required|string|size:64',
+            'password' => PasswordRules::rules(),
         ], [
-            'password.regex' => 'Password harus memiliki huruf besar, huruf kecil, dan angka atau simbol.',
+            'reset_token.*' => 'Sesi reset tidak valid. Verifikasi ulang kode OTP Anda.',
+            'password.regex' => PasswordRules::FORMAT_MESSAGE,
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $passwordReset = DB::transaction(function () use ($request) {
+        $resetUser = DB::transaction(function () use ($request) {
             // Periksa expiry lagi tepat saat mutasi. Row lock membuat dua
             // request paralel tidak dapat memakai OTP yang sama dua kali.
             $record = DB::table('password_otps')
@@ -900,8 +940,10 @@ class AuthController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            if (! $record) {
-                return false;
+            if (! $record
+                || ! is_string($record->reset_token_hash)
+                || ! hash_equals($record->reset_token_hash, hash('sha256', $request->string('reset_token')->toString()))) {
+                return null;
             }
 
             $user = User::where('email', $request->email)
@@ -909,10 +951,11 @@ class AuthController extends Controller
                 ->first();
 
             if (! $user) {
-                return false;
+                return null;
             }
 
             $user->password = Hash::make($request->password);
+            $user->password_changed_at = Carbon::now();
 
             if (! $user->email_verified_at) {
                 $user->email_verified_at = Carbon::now();
@@ -925,6 +968,7 @@ class AuthController extends Controller
                 ->where('used', false)
                 ->update([
                     'used' => true,
+                    'reset_token_hash' => null,
                     'updated_at' => Carbon::now(),
                 ]);
 
@@ -932,14 +976,21 @@ class AuthController extends Controller
             // yang mungkin sudah dicuri tidak tetap dapat digunakan.
             $user->tokens()->delete();
 
-            return true;
+            return $user;
         }, 3);
 
-        if (! $passwordReset) {
+        if (! $resetUser) {
             return response()->json([
                 'message' => 'OTP tidak valid, sudah digunakan, atau sudah kadaluarsa.',
             ], 422);
         }
+
+        $this->activityLogs->record(
+            $resetUser,
+            ActivityLog::TYPE_PASSWORD_CHANGE,
+            'Password diatur ulang lewat kode OTP email',
+            $request,
+        );
 
         return response()->json(['message' => 'Password berhasil diperbarui. Silakan login dengan password baru.']);
     }
@@ -964,15 +1015,9 @@ class AuthController extends Controller
         // menentukan keamanan sebenarnya, jadi tidak boleh ada yang bocor.
         $validator = Validator::make($request->all(), [
             'token' => 'required|string|max:2048',
-            'password' => [
-                'required',
-                'string',
-                'min:'.SecurityPolicy::current()->min_password_length,
-                'confirmed',
-                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*[\d\W]).+$/',
-            ],
+            'password' => PasswordRules::rules(confirmed: true),
         ], [
-            'password.regex' => 'Password harus memiliki huruf besar, huruf kecil, dan angka atau simbol.',
+            'password.regex' => PasswordRules::FORMAT_MESSAGE,
         ]);
 
         if ($validator->fails()) {
@@ -992,8 +1037,17 @@ class AuthController extends Controller
                 return back()->withErrors(['token' => 'User tidak ditemukan.']);
             }
 
+            // Satu link untuk satu kali ganti password. Token terenkripsi tidak
+            // punya baris di database, jadi pemakaiannya dicatat di cache
+            // sampai masa berlakunya habis (CWE-294).
+            $usedKey = 'password-reset-used:'.hash('sha256', $request->token);
+            if (! Cache::add($usedKey, 1, Carbon::createFromTimestamp($data['expires']))) {
+                return back()->withErrors(['token' => 'Link reset password sudah digunakan.']);
+            }
+
             $user->update([
                 'password' => Hash::make($request->password),
+                'password_changed_at' => Carbon::now(),
             ]);
 
             // Sama seperti resetPasswordWithOtp() - reset password lewat link
@@ -1009,6 +1063,13 @@ class AuthController extends Controller
             // akunnya dicurigai diakses orang lain - kalau token lama tetap
             // hidup, penyusupnya sama sekali tidak terusir.
             $user->tokens()->delete();
+
+            $this->activityLogs->record(
+                $user,
+                ActivityLog::TYPE_PASSWORD_CHANGE,
+                'Password diatur ulang lewat link email',
+                $request,
+            );
 
             return back()->with('status', 'Password berhasil diperbarui! Silakan login kembali melalui aplikasi.');
 
@@ -1136,13 +1197,7 @@ class AuthController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'current_password' => 'required|string|max:255',
-            'new_password' => [
-                'required',
-                'string',
-                'min:'.SecurityPolicy::current()->min_password_length,
-                'confirmed',
-                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*[\d\W]).+$/',
-            ],
+            'new_password' => PasswordRules::rules(confirmed: true),
         ], [
             'new_password.regex' => 'Password baru harus memiliki huruf besar, huruf kecil, dan angka atau simbol.',
         ]);

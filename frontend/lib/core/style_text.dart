@@ -16,7 +16,8 @@ TextStyle styleTextBlack({
   FontWeight weight = FontWeight.w400,
   TextDecoration decoration = TextDecoration.none,
 }) =>
-    GoogleFonts.inter(
+    TextStyle(
+      fontFamily: kAppFontFamily,
       fontSize: fontSize,
       fontWeight: weight,
       color: Colors.black87,
@@ -28,7 +29,8 @@ TextStyle styleTextWhite({
   FontWeight weight = FontWeight.w400,
   TextDecoration decoration = TextDecoration.none,
 }) =>
-    GoogleFonts.inter(
+    TextStyle(
+      fontFamily: kAppFontFamily,
       fontSize: fontSize,
       fontWeight: weight,
       color: colorWhite,
@@ -40,7 +42,8 @@ TextStyle styleTextRed({
   FontWeight weight = FontWeight.w400,
   TextDecoration decoration = TextDecoration.none,
 }) =>
-    GoogleFonts.inter(
+    TextStyle(
+      fontFamily: kAppFontFamily,
       fontSize: fontSize,
       fontWeight: weight,
       color: colorDanger,
@@ -52,7 +55,8 @@ TextStyle styleTextBlue({
   FontWeight weight = FontWeight.w400,
   TextDecoration decoration = TextDecoration.none,
 }) =>
-    GoogleFonts.inter(
+    TextStyle(
+      fontFamily: kAppFontFamily,
       fontSize: fontSize,
       fontWeight: weight,
       color: colorInfo,
@@ -64,7 +68,8 @@ TextStyle styleTextGreen({
   FontWeight weight = FontWeight.w400,
   TextDecoration decoration = TextDecoration.none,
 }) =>
-    GoogleFonts.inter(
+    TextStyle(
+      fontFamily: kAppFontFamily,
       fontSize: fontSize,
       fontWeight: weight,
       color: colorSuccess,
@@ -76,7 +81,8 @@ TextStyle styleTextOrange({
   FontWeight weight = FontWeight.w400,
   TextDecoration decoration = TextDecoration.none,
 }) =>
-    GoogleFonts.inter(
+    TextStyle(
+      fontFamily: kAppFontFamily,
       fontSize: fontSize,
       fontWeight: weight,
       color: colorWarning,
@@ -88,7 +94,8 @@ TextStyle styleTextPrimary({
   FontWeight weight = FontWeight.w400,
   TextDecoration decoration = TextDecoration.none,
 }) =>
-    GoogleFonts.inter(
+    TextStyle(
+      fontFamily: kAppFontFamily,
       fontSize: fontSize,
       fontWeight: weight,
       color: kPrimaryColor,
@@ -100,7 +107,8 @@ TextStyle styleTextGrey({
   FontWeight weight = FontWeight.w400,
   TextDecoration decoration = TextDecoration.none,
 }) =>
-    GoogleFonts.inter(
+    TextStyle(
+      fontFamily: kAppFontFamily,
       fontSize: fontSize,
       fontWeight: weight,
       color: Colors.grey,

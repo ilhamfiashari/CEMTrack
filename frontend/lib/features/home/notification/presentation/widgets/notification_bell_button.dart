@@ -1,5 +1,6 @@
 import 'package:smart_emission_tracker/core/usecases/usecase.dart';
 import 'package:smart_emission_tracker/core/widgets/header_dropdown.dart';
+import 'package:smart_emission_tracker/core/widgets/header_panels.dart';
 import 'package:smart_emission_tracker/features/home/notification/domain/entities/notification_entity.dart';
 import 'package:smart_emission_tracker/features/home/notification/domain/usecases/get_notifications_usecase.dart';
 import 'package:smart_emission_tracker/features/home/notification/domain/usecases/mark_all_notifications_read_usecase.dart';
@@ -50,50 +51,12 @@ class _NotificationBellButtonState extends State<NotificationBellButton> {
 
   @override
   Widget build(BuildContext context) {
-    final mutedColor =
-        ThemeCubit.isDarkActive ? Colors.white60 : const Color(0xFF71809D);
-
     return ValueListenableBuilder<int>(
       valueListenable: sl<NotificationBadgeController>(),
       builder: (context, unreadCount, _) {
         return HeaderDropdownTrigger(
-          panelWidth: 340,
-          childBuilder: (context) => SizedBox(
-            width: 42,
-            height: 42,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Center(
-                  child: Icon(Icons.notifications_none_rounded,
-                      color: mutedColor, size: 23),
-                ),
-                if (unreadCount > 0)
-                  Positioned(
-                    right: 2,
-                    top: 0,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      constraints:
-                          const BoxConstraints(minWidth: 16, minHeight: 16),
-                      decoration: const BoxDecoration(
-                        color: colorDanger,
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        unreadCount > 9 ? '9+' : '$unreadCount',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          panelWidth: 360,
+          childBuilder: (context) => HeaderBell(unread: unreadCount),
           panelBuilder: (context, close) => HeaderDropdownPanel(
             child: _NotificationPanelBody(
               onOpenAll: () {
@@ -189,144 +152,19 @@ class _NotificationPanelBodyState extends State<_NotificationPanelBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = ThemeCubit.isDarkActive;
-    final textColor = isDark ? Colors.white : const Color(0xFF102044);
-    final mutedColor = isDark ? Colors.white60 : const Color(0xFF71809D);
-    final hasUnread = _notifications.any((n) => !n.isRead);
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 8, 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.adminNotificationsTitle,
-                  style: TextStyle(
-                    color: textColor,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              TextButton(
-                onPressed: hasUnread ? _markAllRead : null,
-                child: Text(l10n.adminMarkAllRead,
-                    style: const TextStyle(fontSize: 11)),
-              ),
-            ],
+    return HeaderNotificationPanel(
+      loading: _isLoading,
+      emptyText: l10n.notificationEmptyState,
+      onMarkAllRead: _notifications.any((n) => !n.isRead) ? _markAllRead : null,
+      onOpenAll: widget.onOpenAll,
+      rows: [
+        for (final (index, item) in _notifications.take(5).indexed)
+          HeaderNotificationRow(
+            title: _describe(l10n, item),
+            detail: DateFormat('d MMM, HH:mm').format(item.createdAt),
+            unread: !item.isRead,
+            onTap: () => _markRead(item, index),
           ),
-        ),
-        Divider(height: 1, color: mutedColor.withAlpha(40)),
-        Flexible(
-          child: _isLoading
-              ? const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              : _notifications.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Center(
-                        child: Text(
-                          l10n.notificationEmptyState,
-                          style: TextStyle(color: mutedColor, fontSize: 12),
-                        ),
-                      ),
-                    )
-                  : ListView.builder(
-                      shrinkWrap: true,
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      itemCount: _notifications.take(5).length,
-                      itemBuilder: (context, index) {
-                        final item = _notifications[index];
-                        return InkWell(
-                          onTap: () => _markRead(item, index),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 10),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (!item.isRead)
-                                  Container(
-                                    width: 7,
-                                    height: 7,
-                                    margin:
-                                        const EdgeInsets.only(top: 5, right: 8),
-                                    decoration: const BoxDecoration(
-                                      color: colorDanger,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  )
-                                else
-                                  const SizedBox(width: 15),
-                                // Ikon di kiri - sebelumnya cuma dot
-                                // unread+teks tanpa ikon sama sekali, beda
-                                // dengan panel notifikasi Admin yang selalu
-                                // punya lingkaran ikon (lihat
-                                // admin_header_controls.dart). Setiap
-                                // notifikasi user sejauh ini SATU jenis saja
-                                // (trip pengukuran emisi selesai - lihat
-                                // NotificationEntity), jadi ikon & warnanya
-                                // static, sama seperti yang dipakai
-                                // NotificationScreen (halaman penuh).
-                                Container(
-                                  width: 30,
-                                  height: 30,
-                                  decoration: BoxDecoration(
-                                    color: kSecondaryColor.withAlpha(24),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(
-                                    Icons.directions_car_filled_rounded,
-                                    size: 15,
-                                    color: kSecondaryColor,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        _describe(l10n, item),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: textColor,
-                                          fontSize: 12,
-                                          fontWeight: item.isRead
-                                              ? FontWeight.w500
-                                              : FontWeight.w700,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        DateFormat('d MMM, HH:mm')
-                                            .format(item.createdAt),
-                                        style: TextStyle(
-                                            color: mutedColor, fontSize: 10),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-        ),
-        Divider(height: 1, color: mutedColor.withAlpha(40)),
-        TextButton(
-          onPressed: widget.onOpenAll,
-          child: Text(l10n.adminViewAllNotifications),
-        ),
       ],
     );
   }

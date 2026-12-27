@@ -1,4 +1,4 @@
-import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
+import 'package:flutter/services.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 import '../../domain/entities/security_policy_entity.dart';
@@ -88,10 +88,20 @@ class _SecurityPolicyTabState extends State<SecurityPolicyTab> {
         ? null
         : int.tryParse(_idleTimeoutController.text);
 
-    if (minPasswordLength == null || maxLoginAttempts == null || lockoutMinutes == null) {
+    if (minPasswordLength == null ||
+        maxLoginAttempts == null ||
+        lockoutMinutes == null) {
       CommonUtils.showSnackbar(
         context: context,
         content: l10n.securityAccessPolicySaveFailed,
+        bgColor: colorDanger,
+      );
+      return;
+    }
+    if (minPasswordLength < 8) {
+      CommonUtils.showSnackbar(
+        context: context,
+        content: l10n.authPasswordMinLength,
         bgColor: colorDanger,
       );
       return;
@@ -129,186 +139,196 @@ class _SecurityPolicyTabState extends State<SecurityPolicyTab> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final textColor = DashboardColors.textPrimary;
-    final mutedColor = DashboardColors.textSecondary;
+    final p = AppPalette.of(context);
+    final locked = widget.readOnly;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: DashboardColors.cardBackground,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: DashboardColors.border),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.securityAccessPolicyTitle,
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: textColor)),
-          const SizedBox(height: 4),
-          Text(l10n.securityAccessPolicySubtitle,
-              style: TextStyle(fontSize: 12.5, color: mutedColor)),
-          if (widget.readOnly) ...[
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: colorWarning.withAlpha(25),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(l10n.securityAccessPolicyReadOnlyNotice,
-                  style: const TextStyle(fontSize: 12.5, color: colorWarning)),
-            ),
-          ],
-          const SizedBox(height: 18),
-          if (_isLoading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 30),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (_hasError)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 20),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(l10n.activityHistoryLoadError, style: TextStyle(color: mutedColor)),
-                TextButton(onPressed: _load, child: Text(l10n.activityHistoryRetry)),
-              ]),
-            )
-          else ...[
-            _NumberField(
-              label: l10n.securityAccessPolicyMinPasswordLength,
-              controller: _minPasswordLengthController,
-              enabled: !widget.readOnly,
-            ),
-            const SizedBox(height: 14),
-            _NumberField(
-              label: l10n.securityAccessPolicyMaxLoginAttempts,
-              controller: _maxLoginAttemptsController,
-              enabled: !widget.readOnly,
-            ),
-            const SizedBox(height: 14),
-            _NumberField(
-              label: l10n.securityAccessPolicyLockoutMinutes,
-              controller: _lockoutMinutesController,
-              enabled: !widget.readOnly,
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(l10n.securityAccessPolicyIdleTimeout,
-                      style: TextStyle(fontWeight: FontWeight.w600, color: textColor)),
+    return AppPanel(
+      title: l10n.securityAccessPolicyTitle,
+      subtitle: l10n.securityAccessPolicySubtitle,
+      child: AppListBody(
+        isLoading: _isLoading,
+        hasError: _hasError,
+        isEmpty: false,
+        onRetry: _load,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (locked) ...[
+              Text(
+                l10n.securityAccessPolicyReadOnlyNotice,
+                style: TextStyle(
+                  color: p.warning,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
                 ),
-                Text(l10n.securityAccessPolicyUseDefault,
-                    style: TextStyle(fontSize: 12.5, color: mutedColor)),
-                Switch(
-                  value: _useDefaultIdleTimeout,
-                  activeThumbColor: kPrimaryColor,
-                  onChanged: widget.readOnly
-                      ? null
-                      : (value) => setState(() => _useDefaultIdleTimeout = value),
-                ),
-              ],
-            ),
-            Text(l10n.securityAccessPolicyIdleTimeoutDesc,
-                style: TextStyle(fontSize: 11.5, color: mutedColor)),
-            if (!_useDefaultIdleTimeout) ...[
-              const SizedBox(height: 8),
-              _NumberField(
-                label: l10n.securityAccessPolicyIdleTimeout,
-                controller: _idleTimeoutController,
-                enabled: !widget.readOnly,
-                hideLabel: true,
               ),
+              const SizedBox(height: 14),
             ],
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.securityAccessPolicyRequire2fa,
-                          style: TextStyle(fontWeight: FontWeight.w600, color: textColor)),
-                      Text(l10n.securityAccessPolicyRequire2faDesc,
-                          style: TextStyle(fontSize: 11.5, color: mutedColor)),
-                    ],
-                  ),
-                ),
-                Switch(
-                  value: _require2fa,
-                  activeThumbColor: kPrimaryColor,
-                  onChanged: widget.readOnly
-                      ? null
-                      : (value) => setState(() => _require2fa = value),
-                ),
-              ],
+            const Divider(),
+            _PolicyRow(
+              label: l10n.securityAccessPolicyMinPasswordLength,
+              control: _NumberField(
+                controller: _minPasswordLengthController,
+                enabled: !locked,
+              ),
             ),
-            if (!widget.readOnly) ...[
-              const SizedBox(height: 18),
+            const Divider(),
+            _PolicyRow(
+              label: l10n.securityAccessPolicyMaxLoginAttempts,
+              control: _NumberField(
+                controller: _maxLoginAttemptsController,
+                enabled: !locked,
+              ),
+            ),
+            const Divider(),
+            _PolicyRow(
+              label: l10n.securityAccessPolicyLockoutMinutes,
+              control: _NumberField(
+                controller: _lockoutMinutesController,
+                enabled: !locked,
+              ),
+            ),
+            const Divider(),
+            _PolicyRow(
+              label: l10n.securityAccessPolicyIdleTimeout,
+              note: l10n.securityAccessPolicyIdleTimeoutDesc,
+              control: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (!_useDefaultIdleTimeout)
+                    _NumberField(
+                      controller: _idleTimeoutController,
+                      enabled: !locked,
+                    ),
+                  Text(
+                    l10n.securityAccessPolicyUseDefault,
+                    style: TextStyle(color: p.inkSoft, fontSize: 13),
+                  ),
+                  Switch(
+                    value: _useDefaultIdleTimeout,
+                    onChanged: locked
+                        ? null
+                        : (value) =>
+                              setState(() => _useDefaultIdleTimeout = value),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(),
+            _PolicyRow(
+              label: l10n.securityAccessPolicyRequire2fa,
+              note: l10n.securityAccessPolicyRequire2faDesc,
+              control: Switch(
+                value: _require2fa,
+                onChanged: locked
+                    ? null
+                    : (value) => setState(() => _require2fa = value),
+              ),
+            ),
+            if (!locked) ...[
+              const SizedBox(height: 10),
               Align(
                 alignment: Alignment.centerRight,
                 child: FilledButton(
                   onPressed: _isSaving ? null : _save,
-                  style: FilledButton.styleFrom(backgroundColor: kPrimaryColor),
                   child: _isSaving
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white),
+                      ? const SizedBox.square(
+                          dimension: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : Text(l10n.securityAccessPolicySave),
                 ),
               ),
             ],
           ],
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Satu aturan: nama dan keterangan di kiri, kendali di kanan; bertumpuk
+/// bila tidak muat.
+class _PolicyRow extends StatelessWidget {
+  const _PolicyRow({required this.label, this.note, required this.control});
+
+  final String label;
+  final String? note;
+  final Widget control;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            color: p.ink,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        if (note != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              note!,
+              style: TextStyle(color: p.inkSoft, fontSize: 13, height: 1.45),
+            ),
+          ),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      child: LayoutBuilder(
+        builder: (context, constraints) => constraints.maxWidth >= 480
+            ? Row(
+                children: [
+                  Expanded(child: text),
+                  const SizedBox(width: 24),
+                  control,
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [text, const SizedBox(height: 10), control],
+              ),
       ),
     );
   }
 }
 
 class _NumberField extends StatelessWidget {
-  final String label;
+  const _NumberField({required this.controller, required this.enabled});
+
   final TextEditingController controller;
   final bool enabled;
-  final bool hideLabel;
-
-  const _NumberField({
-    required this.label,
-    required this.controller,
-    required this.enabled,
-    this.hideLabel = false,
-  });
 
   @override
   Widget build(BuildContext context) {
-    final textColor = DashboardColors.textPrimary;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (!hideLabel)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(label,
-                style: TextStyle(fontWeight: FontWeight.w600, color: textColor)),
-          ),
-        TextField(
-          controller: controller,
-          enabled: enabled,
-          keyboardType: TextInputType.number,
-          style: TextStyle(color: textColor),
-          decoration: InputDecoration(
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: DashboardColors.border),
-            ),
-          ),
+    final p = AppPalette.of(context);
+    return SizedBox(
+      width: 88,
+      child: TextField(
+        controller: controller,
+        enabled: enabled,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        textAlign: TextAlign.right,
+        style: TextStyle(
+          color: p.ink,
+          fontSize: 14,
+          fontFeatures: AppPalette.figures,
         ),
-      ],
+        decoration: const InputDecoration(
+          isDense: true,
+          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        ),
+      ),
     );
   }
 }

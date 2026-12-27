@@ -16,17 +16,26 @@ class XaiSectionWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        _buildXaiCard("Faktor Emisi - Kendaraan Bensin", xaiBensin,
-            const Color(0xFF2D74FF)),
+        _buildXaiCard(
+          "Faktor Emisi - Kendaraan Bensin",
+          xaiBensin,
+          const Color(0xFF2B7FA6),
+        ),
         const SizedBox(height: 20),
-        _buildXaiCard("Faktor Emisi - Kendaraan Diesel", xaiDiesel,
-            const Color(0xFF00B050)),
+        _buildXaiCard(
+          "Faktor Emisi - Kendaraan Diesel",
+          xaiDiesel,
+          const Color(0xFF1C8A4B),
+        ),
       ],
     );
   }
 
   Widget _buildXaiCard(
-      String title, List<XaiFeatureModel> features, Color color) {
+    String title,
+    List<XaiFeatureModel> features,
+    Color color,
+  ) {
     final cardBg = ReportColors.cardBg;
     final textPrimary = ReportColors.textPrimary;
     final textSecondary = ReportColors.textSecondary;
@@ -59,21 +68,23 @@ class XaiSectionWidget extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             "Analisis fitur yang paling berpengaruh terhadap hasil prediksi emisi.",
-            style: TextStyle(
-              color: textSecondary,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: textSecondary, fontSize: 12),
           ),
           const SizedBox(height: 24),
-          ...features
-              .map((f) => _buildFeatureBar(f, color, textSecondary, trackBg)),
+          ...features.map(
+            (f) => _buildFeatureBar(f, color, textSecondary, trackBg),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildFeatureBar(
-      XaiFeatureModel feature, Color color, Color labelColor, Color trackBg) {
+    XaiFeatureModel feature,
+    Color color,
+    Color labelColor,
+    Color trackBg,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Column(

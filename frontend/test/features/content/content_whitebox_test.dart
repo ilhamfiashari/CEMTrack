@@ -20,6 +20,7 @@ import 'package:smart_emission_tracker/features/privacy_policy/domain/repositori
 import 'package:smart_emission_tracker/features/privacy_policy/domain/usecases/get_privacy_policy_usecase.dart';
 import 'package:smart_emission_tracker/features/privacy_policy/domain/usecases/update_privacy_policy_usecase.dart';
 import 'package:smart_emission_tracker/injections.dart';
+import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 import 'package:smart_emission_tracker/shared/data/model/question_model.dart';
 import 'package:smart_emission_tracker/shared/domain/repository/question_repository.dart';
 
@@ -299,11 +300,18 @@ void main() {
 
   group('Supporting UI widgets white-box tests', () {
     testWidgets('NotFoundScreen shows user-friendly 404 copy without raw exceptions', (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: NotFoundScreen()));
+      await tester.pumpWidget(
+        const MaterialApp(
+          locale: Locale('id'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: NotFoundScreen(),
+        ),
+      );
       await tester.pump();
 
       expect(find.text('404'), findsOneWidget);
-      expect(find.text('Halaman Tidak Ditemukan'), findsOneWidget);
+      expect(find.text('Halaman tidak ditemukan'), findsOneWidget);
       expect(find.text('Kembali'), findsOneWidget);
       expect(find.textContaining('GoException'), findsNothing);
     });

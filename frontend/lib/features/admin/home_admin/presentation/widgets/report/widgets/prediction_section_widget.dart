@@ -11,15 +11,17 @@ class PredictionSectionWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = ThemeCubit.isDarkActive;
-    final cardColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
-    final textPrimary = isDark ? Colors.white : const Color(0xFF1A1A24);
-    final textSecondary =
-        isDark ? Colors.grey.shade400 : const Color(0xFF64748B);
-    final chipBg = isDark ? Colors.white10 : const Color(0xFFF1F5F9);
-    final gridLine = isDark ? Colors.white12 : const Color(0xFFF1F5F9);
-    final summaryCardBg =
-        isDark ? Colors.white.withAlpha(15) : const Color(0xFFF8F9FB);
-    final summaryCardBorder = isDark ? Colors.white12 : const Color(0xFFF1F5F9);
+    final cardColor = isDark ? const Color(0xFF171C19) : Colors.white;
+    final textPrimary = isDark ? Colors.white : const Color(0xFF13211A);
+    final textSecondary = isDark
+        ? Colors.grey.shade400
+        : const Color(0xFF66756C);
+    final chipBg = isDark ? Colors.white10 : const Color(0xFFEDF1ED);
+    final gridLine = isDark ? Colors.white12 : const Color(0xFFEDF1ED);
+    final summaryCardBg = isDark
+        ? Colors.white.withAlpha(15)
+        : const Color(0xFFF5F7F5);
+    final summaryCardBorder = isDark ? Colors.white12 : const Color(0xFFEDF1ED);
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -49,8 +51,10 @@ class PredictionSectionWidget extends StatelessWidget {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: chipBg,
                   borderRadius: BorderRadius.circular(8),
@@ -58,11 +62,12 @@ class PredictionSectionWidget extends StatelessWidget {
                 child: Text(
                   "Kg CO2",
                   style: TextStyle(
-                      color: textSecondary,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold),
+                    color: textSecondary,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              )
+              ),
             ],
           ),
           const SizedBox(height: 24),
@@ -81,7 +86,7 @@ class PredictionSectionWidget extends StatelessWidget {
               _buildSummaryCard(
                 "Diesel",
                 data.dieselPrediction.toStringAsFixed(1),
-                const Color(0xFF00B050),
+                const Color(0xFF1C8A4B),
                 Icons.local_gas_station_rounded,
                 summaryCardBg,
                 summaryCardBorder,
@@ -91,7 +96,7 @@ class PredictionSectionWidget extends StatelessWidget {
               _buildSummaryCard(
                 "Bensin",
                 data.bensinPrediction.toStringAsFixed(1),
-                const Color(0xFF2D74FF),
+                const Color(0xFF2B7FA6),
                 Icons.directions_car_filled_rounded,
                 summaryCardBg,
                 summaryCardBorder,
@@ -107,16 +112,16 @@ class PredictionSectionWidget extends StatelessWidget {
                 gridData: FlGridData(
                   show: true,
                   drawVerticalLine: false,
-                  getDrawingHorizontalLine: (value) => FlLine(
-                    color: gridLine,
-                    strokeWidth: 1,
-                  ),
+                  getDrawingHorizontalLine: (value) =>
+                      FlLine(color: gridLine, strokeWidth: 1),
                 ),
                 titlesData: FlTitlesData(
                   rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
                   topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
                   leftTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
@@ -124,9 +129,10 @@ class PredictionSectionWidget extends StatelessWidget {
                       getTitlesWidget: (value, meta) => Text(
                         value.toInt().toString(),
                         style: TextStyle(
-                            color: textSecondary,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold),
+                          color: textSecondary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
@@ -140,9 +146,10 @@ class PredictionSectionWidget extends StatelessWidget {
                         child: Text(
                           "H-${value.toInt() + 1}",
                           style: TextStyle(
-                              color: textSecondary,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold),
+                            color: textSecondary,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
@@ -150,8 +157,8 @@ class PredictionSectionWidget extends StatelessWidget {
                 ),
                 borderData: FlBorderData(show: false),
                 lineBarsData: [
-                  _buildLineBar(data.dieselDaily, const Color(0xFF00B050)),
-                  _buildLineBar(data.bensinDaily, const Color(0xFF2D74FF)),
+                  _buildLineBar(data.dieselDaily, const Color(0xFF1C8A4B)),
+                  _buildLineBar(data.bensinDaily, const Color(0xFF2B7FA6)),
                 ],
               ),
             ),
@@ -160,9 +167,9 @@ class PredictionSectionWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildLegend(const Color(0xFF00B050), "Diesel", textSecondary),
+              _buildLegend(const Color(0xFF1C8A4B), "Diesel", textSecondary),
               const SizedBox(width: 24),
-              _buildLegend(const Color(0xFF2D74FF), "Bensin", textSecondary),
+              _buildLegend(const Color(0xFF2B7FA6), "Bensin", textSecondary),
             ],
           ),
         ],
@@ -194,8 +201,15 @@ class PredictionSectionWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildSummaryCard(String title, String value, Color color,
-      IconData icon, Color cardBg, Color cardBorder, Color labelColor) {
+  Widget _buildSummaryCard(
+    String title,
+    String value,
+    Color color,
+    IconData icon,
+    Color cardBg,
+    Color cardBorder,
+    Color labelColor,
+  ) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -210,20 +224,28 @@ class PredictionSectionWidget extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1), shape: BoxShape.circle),
+                color: color.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
               child: Icon(icon, size: 14, color: color),
             ),
             const SizedBox(height: 12),
             Text(
               title,
               style: TextStyle(
-                  color: labelColor, fontSize: 10, fontWeight: FontWeight.bold),
+                color: labelColor,
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               value,
               style: TextStyle(
-                  color: color, fontSize: 16, fontWeight: FontWeight.w900),
+                color: color,
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+              ),
             ),
           ],
         ),
@@ -238,13 +260,18 @@ class PredictionSectionWidget extends StatelessWidget {
           width: 12,
           height: 4,
           decoration: BoxDecoration(
-              color: color, borderRadius: BorderRadius.circular(2)),
+            color: color,
+            borderRadius: BorderRadius.circular(2),
+          ),
         ),
         const SizedBox(width: 8),
         Text(
           label,
           style: TextStyle(
-              fontSize: 12, fontWeight: FontWeight.bold, color: labelColor),
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: labelColor,
+          ),
         ),
       ],
     );
