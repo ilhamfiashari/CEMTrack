@@ -3,10 +3,12 @@
 namespace App\Services;
 
 use App\Mail\MfaOtpMail;
+use App\Models\LoginAttempt;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use OTPHP\TOTP;
@@ -37,6 +39,16 @@ class MfaService
     public const MAX_ATTEMPTS = 5;
 
     public const RESEND_COOLDOWN_SECONDS = 60;
+
+    /**
+     * Kode faktor kedua yang boleh salah per AKUN dalam jendela di bawah,
+     * dari IP mana pun dan lewat metode apa pun. Throttle di route hanya per
+     * IP, jadi tanpa ini penebak dengan banyak IP tidak pernah berhenti
+     * (CWE-307).
+     */
+    public const MAX_FAILURES_PER_USER = 10;
+
+    public const FAILURE_WINDOW_SECONDS = 900;
 
     /** TTL sesi penyiapan TOTP (antara /mfa/totp/setup dan /mfa/totp/confirm). */
     public const TOTP_SETUP_TTL_MINUTES = 10;
@@ -123,8 +135,9 @@ class MfaService
             throw ValidationException::withMessages(['mfa_token' => 'Akun ini tidak memakai verifikasi OTP email.']);
         }
 
-        $this->checkCode($this->loginKey($mfaToken), $code);
-        $this->passkeys->consumeMfaGrant($mfaToken);
+        $this->attemptSecondFactor($user, $mfaToken, function () use ($mfaToken, $code): void {
+            $this->checkCode($this->loginKey($mfaToken), $code);
+        });
 
         return $user;
     }
@@ -168,23 +181,29 @@ class MfaService
         if ($this->effectiveMethod($user) === null) {
             throw ValidationException::withMessages(['mfa_token' => 'Akun ini tidak memerlukan MFA.']);
         }
-        $normalized = strtoupper(preg_replace('/[\s-]/', '', $code));
-        if (! preg_match('/\A[0-9A-F]{20}\z/', $normalized)) {
-            throw ValidationException::withMessages(['code' => 'Kode pemulihan tidak valid.']);
-        }
-        $used = DB::transaction(function () use ($user, $normalized): bool {
-            $row = DB::table('mfa_recovery_codes')
-                ->where('user_id', $user->id)
-                ->where('code_hash', $this->hash($normalized))
-                ->lockForUpdate()->first();
-            if ($row === null) return false;
-            DB::table('mfa_recovery_codes')->where('id', $row->id)->delete();
-            return true;
+        $this->attemptSecondFactor($user, $mfaToken, function () use ($user, $code): void {
+            $normalized = strtoupper((string) preg_replace('/[\s-]/', '', $code));
+            if (! preg_match('/\A[0-9A-F]{20}\z/', $normalized)) {
+                throw ValidationException::withMessages(['code' => 'Kode pemulihan tidak valid.']);
+            }
+
+            $used = DB::transaction(function () use ($user, $normalized): bool {
+                $row = DB::table('mfa_recovery_codes')
+                    ->where('user_id', $user->id)
+                    ->where('code_hash', $this->hash($normalized))
+                    ->lockForUpdate()->first();
+                if ($row === null) {
+                    return false;
+                }
+                DB::table('mfa_recovery_codes')->where('id', $row->id)->delete();
+
+                return true;
+            });
+
+            if (! $used) {
+                throw ValidationException::withMessages(['code' => 'Kode pemulihan tidak valid atau sudah digunakan.']);
+            }
         });
-        if (! $used) {
-            throw ValidationException::withMessages(['code' => 'Kode pemulihan tidak valid atau sudah digunakan.']);
-        }
-        $this->passkeys->consumeMfaGrant($mfaToken);
 
         return $user;
     }
@@ -207,13 +226,81 @@ class MfaService
             throw ValidationException::withMessages(['mfa_token' => 'Akun ini tidak memakai aplikasi autentikator.']);
         }
 
-        if (! $this->verifyTotpCode($user->totp_secret, $code)) {
-            throw ValidationException::withMessages(['code' => 'Kode tidak valid atau sudah kedaluwarsa.']);
-        }
-
-        $this->passkeys->consumeMfaGrant($mfaToken);
+        $this->attemptSecondFactor($user, $mfaToken, function () use ($user, $code): void {
+            if (! $this->verifyTotpCode($user->totp_secret, $code)
+                || ! $this->claimTotpCode($user, $code)) {
+                throw ValidationException::withMessages(['code' => 'Kode tidak valid atau sudah kedaluwarsa.']);
+            }
+        });
 
         return $user;
+    }
+
+    /**
+     * RFC 6238 bagian 5.2: kode yang sudah diterima tidak boleh diterima lagi.
+     * Kode berlaku sampai 90 detik (toleransi satu langkah), jadi tanpa catatan
+     * ini orang yang mengintip layar masih sempat memakainya (CWE-294).
+     */
+    private function claimTotpCode(User $user, string $code): bool
+    {
+        return Cache::add(
+            'mfa-totp-used:'.$user->id.':'.$this->hash(trim($code)),
+            1,
+            now()->addSeconds(120),
+        );
+    }
+
+    /**
+     * Jalankan satu percobaan faktor kedua dengan jatah per akun dan per sesi
+     * login. Jatah diambil SEBELUM kode diperiksa lewat penghitung atomik,
+     * supaya tebakan yang datang bersamaan tidak lolos bareng (CWE-362).
+     * Sesi login (grant) langsung hangus setelah berhasil, atau setelah
+     * terlalu banyak salah. Kegagalan masuk catatan percobaan login.
+     */
+    private function attemptSecondFactor(User $user, string $mfaToken, \Closure $check): void
+    {
+        $userKey = 'mfa-failures:'.$user->id;
+        $grantKey = 'mfa-grant-failures:'.hash('sha256', $mfaToken);
+
+        if (RateLimiter::hit($userKey, self::FAILURE_WINDOW_SECONDS) > self::MAX_FAILURES_PER_USER) {
+            $this->recordFailure($user, 'mfa_locked');
+
+            throw ValidationException::withMessages([
+                'code' => 'Terlalu banyak kode salah untuk akun ini. Coba lagi dalam '
+                    .max(1, (int) ceil(RateLimiter::availableIn($userKey) / 60)).' menit.',
+            ]);
+        }
+
+        if (RateLimiter::hit($grantKey, self::FAILURE_WINDOW_SECONDS) > self::MAX_ATTEMPTS) {
+            $this->passkeys->consumeMfaGrant($mfaToken);
+            $this->recordFailure($user, 'mfa_locked');
+
+            throw ValidationException::withMessages(['code' => 'Terlalu banyak percobaan. Silakan login ulang.']);
+        }
+
+        try {
+            $check();
+        } catch (ValidationException $exception) {
+            $this->recordFailure($user, 'wrong_mfa_code');
+
+            throw $exception;
+        }
+
+        RateLimiter::clear($userKey);
+        RateLimiter::clear($grantKey);
+        $this->passkeys->consumeMfaGrant($mfaToken);
+    }
+
+    private function recordFailure(User $user, string $reason): void
+    {
+        LoginAttempt::create([
+            'email' => $user->email,
+            'user_id' => $user->id,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+            'successful' => false,
+            'reason' => $reason,
+        ]);
     }
 
     /**
@@ -300,9 +387,9 @@ class MfaService
 
         Cache::put('mfa-otp:'.$key, [
             'hash' => $this->hash($code),
-            'attempts' => 0,
             'expires_at' => $expiresAt->timestamp,
         ], $expiresAt);
+        RateLimiter::clear('mfa-otp-attempts:'.$key);
 
         try {
             Mail::to($user->email)->send(new MfaOtpMail($code, $user->name, self::CODE_TTL_MINUTES, $purpose));
@@ -325,18 +412,21 @@ class MfaService
             throw $invalid;
         }
 
-        if ((int) $data['attempts'] >= self::MAX_ATTEMPTS) {
+        // Penghitung atomik, diambil sebelum kode dibandingkan (CWE-362).
+        if (RateLimiter::hit('mfa-otp-attempts:'.$key, self::CODE_TTL_MINUTES * 60) > self::MAX_ATTEMPTS) {
             Cache::forget('mfa-otp:'.$key);
             throw ValidationException::withMessages(['code' => 'Terlalu banyak percobaan. Minta kode baru.']);
         }
 
         if (! hash_equals($data['hash'], $this->hash(trim($code)))) {
-            $data['attempts'] = (int) $data['attempts'] + 1;
-            Cache::put('mfa-otp:'.$key, $data, \Carbon\Carbon::createFromTimestamp($data['expires_at']));
             throw $invalid;
         }
 
-        Cache::forget('mfa-otp:'.$key);
+        // pull(): dua permintaan bersamaan dengan kode yang benar hanya boleh
+        // menghasilkan satu sesi.
+        if (Cache::pull('mfa-otp:'.$key) === null) {
+            throw $invalid;
+        }
     }
 
     private function hash(string $code): string

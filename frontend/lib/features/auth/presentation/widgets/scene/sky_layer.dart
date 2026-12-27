@@ -8,6 +8,7 @@ import 'package:smart_emission_tracker/core/atmosphere/atmosphere_conditions.dar
 import '../living_landscape.dart';
 import '../scene_frame_budget.dart';
 import 'canopy_cutout.dart';
+import 'scene_art.dart';
 import 'scene_layers.dart';
 import 'scene_noise.dart';
 
@@ -17,7 +18,15 @@ const _tau = math.pi * 2;
 /// is clipped to the canopy cutout's area; the canopy layer drawn above it
 /// hides everything behind the photographed tree.
 class SkyLayerPainter extends SceneLayerPainter {
-  SkyLayerPainter(super.frame, {this.cloudImage, this.canopyReady = true});
+  SkyLayerPainter(
+    super.frame, {
+    this.plate,
+    this.cloudImage,
+    this.canopyReady = true,
+  });
+
+  /// The photograph whose own clouds the sky program moves.
+  final ui.Image? plate;
 
   final ui.Image? cloudImage;
 
@@ -42,17 +51,25 @@ class SkyLayerPainter extends SceneLayerPainter {
           region.bottom - 1,
         ),
       );
-      // Both celestial objects and birds belong behind the photographed canopy.
-      _celestial(canvas, size);
+      if (canopyReady) _photographedSky(canvas, size, rect);
+      // Both celestial objects and birds belong behind the photographed
+      // canopy. The day plates already hold their own sun.
+      if (conditions.night) _celestial(canvas, size);
       if (canopyReady) {
-        if (quality != SceneQuality.still) _clouds(canvas, size);
+        if (quality != SceneQuality.still && !_litClouds(canvas, size, rect)) {
+          _clouds(canvas, size);
+        }
         if (!conditions.storm &&
             conditions.kind != SkyWeather.snow &&
             !conditions.night) {
           canvas.save();
           canvas.translate(rect.left, rect.top);
           canvas.scale(rect.width / 1555, rect.height / 1011);
-          _birds(canvas);
+          if (frame.models case final models?) {
+            models.paintSky(canvas);
+          } else {
+            _birds(canvas);
+          }
           canvas.restore();
         }
       }
@@ -356,8 +373,6 @@ class SkyLayerPainter extends SceneLayerPainter {
         : Offset.zero & size;
     final visibleLeft = math.max(0.0, skyRegion.left);
     final visibleRight = math.min(size.width, skyRegion.right);
-    // A gust briefly stretches every bank along the wind, then it settles.
-    final stretch = 1 + .06 * clock.gust;
     final source = Rect.fromLTWH(
       0,
       0,
@@ -378,7 +393,7 @@ class SkyLayerPainter extends SceneLayerPainter {
       final parallax = photographic ? .58 + s[4] * .30 : .3 + s[4] * .2;
       final x = cloudX(
         origin: origin,
-        wind: clock.wind,
+        wind: clock.sky,
         parallax: parallax,
         span: span,
         width: width,
@@ -387,7 +402,7 @@ class SkyLayerPainter extends SceneLayerPainter {
         index: i,
         lap: cloudLap(
           origin: origin,
-          wind: clock.wind,
+          wind: clock.sky,
           parallax: parallax,
           span: span,
         ),
@@ -397,23 +412,24 @@ class SkyLayerPainter extends SceneLayerPainter {
           ? width * image.height / image.width * pass.height
           : width * pass.height;
       // Gentle thermal drift keeps motion serene and atmospheric.
-      final y = size.height * pass.top + math.sin(clock.t * .11 + i * 1.4) * 2.5;
+      final y =
+          size.height * pass.top + math.sin(clock.t * .11 + i * 1.4) * 2.5;
       // Deeper/higher clouds sit slightly softer for atmospheric perspective.
       final depthScale = photographic ? .78 + s[4] * .22 : 1.0;
       final baseOpacity =
-          (photographic ? .66 + cover * .22 : .68 + cover * .27) *
+          (photographic ? .86 + cover * .10 : .68 + cover * .27) *
           depthScale *
           (i % 3 == 0 ? .92 : 1.0);
       final edgeFade = photographic
           ? cloudEdgeFade(
               left: x,
-              width: width * stretch,
+              width: width,
               visibleLeft: visibleLeft,
               visibleRight: visibleRight,
             )
           : 1.0;
       final opacity = (baseOpacity * edgeFade).clamp(0.0, 1.0);
-      final target = Rect.fromLTWH(x, y, width * stretch, height);
+      final target = Rect.fromLTWH(x, y, width, height);
       if (opacity <= .01 || target.right < 0 || target.left > size.width) {
         continue;
       }
@@ -434,6 +450,169 @@ class SkyLayerPainter extends SceneLayerPainter {
         canvas.drawImageRect(image, source, target, paint);
       }
     }
+  }
+
+  static final _programShaders = Expando<ui.FragmentShader>();
+
+  static ui.FragmentShader _shaderOf(ui.FragmentProgram program) =>
+      _programShaders[program] ??= program.fragmentShader();
+
+  /// Slides the clouds of the photograph itself along the wind.
+  void _photographedSky(Canvas canvas, Size size, Rect plateRect) {
+    final photo = plate;
+    final art = frame.art;
+    final program = art?.sky;
+    final mask = art?.masks[scene];
+    final noise = art?.noise;
+    if (!frame.tier.shaders ||
+        photo == null ||
+        program == null ||
+        mask == null ||
+        noise == null) {
+      return;
+    }
+    // Canvas pixels one copy of the photo travels before it hands over.
+    const reach = 46.0;
+    final shader = _shaderOf(program)
+      ..setFloats([
+        plateRect.left, plateRect.top, plateRect.width, plateRect.height, //
+        (clock.sky * .42 / reach) % 1, reach / plateRect.width, clock.t, 0,
+        ...sceneRgb(frame.tint),
+      ])
+      ..setImageSampler(0, photo, filterQuality: FilterQuality.low)
+      ..setImageSampler(1, mask, filterQuality: FilterQuality.low)
+      ..setImageSampler(2, noise, filterQuality: FilterQuality.low);
+    canvas.drawRect(
+      Rect.fromLTRB(
+        plateRect.left,
+        plateRect.top,
+        plateRect.right,
+        plateRect.top + plateRect.height * .5,
+      ).intersect(Offset.zero & size),
+      Paint()..shader = shader,
+    );
+  }
+
+  /// Parts of the cloud photograph used as separate banks: whole, the tall
+  /// right mass, the long left shoulder and the middle.
+  static const _bankSources = [
+    Rect.fromLTWH(0, 0, 1, 1),
+    Rect.fromLTWH(.44, 0, .56, 1),
+    Rect.fromLTWH(0, .12, .56, .88),
+    Rect.fromLTWH(.20, 0, .60, 1),
+  ];
+
+  /// Lit and shaded cloud colours for [conditions], before the scene tint.
+  @visibleForTesting
+  static (Color lit, Color shade) cloudLight(AtmosphereConditions conditions) {
+    if (conditions.night) {
+      return conditions.storm
+          ? (const Color(0xFF55637C), const Color(0xFF1A2336))
+          : (const Color(0xFF7F93B4), const Color(0xFF243350));
+    }
+    if (conditions.storm) {
+      return (const Color(0xFFB9C4D0), const Color(0xFF66758A));
+    }
+    if (conditions.wet || conditions.kind == SkyWeather.overcast) {
+      return (const Color(0xFFF0F4F8), const Color(0xFFA9B6C6));
+    }
+    return switch (conditions.phase) {
+      SkyPhase.sunrise => (const Color(0xFFFFF4E6), const Color(0xFFC9BDD0)),
+      SkyPhase.sunset => (const Color(0xFFFFEBD6), const Color(0xFFB7A4BE)),
+      SkyPhase.afternoon => (const Color(0xFFFFFAF0), const Color(0xFFC3CBD9)),
+      _ => (const Color(0xFFFFFFFF), const Color(0xFFBCCCE0)),
+    };
+  }
+
+  /// Cumulus banks lit per pixel. Returns false when the renderer has no
+  /// cloud program, so the caller draws plain sprites instead.
+  bool _litClouds(Canvas canvas, Size size, Rect plateRect) {
+    final image = cloudImage;
+    final program = frame.art?.cloud;
+    final noise = frame.art?.noise;
+    final mask = frame.art?.masks[scene];
+    if (!frame.tier.shaders ||
+        image == null ||
+        program == null ||
+        mask == null ||
+        noise == null) {
+      return false;
+    }
+    final cover = conditions.cloudCover;
+    final count = ((3 + cover * 5) * (rich ? 1 : .75)).round();
+    final region = CanopyCutout.region(plateRect);
+    final left = math.max(0.0, region.left);
+    final right = math.min(size.width, region.right);
+    final (lit, shade) = cloudLight(conditions);
+    final haze = conditions.night
+        ? const Color(0xFF3A4C6B)
+        : const Color(0xFFE3EEF8);
+    final base = math.max(size.width, plateRect.width * .62);
+    final shader = _shaderOf(program);
+    // Far banks first: small, low, slow and pale. Near ones pass above them.
+    for (var i = 0; i < count; i++) {
+      final s = SceneNoise.seeds[100 + i];
+      final near = count == 1 ? 1.0 : i / (count - 1);
+      final part = _bankSources[(i * 3 + 1) % _bankSources.length];
+      final aspect = part.width * image.width / (part.height * image.height);
+      final width =
+          base * (.14 + near * .24 + s[2] * .07) * math.min(1, aspect / 2.4);
+      final span = (right - left) + width * 1.6;
+      final origin = (i * .618 + .52) % 1 * span;
+      final parallax = .40 + near * .60;
+      final x =
+          left +
+          cloudX(
+            origin: origin,
+            wind: clock.sky,
+            parallax: parallax,
+            span: span,
+            width: width,
+          );
+      final lap = cloudLap(
+        origin: origin,
+        wind: clock.sky,
+        parallax: parallax,
+        span: span,
+      );
+      final l = SceneNoise.seeds[(100 + i + lap * 13) % 640];
+      final height = width / aspect * (.86 + l[5] * .24);
+      // Bases line up towards the horizon as real cloud decks do.
+      final floor =
+          plateRect.top + plateRect.height * (.43 - near * .17 + l[1] * .05);
+      final top = floor - height;
+      final opacity =
+          cloudEdgeFade(
+            left: x,
+            width: width,
+            visibleLeft: left,
+            visibleRight: right,
+          ) *
+          (.80 + near * .18);
+      if (opacity <= .01 || x + width < 0 || x > size.width) continue;
+      final mirrored = (i + lap).isOdd;
+      final far = (1 - near) * .45;
+      final target = Rect.fromLTWH(x, top, width, height);
+      shader
+        ..setFloats([
+          target.left, target.top, target.width, target.height, //
+          plateRect.left, plateRect.top, plateRect.width, plateRect.height,
+          mirrored ? part.right : part.left, part.top,
+          mirrored ? -part.width : part.width, part.height,
+          clock.t, s[6] * 7 + lap * 1.37,
+          // Banks grow and thin out over a few minutes.
+          0.0 + .16 * (.5 + .5 * math.sin(clock.t * .021 + s[3] * _tau)),
+          opacity,
+          .030, -.055, conditions.night ? .25 : .7, 0,
+          ...sceneRgb(tinted(Color.lerp(lit, haze, far * .6)!)),
+          ...sceneRgb(tinted(Color.lerp(shade, haze, far)!)),
+        ])
+        ..setImageSampler(0, image, filterQuality: FilterQuality.medium)
+        ..setImageSampler(1, noise, filterQuality: FilterQuality.low)
+        ..setImageSampler(2, mask, filterQuality: FilterQuality.low);
+      canvas.drawRect(target, Paint()..shader = shader);
+    }
+    return true;
   }
 
   void _birds(Canvas canvas) {
@@ -481,6 +660,7 @@ class SkyLayerPainter extends SceneLayerPainter {
   @override
   bool shouldRepaint(SkyLayerPainter oldDelegate) =>
       super.shouldRepaint(oldDelegate) ||
+      oldDelegate.plate != plate ||
       oldDelegate.cloudImage != cloudImage ||
       oldDelegate.canopyReady != canopyReady;
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\DataBackup;
+use App\Models\User;
 use App\Services\ActivityLogService;
 use App\Services\BackupService;
 use App\Support\Pagination;
@@ -83,7 +84,11 @@ class AdminBackupController extends Controller
         try {
             $backup = $this->backups->create($request->input('includes'), $request->user());
         } catch (\Throwable $e) {
-            return response()->json(['message' => 'Gagal membuat backup: '.$e->getMessage()], 500);
+            // Pesan aslinya memuat perintah, path, dan host database (CWE-209):
+            // masuk log server, bukan ke layar.
+            report($e);
+
+            return response()->json(['message' => 'Gagal membuat backup. Rinciannya ada di log server.'], 500);
         }
 
         return response()->json([
@@ -124,7 +129,7 @@ class AdminBackupController extends Controller
      * download APK di halaman login) - itu TIDAK membawa header Authorization
      * Sanctum. Endpoint ini (dipanggil lewat API biasa, bearer token normal)
      * menghasilkan token sekali-pakai berumur pendek yang disisipkan ke URL
-     * publik `GET /backups/{id}/download` (lihat routes/web.php) - bukan
+     * publik `GET /api/backups/{id}/download` (lihat routes/api.php) - bukan
      * token sesi yang sesungguhnya, jadi aman dipakai di URL/riwayat browser.
      */
     public function downloadToken(Request $request, string $id)
@@ -142,12 +147,12 @@ class AdminBackupController extends Controller
         ], now()->addMinutes(2));
 
         return response()->json([
-            'download_url' => url("/backups/{$backup->id}/download?token={$token}"),
+            'download_url' => url("/api/backups/{$backup->id}/download?token={$token}"),
         ]);
     }
 
     /**
-     * Route PUBLIK (lihat routes/web.php) yang hanya menerima token sekali-
+     * Route PUBLIK (lihat routes/api.php) yang hanya menerima token sekali-
      * pakai dari downloadToken() di atas - BUKAN tanpa pengaman, token-nya
      * yang menggantikan peran Authorization header di sini.
      */
@@ -155,13 +160,18 @@ class AdminBackupController extends Controller
     {
         $id = (int) $id;
         $token = (string) $request->query('token', '');
-        $payload = $token !== '' ? Cache::get("backup_download_token:{$token}") : null;
+        // pull() = ambil sekaligus hanguskan, jadi dua unduhan bersamaan tidak
+        // bisa memakai token yang sama.
+        $payload = $token !== '' ? Cache::pull("backup_download_token:{$token}") : null;
 
-        if (! $payload || (int) $payload['backup_id'] !== $id) {
+        // Hak akses diperiksa lagi saat dipakai: superadmin yang baru saja
+        // dinonaktifkan atau diturunkan perannya tidak boleh tetap mengunduh.
+        $admin = is_array($payload) ? User::find($payload['user_id']) : null;
+
+        if (! $admin || ! $admin->is_active || $admin->role !== 'superadmin'
+            || (int) $payload['backup_id'] !== $id) {
             abort(403, 'Token unduhan tidak valid atau sudah kedaluwarsa.');
         }
-
-        Cache::forget("backup_download_token:{$token}");
 
         $backup = DataBackup::find($id);
         if (! $backup || $backup->status !== DataBackup::STATUS_SUCCESS) {
@@ -173,13 +183,12 @@ class AdminBackupController extends Controller
             abort(404, 'File backup tidak ditemukan di server.');
         }
 
-        if ($admin = \App\Models\User::find($payload['user_id'])) {
-            $this->activityLogs->record(
-                $admin,
-                ActivityLog::TYPE_BACKUP_DOWNLOAD,
-                "Mengunduh backup {$backup->filename}",
-            );
-        }
+        $this->activityLogs->record(
+            $admin,
+            ActivityLog::TYPE_BACKUP_DOWNLOAD,
+            "Mengunduh backup {$backup->filename}",
+            $request,
+        );
 
         return response()->download($path, $backup->filename);
     }
@@ -244,18 +253,19 @@ class AdminBackupController extends Controller
         }
 
         $cacheKey = $this->confirmCacheKey($backup->id, $request->user()->id);
-        $expected = Cache::get($cacheKey);
+        // Sekali tebak: kode salah pun menghanguskan kode yang sedang berlaku.
+        $expected = Cache::pull($cacheKey);
 
         if ($expected === null || ! hash_equals((string) $expected, (string) $request->input('confirmation_code'))) {
             return response()->json(['message' => 'Kode konfirmasi salah atau sudah kedaluwarsa.'], 422);
         }
 
-        Cache::forget($cacheKey);
-
         try {
             $this->backups->restore($backup, $request->user());
         } catch (\Throwable $e) {
-            return response()->json(['message' => 'Gagal memulihkan data: '.$e->getMessage()], 500);
+            report($e);
+
+            return response()->json(['message' => 'Gagal memulihkan data. Rinciannya ada di log server.'], 500);
         }
 
         return response()->json(['message' => 'Data berhasil dipulihkan.']);

@@ -1,32 +1,51 @@
 # Keamanan CEMTrack
 
-Ringkasan audit terhadap daftar CWE utama (diperbarui 2026-10-30) dan
+Hasil audit terhadap OWASP Top 10:2025 dan CWE Top 25 2026 (diperbarui 2026-12-27) serta
 langkah pengerasan yang tersisa. Kondisi server dan container ada di
 [`deploy/docker/HARDENING.md`](deploy/docker/HARDENING.md); kerangka prosesnya di
 `docs/Laporan-Microsoft-SDL-CEMTrack.pdf`.
 
-## Status per CWE
+## OWASP Top 10:2025
 
-| CWE | Risiko | Status | Bukti / catatan |
+| Kategori | Status | Yang dijaga dan yang diperbaiki pada audit Desember 2026 |
+|---|---|---|
+| A01 Broken Access Control (termasuk SSRF) | Diperbaiki | Token pengguna nonaktif ditolak dan dihapus; superadmin aktif diperiksa ulang saat mengunduh cadangan. Tujuan permintaan keluar tetap, tidak dari input |
+| A02 Security Misconfiguration | Diperbaiki | CSP web memblokir (bukan Report-Only), COOP, Android `allowBackup=false` dan `usesCleartextTraffic=false` |
+| A03 Software Supply Chain Failures | Dijaga | Lockfile, aksi GitHub dikunci ke SHA, `composer audit`, `npm audit`, pip-audit, OSV, Trivy, SBOM. Tiga paket Composer beradvisori baru sudah diperbarui |
+| A04 Cryptographic Failures | Diperbaiki | HTTPS wajib, token reset disimpan sebagai SHA-256, folder cadangan `0700` |
+| A05 Injection | Aman | Eloquent dan parameter terikat, Blade ter-escape, sel CSV berawalan rumus dinetralkan |
+| A06 Insecure Design | Diperbaiki | Reset password wajib `reset_token` sekali pakai; percobaan OTP/MFA dihitung atomik per akun |
+| A07 Authentication Failures | Diperbaiki | Kunci MFA (10 gagal/15 menit), TOTP sekali pakai, password umum ditolak, jawaban dan beban hash sama untuk akun yang tidak ada |
+| A08 Software or Data Integrity Failures | Dijaga | Tidak ada deserialisasi objek; hash SHA-256 APK diterbitkan; kode pemulihan cadangan satu kali tebak |
+| A09 Security Logging and Alerting Failures | Diperbaiki | Gagal MFA, passkey, reset password, dan perubahan oleh admin masuk log aktivitas; log harian aktif secara bawaan |
+| A10 Mishandling of Exceptional Conditions | Diperbaiki | Pesan galat umum ke pengguna, detail hanya di log; fuzz memastikan input rusak tidak menghasilkan 5xx |
+
+## CWE Top 25 2026
+
+| # | CWE | Status | Bukti / catatan |
 |---|---|---|---|
-| 79 XSS | Aman | Blade selalu `{{ }}` (tidak ada `{!! !!}`); aplikasi Flutter menggambar di canvas; halaman HTML memakai CSP berbasis nonce | `SecurityHeadersTest` |
-| 89 SQL Injection | Aman | Eloquent + parameter terikat; `selectRaw/whereRaw` hanya teks tetap atau `?` | tinjauan kode, fuzz `EndpointRobustnessTest` |
-| 352 CSRF | Aman | API memakai Bearer token (bukan cookie); form web memakai `@csrf`; callback Google memakai double-submit cookie | `googleRedirect`, `reset-password.blade.php` |
-| 862 / 863 / 284 / 639 Otorisasi | Aman | `auth:sanctum` di semua route non-publik; `AdminMiddleware` dijalankan SEBELUM route-model binding; kepemilikan objek diperiksa | `RouteSecurityInventoryTest`, `DataOwnershipTest`, `ObjectAuthorizationTest` |
-| 306 Missing Authentication | Aman | Route publik didaftar eksplisit (`PUBLIC_ROUTES`); route baru tanpa auth membuat test gagal | `RouteSecurityInventoryTest` |
-| 434 File Upload | Aman | JPG/PNG (WEBP bila diaktifkan admin), < 1 MB, dicek `getimagesize` dan magic number, nama acak, disajikan lewat route dengan daftar putih | `PhotoUpload`, `PhotoUploadTest`, `UploadFuzzTest` |
-| 22 Path Traversal | Aman | `/api/media` hanya menerima direktori dari daftar putih dan `[A-Za-z0-9_-]+\.(jpg\|jpeg\|png)` | `SecurityHeadersTest` |
-| 78 / 77 / 94 Injeksi perintah/kode | Aman | Tidak ada `exec/system/eval/proc_open` di kode aplikasi | grep kode |
-| 502 Deserialisasi | Diperketat | Token email/reset dibaca tanpa objek (`allowed_classes: false`) dan wajib berbentuk `{user_id, expires}` | `SignedTokenHardeningTest` |
-| 918 SSRF | Aman | Hanya dua tujuan tetap: `ipapi.co` (IP publik tervalidasi) dan Nominatim (koordinat numerik) | `LoginActivityLocationService`, `GeocodingService` |
-| 20 Validasi input | Diperbaiki | Batas panjang ditambahkan (nama, email, password, OTP, token, FAQ, About, tracking); `per_page` dibatasi | `EndpointRobustnessTest` (2300+ permintaan, 0 respons 5xx), fuzz acak `backend/tests/Fuzz` |
-| 476 NULL dereference | Diperbaiki | `logout` tidak lagi memanggil `delete()` pada token `null` | `EndpointRobustnessTest` |
-| 770 Tanpa batas | Diperbaiki | `per_page` maks. 100; `/api/media` dibatasi 300/menit/IP; login dibatasi per akun (10 kegagalan / 15 menit) selain per IP | `PaginationLimitsTest`, `LoginAccountThrottleTest` |
-| 200 Kebocoran informasi | Diperbaiki | `APP_DEBUG=false`; `password`/`remember_token` disembunyikan; 404/403 seragam; `X-Powered-By` dihapus. `server_tokens off` di nginx; fuzz memeriksa tidak ada stack trace atau path server di respons | `SecurityHeadersTest` |
-| 787 / 125 / 120 / 121 / 122 / 416 Memori | Bukan kode aplikasi | PHP dan Dart aman-memori; risikonya ada di komponen native (nginx, PHP, OpenSSL, kernel) dan ditutup dengan **patch OS** | lihat "Yang masih terbuka" dan `deploy/docker/HARDENING.md` |
+| 1 | 79 XSS | Aman | Blade selalu `{{ }}`; Flutter menggambar di canvas; CSP. `SecurityHeadersTest` |
+| 2, 24 | 78, 77 Injeksi perintah | Aman | Masukan pengguna tidak pernah masuk ke perintah sistem; `BackupService` memakai argumen tetap |
+| 3 | 89 SQL Injection | Aman | Parameter terikat; `selectRaw/whereRaw` hanya teks tetap. `EndpointRobustnessTest` |
+| 4 | 306 Tanpa autentikasi | Aman | Route publik didaftar eksplisit. `RouteSecurityInventoryTest` |
+| 5, 10, 22 | 284, 862, 863 Otorisasi | Diperbaiki | Kepemilikan objek diperiksa; token akun nonaktif ditolak. `DataOwnershipTest`, `ObjectAuthorizationTest`, `Owasp2025RegressionTest` |
+| 6, 25 | 94, 98 Injeksi kode / include | Aman | Tidak ada `eval` atau include dari masukan |
+| 7 | 22 Path Traversal | Aman | `/api/media` memakai daftar putih direktori dan pola nama |
+| 8 | 502 Deserialisasi | Aman | `allowed_classes: false`. `SignedTokenHardeningTest` |
+| 9, 12, 16, 19, 20 | 416, 787, 122, 121, 125 Memori | Bukan kode aplikasi | PHP, Dart, Python aman-memori; komponen native ditutup dengan patch OS dan image |
+| 11 | 20 Validasi input | Diperbaiki | Hanya data tervalidasi yang disimpan; batas ditambah untuk kendaraan, FAQ, dan kebijakan password |
+| 13 | 918 SSRF | Aman | Tujuan tetap (`ipapi.co`, Nominatim, penyedia peta dan cuaca) |
+| 14, 17 | 287, 288 Autentikasi / jalur alternatif | Diperbaiki | Reset password tidak bisa lagi dilanjutkan hanya dengan email setelah OTP diverifikasi orang lain. `Owasp2025RegressionTest` |
+| 15 | 434 Unggahan | Diperbaiki | Tipe dan ukuran diperiksa, nama acak, EXIF/GPS dan data di ujung berkas dibuang. `ImageMetadataTest`, `UploadFuzzTest` |
+| 18 | 269 Hak istimewa | Aman | Perubahan role hanya superadmin; container tanpa capability |
+| 21 | 200 Kebocoran informasi | Diperbaiki | Jawaban sama untuk email tak terdaftar, pesan cadangan umum, foto tanpa lokasi |
+| 23 | 693 Mekanisme pelindung | Diperbaiki | CSP memblokir, COOP, HSTS |
+
+Tetap dijaga walau tidak lagi di daftar 2026: 352 CSRF (Bearer token, `@csrf`, double-submit cookie Google),
+476 NULL, 639 IDOR, dan 770 tanpa batas (`per_page` maks. 100, throttle per IP dan per akun).
 
 Dependensi: `composer audit` dan `npm audit --omit=dev` bersih; Dependabot, OSV-Scanner, Trivy, dan pemeriksa EOL
-(`security/check_eol.py`) berjalan di CI.
+(`security/check_eol.py`) berjalan di CI. Semgrep (PHP, Python, OWASP Top 10, CWE Top 25, rahasia, infra) 27 Des 2026: 0 temuan.
 
 ## Pemindaian otomatis (`.github/workflows/security.yml`)
 
@@ -42,15 +61,17 @@ respons 422 menyalin input.
 
 ## Yang masih terbuka
 
-1. **Kunci Google Cloud lama**: `MAP_API_KEY` pernah ter-commit (`lib/core/constants/private_consts.dart`, commit awal
-   `1ef6d11`) dan tidak pernah dipakai kode mana pun. Berkas sudah dihapus dan sidik jarinya diabaikan di
-   `.gitleaksignore`; kuncinya tetap terbaca di riwayat git, jadi pastikan sudah dihapus di Google Cloud Console.
-2. **CSP aplikasi web (Flutter)**: masih `Content-Security-Policy-Report-Only` di nginx. Kumpulkan pelanggaran lalu
-   ganti ke mode memblokir (lihat `deploy/docker/HARDENING.md`).
-3. DAST terautentikasi belum ada.
-4. Belum ada fitur hapus akun dan ekspor data oleh pengguna; cakupan tes frontend masih rendah.
+1. **CSP masih mengizinkan `'unsafe-inline'` untuk script**: diperlukan skrip pembuka di `web/index.html` dan Google
+   Identity Services. Berikutnya: pindahkan skrip ke berkas sendiri atau pakai hash.
+2. **Pendaftaran masih memberi tahu bahwa email sudah dipakai** (dibatasi 5/menit/IP), dan lama jawaban lupa password
+   sedikit berbeda karena email dikirim langsung. Berikutnya: kirim lewat antrean.
+3. **Token web disimpan di penyimpanan browser**, jadi XSS yang lolos CSP bisa membacanya. Berikutnya: cookie `HttpOnly`.
+4. **Mengunduh atau memulihkan cadangan belum meminta password ulang.**
+5. Image dasar `composer:2` dan `python:3.12-slim` belum dikunci ke digest; pemindaian keamanan di CI belum memblokir merge.
+6. DAST terautentikasi belum ada. Audit ini berupa tinjauan kode, pemindaian, dan tes otomatis, bukan uji penetrasi pihak ketiga.
+7. Belum ada fitur hapus akun dan ekspor data oleh pengguna.
 
-Yang sudah selesai dan tidak lagi perlu dijalankan manual: patch OS (`dnf-automatic`, kernel terbaru), nginx non-root
+Yang sudah selesai dan tidak lagi perlu dijalankan manual: kunci Google Cloud lama yang pernah ter-commit sudah dicabut (8 Nov 2026), patch OS (`dnf-automatic`, kernel terbaru), nginx non-root
 1.30 dengan `server_tokens off`, SSH hanya kunci, firewalld, dan container `read_only` + `cap_drop: ALL`.
 
 ## Regresi

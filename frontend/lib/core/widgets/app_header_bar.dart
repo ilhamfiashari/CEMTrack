@@ -1,4 +1,4 @@
-import 'package:smart_emission_tracker/core/widgets/fit_title.dart';
+import 'package:smart_emission_tracker/core/widgets/header_panels.dart';
 import 'package:smart_emission_tracker/features/home/notification/presentation/notification_screen.dart';
 import 'package:smart_emission_tracker/features/home/notification/presentation/widgets/notification_bell_button.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_header_button.dart';
@@ -22,8 +22,6 @@ class AppHeaderBar extends StatelessWidget {
   final VoidCallback onHistoryTap;
   final VoidCallback onVehiclesTap;
   final Object? notificationRefreshToken;
-  final int? totalTrips;
-  final int? vehicleCount;
 
   const AppHeaderBar({
     super.key,
@@ -33,8 +31,6 @@ class AppHeaderBar extends StatelessWidget {
     required this.onHistoryTap,
     required this.onVehiclesTap,
     this.notificationRefreshToken,
-    this.totalTrips,
-    this.vehicleCount,
   });
 
   @override
@@ -42,45 +38,20 @@ class AppHeaderBar extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 760;
-        final textColor =
-            ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF102044);
-        final mutedColor =
-            ThemeCubit.isDarkActive ? Colors.white60 : const Color(0xFF71809D);
-
-        // Subjudul cuma tampil di layar lebar - di HP cuma makan tempat
-        // tanpa banyak menambah informasi (subjudul biasanya menjelaskan
-        // ulang apa yang sudah jelas dari nama tab-nya sendiri), jadi
-        // dilepas supaya header mobile lebih ringkas.
-        final titleColumn = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FitTitle(
-              title,
-              style: TextStyle(
-                color: textColor,
-                fontSize: wide ? 28 : 20,
-                height: 1.05,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.6,
-              ),
-            ),
-            if (wide) ...[
-              const SizedBox(height: 5),
-              Text(subtitle, style: TextStyle(color: mutedColor, fontSize: 13)),
-            ],
-          ],
+        final titleColumn = AppPageTitle(
+          title: title,
+          subtitle: subtitle,
+          wide: wide,
         );
 
         final bell = NotificationBellButton(
-          onOpenAll: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const NotificationScreen()),
-          ),
+          onOpenAll: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const NotificationScreen())),
           refreshToken: notificationRefreshToken,
         );
 
         final profile = ProfileHeaderButton(
-          totalTrips: totalTrips,
-          vehicleCount: vehicleCount,
           onProfileTap: onProfileTap,
           onHistoryTap: onHistoryTap,
           onVehiclesTap: onVehiclesTap,

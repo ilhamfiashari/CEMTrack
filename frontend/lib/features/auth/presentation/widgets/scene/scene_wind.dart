@@ -18,6 +18,14 @@ abstract final class SceneWind {
         .15 * (.5 + .5 * math.sin(t * 1.07 + 1.1));
   }
 
+  /// Speed of the nearest clouds in canvas pixels per second.
+  ///
+  /// A cumulus a kilometre up in a 5 m/s wind crosses a 60 degree view at
+  /// about a tenth of a degree per second: two to three pixels. Clouds are
+  /// too large and too far to follow a gust, so gusts are left out.
+  static double cloudVelocity(double speed) =>
+      1.7 + speed.clamp(0, 45).toDouble() * .075;
+
   /// Wind travel speed in canvas pixels per second. Always positive.
   static double velocity({
     required double speed,

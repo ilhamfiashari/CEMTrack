@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/core/network/dio_client.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/mfa/email_otp_login_dialog.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/mfa/mfa_settings_dialog.dart';
@@ -63,12 +65,15 @@ Future<void> _pump(
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
   await tester.pumpWidget(
-    MaterialApp(
-      locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      navigatorKey: rootNavigatorKey,
-      home: Scaffold(body: body),
+    BlocProvider<LocaleCubit>.value(
+      value: sl<LocaleCubit>(),
+      child: MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        navigatorKey: rootNavigatorKey,
+        home: Scaffold(body: body),
+      ),
     ),
   );
 }
@@ -80,7 +85,10 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
-  setUp(registerThemeCubit);
+  setUp(() {
+    registerThemeCubit();
+    ensureLocaleCubitRegistered();
+  });
 
   tearDown(() {
     unregisterThemeCubit();
@@ -130,10 +138,7 @@ void main() {
     expect(fake.calls.containsKey('/mfa/code'), isTrue);
     expect(find.text('Kode dikirim ke il**@example.com.'), findsOneWidget);
 
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Kode 6 digit'),
-      '123456',
-    );
+    await tester.enterText(find.byKey(const ValueKey('mfa-code')), '123456');
     await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
 
@@ -201,7 +206,7 @@ void main() {
     expect(fake.calls.containsKey('/mfa/method'), isFalse);
 
     await tester.enterText(
-      find.widgetWithText(TextField, 'Password saat ini'),
+      find.byKey(const ValueKey('mfa-password')),
       'Password123',
     );
     await tester.tap(find.text('Simpan'));
@@ -240,19 +245,19 @@ void main() {
         'recovery_codes_remaining': 0,
       });
       await openSettings(tester);
-      await tester.tap(find.text('Kelola kode pemulihan'));
+      await _tapVisible(tester, find.text('Kelola kode pemulihan'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Buat kode pemulihan baru'));
+      await _tapVisible(tester, find.text('Buat kode pemulihan baru'));
       await tester.pumpAndSettle();
       expect(fake.calls.containsKey('/mfa/recovery/regenerate'), isFalse);
       expect(find.text('Masukkan password saat ini.'), findsOneWidget);
 
       await tester.enterText(
-        find.widgetWithText(TextField, 'Password saat ini'),
+        find.byKey(const ValueKey('reauth-password')),
         'Password123',
       );
-      await tester.tap(find.text('Buat kode pemulihan baru'));
+      await _tapVisible(tester, find.text('Buat kode pemulihan baru'));
       await tester.pumpAndSettle();
       expect(fake.calls['/mfa/recovery/regenerate'], {
         'current_password': 'Password123',
@@ -323,7 +328,7 @@ void main() {
       );
       await tester.tap(find.text('Login'));
       await tester.pumpAndSettle();
-      expect(find.byType(Scaffold), findsOneWidget);
+      expect(find.byKey(const ValueKey('mfa-otp-input')), findsOneWidget);
       expect(find.byType(Dialog), findsNothing);
       await tester.enterText(
         find.byKey(const ValueKey('mfa-otp-input')),
@@ -563,7 +568,7 @@ void main() {
   });
 }
 
-/// The visible six cells are backed by one field for paste and autofill.
+/// Whatever is put in the first box fills the boxes after it.
 Future<void> _enterCode(WidgetTester tester, String code) async {
   await tester.enterText(find.byKey(const ValueKey('mfa-otp-input')), code);
 }

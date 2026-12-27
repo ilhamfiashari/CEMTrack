@@ -114,22 +114,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsNotifActive => 'Active';
 
   @override
-  String get settingsNotifInactive => 'Off';
-
-  @override
   String get settingsNotifSubtitleOn => 'Trip notifications are on';
 
   @override
-  String get settingsNotifSubtitleOff => 'Trip notifications are off';
-
-  @override
   String get settingsSyncLabel => 'Data Sync';
-
-  @override
-  String get settingsSyncValue => 'Synced';
-
-  @override
-  String get settingsSyncSubtitle => 'Updated automatically while online';
 
   @override
   String get settingsSyncAutomatic => 'Updated Automatically';
@@ -166,12 +154,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings2faDesc => 'Add an extra layer of security';
 
   @override
-  String get settings2faSnackbar => 'Two-factor authentication is coming soon.';
-
-  @override
-  String get settingsComingSoon => 'Coming soon';
-
-  @override
   String get settingsActivityHistory => 'Activity History';
 
   @override
@@ -184,15 +166,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get activityHistorySubtitle =>
       'View and monitor all important activity on your account.';
-
-  @override
-  String activityHistoryBreadcrumb(
-    String home,
-    String settings,
-    String current,
-  ) {
-    return '$home / $settings / $current';
-  }
 
   @override
   String get activityHistorySearchHint =>
@@ -223,9 +196,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityHistoryColumnActivity => 'Activity';
 
   @override
-  String get activityHistoryColumnDetail => 'Detail';
-
-  @override
   String get activityHistoryColumnDevice => 'Device';
 
   @override
@@ -239,11 +209,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activityHistoryRetry => 'Retry';
-
-  @override
-  String activityHistoryShowingRange(int from, int to, int total) {
-    return 'Showing $from - $to of $total activities';
-  }
 
   @override
   String get activityHistoryDetailTitle => 'Activity Detail';
@@ -265,9 +230,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activityHistoryDetailStatus => 'Status';
-
-  @override
-  String get activityHistoryDetailExtra => 'Additional Detail';
 
   @override
   String get activityHistoryDetailUserAgent => 'User Agent';
@@ -391,13 +353,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get securityAccessActiveSessionsDesc =>
       'See which devices are signed in';
-
-  @override
-  String get securityAccessIpRestriction => 'IP Access Restriction (Optional)';
-
-  @override
-  String get securityAccessIpRestrictionDesc =>
-      'Manage the list of allowed IP addresses';
 
   @override
   String get securityAccessRecentActivity => 'Recent Security Activity';
@@ -570,6 +525,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get securityAccessReasonAccountLocked => 'Account temporarily locked';
 
   @override
+  String get securityAccessReasonWrongMfaCode => 'Wrong verification code';
+
+  @override
+  String get securityAccessReasonMfaLocked => 'Verification temporarily locked';
+
+  @override
   String get settingsAppPreferences => 'App Preferences';
 
   @override
@@ -653,6 +614,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAboutDesc => 'Information about the CEMTrack app';
+
+  @override
+  String get faqSearchHint => 'Search questions';
+
+  @override
+  String get faqNotFound => 'No matching question.';
+
+  @override
+  String get confirmTitle => 'Continue?';
+
+  @override
+  String get confirmYes => 'Yes, continue';
 
   @override
   String get settingsFaq => 'Help & FAQ';
@@ -752,9 +725,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Describe the feature you\'re suggesting, the problem it solves, and its benefit to users.';
 
   @override
-  String get bugReportDescMaxLength => 'Max. 1000 characters';
-
-  @override
   String get bugReportAttachmentLabel => 'Screenshot Attachment (Optional)';
 
   @override
@@ -776,10 +746,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bugReportAllowContactDesc =>
       'We may contact you by email about this report.';
-
-  @override
-  String get bugReportInfoBanner =>
-      'Your input helps us improve CEMTrack\'s service quality. Every report and suggestion matters for building a better system.';
 
   @override
   String get bugReportCancelButton => 'Cancel';
@@ -820,9 +786,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminBugReportsTabFeature => 'Feature Suggestions';
-
-  @override
-  String get adminBugReportsTabStats => 'Statistics';
 
   @override
   String get adminBugReportsStatusNew => 'New';
@@ -933,9 +896,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminBugReportsSave => 'Save';
 
   @override
-  String get adminBugReportsStatsSummary => 'Summary Statistics';
-
-  @override
   String get adminBugReportsStatusBreakdown => 'Report Status';
 
   @override
@@ -1017,26 +977,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminUploadSettingsKpiTotal => 'Total Endpoints';
 
   @override
-  String get adminUploadSettingsKpiTotalSubtitle => 'All upload endpoints';
-
-  @override
   String get adminUploadSettingsKpiAdmin => 'Admin Endpoints';
-
-  @override
-  String get adminUploadSettingsKpiAdminSubtitle => 'Used on the admin side';
 
   @override
   String get adminUploadSettingsKpiUser => 'User Endpoints';
 
   @override
-  String get adminUploadSettingsKpiUserSubtitle => 'Used on the user side';
-
-  @override
   String get adminUploadSettingsKpiActive => 'Active Rules';
-
-  @override
-  String get adminUploadSettingsKpiActiveSubtitle =>
-      'Endpoints currently active';
 
   @override
   String get adminUploadSettingsGeneralTitle => 'General Upload Rules';
@@ -1128,11 +1075,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bugReportTrackingEmpty => 'No reports submitted yet.';
 
   @override
-  String bugReportTrackingSubmittedOn(String date) {
-    return 'Submitted $date';
-  }
-
-  @override
   String get bugReportTrackingBackToList => 'Back to List';
 
   @override
@@ -1158,7 +1100,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bugReportTrackingNoteTitle => 'Note from the CEMTrack Team';
 
   @override
-  String get bugReportTrackingViewFull => 'View Full Details';
+  String get bugReportViewScreenshot => 'View Screenshot';
 
   @override
   String get bugReportTrackingNoAttachment => 'No screenshot attached.';
@@ -1195,9 +1137,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get overviewEmissionLabel => 'Total CO₂e Emission';
-
-  @override
-  String get overviewGramUnit => 'grams';
 
   @override
   String get overviewSpeedLabel => 'Average Speed';
@@ -1310,9 +1249,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get overviewRecentTripsTitle => 'Recent Trips';
 
   @override
-  String get overviewTableNo => 'No';
-
-  @override
   String get overviewTableRoute => 'Route';
 
   @override
@@ -1331,13 +1267,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get overviewTableAvgSpeed => 'Avg. Speed';
 
   @override
-  String get overviewTableAction => 'Action';
-
-  @override
   String get overviewMinuteUnit => 'min';
-
-  @override
-  String get overviewViewTripDetail => 'View trip detail';
 
   @override
   String get adminUsersTitle => 'User Management';
@@ -1392,18 +1322,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminTrendVsLastWeek => 'vs. last 7 days';
-
-  @override
-  String get adminFilterStatusLabel => 'Status ';
-
-  @override
-  String get adminFilterRoleLabel => 'Role ';
-
-  @override
-  String get adminFilterFuelLabel => 'Fuel ';
-
-  @override
-  String get adminFilterSortLabel => 'Sort ';
 
   @override
   String get adminStatusAll => 'All Status';
@@ -1532,17 +1450,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminFuelTypeLabel => 'Fuel Type';
 
   @override
-  String adminLoginHistoryFor(String name) {
-    return 'Login History - $name';
-  }
-
-  @override
   String get adminNoLoginHistory => 'No login history yet.';
-
-  @override
-  String adminPageOfShort(int current, int total) {
-    return 'Page $current/$total';
-  }
 
   @override
   String get adminTripHistoryTitle => 'Trip Emission History';
@@ -1559,9 +1467,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminVehicleLabel => 'Vehicle';
-
-  @override
-  String get adminEmissionGasBreakdownLabel => 'Emission\nCO₂ | CH₄ | N₂O';
 
   @override
   String get adminNoTripHistory => 'No trip history yet.';
@@ -1585,15 +1490,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminRouteLabel => 'Route';
 
   @override
-  String adminShowingRange(int start, int end, int total) {
-    return 'Showing $start-$end of $total entries';
-  }
-
-  @override
   String get adminVehicleRouteDetailTitle => 'Vehicle Route Detail';
-
-  @override
-  String get adminNoMatchingTripsSearch => 'No trips match your search.';
 
   @override
   String get adminSearchRouteHint => 'Search route...';
@@ -1670,16 +1567,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get measurementEcoTipsTitle => 'Eco-Friendly Driving Tips';
 
   @override
-  String get measurementSavingDataEllipsis => 'Saving Data...';
-
-  @override
-  String get measurementRecorded => 'Recorded';
-
-  @override
   String get measurementSearchingLocation => 'Searching location...';
-
-  @override
-  String get measurementEmissionTodayTitle => 'Today\'s Emission';
 
   @override
   String get measurementWaitGpsMessage =>
@@ -1692,25 +1580,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get measurementSavingDataPlain => 'Saving data';
 
   @override
-  String get measurementHourUnit => 'hr';
-
-  @override
-  String get measurementGramPerDayUnit => 'g/day';
-
-  @override
   String get measurementGpsActive => 'GPS Active';
 
   @override
   String get measurementSearchingGps => 'Searching GPS';
 
   @override
-  String get measurementHighAccuracy => 'High accuracy';
-
-  @override
-  String get measurementWaitingSignal => 'Waiting for signal...';
-
-  @override
-  String get measurementReadyToMonitor => 'Ready to monitor emissions';
+  String get measurementTrafficLabel => 'Traffic';
 
   @override
   String get measurementTrafficNone => 'No Traffic';
@@ -1733,12 +1609,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get historySearchRouteHint =>
       'Search route, location, or destination...';
-
-  @override
-  String get historyStatusAll => 'All Status';
-
-  @override
-  String get historyStatusDone => 'Completed';
 
   @override
   String get historyTotalDuration => 'Total Duration';
@@ -1775,9 +1645,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyGasBreakdownTitle => 'Greenhouse Gas Emission Breakdown';
-
-  @override
-  String get historyTableEmissionCo2e => 'CO₂e Emission';
 
   @override
   String get historyNoMatchingTrips => 'No matching trips yet.';
@@ -1833,18 +1700,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String statisticsTripsCount(int trips) {
-    return '$trips trips';
-  }
-
-  @override
   String get statisticsSummaryTableTitle => 'Trip Statistics Summary';
 
   @override
-  String get statisticsSearchHint => 'Search route, location, or date...';
+  String get statisticsSearchHint => 'Search vehicles...';
 
   @override
-  String get statisticsExportButton => 'Export';
+  String get statisticsExportButton => 'Export PDF';
 
   @override
   String get statisticsNoTripData => 'No trip data yet.';
@@ -1897,35 +1759,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAccountStatus => 'Account Status';
 
   @override
-  String get profileAccountGoodCondition => 'Account is in good condition';
-
-  @override
   String get profileContactAdmin => 'Contact admin';
 
   @override
-  String get profileAllTime => 'All time';
+  String get profileThisWeek => 'This week';
 
   @override
   String get profileRegisteredVehicles => 'Registered Vehicles';
 
   @override
-  String get profileYourActiveVehicles => 'Your active vehicles';
-
-  @override
   String get profileJoinedSince => 'Joined Since';
-
-  @override
-  String get profileJoinedSubtitle => 'Part of CEMTrack';
 
   @override
   String get profileRoleAdmin => 'Admin';
 
   @override
   String get profileRoleUser => 'User';
-
-  @override
-  String get profileQuote =>
-      'Every kilometer matters more for a cleaner environment.';
 
   @override
   String get profilePersonalInfoTitle => 'Personal Information';
@@ -1955,31 +1804,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileActivityTitle => 'Account Activity';
 
   @override
-  String get profileLastLogin => 'Last Login';
-
-  @override
   String get profileNoHistory => 'No history yet';
 
   @override
-  String get profileDevice => 'Device';
-
-  @override
-  String get profileEstimatedLocation => 'Estimated Location';
-
-  @override
   String get profileUnknown => 'Unknown';
-
-  @override
-  String get profileIpAddress => 'IP Address';
-
-  @override
-  String get profileSessionStatus => 'Session Status';
-
-  @override
-  String get profileLoginMethod => 'Login Method';
-
-  @override
-  String get profileLastActive => 'Last Active';
 
   @override
   String get profileColumnTime => 'Time';
@@ -2042,16 +1870,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileDefaultName => 'CEMTrack User';
 
   @override
-  String get profileAccountActive => 'Account Active';
-
-  @override
-  String get profileViewProfile => 'View Profile';
-
-  @override
   String get profileMyProfile => 'My Profile';
 
   @override
-  String get profilePhotoLabel => 'Profile Photo';
+  String get profileChangePhoto => 'Change Photo';
 
   @override
   String get profilePhotoHint => 'JPG or PNG, max. 1MB';
@@ -2142,22 +1964,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vehiclesAvgEmission => 'Average Emission';
 
   @override
-  String get vehiclesTotalEmissionThisMonth => 'Total Emission This Month';
-
-  @override
   String get vehiclesListTitle => 'My Vehicle List';
 
   @override
   String get vehiclesListSubtitle =>
       'Manage your vehicle data for more accurate emission calculations.';
-
-  @override
-  String vehiclesYearText(String year) {
-    return 'Year $year';
-  }
-
-  @override
-  String get vehiclesFuelConsumptionUnknown => 'Fuel Consumption -';
 
   @override
   String get vehiclesNoEmissionData => 'No emission data yet';
@@ -2229,12 +2040,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Monitor Emission Analysis and User Activity';
 
   @override
-  String get adminThisPeriod => 'this period';
-
-  @override
-  String get adminEmissionSummaryTitle => 'Emission Summary';
-
-  @override
   String get adminAvgEcoScore => 'Average Eco Score';
 
   @override
@@ -2244,31 +2049,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminTotalEmissionPerGas => 'Total Emission per Gas';
 
   @override
-  String get adminEmissionDistributionPerGas => 'Emission Distribution per Gas';
-
-  @override
-  String adminTopVehiclesByGas(String gas) {
-    return 'Top Vehicles by $gas (Kg)';
-  }
-
-  @override
-  String adminTopUsersByGas(String gas) {
-    return 'Top Users by $gas (Kg)';
-  }
-
-  @override
   String get adminNoUserData => 'No user data yet.';
 
   @override
-  String get adminEmissionsChartTitle =>
-      'Total Diesel & Gasoline Emission Chart by 3 Gas Types';
+  String get adminEmissionsChartTitle => 'Diesel and Gasoline Emissions';
 
   @override
-  String get adminVisitsChartTitle => 'User Visits Chart';
+  String get adminVisitsChartTitle => 'User Visits';
 
   @override
-  String get adminVisitsChartSubtitle =>
-      'Login and unique user trend over time';
+  String get adminVisitsChartSubtitle => 'Logins and unique users';
 
   @override
   String get adminVisitsTotalLabel => 'Total Visits';
@@ -2301,9 +2091,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminVisitsLoadError => 'Failed to load the visits chart.';
 
   @override
-  String get adminRecentActivityTitle => 'Recent Activity';
-
-  @override
   String get adminNoSignificantChanges => 'No significant changes this period.';
 
   @override
@@ -2331,17 +2118,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminContactSuperadmin => 'Contact the superadmin';
 
   @override
-  String get adminAllSystemUsers => 'All system users';
-
-  @override
-  String get adminAllSystemVehicles => 'All system vehicles';
-
-  @override
   String get adminSinceLabel => 'Admin Since';
-
-  @override
-  String get adminProfileQuote =>
-      'Every admin decision affects the accuracy of emission data for all users.';
 
   @override
   String get adminRoleAccessLevel => 'Role / Access Level';
@@ -2360,12 +2137,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminCacheCleared => 'App cache cleared successfully.';
-
-  @override
-  String get adminNotifSystemOn => 'System notifications are on';
-
-  @override
-  String get adminNotifSystemOff => 'System notifications are off';
 
   @override
   String get adminSystemNotifTitle => 'System Notifications';
@@ -2402,9 +2173,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminAppDataLabel => 'App Data';
 
   @override
-  String get adminBottomNavLaporan => 'Report';
-
-  @override
   String get adminDataUpdateSuccess => 'Data updated successfully';
 
   @override
@@ -2417,9 +2185,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminEditAboutTitle => 'Edit About the App';
-
-  @override
-  String get adminAboutBannerTitle => 'Information about the app';
 
   @override
   String get adminAboutBannerDesc =>
@@ -2490,14 +2255,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminEditFaqTitle => 'Edit Help & FAQ';
 
   @override
-  String get adminManageFaqBannerTitle => 'Manage questions & answers';
-
-  @override
   String get adminManageFaqBannerDesc =>
       'Add, edit, or delete FAQs that\nusers ask most often.';
-
-  @override
-  String get adminFaqListTitle => 'FAQ List';
 
   @override
   String get adminAddFaqNew => 'Add New FAQ';
@@ -2523,9 +2282,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminAnswerHint => 'Write the full answer or description here...';
-
-  @override
-  String get adminCreateFaqBannerTitle => 'Create New FAQ';
 
   @override
   String get adminEditFaqBannerDesc =>
@@ -2593,16 +2349,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminValidatorAppDesc => 'App description';
 
   @override
-  String get adminValidatorTipContent => 'Tip content';
-
-  @override
   String get adminValidatorOrder => 'Order';
-
-  @override
-  String get adminValidatorInsightTitle => 'Insight title';
-
-  @override
-  String get adminValidatorInsightContent => 'Insight content';
 
   @override
   String get adminValidatorQuestion => 'Question';
@@ -2626,12 +2373,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get adminPredictionByGasTitle => 'Prediction by Gas';
-
-  @override
-  String get adminSelectPredictionPeriod => 'Select Prediction Period';
-
-  @override
   String get adminPeriodTabWeek => 'Week';
 
   @override
@@ -2639,12 +2380,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminPeriodTabYear => 'Year';
-
-  @override
-  String get adminLast30DaysDropdown => 'Last 30 Days';
-
-  @override
-  String get adminLast1YearDropdown => 'Last 1 Year';
 
   @override
   String get adminPredictionCo2Title => 'CO₂ Prediction';
@@ -2657,9 +2392,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminTotalPredictedEmission => 'Total Predicted Emission';
-
-  @override
-  String get adminVsPreviousPeriod => 'vs previous period';
 
   @override
   String adminTrendChartTitle(String period) {
@@ -2684,22 +2416,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminNext4Months => 'Next 4 Months';
 
   @override
-  String get adminCo2FullName => 'CO₂ (Carbon Dioxide)';
-
-  @override
-  String get adminCh4FullName => 'CH₄ (Methane)';
-
-  @override
-  String get adminN2oFullName => 'N₂O (Nitrous Oxide)';
-
-  @override
   String get adminFuelTypeBensin => 'Fuel Type: Gasoline';
 
   @override
   String get adminFuelTypeDiesel => 'Fuel Type: Diesel';
-
-  @override
-  String get adminViewShapAnalysis => 'View SHAP Value analysis';
 
   @override
   String get adminPredictionByFuelTitle => 'Prediction by Fuel Type';
@@ -2708,20 +2428,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminXaiFactorsTitle => 'Most Influential Factors (XAI)';
 
   @override
+  String get adminXaiFactorsSource =>
+      'Fixed values from the SHAP analysis at training time';
+
+  @override
   String get vehicleEditSuccessMessage => 'Vehicle updated successfully';
 
   @override
-  String get vehicleManageFormTitle => 'Manage Vehicle';
-
-  @override
-  String get vehicleManageFormSubtitle => 'Add your vehicle information';
-
-  @override
   String get vehiclePhotoSectionTitle => 'Vehicle Photo';
-
-  @override
-  String get vehiclePhotoSectionSubtitle =>
-      'Upload a vehicle photo for identification';
 
   @override
   String get vehicleUploadPhotoLabel => 'Upload Vehicle Photo';
@@ -2733,17 +2447,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vehicleNameSectionTitle => 'Vehicle Name';
 
   @override
-  String get vehicleNameSectionSubtitle => 'Your vehicle\'s name';
-
-  @override
-  String get vehicleNameHint => 'Enter Vehicle Name';
-
-  @override
   String get vehicleFuelSectionTitle => 'Fuel Type';
-
-  @override
-  String get vehicleFuelSectionSubtitle =>
-      'Choose the fuel type your vehicle uses';
 
   @override
   String get vehicleFuelSolarLabel => 'Diesel';
@@ -2752,18 +2456,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminVehicleYearTitle => 'Production Year';
 
   @override
-  String get adminVehicleYearSubtitle =>
-      'The production year affects emission levels';
-
-  @override
-  String get vehicleYearHint => 'Select Production Year';
-
-  @override
   String get vehicleEngineSectionTitle => 'Engine Capacity';
-
-  @override
-  String get vehicleEngineSectionSubtitle =>
-      'Engine capacity affects exhaust gas emissions';
 
   @override
   String get vehicleEngineNotNumberError => 'only accepts numbers';
@@ -2773,14 +2466,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unreasonable engine capacity (1-10000 cc)';
 
   @override
-  String get vehicleEngineHint => 'Enter Engine Capacity';
-
-  @override
   String get vehicleStatusSectionTitle => 'Vehicle Status';
-
-  @override
-  String get vehicleStatusSectionSubtitle =>
-      'Set the vehicle\'s active status for emission measurement';
 
   @override
   String get vehicleStatusInUse => 'In use';
@@ -2792,32 +2478,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vehiclePlateSectionTitle => 'License Plate';
 
   @override
-  String get vehiclePlateSectionSubtitle =>
-      'Enter the license plate to help identify the vehicle';
-
-  @override
-  String get vehiclePlateFormatExamplePrefix => 'Example format: ';
-
-  @override
-  String get vehiclePlateFormatExampleSuffix =>
-      ' (region letters, numbers, sub-region letters)';
-
-  @override
-  String get vehiclePlateFormatError =>
-      'Invalid plate format. Use 1-2 region letters, 1-4 numbers, then 1-4 sub-region letters (e.g. B1234ABC)';
-
-  @override
-  String get vehiclePlateHint => 'License Plate (e.g. B1234ABC)';
-
-  @override
   String get adminAllFieldsRequiredSnackbar => 'all fields must be filled in';
-
-  @override
-  String get vehiclePhotoFormatHintMax => 'JPG, PNG (max. 1MB)';
-
-  @override
-  String get vehiclePlateDuplicateError =>
-      'This plate number is already registered';
 
   @override
   String get vehicleAddSuccessMessage => 'Vehicle added successfully';
@@ -2855,16 +2516,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updatePasswordSameAsOldError =>
       'new password must not be the same as the old password';
-
-  @override
-  String get updatePasswordMinLengthHint => 'At least 8 characters';
-
-  @override
-  String get updatePasswordCaseHint =>
-      'Contains uppercase and lowercase letters';
-
-  @override
-  String get updatePasswordSymbolHint => 'Contains a number and symbol';
 
   @override
   String get updatePasswordConfirmLabel => 'Confirm New Password';
@@ -2908,6 +2559,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripMapsOpenError => 'Couldn\'t open Google Maps.';
 
   @override
+  String get vehiclePickerTitle => 'Choose a Vehicle';
+
+  @override
+  String get vehiclePickerSubtitle =>
+      'The chosen vehicle is used to calculate emissions.';
+
+  @override
+  String get vehiclePickerEmpty => 'No vehicles yet.';
+
+  @override
+  String get vehiclePickerEmptyActive => 'No active vehicles yet.';
+
+  @override
+  String get vehicleDailyAverageTitle => 'Daily Average';
+
+  @override
   String get vehicleAddDialogTitle => 'Add New Vehicle';
 
   @override
@@ -2917,15 +2584,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vehicleDialogSubtitle => 'Complete your vehicle information';
 
   @override
-  String get vehiclePhotoDialogSubtitle =>
-      'Upload a vehicle photo for identification (Max. 1MB, JPG/PNG)';
-
-  @override
   String get vehicleNameDialogHint => 'Enter your vehicle\'s name';
-
-  @override
-  String get vehicleNameExampleHint =>
-      'e.g. Honda Beat 2021, Toyota Avanza, etc.';
 
   @override
   String get vehiclePlateDialogHint => 'Enter license plate';
@@ -2943,17 +2602,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'e.g. B1234XYZ (region letters, numbers, sub-region letters)';
 
   @override
-  String get vehicleFuelDialogSubtitle => 'Choose the fuel type used';
-
-  @override
   String get vehicleYearDialogHint => 'Select production year';
-
-  @override
-  String get vehicleEngineDialogHint => 'Enter engine capacity';
-
-  @override
-  String get vehicleStatusDialogSubtitle =>
-      'Set the vehicle status for emission measurement';
 
   @override
   String get vehicleSaveButton => 'Save Vehicle';
@@ -2963,15 +2612,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vehiclePhotoTapToChange => 'Tap to change photo';
-
-  @override
-  String get vehiclePhotoClickToUpload => 'Click to upload photo';
-
-  @override
-  String get vehiclePhotoDragDropHint => 'or drag and drop here';
-
-  @override
-  String get vehicleEngineExampleHint => 'e.g. 110, 150, 200, etc.';
 
   @override
   String get notificationEmptyState => 'No notifications yet.';
@@ -3002,10 +2642,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get themeModeSheetSubtitle =>
-      'Choose the app\'s appearance to suit your preference';
-
-  @override
   String get themeModeLightLabel => 'Light';
 
   @override
@@ -3027,19 +2663,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vehicleHistoryDialogTitle => 'Emission Per Vehicle';
 
   @override
-  String get vehicleHistoryDialogSubtitle => 'Monitor vehicle emissions';
-
-  @override
   String get vehicleChangeButton => 'Change';
 
   @override
-  String get vehicleHistorySummaryTitle => 'Daily Average Summary';
-
-  @override
   String get vehicleHistoryTotalEmission => 'Total Emission';
-
-  @override
-  String get vehiclePerDayUnit => 'g/day';
 
   @override
   String get perDaySuffix => 'day';
@@ -3060,41 +2687,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vehicleLast3YearsLabel => 'Last 3 Years';
 
   @override
-  String vehicleGasFallbackLabel(int n) {
-    return 'Gas $n';
-  }
-
-  @override
-  String get vehicleEmissionDetailTitle => 'Emission Detail';
-
-  @override
-  String get vehicleEmissionDetailSubtitle =>
-      'Daily average based on the selected period';
-
-  @override
-  String get vehicleCo2FullLabel => 'Carbon Dioxide (CO₂)';
-
-  @override
-  String get vehicleCh4FullLabel => 'Methane (CH₄)';
-
-  @override
-  String get vehicleN2oFullLabel => 'Nitrous Oxide (N₂O)';
-
-  @override
-  String get tripHistorySubtitleDetail =>
-      'Start/end time, distance, and CO2/CH4/N2O emissions per trip';
-
-  @override
   String get tripSearchDateHint => 'Search date (e.g. 2026-08)';
-
-  @override
-  String get tripClearFilterButton => 'Clear Filter';
-
-  @override
-  String get tripDateTimeColumnHeader => 'Date & Time';
-
-  @override
-  String get tripDistanceColumnHeader => 'Distance (Km)';
 
   @override
   String get tripNoDataInRange => 'No trip data in this range.';
@@ -3102,11 +2695,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String tripRecordedAt(String time) {
     return 'Recorded $time';
-  }
-
-  @override
-  String tripPaginationSummary(int total, int current, int last) {
-    return '$total entries - Page $current/$last';
   }
 
   @override
@@ -3156,13 +2744,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSignInLabel => 'Sign In';
 
   @override
-  String get authFeatureTrackTripsTitle => 'Track Trips';
-
-  @override
-  String get authFeatureViewStatsTitle => 'View Statistics';
-
-  @override
   String get authOperationCancelled => 'Operation Cancelled';
+
+  @override
+  String get networkErrorTimeout =>
+      'The server took too long to answer. Try again in a moment.';
+
+  @override
+  String get networkErrorUnreachable =>
+      'Can\'t reach the server. Check your internet connection, then try again.';
 
   @override
   String get loginHeroTitleLine1 => 'Track Your Trips,';
@@ -3173,24 +2763,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get loginHeroDescription =>
       'CEMTrack helps you log trips, measure vehicle emissions, and contribute to a greener future.';
-
-  @override
-  String get loginFeatureMeasureTitle => 'Measure Emissions';
-
-  @override
-  String get loginFeatureMeasureSubtitleDesktop => 'In real time';
-
-  @override
-  String get loginFeatureTrackSubtitle => 'With GPS';
-
-  @override
-  String get loginFeatureStatsSubtitleDesktop => 'Easy analytics';
-
-  @override
-  String get loginMobileHeroLine1 => 'Together towards a\ncleaner environment';
-
-  @override
-  String get loginMobileHeroLine2 => 'Small journeys\nfor a greener\nfuture.';
 
   @override
   String get loginWelcomeBackTitle => 'Welcome Back';
@@ -3223,82 +2795,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginRegisterNow => 'Register now';
 
   @override
-  String get loginEcoBadgeText => 'Together towards a cleaner environment';
-
-  @override
-  String get loginMobileFeatureMeasureSubtitle => 'Real-time';
-
-  @override
-  String get loginMobileFeatureTrackTitle => 'Track';
-
-  @override
-  String get loginMobileFeatureStatsTitle => 'Stats';
-
-  @override
-  String get loginMobileFeatureStatsSubtitle => 'Easy to read';
-
-  @override
-  String get loginStatTripsValue => '12,450+';
-
-  @override
-  String get loginStatTripsLabel => 'Trips';
-
-  @override
-  String get loginStatCo2Value => '8.6 tons';
-
-  @override
-  String get loginStatCo2Label => 'CO₂ tracked';
-
-  @override
-  String get loginStatUsersValue => '1,200+';
-
-  @override
-  String get loginStatUsersLabel => 'Active users';
-
-  @override
-  String get loginStatTreesValue => '100+';
-
-  @override
-  String get loginStatTreesLabel => 'Trees equivalent';
-
-  @override
-  String get loginQuoteText =>
-      'Every small trip\nmakes a big impact on the environment.';
-
-  @override
-  String get registerHeaderTagline => 'Towards Cleaner Transportation';
-
-  @override
   String get registerTitleHeroLine1 => 'Smarter Trips\nfor ';
 
   @override
   String get registerTitleHeroLine2 => 'a Cleaner Earth';
 
   @override
-  String get registerMobileSubtitle =>
-      'Track your trips and vehicle emissions in one app.';
-
-  @override
   String get registerDesktopSubtitle =>
       'CEMTrack helps you monitor trips, measure emissions, and contribute to a greener environment through technology.';
-
-  @override
-  String get registerFeatureEmisiTitle => 'Monitor Emissions';
-
-  @override
-  String get registerFeatureEmisiSubtitle =>
-      'Know the carbon footprint of every trip your vehicle makes.';
-
-  @override
-  String get registerFeatureTrackSubtitle =>
-      'Save and manage your trip history with ease.';
-
-  @override
-  String get registerFeatureStatsSubtitle =>
-      'Get insights to drive more efficiently and eco-consciously.';
-
-  @override
-  String get registerTogetherBadge => 'Together with CEMTrack';
 
   @override
   String get registerCardTitle => 'Create Account';
@@ -3381,31 +2885,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerSubmitButton => 'Register';
 
   @override
-  String get forgotPasswordHeaderTagline => 'Towards a Cleaner Future';
-
-  @override
-  String get forgotPasswordSceneBadge => 'Every Journey, a Better Impact';
-
-  @override
   String get forgotPasswordMobileHeroLine1 => 'Together Towards a\n';
-
-  @override
-  String get forgotPasswordDesktopHeroLine1 => 'Together\nTowards a\n';
 
   @override
   String get forgotPasswordHeroHighlight => 'Better Environment';
 
   @override
-  String get forgotPasswordSubtitleMobile =>
-      'Track emissions, take action, build a cleaner future.';
-
-  @override
   String get forgotPasswordDesktopSubtitle =>
       'Track emissions, take action, and build a cleaner, more sustainable future.';
-
-  @override
-  String get forgotPasswordQuote =>
-      'A small step today,\na big impact for tomorrow\'s earth.';
 
   @override
   String get forgotPasswordTitle => 'Forgot Password';
@@ -3424,18 +2911,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forgotPasswordOtpButton => 'Send OTP code';
 
   @override
-  String get forgotPasswordOtpHelperText =>
-      'We\'ll send an OTP code to your email\nso you can reset your password securely.';
-
-  @override
-  String get forgotPasswordOrDivider => 'or';
-
-  @override
   String get forgotPasswordBackToLogin => 'Back to login';
-
-  @override
-  String get forgotPasswordInfoTitle =>
-      'Make sure the email you enter is active and registered in the system.';
 
   @override
   String get forgotPasswordInfoSubtitle =>
@@ -3618,9 +3094,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mfaLoginTitle => 'Two-Step Verification';
 
   @override
-  String get mfaBackToLogin => 'Back to login';
-
-  @override
   String get mfaUseRecoveryCode => 'Use a recovery code';
 
   @override
@@ -3648,7 +3121,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mfaRecoveryGenerate => 'Generate recovery codes';
 
   @override
-  String get mfaRecoveryRegenerate => 'Replace all recovery codes';
+  String get mfaRecoveryRegenerate => 'Replace all codes';
 
   @override
   String get mfaRecoveryWarning =>
@@ -3744,9 +3217,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mfaTotpEnableTitle => 'Enable Authenticator App';
 
   @override
-  String get mfaTotpResetTitle => 'Change Authenticator App';
-
-  @override
   String get mfaTotpIntro =>
       'Scan the QR code below with Google Authenticator, Microsoft Authenticator, or any other TOTP app, then enter the 6-digit code it shows.';
 
@@ -3766,9 +3236,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mfaTotpOptionsInvalid => 'Invalid authenticator app setup.';
-
-  @override
-  String get mfaTotpConfirmed => 'Authenticator app confirmed successfully.';
 
   @override
   String get mfaTotpManageReset => 'Change authenticator device';
@@ -3845,7 +3312,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authApkDialogBody =>
-      'The APK file will be downloaded to your phone. After it finishes, open the file and allow \"Install from this source\" when Android asks. The app is not distributed through Google Play, so install it only from cemtrack.id.';
+      'Once the file has downloaded, open it and allow \"Install from this source\". The app is not on Google Play, so download it only from cemtrack.id.';
 
   @override
   String get authApkDialogConfirm => 'Download APK';
@@ -3886,9 +3353,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminBackupKpiTotal => 'Total Backups';
-
-  @override
-  String get adminBackupKpiTotalSubtitle => 'backups stored';
 
   @override
   String get adminBackupKpiLast => 'Last Backup';
@@ -3942,7 +3406,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminBackupRestoreNotice =>
-      'For safety, restoring is ONLY possible from a backup already listed in the history below - not from a freely uploaded file. Click the restore icon on the row you want to restore.';
+      'For safety, data can only be restored from a backup in the backup history, not from an uploaded file. Open the menu on the backup\'s row and choose Restore.';
 
   @override
   String get adminBackupHistoryTitle => 'Backup History';
@@ -4050,34 +3514,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maintenanceBadge => 'System Update in Progress';
 
   @override
-  String get maintenanceTitleLine1 => 'Under';
-
-  @override
-  String get maintenanceTitleLine2 => 'Maintenance';
-
-  @override
   String get maintenanceIntro =>
       'We are performing system maintenance to improve CEMTrack\'s performance and ease of use.';
-
-  @override
-  String get maintenanceFeatureServerTitle => 'Server optimization';
-
-  @override
-  String get maintenanceFeatureServerDesc =>
-      'Improving system speed and stability.';
-
-  @override
-  String get maintenanceFeatureSecurityTitle => 'Security improvements';
-
-  @override
-  String get maintenanceFeatureSecurityDesc =>
-      'Better protection for your data.';
-
-  @override
-  String get maintenanceFeatureFixesTitle => 'Minor bug fixes';
-
-  @override
-  String get maintenanceFeatureFixesDesc => 'A smoother experience.';
 
   @override
   String get maintenanceEstimateLabel => 'Estimated completion';
@@ -4118,24 +3556,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get maintenanceThanks => 'Thank you for your patience.';
-
-  @override
-  String get maintenanceStatusServer => 'Server';
-
-  @override
-  String get maintenanceServerOnline => 'Connected';
-
-  @override
-  String get maintenanceServerOffline => 'Unreachable';
-
-  @override
-  String get maintenanceStatusAutoCheck => 'Automatic check';
-
-  @override
-  String get maintenanceEveryFifteenSeconds => 'Every 15 seconds';
-
-  @override
-  String get maintenanceStatusLastChecked => 'Last checked';
 
   @override
   String get maintenanceLoginNotice =>
@@ -4210,9 +3630,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminMaintenancePickDate => 'Pick date';
 
   @override
-  String get adminMaintenancePickTime => 'Pick time';
-
-  @override
   String get adminMaintenanceMessageLabel => 'Message for users (optional)';
 
   @override
@@ -4275,4 +3692,143 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminMaintenanceUpdatedBy(String name) {
     return 'Last changed by $name';
   }
+
+  @override
+  String get adminDashboardLoadError =>
+      'The dashboard data could not be loaded. Check your connection and try again.';
+
+  @override
+  String get adminGasTableSubtitle => 'All data, in kg';
+
+  @override
+  String get adminGasColumn => 'Gas';
+
+  @override
+  String get adminTopVehiclesTitle => 'Vehicles with the Highest Emissions';
+
+  @override
+  String get adminTopVehiclesEmpty => 'No vehicle data yet.';
+
+  @override
+  String get adminTopUsersTitle => 'Users with the Highest Emissions';
+
+  @override
+  String get adminEmissionsChartSubtitle => 'Last three periods, in kg';
+
+  @override
+  String adminAvgGas(String gas) {
+    return 'Average $gas';
+  }
+
+  @override
+  String get adminShowDetail => 'Show details';
+
+  @override
+  String get adminHideDetail => 'Hide details';
+
+  @override
+  String get adminChangeStatus => 'Change status';
+
+  @override
+  String get adminUsersEmpty => 'No users match. Change the search or filters.';
+
+  @override
+  String get adminVehiclesEmpty =>
+      'No vehicles match. Change the search or filters.';
+
+  @override
+  String get weeklyReportTitle => 'Emission Report';
+
+  @override
+  String get weeklyReportAverageDay => 'Average per day';
+
+  @override
+  String get weeklyReportActiveVehicles => 'Vehicles used';
+
+  @override
+  String get weeklyReportTrend => 'CO₂ emission trend';
+
+  @override
+  String get weeklyReportByVehicle => 'Emission by vehicle';
+
+  @override
+  String get weeklyReportEmpty => 'No emissions in this period yet.';
+
+  @override
+  String get weeklyReportShare => 'Share';
+
+  @override
+  String get notFoundTitle => 'Page not found';
+
+  @override
+  String get notFoundText =>
+      'The address may be mistyped, or the page has moved.';
+
+  @override
+  String get notFoundBack => 'Go back';
+
+  @override
+  String get maintenanceTitle => 'Under\nMaintenance';
+
+  @override
+  String maintenanceAutoCheck(String time) {
+    return 'This page checks the server every 15 seconds and opens by itself when it is done. Last checked $time.';
+  }
+
+  @override
+  String get maintenanceServerUnreachable =>
+      'The server cannot be reached yet. The times above are from the last successful check.';
+
+  @override
+  String get landingTitle => 'Know the emissions\nof every trip';
+
+  @override
+  String get landingLead =>
+      'CEMTrack works out your vehicle\'s emissions from the route you really drove.';
+
+  @override
+  String get landingHeading => 'What you can do';
+
+  @override
+  String get landingMeasureTitle => 'Measure emissions as you drive';
+
+  @override
+  String get landingMeasureText =>
+      'Route and distance are recorded by GPS and turned into CO₂, CH₄ and N₂O.';
+
+  @override
+  String get landingReduceTitle => 'Cut them on your next trip';
+
+  @override
+  String get landingReduceText =>
+      'See which vehicle and route emit the most, with driving tips.';
+
+  @override
+  String get landingHistoryTitle => 'Keep history and reports';
+
+  @override
+  String get landingHistoryText =>
+      'Every trip is stored per vehicle and can be downloaded as a PDF.';
+
+  @override
+  String get landingStart => 'Get Started';
+
+  @override
+  String get gpsReadFailed =>
+      'Your location cannot be read. Allow location access, then press My Location.';
+
+  @override
+  String get gpsWait => 'Please wait until GPS and the map are ready.';
+
+  @override
+  String get gpsNoRoute => 'There is no route to show yet.';
+
+  @override
+  String get tripRecorded => 'Trip saved.';
+
+  @override
+  String get listLoadFailed => 'The data could not be loaded.';
+
+  @override
+  String get navUsersShort => 'Users';
 }

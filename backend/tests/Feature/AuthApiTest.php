@@ -39,8 +39,8 @@ class AuthApiTest extends TestCase
             'name' => 'Budi Santoso',
             'user_name' => 'budi',
             'email' => 'budi@example.com',
-            'password' => 'Password123',
-            'password_confirmation' => 'Password123',
+            'password' => 'Perjalanan123',
+            'password_confirmation' => 'Perjalanan123',
         ]);
 
         $response->assertStatus(201);
@@ -58,8 +58,8 @@ class AuthApiTest extends TestCase
             'name' => 'Link Aman',
             'user_name' => 'linkaman',
             'email' => 'link.aman@example.com',
-            'password' => 'Password123',
-            'password_confirmation' => 'Password123',
+            'password' => 'Perjalanan123',
+            'password_confirmation' => 'Perjalanan123',
         ])->assertCreated();
 
         Mail::assertSent(VerifyEmailMail::class, function (VerifyEmailMail $mail): bool {
@@ -87,17 +87,19 @@ class AuthApiTest extends TestCase
         try {
             // OTP dimasukkan sah tepat sebelum masa 15 menitnya habis.
             Carbon::setTestNow($sentAt->copy()->addMinutes(14)->addSeconds(59));
-            $this->postJson('/api/verify-otp', [
+            $resetToken = $this->postJson('/api/verify-otp', [
                 'email' => $user->email,
                 'otp' => '123456',
             ])->assertSuccessful()
-                ->assertJsonPath('reset_grant_expires_in_minutes', 15);
+                ->assertJsonPath('reset_grant_expires_in_minutes', 15)
+                ->json('reset_token');
 
             // Saat form password dikirim, masa kode asal sudah habis. Reset
             // tetap sah karena jendela 15 menit dihitung sejak verifikasi.
             Carbon::setTestNow($sentAt->copy()->addMinutes(15)->addSeconds(1));
             $this->postJson('/api/reset-password-otp', [
                 'email' => $user->email,
+                'reset_token' => $resetToken,
                 'password' => 'PasswordBaru123',
             ])->assertSuccessful();
         } finally {
@@ -120,8 +122,8 @@ class AuthApiTest extends TestCase
             'name' => 'Budi',
             'user_name' => 'budi2',
             'email' => 'budi2@example.com',
-            'password' => 'Password123',
-            'password_confirmation' => 'Password123',
+            'password' => 'Perjalanan123',
+            'password_confirmation' => 'Perjalanan123',
         ]);
 
         $response->assertStatus(201);
@@ -137,8 +139,8 @@ class AuthApiTest extends TestCase
             'name' => 'Penyusup',
             'user_name' => 'penyusup',
             'email' => 'penyusup@example.com',
-            'password' => 'Password123',
-            'password_confirmation' => 'Password123',
+            'password' => 'Perjalanan123',
+            'password_confirmation' => 'Perjalanan123',
             'role' => 'superadmin',
         ])->assertStatus(201);
 
@@ -153,8 +155,8 @@ class AuthApiTest extends TestCase
             'name' => 'Budi',
             'user_name' => 'budibaru',
             'email' => 'sudahada@example.com',
-            'password' => 'Password123',
-            'password_confirmation' => 'Password123',
+            'password' => 'Perjalanan123',
+            'password_confirmation' => 'Perjalanan123',
         ])->assertStatus(422);
     }
 
@@ -166,8 +168,8 @@ class AuthApiTest extends TestCase
             'name' => 'Budi',
             'user_name' => 'kembar',
             'email' => 'lain@example.com',
-            'password' => 'Password123',
-            'password_confirmation' => 'Password123',
+            'password' => 'Perjalanan123',
+            'password_confirmation' => 'Perjalanan123',
         ])->assertStatus(422);
     }
 
@@ -188,7 +190,7 @@ class AuthApiTest extends TestCase
             'name' => 'Budi',
             'user_name' => 'budibeda',
             'email' => 'beda@example.com',
-            'password' => 'Password123',
+            'password' => 'Perjalanan123',
             'password_confirmation' => 'Password456',
         ])->assertStatus(422);
     }
@@ -201,13 +203,13 @@ class AuthApiTest extends TestCase
     {
         User::factory()->create([
             'email' => 'aktif@example.com',
-            'password' => Hash::make('Password123'),
+            'password' => Hash::make('Perjalanan123'),
             'email_verified_at' => now(),
         ]);
 
         $response = $this->postJson('/api/login', [
             'email' => 'aktif@example.com',
-            'password' => 'Password123',
+            'password' => 'Perjalanan123',
         ]);
 
         $response->assertStatus(200)
@@ -220,8 +222,8 @@ class AuthApiTest extends TestCase
             'name' => 'Argon User',
             'user_name' => 'argonuser',
             'email' => 'argon@example.com',
-            'password' => 'Password123',
-            'password_confirmation' => 'Password123',
+            'password' => 'Perjalanan123',
+            'password_confirmation' => 'Perjalanan123',
         ])->assertStatus(201);
 
         $hash = User::where('email', 'argon@example.com')->first()->password;
@@ -232,7 +234,7 @@ class AuthApiTest extends TestCase
     {
         // Mensimulasikan pengguna yang akunnya dibuat SEBELUM HASH_DRIVER
         // diganti ke argon2id - hash tersimpannya masih bcrypt.
-        $bcryptHash = password_hash('Password123', PASSWORD_BCRYPT);
+        $bcryptHash = password_hash('Perjalanan123', PASSWORD_BCRYPT);
         $this->assertSame('bcrypt', password_get_info($bcryptHash)['algoName']);
 
         $user = User::factory()->create([
@@ -249,7 +251,7 @@ class AuthApiTest extends TestCase
 
         $response = $this->postJson('/api/login', [
             'email' => 'lama@example.com',
-            'password' => 'Password123',
+            'password' => 'Perjalanan123',
         ]);
         $response->assertStatus(200);
 
@@ -258,7 +260,7 @@ class AuthApiTest extends TestCase
         // Hash baru itu harus tetap valid untuk password yang sama di login berikutnya.
         $this->postJson('/api/login', [
             'email' => 'lama@example.com',
-            'password' => 'Password123',
+            'password' => 'Perjalanan123',
         ])->assertStatus(200);
     }
 
@@ -266,7 +268,7 @@ class AuthApiTest extends TestCase
     {
         User::factory()->create([
             'email' => 'aktif2@example.com',
-            'password' => Hash::make('Password123'),
+            'password' => Hash::make('Perjalanan123'),
         ]);
 
         $this->postJson('/api/login', [
@@ -279,12 +281,12 @@ class AuthApiTest extends TestCase
     {
         User::factory()->unverified()->create([
             'email' => 'belumverif@example.com',
-            'password' => Hash::make('Password123'),
+            'password' => Hash::make('Perjalanan123'),
         ]);
 
         $this->postJson('/api/login', [
             'email' => 'belumverif@example.com',
-            'password' => 'Password123',
+            'password' => 'Perjalanan123',
         ])->assertStatus(403)
           ->assertJson(['email_verified' => false]);
     }
@@ -295,12 +297,12 @@ class AuthApiTest extends TestCase
         // walau password-nya benar.
         User::factory()->inactive()->create([
             'email' => 'nonaktif@example.com',
-            'password' => Hash::make('Password123'),
+            'password' => Hash::make('Perjalanan123'),
         ]);
 
         $this->postJson('/api/login', [
             'email' => 'nonaktif@example.com',
-            'password' => 'Password123',
+            'password' => 'Perjalanan123',
         ])->assertStatus(401);
     }
 
@@ -308,12 +310,12 @@ class AuthApiTest extends TestCase
     {
         $user = User::factory()->create([
             'email' => 'tercatat@example.com',
-            'password' => Hash::make('Password123'),
+            'password' => Hash::make('Perjalanan123'),
         ]);
 
         $this->postJson('/api/login', [
             'email' => 'tercatat@example.com',
-            'password' => 'Password123',
+            'password' => 'Perjalanan123',
         ])->assertStatus(200);
 
         $this->assertDatabaseHas('login_logs', [
@@ -335,12 +337,12 @@ class AuthApiTest extends TestCase
     {
         $user = User::factory()->create([
             'email' => 'riwayat@example.com',
-            'password' => Hash::make('Password123'),
+            'password' => Hash::make('Perjalanan123'),
         ]);
 
         $this->postJson('/api/login', [
             'email' => 'riwayat@example.com',
-            'password' => 'Password123',
+            'password' => 'Perjalanan123',
         ])->assertStatus(200);
 
         $response = $this->actingAs($user, 'sanctum')

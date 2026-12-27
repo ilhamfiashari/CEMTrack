@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\SecurityPolicy;
+use App\Models\User;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
@@ -57,6 +58,15 @@ class AppServiceProvider extends ServiceProvider
     {
         Sanctum::authenticateAccessTokensUsing(function ($accessToken, bool $isValid) {
             if (! $isValid) {
+                return false;
+            }
+
+            // Akun yang dinonaktifkan admin kehilangan aksesnya saat itu juga,
+            // bukan baru ketika tokennya kedaluwarsa (CWE-613/CWE-863).
+            $owner = $accessToken->tokenable;
+            if ($owner instanceof User && ! $owner->is_active) {
+                $accessToken->delete();
+
                 return false;
             }
 

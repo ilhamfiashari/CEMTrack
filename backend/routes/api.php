@@ -225,9 +225,9 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
     // route ini TIDAK dijaga middleware admin sama sekali, jadi user biasa
     // (bukan admin) bisa edit/hapus konten FAQ siapa saja.
     Route::post('/question', [QuestionController::class, 'editQuestion'])
-        ->middleware('admin');
+        ->middleware(['admin', 'audit:Mengubah FAQ']);
     Route::delete('/question', [QuestionController::class, 'deleteQuestion'])
-        ->middleware('admin');
+        ->middleware(['admin', 'audit:Menghapus FAQ']);
     
     // Admin routes
     Route::middleware('admin')->prefix('admin')->group(function () {
@@ -271,21 +271,21 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
         Route::get('/ai-report', [PredictionController::class, 'getPredictionData'])
             ->middleware('throttle:10,1,ai-report');
 
-        Route::post('/about', [AboutController::class, 'store']);
-        Route::post('/privacy-policy', [PrivacyPolicyController::class, 'store']);
+        Route::post('/about', [AboutController::class, 'store'])->middleware('audit:Memperbarui info aplikasi');
+        Route::post('/privacy-policy', [PrivacyPolicyController::class, 'store'])->middleware('audit:Memperbarui kebijakan privasi');
 
         Route::get('/emission-insight', [EmissionInsightController::class, 'adminIndex']);
-        Route::post('/emission-insight', [EmissionInsightController::class, 'store']);
-        Route::put('/emission-insight/{id}', [EmissionInsightController::class, 'update']);
-        Route::delete('/emission-insight/{id}', [EmissionInsightController::class, 'destroy']);
+        Route::post('/emission-insight', [EmissionInsightController::class, 'store'])->middleware('audit:Menambahkan insight emisi');
+        Route::put('/emission-insight/{id}', [EmissionInsightController::class, 'update'])->middleware('audit:Mengubah insight emisi');
+        Route::delete('/emission-insight/{id}', [EmissionInsightController::class, 'destroy'])->middleware('audit:Menghapus insight emisi');
 
         Route::get('/eco-tips', [EcoTipController::class, 'adminIndex']);
-        Route::post('/eco-tips', [EcoTipController::class, 'store']);
-        Route::put('/eco-tips/{id}', [EcoTipController::class, 'update']);
-        Route::delete('/eco-tips/{id}', [EcoTipController::class, 'destroy']);
+        Route::post('/eco-tips', [EcoTipController::class, 'store'])->middleware('audit:Menambahkan tips ramah lingkungan');
+        Route::put('/eco-tips/{id}', [EcoTipController::class, 'update'])->middleware('audit:Mengubah tips ramah lingkungan');
+        Route::delete('/eco-tips/{id}', [EcoTipController::class, 'destroy'])->middleware('audit:Menghapus tips ramah lingkungan');
 
-        Route::post('/question', [QuestionController::class, 'store']);
-        Route::post('/question/edit-position', [QuestionController::class, 'editPosition']);
+        Route::post('/question', [QuestionController::class, 'store'])->middleware('audit:Menambahkan FAQ');
+        Route::post('/question/edit-position', [QuestionController::class, 'editPosition'])->middleware('audit:Mengubah urutan FAQ');
 
         // Halaman "Keamanan & Akses". Tab "Pengguna Sistem" sengaja TIDAK
         // punya endpoint sendiri di sini - memakai ulang /admin/users &
@@ -301,7 +301,7 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
             // percobaan login, dst) berdampak ke SELURUH akun - dibatasi
             // superadmin saja, sama seperti promosi/demosi role di atas.
             Route::post('/policy', [AdminSecurityController::class, 'updatePolicy'])
-                ->middleware(['superadmin', 'throttle:10,1,security-policy-write']);
+                ->middleware(['superadmin', 'throttle:10,1,security-policy-write', 'audit:Mengubah kebijakan keamanan']);
             Route::get('/activity', [AdminSecurityController::class, 'activity']);
         });
 
@@ -312,7 +312,7 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->group(function () {
             Route::get('/', [AdminBugReportController::class, 'index']);
             Route::get('/stats', [AdminBugReportController::class, 'stats']);
             Route::get('/export', [AdminBugReportController::class, 'export']);
-            Route::patch('/{id}', [AdminBugReportController::class, 'update']);
+            Route::patch('/{id}', [AdminBugReportController::class, 'update'])->middleware('audit:Memperbarui laporan pengguna');
         });
 
         // "Pengaturan Upload File" (Pengaturan > Data Aplikasi) - lihat

@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verifikasi Email - CEMTrack</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #0A369D;
+            --primary: #148a2e;
             --success: #15803d;
             --danger: #b91c1c;
             --bg: #f9fafb;
@@ -73,6 +73,7 @@
 </head>
 <body>
     <div class="card">
+        @include('partials.brand')
         @if ($success)
             <div class="icon icon-success">&#10003;</div>
             <h1>Email Berhasil Diverifikasi!</h1>

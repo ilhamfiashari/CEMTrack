@@ -41,15 +41,18 @@ class CopyrightOverlay extends StatelessWidget {
           bottom: bottomInset + 4,
           child: IgnorePointer(
             child: ExcludeSemantics(
-              child: Text(
-                label(),
-                textDirection: TextDirection.ltr,
-                style:
-                    (theme.textTheme.bodySmall ?? const TextStyle()).copyWith(
-                  fontSize: 11,
-                  decoration: TextDecoration.none,
-                  fontWeight: FontWeight.w500,
-                  color: isDark ? Colors.white54 : Colors.black45,
+              child: ValueListenableBuilder<int>(
+                valueListenable: _narrowMenus,
+                builder: (context, narrow, _) => Text(
+                  narrow > 0 ? label().split(' CEMTrack').first : label(),
+                  textDirection: TextDirection.ltr,
+                  style: (theme.textTheme.bodySmall ?? const TextStyle())
+                      .copyWith(
+                    fontSize: 11,
+                    decoration: TextDecoration.none,
+                    fontWeight: FontWeight.w500,
+                    color: isDark ? Colors.white54 : Colors.black45,
+                  ),
                 ),
               ),
             ),
@@ -58,4 +61,40 @@ class CopyrightOverlay extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Jumlah menu samping yang sedang diciutkan di layar.
+final _narrowMenus = ValueNotifier<int>(0);
+
+/// Selama widget ini terpasang, label hak cipta tampil pendek ("© 2026")
+/// supaya tidak keluar dari menu samping yang diciutkan.
+class ShortCopyright extends StatefulWidget {
+  final Widget child;
+
+  const ShortCopyright({super.key, required this.child});
+
+  @override
+  State<ShortCopyright> createState() => _ShortCopyrightState();
+}
+
+class _ShortCopyrightState extends State<ShortCopyright> {
+  @override
+  void initState() {
+    super.initState();
+    _change(1);
+  }
+
+  @override
+  void dispose() {
+    _change(-1);
+    super.dispose();
+  }
+
+  // Setelah frame: label berada di atas pohon yang sedang dibangun.
+  void _change(int by) => WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _narrowMenus.value += by,
+      );
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

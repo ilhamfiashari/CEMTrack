@@ -1,10 +1,11 @@
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:smart_emission_tracker/core/utils/pdf_brand.dart';
 import 'package:printing/printing.dart';
 
 import '../../../../imports.dart';
 import '../data/models/admin_bug_report_models.dart';
-import 'admin_bug_reports_screen.dart' show statusLabel, priorityLabel;
+import 'package:smart_emission_tracker/features/bug_report/presentation/bug_report_labels.dart';
 
 /// Tombol "Ekspor Rekap" di halaman admin Rekap Laporan Bug & Fitur - sama
 /// polanya dengan TripPdfExporter (tarik semua halaman yang cocok dengan
@@ -63,7 +64,8 @@ class AdminBugReportPdfExporter {
           },
         );
         final parsed = AdminBugReportPageEntity.fromJson(
-            Map<String, dynamic>.from(response as Map));
+          Map<String, dynamic>.from(response as Map),
+        );
         items.addAll(parsed.items);
         lastPage = parsed.lastPage;
         page++;
@@ -76,7 +78,9 @@ class AdminBugReportPdfExporter {
   }
 
   static pw.Document _buildDocument(
-      AppLocalizations l10n, List<AdminBugReportEntity> items) {
+    AppLocalizations l10n,
+    List<AdminBugReportEntity> items,
+  ) {
     final document = pw.Document();
     final generatedAt = DateFormat('d MMMM yyyy, HH:mm').format(DateTime.now());
     final dateFormat = DateFormat('d MMM yyyy HH:mm');
@@ -87,18 +91,21 @@ class AdminBugReportPdfExporter {
         header: (context) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            pw.Text('CEMTrack - Rekap Laporan Bug & Fitur',
-                style: const pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
+            pdfBrandTitle('Rekap Laporan Bug & Fitur'),
             pw.SizedBox(height: 2),
-            pw.Text('Dibuat pada $generatedAt',
-                style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
+            pw.Text(
+              'Dibuat pada $generatedAt',
+              style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+            ),
             pw.SizedBox(height: 12),
           ],
         ),
         footer: (context) => pw.Align(
           alignment: pw.Alignment.centerRight,
-          child: pw.Text('Halaman ${context.pageNumber} / ${context.pagesCount}',
-              style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600)),
+          child: pw.Text(
+            'Halaman ${context.pageNumber} / ${context.pagesCount}',
+            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
+          ),
         ),
         build: (context) => [
           if (items.isEmpty)
@@ -106,8 +113,13 @@ class AdminBugReportPdfExporter {
           else
             pw.TableHelper.fromTextArray(
               headerStyle: const pw.TextStyle(
-                  fontWeight: pw.FontWeight.bold, fontSize: 9, color: PdfColors.white),
-              headerDecoration: const pw.BoxDecoration(color: PdfColors.blue800),
+                fontWeight: pw.FontWeight.bold,
+                fontSize: 9,
+                color: PdfColors.white,
+              ),
+              headerDecoration: const pw.BoxDecoration(
+                color: PdfColors.blue800,
+              ),
               cellStyle: const pw.TextStyle(fontSize: 8),
               cellAlignment: pw.Alignment.centerLeft,
               headers: const [
@@ -120,17 +132,19 @@ class AdminBugReportPdfExporter {
                 'Tanggal',
               ],
               data: items
-                  .map((r) => [
-                        r.title,
-                        r.type == 'bug' ? 'Bug' : 'Saran Fitur',
-                        r.category,
-                        statusLabel(l10n, r.status),
-                        priorityLabel(l10n, r.priority),
-                        r.reporter?.name ?? '-',
-                        r.createdAt != null
-                            ? dateFormat.format(r.createdAt!.toLocal())
-                            : '-',
-                      ])
+                  .map(
+                    (r) => [
+                      r.title,
+                      r.type == 'bug' ? 'Bug' : 'Saran Fitur',
+                      r.category,
+                      statusLabel(l10n, r.status),
+                      priorityLabel(l10n, r.priority),
+                      r.reporter?.name ?? '-',
+                      r.createdAt != null
+                          ? dateFormat.format(r.createdAt!.toLocal())
+                          : '-',
+                    ],
+                  )
                   .toList(),
             ),
         ],

@@ -7,8 +7,8 @@ import '../../domain/models/admin_user_response_model.dart';
 import '../bloc/home_admin_bloc.dart';
 import '../bloc/home_admin_state.dart';
 import 'header/admin_page_header.dart';
+import 'users/admin_list_panel.dart';
 import 'users/recent_user_activity_panel.dart';
-import 'users/user_colors.dart';
 import 'users/user_list_item_widget.dart';
 
 class UsersWidget extends StatefulWidget {
@@ -19,11 +19,6 @@ class UsersWidget extends StatefulWidget {
 }
 
 class _UsersWidgetState extends State<UsersWidget> {
-  /// Di bawah lebar ini, panel "Aktivitas User Terbaru" pindah ke bawah
-  /// tabel (bukan di sampingnya) - sama dengan breakpoint yang dipakai
-  /// sidebar di halaman Keamanan & Akses.
-  static const double _wideBreakpoint = 1000;
-
   final _searchQuery = TextEditingController();
 
   String selectedFilter = 'Semua Status';
@@ -60,36 +55,34 @@ class _UsersWidgetState extends State<UsersWidget> {
   /// dipakai sebagai state internal & dibandingkan langsung di _applySort -
   /// hanya LABEL yang ditampilkan yang diterjemahkan lewat fungsi ini.
   String _statusLabel(AppLocalizations l10n, String value) => switch (value) {
-        'Semua Status' => l10n.adminStatusAll,
-        'Aktif' => l10n.adminStatusActive,
-        'Nonaktif' => l10n.adminStatusInactive,
-        _ => value,
-      };
+    'Semua Status' => l10n.adminStatusAll,
+    'Aktif' => l10n.adminStatusActive,
+    'Nonaktif' => l10n.adminStatusInactive,
+    _ => value,
+  };
 
   String _roleLabel(AppLocalizations l10n, String value) => switch (value) {
-        'Semua Role' => l10n.adminRoleAll,
-        'Admin' => l10n.adminRoleAdmin,
-        'User' => l10n.adminRoleUser,
-        _ => value,
-      };
+    'Semua Role' => l10n.adminRoleAll,
+    'Admin' => l10n.adminRoleAdmin,
+    'User' => l10n.adminRoleUser,
+    _ => value,
+  };
 
   String _sortLabel(AppLocalizations l10n, String value) => switch (value) {
-        'Tidak Diurutkan' => l10n.adminSortNone,
-        'Pengguna Terbaru' => l10n.adminSortNewestUser,
-        'Login Terbaru' => l10n.adminSortLatestLogin,
-        'Login Terlama' => l10n.adminSortOldestLogin,
-        'Jumlah Kendaraan' => l10n.adminSortVehicleCount,
-        'Eco Score' => l10n.adminSortEcoScore,
-        'Jarak Tempuh' => l10n.adminSortDistance,
-        'Jumlah Perjalanan' => l10n.adminSortTripCount,
-        _ => value,
-      };
+    'Tidak Diurutkan' => l10n.adminSortNone,
+    'Pengguna Terbaru' => l10n.adminSortNewestUser,
+    'Login Terbaru' => l10n.adminSortLatestLogin,
+    'Login Terlama' => l10n.adminSortOldestLogin,
+    'Jumlah Kendaraan' => l10n.adminSortVehicleCount,
+    'Eco Score' => l10n.adminSortEcoScore,
+    'Jarak Tempuh' => l10n.adminSortDistance,
+    'Jumlah Perjalanan' => l10n.adminSortTripCount,
+    _ => value,
+  };
 
   @override
   void initState() {
-    context.read<HomeAdminBloc>().add(
-          const HomeAdminEvent.getUsers(),
-        );
+    context.read<HomeAdminBloc>().add(const HomeAdminEvent.getUsers());
     _loadViewerRole();
     super.initState();
   }
@@ -125,8 +118,8 @@ class _UsersWidgetState extends State<UsersWidget> {
     _searchDebounce?.cancel();
     setState(() => _currentPage = 0);
     context.read<HomeAdminBloc>().add(
-          HomeAdminEvent.searchUsers(query: _searchQuery.text),
-        );
+      HomeAdminEvent.searchUsers(query: _searchQuery.text),
+    );
   }
 
   /// Mengurutkan daftar user di sisi klien berdasarkan metrik yang sudah
@@ -143,21 +136,21 @@ class _UsersWidgetState extends State<UsersWidget> {
         // ditaruh paling belakang, bukan ikut disamakan sebagai "0" yang
         // salah kaprah dianggap paling baru.
         return [...users]..sort((a, b) {
-            if (a.createdAt == null && b.createdAt == null) return 0;
-            if (a.createdAt == null) return 1;
-            if (b.createdAt == null) return -1;
-            return b.createdAt!.compareTo(a.createdAt!);
-          });
+          if (a.createdAt == null && b.createdAt == null) return 0;
+          if (a.createdAt == null) return 1;
+          if (b.createdAt == null) return -1;
+          return b.createdAt!.compareTo(a.createdAt!);
+        });
 
       case 'Login Terbaru':
         // Belum pernah login (last_login_at null) ditaruh PALING BELAKANG -
         // tidak relevan ditampilkan sebagai "baru login".
         return [...users]..sort((a, b) {
-            if (a.lastLoginAt == null && b.lastLoginAt == null) return 0;
-            if (a.lastLoginAt == null) return 1;
-            if (b.lastLoginAt == null) return -1;
-            return b.lastLoginAt!.compareTo(a.lastLoginAt!);
-          });
+          if (a.lastLoginAt == null && b.lastLoginAt == null) return 0;
+          if (a.lastLoginAt == null) return 1;
+          if (b.lastLoginAt == null) return -1;
+          return b.lastLoginAt!.compareTo(a.lastLoginAt!);
+        });
 
       case 'Login Terlama':
         // Kebalikan dari "Login Terbaru": yang PALING LAMA tidak aktif
@@ -165,11 +158,11 @@ class _UsersWidgetState extends State<UsersWidget> {
         // itu kasus paling "basi" dari semuanya, lebih layak diperhatikan
         // admin dibanding user yang masih login kemarin.
         return [...users]..sort((a, b) {
-            if (a.lastLoginAt == null && b.lastLoginAt == null) return 0;
-            if (a.lastLoginAt == null) return -1;
-            if (b.lastLoginAt == null) return 1;
-            return a.lastLoginAt!.compareTo(b.lastLoginAt!);
-          });
+          if (a.lastLoginAt == null && b.lastLoginAt == null) return 0;
+          if (a.lastLoginAt == null) return -1;
+          if (b.lastLoginAt == null) return 1;
+          return a.lastLoginAt!.compareTo(b.lastLoginAt!);
+        });
 
       default:
         double sortKey(UserData u) {
@@ -201,34 +194,40 @@ class _UsersWidgetState extends State<UsersWidget> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: UserColors.background,
+      backgroundColor: AppPalette.of(context).ground,
       body: SafeArea(
         child: Padding(
           // Sama persis dengan padding luar Dashboard/Kendaraan/Laporan AI
           // dan sisi User - sebelumnya cuma horizontal 20, beda sendiri.
-          padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
+          padding: EdgeInsets.zero,
           child: BlocConsumer<HomeAdminBloc, HomeAdminState>(
             listener: (context, state) {},
             builder: (context, state) {
               final filteredUsers = _applySort(
                 (state.usersData?.data ?? [])
-                    .where((user) => switch (selectedFilter) {
-                          'Aktif' => user.isActive,
-                          'Nonaktif' => !user.isActive,
-                          _ => true,
-                        })
-                    .where((user) => switch (selectedRoleFilter) {
-                          'Admin' => user.role == 'admin',
-                          'User' => user.role == 'user',
-                          _ => true,
-                        })
+                    .where(
+                      (user) => switch (selectedFilter) {
+                        'Aktif' => user.isActive,
+                        'Nonaktif' => !user.isActive,
+                        _ => true,
+                      },
+                    )
+                    .where(
+                      (user) => switch (selectedRoleFilter) {
+                        'Admin' => user.role == 'admin',
+                        'User' => user.role == 'user',
+                        _ => true,
+                      },
+                    )
                     .toList(),
               );
 
               return ListView(
+                padding: AppPanel.pagePadding(context),
                 children: [
                   // --- Header Section ---
                   AdminPageHeader(
+                    showPeriod: true,
                     title: l10n.adminUsersTitle,
                     subtitle: _isSuperAdminViewer
                         ? l10n.adminUsersSubtitleSuperadmin
@@ -245,103 +244,75 @@ class _UsersWidgetState extends State<UsersWidget> {
                   // tidak ada angka pembanding periode sebelumnya yang
                   // benar-benar ada untuk keduanya, supaya tidak
                   // mengarang.
-                  Builder(builder: (context) {
-                    final trends = state.dashboardData?.summaryTrends;
-                    final totalUsers = state.usersData?.data.length ?? 0;
-                    final activeCount =
-                        state.usersData?.data.where((u) => u.isActive).length ??
-                            0;
-                    final inactiveCount = totalUsers - activeCount;
-                    // "User Aktif"/"User Nonaktif" tidak punya tren
-                    // periode sebelumnya yang benar-benar dihitung, jadi
-                    // baris di bawah nilainya diisi persentase dari total
-                    // (data asli, bukan karangan) supaya kartunya tetap
-                    // setinggi kartu lain di baris yang sama.
-                    final activePct =
-                        totalUsers > 0 ? activeCount / totalUsers * 100 : 0.0;
-                    final inactivePct =
-                        totalUsers > 0 ? inactiveCount / totalUsers * 100 : 0.0;
-                    return MiniStatCardGrid(cards: [
-                      MiniStatCard(
-                        icon: Icons.person,
-                        iconColor: UserColors.bluePrimary,
-                        label: l10n.adminTotalUsers,
-                        value: '$totalUsers',
-                        trendChangeValue: trends?['total_user']?.change,
-                        trendFormatChange: (c) =>
-                            '${c > 0 ? '+' : ''}${c.toInt()}',
-                        // trend.label mentah dari API Bahasa Indonesia
-                        // tetap, tidak ikut locale - pakai terjemahan
-                        // lokal langsung (lihat summary_widget.dart).
-                        trendLabel: l10n.adminTrendThisWeek,
-                      ),
-                      MiniStatCard(
-                        icon: Icons.check_circle_outline,
-                        iconColor: UserColors.activeGreen,
-                        label: l10n.adminActiveUsers,
-                        value: '$activeCount',
-                        trendChangeValue: activePct,
-                        trendFormatChange: (c) => '${c.toStringAsFixed(0)}%',
-                        trendLabel: l10n.adminPctOfTotalUsers,
-                      ),
-                      MiniStatCard(
-                        icon: Icons.do_not_disturb_alt,
-                        iconColor: UserColors.inactiveRed,
-                        label: l10n.adminInactiveUsers,
-                        value: '$inactiveCount',
-                        trendChangeValue: inactivePct,
-                        trendFormatChange: (c) => '${c.toStringAsFixed(0)}%',
-                        trendLabel: l10n.adminPctOfTotalUsers,
-                      ),
-                      MiniStatCard(
-                        icon: Icons.alt_route_rounded,
-                        iconColor: UserColors.n2oPurple,
-                        label: l10n.overviewTripsLabel,
-                        value:
-                            '${(state.usersData?.data ?? []).fold<int>(0, (sum, u) => sum + u.stats.tripCount)}',
-                        unit: l10n.overviewTripsUnit,
-                        trendChangeValue: trends?['total_trips']?.change,
-                        trendFormatChange: (c) =>
-                            '${c > 0 ? '+' : c < 0 ? '-' : ''}${c.abs().toInt()}',
-                        trendLabel: l10n.adminTrendThisWeek,
-                      ),
-                    ]);
-                  }),
-                  const SizedBox(height: 24),
-
-                  // --- Search & Filter + daftar user (kiri) berdampingan
-                  // dengan panel "Aktivitas User Terbaru" (kanan) di layar
-                  // lebar; di layar sempit panel itu turun ke bawah,
-                  // persis pola sidebar di halaman Keamanan & Akses.
-                  LayoutBuilder(builder: (context, constraints) {
-                    final mainColumn = Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildSearchAndTable(l10n, filteredUsers, state),
-                      ],
-                    );
-
-                    const sidebar = RecentUserActivityPanel();
-
-                    if (constraints.maxWidth < _wideBreakpoint) {
-                      return Column(
-                        children: [
-                          mainColumn,
-                          const SizedBox(height: 18),
-                          sidebar,
+                  Builder(
+                    builder: (context) {
+                      final trends = state.dashboardData?.summaryTrends;
+                      final totalUsers = state.usersData?.data.length ?? 0;
+                      final activeCount =
+                          state.usersData?.data
+                              .where((u) => u.isActive)
+                              .length ??
+                          0;
+                      final inactiveCount = totalUsers - activeCount;
+                      // "User Aktif"/"User Nonaktif" tidak punya tren
+                      // periode sebelumnya yang benar-benar dihitung, jadi
+                      // baris di bawah nilainya diisi persentase dari total
+                      // (data asli, bukan karangan) supaya kartunya tetap
+                      // setinggi kartu lain di baris yang sama.
+                      final activePct = totalUsers > 0
+                          ? activeCount / totalUsers * 100
+                          : 0.0;
+                      final inactivePct = totalUsers > 0
+                          ? inactiveCount / totalUsers * 100
+                          : 0.0;
+                      return MiniStatCardGrid(
+                        cards: [
+                          MiniStatCard(
+                            label: l10n.adminTotalUsers,
+                            value: '$totalUsers',
+                            trendChangeValue: trends?['total_user']?.change,
+                            trendFormatChange: (c) =>
+                                '${c > 0 ? '+' : ''}${c.toInt()}',
+                            // trend.label mentah dari API Bahasa Indonesia
+                            // tetap, tidak ikut locale - pakai terjemahan
+                            // lokal langsung (lihat summary_widget.dart).
+                            trendLabel: l10n.adminTrendThisWeek,
+                          ),
+                          MiniStatCard(
+                            label: l10n.adminActiveUsers,
+                            value: '$activeCount',
+                            subtitle:
+                                '${activePct.toStringAsFixed(0)}% ${l10n.adminPctOfTotalUsers}',
+                          ),
+                          MiniStatCard(
+                            label: l10n.adminInactiveUsers,
+                            value: '$inactiveCount',
+                            subtitle:
+                                '${inactivePct.toStringAsFixed(0)}% ${l10n.adminPctOfTotalUsers}',
+                          ),
+                          MiniStatCard(
+                            label: l10n.overviewTripsLabel,
+                            value:
+                                '${(state.usersData?.data ?? []).fold<int>(0, (sum, u) => sum + u.stats.tripCount)}',
+                            unit: l10n.overviewTripsUnit,
+                            trendChangeValue: trends?['total_trips']?.change,
+                            trendFormatChange: (c) =>
+                                '${c > 0
+                                    ? '+'
+                                    : c < 0
+                                    ? '-'
+                                    : ''}${c.abs().toInt()}',
+                            trendLabel: l10n.adminTrendThisWeek,
+                          ),
                         ],
                       );
-                    }
+                    },
+                  ),
+                  const SizedBox(height: 24),
 
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: mainColumn),
-                        const SizedBox(width: 16),
-                        const SizedBox(width: 320, child: sidebar),
-                      ],
-                    );
-                  }),
+                  _buildSearchAndTable(l10n, filteredUsers, state),
+                  const SizedBox(height: 16),
+                  const RecentUserActivityPanel(),
                 ],
               );
             },
@@ -351,287 +322,86 @@ class _UsersWidgetState extends State<UsersWidget> {
     );
   }
 
-  /// Blok pencarian, filter/urutan, dan tabel user - dipindahkan ke method
-  /// terpisah supaya LayoutBuilder di atas tetap ringkas (ia hanya mengatur
-  /// Row/Column dengan panel aktivitas, bukan ikut membangun seluruh isi
-  /// blok ini).
   Widget _buildSearchAndTable(
     AppLocalizations l10n,
     List<UserData> filteredUsers,
     HomeAdminState state,
   ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // --- Search & Filter Section ---
-        // Satu ikon kaca pembesar saja (sebelumnya dobel: satu
-        // dekoratif di dalam field, satu lagi tombol persegi
-        // terpisah di sampingnya) - sekarang ikonnya SEKALIGUS
-        // jadi tombolnya sendiri (bisa ditekan), field juga bisa
-        // langsung dicari dengan Enter.
-        Container(
-          height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: UserColors.cardBg,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.grey.shade300),
-          ),
-          child: Row(
-            children: [
-              InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: _submitSearch,
-                child: const Icon(Icons.search, color: UserColors.bluePrimary),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  controller: _searchQuery,
-                  onChanged: _onSearchChanged,
-                  onSubmitted: (_) => _submitSearch(),
-                  decoration: InputDecoration(
-                    hintText: l10n.adminUsersSearchHint,
-                    hintStyle: TextStyle(
-                        color: UserColors.textSecondary, fontSize: 14),
-                    border: InputBorder.none,
-                    isDense: true,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              Text(
-                l10n.adminFilterStatusLabel,
-                style: TextStyle(
-                    fontWeight: FontWeight.bold, color: UserColors.textPrimary),
-              ),
-              Container(
-                height: 48,
-                margin: const EdgeInsets.only(left: 16),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(
-                  color: UserColors.cardBg,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade300),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: selectedFilter,
-                    isExpanded: false,
-                    icon: Icon(Icons.keyboard_arrow_down,
-                        color: UserColors.textSecondary),
-                    items: ['Semua Status', 'Aktif', 'Nonaktif']
-                        .map((String value) {
-                      return DropdownMenuItem<String>(
-                        value: value,
-                        child: Text(_statusLabel(l10n, value),
-                            style: TextStyle(
-                                fontSize: 13, color: UserColors.textPrimary)),
-                      );
-                    }).toList(),
-                    onChanged: (newValue) {
-                      if (newValue != null) {
-                        setState(() {
-                          selectedFilter = newValue;
-                          _currentPage = 0;
-                        });
-                      }
-                    },
-                  ),
-                ),
-              ),
-              if (_isSuperAdminViewer) ...[
-                const SizedBox(width: 16),
-                Text(
-                  l10n.adminFilterRoleLabel,
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: UserColors.textPrimary),
-                ),
-                Container(
-                  height: 48,
-                  margin: const EdgeInsets.only(left: 16),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: UserColors.cardBg,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: selectedRoleFilter,
-                      isExpanded: false,
-                      icon: Icon(Icons.keyboard_arrow_down,
-                          color: UserColors.textSecondary),
-                      items:
-                          ['Semua Role', 'Admin', 'User'].map((String value) {
-                        return DropdownMenuItem<String>(
-                          value: value,
-                          child: Text(_roleLabel(l10n, value),
-                              style: TextStyle(
-                                  fontSize: 13, color: UserColors.textPrimary)),
-                        );
-                      }).toList(),
-                      onChanged: (newValue) {
-                        if (newValue != null) {
-                          setState(() {
-                            selectedRoleFilter = newValue;
-                            _currentPage = 0;
-                          });
-                        }
-                      },
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(width: 16),
-              Text(
-                l10n.adminFilterSortLabel,
-                style: TextStyle(
-                    fontWeight: FontWeight.bold, color: UserColors.textPrimary),
-              ),
-              Container(
-                height: 48,
-                margin: const EdgeInsets.only(left: 16),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(
-                  color: UserColors.cardBg,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade300),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: selectedSort,
-                    isExpanded: false,
-                    icon: Icon(Icons.keyboard_arrow_down,
-                        color: UserColors.textSecondary),
-                    items: _sortOptions.map((String value) {
-                      return DropdownMenuItem<String>(
-                        value: value,
-                        child: Text(_sortLabel(l10n, value),
-                            style: TextStyle(
-                                fontSize: 13, color: UserColors.textPrimary)),
-                      );
-                    }).toList(),
-                    onChanged: (newValue) {
-                      if (newValue != null) {
-                        setState(() {
-                          selectedSort = newValue;
-                          _currentPage = 0;
-                        });
-                      }
-                    },
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 24),
-        // Skeleton loading DIBATASI ke daftar hasil saja (bukan
-        // seluruh halaman seperti sebelumnya) - kartu ringkasan,
-        // kolom pencarian, dan filter di atas sengaja TIDAK ikut
-        // ke-skeleton supaya tidak "berkedip"/berhenti merespons
-        // tap setiap kali pencarian jalan (Skeletonizer
-        // mengabaikan sentuhan pada subtree yang di-skeleton -
-        // kalau kolom pencarian ikut dibungkus, ia jadi terasa
-        // macet setiap kali hasil sedang dimuat).
-        Skeletonizer(
-          enabled: state.isLoadingUser,
-          child: Builder(builder: (context) {
-            // totalPages minimal 1 supaya "Halaman 1 dari 1"
-            // tetap masuk akal saat filteredUsers kosong,
-            // alih-alih "Halaman 1 dari 0".
-            final totalPages = filteredUsers.isEmpty
-                ? 1
-                : (filteredUsers.length / _pageSize).ceil();
-            // Filter/pencarian baru bisa mengecilkan totalPages
-            // di bawah _currentPage yang sudah kepencet
-            // sebelumnya (mis. dari halaman 3 lalu difilter jadi
-            // cuma 1 halaman) - clamp SETIAP build, bukan cuma
-            // di titik-titik perubahan filter yang sudah
-            // ditangani, supaya tidak pernah nampilkan halaman
-            // kosong.
-            final page = _currentPage.clamp(0, totalPages - 1);
-            final pagedUsers =
-                filteredUsers.skip(page * _pageSize).take(_pageSize).toList();
+    // Filter baru bisa mengecilkan jumlah halaman di bawah halaman yang
+    // sedang dibuka, jadi dibatasi di setiap build.
+    final totalPages = (filteredUsers.length / _pageSize).ceil().clamp(
+      1,
+      1 << 30,
+    );
+    final page = _currentPage.clamp(0, totalPages - 1);
+    final users = filteredUsers.skip(page * _pageSize).take(_pageSize).toList();
 
-            return Column(
-              children: [
-                ListView.builder(
-                  physics: const NeverScrollableScrollPhysics(),
-                  shrinkWrap: true,
-                  itemCount: pagedUsers.length,
-                  itemBuilder: (context, index) {
-                    return UserListItemWidget(
-                      user: pagedUsers[index],
-                      isSuperAdminViewer: _isSuperAdminViewer,
-                      onStatusChanged: () {
-                        _searchQuery.clear();
-                      },
-                    );
-                  },
-                ),
-                if (filteredUsers.length > _pageSize) ...[
-                  const SizedBox(height: 16),
-                  _buildPager(
-                      context: context,
-                      currentPage: page,
-                      totalPages: totalPages),
-                ],
-              ],
-            );
-          }),
+    void refilter(VoidCallback change) => setState(() {
+      change();
+      _currentPage = 0;
+    });
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AdminListToolbar(
+          controller: _searchQuery,
+          hint: l10n.adminUsersSearchHint,
+          onChanged: _onSearchChanged,
+          onSubmit: _submitSearch,
+          filters: [
+            AppSelect<String>(
+              options: {
+                for (final v in const ['Semua Status', 'Aktif', 'Nonaktif'])
+                  v: _statusLabel(l10n, v),
+              },
+              selected: selectedFilter,
+              onChanged: (v) => refilter(() => selectedFilter = v),
+            ),
+            if (_isSuperAdminViewer)
+              AppSelect<String>(
+                options: {
+                  for (final v in const ['Semua Role', 'Admin', 'User'])
+                    v: _roleLabel(l10n, v),
+                },
+                selected: selectedRoleFilter,
+                onChanged: (v) => refilter(() => selectedRoleFilter = v),
+              ),
+            AppSelect<String>(
+              options: {for (final v in _sortOptions) v: _sortLabel(l10n, v)},
+              selected: selectedSort,
+              onChanged: (v) => refilter(() => selectedSort = v),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        AdminListPanel(
+          nameHeader: l10n.securityAccessColumnName,
+          metricHeaders: [
+            l10n.adminMetricCo2,
+            l10n.adminMetricCh4,
+            l10n.adminMetricN2o,
+            l10n.adminMetricDistanceKm,
+            l10n.adminMetricEcoScore,
+            l10n.adminMetricVehicleCount,
+            l10n.adminMetricTripCount,
+          ],
+          statusHeader: l10n.securityAccessColumnStatus,
+          itemCount: users.length,
+          loading: state.isLoadingUser,
+          emptyText: l10n.adminUsersEmpty,
+          page: page,
+          totalPages: totalPages,
+          onPageChanged: (value) => setState(() => _currentPage = value),
+          rowBuilder: (context, index, wide) => UserListItemWidget(
+            key: ValueKey(users[index].id),
+            user: users[index],
+            wide: wide,
+            isSuperAdminViewer: _isSuperAdminViewer,
+            onStatusChanged: _searchQuery.clear,
+          ),
         ),
       ],
-    );
-  }
-
-  /// Kendali halaman sederhana (prev/next + "Halaman X dari Y") - dipasang
-  /// di bawah daftar user hanya kalau jumlahnya melebihi [_pageSize], supaya
-  /// tidak ada satu pun pun yang perlu scroll panjang untuk mencari user.
-  Widget _buildPager({
-    required BuildContext context,
-    required int currentPage,
-    required int totalPages,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          IconButton(
-            onPressed: currentPage > 0
-                ? () => setState(() => _currentPage = currentPage - 1)
-                : null,
-            icon: const Icon(Icons.chevron_left),
-            color: UserColors.textPrimary,
-            disabledColor: UserColors.textSecondary.withAlpha(80),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            AppLocalizations.of(context)!
-                .adminPageOf(currentPage + 1, totalPages),
-            style: TextStyle(fontSize: 13, color: UserColors.textPrimary),
-          ),
-          const SizedBox(width: 8),
-          IconButton(
-            onPressed: currentPage < totalPages - 1
-                ? () => setState(() => _currentPage = currentPage + 1)
-                : null,
-            icon: const Icon(Icons.chevron_right),
-            color: UserColors.textPrimary,
-            disabledColor: UserColors.textSecondary.withAlpha(80),
-          ),
-        ],
-      ),
     );
   }
 }

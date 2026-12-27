@@ -6,7 +6,6 @@ import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc/dashboard_event.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc/dashboard_state.dart';
 import 'package:smart_emission_tracker/imports.dart';
-import 'package:smart_emission_tracker/shared/presentation/widgets/elevated_button_widget.dart';
 
 class TrackingWidget extends StatefulWidget {
   final String status;
@@ -40,8 +39,8 @@ class _TrackingWidgetState extends State<TrackingWidget> {
           child: VehiclePickerBottomSheet(
             onVehicleSelected: (vehicle) {
               context.read<DashboardBloc>().add(
-                    DashboardEvent.setSelectedVehicle(vehicle: vehicle),
-                  );
+                DashboardEvent.setSelectedVehicle(vehicle: vehicle),
+              );
 
               Navigator.of(sheetContext).pop(vehicle);
             },
@@ -57,312 +56,142 @@ class _TrackingWidgetState extends State<TrackingWidget> {
     }
   }
 
+  Future<void> _onPrimaryAction(AppLocalizations l10n) async {
+    if (widget.status == 'tracking') {
+      widget.onStatusChanged('stopping');
+      return;
+    }
+    if (!widget.isReadyToTrack) {
+      CommonUtils.showSnackbar(
+        context: context,
+        content: l10n.measurementWaitGpsMessage,
+        bgColor: colorWarning,
+      );
+      return;
+    }
+    await _openVehicleBottomSheet();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final tracking = widget.status == 'tracking';
+    final saving = !tracking && widget.status != 'idle';
     return BlocBuilder<DashboardBloc, DashboardState>(
       builder: (context, state) {
-        final trackingData = state.trackingEntity;
+        final data = state.trackingEntity;
+        final vehicle = state.selectedVehicle;
+        String time(DateTime? value) => value == null
+            ? '--:--'
+            : DateFormat('d MMM yyyy, HH:mm').format(value);
+        String gram(double? value) => '${(value ?? 0).toStringAsFixed(2)} g';
 
-        return Container(
-          color: ThemeCubit.isDarkActive ? colorBlackSolid : Colors.white,
-          child: ListView(
-            // Margin kiri-kanan disamakan dengan area peta & header di
-            // atasnya (28), vertikal tetap 16.
-            padding: const EdgeInsets.fromLTRB(28, 16, 28, 16),
-            children: [
-              _buildStatsCard(l10n, trackingData),
-              const SizedBox(height: 24),
-              _buildBorderedRow([
-                _buildLocationTimeItem(
-                  icon: Icons.adjust,
-                  iconColor: colorSuccess,
-                  label: l10n.overviewStartLocation,
-                  labelColor: colorSuccess,
-                  value: trackingData.startLocationName ?? '-',
-                  subtitle: trackingData.startLocationName != null
-                      ? l10n.measurementRecorded
-                      : (widget.status == 'tracking'
-                          ? l10n.measurementSearchingLocation
-                          : l10n.overviewNotStarted),
-                ),
-                _buildLocationTimeItem(
-                  icon: Icons.location_on,
-                  iconColor: colorDanger,
-                  label: l10n.overviewEndLocation,
-                  labelColor: colorDanger,
-                  value: trackingData.endLocationName ?? '-',
-                  subtitle: trackingData.endLocationName != null
-                      ? l10n.measurementRecorded
-                      : l10n.overviewNotFinished,
-                ),
-              ]),
-              const SizedBox(height: 24),
-              _buildBorderedRow([
-                _buildLocationTimeItem(
-                  icon: Icons.play_circle_outline_rounded,
-                  iconColor: colorSuccess,
-                  label: l10n.measurementStartTime,
-                  labelColor: colorSuccess,
-                  value: trackingData.startTime != null
-                      ? DateFormat('HH:mm').format(trackingData.startTime!)
-                      : '--:--',
-                  subtitle: trackingData.startTime != null
-                      ? DateFormat('d MMM yyyy').format(trackingData.startTime!)
-                      : '-',
-                ),
-                _buildLocationTimeItem(
-                  icon: Icons.stop_circle_outlined,
-                  iconColor: colorDanger,
-                  label: l10n.measurementEndTime,
-                  labelColor: colorDanger,
-                  value: trackingData.endTime != null
-                      ? DateFormat('HH:mm').format(trackingData.endTime!)
-                      : '--:--',
-                  subtitle: trackingData.endTime != null
-                      ? DateFormat('d MMM yyyy').format(trackingData.endTime!)
-                      : '-',
-                ),
-              ]),
-              const SizedBox(height: 24),
-              Text(
-                l10n.measurementEmissionTodayTitle,
-                style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 18,
-                    color: ThemeCubit.isDarkActive
-                        ? Colors.white
-                        : const Color(0xFF1E232C)),
-              ),
-              const SizedBox(height: 12),
-              Row(
+        return Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                 children: [
-                  Expanded(
-                    child: _buildEmissionCard(
-                      icon: 'assets/icons/ic_leaf.png',
-                      color: colorSuccess,
-                      gasLabel: _gasLabel('CO', '2'),
-                      value: trackingData.co2?.toStringAsFixed(2) ?? '0',
+                  AppPanel(
+                    padding: const EdgeInsets.all(16),
+                    child: AppFigures(
+                      large: true,
+                      minCellWidth: 92,
+                      items: [
+                        (
+                          label: l10n.adminMetricDistanceLabel,
+                          value:
+                              '${(data.distance ?? 0).toStringAsFixed(2)} km',
+                          color: null,
+                        ),
+                        (
+                          label: l10n.measurementDurationLabel,
+                          value: data.duration ?? '00:00:00',
+                          color: null,
+                        ),
+                        (
+                          label: l10n.statisticsTabSpeed,
+                          value:
+                              '${(data.speed ?? 0).toStringAsFixed(1)} ${l10n.overviewSpeedUnit}',
+                          color: null,
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildEmissionCard(
-                      icon: 'assets/icons/ic_ch4.png',
-                      color: kSecondaryColor,
-                      gasLabel: _gasLabel('CH', '4'),
-                      value: trackingData.nmvoc?.toStringAsFixed(2) ?? '0',
+                  const SizedBox(height: 14),
+                  AppPanel(
+                    padding: const EdgeInsets.all(16),
+                    title: l10n.measurementCurrentEmissionTitle,
+                    child: AppFigures(
+                      large: true,
+                      minCellWidth: 92,
+                      items: [
+                        (label: 'CO₂', value: gram(data.co2), color: p.co2),
+                        (label: 'CH₄', value: gram(data.nmvoc), color: p.ch4),
+                        (label: 'N₂O', value: gram(data.n2o), color: p.n2o),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildEmissionCard(
-                      icon: 'assets/icons/ic_n2o.png',
-                      color: colorWarning,
-                      gasLabel: _gasLabel('N', '2', suffix: 'O'),
-                      value: trackingData.n2o?.toStringAsFixed(2) ?? '0',
+                  const SizedBox(height: 14),
+                  AppPanel(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
+                    ),
+                    child: AppDetailList(
+                      items: {
+                        l10n.overviewStartLocation:
+                            data.startLocationName ??
+                            (tracking
+                                ? l10n.measurementSearchingLocation
+                                : l10n.overviewNotStarted),
+                        l10n.overviewEndLocation:
+                            data.endLocationName ?? l10n.overviewNotFinished,
+                        l10n.measurementStartTime: time(data.startTime),
+                        l10n.measurementEndTime: time(data.endTime),
+                        if (tracking)
+                          l10n.measurementTrafficLabel: _trafficLabel(
+                            l10n,
+                            data.trafficCondition,
+                          ),
+                        l10n.overviewGpsStatus: widget.isReadyToTrack
+                            ? l10n.measurementGpsActive
+                            : l10n.measurementSearchingGps,
+                        l10n.measurementConnectedVehicle:
+                            vehicle?.vehicleName ??
+                            l10n.measurementSelectAtStart,
+                      },
                     ),
                   ),
+                  const SizedBox(height: 14),
+                  const EmissionInsightCarousel(),
                 ],
               ),
-              const SizedBox(height: 24),
-              _buildStatusBanner(l10n),
-              const SizedBox(height: 16),
-              const EmissionInsightCarousel(),
-              const SizedBox(height: 24),
-              ElevatedButtonWidget(
-                borderRadius: 30,
-                label: widget.status == 'idle'
-                    ? l10n.overviewStartMeasurement
-                    : widget.status == 'tracking'
-                        ? l10n.measurementStopMeasurement
-                        : l10n.measurementSavingDataPlain,
-                bgColor: widget.status == 'idle'
-                    ? (widget.isReadyToTrack ? kPrimaryColor : Colors.grey)
-                    : widget.status == 'tracking'
-                        ? colorDanger
-                        : Colors.grey,
-                leading: Icon(
-                  widget.status == 'idle'
-                      ? Icons.play_arrow
-                      : widget.status == 'tracking'
-                          ? Icons.fiber_manual_record
-                          : Icons.stop,
-                  color: colorWhite,
-                ),
-                onTap: () async {
-                  if (widget.status == 'idle') {
-                    if (!widget.isReadyToTrack) {
-                      CommonUtils.showSnackbar(
-                        context: context,
-                        content: l10n.measurementWaitGpsMessage,
-                        bgColor: Colors.orange,
-                      );
-                      return;
-                    }
-
-                    await _openVehicleBottomSheet();
-                  } else if (widget.status == 'tracking') {
-                    widget.onStatusChanged('stopping');
-                  } else {
-                    widget.onStatusChanged('idle');
-                  }
-                },
-              ),
-              const SizedBox(height: 16),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildBorderedRow(List<Widget> children) {
-    final isDark = ThemeCubit.isDarkActive;
-    final borderColor = isDark ? Colors.white24 : Colors.grey.shade300;
-
-    final withDividers = <Widget>[];
-    for (var i = 0; i < children.length; i++) {
-      if (i > 0) {
-        withDividers.add(Container(width: 1, color: borderColor));
-      }
-      withDividers.add(Expanded(child: children[i]));
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      decoration: BoxDecoration(
-        border: Border.all(color: borderColor),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      // IntrinsicHeight + stretch supaya divider vertikal selalu mengikuti
-      // tinggi konten yang sebenarnya - kalau tidak, divider dengan tinggi
-      // tetap (mis. 48) akan terlihat terlalu pendek/tumpang tindih begitu
-      // salah satu sisi (mis. nama lokasi hasil reverse geocoding) wrap
-      // jadi 2 baris sementara sisi lainnya cuma 1 baris.
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: withDividers,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLocationTimeItem({
-    required IconData icon,
-    required Color iconColor,
-    required String label,
-    required Color labelColor,
-    required String value,
-    required String subtitle,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            margin: const EdgeInsets.only(top: 2),
-            decoration: BoxDecoration(
-                color: iconColor.withAlpha(25), shape: BoxShape.circle),
-            child: Icon(icon, size: 20, color: iconColor),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label,
-                    style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: labelColor)),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 17,
-                      color: ThemeCubit.isDarkActive
-                          ? Colors.white
-                          : const Color(0xFF1E232C)),
-                ),
-                Text(subtitle, style: styleTextGrey(fontSize: 14)),
-              ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatsCard(AppLocalizations l10n, dynamic trackingData) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      decoration: BoxDecoration(
-        border: Border.all(
-            color: ThemeCubit.isDarkActive
-                ? Colors.white24
-                : Colors.grey.shade300),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: _buildStatChip(
-                  icon: Icons.route_outlined,
-                  color: kSecondaryColor,
-                  value: trackingData.distance?.toStringAsFixed(0) ?? '0',
-                  label: l10n.adminMetricDistanceLabel,
-                  unit: 'km',
-                ),
-              ),
-              Expanded(
-                child: _buildStatChip(
-                  icon: Icons.timer_outlined,
-                  color: colorSuccess,
-                  value: trackingData.duration ?? '00:00:00',
-                  label: l10n.measurementDurationLabel,
-                  unit: l10n.measurementHourUnit,
-                ),
-              ),
-              Expanded(
-                child: _buildStatChip(
-                  icon: Icons.speed_rounded,
-                  color: colorInfo,
-                  value: (trackingData.speed ?? 0).toStringAsFixed(1),
-                  label: l10n.measurementAvgSpeedLabel,
-                  unit: l10n.overviewSpeedUnit,
-                ),
-              ),
-            ],
-          ),
-          if (widget.status == 'tracking') ...[
-            const SizedBox(height: 12),
+            // Selalu terlihat, tidak ikut bergulir bersama rinciannya.
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
               decoration: BoxDecoration(
-                color:
-                    _trafficColor(trackingData.trafficCondition).withAlpha(30),
-                borderRadius: BorderRadius.circular(8),
+                color: p.surface,
+                border: Border(top: BorderSide(color: p.line)),
               ),
-              child: Text(
-                _trafficLabel(l10n, trackingData.trafficCondition),
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: _trafficColor(trackingData.trafficCondition),
+              child: FilledButton(
+                onPressed: saving ? null : () => _onPrimaryAction(l10n),
+                style: tracking ? appDangerButtonStyle(p) : null,
+                child: Text(
+                  saving
+                      ? l10n.measurementSavingDataPlain
+                      : tracking
+                      ? l10n.measurementStopMeasurement
+                      : l10n.overviewStartMeasurement,
                 ),
               ),
             ),
           ],
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -376,184 +205,4 @@ class _TrackingWidgetState extends State<TrackingWidget> {
         'Macet Rendah' => l10n.measurementTrafficLow,
         _ => l10n.measurementTrafficNone,
       };
-
-  Widget _buildStatChip({
-    required IconData icon,
-    required Color color,
-    required String value,
-    required String label,
-    required String unit,
-  }) {
-    return Column(
-      children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration:
-              BoxDecoration(color: color.withAlpha(25), shape: BoxShape.circle),
-          child: Icon(icon, size: 20, color: color),
-        ),
-        const SizedBox(height: 6),
-        Text(value,
-            style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 20,
-                color: ThemeCubit.isDarkActive
-                    ? Colors.white
-                    : const Color(0xFF1E232C))),
-        Text(label,
-            style: styleTextGrey(fontSize: 14), textAlign: TextAlign.center),
-        Text(unit, style: styleTextGrey(fontSize: 12)),
-      ],
-    );
-  }
-
-  Widget _gasLabel(String main, String sub, {String? suffix}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Text(main, style: styleTextGrey(fontSize: 14)),
-        Text(sub, style: styleTextGrey(fontSize: 10)),
-        if (suffix != null) Text(suffix, style: styleTextGrey(fontSize: 14)),
-      ],
-    );
-  }
-
-  Widget _buildEmissionCard({
-    required String icon,
-    required Color color,
-    required Widget gasLabel,
-    required String value,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-      decoration: BoxDecoration(
-        border: Border.all(
-            color: ThemeCubit.isDarkActive
-                ? Colors.white24
-                : Colors.grey.shade300),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-                color: color.withAlpha(25), shape: BoxShape.circle),
-            padding: const EdgeInsets.all(8),
-            child: Image.asset(icon),
-          ),
-          const SizedBox(height: 8),
-          Text(value,
-              style: TextStyle(
-                  fontWeight: FontWeight.bold, fontSize: 20, color: color)),
-          gasLabel,
-          Text(AppLocalizations.of(context)!.measurementGramPerDayUnit,
-              style: styleTextGrey(fontSize: 13)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatusBanner(AppLocalizations l10n) {
-    final gpsReady = widget.isReadyToTrack;
-    final isDark = ThemeCubit.isDarkActive;
-    final idleGrey = isDark ? Colors.grey.shade400 : Colors.grey.shade700;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-      decoration: BoxDecoration(
-        color: (gpsReady ? colorSuccess : Colors.grey).withAlpha(20),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Row(
-              children: [
-                Icon(
-                  gpsReady ? Icons.check_circle : Icons.hourglass_bottom,
-                  size: 18,
-                  color: gpsReady ? colorSuccess : Colors.grey,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        gpsReady
-                            ? l10n.measurementGpsActive
-                            : l10n.measurementSearchingGps,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15,
-                          color: gpsReady ? colorSuccess : idleGrey,
-                        ),
-                      ),
-                      Text(
-                        gpsReady
-                            ? l10n.measurementHighAccuracy
-                            : l10n.measurementWaitingSignal,
-                        style: styleTextGrey(fontSize: 13),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-              width: 1,
-              height: 32,
-              color: isDark ? Colors.white24 : Colors.grey.shade300),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Row(
-              children: [
-                Icon(
-                  Icons.directions_car_filled_rounded,
-                  size: 18,
-                  color: gpsReady ? kPrimaryColor : Colors.grey,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.measurementConnectedVehicle,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15,
-                          color: gpsReady ? kPrimaryColor : idleGrey,
-                        ),
-                      ),
-                      Text(l10n.measurementReadyToMonitor,
-                          style: styleTextGrey(fontSize: 13)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Color _trafficColor(String? condition) {
-    switch (condition) {
-      case 'Macet Parah':
-        return colorDanger;
-      case 'Macet Sedang':
-        return Colors.orange;
-      case 'Macet Rendah':
-        return Colors.amber.shade800;
-      default:
-        return colorSuccess;
-    }
-  }
 }

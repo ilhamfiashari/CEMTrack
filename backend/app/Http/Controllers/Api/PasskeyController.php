@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
+use App\Models\LoginAttempt;
 use App\Models\Passkey;
 use App\Models\User;
+use App\Services\ActivityLogService;
 use App\Services\GoogleIdTokenVerifier;
 use App\Services\MfaService;
 use App\Support\PasswordHasher;
@@ -20,6 +23,7 @@ class PasskeyController extends Controller
     public function __construct(
         private readonly PasskeyService $passkeys,
         private readonly GoogleIdTokenVerifier $googleIdTokens,
+        private readonly ActivityLogService $activityLogs,
     ) {}
 
     public function index(Request $request)
@@ -77,6 +81,13 @@ class PasskeyController extends Controller
             $request->user()->forceFill(['mfa_method' => MfaService::METHOD_PASSKEY])->save();
         }
 
+        $this->activityLogs->record(
+            $request->user(),
+            ActivityLog::TYPE_MFA_CHANGE,
+            'Mendaftarkan passkey "'.$passkey->name.'"',
+            $request,
+        );
+
         return response()->json([
             'message' => 'Passkey berhasil didaftarkan.',
             'passkey' => $passkey->only(['id', 'name', 'last_used_at', 'created_at']),
@@ -98,6 +109,13 @@ class PasskeyController extends Controller
         if ($user->mfa_method === MfaService::METHOD_PASSKEY && ! $user->passkeys()->exists()) {
             $user->forceFill(['mfa_method' => null])->save();
         }
+
+        $this->activityLogs->record(
+            $user,
+            ActivityLog::TYPE_MFA_CHANGE,
+            'Menghapus passkey "'.$passkey->name.'"',
+            $request,
+        );
 
         return response()->json(['message' => 'Passkey dihapus.']);
     }
@@ -140,6 +158,8 @@ class PasskeyController extends Controller
                 $request->input('credential'),
             );
         } catch (\Illuminate\Validation\ValidationException $exception) {
+            $this->recordFailedAssertion($request);
+
             return response()->json(['errors' => $exception->errors()], 422);
         }
 
@@ -148,6 +168,25 @@ class PasskeyController extends Controller
         }
 
         return $auth->completeLogin($user, $request, 'Passkey');
+    }
+
+    /** Passkey yang ditolak ikut tercatat, sama seperti kode MFA yang salah. */
+    private function recordFailedAssertion(Request $request): void
+    {
+        try {
+            $user = $this->passkeys->verifyGrantUser($request->string('mfa_token')->toString());
+        } catch (\Throwable) {
+            return; // Sesi login palsu atau kedaluwarsa: tidak ada akun untuk dicatat.
+        }
+
+        LoginAttempt::create([
+            'email' => $user->email,
+            'user_id' => $user->id,
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'successful' => false,
+            'reason' => 'wrong_mfa_code',
+        ]);
     }
 
     /**

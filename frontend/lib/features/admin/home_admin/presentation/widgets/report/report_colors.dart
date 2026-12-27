@@ -1,31 +1,18 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../../core/theme/theme_cubit.dart';
+import '../../../../../../core/theme/app_palette.dart';
 
-/// Palet warna untuk seluruh widget di tab "Laporan" admin (kartu prediksi,
-/// grafik tren, filter periode, dsb).
-///
-/// Sebelumnya semua warna di sini hardcoded terang (putih/pastel), jadi tab
-/// Laporan tetap kelihatan terang meski mode gelap dipilih. Dibuat sebagai
-/// getter (bukan const) supaya ikut berubah sesuai ThemeCubit.isDarkActive.
+/// Warna tab "Laporan" admin; semuanya berasal dari [AppPalette].
 class ReportColors {
-  static Color get cardBg =>
-      ThemeCubit.isDarkActive ? const Color(0xFF1E1E1E) : Colors.white;
-  static Color get border =>
-      ThemeCubit.isDarkActive ? Colors.white12 : const Color(0xFFE2E8F0);
-  static Color get divider =>
-      ThemeCubit.isDarkActive ? Colors.white12 : const Color(0xFFF1F5F9);
-  static Color get chipBg =>
-      ThemeCubit.isDarkActive ? Colors.white10 : const Color(0xFFF1F5F9);
-  static Color get textPrimary =>
-      ThemeCubit.isDarkActive ? Colors.white : const Color(0xFF1E2661);
-  static Color get textSecondary =>
-      ThemeCubit.isDarkActive ? Colors.grey.shade400 : const Color(0xFF5A607F);
+  static AppPalette get _p => AppPalette.current;
 
-  /// Latar pucat untuk badge ikon berwarna (mis. hijau/biru/ungu muda) - di
-  /// mode gelap dibuat versi redup dari warna aksen yang sama ([accent]),
-  /// bukan tetap pucat terang ([lightBg]) yang akan menyilaukan di atas
-  /// kartu gelap.
-  static Color iconBg(Color accent, Color lightBg) =>
-      ThemeCubit.isDarkActive ? accent.withAlpha(40) : lightBg;
+  static Color get cardBg => _p.surface;
+  static Color get border => _p.line;
+  static Color get divider => _p.line;
+  static Color get chipBg => _p.sunken;
+  static Color get textPrimary => _p.ink;
+  static Color get textSecondary => _p.inkSoft;
+
+  /// Latar netral untuk ikon; warna hanya dipakai pada data.
+  static Color iconBg(Color accent, Color lightBg) => _p.sunken;
 }

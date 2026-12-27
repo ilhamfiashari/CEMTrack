@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_emission_tracker/core/widgets/app_navigation.dart';
 import 'package:smart_emission_tracker/core/widgets/mini_stat_card.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/domain/models/ai_report_model.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_bloc.dart';
@@ -50,11 +51,6 @@ void main() {
     }
   });
 
-  // ReportSummaryGridWidget memakai gaya kartu ASLI (ikon+judul+nilai+tren
-  // "0%" statis, bukan MiniStatCard) TAPI grid pembungkusnya sekarang
-  // StatCardGrid yang sama dengan MiniStatCardGrid (bukan GridView.count) -
-  // jadi yang diverifikasi di sini cukup: keempat kartu benar-benar
-  // ter-render dan tidak overflow di lebar desktop maupun mobile.
   testWidgets('desktop menampilkan empat kartu ringkas tanpa overflow',
       (tester) async {
     tester.view.devicePixelRatio = 1;
@@ -139,8 +135,8 @@ void main() {
       ),
     );
 
-    expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(BottomNavigationBar), findsNothing);
+    expect(find.byType(AppSidebar), findsOneWidget);
+    expect(find.byType(AppBottomBar), findsNothing);
     expect(find.text('CEMTrack'), findsOneWidget);
     expect(find.text('Laporan Prediksi Emisi'), findsOneWidget);
     expectNoOverflow(tester);

@@ -92,15 +92,33 @@ class CommonUtils {
     }
   }
 
-  /// Menampilkan pesan singkat menggunakan scaffold messenger.
-  static void showSnackbar(
-      {required BuildContext context,
-      required String content,
-      Color? bgColor}) {
+  /// Menampilkan pesan singkat. [bgColor] hanya menentukan jenisnya
+  /// (berhasil, gagal, perlu diperhatikan): warnanya dipakai pada ikon, bukan
+  /// memenuhi seluruh bilah.
+  static void showSnackbar({
+    required BuildContext context,
+    required String content,
+    Color? bgColor,
+  }) {
+    final (icon, color) = switch (bgColor) {
+      null || colorSuccess => (Icons.check_circle_rounded, AppPalette.dark.co2),
+      colorDanger ||
+      Colors.red => (Icons.error_rounded, AppPalette.dark.danger),
+      _ => (Icons.info_rounded, AppPalette.dark.warning),
+    };
+    final wide = MediaQuery.sizeOf(context).width >= 600;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        backgroundColor: bgColor ?? colorSuccess,
-        content: Text(content, style: styleTextWhite()),
+        behavior: SnackBarBehavior.floating,
+        width: wide ? 440 : null,
+        content: Row(
+          children: [
+            Icon(icon, color: color, size: 20),
+            const SizedBox(width: 10),
+            // Pesan dari exception membawa awalan yang tidak perlu dibaca.
+            Expanded(child: Text(content.replaceFirst('Exception: ', ''))),
+          ],
+        ),
       ),
     );
   }

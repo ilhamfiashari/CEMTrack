@@ -2,8 +2,9 @@
 
 import 'package:flutter/material.dart';
 
-const kPrimaryColor = Color(0xFF4634E8);
-const kSecondaryColor = Color(0xFF6A82FB);
+/// Hijau logo. Warna lain ada di [AppPalette] (core/theme/app_palette.dart).
+const kPrimaryColor = Color(0xFF178045);
+const kSecondaryColor = Color(0xFF2B7FA6);
 const kScaffoldColor = Colors.white;
 
 const colorBlack = Color(0xFF292929);
@@ -11,10 +12,10 @@ const colorBlackSolid = Color(0xFF121212);
 
 const colorWhite = Colors.white;
 
-const colorSuccess = Color(0XFF00ab55);
-const colorDanger = Color(0XFFe7515a);
-const colorWarning = Color(0XFFe2a03f);
-const colorInfo = Color(0XFF2196f3);
+const colorSuccess = Color(0xFF1C8A4B);
+const colorDanger = Color(0xFFC8433A);
+const colorWarning = Color(0xFFB97712);
+const colorInfo = Color(0xFF2B7FA6);
 
 MaterialColor getPrimarySwatch() {
   const color = kPrimaryColor;

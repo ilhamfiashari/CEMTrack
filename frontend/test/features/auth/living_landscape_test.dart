@@ -128,7 +128,7 @@ void main() {
       Future<Uint8List> cloudFrame(double wind) async {
         final clock = SceneClock()
           ..t = 20
-          ..wind = wind;
+          ..sky = wind;
         final recorder = ui.PictureRecorder();
         SkyLayerPainter(
           SceneFrame(

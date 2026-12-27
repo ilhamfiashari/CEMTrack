@@ -86,7 +86,7 @@ class DioClient {
       return response.data;
     } on DioException catch (e) {
       if (e.type == DioExceptionType.cancel) rethrow;
-      if (e.response == null) throw Exception(e.message);
+      if (e.response == null) throw _noResponse(e);
       if (e.response!.statusCode == 401) _moveToLogin();
 
       throw Exception(_getExceptionMessage(e: e));
@@ -114,7 +114,7 @@ class DioClient {
       final response = await _dio.post(endpoint, data: body, options: options);
       return response.data;
     } on DioException catch (e) {
-      if (e.response == null) throw Exception(e.message);
+      if (e.response == null) throw _noResponse(e);
       if (e.response!.statusCode == 401 && endpoint != '/login') {
         _moveToLogin();
         return;
@@ -155,50 +155,13 @@ class DioClient {
       );
       return response.data;
     } on DioException catch (e) {
-      if (e.response == null) throw Exception(e.message);
+      if (e.response == null) throw _noResponse(e);
       if (e.response!.statusCode == 401 && endpoint != '/login') {
         _moveToLogin();
         return;
       }
 
       throw _getExceptionMessage(e: e);
-    } catch (e) {
-      throw Exception(e.toString());
-    }
-  }
-
-  /// Mengunggah satu file ke endpoint yang ditentukan.
-  ///
-  /// File dikirim sebagai multipart form data dan menggunakan autentikasi.
-  Future<dynamic> postFile({
-    required String endpoint,
-    required String path,
-    required String name,
-  }) async {
-    FormData formData = FormData.fromMap({
-      "avatar": await MultipartFile.fromFile(path, filename: name),
-    });
-
-    try {
-      final token = await CommonUtils.readFromSecureStorage(
-        key: CommonConstants.token,
-      );
-      options.headers[HttpHeaders.authorizationHeader] = 'Bearer $token';
-
-      final response = await _dio.post(endpoint, data: formData);
-      return response.data;
-    } on DioException catch (e) {
-      if (e.response == null) throw Exception(e.message);
-      if (e.response!.statusCode == 401) {
-        _moveToLogin();
-        return;
-      }
-
-      if (e.response == null) {
-        throw Exception(e.message);
-      }
-
-      throw Exception(_getExceptionMessage(e: e));
     } catch (e) {
       throw Exception(e.toString());
     }
@@ -222,7 +185,7 @@ class DioClient {
       final response = await _dio.post(endpoint, data: formData);
       return response.data;
     } on DioException catch (e) {
-      if (e.response == null) throw Exception(e.message);
+      if (e.response == null) throw _noResponse(e);
       if (e.response!.statusCode == 401) {
         _moveToLogin();
       }
@@ -250,14 +213,10 @@ class DioClient {
       final response = await _dio.put(endpoint, data: body);
       return response.data;
     } on DioException catch (e) {
-      if (e.response == null) throw Exception(e.message);
+      if (e.response == null) throw _noResponse(e);
       if (e.response!.statusCode == 401) {
         _moveToLogin();
         return;
-      }
-
-      if (e.response == null) {
-        throw Exception(e.message);
       }
 
       throw Exception(_getExceptionMessage(e: e));
@@ -288,7 +247,7 @@ class DioClient {
       );
       return response.data;
     } on DioException catch (e) {
-      if (e.response == null) throw Exception(e.message);
+      if (e.response == null) throw _noResponse(e);
       if (e.response!.statusCode == 401) {
         _moveToLogin();
         return;
@@ -300,40 +259,26 @@ class DioClient {
     }
   }
 
-  /// Mengunduh byte mentah dari URL dan menyimpannya ke file lokal.
-  ///
-  /// Menggunakan token autentikasi saat tersedia.
-  Future downloadFile({required String url, required String savePath}) async {
-    try {
-      final token = await CommonUtils.readFromSecureStorage(
-        key: CommonConstants.token,
-      );
-      options.headers[HttpHeaders.authorizationHeader] = 'Bearer $token';
-
-      Response response = await _dio.get(
-        url,
-        options: Options(
-          responseType: ResponseType.bytes,
-          followRedirects: false,
-        ),
-      );
-
-      File file = File(savePath);
-      var raf = file.openSync(mode: FileMode.write);
-
-      raf.writeFromSync(response.data);
-      await raf.close();
-    } on DioException catch (e) {
-      if (e.response == null) throw Exception(e.message);
-      if (e.response!.statusCode == 401) {
-        _moveToLogin();
-        return;
-      }
-
-      throw Exception(_getExceptionMessage(e: e));
-    } catch (e) {
-      throw Exception(e.toString());
-    }
+  /// Galat tanpa respons server: jaringan putus, waktu habis, atau diblokir
+  /// browser. Pesan asli Dio berisi istilah teknis berparagraf-paragraf, jadi
+  /// hanya masuk konsol debug; pengguna mendapat kalimat yang bisa ditindak.
+  ApiException _noResponse(DioException e) {
+    debugPrint('Tanpa respons server: ${e.type.name}');
+    final context = rootNavigatorKey.currentContext;
+    final l10n = context == null ? null : AppLocalizations.of(context);
+    final timedOut = switch (e.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout => true,
+      _ => false,
+    };
+    return ApiException(
+      message: timedOut
+          ? l10n?.networkErrorTimeout ??
+              'Server terlalu lama menjawab. Coba lagi sebentar lagi.'
+          : l10n?.networkErrorUnreachable ??
+              'Tidak dapat terhubung ke server. Periksa koneksi internet, lalu coba lagi.',
+    );
   }
 
   /// Mengambil teks error dari respons server di dalam Dio exception.

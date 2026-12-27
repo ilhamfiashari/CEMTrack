@@ -2,8 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:smart_emission_tracker/core/maintenance/maintenance_controller.dart';
 import 'package:smart_emission_tracker/imports.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:smart_emission_tracker/shared/presentation/widgets/language_bottom_sheet.dart';
-import 'package:smart_emission_tracker/shared/presentation/widgets/theme_mode_bottom_sheet.dart';
+import 'package:smart_emission_tracker/shared/presentation/widgets/preference_dialogs.dart';
 import 'atmosphere_weather_button.dart';
 
 /// Kontrol tampilan bersama untuk seluruh halaman autentikasi.
@@ -42,15 +41,34 @@ class AuthDisplayControls extends StatelessWidget {
             const AtmosphereWeatherButton(),
             SizedBox(width: compact ? 6 : 8),
           ],
-          if (showApkDownload &&
-              shouldShowApkDownload(
-                isWeb: kIsWeb,
-                platform: defaultTargetPlatform,
-                maintenanceActive: maintenance?.isActive ?? false,
-              )) ...[
-            AuthApkDownloadButton(compact: compact),
-            SizedBox(width: compact ? 6 : 8),
-          ],
+          // Halaman bertukar isi di panggung yang sama, jadi tombol ini
+          // menyusut dan melebar, bukan hilang mendadak.
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 320),
+            switchInCurve: Curves.easeInOutCubic,
+            switchOutCurve: Curves.easeInOutCubic,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SizeTransition(
+                axis: Axis.horizontal,
+                alignment: Alignment.centerRight,
+                sizeFactor: animation,
+                child: child,
+              ),
+            ),
+            child:
+                showApkDownload &&
+                    shouldShowApkDownload(
+                      isWeb: kIsWeb,
+                      platform: defaultTargetPlatform,
+                      maintenanceActive: maintenance?.isActive ?? false,
+                    )
+                ? Padding(
+                    padding: EdgeInsets.only(right: compact ? 6 : 8),
+                    child: AuthApkDownloadButton(compact: compact),
+                  )
+                : const SizedBox.shrink(),
+          ),
           AuthThemeButton(compact: compact),
           SizedBox(width: compact ? 6 : 8),
           AuthLanguageButton(compact: compact),
@@ -81,7 +99,7 @@ bool shouldShowApkDownload({
 Future<String?> fetchApkSha256() async {
   try {
     final res = await Dio().get<String>(
-      '${NetworkConsts.androidApkUrl}.sha256',
+      NetworkConsts.androidApkHashUrl,
       queryParameters: {'t': DateTime.now().millisecondsSinceEpoch},
       options: Options(
         responseType: ResponseType.plain,
@@ -114,7 +132,12 @@ class AuthApkDownloadButton extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        icon: const Icon(Icons.android, color: Color(0xFF3DDC84), size: 32),
+        constraints: const BoxConstraints(minWidth: 280, maxWidth: 408),
+        icon: Icon(
+          Icons.android,
+          color: AppPalette.of(context).accent,
+          size: 28,
+        ),
         title: Text(l10n.authApkDialogTitle),
         content: _ApkDialogContent(
           body: l10n.authApkDialogBody,
@@ -141,61 +164,80 @@ class AuthApkDownloadButton extends StatelessWidget {
       mode: LaunchMode.externalApplication,
     ).catchError((_) => false);
     if (!launched) {
-      messenger
-          ?.showSnackBar(SnackBar(content: Text(l10n.authApkDownloadFailed)));
+      messenger?.showSnackBar(
+        SnackBar(content: Text(l10n.authApkDownloadFailed)),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fg = isDark ? const Color(0xFFE5ECFF) : const Color(0xFF17325F);
 
     return Tooltip(
       message: l10n.authApkDownloadTooltip,
-      child: Material(
+      child: AuthControlSurface(
         key: const ValueKey('auth-apk-button'),
-        color: isDark ? const Color(0xE61A2942) : Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(999),
-          side: BorderSide(
-            color: isDark ? const Color(0xFF40516D) : const Color(0xFFDDE9E3),
-          ),
-        ),
-        elevation: 0,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(999),
-          onTap: () => _onTap(context),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: compact ? 9 : 12,
-              vertical: compact ? 6 : 8,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.android,
-                  size: compact ? 16 : 18,
-                  color: const Color(0xFF3DDC84),
-                ),
-                if (!compact) ...[
-                  const SizedBox(width: 6),
-                  Text(
-                    l10n.authApkDownloadLabel,
-                    style: TextStyle(
-                      color: fg,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
+        icon: Icons.android,
+        label: compact ? null : l10n.authApkDownloadLabel,
+        onTap: () => _onTap(context),
       ),
+    );
+  }
+}
+
+/// The face of every display control: a quiet square button that reads on the
+/// form panel as well as on the landscape.
+class AuthControlSurface extends StatelessWidget {
+  const AuthControlSurface({
+    super.key,
+    required this.icon,
+    this.label,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String? label;
+
+  /// Null when a parent, such as a popup menu, takes the tap.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    final content = Container(
+      height: 36,
+      constraints: const BoxConstraints(minWidth: 36),
+      padding: EdgeInsets.symmetric(horizontal: label == null ? 8 : 11),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 18, color: palette.inkSoft),
+          if (label != null) ...[
+            const SizedBox(width: 6),
+            Text(
+              label!,
+              style: TextStyle(
+                color: palette.ink,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                fontFeatures: AppPalette.figures,
+                shadows: const [],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+    return Material(
+      color: palette.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppPalette.controlRadius),
+        side: BorderSide(color: palette.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null ? content : InkWell(onTap: onTap, child: content),
     );
   }
 }
@@ -208,7 +250,6 @@ class AuthThemeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return BlocBuilder<ThemeCubit, ThemeMode>(
       bloc: sl<ThemeCubit>(),
@@ -225,53 +266,11 @@ class AuthThemeButton extends StatelessWidget {
         };
 
         return Tooltip(
-          message: l10n.settingsDisplayMode,
-          child: Material(
+          message: '${l10n.settingsDisplayMode}: $label',
+          child: AuthControlSurface(
             key: const ValueKey('auth-theme-button'),
-            color: isDark ? const Color(0xE61A2942) : Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(999),
-              side: BorderSide(
-                color:
-                    isDark ? const Color(0xFF40516D) : const Color(0xFFDDE9E3),
-              ),
-            ),
-            elevation: 0,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(999),
-              onTap: () => ThemeModeBottomSheet.show(context),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: compact ? 9 : 12,
-                  vertical: compact ? 6 : 8,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      icon,
-                      size: compact ? 16 : 18,
-                      color: isDark
-                          ? const Color(0xFFE5ECFF)
-                          : const Color(0xFF17325F),
-                    ),
-                    if (!compact) ...[
-                      const SizedBox(width: 6),
-                      Text(
-                        label,
-                        style: TextStyle(
-                          color: isDark
-                              ? const Color(0xFFE5ECFF)
-                              : const Color(0xFF17325F),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
+            icon: icon,
+            onTap: () => ThemeModeDialog.show(context),
           ),
         );
       },
@@ -281,73 +280,19 @@ class AuthThemeButton extends StatelessWidget {
 
 /// Tombol ubah bahasa untuk halaman-halaman autentikasi (Splash, Login,
 /// Register, Lupa Password).
-///
-/// Dipakai sebagai bagian dari alur layout NORMAL (bukan overlay/Positioned
-/// mengambang di atas konten) - selalu ditempatkan sebaris dengan
-/// [CemTrackBrand] lewat Row(mainAxisAlignment: spaceBetween) atau sejenisnya,
-/// supaya ruangnya benar-benar dicadangkan oleh layout dan tidak bisa
-/// menimpa teks apa pun, betapapun pendek tinggi layarnya - beda dari
-/// pendekatan Positioned tetap di pojok yang risikonya tumpang tindih kalau
-/// konten di baliknya ikut men-scroll.
 class AuthLanguageButton extends StatelessWidget {
   const AuthLanguageButton({super.key, this.compact = false});
 
-  /// Dipakai di layout mobile/sempit - ukuran lebih kecil supaya seimbang
-  /// dengan CemTrackBrand(compact: true) di sebelahnya.
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return BlocBuilder<LocaleCubit, Locale>(
-      builder: (context, locale) {
-        final label = locale.languageCode == 'en' ? 'EN' : 'ID';
-
-        return Material(
-          color: isDark ? const Color(0xE61A2942) : Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(999),
-            side: BorderSide(
-              color: isDark ? const Color(0xFF40516D) : const Color(0xFFDDE9E3),
-            ),
-          ),
-          elevation: 0,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(999),
-            onTap: () => LanguageBottomSheet.show(context),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: compact ? 10 : 14,
-                vertical: compact ? 6 : 8,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.language_rounded,
-                    size: compact ? 16 : 18,
-                    color: isDark
-                        ? const Color(0xFFE5ECFF)
-                        : const Color(0xFF17325F),
-                  ),
-                  SizedBox(width: compact ? 4 : 6),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: isDark
-                          ? const Color(0xFFE5ECFF)
-                          : const Color(0xFF17325F),
-                      fontSize: compact ? 12 : 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+      builder: (context, locale) => AuthControlSurface(
+        icon: Icons.language_rounded,
+        label: locale.languageCode == 'en' ? 'EN' : 'ID',
+        onTap: () => LanguageDialog.show(context),
+      ),
     );
   }
 }
@@ -365,86 +310,117 @@ class _ApkDialogContent extends StatefulWidget {
 
 class _ApkDialogContentState extends State<_ApkDialogContent> {
   late final Future<String?> _hash = widget.hashLoader();
+  bool _showHash = false;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final p = AppPalette.of(context);
 
-    return SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(widget.body),
-          FutureBuilder<String?>(
-            future: _hash,
-            builder: (context, snapshot) {
-              final hash = snapshot.data;
-              if (hash == null) return const SizedBox.shrink();
-              return Container(
-                key: const ValueKey('auth-apk-hash'),
-                margin: const EdgeInsets.only(top: 16),
-                padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF1A2942)
-                      : const Color(0xFFF3F7F5),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: isDark
-                        ? const Color(0xFF40516D)
-                        : const Color(0xFFDDE9E3),
+    return SizedBox(
+      width: double.maxFinite,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.body,
+              style: TextStyle(fontSize: 14, height: 1.5, color: p.inkSoft),
+            ),
+            FutureBuilder<String?>(
+              future: _hash,
+              builder: (context, snapshot) {
+                final hash = snapshot.data;
+                if (hash == null) return const SizedBox.shrink();
+                return _hashSection(context, hash);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// One line until it is asked for; few people compare a checksum.
+  Widget _hashSection(BuildContext context, String hash) {
+    final l10n = AppLocalizations.of(context)!;
+    final p = AppPalette.of(context);
+    return Column(
+      key: const ValueKey('auth-apk-hash'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 8),
+        TextButton(
+          key: const ValueKey('auth-apk-hash-toggle'),
+          style: TextButton.styleFrom(
+            foregroundColor: p.ink,
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(0, 44),
+          ),
+          onPressed: () => setState(() => _showHash = !_showHash),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.authApkHashTitle,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.authApkHashTitle,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          SelectableText(
-                            hash,
-                            style: const TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: 11.5,
-                              height: 1.35,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            l10n.authApkHashHint,
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: l10n.authApkHashCopy,
-                      icon: const Icon(Icons.copy_rounded, size: 18),
-                      onPressed: () {
-                        Clipboard.setData(ClipboardData(text: hash));
-                        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                          SnackBar(content: Text(l10n.authApkHashCopied)),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              );
-            },
+              ),
+              Icon(
+                _showHash ? Icons.expand_less : Icons.expand_more,
+                size: 20,
+                color: p.inkSoft,
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+        if (_showHash)
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+            decoration: BoxDecoration(
+              color: p.sunken,
+              borderRadius: BorderRadius.circular(AppPalette.controlRadius),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SelectableText(
+                        hash,
+                        style: const TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 11.5,
+                          height: 1.35,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        l10n.authApkHashHint,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.authApkHashCopy,
+                  icon: const Icon(Icons.copy_rounded, size: 18),
+                  onPressed: () {
+                    Clipboard.setData(ClipboardData(text: hash));
+                    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                      SnackBar(content: Text(l10n.authApkHashCopied)),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

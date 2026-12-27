@@ -2,23 +2,22 @@ import 'package:smart_emission_tracker/features/add_vehicle/domain/entities/vehi
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/bloc/add_vehicle_bloc.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/bloc/add_vehicle_event.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/bloc/add_vehicle_state.dart';
-import 'package:smart_emission_tracker/features/add_vehicle/presentation/widgets/vehicle_list_item.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
+import 'vehicle_list_item.dart';
+
 class VehiclePickerBottomSheet extends StatefulWidget {
-  final void Function(VehicleEntity vehicle) onVehicleSelected;
-
-  /// Saat true, kendaraan nonaktif ikut ditampilkan (dipakai saat mengganti
-  /// kendaraan untuk melihat riwayat). Saat false (default), hanya kendaraan
-  /// aktif yang bisa dipilih - dipakai saat memulai pengukuran emisi baru,
-  /// karena kendaraan nonaktif tidak boleh dipakai untuk tracking baru.
-  final bool showInactiveVehicles;
-
   const VehiclePickerBottomSheet({
     super.key,
     required this.onVehicleSelected,
     this.showInactiveVehicles = false,
   });
+
+  final ValueChanged<VehicleEntity> onVehicleSelected;
+
+  /// Kendaraan nonaktif boleh dilihat riwayatnya, tetapi tidak dipakai untuk
+  /// pengukuran baru.
+  final bool showInactiveVehicles;
 
   @override
   State<VehiclePickerBottomSheet> createState() =>
@@ -26,160 +25,90 @@ class VehiclePickerBottomSheet extends StatefulWidget {
 }
 
 class _VehiclePickerBottomSheetState extends State<VehiclePickerBottomSheet> {
-  VehicleEntity? _selectedVehicle;
+  VehicleEntity? _selected;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      context.read<AddVehicleBloc>().add(
-            const AddVehicleEvent.fetchVehicles(),
-          );
-    });
+    _load();
+  }
+
+  void _load() =>
+      context.read<AddVehicleBloc>().add(const AddVehicleEvent.fetchVehicles());
+
+  Future<void> _addVehicle() async {
+    final added = await context.push<Object?>(Routes.addVehicle);
+    if (added == true && mounted) _load();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AddVehicleBloc, AddVehicleState>(
-      builder: (context, state) {
-        final displayVehicles = widget.showInactiveVehicles
-            ? state.vehicles
-            : state.vehicles.where((v) => v.status == 'aktif').toList();
-
-        return DraggableScrollableSheet(
-          initialChildSize: 0.65,
-          minChildSize: 0.3,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (scrollContext, scrollController) {
-            final isDark = ThemeCubit.isDarkActive;
-            final textColor = isDark ? Colors.white : const Color(0xFF1E232C);
-
-            return SafeArea(
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF14162A) : Colors.white,
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(24)),
-                ),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: isDark ? Colors.white24 : Colors.grey.shade300,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Pilih Kendaraan',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: textColor,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Pilih kendaraan yang akan digunakan untuk penghitungan emisi',
-                      style: styleTextGrey(fontSize: 13),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 12),
-                    if (state.isLoading)
-                      const Expanded(
-                        child: Center(child: CircularProgressIndicator()),
-                      )
-                    else if (state.errorMessage != null)
-                      Expanded(
-                        child: Center(
-                          child: Text(
-                            state.errorMessage!,
-                            style: styleTextRed(),
-                            textAlign: TextAlign.center,
-                          ),
+    final l10n = AppLocalizations.of(context)!;
+    final p = AppPalette.of(context);
+    final selected = _selected;
+    return Material(
+      color: p.surface,
+      clipBehavior: Clip.antiAlias,
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(AppPalette.panelRadius),
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * .8,
+        ),
+        child: SafeArea(
+          top: false,
+          child: BlocBuilder<AddVehicleBloc, AddVehicleState>(
+            builder: (context, state) {
+              final vehicles = [
+                for (final vehicle in state.vehicles)
+                  if (widget.showInactiveVehicles || vehicle.status == 'aktif')
+                    vehicle,
+              ];
+              return AppDialogFrame(
+                title: l10n.vehiclePickerTitle,
+                subtitle: widget.showInactiveVehicles
+                    ? null
+                    : l10n.vehiclePickerSubtitle,
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                actions: [
+                  OutlinedButton(
+                    onPressed: _addVehicle,
+                    child: Text(l10n.profileAddVehicle),
+                  ),
+                  FilledButton(
+                    onPressed: selected == null
+                        ? null
+                        : () => widget.onVehicleSelected(selected),
+                    child: Text(l10n.vehiclePickerTitle),
+                  ),
+                ],
+                child: AppListBody(
+                  isLoading: state.isLoading,
+                  hasError: state.errorMessage != null,
+                  isEmpty: vehicles.isEmpty,
+                  emptyText: widget.showInactiveVehicles
+                      ? l10n.vehiclePickerEmpty
+                      : l10n.vehiclePickerEmptyActive,
+                  onRetry: _load,
+                  child: Column(
+                    children: [
+                      for (final (i, vehicle) in vehicles.indexed) ...[
+                        if (i > 0) const Divider(indent: 12, endIndent: 12),
+                        VehicleListItem(
+                          vehicle: vehicle,
+                          selected: vehicle.id == selected?.id,
+                          onTap: () => setState(() => _selected = vehicle),
                         ),
-                      )
-                    else
-                      Expanded(
-                        child: ListView.separated(
-                          controller: scrollController,
-                          itemCount: displayVehicles.isEmpty
-                              ? 1
-                              : displayVehicles.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(height: 8),
-                          itemBuilder: (_, index) {
-                            if (displayVehicles.isEmpty) {
-                              return Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.only(top: 24),
-                                  child: Text(
-                                    widget.showInactiveVehicles
-                                        ? 'Belum ada kendaraan yang tersedia.'
-                                        : 'Belum ada kendaraan aktif yang tersedia.',
-                                    style: styleTextGrey(fontSize: 14),
-                                  ),
-                                ),
-                              );
-                            }
-
-                            final vehicle = displayVehicles[index];
-                            return VehicleListItem(
-                              selectedVehicleId: _selectedVehicle?.id ?? 0,
-                              vehicle: vehicle,
-                              onVehicleChanged: () {
-                                setState(() {
-                                  _selectedVehicle = vehicle;
-                                });
-                              },
-                            );
-                          },
-                        ),
-                      ),
-                    const SizedBox(height: 12),
-                    WidgetOutlinedButton(
-                      label: 'Tambah Kendaraan Baru',
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      onPressed: () {
-                        context.push(Routes.addVehicle).then(
-                          (value) {
-                            value as bool?;
-
-                            if (value != null && value) {
-                              if (context.mounted) {
-                                context.read<AddVehicleBloc>().add(
-                                      const AddVehicleEvent.fetchVehicles(),
-                                    );
-                              }
-                            }
-                          },
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 8),
-                    Visibility(
-                      visible: _selectedVehicle?.id != null,
-                      child: WidgetElevatedButton(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        label: 'Pilih Kendaraan',
-                        labelStyle: styleTextWhite(),
-                        onPressed: () {
-                          widget.onVehicleSelected(_selectedVehicle!);
-                        },
-                      ),
-                    ),
-                  ],
+                      ],
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
-        );
-      },
+              );
+            },
+          ),
+        ),
+      ),
     );
   }
 }

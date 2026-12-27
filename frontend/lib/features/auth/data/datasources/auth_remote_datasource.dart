@@ -27,6 +27,7 @@ abstract class AuthRemoteDataSource {
 
   Future changePassword({
     required String email,
+    required String resetToken,
     required String password,
     required String confirmPassword,
   });
@@ -117,6 +118,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<dynamic> changePassword({
     required String email,
+    required String resetToken,
     required String password,
     required String confirmPassword,
   }) async {
@@ -124,6 +126,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       endpoint: '/reset-password-otp',
       body: {
         'email': email,
+        'reset_token': resetToken,
         'password': password,
         'confirmPassword': confirmPassword,
       },

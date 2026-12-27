@@ -4,8 +4,6 @@ import 'package:smart_emission_tracker/shared/domain/entities/activity_log_entit
 import 'package:smart_emission_tracker/shared/presentation/widgets/activity_history_view.dart'
     show activityTypeLabel;
 
-import 'user_colors.dart';
-
 /// Panel "Aktivitas User Terbaru" di sisi kanan halaman Manajemen User.
 /// Memakai endpoint dan use case yang sama dengan feed aktivitas di
 /// Keamanan & Akses (GET /admin/security/activity) - endpoint itu sudah
@@ -14,7 +12,10 @@ import 'user_colors.dart';
 /// visibilitas admin/superadmin yang sama dengan halaman ini, jadi tidak
 /// perlu endpoint baru.
 class RecentUserActivityPanel extends StatefulWidget {
-  const RecentUserActivityPanel({super.key});
+  const RecentUserActivityPanel({super.key, this.title});
+
+  /// Judul lain untuk halaman lain; bawaannya milik Manajemen User.
+  final String? title;
 
   @override
   State<RecentUserActivityPanel> createState() =>
@@ -55,110 +56,107 @@ class _RecentUserActivityPanelState extends State<RecentUserActivityPanel> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final textColor = UserColors.textPrimary;
-    final mutedColor = UserColors.textSecondary;
+    final p = AppPalette.of(context);
     final visibleItems = _expanded ? _items : _items.take(5).toList();
 
-    return Container(
-      decoration: BoxDecoration(
-        color: UserColors.cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: UserColors.border),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(l10n.adminUsersRecentActivity,
-                    style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: textColor)),
-              ),
-              if (_items.length > 5)
-                TextButton(
-                  onPressed: () => setState(() => _expanded = !_expanded),
-                  child: Text(_expanded
-                      ? l10n.securityAccessShowLess
-                      : l10n.securityAccessShowAll),
+    return AppPanel(
+      title: widget.title ?? l10n.adminUsersRecentActivity,
+      child: _isLoading
+          ? const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Center(
+                child: SizedBox.square(
+                  dimension: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2.4),
                 ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          if (_isLoading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (_hasError)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.activityHistoryLoadError,
-                      style: TextStyle(color: mutedColor, fontSize: 13)),
-                  TextButton(
-                      onPressed: _load, child: Text(l10n.activityHistoryRetry)),
-                ],
               ),
             )
-          else if (_items.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(l10n.activityHistoryEmpty,
-                  style: TextStyle(color: mutedColor, fontSize: 13)),
+          : _hasError
+          ? AppMessage(
+              text: l10n.activityHistoryLoadError,
+              actionLabel: l10n.activityHistoryRetry,
+              onAction: _load,
             )
-          else
-            for (final item in visibleItems)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color:
-                            ActivityTypeMeta.of(item.type).color.withAlpha(30),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(ActivityTypeMeta.of(item.type).icon,
-                          size: 14,
-                          color: ActivityTypeMeta.of(item.type).color),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(activityTypeLabel(l10n, item.type),
-                              style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                  color: textColor)),
-                          if (item.userEmail != null)
-                            Text(
-                              item.createdAt != null
-                                  ? '${item.userEmail} · ${DateFormat('d MMM yyyy, HH:mm').format(item.createdAt!.toLocal())}'
-                                  : item.userEmail!,
-                              style: TextStyle(fontSize: 12, color: mutedColor),
+          : _items.isEmpty
+          ? AppMessage(text: l10n.activityHistoryEmpty)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (index, item) in visibleItems.indexed) ...[
+                  if (index > 0) const Divider(),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          ActivityTypeMeta.of(item.type).icon,
+                          size: 18,
+                          color: p.inkFaint,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                activityTypeLabel(l10n, item.type),
+                                style: TextStyle(
+                                  color: p.ink,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 1),
+                              for (final line in [
+                                item.description,
+                                ?item.userEmail,
+                              ])
+                                Text(
+                                  line,
+                                  style: TextStyle(
+                                    color: p.inkSoft,
+                                    fontSize: 13,
+                                    height: 1.4,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        if (item.createdAt != null) ...[
+                          const SizedBox(width: 12),
+                          Text(
+                            DateFormat(
+                              'd MMM, HH:mm',
+                            ).format(item.createdAt!.toLocal()),
+                            style: TextStyle(
+                              color: p.inkFaint,
+                              fontSize: 12.5,
+                              fontFeatures: AppPalette.figures,
                             ),
-                          Text(item.description,
-                              style:
-                                  TextStyle(fontSize: 12, color: mutedColor)),
+                          ),
                         ],
+                      ],
+                    ),
+                  ),
+                ],
+                if (_items.length > 5) ...[
+                  const Divider(),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                      onPressed: () => setState(() => _expanded = !_expanded),
+                      child: Text(
+                        _expanded
+                            ? l10n.securityAccessShowLess
+                            : l10n.securityAccessShowAll,
                       ),
                     ),
-                  ],
-                ),
-              ),
-        ],
-      ),
+                  ),
+                ],
+              ],
+            ),
     );
   }
 }

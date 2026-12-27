@@ -1,22 +1,34 @@
+import 'package:flutter/foundation.dart';
+
 class NetworkConsts {
-  // Testing lokal (Chrome/web, backend `php artisan serve` di :8000):
-  // static const baseUrl = 'http://127.0.0.1:8000/api';
-  // static const baseUrlStorage = 'http://127.0.0.1:8000';
+  /// Server produksi. Selalu HTTPS supaya token dan data perjalanan tidak
+  /// pernah lewat koneksi yang tidak terenkripsi.
+  static const productionOrigin = 'https://cemtrack.id';
 
-  // Testing lokal dari emulator Android (10.0.2.2 = alias loopback host):
-  // static const baseUrl = 'http://10.0.2.2:8000/api';
-  // static const baseUrlStorage = 'http://10.0.2.2:8000';
+  /// Asal API. Aplikasi yang dibuka dari `localhost` memakai alamat halamannya
+  /// sendiri: server lokal (web_dev_config.yaml atau tool/local_server.dart)
+  /// meneruskan `/api` ke backend. Memanggil produksi langsung dari localhost
+  /// selalu diblokir browser, karena CORS produksi memang hanya mengizinkan
+  /// https://cemtrack.id.
+  static final String baseUrlStorage = originFor(isWeb: kIsWeb, page: Uri.base);
+  static final String baseUrl = '$baseUrlStorage/api';
 
-  // Produksi - WAJIB diaktifkan (dan dua baris di atas dikomentari)
-  // sebelum deploy/build rilis mana pun.
-  // Semua platform memakai HTTPS agar token dan data perjalanan tidak
-  // dikirim melalui koneksi HTTP yang tidak terenkripsi.
-  static const baseUrl = 'https://cemtrack.id/api';
-  static const baseUrlStorage = 'https://cemtrack.id';
+  @visibleForTesting
+  static String originFor({required bool isWeb, required Uri page}) {
+    final isLocalPage = isWeb &&
+        page.scheme.startsWith('http') &&
+        (page.host == 'localhost' || page.host == '127.0.0.1');
+    return isLocalPage ? page.origin : productionOrigin;
+  }
 
   /// APK rilis Android yang dihosting di server (lihat scripts/publish_apk.sh).
   static const androidApkUrl =
       'https://cemtrack.id/storage/downloads/cemtrack.apk';
+
+  /// Hash SHA-256 di samping APK. Lewat [baseUrlStorage], supaya halaman yang
+  /// dibuka dari localhost juga bisa membacanya.
+  static final String androidApkHashUrl =
+      '$baseUrlStorage${Uri.parse(androidApkUrl).path}.sha256';
 
   static const connectionTimeout = Duration(minutes: 1);
   static const receiveTimeout = Duration(minutes: 1);

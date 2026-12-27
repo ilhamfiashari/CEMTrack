@@ -8,6 +8,7 @@ class HeaderSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AdminPageHeader(
+      showPeriod: true,
       title: l10n.adminDashboardTitle,
       subtitle: l10n.adminDashboardSubtitle,
     );

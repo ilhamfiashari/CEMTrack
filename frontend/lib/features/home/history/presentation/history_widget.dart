@@ -1,5 +1,4 @@
 import 'package:smart_emission_tracker/core/widgets/app_header_bar.dart';
-import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_bloc.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_event.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_state.dart';
@@ -31,7 +30,7 @@ class _HistoryWidgetState extends State<HistoryWidget> {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: DashboardColors.background,
+      color: AppPalette.of(context).ground,
       child: BlocConsumer<HistoryBloc, HistoryState>(
         listener: (context, state) {
           if (state.errorMessage != null) {
@@ -45,13 +44,12 @@ class _HistoryWidgetState extends State<HistoryWidget> {
           if (state.isDeleteSuccess) {
             CommonUtils.showSnackbar(
               context: context,
-              content:
-                  AppLocalizations.of(context)!.historyDeleteVehicleSuccess,
+              content: AppLocalizations.of(
+                context,
+              )!.historyDeleteVehicleSuccess,
             );
 
-            context.read<HistoryBloc>().add(
-                  const HistoryEvent.fetchRecap(),
-                );
+            context.read<HistoryBloc>().add(const HistoryEvent.fetchRecap());
           }
         },
         builder: (context, state) {
@@ -60,9 +58,9 @@ class _HistoryWidgetState extends State<HistoryWidget> {
               recap: state.recap,
               isLoading: state.isLoading,
               onRefresh: () async {
-                context
-                    .read<HistoryBloc>()
-                    .add(const HistoryEvent.fetchRecap());
+                context.read<HistoryBloc>().add(
+                  const HistoryEvent.fetchRecap(),
+                );
               },
               onProfileTap: widget.onProfileTap ?? () {},
               onVehiclesTap: widget.onVehiclesTap ?? () {},
@@ -85,16 +83,13 @@ class _HistoryWidgetState extends State<HistoryWidget> {
               child: Padding(
                 // Disamakan dengan dashboard lain (Statistik/Kendaraan Saya/
                 // Pengukuran Emisi desktop) - sebelumnya cuma 16 rata.
-                padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
+                padding: AppPanel.pagePadding(context),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppHeaderBar(
                       title: AppLocalizations.of(context)!.historyTitle,
                       subtitle: AppLocalizations.of(context)!.historySubtitle,
-                      totalTrips:
-                          state.recap?.weeklyStats?.totalTrips.value.toInt(),
-                      vehicleCount: state.recap?.vehicles.length,
                       onProfileTap: widget.onProfileTap ?? () {},
                       onHistoryTap: () {},
                       onVehiclesTap: widget.onVehiclesTap ?? () {},

@@ -15,6 +15,8 @@ class AuthenticationSecurityRegressionTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const RESET_TOKEN = 'uji0uji0uji0uji0uji0uji0uji0uji0uji0uji0uji0uji0uji0uji0uji0uji0';
+
     public function test_login_rejects_unknown_authentication_type(): void
     {
         $this->postJson('/api/login', [
@@ -147,6 +149,7 @@ class AuthenticationSecurityRegressionTest extends TestCase
 
         $this->postJson('/api/reset-password-otp', [
             'email' => $user->email,
+            'reset_token' => self::RESET_TOKEN,
             'password' => 'NewPassword1!',
         ])->assertStatus(422);
 
@@ -168,6 +171,7 @@ class AuthenticationSecurityRegressionTest extends TestCase
 
         $this->postJson('/api/reset-password-otp', [
             'email' => $user->email,
+            'reset_token' => self::RESET_TOKEN,
             'password' => 'NewPassword1!',
         ])->assertOk();
 
@@ -180,6 +184,7 @@ class AuthenticationSecurityRegressionTest extends TestCase
 
         $this->postJson('/api/reset-password-otp', [
             'email' => $user->email,
+            'reset_token' => self::RESET_TOKEN,
             'password' => 'AnotherPassword1!',
         ])->assertStatus(422);
     }
@@ -207,6 +212,7 @@ class AuthenticationSecurityRegressionTest extends TestCase
             'expires_at' => $expiresAt,
             'verified' => true,
             'verified_at' => $verifiedAt ?? now(),
+            'reset_token_hash' => hash('sha256', self::RESET_TOKEN),
             'used' => false,
             'created_at' => now(),
             'updated_at' => now(),

@@ -17,6 +17,8 @@ abstract class AuthState with _$AuthState {
     // ditangkap sebagai "OTP sudah diverifikasi" lalu memaksa pindah ke
     // layar password baru sebelum pengguna benar-benar submit OTP.
     @Default(false) bool otpVerifiedSuccess,
+    // Token sekali pakai dari server, dibawa ke layar password baru.
+    String? passwordResetToken,
     @Default(false) bool changePasswordSuccess,
     @Default(false) bool passwordUpdateSuccess,
     String? errorMessage,

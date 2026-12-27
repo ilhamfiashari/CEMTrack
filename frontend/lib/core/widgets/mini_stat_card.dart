@@ -1,22 +1,16 @@
-import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
-import 'package:smart_emission_tracker/imports.dart';
+import '../../imports.dart';
 
-/// Kartu statistik kecil (ikon + label + angka [+ satuan] [+ catatan])
-/// dipakai SATU-SATUNYA implementasi untuk seluruh grid "4 kartu ringkasan
-/// di atas" - sebelumnya Riwayat, Kendaraan Saya, Statistik, Pengukuran
-/// Emisi, Profil, dan Pengaturan masing-masing punya salinan sendiri (nyaris
-/// identik tapi ukuran ikon/font/padding-nya sedikit beda-beda), yang bikin
-/// tampilannya kelihatan tidak seragam padahal maksudnya sama.
+/// Satu angka ringkasan: label, nilai [+ satuan] [+ catatan] [+ tren].
 ///
-/// Semua teks (label, nilai, subjudul, label tren) BOLEH membungkus ke baris
-/// berikutnya - tidak pernah dipotong dengan "..." karena teks Indonesia/
-/// Inggris yang panjang (mis. "Diperbarui Otomatis", "Total Emission
-/// Estimate") tidak boleh menjadi tidak terbaca di kolom sempit. Supaya
-/// kartu yang membungkus tidak membuat barisnya berantakan, [StatCardGrid]
-/// menyamakan tinggi semua kartu dalam satu baris.
+/// Selalu berada di dalam [MiniStatCardGrid], yang menggabungkan semua angka
+/// menjadi satu panel yang dibagi garis tipis. Sengaja tanpa ikon: label dan
+/// angkanya sudah cukup, dan warna hanya dipakai untuk status.
+///
+/// Semua teks BOLEH membungkus ke baris berikutnya - tidak pernah dipotong
+/// dengan "..." karena teks Indonesia/Inggris yang panjang (mis. "Diperbarui
+/// Otomatis", "Total Emission Estimate") tidak boleh menjadi tidak terbaca
+/// di kolom sempit.
 class MiniStatCard extends StatelessWidget {
-  final IconData icon;
-  final Color iconColor;
   final String label;
   final String value;
   final String unit;
@@ -32,26 +26,22 @@ class MiniStatCard extends StatelessWidget {
   /// Alternatif [trendChangePct] untuk tren yang BUKAN persentase (mis.
   /// "+2 user baru", "-7.9 km") - dipakai kartu ringkasan admin yang
   /// datanya selisih mentah (backend menandai `is_direct_diff: true`),
-  /// bukan persen. Kalau diisi, MENGGANTIKAN [trendChangePct] sepenuhnya
-  /// (arah panah & warna dihitung dari tanda nilai ini, bukan dari
-  /// trendChangePct); [trendFormatChange] menentukan bagaimana angkanya
-  /// dituliskan (default: dibulatkan 1 desimal apa adanya, tanpa "%").
+  /// bukan persen. Kalau diisi, MENGGANTIKAN [trendChangePct] sepenuhnya;
+  /// [trendFormatChange] menentukan bagaimana angkanya dituliskan
+  /// (default: dibulatkan 1 desimal apa adanya, tanpa "%").
   final num? trendChangeValue;
   final String Function(num change)? trendFormatChange;
 
-  /// Apakah kenaikan angka ini artinya "baik" (hijau) - dipakai untuk
-  /// menentukan warna indikator tren. Contoh: naik itu baik untuk "Total
-  /// Perjalanan" (goodWhenUp: true), tapi TURUN yang baik untuk "Total
-  /// Emisi" (goodWhenUp: false, supaya turun tetap tampil hijau, bukan
-  /// merah). Diabaikan kalau [trendChangePct] null.
+  /// Apakah kenaikan angka ini artinya "baik" (hijau). Contoh: naik itu
+  /// baik untuk "Total Perjalanan" (true), tapi TURUN yang baik untuk
+  /// "Total Emisi" (false). Tanpa perubahan (0) selalu netral.
   final bool trendGoodWhenUp;
 
+  /// WAJIB dikirim dari AppLocalizations oleh pemanggil yang mengisi tren.
   final String trendLabel;
 
   const MiniStatCard({
     super.key,
-    required this.icon,
-    required this.iconColor,
     required this.label,
     required this.value,
     this.unit = '',
@@ -61,168 +51,148 @@ class MiniStatCard extends StatelessWidget {
     this.trendChangeValue,
     this.trendFormatChange,
     this.trendGoodWhenUp = true,
-    // Sengaja TIDAK diberi default berbahasa Indonesia - pemanggil yang
-    // menyetel trendChangePct/trendChangeValue WAJIB mengirim trendLabel
-    // dari AppLocalizations sendiri supaya ikut berubah sesuai locale (lihat
-    // insiden sebelumnya: kartu overview User & beberapa kartu admin
-    // menampilkan "dari minggu lalu"/label mentah backend walau locale
-    // sudah Inggris).
     this.trendLabel = '',
   });
 
   @override
   Widget build(BuildContext context) {
-    final isDark = ThemeCubit.isDarkActive;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: DashboardColors.cardBackground,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: DashboardColors.border),
-        boxShadow: isDark
-            ? null
-            : const [
-                BoxShadow(
-                    color: Color(0x0A0F172A),
-                    blurRadius: 18,
-                    offset: Offset(0, 5)),
-              ],
+    final p = AppPalette.of(context);
+    final change = trendChangeValue ?? trendChangePct;
+    final narrow = _StatCell.isNarrow(context);
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: narrow ? 14 : 20,
+        vertical: narrow ? 14 : 18,
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: iconColor.withAlpha(22),
-              borderRadius: BorderRadius.circular(14),
+          Text(
+            label,
+            style: TextStyle(
+              color: p.inkSoft,
+              fontSize: 13,
+              height: 1.35,
+              fontWeight: FontWeight.w500,
             ),
-            child: Icon(icon, color: iconColor, size: 26),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 6),
+          Text.rich(
+            TextSpan(
               children: [
-                Text(
-                  label,
+                TextSpan(
+                  text: value,
                   style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: DashboardColors.textSecondary,
+                    color: valueColor ?? p.ink,
+                    fontSize: narrow ? 20 : 24,
+                    height: 1.2,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -.4,
+                    fontFeatures: AppPalette.figures,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text.rich(
+                if (unit.isNotEmpty)
                   TextSpan(
-                    children: [
-                      TextSpan(
-                        text: value,
-                        style: TextStyle(
-                          fontSize: 25,
-                          fontWeight: FontWeight.w800,
-                          color: valueColor ?? DashboardColors.textPrimary,
-                        ),
-                      ),
-                      if (unit.isNotEmpty)
-                        TextSpan(
-                          text: ' $unit',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: DashboardColors.textSecondary,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle!,
+                    text: ' $unit',
                     style: TextStyle(
+                      color: p.inkFaint,
                       fontSize: 14,
-                      color: DashboardColors.textSecondary,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                ],
-                if (trendChangeValue != null) ...[
-                  const SizedBox(height: 5),
-                  _TrendRow(
-                    changeSign: trendChangeValue!,
-                    displayText: trendFormatChange?.call(trendChangeValue!) ??
-                        trendChangeValue!.toStringAsFixed(1),
-                    goodWhenUp: trendGoodWhenUp,
-                    label: trendLabel,
-                  ),
-                ] else if (trendChangePct != null) ...[
-                  const SizedBox(height: 5),
-                  _TrendRow(
-                    changeSign: trendChangePct!,
-                    displayText: '${trendChangePct!.abs().toStringAsFixed(1)}%',
-                    goodWhenUp: trendGoodWhenUp,
-                    label: trendLabel,
-                  ),
-                ],
               ],
             ),
           ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              subtitle!,
+              style: TextStyle(color: p.inkFaint, fontSize: 13, height: 1.4),
+            ),
+          ],
+          if (change != null) ...[
+            const SizedBox(height: 6),
+            _TrendRow(
+              change: change,
+              text: trendChangeValue != null
+                  ? trendFormatChange?.call(change) ?? change.toStringAsFixed(1)
+                  : '${change.abs().toStringAsFixed(1)}%',
+              goodWhenUp: trendGoodWhenUp,
+              label: trendLabel,
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-/// Baris indikator tren (panah naik/turun + persen + label) di bawah value
-/// kartu - satu-satunya implementasi dipakai [MiniStatCard], supaya logika
-/// warnanya (kapan hijau/merah tergantung [goodWhenUp]) konsisten di semua
-/// kartu yang memakainya, tidak ada salinan sendiri-sendiri per menu.
+/// Lebar satu sel, dihitung sekali oleh [StatCardGrid]; sel sendiri tidak
+/// bisa mengukurnya karena berada di dalam IntrinsicHeight.
+class _StatCell extends InheritedWidget {
+  final bool narrow;
+
+  const _StatCell({required this.narrow, required super.child});
+
+  static bool isNarrow(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_StatCell>()?.narrow ?? false;
+
+  @override
+  bool updateShouldNotify(_StatCell oldWidget) => narrow != oldWidget.narrow;
+}
+
+/// Arah perubahan + angkanya + pembandingnya, di bawah nilai.
 class _TrendRow extends StatelessWidget {
-  /// Cuma tandanya (positif/negatif/nol) yang dipakai, untuk menentukan
-  /// arah panah & warna - teks yang benar-benar ditampilkan datang dari
-  /// [displayText] (bisa "12.3%" atau "+2", tergantung pemanggil).
-  final num changeSign;
-  final String displayText;
+  final num change;
+  final String text;
   final bool goodWhenUp;
   final String label;
 
   const _TrendRow({
-    required this.changeSign,
-    required this.displayText,
+    required this.change,
+    required this.text,
     required this.goodWhenUp,
     required this.label,
   });
 
   @override
   Widget build(BuildContext context) {
-    final up = changeSign >= 0;
-    final positive = up == goodWhenUp;
-    final color = positive ? colorSuccess : colorDanger;
+    final p = AppPalette.of(context);
+    final color = change == 0
+        ? p.inkFaint
+        : (change > 0) == goodWhenUp
+        ? p.accent
+        : p.danger;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 1),
-          child: Icon(
-            up ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-            color: color,
-            size: 15,
+        if (change != 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 1.5, right: 2),
+            child: Icon(
+              change > 0
+                  ? Icons.arrow_upward_rounded
+                  : Icons.arrow_downward_rounded,
+              color: color,
+              size: 14,
+            ),
           ),
-        ),
-        const SizedBox(width: 2),
         Text(
-          '$displayText ',
+          '$text ',
           style: TextStyle(
-              color: color, fontSize: 12.5, fontWeight: FontWeight.w700),
+            color: color,
+            fontSize: 12.5,
+            height: 1.4,
+            fontWeight: FontWeight.w600,
+            fontFeatures: AppPalette.figures,
+          ),
         ),
         Expanded(
           child: Text(
             label,
-            style:
-                TextStyle(color: DashboardColors.textSecondary, fontSize: 11.5),
+            style: TextStyle(color: p.inkFaint, fontSize: 12.5, height: 1.4),
           ),
         ),
       ],
@@ -230,58 +200,87 @@ class _TrendRow extends StatelessWidget {
   }
 }
 
-/// Grid kartu statistik: 4 kolom di layar lebar, turun ke 2 lalu 1 kolom di
-/// layar sempit. Setiap baris memakai tinggi kartu TERTINGGI di baris itu
-/// (IntrinsicHeight), jadi kartu yang teksnya membungkus tidak membuat
-/// tetangganya terlihat lebih pendek. Dipakai bersama oleh [MiniStatCardGrid]
-/// dan kartu ringkasan Laporan AI supaya perilaku reflow-nya identik.
+/// Satu panel berisi beberapa angka, dibagi garis 1px: 4 kolom di layar
+/// lebar, 2 di layar sempit, 1 kalau benar-benar tidak muat. Setiap baris
+/// setinggi isi tertingginya (IntrinsicHeight).
 class StatCardGrid extends StatelessWidget {
   final List<Widget> children;
-  final double gap;
 
-  const StatCardGrid({super.key, required this.children, this.gap = 14});
+  const StatCardGrid({super.key, required this.children});
 
   @override
   Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 900
-            ? 4
-            : constraints.maxWidth >= 560
-                ? 2
-                : 1;
-        final rows = <Widget>[];
-        for (var start = 0; start < children.length; start += columns) {
-          if (rows.isNotEmpty) rows.add(SizedBox(height: gap));
-          rows.add(
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < columns; i++) ...[
-                    if (i > 0) SizedBox(width: gap),
-                    Expanded(
-                      child: start + i < children.length
-                          ? children[start + i]
-                          : const SizedBox.shrink(),
+        final width = constraints.maxWidth;
+        final count = children.length;
+        final columns = width >= 820
+            ? count.clamp(1, 4)
+            : count == 3 && width >= 560
+            ? 3
+            : width >= 320
+            ? 2
+            : 1;
+        final line = BorderSide(color: p.line);
+        return Container(
+          decoration: AppPanel.decoration(p),
+          child: _StatCell(
+            narrow: width / columns < 200,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var row = 0; row < children.length; row += columns)
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: row > 0 ? Border(top: line) : null,
                     ),
-                  ],
-                ],
-              ),
+                    child: _MeasuredRow(
+                      children: [
+                        // Di dua kolom, sisa satu angka mengisi barisnya.
+                        for (
+                          var i = row;
+                          i < (columns == 2 ? count : row + columns) &&
+                              i < row + columns;
+                          i++
+                        )
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: i > row ? Border(left: line) : null,
+                            ),
+                            child: i < children.length
+                                ? children[i]
+                                : const SizedBox.shrink(),
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
             ),
-          );
-        }
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: rows,
+          ),
         );
       },
     );
   }
 }
 
-/// Grid kartu [MiniStatCard] - lihat [StatCardGrid].
+/// Children of equal width, all as tall as the tallest.
+class _MeasuredRow extends StatelessWidget {
+  final List<Widget> children;
+
+  const _MeasuredRow({required this.children});
+
+  @override
+  Widget build(BuildContext context) => IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [for (final child in children) Expanded(child: child)],
+    ),
+  );
+}
+
+/// Panel ringkasan dari beberapa [MiniStatCard] - lihat [StatCardGrid].
 class MiniStatCardGrid extends StatelessWidget {
   final List<MiniStatCard> cards;
 
