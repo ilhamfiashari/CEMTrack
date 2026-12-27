@@ -1,3 +1,4 @@
+import '../../../../../../core/widgets/charts/small_charts.dart';
 import '../../../../../../imports.dart';
 import '../../../domain/models/admin_dashboard_response_model.dart';
 
@@ -112,8 +113,9 @@ class _RankingPanelState extends State<_RankingPanel> {
           : Column(
               children: [
                 for (final (index, item) in top.indexed) ...[
-                  if (index > 0) const Divider(),
+                  if (index > 0) const Divider(height: 1),
                   _RankingRow(
+                    rank: index + 1,
                     name: item.name,
                     photo: item.photo,
                     icon: widget.icon,
@@ -128,6 +130,7 @@ class _RankingPanelState extends State<_RankingPanel> {
 }
 
 class _RankingRow extends StatelessWidget {
+  final int rank;
   final String name;
   final String? photo;
   final IconData? icon;
@@ -137,6 +140,7 @@ class _RankingRow extends StatelessWidget {
   final double share;
 
   const _RankingRow({
+    required this.rank,
     required this.name,
     required this.photo,
     required this.icon,
@@ -147,61 +151,63 @@ class _RankingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = AppPalette.of(context);
+    final first = rank == 1;
+    final name = Text(
+      this.name,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        color: p.ink,
+        fontSize: first ? 16 : 14,
+        fontWeight: first ? FontWeight.w700 : FontWeight.w600,
+      ),
+    );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 11),
+      padding: EdgeInsets.only(top: first ? 2 : 11, bottom: first ? 16 : 11),
       child: Row(
         children: [
-          AppThumbnail(imageUrl: photo, name: name, size: 34, icon: icon),
+          SizedBox(
+            width: 26,
+            child: Text(
+              '$rank',
+              style: TextStyle(
+                color: first ? p.ink : p.inkFaint,
+                fontSize: first ? 20 : 14,
+                fontWeight: first ? FontWeight.w800 : FontWeight.w600,
+                fontFeatures: AppPalette.figures,
+              ),
+            ),
+          ),
+          AppThumbnail(
+            imageUrl: photo,
+            name: this.name,
+            size: first ? 52 : 34,
+            icon: icon,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
                   children: [
-                    Expanded(
-                      child: Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: p.ink,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
+                    Expanded(child: name),
                     const SizedBox(width: 12),
                     Text(
                       '${kg.toStringAsFixed(2)} kg',
                       style: TextStyle(
                         color: p.ink,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                        fontSize: first ? 18 : 14,
+                        fontWeight: first ? FontWeight.w800 : FontWeight.w600,
                         fontFeatures: AppPalette.figures,
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 7),
-                Container(
-                  height: 4,
-                  alignment: Alignment.centerLeft,
-                  decoration: BoxDecoration(
-                    color: p.sunken,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                  child: FractionallySizedBox(
-                    widthFactor: share.clamp(0, 1),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: p.co2,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                      child: const SizedBox.expand(),
-                    ),
-                  ),
-                ),
+                ShareBar(share: share, color: p.co2, height: first ? 10 : 6),
               ],
             ),
           ),

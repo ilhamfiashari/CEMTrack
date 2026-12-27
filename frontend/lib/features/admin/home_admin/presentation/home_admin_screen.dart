@@ -171,7 +171,11 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
           // untuk dashboard ditangani oleh DashboardWidget saja.
           return IndexedStack(
             index: _currentIndex,
-            children: _widgets,
+            children: [
+              // The scene on the dashboard rests while another tab is open.
+              for (final (i, page) in _widgets.indexed)
+                TickerMode(enabled: i != 0 || _currentIndex == 0, child: page),
+            ],
           );
         },
       ),
