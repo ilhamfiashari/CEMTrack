@@ -14,6 +14,7 @@ import 'scene/scene_descriptor.dart';
 import 'scene/scene_frame.dart';
 import 'scene/scene_layers.dart';
 import 'scene/scene_models.dart';
+import 'scene/scene_mood.dart';
 import 'scene/scene_pacer.dart';
 import 'scene/scene_sprites.dart';
 import 'scene/sky_layer.dart';
@@ -39,6 +40,7 @@ class SkyAmbience extends StatefulWidget {
     this.sprites,
     this.art,
     this.plateTint = SceneFrame.noTint,
+    this.mood,
     this.staticOnly = false,
     this.cover,
     this.onReady,
@@ -67,6 +69,10 @@ class SkyAmbience extends StatefulWidget {
   /// ColorFiltered over the stack it costs no offscreen layer, and changing
   /// it never changes the widget tree.
   final Color plateTint;
+
+  /// The light [landscapeImage] has been regraded to; null while it is the
+  /// photograph as shot.
+  final SceneMood? mood;
 
   /// When true (reduced motion, data saver, or the smallest devices),
   /// skips all sprite/canopy baking, tickers, and animated overlay painters.
@@ -354,7 +360,8 @@ class _SkyAmbienceState extends State<SkyAmbience>
       if (!widget.photographic || widget.landscapeImage == null) {
         return const SizedBox.shrink();
       }
-      final hasTint = widget.plateTint != SceneFrame.noTint;
+      final hasTint =
+          widget.mood == null && widget.plateTint != SceneFrame.noTint;
       return ExcludeSemantics(
         child: IgnorePointer(
           child: RepaintBoundary(
@@ -389,7 +396,8 @@ class _SkyAmbienceState extends State<SkyAmbience>
       sprites: widget.sprites,
       art: widget.art,
       models: _hasCanopy ? _models : null,
-      tint: widget.plateTint,
+      mood: widget.mood,
+      tint: widget.mood?.objects ?? widget.plateTint,
     );
     _frame = frame;
     Widget layer(String key, CustomPainter painter, {Key? paintKey}) =>
@@ -417,7 +425,9 @@ class _SkyAmbienceState extends State<SkyAmbience>
                     fit: BoxFit.cover,
                     alignment: widget.landscapeAlignment,
                     filterQuality: FilterQuality.medium,
-                    color: frame.hasTint ? frame.tint : null,
+                    color: frame.plateTint != SceneFrame.noTint
+                        ? frame.plateTint
+                        : null,
                     colorBlendMode: BlendMode.modulate,
                   ),
                 ),

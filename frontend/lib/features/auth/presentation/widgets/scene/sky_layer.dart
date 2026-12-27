@@ -80,7 +80,12 @@ class SkyLayerPainter extends SceneLayerPainter {
     }
   }
 
+  /// A closed deck hides moon, stars and the separate cumulus banks: the
+  /// regraded plate already holds the clouds themselves.
+  bool get _closed => (frame.mood?.deck ?? 0) > .6;
+
   void _celestial(Canvas canvas, Size size) {
+    if (_closed) return;
     final obscured = conditions.cloudCover;
     final p = conditions.sunProgress;
     final night = conditions.night;
@@ -350,6 +355,7 @@ class SkyLayerPainter extends SceneLayerPainter {
   /// cloud texture on the plates, the baked vector cumulus elsewhere. No
   /// mesh, no blur and no path union per frame.
   void _clouds(Canvas canvas, Size size) {
+    if (_closed) return;
     // While a texture loads, keep the bare sky rather than flash a fallback.
     final image = photographic ? cloudImage : frame.sprites?.cloud;
     if (image == null) return;
@@ -364,7 +370,10 @@ class SkyLayerPainter extends SceneLayerPainter {
                   : .75))
           .round(),
     );
-    final tint = cloudTintFor(conditions);
+    final mood = frame.mood;
+    final tint = mood == null
+        ? tinted(cloudTintFor(conditions))
+        : Color.lerp(mood.cloudShade, mood.cloudLit, .7)!;
     final compact = size.width < 600;
     final skyRegion = photographic
         ? CanopyCutout.region(
@@ -436,7 +445,7 @@ class SkyLayerPainter extends SceneLayerPainter {
       final paint = Paint()
         ..filterQuality = FilterQuality.medium
         ..colorFilter = ColorFilter.mode(
-          tinted(tint.withValues(alpha: opacity)),
+          tint.withValues(alpha: opacity),
           BlendMode.modulate,
         );
       if (i.isOdd) {
@@ -477,7 +486,7 @@ class SkyLayerPainter extends SceneLayerPainter {
       ..setFloats([
         plateRect.left, plateRect.top, plateRect.width, plateRect.height, //
         (clock.sky * .42 / reach) % 1, reach / plateRect.width, clock.t, 0,
-        ...sceneRgb(frame.tint),
+        ...sceneRgb(frame.plateTint),
       ])
       ..setImageSampler(0, photo, filterQuality: FilterQuality.low)
       ..setImageSampler(1, mask, filterQuality: FilterQuality.low)
@@ -527,6 +536,7 @@ class SkyLayerPainter extends SceneLayerPainter {
   /// Cumulus banks lit per pixel. Returns false when the renderer has no
   /// cloud program, so the caller draws plain sprites instead.
   bool _litClouds(Canvas canvas, Size size, Rect plateRect) {
+    if (_closed) return true;
     final image = cloudImage;
     final program = frame.art?.cloud;
     final noise = frame.art?.noise;
@@ -543,10 +553,14 @@ class SkyLayerPainter extends SceneLayerPainter {
     final region = CanopyCutout.region(plateRect);
     final left = math.max(0.0, region.left);
     final right = math.min(size.width, region.right);
-    final (lit, shade) = cloudLight(conditions);
-    final haze = conditions.night
-        ? const Color(0xFF3A4C6B)
-        : const Color(0xFFE3EEF8);
+    final mood = frame.mood;
+    final (lit, shade) = mood == null
+        ? cloudLight(conditions)
+        : (mood.cloudLit, mood.cloudShade);
+    final haze =
+        mood?.haze ??
+        (conditions.night ? const Color(0xFF3A4C6B) : const Color(0xFFE3EEF8));
+    Color light(Color c) => mood == null ? tinted(c) : c;
     final base = math.max(size.width, plateRect.width * .62);
     final shader = _shaderOf(program);
     // Far banks first: small, low, slow and pale. Near ones pass above them.
@@ -604,8 +618,8 @@ class SkyLayerPainter extends SceneLayerPainter {
           0.0 + .16 * (.5 + .5 * math.sin(clock.t * .021 + s[3] * _tau)),
           opacity,
           .030, -.055, conditions.night ? .25 : .7, 0,
-          ...sceneRgb(tinted(Color.lerp(lit, haze, far * .6)!)),
-          ...sceneRgb(tinted(Color.lerp(shade, haze, far)!)),
+          ...sceneRgb(light(Color.lerp(lit, haze, far * .6)!)),
+          ...sceneRgb(light(Color.lerp(shade, haze, far)!)),
         ])
         ..setImageSampler(0, image, filterQuality: FilterQuality.medium)
         ..setImageSampler(1, noise, filterQuality: FilterQuality.low)

@@ -29,7 +29,12 @@ class NightLayerPainter extends SceneLayerPainter {
       (frame.conditions.night ||
           (waterReflectionLevel(frame.conditions.phase) > 0 &&
               _hasWater(frame)) ||
-          (lightLevel(frame.conditions.phase) > 0 && _hasWindows(frame)));
+          (_lamps(frame) > 0 && _hasWindows(frame)));
+
+  /// Lamps follow the light there is: on in a storm at noon, too.
+  static double _lamps(SceneFrame frame) => frame.conditions.night
+      ? lightLevel(frame.conditions.phase)
+      : frame.mood?.lamps ?? lightLevel(frame.conditions.phase);
 
   static bool _hasWindows(SceneFrame frame) =>
       frame.photographic || frame.scene == AuthLandscapeScene.ecoCity;
@@ -107,12 +112,17 @@ class NightLayerPainter extends SceneLayerPainter {
     windowEntriesDrawn = 0;
     final sprites = frame.sprites;
     if (sprites == null) return;
-    final waterLevel = waterReflectionLevel(conditions.phase);
+    final mood = frame.mood;
+    final waterLevel =
+        waterReflectionLevel(conditions.phase) *
+        (mood == null || conditions.night
+            ? 1
+            : mood.clear * (1 - mood.twilight * .7));
     if (waterLevel > 0 && _hasWater(frame)) {
       _waterReflections(canvas, size, sprites.glow, waterLevel);
     }
     if (conditions.night) _moonlight(canvas, size, sprites.glow);
-    final level = lightLevel(conditions.phase);
+    final level = _lamps(frame);
     if (level > 0 && _plateHasWindows) {
       _windows(canvas, size, sprites.glow, level);
     }
@@ -175,11 +185,16 @@ class NightLayerPainter extends SceneLayerPainter {
           ? reference.width * .36
           : night
           ? reference.width * .36
+          : frame.mood != null
+          ? reference.width * frame.mood!.sunU
           : reference.width *
                 (.30 + (1 - (p - .5).abs() * 2).clamp(0.0, 1.0) * .22);
       final top = lakeBounds.top + lakeBounds.height * .12;
       final bottom = lakeBounds.bottom - lakeBounds.height * .06;
-      final count = math.min(capacity - n, particleCount(30));
+      // No moon and no sun behind a closed deck, so no path either.
+      final count = (frame.mood?.deck ?? 0) > .6
+          ? 0
+          : math.min(capacity - n, particleCount(30));
       for (var i = 0; i < count; i++) {
         final seed = SceneNoise.seeds[300 + i];
         final depth = (i + seed[1]) / count;
@@ -297,6 +312,7 @@ class NightLayerPainter extends SceneLayerPainter {
 
   /// A faint cool wash under the moon, over the canopy and the lake.
   void _moonlight(Canvas canvas, Size size, ui.Image glow) {
+    if ((frame.mood?.deck ?? 0) > .6) return;
     final visible =
         (1 - conditions.cloudCover * .9) * (conditions.storm ? .28 : 1);
     final Rect wash;
@@ -329,6 +345,10 @@ class NightLayerPainter extends SceneLayerPainter {
         ),
     );
   }
+
+  /// A lit window under a daylight sky covers what is behind it; only in the
+  /// dark does its light add up.
+  bool get _byDay => frame.mood != null && !conditions.night;
 
   void _windows(Canvas canvas, Size size, ui.Image glow, double level) {
     final descriptor = frame.descriptor;
@@ -369,7 +389,9 @@ class NightLayerPainter extends SceneLayerPainter {
         rect.top + window.center.dy * scale,
       );
       // The glow core covers the window; its falloff is the light spill.
-      final diameter = math.max(window.width, window.height) * 2.6 * scale;
+      // By day the lamp shows but does not spill.
+      final diameter =
+          math.max(window.width, window.height) * (_byDay ? 1.7 : 2.6) * scale;
       final s = diameter / cellSize;
       final o = n * 4;
       transforms[o] = s;
@@ -380,7 +402,10 @@ class NightLayerPainter extends SceneLayerPainter {
       rects[o + 1] = 0;
       rects[o + 2] = cellSize;
       rects[o + 3] = glow.height.toDouble();
-      colors[n] = tinted(warm.withValues(alpha: lit * level * .9)).toARGB32();
+      final colour = (_byDay ? const Color(0xFFFFC37A) : warm).withValues(
+        alpha: lit * level * (_byDay ? .75 : .9),
+      );
+      colors[n] = (frame.mood == null ? tinted(colour) : colour).toARGB32();
       n++;
     }
     windowEntriesDrawn = n;
@@ -393,7 +418,7 @@ class NightLayerPainter extends SceneLayerPainter {
       BlendMode.modulate,
       null,
       Paint()
-        ..blendMode = BlendMode.plus
+        ..blendMode = _byDay ? BlendMode.srcOver : BlendMode.plus
         ..filterQuality = FilterQuality.low,
     );
   }

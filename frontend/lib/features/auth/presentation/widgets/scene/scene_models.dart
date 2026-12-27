@@ -395,7 +395,8 @@ class SceneModels {
       window.bottom,
       ..._light(frame),
       frame.clock.t,
-      frame.conditions.night ? 1 : 0,
+      frame.conditions.night ? 1 : (frame.mood?.lamps ?? 0) * .4,
+      frame.mood?.fog ?? 0,
     ]);
     final image = renderer.render(poses.length, _objects, _view);
     if (image == null) return;
@@ -413,6 +414,9 @@ class SceneModels {
   static List<double> _light(SceneFrame frame) {
     final conditions = frame.conditions;
     final right = (frame.descriptor.sun?.dx ?? 777) > 777;
+    if (frame.mood case final mood?) {
+      return [...mood.modelLight(right: right), 1, 1, 1];
+    }
     final side = right ? 1.0 : -1.0;
     final phase = conditions.phase;
     final low = phase == SkyPhase.sunrise || phase == SkyPhase.sunset;
