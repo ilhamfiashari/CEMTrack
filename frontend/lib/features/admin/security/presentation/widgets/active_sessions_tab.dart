@@ -1,4 +1,3 @@
-import 'package:smart_emission_tracker/features/admin/home_admin/presentation/dashboard_colors.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 import '../../domain/entities/active_session_entity.dart';
@@ -53,15 +52,18 @@ class _ActiveSessionsTabState extends State<ActiveSessionsTab> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.securityAccessRevokeConfirmTitle),
-        content: Text(l10n.securityAccessRevokeConfirmBody(
-            session.user?.name ?? session.user?.email ?? '-')),
+        content: Text(
+          l10n.securityAccessRevokeConfirmBody(
+            session.user?.name ?? session.user?.email ?? '-',
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: colorDanger),
+            style: appDangerButtonStyle(AppPalette.of(dialogContext)),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(l10n.securityAccessRevoke),
           ),
@@ -94,123 +96,118 @@ class _ActiveSessionsTabState extends State<ActiveSessionsTab> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final textColor = DashboardColors.textPrimary;
-    final mutedColor = DashboardColors.textSecondary;
-    final border = DashboardColors.border;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: DashboardColors.cardBackground,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: border),
-      ),
-      padding: const EdgeInsets.all(16),
+    return AppPanel(
+      title: l10n.securityAccessSessionsTitle,
+      subtitle: l10n.securityAccessSessionsSubtitle,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.securityAccessSessionsTitle,
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: textColor)),
-          const SizedBox(height: 4),
-          Text(l10n.securityAccessSessionsSubtitle,
-              style: TextStyle(fontSize: 12.5, color: mutedColor)),
-          const SizedBox(height: 14),
-          if (_isLoading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 30),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (_hasError)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 20),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(l10n.activityHistoryLoadError, style: TextStyle(color: mutedColor)),
-                TextButton(
-                    onPressed: () => _load(_page.currentPage),
-                    child: Text(l10n.activityHistoryRetry)),
-              ]),
-            )
-          else if (_page.items.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 30),
-              child: Center(
-                  child: Text(l10n.activityHistoryEmpty,
-                      style: TextStyle(color: mutedColor))),
-            )
-          else
-            for (final session in _page.items)
-              Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  border: Border.all(color: border),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.devices_outlined, color: colorInfo),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            session.user?.name ?? session.user?.email ?? '-',
-                            style: TextStyle(
-                                fontWeight: FontWeight.w700, color: textColor),
-                          ),
-                          Text(session.user?.email ?? '-',
-                              style: TextStyle(fontSize: 12, color: mutedColor)),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${session.deviceLabel} · ${session.location ?? l10n.activityHistoryUnknownLocation} · ${session.ipAddress ?? '-'}',
-                            style: TextStyle(fontSize: 12, color: mutedColor),
-                          ),
-                          if (session.lastUsedAt != null)
-                            Text(
-                              l10n.securityAccessLastActive(DateFormat(
-                                      'd MMM yyyy, HH:mm')
-                                  .format(session.lastUsedAt!.toLocal())),
-                              style: TextStyle(fontSize: 11.5, color: mutedColor),
-                            ),
-                        ],
-                      ),
-                    ),
-                    _revokingId == session.id
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : TextButton(
-                            onPressed: () => _confirmRevoke(session),
-                            style: TextButton.styleFrom(foregroundColor: colorDanger),
-                            child: Text(l10n.securityAccessRevoke),
-                          ),
-                  ],
-                ),
-              ),
-          if (_page.lastPage > 1) ...[
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+          AppListBody(
+            isLoading: _isLoading,
+            hasError: _hasError,
+            isEmpty: _page.items.isEmpty,
+            onRetry: () => _load(_page.currentPage),
+            child: Column(
               children: [
-                IconButton(
-                  onPressed:
-                      _page.currentPage > 1 ? () => _load(_page.currentPage - 1) : null,
-                  icon: const Icon(Icons.chevron_left),
-                ),
-                Text(l10n.adminPageOfShort(_page.currentPage, _page.lastPage),
-                    style: TextStyle(fontSize: 12, color: mutedColor)),
-                IconButton(
-                  onPressed: _page.currentPage < _page.lastPage
-                      ? () => _load(_page.currentPage + 1)
-                      : null,
-                  icon: const Icon(Icons.chevron_right),
-                ),
+                for (final session in _page.items) ...[
+                  const Divider(),
+                  _SessionRow(
+                    session: session,
+                    isRevoking: _revokingId == session.id,
+                    onRevoke: () => _confirmRevoke(session),
+                  ),
+                ],
               ],
             ),
-          ],
+          ),
+          if (!_isLoading && !_hasError && _page.lastPage > 1)
+            AppPager(
+              page: _page.currentPage,
+              lastPage: _page.lastPage,
+              onChanged: _load,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SessionRow extends StatelessWidget {
+  const _SessionRow({
+    required this.session,
+    required this.isRevoking,
+    required this.onRevoke,
+  });
+
+  final ActiveSessionEntity session;
+  final bool isRevoking;
+  final VoidCallback onRevoke;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final p = AppPalette.of(context);
+    final email = session.user?.email;
+    final name = session.user?.name ?? email ?? '-';
+    final note = TextStyle(color: p.inkSoft, fontSize: 13, height: 1.45);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: name,
+                        style: TextStyle(
+                          color: p.ink,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (email != null && email != name)
+                        TextSpan(text: '  $email', style: note),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  [
+                    session.deviceLabel,
+                    session.location ?? l10n.activityHistoryUnknownLocation,
+                    ?session.ipAddress,
+                  ].join(', '),
+                  style: note,
+                ),
+                if (session.lastUsedAt != null)
+                  Text(
+                    l10n.securityAccessLastActive(
+                      DateFormat(
+                        'd MMM yyyy, HH:mm',
+                      ).format(session.lastUsedAt!.toLocal()),
+                    ),
+                    style: note.copyWith(color: p.inkFaint),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          if (isRevoking)
+            const SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          else
+            TextButton(
+              onPressed: onRevoke,
+              style: TextButton.styleFrom(foregroundColor: p.danger),
+              child: Text(l10n.securityAccessRevoke),
+            ),
         ],
       ),
     );

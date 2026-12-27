@@ -7,7 +7,7 @@ import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bl
 import '../../../../../imports.dart';
 import '../bloc/home_admin_state.dart';
 import 'header/admin_page_header.dart';
-import 'users/user_colors.dart';
+import 'users/admin_list_panel.dart';
 import 'vehicles/vehicle_list_item_widget.dart';
 
 class VehicleModel {
@@ -76,26 +76,26 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
   /// langsung ke backend (lihat _fetchVehicles: status.toLowerCase()) -
   /// hanya LABEL yang ditampilkan yang diterjemahkan lewat fungsi ini.
   String _statusLabel(AppLocalizations l10n, String value) => switch (value) {
-        'Semua Status' => l10n.adminStatusAll,
-        'Aktif' => l10n.adminStatusActive,
-        'Nonaktif' => l10n.adminStatusInactive,
-        _ => value,
-      };
+    'Semua Status' => l10n.adminStatusAll,
+    'Aktif' => l10n.adminStatusActive,
+    'Nonaktif' => l10n.adminStatusInactive,
+    _ => value,
+  };
 
   String _fuelLabel(AppLocalizations l10n, String value) => switch (value) {
-        'Semua BBM' => l10n.adminFuelAll,
-        'Bensin' => l10n.adminFuelGasoline,
-        'Solar' => l10n.adminFuelDiesel,
-        _ => value,
-      };
+    'Semua BBM' => l10n.adminFuelAll,
+    'Bensin' => l10n.adminFuelGasoline,
+    'Solar' => l10n.adminFuelDiesel,
+    _ => value,
+  };
 
   String _sortLabel(AppLocalizations l10n, String value) => switch (value) {
-        'Tidak Diurutkan' => l10n.adminSortNone,
-        'Kendaraan Terbaru' => l10n.adminSortNewestVehicle,
-        'Jarak Tempuh' => l10n.adminSortDistance,
-        'Total Emisi' => l10n.adminSortTotalEmission,
-        _ => value,
-      };
+    'Tidak Diurutkan' => l10n.adminSortNone,
+    'Kendaraan Terbaru' => l10n.adminSortNewestVehicle,
+    'Jarak Tempuh' => l10n.adminSortDistance,
+    'Total Emisi' => l10n.adminSortTotalEmission,
+    _ => value,
+  };
 
   @override
   void initState() {
@@ -134,8 +134,9 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
 
     if (selectedFuelFilter != 'Semua BBM') {
       result = result
-          .where((v) =>
-              v.fuelType.toLowerCase() == selectedFuelFilter.toLowerCase())
+          .where(
+            (v) => v.fuelType.toLowerCase() == selectedFuelFilter.toLowerCase(),
+          )
           .toList();
     }
 
@@ -143,7 +144,8 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
       // Kendaraan tanpa created_at (seharusnya tidak terjadi di data nyata)
       // ditaruh paling belakang, bukan disamakan sebagai "0" yang salah
       // kaprah dianggap paling baru.
-      result = [...result]..sort((a, b) {
+      result = [...result]
+        ..sort((a, b) {
           if (a.createdAt == null && b.createdAt == null) return 0;
           if (a.createdAt == null) return 1;
           if (b.createdAt == null) return -1;
@@ -179,13 +181,7 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final Color bgScaffold = UserColors.background;
-    final Color textPrimary = UserColors.textPrimary;
-    final Color textSecondary = UserColors.textSecondary;
-    const Color bluePrimary = Color(0xFF3B41E3);
-    const Color activeGreen = Color(0xFF00B050);
-    const Color inactiveRed = Color(0xFFFF3B30);
-    const Color metricPurple = Color(0xFF673AB7);
+    final Color bgScaffold = AppPalette.of(context).ground;
 
     return Scaffold(
       backgroundColor: bgScaffold,
@@ -193,35 +189,42 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
         child: Padding(
           // Sama persis dengan padding luar Dashboard/Manajemen User/
           // Laporan AI dan sisi User - sebelumnya cuma horizontal 20.
-          padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
+          padding: EdgeInsets.zero,
           child: BlocBuilder<HomeAdminBloc, HomeAdminState>(
             builder: (context, state) {
               final vehicleData = state.vehicleData?.data;
-              double totalDistanceKm = vehicleData?.fold(
-                      0, (sum, v) => (sum ?? 0) + v.metrics.distanceKm) ??
+              double totalDistanceKm =
+                  vehicleData?.fold(
+                    0,
+                    (sum, v) => (sum ?? 0) + v.metrics.distanceKm,
+                  ) ??
                   0;
 
               return ListView(
+                padding: AppPanel.pagePadding(context),
                 children: [
                   AdminPageHeader(
-                      title: l10n.adminVehiclesTitle,
-                      subtitle: l10n.adminVehiclesSubtitle,
-                    ),
-                    const SizedBox(height: 24),
+                    showPeriod: true,
+                    title: l10n.adminVehiclesTitle,
+                    subtitle: l10n.adminVehiclesSubtitle,
+                  ),
+                  const SizedBox(height: 24),
 
-                    // --- Summary Cards Section --- (di atas pencarian,
-                    // pakai MiniStatCard yang sama dengan Dashboard. Baris
-                    // tren dipakai ulang dari data Dashboard yang sudah
-                    // diambil oleh HomeAdminBloc yang sama. "Kendaraan
-                    // Aktif"/"Kendaraan Nonaktif" tidak punya tren periode
-                    // sebelumnya yang benar-benar ada, jadi diisi persentase
-                    // dari total - data asli, bukan karangan - supaya
-                    // kartunya tetap setinggi kartu lain di baris yang
-                    // sama).
-                    Builder(builder: (context) {
+                  // --- Summary Cards Section --- (di atas pencarian,
+                  // pakai MiniStatCard yang sama dengan Dashboard. Baris
+                  // tren dipakai ulang dari data Dashboard yang sudah
+                  // diambil oleh HomeAdminBloc yang sama. "Kendaraan
+                  // Aktif"/"Kendaraan Nonaktif" tidak punya tren periode
+                  // sebelumnya yang benar-benar ada, jadi diisi persentase
+                  // dari total - data asli, bukan karangan - supaya
+                  // kartunya tetap setinggi kartu lain di baris yang
+                  // sama).
+                  Builder(
+                    builder: (context) {
                       final trends = state.dashboardData?.summaryTrends;
                       final totalVehicles = vehicleData?.length ?? 0;
-                      final activeCount = vehicleData
+                      final activeCount =
+                          vehicleData
                               ?.where((e) => e.status == 'aktif')
                               .length ??
                           0;
@@ -232,289 +235,54 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                       final inactivePct = totalVehicles > 0
                           ? inactiveCount / totalVehicles * 100
                           : 0.0;
-                      return MiniStatCardGrid(cards: [
-                        MiniStatCard(
-                          icon: Icons.directions_car,
-                          iconColor: bluePrimary,
-                          label: l10n.adminTotalVehicles,
-                          value: '$totalVehicles',
-                          trendChangeValue: trends?['total_vehicle']?.change,
-                          trendFormatChange: (c) =>
-                              '${c > 0 ? '+' : ''}${c.toInt()}',
-                          // trend.label mentah dari API Bahasa Indonesia
-                          // tetap, tidak ikut locale - pakai terjemahan
-                          // lokal langsung (lihat summary_widget.dart).
-                          trendLabel: l10n.adminTrendThisWeek,
-                        ),
-                        MiniStatCard(
-                          icon: Icons.check_circle_outline,
-                          iconColor: activeGreen,
-                          label: l10n.adminActiveVehicles,
-                          value: '$activeCount',
-                          trendChangeValue: activePct,
-                          trendFormatChange: (c) => '${c.toStringAsFixed(0)}%',
-                          trendLabel: l10n.adminPctOfTotalVehicles,
-                        ),
-                        MiniStatCard(
-                          icon: Icons.do_not_disturb_alt,
-                          iconColor: inactiveRed,
-                          label: l10n.adminInactiveVehicles,
-                          value: '$inactiveCount',
-                          trendChangeValue: inactivePct,
-                          trendFormatChange: (c) => '${c.toStringAsFixed(0)}%',
-                          trendLabel: l10n.adminPctOfTotalVehicles,
-                        ),
-                        MiniStatCard(
-                          icon: Icons.route,
-                          iconColor: metricPurple,
-                          label: l10n.overviewDistanceLabel,
-                          value: totalDistanceKm.toStringAsFixed(1),
-                          unit: 'km',
-                          trendChangeValue:
-                              trends?['total_distance_km']?.change,
-                          trendFormatChange: (c) =>
-                              '${c > 0 ? '+' : c < 0 ? '-' : ''}${c.abs().toStringAsFixed(1)} km',
-                          trendLabel: l10n.adminTrendVsLastWeek,
-                        ),
-                      ]);
-                    }),
-                    const SizedBox(height: 24),
-
-                    // Search & Filter Section
-                    // Satu ikon kaca pembesar saja - lihat penjelasan yang
-                    // sama di UsersWidget (sebelumnya dobel: dekoratif +
-                    // tombol persegi terpisah).
-                    Container(
-                      height: 48,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(
-                        color: UserColors.cardBg,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.shade300),
-                      ),
-                      child: Row(
-                        children: [
-                          InkWell(
-                            borderRadius: BorderRadius.circular(8),
-                            onTap: _submitSearch,
-                            child: const Icon(Icons.search,
-                                color: UserColors.bluePrimary),
+                      return MiniStatCardGrid(
+                        cards: [
+                          MiniStatCard(
+                            label: l10n.adminTotalVehicles,
+                            value: '$totalVehicles',
+                            trendChangeValue: trends?['total_vehicle']?.change,
+                            trendFormatChange: (c) =>
+                                '${c > 0 ? '+' : ''}${c.toInt()}',
+                            // trend.label mentah dari API Bahasa Indonesia
+                            // tetap, tidak ikut locale - pakai terjemahan
+                            // lokal langsung (lihat summary_widget.dart).
+                            trendLabel: l10n.adminTrendThisWeek,
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: TextField(
-                              controller: _controller,
-                              onChanged: _onSearchChanged,
-                              onSubmitted: (_) => _submitSearch(),
-                              decoration: InputDecoration(
-                                hintText: l10n.adminVehiclesSearchHint,
-                                hintStyle: TextStyle(
-                                    color: textSecondary, fontSize: 14),
-                                border: InputBorder.none,
-                                isDense: true,
-                              ),
-                            ),
+                          MiniStatCard(
+                            label: l10n.adminActiveVehicles,
+                            value: '$activeCount',
+                            subtitle:
+                                '${activePct.toStringAsFixed(0)}% ${l10n.adminPctOfTotalVehicles}',
+                          ),
+                          MiniStatCard(
+                            label: l10n.adminInactiveVehicles,
+                            value: '$inactiveCount',
+                            subtitle:
+                                '${inactivePct.toStringAsFixed(0)}% ${l10n.adminPctOfTotalVehicles}',
+                          ),
+                          MiniStatCard(
+                            label: l10n.overviewDistanceLabel,
+                            value: totalDistanceKm.toStringAsFixed(1),
+                            unit: 'km',
+                            trendChangeValue:
+                                trends?['total_distance_km']?.change,
+                            trendFormatChange: (c) =>
+                                '${c > 0
+                                    ? '+'
+                                    : c < 0
+                                    ? '-'
+                                    : ''}${c.abs().toStringAsFixed(1)} km',
+                            trendLabel: l10n.adminTrendVsLastWeek,
                           ),
                         ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          Text(
-                            l10n.adminFilterStatusLabel,
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: UserColors.textPrimary),
-                          ),
-                          Container(
-                            height: 48,
-                            margin: const EdgeInsets.only(left: 16),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              color: UserColors.cardBg,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.grey.shade300),
-                            ),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<String>(
-                                value: selectedFilter,
-                                isExpanded: false,
-                                icon: Icon(Icons.keyboard_arrow_down,
-                                    color: textSecondary),
-                                items: ['Semua Status', 'Aktif', 'Nonaktif']
-                                    .map((String value) {
-                                  return DropdownMenuItem<String>(
-                                    value: value,
-                                    child: Text(_statusLabel(l10n, value),
-                                        style: TextStyle(
-                                            fontSize: 13, color: textPrimary)),
-                                  );
-                                }).toList(),
-                                onChanged: (newValue) {
-                                  setState(() {
-                                    if (newValue != null) {
-                                      selectedFilter = newValue;
-                                      _currentPage = 0;
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 24),
 
-                                      setState(() {});
-
-                                      _fetchVehicles();
-                                    }
-                                  });
-                                },
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Text(
-                            l10n.adminFilterFuelLabel,
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: UserColors.textPrimary),
-                          ),
-                          Container(
-                            height: 48,
-                            margin: const EdgeInsets.only(left: 16),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              color: UserColors.cardBg,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.grey.shade300),
-                            ),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<String>(
-                                value: selectedFuelFilter,
-                                isExpanded: false,
-                                icon: Icon(Icons.keyboard_arrow_down,
-                                    color: textSecondary),
-                                items: _fuelFilterOptions.map((String value) {
-                                  return DropdownMenuItem<String>(
-                                    value: value,
-                                    child: Text(_fuelLabel(l10n, value),
-                                        style: TextStyle(
-                                            fontSize: 13, color: textPrimary)),
-                                  );
-                                }).toList(),
-                                onChanged: (newValue) {
-                                  if (newValue != null) {
-                                    setState(() {
-                                      selectedFuelFilter = newValue;
-                                      _currentPage = 0;
-                                    });
-                                  }
-                                },
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Text(
-                            l10n.adminFilterSortLabel,
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: UserColors.textPrimary),
-                          ),
-                          Container(
-                            height: 48,
-                            margin: const EdgeInsets.only(left: 16),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              color: UserColors.cardBg,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.grey.shade300),
-                            ),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<String>(
-                                value: selectedSort,
-                                isExpanded: false,
-                                icon: Icon(Icons.keyboard_arrow_down,
-                                    color: textSecondary),
-                                items: _sortOptions.map((String value) {
-                                  return DropdownMenuItem<String>(
-                                    value: value,
-                                    child: Text(_sortLabel(l10n, value),
-                                        style: TextStyle(
-                                            fontSize: 13, color: textPrimary)),
-                                  );
-                                }).toList(),
-                                onChanged: (newValue) {
-                                  if (newValue != null) {
-                                    setState(() {
-                                      selectedSort = newValue;
-                                      _currentPage = 0;
-                                    });
-                                  }
-                                },
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    // Skeleton loading DIBATASI ke daftar hasil saja - lihat
-                    // penjelasan yang sama di UsersWidget (kolom pencarian
-                    // & kartu ringkasan sengaja TIDAK ikut ke-skeleton
-                    // supaya tidak "macet" setiap kali pencarian jalan).
-                    Skeletonizer(
-                      enabled: state.isLoadingVehicle,
-                      child: Builder(builder: (_) {
-                        final displayVehicles =
-                            _applyFuelFilterAndSort(vehicleData ?? []);
-
-                        // totalPages minimal 1 - lihat penjelasan yang sama
-                        // di UsersWidget.
-                        final totalPages = displayVehicles.isEmpty
-                            ? 1
-                            : (displayVehicles.length / _pageSize).ceil();
-                        final page = _currentPage.clamp(0, totalPages - 1);
-                        final pagedVehicles = displayVehicles
-                            .skip(page * _pageSize)
-                            .take(_pageSize)
-                            .toList();
-
-                        return Column(
-                          children: [
-                            ListView.builder(
-                              physics: const NeverScrollableScrollPhysics(),
-                              shrinkWrap: true,
-                              itemCount: pagedVehicles.length,
-                              itemBuilder: (_, index) {
-                                final vehicle = pagedVehicles[index];
-
-                                return VehicleListItemWidget(
-                                  vehicle: vehicle,
-                                  onImageUpdated: () {
-                                    _fetchVehicles();
-                                  },
-                                  onStatusChanged: (newStatus, id) {
-                                    setState(() {
-                                      context.read<HomeAdminBloc>().add(
-                                            HomeAdminEvent.changeStatusVehicle(
-                                              id: id,
-                                              isActive: newStatus,
-                                            ),
-                                          );
-                                    });
-                                  },
-                                );
-                              },
-                            ),
-                            if (displayVehicles.length > _pageSize) ...[
-                              const SizedBox(height: 16),
-                              _buildPager(
-                                  context: context,
-                                  currentPage: page,
-                                  totalPages: totalPages),
-                            ],
-                          ],
-                        );
-                      }),
-                    ),
-                  ],
-                );
+                  _buildSearchAndTable(l10n, state),
+                ],
+              );
             },
           ),
         ),
@@ -524,51 +292,91 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
 
   _fetchVehicles() {
     context.read<HomeAdminBloc>().add(
-          HomeAdminEvent.getVehicles(
-            name: _controller.text,
-            status: selectedFilter.toLowerCase(),
-          ),
-        );
+      HomeAdminEvent.getVehicles(
+        name: _controller.text,
+        status: selectedFilter.toLowerCase(),
+      ),
+    );
   }
 
-  /// Kendali halaman sederhana (prev/next + "Halaman X dari Y") - sama
-  /// persis polanya dengan UsersWidget._buildPager, dipasang hanya kalau
-  /// jumlah kendaraan melebihi [_pageSize].
-  Widget _buildPager({
-    required BuildContext context,
-    required int currentPage,
-    required int totalPages,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          IconButton(
-            onPressed: currentPage > 0
-                ? () => setState(() => _currentPage = currentPage - 1)
-                : null,
-            icon: const Icon(Icons.chevron_left),
-            color: UserColors.textPrimary,
-            disabledColor: UserColors.textSecondary.withAlpha(80),
+  Widget _buildSearchAndTable(AppLocalizations l10n, HomeAdminState state) {
+    final filtered = _applyFuelFilterAndSort(state.vehicleData?.data ?? []);
+    final totalPages = (filtered.length / _pageSize).ceil().clamp(1, 1 << 30);
+    final page = _currentPage.clamp(0, totalPages - 1);
+    final vehicles = filtered.skip(page * _pageSize).take(_pageSize).toList();
+
+    void refilter(VoidCallback change) => setState(() {
+      change();
+      _currentPage = 0;
+    });
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AdminListToolbar(
+          controller: _controller,
+          hint: l10n.adminVehiclesSearchHint,
+          onChanged: _onSearchChanged,
+          onSubmit: _submitSearch,
+          filters: [
+            AppSelect<String>(
+              options: {
+                for (final v in const ['Semua Status', 'Aktif', 'Nonaktif'])
+                  v: _statusLabel(l10n, v),
+              },
+              selected: selectedFilter,
+              onChanged: (v) {
+                refilter(() => selectedFilter = v);
+                _fetchVehicles();
+              },
+            ),
+            AppSelect<String>(
+              options: {
+                for (final v in _fuelFilterOptions) v: _fuelLabel(l10n, v),
+              },
+              selected: selectedFuelFilter,
+              onChanged: (v) => refilter(() => selectedFuelFilter = v),
+            ),
+            AppSelect<String>(
+              options: {for (final v in _sortOptions) v: _sortLabel(l10n, v)},
+              selected: selectedSort,
+              onChanged: (v) => refilter(() => selectedSort = v),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        AdminListPanel(
+          nameHeader: l10n.adminVehicleLabel,
+          metricHeaders: [
+            l10n.adminMetricCo2,
+            l10n.adminMetricCh4,
+            l10n.adminMetricN2o,
+            l10n.adminMetricDistanceKm,
+            l10n.adminFuelTypeLabel,
+            l10n.adminMetricTripCount,
+          ],
+          statusHeader: l10n.securityAccessColumnStatus,
+          itemCount: vehicles.length,
+          loading: state.isLoadingVehicle,
+          emptyText: l10n.adminVehiclesEmpty,
+          page: page,
+          totalPages: totalPages,
+          onPageChanged: (value) => setState(() => _currentPage = value),
+          rowBuilder: (context, index, wide) => VehicleListItemWidget(
+            key: ValueKey(vehicles[index].id),
+            vehicle: vehicles[index],
+            wide: wide,
+            onImageUpdated: _fetchVehicles,
+            onStatusChanged: (isActive, id) =>
+                context.read<HomeAdminBloc>().add(
+                  HomeAdminEvent.changeStatusVehicle(
+                    id: id,
+                    isActive: isActive,
+                  ),
+                ),
           ),
-          const SizedBox(width: 8),
-          Text(
-            AppLocalizations.of(context)!
-                .adminPageOf(currentPage + 1, totalPages),
-            style: TextStyle(fontSize: 13, color: UserColors.textPrimary),
-          ),
-          const SizedBox(width: 8),
-          IconButton(
-            onPressed: currentPage < totalPages - 1
-                ? () => setState(() => _currentPage = currentPage + 1)
-                : null,
-            icon: const Icon(Icons.chevron_right),
-            color: UserColors.textPrimary,
-            disabledColor: UserColors.textSecondary.withAlpha(80),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import '../../../../../../imports.dart';
 import '../../../domain/models/admin_dashboard_response_model.dart';
-import '../../bloc/home_admin_bloc.dart';
-import '../../bloc/home_admin_state.dart';
-import '../../dashboard_colors.dart';
 
+/// Emisi diesel dan bensin dari tiga periode terakhir, untuk satu gas.
 class EmissionsChartSection extends StatefulWidget {
-  const EmissionsChartSection({super.key});
+  final EmissionsChart data;
+
+  const EmissionsChartSection({super.key, required this.data});
 
   @override
   State<EmissionsChartSection> createState() => _EmissionsChartSectionState();
@@ -18,162 +18,45 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
   String _selectedGas = 'co2';
   int _touchedGroupIndex = -1;
 
+  static Color _diesel(AppPalette p) => p.inkFaint;
+  static Color _gasoline(AppPalette p) => p.co2;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return BlocBuilder<HomeAdminBloc, HomeAdminState>(
-      builder: (context, state) {
-        final chartData = state.dashboardData?.emissionsChart;
-
-        return Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: DashboardColors.cardBackground,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: DashboardColors.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final p = AppPalette.of(context);
+    return AppPanel(
+      title: l10n.adminEmissionsChartTitle,
+      subtitle: l10n.adminEmissionsChartSubtitle,
+      trailing: AppSegmented<String>(
+        options: const {'co2': 'CO₂', 'ch4': 'CH₄', 'n2o': 'N₂O'},
+        selected: _selectedGas,
+        onChanged: (gas) => setState(() => _selectedGas = gas),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 20,
+            runSpacing: 6,
             children: [
-              // Header & Dropdown
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.adminEmissionsChartTitle,
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                  // Container(
-                  //   padding:
-                  //       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  //   decoration: BoxDecoration(
-                  //     border: Border.all(color: Colors.grey.shade300),
-                  //     borderRadius: BorderRadius.circular(8),
-                  //   ),
-                  //   child: const Row(
-                  //     children: [
-                  //       Text('7 Hari Terakhir', style: TextStyle(fontSize: 12)),
-                  //       SizedBox(width: 8),
-                  //       Icon(Icons.keyboard_arrow_down, size: 16),
-                  //     ],
-                  //   ),
-                  // )
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // Filter Chips (CO2, CH4, N2O)
-              Row(
-                children: [
-                  _buildFilterChip(
-                    'CO₂',
-                    'co2',
-                    DashboardColors.co2Green,
-                    _selectedGas == 'co2',
-                  ),
-                  const SizedBox(width: 8),
-                  _buildFilterChip(
-                    'CH₄',
-                    'ch4',
-                    DashboardColors.ch4Blue,
-                    _selectedGas == 'ch4',
-                  ),
-                  const SizedBox(width: 8),
-                  _buildFilterChip(
-                    'N₂O',
-                    'n2o',
-                    DashboardColors.n2oPurple,
-                    _selectedGas == 'n2o',
-                  ),
-                ],
-              ),
-              const SizedBox(height: 32),
-
-              // Label (Kg)
-              Text(
-                '(Kg)',
-                style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: DashboardColors.textSecondary),
-              ),
-              const SizedBox(height: 16),
-
-              // Bar Chart Area
-              SizedBox(
-                height: 250,
-                child: _buildBarChart(
-                  l10n: l10n,
-                  chartData: chartData ?? EmissionsChart.empty(),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Legend
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _buildLegend(DashboardColors.co2Green, 'Diesel'),
-                  const SizedBox(width: 24),
-                  _buildLegend(DashboardColors.ch4Blue, l10n.adminFuelGasoline),
-                  // const SizedBox(width: 24),
-                  // _buildLegend(DashboardColors.n2oPurple, 'N₂O'),
-                ],
-              ),
+              AppLegend(color: _diesel(p), label: 'Diesel'),
+              AppLegend(color: _gasoline(p), label: l10n.adminFuelGasoline),
             ],
           ),
-        );
-      },
-    );
-  }
-
-  Widget _buildFilterChip(
-      String label, String gasKey, Color color, bool isSelected) {
-    return InkWell(
-      onTap: () {
-        setState(() {
-          _selectedGas = gasKey;
-        });
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        decoration: BoxDecoration(
-          // ignore: deprecated_member_use
-          color: isSelected ? color : color.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : color,
-            fontWeight: FontWeight.bold,
-            fontSize: 12,
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 240,
+            child: LayoutBuilder(
+              builder: (context, constraints) => _buildBarChart(
+                l10n: l10n,
+                chartData: widget.data,
+                width: constraints.maxWidth,
+              ),
+            ),
           ),
-        ),
+        ],
       ),
-    );
-  }
-
-  Widget _buildLegend(Color color, String label) {
-    return Row(
-      children: [
-        Container(
-          width: 12,
-          height: 12,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(4),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-        ),
-      ],
     );
   }
 
@@ -185,8 +68,9 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
     if (maxValue <= 0) return 1;
 
     final rawInterval = maxValue / 4;
-    final magnitude =
-        math.pow(10, (math.log(rawInterval) / math.ln10).floor()).toDouble();
+    final magnitude = math
+        .pow(10, (math.log(rawInterval) / math.ln10).floor())
+        .toDouble();
     final normalized = rawInterval / magnitude;
 
     double niceNormalized;
@@ -211,13 +95,21 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
     return value.toInt().toString();
   }
 
-  Widget _buildBarChart(
-      {required AppLocalizations l10n, required EmissionsChart chartData}) {
+  Widget _buildBarChart({
+    required AppLocalizations l10n,
+    required EmissionsChart chartData,
+    required double width,
+  }) {
+    final p = AppPalette.of(context);
     final selectedData = chartData.datasets[_selectedGas];
+    double at(List<double>? values, int i) =>
+        values != null && i < values.length ? values[i] : 0;
+    final count = chartData.labels.length;
+    final barWidth = ((width - 48) / math.max(1, count) * .32).clamp(4.0, 28.0);
     double maxValue = 0;
-    for (var i = 0; i < 3; i++) {
-      final diesel = selectedData?.diesel[i] ?? 0;
-      final bensin = selectedData?.bensin[i] ?? 0;
+    for (var i = 0; i < count; i++) {
+      final diesel = at(selectedData?.diesel, i);
+      final bensin = at(selectedData?.bensin, i);
       maxValue = math.max(maxValue, math.max(diesel, bensin));
     }
     final interval = _calculateNiceInterval(maxValue);
@@ -225,37 +117,40 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
     return BarChart(
       BarChartData(
         alignment: BarChartAlignment.spaceAround,
-        maxY: interval * (maxValue / interval).ceil() + interval,
+        maxY: interval * math.max(1, (maxValue / interval).ceil()),
         // Tooltip nilai kini muncul saat hover/tap batang, bukan selalu tampil.
         barTouchData: BarTouchData(
           enabled: true,
           touchCallback: (event, response) {
             final groupIndex =
                 (event.isInterestedForInteractions && response?.spot != null)
-                    ? response!.spot!.touchedBarGroupIndex
-                    : -1;
+                ? response!.spot!.touchedBarGroupIndex
+                : -1;
 
             if (groupIndex != _touchedGroupIndex) {
               setState(() => _touchedGroupIndex = groupIndex);
             }
           },
           touchTooltipData: BarTouchTooltipData(
-            // Sengaja fixed gelap (bukan DashboardColors.textPrimary, yang
-            // jadi putih di mode gelap) karena teks tooltip di bawah selalu
-            // putih - kalau background ikut jadi putih, teksnya hilang.
-            getTooltipColor: (group) => Colors.black87,
-            tooltipPadding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            fitInsideHorizontally: true,
+            fitInsideVertically: true,
+            // Selalu gelap: teks di dalamnya putih di kedua tema.
+            getTooltipColor: (group) => const Color(0xFF13211A),
+            tooltipPadding: const EdgeInsets.symmetric(
+              horizontal: 8,
+              vertical: 6,
+            ),
             tooltipMargin: 8,
             getTooltipItem: (group, rodIndex, rod, rodShape) {
-              final gasLabel =
-                  rodIndex == 0 ? 'Diesel' : l10n.adminFuelGasoline;
+              final gasLabel = rodIndex == 0
+                  ? 'Diesel'
+                  : l10n.adminFuelGasoline;
               return BarTooltipItem(
-                '$gasLabel\n${rod.toY.toStringAsFixed(2)} Kg',
+                '$gasLabel\n${rod.toY.toStringAsFixed(2)} kg',
                 const TextStyle(
                   color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
                 ),
               );
             },
@@ -268,17 +163,13 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
               showTitles: true,
               reservedSize: 30,
               getTitlesWidget: (double value, TitleMeta meta) {
-                if (value < 0 || value > 2) return const SizedBox.shrink();
+                if (value < 0 || value >= count) return const SizedBox.shrink();
 
                 return Padding(
                   padding: const EdgeInsets.only(top: 8.0),
                   child: Text(
                     chartData.labels[value.toInt()],
-                    style: TextStyle(
-                      color: DashboardColors.textSecondary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(color: p.inkFaint, fontSize: 12.5),
                   ),
                 );
               },
@@ -287,91 +178,69 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
-              reservedSize: interval < 1 ? 40 : 24,
+              reservedSize: interval < 1 ? 44 : 36,
               interval: interval,
               getTitlesWidget: (double value, TitleMeta meta) {
                 return Text(
                   _formatAxisValue(value, interval),
                   style: TextStyle(
-                      color: DashboardColors.textSecondary, fontSize: 10),
+                    color: p.inkFaint,
+                    fontSize: 12,
+                    fontFeatures: AppPalette.figures,
+                  ),
                 );
               },
             ),
           ),
-          topTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
         ),
         gridData: FlGridData(
           show: true,
           drawVerticalLine: false,
           horizontalInterval: interval,
           getDrawingHorizontalLine: (value) {
-            return FlLine(
-              color: DashboardColors.gridLine,
-              strokeWidth: 1,
-            );
+            return FlLine(color: p.line, strokeWidth: 1);
           },
         ),
         borderData: FlBorderData(show: false),
-        // DI LIMIT MENJADI 3 DATA SAJA (Minggu 1, Minggu 2, Minggu 3)
         barGroups: [
-          ...List.generate(
-            3,
-            (index) {
-              return _makeGroupData(
-                index,
-                selectedData?.diesel[index] ?? 0,
-                selectedData?.bensin[index] ?? 0,
-                isTouched: index == _touchedGroupIndex,
-              );
-            },
-          ),
+          for (var i = 0; i < count; i++)
+            _makeGroupData(
+              p,
+              i,
+              at(selectedData?.diesel, i),
+              at(selectedData?.bensin, i),
+              barWidth,
+            ),
         ],
       ),
     );
   }
 
-  // Helper dengan Bar yang diperlebar
-  BarChartGroupData _makeGroupData(int x, double y1, double y2,
-      {bool isTouched = false}) {
-    const double width = 24;
-    const double radius = 3;
-    // Grup lain diredupkan saat salah satu grup sedang di-hover, supaya
-    // batang yang di-hover lebih menonjol.
-    final bool dim = _touchedGroupIndex != -1 && !isTouched;
-
+  BarChartGroupData _makeGroupData(
+    AppPalette p,
+    int x,
+    double diesel,
+    double gasoline,
+    double barWidth,
+  ) {
+    // Grup lain diredupkan saat salah satu grup sedang di-hover.
+    final dim = _touchedGroupIndex != -1 && x != _touchedGroupIndex;
+    BarChartRodData rod(double value, Color color) => BarChartRodData(
+      toY: value,
+      color: dim ? color.withAlpha(90) : color,
+      width: barWidth,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+    );
     return BarChartGroupData(
       x: x,
-      barsSpace: 4, // Jarak antar batang dalam satu grup minggu agar rapi
-      barRods: [
-        BarChartRodData(
-          toY: y1,
-          color: dim
-              ? DashboardColors.co2Green.withAlpha(90)
-              : DashboardColors.co2Green,
-          width: width,
-          borderRadius:
-              const BorderRadius.vertical(top: Radius.circular(radius)),
-        ),
-        BarChartRodData(
-          toY: y2,
-          color: dim
-              ? DashboardColors.ch4Blue.withAlpha(90)
-              : DashboardColors.ch4Blue,
-          width: width,
-          borderRadius:
-              const BorderRadius.vertical(top: Radius.circular(radius)),
-        ),
-        // BarChartRodData(
-        //   toY: y3,
-        //   color: DashboardColors.n2oPurple,
-        //   width: width,
-        //   borderRadius:
-        //       const BorderRadius.vertical(top: Radius.circular(radius)),
-        // ),
-      ],
+      barsSpace: 3,
+      barRods: [rod(diesel, _diesel(p)), rod(gasoline, _gasoline(p))],
     );
   }
 }

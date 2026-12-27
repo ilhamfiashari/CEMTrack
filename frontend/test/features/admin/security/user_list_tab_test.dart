@@ -181,22 +181,22 @@ void main() {
     expect(find.text('User 1'), findsOneWidget);
     expect(find.text('User 10'), findsOneWidget);
     expect(find.text('User 11'), findsNothing);
-    expect(find.text('Halaman 1/2'), findsOneWidget);
+    expect(find.text('Halaman 1 dari 2'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.chevron_right));
+    await tester.tap(find.byIcon(Icons.chevron_right_rounded));
     await tester.pump();
 
     expect(find.text('User 11'), findsOneWidget);
     expect(find.text('User 15'), findsOneWidget);
     expect(find.text('User 1'), findsNothing);
-    expect(find.text('Halaman 2/2'), findsOneWidget);
+    expect(find.text('Halaman 2 dari 2'), findsOneWidget);
   });
 
   testWidgets('tidak ada pager kalau pengguna 10 atau kurang', (tester) async {
     final users = List.generate(10, (i) => _user(i + 1, online: false));
     await pumpTab(tester, users);
 
-    expect(find.byIcon(Icons.chevron_right), findsNothing);
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
   });
 
   testWidgets(
