@@ -32,111 +32,107 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required this.updatePasswordUsecase,
     required this.resendVerificationUsecase,
   }) : super(AuthState.initial()) {
-    on<AuthEvent>(
-      (event, emit) async {
-        await event.map(
-          login: (value) async {
-            emit(state.copyWith(isLoading: true, errorMessage: null));
-            final result = await loginUseCase(
-              LoginParams(
-                email: value.email,
-                password: value.password,
-                authType: value.authType,
-                idToken: value.idToken,
-                provider: value.provider,
-                providerId: value.providerId,
-                name: value.name,
-                userName: value.userName,
-              ),
-            );
-            result.fold(
-              (failure) => emit(state.copyWith(
-                isLoading: false,
-                errorMessage: failure.message,
-              )),
-              (user) => emit(state.copyWith(
-                isLoading: false,
-                user: user,
-              )),
-            );
-          },
-          register: (value) async {
-            emit(state.copyWith(
+    on<AuthEvent>((event, emit) async {
+      await event.map(
+        login: (value) async {
+          emit(state.copyWith(isLoading: true, errorMessage: null));
+          final result = await loginUseCase(
+            LoginParams(
+              email: value.email,
+              password: value.password,
+              authType: value.authType,
+              idToken: value.idToken,
+              provider: value.provider,
+              providerId: value.providerId,
+              name: value.name,
+              userName: value.userName,
+            ),
+          );
+          result.fold(
+            (failure) => emit(
+              state.copyWith(isLoading: false, errorMessage: failure.message),
+            ),
+            (user) => emit(state.copyWith(isLoading: false, user: user)),
+          );
+        },
+        register: (value) async {
+          emit(
+            state.copyWith(
               isLoading: true,
               errorMessage: null,
               registerSuccessMessage: null,
-            ));
-            final result = await registerUseCase(
-              RegisterParams(
-                name: value.name,
-                userName: value.userName,
-                email: value.email,
-                password: value.password,
-              ),
-            );
-            result.fold(
-              (failure) => emit(state.copyWith(
-                isLoading: false,
-                errorMessage: failure.message,
-              )),
-              (message) => emit(state.copyWith(
-                isLoading: false,
-                registerSuccessMessage: message,
-              )),
-            );
-          },
-          resendVerification: (value) async {
-            emit(state.copyWith(
+            ),
+          );
+          final result = await registerUseCase(
+            RegisterParams(
+              name: value.name,
+              userName: value.userName,
+              email: value.email,
+              password: value.password,
+            ),
+          );
+          result.fold(
+            (failure) => emit(
+              state.copyWith(isLoading: false, errorMessage: failure.message),
+            ),
+            (message) => emit(
+              state.copyWith(isLoading: false, registerSuccessMessage: message),
+            ),
+          );
+        },
+        resendVerification: (value) async {
+          emit(
+            state.copyWith(
               isLoading: true,
               errorMessage: null,
               resendVerificationMessage: null,
-            ));
-            final result = await resendVerificationUsecase(value.email);
-            result.fold(
-              (failure) => emit(state.copyWith(
-                isLoading: false,
-                errorMessage: failure.message,
-              )),
-              (message) => emit(state.copyWith(
+            ),
+          );
+          final result = await resendVerificationUsecase(value.email);
+          result.fold(
+            (failure) => emit(
+              state.copyWith(isLoading: false, errorMessage: failure.message),
+            ),
+            (message) => emit(
+              state.copyWith(
                 isLoading: false,
                 resendVerificationMessage: message,
-              )),
-            );
-          },
-          logout: (value) async {
-            emit(state.copyWith(isLoading: true, errorMessage: null));
-            final result = await logoutUseCase(NoParams());
-            result.fold(
-              (failure) => emit(state.copyWith(
-                isLoading: false,
-                errorMessage: failure.message,
-              )),
-              (_) => emit(state.copyWith(
-                isLoading: false,
-                logoutSuccess: true,
-                user: null,
-              )),
-            );
-          },
-          requestOtp: (value) async {
-            emit(
-              state.copyWith(
-                isLoading: true,
-                changePasswordSuccess: false,
-                otpVerifiedSuccess: false,
-                logoutSuccess: false,
-                errorMessage: null,
-                requestOtpSuccess: false,
-                otpRequest: null,
-                otpRequestCooldownUntil: null,
-                user: null,
               ),
-            );
+            ),
+          );
+        },
+        logout: (value) async {
+          emit(state.copyWith(isLoading: true, errorMessage: null));
+          final result = await logoutUseCase(NoParams());
+          result.fold(
+            (failure) => emit(
+              state.copyWith(isLoading: false, errorMessage: failure.message),
+            ),
+            (_) => emit(
+              state.copyWith(isLoading: false, logoutSuccess: true, user: null),
+            ),
+          );
+        },
+        requestOtp: (value) async {
+          emit(
+            state.copyWith(
+              isLoading: true,
+              changePasswordSuccess: false,
+              otpVerifiedSuccess: false,
+              logoutSuccess: false,
+              errorMessage: null,
+              requestOtpSuccess: false,
+              otpRequest: null,
+              otpRequestCooldownUntil: null,
+              user: null,
+            ),
+          );
 
-            final response = await requestOtpUsecase.call(value.email);
-            response.fold(
-              (l) {
-                emit(state.copyWith(
+          final response = await requestOtpUsecase.call(value.email);
+          response.fold(
+            (l) {
+              emit(
+                state.copyWith(
                   isLoading: false,
                   errorMessage: l.message,
                   otpRequestCooldownUntil: l is OtpRequestLimitFailure
@@ -144,113 +140,110 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
                           Duration(seconds: l.retryAfterSeconds),
                         )
                       : null,
-                ));
-              },
-              (r) {
-                emit(state.copyWith(
+                ),
+              );
+            },
+            (r) {
+              emit(
+                state.copyWith(
                   isLoading: false,
                   requestOtpSuccess: true,
                   otpRequest: r,
-                ));
-              },
-            );
-          },
-          submitOtp: (value) async {
-            emit(
-              state.copyWith(
-                isLoading: true,
-                changePasswordSuccess: false,
-                otpVerifiedSuccess: false,
-                logoutSuccess: false,
-                errorMessage: null,
-                requestOtpSuccess: false,
-                user: null,
-              ),
-            );
+                ),
+              );
+            },
+          );
+        },
+        submitOtp: (value) async {
+          emit(
+            state.copyWith(
+              isLoading: true,
+              changePasswordSuccess: false,
+              otpVerifiedSuccess: false,
+              logoutSuccess: false,
+              errorMessage: null,
+              requestOtpSuccess: false,
+              user: null,
+            ),
+          );
 
-            final params = SubmitOtpParams(email: value.email, otp: value.otp);
-            final response = await submitOtpUsecase.call(params);
-            response.fold(
-              (l) {
-                emit(state.copyWith(
-                  isLoading: false,
-                  errorMessage: l.message,
-                ));
-              },
-              (r) {
-                emit(state.copyWith(
+          final params = SubmitOtpParams(email: value.email, otp: value.otp);
+          final response = await submitOtpUsecase.call(params);
+          response.fold(
+            (l) {
+              emit(state.copyWith(isLoading: false, errorMessage: l.message));
+            },
+            (r) {
+              emit(
+                state.copyWith(
                   isLoading: false,
                   otpVerifiedSuccess: true,
-                ));
-              },
-            );
-          },
-          changePassword: (value) async {
-            emit(
-              state.copyWith(
-                isLoading: true,
-                changePasswordSuccess: false,
-                otpVerifiedSuccess: false,
-                logoutSuccess: false,
-                errorMessage: null,
-                requestOtpSuccess: false,
-                user: null,
-              ),
-            );
+                  passwordResetToken: r,
+                ),
+              );
+            },
+          );
+        },
+        changePassword: (value) async {
+          emit(
+            state.copyWith(
+              isLoading: true,
+              changePasswordSuccess: false,
+              otpVerifiedSuccess: false,
+              logoutSuccess: false,
+              errorMessage: null,
+              requestOtpSuccess: false,
+              user: null,
+            ),
+          );
 
-            final params = ChangePasswordParams(
-              email: value.email,
-              password: value.newPassword,
-              confirmPassword: value.confirmPassword,
-            );
+          final params = ChangePasswordParams(
+            email: value.email,
+            resetToken: value.resetToken,
+            password: value.newPassword,
+            confirmPassword: value.confirmPassword,
+          );
 
-            final response = await changePasswordUsecase.call(params);
-            response.fold(
-              (l) {
-                emit(state.copyWith(
-                  isLoading: false,
-                  errorMessage: l.message,
-                ));
-              },
-              (r) {
-                emit(state.copyWith(
-                  isLoading: false,
-                  changePasswordSuccess: true,
-                ));
-              },
-            );
-          },
-          updatePassword: (value) async {
-            emit(state.copyWith(
+          final response = await changePasswordUsecase.call(params);
+          response.fold(
+            (l) {
+              emit(state.copyWith(isLoading: false, errorMessage: l.message));
+            },
+            (r) {
+              emit(
+                state.copyWith(isLoading: false, changePasswordSuccess: true),
+              );
+            },
+          );
+        },
+        updatePassword: (value) async {
+          emit(
+            state.copyWith(
               isLoading: true,
               passwordUpdateSuccess: false,
               errorMessage: null,
-            ));
+            ),
+          );
 
-            final params = UpdatePasswordParams(
-              currentPassword: value.currentPassword,
-              newPassword: value.newPassword,
-              confirmPassword: value.confirmPassword,
-            );
+          final params = UpdatePasswordParams(
+            currentPassword: value.currentPassword,
+            newPassword: value.newPassword,
+            confirmPassword: value.confirmPassword,
+          );
 
-            final response = await updatePasswordUsecase.call(params);
-            response.fold(
-              (l) {
-                emit(state.copyWith(
-                  isLoading: false,
-                  errorMessage: l.message,
-                ));
-              },
-              (r) {
-                emit(state.copyWith(
-                  isLoading: false,
-                  passwordUpdateSuccess: true,
-                ));
-              },
-            );
-          },
-        );
-      },
-    );
+          final response = await updatePasswordUsecase.call(params);
+          response.fold(
+            (l) {
+              emit(state.copyWith(isLoading: false, errorMessage: l.message));
+            },
+            (r) {
+              emit(
+                state.copyWith(isLoading: false, passwordUpdateSuccess: true),
+              );
+            },
+          );
+        },
+      );
+    });
   }
 }

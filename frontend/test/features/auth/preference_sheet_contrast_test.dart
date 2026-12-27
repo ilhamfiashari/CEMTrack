@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_emission_tracker/core/atmosphere/atmosphere_controller.dart';
 import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/core/theme.dart';
+import 'package:smart_emission_tracker/core/theme/app_palette.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/auth_sky_backdrop.dart';
 import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
-import 'package:smart_emission_tracker/shared/presentation/widgets/language_bottom_sheet.dart';
-import 'package:smart_emission_tracker/shared/presentation/widgets/theme_mode_bottom_sheet.dart';
+import 'package:smart_emission_tracker/shared/presentation/widgets/preference_dialogs.dart';
 
 import '../../helpers/widget_test_helper.dart';
 
@@ -53,8 +53,8 @@ void main() {
                       child: AuthSceneTheme(
                         builder: (context) => TextButton(
                           onPressed: () => language
-                              ? LanguageBottomSheet.show(context)
-                              : ThemeModeBottomSheet.show(context),
+                              ? LanguageDialog.show(context)
+                              : ThemeModeDialog.show(context),
                           child: const Text('Open preferences'),
                         ),
                       ),
@@ -66,14 +66,14 @@ void main() {
             await tester.tap(find.text('Open preferences'));
             await tester.pumpAndSettle();
             final sheet = language
-                ? find.byType(LanguageBottomSheet)
-                : find.byType(ThemeModeBottomSheet);
+                ? find.byType(LanguageDialog)
+                : find.byType(ThemeModeDialog);
             final theme = Theme.of(tester.element(sheet));
             expect(
               theme.brightness,
               dark || night ? Brightness.dark : Brightness.light,
             );
-            final surface = theme.bottomSheetTheme.backgroundColor!;
+            final surface = AppPalette.of(tester.element(sheet)).surface;
             final selection = Color.alphaBlend(
               theme.colorScheme.primary.withAlpha(dark || night ? 30 : 15),
               surface,

@@ -26,10 +26,14 @@ class UnusualLoginDialog {
 /// tambahan, bukan bagian dari alur login yang boleh menggagalkannya.
 Future<void> checkUnusualLoginAlert() async {
   try {
-    final response = await sl<DioClient>().get(endpoint: '/security/login-alert');
+    final response = await sl<DioClient>().get(
+      endpoint: '/security/login-alert',
+    );
     if (response is! Map || response['data'] == null) return;
 
-    await UnusualLoginDialog.show(Map<String, dynamic>.from(response['data'] as Map));
+    await UnusualLoginDialog.show(
+      Map<String, dynamic>.from(response['data'] as Map),
+    );
   } catch (_) {
     // Tidak kritis - jangan ganggu pengguna dengan error di sini.
   }
@@ -83,103 +87,74 @@ class _UnusualLoginDialogState extends State<_UnusualLoginDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = _l10n;
-    final loggedInAt = DateTime.tryParse(widget.alert['logged_in_at'] as String? ?? '');
-    final device = deviceLabelFromUserAgent(widget.alert['user_agent'] as String?);
+    final loggedInAt = DateTime.tryParse(
+      widget.alert['logged_in_at'] as String? ?? '',
+    );
+    final device = deviceLabelFromUserAgent(
+      widget.alert['user_agent'] as String?,
+    );
     final location = widget.alert['location'] as String?;
     final ip = widget.alert['ip_address'] as String?;
     final isHighRisk = widget.alert['risk_level'] == 'high';
 
+    final p = AppPalette.of(context);
+
     return PopScope(
       canPop: false,
-      child: AlertDialog(
-        title: Row(
-          children: [
-            const Icon(Icons.gpp_maybe_outlined, color: colorDanger, size: 26),
-            const SizedBox(width: 10),
-            Expanded(child: Text(l10n.unusualLoginTitle)),
-          ],
-        ),
-        content: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 440),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.unusualLoginBody),
-                const SizedBox(height: 16),
-                _row(l10n.unusualLoginTime,
-                    loggedInAt != null ? DateFormat('d MMM yyyy, HH:mm').format(loggedInAt.toLocal()) : '-'),
-                _row(l10n.unusualLoginDevice, device),
-                _row(l10n.unusualLoginLocation, location ?? l10n.unusualLoginUnknownLocation),
-                _row(l10n.unusualLoginIpAddress, ip ?? '-'),
-                _row(
-                  l10n.unusualLoginRiskLevel,
-                  isHighRisk ? l10n.unusualLoginRiskHigh : l10n.unusualLoginRiskMedium,
-                  valueColor: isHighRisk ? colorDanger : colorWarning,
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: colorDanger.withAlpha(20),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    l10n.unusualLoginWarning,
-                    style: const TextStyle(color: colorDanger, fontSize: 13),
-                  ),
-                ),
-                if (_error != null) ...[
-                  const SizedBox(height: 8),
-                  Text(_error!, style: const TextStyle(color: colorDanger, fontSize: 13)),
-                ],
-              ],
-            ),
-          ),
-        ),
+      child: AppDialog(
+        title: l10n.unusualLoginTitle,
+        closable: false,
         actions: [
-          TextButton(
+          OutlinedButton(
             onPressed: _isBusy ? null : () => _respond('confirm'),
             child: Text(l10n.unusualLoginConfirmItsMe),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: colorDanger),
+            style: appDangerButtonStyle(p),
             onPressed: _isBusy ? null : () => _respond('secure'),
             child: _isBusy
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : Text(l10n.unusualLoginSecureAccount),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _row(String label, String value, {Color? valueColor}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 110,
-            child: Text(label, style: styleTextGrey(fontSize: 13)),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                color: valueColor,
-              ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.unusualLoginBody,
+              style: TextStyle(color: p.inkSoft, fontSize: 14, height: 1.5),
             ),
-          ),
-        ],
+            const SizedBox(height: 12),
+            AppDetailList(
+              items: {
+                l10n.unusualLoginTime: loggedInAt == null
+                    ? '-'
+                    : DateFormat(
+                        'd MMM yyyy, HH:mm',
+                      ).format(loggedInAt.toLocal()),
+                l10n.unusualLoginDevice: device,
+                l10n.unusualLoginLocation:
+                    location ?? l10n.unusualLoginUnknownLocation,
+                l10n.unusualLoginIpAddress: ip ?? '-',
+                l10n.unusualLoginRiskLevel: isHighRisk
+                    ? l10n.unusualLoginRiskHigh
+                    : l10n.unusualLoginRiskMedium,
+              },
+            ),
+            const SizedBox(height: 12),
+            Text(
+              l10n.unusualLoginWarning,
+              style: TextStyle(color: p.danger, fontSize: 13.5, height: 1.5),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(_error!, style: TextStyle(color: p.danger, fontSize: 13)),
+            ],
+          ],
+        ),
       ),
     );
   }

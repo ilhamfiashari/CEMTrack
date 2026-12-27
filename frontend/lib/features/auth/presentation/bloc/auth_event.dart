@@ -34,6 +34,7 @@ class AuthEvent with _$AuthEvent {
 
   const factory AuthEvent.changePassword(
       {required String email,
+      required String resetToken,
       required String newPassword,
       required String confirmPassword}) = _ChangePassword;
 

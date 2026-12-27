@@ -118,8 +118,40 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('auth-apk-button')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('auth-apk-hash')), findsOneWidget);
-    expect(find.text(_hash), findsOneWidget);
     expect(find.text('Verifikasi keaslian file (SHA-256)'), findsOneWidget);
+    expect(find.text(_hash), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('auth-apk-hash-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.text(_hash), findsOneWidget);
+  });
+
+  testWidgets('dialog tidak melebar di layar besar dan muat di ponsel', (
+    tester,
+  ) async {
+    for (final size in const [Size(1920, 1080), Size(320, 568)]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(tester, hashLoader: () async => _hash);
+      await tester.tap(find.byKey(const ValueKey('auth-apk-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('auth-apk-hash-toggle')));
+      await tester.pumpAndSettle();
+      final dialog = tester.getSize(
+        find
+            .descendant(
+              of: find.byType(AlertDialog),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(dialog.width, lessThanOrEqualTo(420));
+      expect(dialog.height, lessThan(size.height));
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Batal'));
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('dialog tetap jalan tanpa hash bila gagal dimuat',
