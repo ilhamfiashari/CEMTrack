@@ -13,7 +13,7 @@
         body { font-family: 'Inter', sans-serif; line-height: 1.6; color: #333; }
         .container { max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px; }
         .logo { display: block; width: 96px; height: auto; }
-        .button { display: inline-block; padding: 10px 20px; background-color: #4f46e5; color: #ffffff !important; text-decoration: none; border-radius: 5px; font-weight: bold; margin-top: 20px; }
+        .button { display: inline-block; padding: 10px 20px; background-color: #148a2e; color: #ffffff !important; text-decoration: none; border-radius: 5px; font-weight: bold; margin-top: 20px; }
         .footer { margin-top: 30px; font-size: 0.8em; color: #777; }
         .muted { color: #777; font-size: 0.875em; }
     </style>
@@ -26,12 +26,13 @@
         {{-- Piringan PUTIH SOLID ada di dalam gambar logo (bukan latar CSS/bgcolor):
              client email mode gelap (Gmail dll.) membalik warna latar CSS, tetapi
              tidak mengubah isi gambar, jadi logo tetap terbaca di mode gelap. --}}
-        <img src="https://cemtrack.id/storage/branding/cemtrack-logo-email.png" alt="CEMTrack App" class="logo" width="96" height="96" style="display:block; margin:0 auto 20px; width:96px; height:96px; border-radius:50%;">
+        <img src="https://cemtrack.id/storage/branding/cemtrack-logo-email.png" alt="CEMTrack" class="logo" width="96" height="96" style="display:block; margin:0 auto 14px; width:96px; height:96px; border-radius:50%;">
+        @include('partials.brand')
         <h2>Halo, {{ $name }}!</h2>
-        <p>Terima kasih sudah mendaftar di CEMTrack App. Untuk memastikan email yang Anda daftarkan benar dan aktif, silakan klik tombol di bawah ini untuk memverifikasi akun Anda:</p>
+        <p>Terima kasih sudah mendaftar di CEMTrack. Untuk memastikan email yang Anda daftarkan benar dan aktif, silakan klik tombol di bawah ini untuk memverifikasi akun Anda:</p>
         <a href="{{ $verifyUrl }}" class="button">Verifikasi Email Saya</a>
-        <p class="muted">Link ini berlaku selama 24 jam. Setelah email terverifikasi, Anda bisa login menggunakan akun ini di aplikasi CEMTrack App.</p>
-        <p>Jika Anda tidak merasa mendaftar di CEMTrack App, abaikan email ini.</p>
+        <p class="muted">Link ini berlaku selama 24 jam. Setelah email terverifikasi, Anda bisa login menggunakan akun ini di aplikasi CEMTrack.</p>
+        <p>Jika Anda tidak merasa mendaftar di CEMTrack, abaikan email ini.</p>
         <div class="footer">
             &copy; {{ date('Y') }} CEMTrack
         </div>
