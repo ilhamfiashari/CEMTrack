@@ -25,13 +25,15 @@ Widget buildGoogleRedirectWebButton({
       return OutlinedButton(
         onPressed: () => _startGoogleRedirect(signUp.toJS),
         style: OutlinedButton.styleFrom(
-          foregroundColor:
-              isDark ? const Color(0xFFE5ECF8) : const Color(0xFF0C214C),
+          foregroundColor: isDark
+              ? const Color(0xFFE5ECF8)
+              : const Color(0xFF0C214C),
           side: BorderSide(
             color: isDark ? const Color(0xFF4B5E7A) : const Color(0xFFCFD9E8),
           ),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(13),
+          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -42,8 +44,10 @@ Widget buildGoogleRedirectWebButton({
               child: Text(
                 label,
                 overflow: TextOverflow.ellipsis,
-                style:
-                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -68,28 +72,85 @@ bool get _isMobileBrowser =>
 /// - Desktop: tombol Google resmi langsung di halaman, satu klik lalu
 ///   memilih akun di popup Google ([buildGoogleSignInWebButton]). Hasilnya
 ///   datang lewat `GoogleSignIn.instance.authenticationEvents`.
-Widget buildGoogleWebButton({
-  bool signUp = false,
-  required String label,
-}) {
+Widget buildGoogleWebButton({bool signUp = false, required String label}) {
   if (_isMobileBrowser) {
     return buildGoogleRedirectWebButton(signUp: signUp, label: label);
   }
-  return Center(child: buildGoogleSignInWebButton(signUp: signUp));
+  return LayoutBuilder(
+    builder: (context, box) => _GoogleButton(
+      signUp: signUp,
+      dark: Theme.of(context).brightness == Brightness.dark,
+      // Google draws it at most 400 px wide.
+      width: box.maxWidth.clamp(200, 400).floorToDouble(),
+    ),
+  );
 }
 
-/// Tombol GIS popup standar (hasil lewat stream `google_sign_in_web`). Dipakai
-/// login/daftar di desktop dan re-autentikasi passkey. Jangan dipakai di
-/// browser HP - lihat [buildGoogleWebButton].
-Widget buildGoogleSignInWebButton({bool signUp = false}) {
-  return gis.renderButton(
-    configuration: gis.GSIButtonConfiguration(
-      type: gis.GSIButtonType.standard,
-      theme: gis.GSIButtonTheme.outline,
-      size: gis.GSIButtonSize.large,
-      text:
-          signUp ? gis.GSIButtonText.signupWith : gis.GSIButtonText.signinWith,
-      shape: gis.GSIButtonShape.pill,
+/// Tombol GIS popup standar (hasil lewat stream `google_sign_in_web`) untuk
+/// re-autentikasi. Jangan dipakai di browser HP - lihat [buildGoogleWebButton].
+Widget buildGoogleSignInWebButton({bool signUp = false}) => Builder(
+  builder: (context) => _GoogleButton(
+    signUp: signUp,
+    dark: Theme.of(context).brightness == Brightness.dark,
+    width: 280,
+  ),
+);
+
+/// Google's button at a fixed size.
+///
+/// A visitor who is signed in to Google gets a larger one with their name and
+/// address, some time after the first. The plugin keeps the size of the first,
+/// which cut the second off; here the frame is as large as the larger one from
+/// the start, and the configuration is kept, because the plugin builds a new
+/// button for every new configuration object.
+class _GoogleButton extends StatefulWidget {
+  const _GoogleButton({
+    required this.signUp,
+    required this.dark,
+    required this.width,
+  });
+
+  final bool signUp;
+  final bool dark;
+  final double width;
+
+  @override
+  State<_GoogleButton> createState() => _GoogleButtonState();
+}
+
+class _GoogleButtonState extends State<_GoogleButton> {
+  late gis.GSIButtonConfiguration _configuration = _configure();
+
+  gis.GSIButtonConfiguration _configure() => gis.GSIButtonConfiguration(
+    type: gis.GSIButtonType.standard,
+    theme: widget.dark
+        ? gis.GSIButtonTheme.filledBlack
+        : gis.GSIButtonTheme.outline,
+    size: gis.GSIButtonSize.large,
+    text: widget.signUp
+        ? gis.GSIButtonText.signupWith
+        : gis.GSIButtonText.signinWith,
+    shape: gis.GSIButtonShape.rectangular,
+    logoAlignment: gis.GSIButtonLogoAlignment.center,
+    minimumWidth: widget.width,
+  );
+
+  @override
+  void didUpdateWidget(_GoogleButton old) {
+    super.didUpdateWidget(old);
+    if (old.width != widget.width ||
+        old.dark != widget.dark ||
+        old.signUp != widget.signUp) {
+      _configuration = _configure();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SizedBox(
+      width: widget.width,
+      height: 44,
+      child: gis.renderButton(configuration: _configuration),
     ),
   );
 }
