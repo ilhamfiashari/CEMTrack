@@ -20,7 +20,7 @@ class TestMailCommandTest extends TestCase
 
     public function test_reports_why_a_message_cannot_be_sent(): void
     {
-        Mail::shouldReceive('raw')->once()->andThrow(new \RuntimeException('Connection timed out'));
+        Mail::shouldReceive('to')->once()->andThrow(new \RuntimeException('Connection timed out'));
 
         $this->artisan('mail:test', ['address' => 'uji@contoh.id'])
             ->expectsOutputToContain('Connection timed out')
@@ -29,7 +29,7 @@ class TestMailCommandTest extends TestCase
 
     public function test_refuses_something_that_is_not_an_address(): void
     {
-        Mail::shouldReceive('raw')->never();
+        Mail::shouldReceive('to')->never();
 
         $this->artisan('mail:test', ['address' => 'bukan-email'])->assertExitCode(2);
     }

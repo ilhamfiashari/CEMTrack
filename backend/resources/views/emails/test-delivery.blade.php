@@ -1,0 +1,11 @@
+@extends('emails.layout')
+
+@section('preview', 'Pengiriman email CEMTrack sudah berjalan.')
+@section('eyebrow', 'Percobaan')
+@section('title', 'Pengiriman email berjalan')
+@section('title_en', 'E-mail delivery is working')
+@section('intro', 'Ini email percobaan CEMTrack. Jika Anda menerimanya, server sudah bisa mengirim email.')
+@section('content', '')
+@section('note', 'Anda tidak perlu melakukan apa pun.')
+@section('note_en', 'No action is needed.')
+@section('reason', 'Email ini dikirim oleh pengelola CEMTrack untuk menguji pengiriman.')

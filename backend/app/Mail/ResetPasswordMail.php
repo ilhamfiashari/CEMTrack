@@ -30,7 +30,7 @@ class ResetPasswordMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Reset Password CEMTrack App',
+            subject: 'Reset password CEMTrack',
         );
     }
 

@@ -24,6 +24,7 @@ class EmailLogoTest extends TestCase
             'otp reset password' => ['emails.reset-password-otp', ['name' => 'Uji', 'otp' => '123456', 'minutes' => 15]],
             'otp mfa login' => ['emails.mfa-otp', ['name' => 'Uji', 'otp' => '123456', 'minutes' => 10, 'purpose' => 'login']],
             'otp mfa ubah' => ['emails.mfa-otp', ['name' => 'Uji', 'otp' => '123456', 'minutes' => 10, 'purpose' => 'change']],
+            'percobaan' => ['emails.test-delivery', []],
         ];
     }
 
