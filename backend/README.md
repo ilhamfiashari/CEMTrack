@@ -73,7 +73,9 @@ php artisan serve
 
 ### Konfigurasi email (opsional, untuk verifikasi email & OTP lupa password)
 
-Isi `MAIL_*` di `.env` (SMTP) — tanpa ini, endpoint `register`/`forgot-password` tetap sukses menyimpan data tapi pengiriman email akan gagal secara silent (dicatat ke log, tidak menggagalkan request).
+Banyak penyedia VPS memblokir port SMTP keluar 25, 465 dan 587, termasuk server produksi: pakai penyedia yang melayani port **2525**. Uji pengiriman dengan `php artisan mail:test alamat@contoh.id`, dan ganti pengaturan produksi dengan `SERVER=user@host bash deploy/server/set-mail.sh`.
+
+Isi `MAIL_*` di `.env` (SMTP) — bila pengiriman gagal, pendaftaran tetap tersimpan (link bisa diminta ulang), sedangkan lupa password dan kode MFA menjawab 503; penyebabnya tercatat di log.
 
 ### Konfigurasi autentikasi
 
