@@ -123,6 +123,7 @@ flutter:
     - shaders/scene_water.frag
     - shaders/scene_sky.frag
     - shaders/scene_cloud.frag
+    - shaders/scene_grade.frag
 
   # Plus Jakarta Sans dibundel (bukan mengandalkan font sistem) supaya tampilan sama di
   # semua HP. Android memetakan 'Roboto' ke font kustom pabrikan (mis. MIUI),

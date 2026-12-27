@@ -16,13 +16,18 @@ class SceneArt {
     this.water,
     this.sky,
     this.cloud,
+    this.grade,
     this.noise,
     this.masks = const {},
+    this.depths = const {},
   });
 
   final ui.FragmentProgram? water;
   final ui.FragmentProgram? sky;
   final ui.FragmentProgram? cloud;
+
+  /// Relights a whole plate; run once per change of light, never per frame.
+  final ui.FragmentProgram? grade;
 
   /// Tiling fbm (red, green) and caustic web (blue).
   final ui.Image? noise;
@@ -30,10 +35,17 @@ class SceneArt {
   /// Water (red), open sky (green) and shallow shore (blue) of each plate.
   final Map<AuthLandscapeScene, ui.Image> masks;
 
+  /// Distance (red), exact sky outline (green) and road (blue).
+  final Map<AuthLandscapeScene, ui.Image> depths;
+
   static const _root = 'assets/images';
   static const _maskAssets = {
     AuthLandscapeScene.roadside: '$_root/scene_mask_roadside.webp',
     AuthLandscapeScene.resetLake: '$_root/scene_mask_reset.webp',
+  };
+  static const _depthAssets = {
+    AuthLandscapeScene.roadside: '$_root/scene_depth_roadside.webp',
+    AuthLandscapeScene.resetLake: '$_root/scene_depth_reset.webp',
   };
 
   static Future<SceneArt>? _shared;
@@ -48,20 +60,32 @@ class SceneArt {
       _program('shaders/scene_water.frag'),
       _program('shaders/scene_sky.frag'),
       _program('shaders/scene_cloud.frag'),
+      _program('shaders/scene_grade.frag'),
     ]);
-    final noise = await _image('$_root/scene_noise.webp');
-    final masks = <AuthLandscapeScene, ui.Image>{};
-    for (final MapEntry(:key, :value) in _maskAssets.entries) {
-      final image = await _image(value);
-      if (image != null) masks[key] = image;
-    }
+    final (noise, masks, depths) = await (
+      _image('$_root/scene_noise.webp'),
+      _images(_maskAssets),
+      _images(_depthAssets),
+    ).wait;
     return SceneArt(
       water: programs[0],
       sky: programs[1],
       cloud: programs[2],
+      grade: programs[3],
       noise: noise,
       masks: masks,
+      depths: depths,
     );
+  }
+
+  static Future<Map<AuthLandscapeScene, ui.Image>> _images(
+    Map<AuthLandscapeScene, String> assets,
+  ) async {
+    final images = await Future.wait(assets.values.map(_image));
+    return {
+      for (final (i, scene) in assets.keys.indexed)
+        if (images[i] case final image?) scene: image,
+    };
   }
 
   static Future<ui.FragmentProgram?> _program(String asset) async {
