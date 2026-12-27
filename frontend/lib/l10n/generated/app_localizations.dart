@@ -7129,6 +7129,144 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'User'**
   String get navUsersShort;
+
+  /// No description provided for @greetingMorning.
+  ///
+  /// In id, this message translates to:
+  /// **'Selamat pagi'**
+  String get greetingMorning;
+
+  /// No description provided for @greetingNoon.
+  ///
+  /// In id, this message translates to:
+  /// **'Selamat siang'**
+  String get greetingNoon;
+
+  /// No description provided for @greetingAfternoon.
+  ///
+  /// In id, this message translates to:
+  /// **'Selamat sore'**
+  String get greetingAfternoon;
+
+  /// No description provided for @greetingEvening.
+  ///
+  /// In id, this message translates to:
+  /// **'Selamat malam'**
+  String get greetingEvening;
+
+  /// No description provided for @greetingName.
+  ///
+  /// In id, this message translates to:
+  /// **'{greeting}, {name}'**
+  String greetingName(String greeting, String name);
+
+  /// No description provided for @chartAverage.
+  ///
+  /// In id, this message translates to:
+  /// **'Rata-rata'**
+  String get chartAverage;
+
+  /// No description provided for @overviewEmissionLower.
+  ///
+  /// In id, this message translates to:
+  /// **'{pct}% lebih rendah dari minggu lalu'**
+  String overviewEmissionLower(String pct);
+
+  /// No description provided for @overviewEmissionHigher.
+  ///
+  /// In id, this message translates to:
+  /// **'{pct}% lebih tinggi dari minggu lalu'**
+  String overviewEmissionHigher(String pct);
+
+  /// No description provided for @overviewEmissionSame.
+  ///
+  /// In id, this message translates to:
+  /// **'Sama dengan minggu lalu'**
+  String get overviewEmissionSame;
+
+  /// No description provided for @overviewHeroEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada perjalanan minggu ini. Mulai pengukuran untuk melihat emisi Anda.'**
+  String get overviewHeroEmpty;
+
+  /// No description provided for @overviewTargetOverMessage.
+  ///
+  /// In id, this message translates to:
+  /// **'Batas 25 kg minggu ini sudah terlewati. Pilih perjalanan yang lebih efisien.'**
+  String get overviewTargetOverMessage;
+
+  /// No description provided for @overviewTargetOf.
+  ///
+  /// In id, this message translates to:
+  /// **'{value} dari 25 kg'**
+  String overviewTargetOf(String value);
+
+  /// No description provided for @overviewPerKmLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Emisi per Kilometer'**
+  String get overviewPerKmLabel;
+
+  /// No description provided for @overviewDailyChartSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Per hari, Senin sampai Minggu'**
+  String get overviewDailyChartSubtitle;
+
+  /// No description provided for @overviewWeeksChartTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Emisi Bulan Ini'**
+  String get overviewWeeksChartTitle;
+
+  /// No description provided for @overviewWeeksChartSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Per minggu, dari seluruh kendaraan'**
+  String get overviewWeeksChartSubtitle;
+
+  /// No description provided for @overviewEmissionChartEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Grafik muncul setelah ada perjalanan pada periode ini.'**
+  String get overviewEmissionChartEmpty;
+
+  /// No description provided for @overviewVehicleDaily.
+  ///
+  /// In id, this message translates to:
+  /// **'Rata-rata harian'**
+  String get overviewVehicleDaily;
+
+  /// No description provided for @overviewVehiclePer100.
+  ///
+  /// In id, this message translates to:
+  /// **'Per 100 km'**
+  String get overviewVehiclePer100;
+
+  /// No description provided for @overviewVehicleConsumption.
+  ///
+  /// In id, this message translates to:
+  /// **'Konsumsi'**
+  String get overviewVehicleConsumption;
+
+  /// No description provided for @adminEcoScoreNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Makin tinggi, makin rendah emisi dibanding acuan bahan bakarnya.'**
+  String get adminEcoScoreNote;
+
+  /// No description provided for @adminFuelSplit.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembagian bahan bakar'**
+  String get adminFuelSplit;
+
+  /// No description provided for @adminAvgPerTrip.
+  ///
+  /// In id, this message translates to:
+  /// **'Rata-rata per perjalanan'**
+  String get adminAvgPerTrip;
 }
 
 class _AppLocalizationsDelegate

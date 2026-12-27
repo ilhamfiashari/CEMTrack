@@ -3831,4 +3831,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navUsersShort => 'Users';
+
+  @override
+  String get greetingMorning => 'Good morning';
+
+  @override
+  String get greetingNoon => 'Good afternoon';
+
+  @override
+  String get greetingAfternoon => 'Good afternoon';
+
+  @override
+  String get greetingEvening => 'Good evening';
+
+  @override
+  String greetingName(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String get chartAverage => 'Average';
+
+  @override
+  String overviewEmissionLower(String pct) {
+    return '$pct% lower than last week';
+  }
+
+  @override
+  String overviewEmissionHigher(String pct) {
+    return '$pct% higher than last week';
+  }
+
+  @override
+  String get overviewEmissionSame => 'Same as last week';
+
+  @override
+  String get overviewHeroEmpty =>
+      'No trips yet this week. Start a measurement to see your emission.';
+
+  @override
+  String get overviewTargetOverMessage =>
+      'You have passed this week\'s 25 kg limit. Choose more efficient trips.';
+
+  @override
+  String overviewTargetOf(String value) {
+    return '$value of 25 kg';
+  }
+
+  @override
+  String get overviewPerKmLabel => 'Emission per Kilometre';
+
+  @override
+  String get overviewDailyChartSubtitle => 'Per day, Monday to Sunday';
+
+  @override
+  String get overviewWeeksChartTitle => 'This Month\'s Emission';
+
+  @override
+  String get overviewWeeksChartSubtitle => 'Per week, across all vehicles';
+
+  @override
+  String get overviewEmissionChartEmpty =>
+      'The chart appears once this period has trips.';
+
+  @override
+  String get overviewVehicleDaily => 'Daily average';
+
+  @override
+  String get overviewVehiclePer100 => 'Per 100 km';
+
+  @override
+  String get overviewVehicleConsumption => 'Fuel economy';
+
+  @override
+  String get adminEcoScoreNote =>
+      'The higher, the lower the emission against the fuel\'s reference.';
+
+  @override
+  String get adminFuelSplit => 'Split by fuel';
+
+  @override
+  String get adminAvgPerTrip => 'Average per trip';
 }
