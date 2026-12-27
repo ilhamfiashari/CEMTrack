@@ -239,7 +239,7 @@ void main() {
     const size = Size(720, 450);
     const tint = Color(0xFFCF9B9F);
     final clock = SceneClock()
-      // A lightning flash, gusty air, clouds over the canopy edge.
+      // Gusty air, clouds over the canopy edge.
       ..t = 17 * 3 + .1
       ..wind = 900
       ..gust = .8;
@@ -347,10 +347,11 @@ void main() {
           greaterThan(50),
           reason: '$name ${untintedLayers[k].runtimeType} drew nothing',
         );
-        // Only 8-bit rounding tells the two apart.
+        // Only 8-bit rounding tells the two apart; the overlapping veils of
+        // rain round once each.
         expect(
           worst,
-          lessThanOrEqualTo(3),
+          lessThanOrEqualTo(untintedLayers[k] is WeatherLayerPainter ? 6 : 3),
           reason: '$name ${untintedLayers[k].runtimeType}',
         );
       }

@@ -34,41 +34,83 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('opening a modal pauses scenery and closing it resumes', (
+  testWidgets('scenery keeps moving behind a menu, a sheet and a dialog', (
     tester,
   ) async {
+    final navigator = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
       MaterialApp(
+        navigatorKey: navigator,
         home: Scaffold(
           body: Stack(
             children: [
               const Positioned.fill(child: SkyAmbience(isDark: true)),
-              Builder(
-                builder: (context) => TextButton(
-                  onPressed: () => showModalBottomSheet<void>(
-                    context: context,
-                    builder: (context) => TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Close'),
-                    ),
-                  ),
-                  child: const Text('Open'),
-                ),
+              PopupMenuButton<int>(
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 1, child: Text('Item')),
+                ],
+                child: const Text('Menu'),
               ),
             ],
           ),
         ),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 16));
-    expect(tester.binding.transientCallbackCount, greaterThan(0));
-    await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
-    expect(tester.binding.transientCallbackCount, 0);
-    await tester.tap(find.text('Close'));
+    // Steady frames: a long pump would read as a phone that cannot keep up.
+    Future<void> settle() async {
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    }
+
+    // The routes' own animations are over: only the scene can ask for frames.
+    Future<void> expectMoving(String behind) async {
+      await settle();
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(
+          tester.binding.hasScheduledFrame,
+          isTrue,
+          reason: 'stopped behind $behind',
+        );
+      }
+    }
+
+    final context = tester.element(find.byType(SkyAmbience));
+    await expectMoving('nothing');
+    await tester.tap(find.text('Menu'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(tester.binding.transientCallbackCount, greaterThan(0));
+    expect(find.text('Item'), findsOneWidget);
+    await expectMoving('a menu');
+    navigator.currentState!.pop();
+    await settle();
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (_) => const Text('Sheet'),
+    );
+    await tester.pump();
+    await expectMoving('a sheet');
+    navigator.currentState!.pop();
+    await settle();
+    showDialog<void>(
+      context: context,
+      builder: (_) => const AlertDialog(title: Text('Dialog')),
+    );
+    await tester.pump();
+    await expectMoving('a dialog');
+    navigator.currentState!.pop();
+    await settle();
+
+    // A page that covers it is another matter: nobody would see it move.
+    navigator.currentState!.push(
+      MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+    );
+    await settle();
+    await settle();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    navigator.currentState!.pop();
+    await tester.pump();
+    await expectMoving('nothing, after coming back');
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
@@ -162,10 +204,7 @@ void main() {
               devicePixelRatio: 2,
               disableAnimations: true,
             ),
-            child: AuthSkyBackdrop(
-              photographic: true,
-              conditions: conditions,
-            ),
+            child: AuthSkyBackdrop(photographic: true, conditions: conditions),
           ),
         ),
       );

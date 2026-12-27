@@ -146,12 +146,16 @@ class WaterLayerPainter extends SceneLayerPainter {
         conditions.kind == SkyWeather.overcast ||
         conditions.kind == SkyWeather.fog ||
         conditions.kind == SkyWeather.snow;
-    final clear = grey ? 0.0 : 1 - conditions.cloudCover * .6;
+    final mood = frame.mood;
+    final clear =
+        (mood?.clear ?? (grey ? 0.0 : 1.0)) * (1 - conditions.cloudCover * .6);
     final wind = conditions.current?.windSpeed ?? 6;
     final p = conditions.sunProgress;
     // The low sun and the moon keep the column of light the night layer
     // draws; by day the photographed sun decides.
-    final sunU = night
+    final sunU = low && mood != null
+        ? mood.sunU
+        : night
         ? .36
         : low
         ? .30 + (1 - (p - .5).abs() * 2).clamp(0.0, 1.0) * .22
@@ -169,20 +173,25 @@ class WaterLayerPainter extends SceneLayerPainter {
             (night
                 ? .30
                 : low
-                ? .55
+                ? .55 * (1 - (mood?.twilight ?? 0) * .8)
                 : .42),
-        clear * (night ? 0 : .20),
-        clear * (night ? .10 : .22 + math.min(.2, conditions.cloudCover * .35)),
+        clear * (night || low ? 0 : .20),
+        clear *
+            (night || low
+                ? .10
+                : .22 + math.min(.2, conditions.cloudCover * .35)),
         night ? .7 : 1, 0, 0,
         ...sceneRgb(
           night
               ? const Color(0xFFBFD4EC)
               : low
-              ? const Color(0xFFFFD6A0)
+              ? mood?.glow ?? const Color(0xFFFFD6A0)
               : const Color(0xFFFFF6DF),
         ),
         ...sceneRgb(
-          night
+          mood != null
+              ? Color.lerp(mood.horizon, mood.haze, .4)!
+              : night
               ? const Color(0xFF26395A)
               : grey
               ? const Color(0xFFAEBAC4)
@@ -190,7 +199,7 @@ class WaterLayerPainter extends SceneLayerPainter {
               ? const Color(0xFFFFE2CF)
               : const Color(0xFFD3EBFF),
         ),
-        ...sceneRgb(frame.tint),
+        ...sceneRgb(frame.plateTint),
       ])
       ..setImageSampler(0, photo, filterQuality: FilterQuality.low)
       ..setImageSampler(1, mask, filterQuality: FilterQuality.low)
@@ -254,12 +263,23 @@ class WaterLayerPainter extends SceneLayerPainter {
         conditions.phase != SkyPhase.sunset) {
       return;
     }
-    final light = night ? const Color(0xFFBFD4EC) : const Color(0xFFFFD19A);
+    final mood = frame.mood;
+    final strength = mood == null ? 1.0 : mood.clear * (1 - mood.twilight * .7);
+    if (strength < .05) return;
+    final light = night
+        ? const Color(0xFFBFD4EC)
+        : mood?.glow ?? const Color(0xFFFFD19A);
     // Under the plate's moon; on the illustrated plate the moon sits over
     // the city, so the column runs down the open middle of its lake.
     final (anchorX, anchorY, step) = scene == AuthLandscapeScene.ecoCity
         ? (330.0, 668.0, 4.6)
-        : (557.0, 699.0, 5.0);
+        : (
+            mood == null || night
+                ? 557.0
+                : mood.sunU * frame.descriptor.referenceSize.width,
+            699.0,
+            5.0,
+          );
     final count = quality == SceneQuality.still ? 20 : particleCount(20);
     final transforms = <RSTransform>[];
     final rects = <Rect>[];
@@ -279,7 +299,9 @@ class WaterLayerPainter extends SceneLayerPainter {
         ),
       );
       rects.add(cell);
-      colors.add(light.withValues(alpha: (1 - i / 22) * .34 * shimmer));
+      colors.add(
+        light.withValues(alpha: (1 - i / 22) * .34 * shimmer * strength),
+      );
     }
     canvas.drawAtlas(
       glint,

@@ -1,12 +1,18 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:smart_emission_tracker/core/atmosphere/atmosphere_conditions.dart';
 import 'package:smart_emission_tracker/core/atmosphere/atmosphere_controller.dart';
 import 'package:smart_emission_tracker/core/theme.dart';
 
 import 'scene/scene_art.dart';
 import 'scene/scene_descriptor.dart';
+import 'scene/scene_grade.dart';
 import 'scene/scene_models.dart';
+import 'scene/scene_mood.dart';
 import 'scene/scene_sprites.dart';
 import 'scene_device_hints_stub.dart'
     if (dart.library.js_interop) 'scene_device_hints_web.dart'
@@ -59,7 +65,21 @@ class AuthSkyBackdrop extends StatefulWidget {
   State<AuthSkyBackdrop> createState() => _AuthSkyBackdropState();
 }
 
-class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
+/// One finished picture of the scene: the plate in the light of [mood], and
+/// the conditions everything in front of it is drawn for.
+class _ScenePlate {
+  const _ScenePlate(this.key, this.conditions, this.mood, this.image);
+
+  final String key;
+  final AtmosphereConditions conditions;
+  final SceneMood? mood;
+
+  /// Owned: a relit copy, or a clone of the photograph.
+  final ui.Image image;
+}
+
+class _AuthSkyBackdropState extends State<AuthSkyBackdrop>
+    with SingleTickerProviderStateMixin {
   AtmosphereController? _controller;
   bool _attached = false;
   ImageStream? _photoStream;
@@ -78,6 +98,30 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
   SceneSprites? _sprites;
   SceneArt? _art;
   bool _requestedSprites = false;
+  bool _requestedArt = false;
+
+  /// Whether [SceneArt] has finished loading, with or without shaders.
+  bool _artSettled = false;
+
+  /// The plate on screen, and the key of the one being made.
+  _ScenePlate? _plate;
+  String? _making;
+
+  /// The last frame of the previous light, dissolving over the new one.
+  final _sceneKey = GlobalKey();
+  ui.Image? _former;
+  bool _fadeArmed = false;
+  late final AnimationController _fade =
+      AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 1600),
+      )..addStatusListener((status) {
+        if (status.isCompleted) _dropFormer();
+      });
+  late final Animation<double> _formerOpacity = Tween(
+    begin: 1.0,
+    end: 0.0,
+  ).animate(CurvedAnimation(parent: _fade, curve: Curves.easeInOutSine));
   bool _reportedReady = false;
 
   void _reportReady() {
@@ -109,10 +153,119 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
         // Layers paint without sprites; the scene never fails the page.
       },
     );
-    if (!widget.photographic) return;
+    if (widget.photographic) _ensureArt();
+  }
+
+  void _ensureArt() {
+    if (_requestedArt) return;
+    _requestedArt = true;
     SceneArt.shared().then((art) {
-      if (mounted) setState(() => _art = art);
+      if (!mounted) return;
+      setState(() {
+        _art = art;
+        _artSettled = true;
+      });
     });
+  }
+
+  /// Makes the plate for [key] unless it is on screen or on its way. The
+  /// relit copy is painted once here; frames only ever sample it.
+  void _preparePlate(
+    String key,
+    AtmosphereConditions conditions,
+    SceneMood? mood,
+  ) {
+    if (_plate?.key == key || _making == key) return;
+    final photo = _photoInfo?.image;
+    if (photo == null || !_artSettled) return;
+    _making = key;
+    final source = photo.clone();
+    final art = _art;
+    final scene = widget.scene;
+    Future<_ScenePlate> make() async {
+      // Never during the build that asked for it.
+      await null;
+      if (mood == null || art == null || !SceneGrade.available(art, scene)) {
+        return _ScenePlate(key, conditions, null, source);
+      }
+      try {
+        final image = await SceneGrade.bake(
+          source,
+          art: art,
+          mood: mood,
+          scene: scene,
+        );
+        source.dispose();
+        return _ScenePlate(key, conditions, mood, image);
+      } catch (error) {
+        debugPrint('Scene relighting unavailable: $error');
+        return _ScenePlate(key, conditions, null, source);
+      }
+    }
+
+    make().then((plate) {
+      if (!mounted || _making != key) {
+        plate.image.dispose();
+        return;
+      }
+      _making = null;
+      _showPlate(plate);
+    });
+  }
+
+  void _showPlate(_ScenePlate plate) {
+    final old = _plate;
+    final former = old == null || MediaQuery.disableAnimationsOf(context)
+        ? null
+        : _snapshot();
+    if (former != null) {
+      _dropFormer();
+      _fade.reset();
+      _former = former;
+      _fadeArmed = true;
+      // Start once the new canopy is cut; at the latest in half a second.
+      Future<void>.delayed(const Duration(milliseconds: 500), _startFade);
+    }
+    setState(() => _plate = plate);
+    if (old != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.image.dispose());
+    }
+  }
+
+  /// The scene as it was last painted, or null where the renderer cannot say.
+  ui.Image? _snapshot() {
+    final boundary = _sceneKey.currentContext?.findRenderObject();
+    if (boundary is! RenderRepaintBoundary || !boundary.hasSize) return null;
+    try {
+      return boundary.toImageSync(
+        pixelRatio: math.min(1.5, MediaQuery.devicePixelRatioOf(context)),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _startFade() {
+    if (!mounted || !_fadeArmed) return;
+    _fadeArmed = false;
+    _fade.forward(from: 0);
+  }
+
+  void _dropFormer() {
+    final former = _former;
+    if (former == null) return;
+    _former = null;
+    if (mounted) setState(() {});
+    WidgetsBinding.instance.addPostFrameCallback((_) => former.dispose());
+  }
+
+  /// The scene has its plate and canopy.
+  void _sceneReady() {
+    if (_plate == null) return;
+    _reportReady();
+    if (_fadeArmed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _startFade());
+    }
   }
 
   void _resolveDucks(bool compact) {
@@ -257,6 +410,10 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
     _disconnect();
     if (_photoListener != null) _photoStream?.removeListener(_photoListener!);
     _photoInfo?.dispose();
+    _plate?.image.dispose();
+    _former?.dispose();
+    _former = null;
+    _fade.dispose();
     if (_cloudListener != null) _cloudStream?.removeListener(_cloudListener!);
     _cloudInfo?.dispose();
     if (_duckListener != null) _duckStream?.removeListener(_duckListener!);
@@ -448,6 +605,35 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
           ? .48
           : 0,
     )!;
+    final mood = SceneMood.of(conditions, scene: widget.scene);
+    final key = '$asset ${mood?.name}';
+    if (!staticMode || mood != null) {
+      _ensureArt();
+      _resolvePhoto(asset);
+      _preparePlate(key, conditions, mood);
+    }
+    if (staticMode && mood != null && _plate?.key == key) {
+      // The relit photograph, still.
+      _reportReady();
+      return ExcludeSemantics(
+        child: IgnorePointer(
+          child: ClipRect(
+            child: SkyAmbience(
+              key: const ValueKey('auth-sky-ambience'),
+              isDark: conditions.night,
+              conditions: conditions,
+              photographic: true,
+              scene: widget.scene,
+              landscapeImage: _plate!.image,
+              landscapeAlignment: widget.alignment,
+              mood: _plate!.mood,
+              plateTint: _plate!.mood == null ? target : Colors.white,
+              staticOnly: true,
+            ),
+          ),
+        ),
+      );
+    }
     if (staticMode) {
       // Crisp photograph for reduced motion, data saver and the smallest
       // devices: no sprite baking, no cloud/duck texture decode, no canopy
@@ -520,7 +706,12 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
     final compact = MediaQuery.sizeOf(context).shortestSide < 600;
     _resolveCloud(compact);
     if (!SceneModels.supported) _resolveDucks(compact);
-    _resolvePhoto(asset);
+    // Until the plate for the new light is ready, the scene stays in the old
+    // one: sky, lake and boats change together.
+    final plate = _plate;
+    final shown = plate == null || plate.key == key
+        ? conditions
+        : plate.conditions;
     // The tint is each image's own colour filter (plate, canopy), never a
     // ColorFiltered over the animated stack: that would be an offscreen
     // layer on every frame, and wrapping or unwrapping it would remount
@@ -528,44 +719,63 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
     return ExcludeSemantics(
       child: IgnorePointer(
         child: ClipRect(
-          child: TweenAnimationBuilder<Color?>(
-            tween: ColorTween(end: target),
-            duration: const Duration(seconds: 3),
-            builder: (context, color, _) => Stack(
-              fit: StackFit.expand,
-              children: [
-                if (_photoInfo == null)
-                  Image.asset(
-                    asset,
-                    fit: BoxFit.cover,
-                    alignment: widget.alignment,
-                    gaplessPlayback: true,
-                    frameBuilder: (context, child, frame, _) =>
-                        frame == null ? _placeholder(conditions.night) : child,
-                    color: color ?? target,
-                    colorBlendMode: BlendMode.modulate,
-                    key: ValueKey(
-                      conditions.night ? 'atmosphere-night' : 'atmosphere-day',
-                    ),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              RepaintBoundary(
+                key: _sceneKey,
+                child: TweenAnimationBuilder<Color?>(
+                  tween: ColorTween(end: target),
+                  duration: const Duration(seconds: 3),
+                  builder: (context, color, _) => Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (plate == null)
+                        Image.asset(
+                          asset,
+                          fit: BoxFit.cover,
+                          alignment: widget.alignment,
+                          gaplessPlayback: true,
+                          frameBuilder: (context, child, frame, _) =>
+                              frame == null
+                              ? _placeholder(conditions.night)
+                              : child,
+                          color: color ?? target,
+                          colorBlendMode: BlendMode.modulate,
+                          key: ValueKey(
+                            conditions.night
+                                ? 'atmosphere-night'
+                                : 'atmosphere-day',
+                          ),
+                        ),
+                      SkyAmbience(
+                        key: const ValueKey('auth-sky-ambience'),
+                        isDark: shown.night,
+                        conditions: shown,
+                        photographic: true,
+                        scene: widget.scene,
+                        landscapeImage: plate?.image,
+                        mood: plate?.mood,
+                        cloudImage: _cloudInfo?.image,
+                        duckImage: _duckInfo?.image,
+                        landscapeAlignment: widget.alignment,
+                        sprites: _sprites,
+                        art: _art,
+                        plateTint: color ?? target,
+                        cover: widget.cover,
+                        onReady: _sceneReady,
+                      ),
+                    ],
                   ),
-                SkyAmbience(
-                  key: const ValueKey('auth-sky-ambience'),
-                  isDark: conditions.night,
-                  conditions: conditions,
-                  photographic: true,
-                  scene: widget.scene,
-                  landscapeImage: _photoInfo?.image,
-                  cloudImage: _cloudInfo?.image,
-                  duckImage: _duckInfo?.image,
-                  landscapeAlignment: widget.alignment,
-                  sprites: _sprites,
-                  art: _art,
-                  plateTint: color ?? target,
-                  cover: widget.cover,
-                  onReady: _reportReady,
                 ),
-              ],
-            ),
+              ),
+              if (_former case final former?)
+                RawImage(
+                  image: former,
+                  fit: BoxFit.fill,
+                  opacity: _formerOpacity,
+                ),
+            ],
           ),
         ),
       ),
@@ -577,7 +787,12 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop> {
 /// the photo is the night one (the photo follows the clock, not the theme).
 bool authSceneDark(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark ||
-    AtmosphereScope.of(context).conditions.night;
+    sceneReadsDark(AtmosphereScope.of(context).conditions);
+
+/// Whether copy on the sky has to be light: at night, after sunset and under
+/// the black clouds of a storm.
+bool sceneReadsDark(AtmosphereConditions conditions) =>
+    conditions.night || (SceneMood.of(conditions)?.readsDark ?? false);
 
 /// Keeps copy that sits directly on the scene readable without a gradient
 /// veil: a night photo under a light theme re-themes [child] as dark, and every
@@ -598,7 +813,7 @@ class AuthSceneTheme extends StatelessWidget {
     return ListenableBuilder(
       listenable: source,
       builder: (context, _) {
-        final retheme = light && source.conditions.night;
+        final retheme = light && sceneReadsDark(source.conditions);
         final dark = !light || retheme;
         final inner = Builder(
           builder: (context) {

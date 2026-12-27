@@ -113,9 +113,12 @@ class ParticleLayerPainter extends SceneLayerPainter {
     final rect = frame.imageRect(size);
     final scale = rect.width / frame.descriptor.referenceSize.width;
     final origin = rect.topLeft + sun * scale;
-    final warm = tinted(const Color(0xFFFFE9BC));
+    final mood = frame.mood;
+    // A low sun stands elsewhere; the shafts belong to the photographed one.
+    final low = (mood?.burst ?? 0) > .3;
+    final warm = low ? mood!.glow : tinted(const Color(0xFFFFE9BC));
     final t = clock.t;
-    if (!lite) {
+    if (!lite && !low) {
       final (from, to) = frame.descriptor.shafts;
       // Bright along the middle, clear at both sides and at both ends, so a
       // shaft reads as lit air and never as a line.
@@ -195,9 +198,18 @@ class ParticleLayerPainter extends SceneLayerPainter {
     }
 
     spot(
-      origin,
-      (150 + math.sin(t * .42) * 14) * scale,
-      level * (.30 + math.sin(t * .9) * .05 + math.sin(t * 2.3) * .03),
+      low
+          ? rect.topLeft +
+                Offset(
+                  mood!.sunU * rect.width,
+                  (frame.descriptor.camera?.horizon ?? 650) * scale -
+                      34 * scale,
+                )
+          : origin,
+      ((low ? 210 : 150) + math.sin(t * .42) * 14) * scale,
+      level *
+          (low ? .8 * (1 - mood!.twilight) : 1) *
+          (.30 + math.sin(t * .9) * .05 + math.sin(t * 2.3) * .03),
     );
     for (var i = 0; i < particleCount(_motes); i++) {
       final s = SceneNoise.seeds[280 + i];
@@ -210,7 +222,11 @@ class ParticleLayerPainter extends SceneLayerPainter {
         .5 + .5 * math.sin(t * (.5 + s[5]) + s[6] * _tau),
         3,
       );
-      spot(Offset(x, y), 1.8 + s[7] * 3.2, level * twinkle * .75);
+      spot(
+        Offset(x, y),
+        1.8 + s[7] * 3.2,
+        level * twinkle * .75 * (1 - (mood?.twilight ?? 0)),
+      );
     }
     canvas.drawAtlas(
       glow,
@@ -286,8 +302,11 @@ class ParticleLayerPainter extends SceneLayerPainter {
     particleCount(
       conditions.kind == SkyWeather.snow
           ? 3
+          // Wet leaves are heavy: only a few come down.
           : conditions.wet
-          ? 24
+          ? 9
+          : conditions.kind == SkyWeather.fog
+          ? 12
           : size.width > 900
           ? 46
           : 27,
@@ -420,13 +439,26 @@ class ParticleLayerPainter extends SceneLayerPainter {
     final falling = transforms.length - trees;
     final dim = conditions.night
         ? .46
-        : conditions.storm
+        : conditions.storm && frame.mood == null
         ? .23
         : 0.0;
     // The canopy on the night plates is nearly black; hanging leaves sink
     // into it instead of glowing at its edge.
     final treeDim = conditions.night ? .78 : dim;
     const shade = Color(0xFF112934);
+    // Without direct sun leaves lose their yellow, as the canopy does.
+    final mood = frame.mood;
+    final soft = mood == null ? 0.0 : 1 - mood.saturation;
+    Color green(Color c) {
+      if (soft <= 0) return c;
+      final grey = c.computeLuminance() * .55 + .10;
+      return Color.lerp(
+        c,
+        Color.from(alpha: 1, red: grey * .8, green: grey, blue: grey * .9),
+        soft,
+      )!;
+    }
+
     final rects = <Rect>[];
     final colors = <Color>[];
     for (var k = 0; k < transforms.length; k++) {
@@ -441,7 +473,7 @@ class ParticleLayerPainter extends SceneLayerPainter {
           const Color(0xFF62852A),
           s[6],
         )!;
-        colors.add(Color.lerp(base, shade, treeDim)!);
+        colors.add(Color.lerp(green(base), shade, treeDim)!);
       } else {
         final index = falling - 1 - (k - trees);
         final s = SceneNoise.seeds[250 + index];
@@ -451,7 +483,7 @@ class ParticleLayerPainter extends SceneLayerPainter {
           const Color(0xFF4E9440),
           s[7],
         )!;
-        colors.add(Color.lerp(base, shade, dim + (flip < 0 ? .12 : 0))!);
+        colors.add(Color.lerp(green(base), shade, dim + (flip < 0 ? .12 : 0))!);
       }
     }
     canvas.drawAtlas(

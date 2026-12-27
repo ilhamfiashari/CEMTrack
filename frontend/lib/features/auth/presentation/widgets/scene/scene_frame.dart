@@ -7,6 +7,7 @@ import 'scene_art.dart';
 import 'scene_clock.dart';
 import 'scene_descriptor.dart';
 import 'scene_models.dart';
+import 'scene_mood.dart';
 import 'scene_sprites.dart';
 import 'scene_tier_policy.dart';
 
@@ -24,6 +25,7 @@ class SceneFrame {
     this.sprites,
     this.art,
     this.models,
+    this.mood,
     this.tint = noTint,
   });
 
@@ -47,6 +49,14 @@ class SceneFrame {
   /// Boats, ducks and gulls in 3D; null where the platform has sprites.
   final SceneModels? models;
 
+  /// The light the plate has been regraded to; null while the plate is the
+  /// photograph as shot (and [tint], if any, colours it).
+  final SceneMood? mood;
+
+  /// What the plate itself is multiplied by: a regraded plate already holds
+  /// its light.
+  Color get plateTint => mood == null ? tint : noTint;
+
   /// Light of the hour multiplied into the whole scene (`BlendMode.modulate`):
   /// warm at sunrise and sunset, grey in rain or a storm. The plate and the
   /// canopy apply it as their images' colour filter; every other layer
@@ -68,11 +78,11 @@ class SceneFrame {
         )
       : color;
 
-  /// [paint] with [tint] as its colour filter, for image draws that have no
-  /// colour of their own to multiply.
+  /// [paint] with [plateTint] as its colour filter, for draws of the plate.
   Paint tintPaint(Paint paint) {
-    if (hasTint) {
-      paint.colorFilter = ColorFilter.mode(tint, BlendMode.modulate);
+    final light = plateTint;
+    if (light != noTint) {
+      paint.colorFilter = ColorFilter.mode(light, BlendMode.modulate);
     }
     return paint;
   }
@@ -111,6 +121,7 @@ class SceneFrame {
       other.sprites == sprites &&
       other.art == art &&
       other.models == models &&
+      other.mood == mood &&
       other.tint == tint;
 
   @override
@@ -125,6 +136,7 @@ class SceneFrame {
     sprites,
     art,
     models,
+    mood,
     tint,
   );
 }

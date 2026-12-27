@@ -19,9 +19,15 @@ The background plates contain no interface text. All copy and controls are rende
 
 ## Motion and coordinates
 
-The scene is a stack of layers in `lib/features/auth/presentation/widgets/scene/`, assembled by `SkyAmbience`. Each layer is its own `RepaintBoundary` with a `CustomPaint`, repainted by one shared `SceneClock` ticker. The sky, canopy, water, night and particle layers never call `saveLayer`, `MaskFilter.blur` or `ImageFilter.blur` per frame; their blurs exist only inside one-time bakes. The weather layer is the one exception to the no-blur rule: during a storm, the lightning glow is stroked with `MaskFilter.blur` for the 0.22 s of each 17 s flash. No layer issues a `saveLayer`.
+The scene is a stack of layers in `lib/features/auth/presentation/widgets/scene/`, assembled by `SkyAmbience`. Each layer is its own `RepaintBoundary` with a `CustomPaint`, repainted by one shared `SceneClock` ticker. No layer calls `MaskFilter.blur` or `ImageFilter.blur` per frame; blurs exist only inside one-time bakes. No layer issues a `saveLayer`.
 
-The time-of-day and weather tint (warm at sunrise, afternoon and sunset, grey in rain and storms) is not a `ColorFiltered` over the animated stack, which would cost an offscreen layer (a `saveLayer` on CanvasKit) on every frame and, when wrapped or unwrapped, remount `SkyAmbience`. `AuthSkyBackdrop` passes it as `SkyAmbience.plateTint`: the plate and the canopy draw with it as their image colour filter, and every other layer multiplies its own colours by it (`SceneFrame.applyTint`). Modulate is linear, so the frame equals the old filtered one except where an additive highlight (ripple crests on bright water, a lit window) saturated a channel: the old filter tinted the clipped white, the new path clips the tinted colour, so those few highlight pixels are slightly brighter and less warm. The illustrated plate takes its tint through `Image.color` with `BlendMode.modulate`, again without a layer. While the tint changes on the photographic plates (a 3 s tween), the backdrop rebuilds `SkyAmbience` on every tween frame: there is no cached child, because the tint is one of its inputs, so every layer painter is rebuilt and repaints with the new tint. (On the illustrated plate the 5 s tween rebuilds only the plate `Image`; `SkyAmbience` sits beside it.) That costs one widget rebuild per frame for a few seconds after a phase or weather change, with no `saveLayer`; the scene's state (clock, cutout cache, frame budget) is kept.
+### Light: one mood for the whole scene
+
+`SceneMood.of(conditions, scene:)` turns the hour and the weather into one description of the light: exposure, contrast, saturation, colour of shadows and highlights, haze, sun position and strength, cloud colours and how brightly the lamps burn. Clear noon and clear night have no mood, because the two photographs already show them.
+
+`SceneGrade.bake()` runs `shaders/scene_grade.frag` over the photograph once per mood and keeps the result as an image. The sky shader, the water shader and the canopy cutout all sample that same image, so everything is lit alike and relighting costs nothing per frame. The shader reads a small mask per photograph, `scene_depth_roadside.webp` and `scene_depth_reset.webp`: red is distance (fog and haze thicken with it), green the sky outline, blue the road (wet when it rains). Sprites, leaves and the 3D boats and ducks take their colour from `SceneFrame.mood`.
+
+When the mood changes, `AuthSkyBackdrop` takes a picture of the current scene and fades it out over the new one in 1.6 s, without a `saveLayer`. Where the shader or the masks cannot be loaded, the scene falls back to a plain colour tint (`plateTint`). The illustrated maintenance plate always uses the tint, through `Image.color` with `BlendMode.modulate`.
 
 ### Coordinates
 
@@ -51,7 +57,7 @@ Keys are `SceneLayerKeys`, back to front.
 | `scene-water` | The water program (or, on the illustrated scene, two scrolled ripple layers), moon or sun glints, boats, ducks with wakes and reflections, car exhaust. |
 | `scene-night` | Lit city windows and the faint moonlight wash. |
 | `scene-particles` | Light shafts, sun bloom, pollen, wind streaks, falling leaves, leaves rocking on the canopy edge. |
-| `scene-weather` | Fog, rain, snow, hail, lightning. |
+| `scene-weather` | Rain in three depth bands with rings on the lake and splashes on the road, squalls, fog banks, snow, hail, lightning inside the clouds with an occasional bolt. |
 
 ### Wind
 
@@ -124,7 +130,7 @@ The object and view layouts are arrays of floats: change `scene_models.dart` and
 
 `SceneFrameBudget` starts on `rich` on desktop, `balanced` on phones and tablets, and `lite` for Safari/iOS, the installed apps and devices with up to 4 cores or 4 GB. It steps down when frames run slow. Reduced motion, data saver and devices with up to 2 cores or 2 GB get one still picture without a ticker.
 
-`ScenePacer` asks for a frame only when the scene will paint, so a 30 fps scene on a 120 Hz phone does not pay for 120. The scene also stops while the on-screen keyboard is up, behind a dialog and in the background.
+`ScenePacer` asks for a frame only when the scene will paint, so a 30 fps scene on a 120 Hz phone does not pay for 120. The scene also stops while the on-screen keyboard is up, under a page that covers it and in the background. It keeps moving behind menus, sheets and dialogs, because it stays visible there.
 
 ### Still frame
 
@@ -136,7 +142,7 @@ Lights fade in at dusk and out at dawn with the sky phase. Every window is one e
 
 ### Weather and preview
 
-The shared weather controller uses real observations when available and the device clock otherwise. The weather menu offers **Pratinjau waktu & cuaca** to inspect sunrise, day, afternoon, sunset, night, clear/cloudy/foggy weather, drizzle, rain, storm and snow. Preview is explicitly labelled, remains only in memory, and can be reset with **Cuaca setempat**. It does not overwrite cached observations or send a location/time override to the API. Local loopback requests do not obtain a geolocation.
+The shared weather controller uses real observations when available and the device clock otherwise. The weather menu offers **Pratinjau waktu & cuaca** to inspect sunrise, day, afternoon, sunset, night, clear/cloudy/foggy weather, drizzle, rain, storm and snow. Preview is explicitly labelled, remains only in memory, and can be reset with **Cuaca setempat**. The preview dialog dims the page only slightly, so the scene can be judged while choosing. It does not overwrite cached observations or send a location/time override to the API. Local loopback requests do not obtain a geolocation.
 
 ### Audit helper
 

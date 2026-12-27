@@ -79,7 +79,7 @@
 
   const BODY_F = COMMON + `
     in vec3 vWorld, vNormal, vLocal; in vec4 vColor, vMaterial; in vec3 vShadow;
-    uniform sampler2DShadow uShadowMap; uniform float uShadowOn, uMirror, uNight, uSize;
+    uniform sampler2DShadow uShadowMap; uniform float uShadowOn, uMirror, uNight, uSize, uFog;
     uniform vec3 uSunDir, uSun, uSky, uHaze, uWater, uTint;
     out vec4 color;
     vec3 env(vec3 r, float rough) {
@@ -151,7 +151,7 @@
       }
       vec3 fr = f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(1.0 - nv, 5.0);
       c += env(reflect(-V, N), rough) * fr * ao * (kind >= 5 ? .5 : 1.0) + uSun * spec + glow;
-      c = mix(c, uHaze, (1.0 - exp(vWorld.z / 1300.0)) * .8);
+      c = mix(c, uHaze, (1.0 - exp(vWorld.z * (1.0 / 1300.0 + uFog / 210.0))) * .86);
       c = c * (1.0 + c / 5.5) / (1.0 + c * .55);
       color = vec4(pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)) * uTint, 1.0);
     }`;
@@ -375,6 +375,7 @@
         if (at.uSunDir) gl.uniform3fv(at.uSunDir, sun);
         [['uSun', 14], ['uSky', 17], ['uHaze', 20], ['uWater', 23], ['uTint', 26]].forEach(([n, i]) => { if (at[n]) gl.uniform3fv(at[n], view.subarray(i, i + 3)); });
         if (at.uNight) gl.uniform1f(at.uNight, view[30]);
+        if (at.uFog) gl.uniform1f(at.uFog, view[31]);
       };
       const draw = (program, item) => {
         const at = program.at, o = item.o;
