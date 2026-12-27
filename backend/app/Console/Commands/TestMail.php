@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Mail\TestDeliveryMail;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
@@ -31,10 +32,7 @@ class TestMail extends Command
         }
 
         try {
-            Mail::raw(
-                'Email percobaan CEMTrack. Jika Anda menerimanya, pengiriman email sudah berjalan.',
-                fn ($message) => $message->to($address)->subject('Percobaan email CEMTrack')
-            );
+            Mail::to($address)->send(new TestDeliveryMail);
         } catch (\Throwable $exception) {
             // Pesan dari server email bisa memuat alamat, tidak pernah kata sandi.
             $this->error('Gagal: '.$exception->getMessage());
