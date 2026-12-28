@@ -2,7 +2,7 @@
 
 **CEMTrack (Carbon Emission Track)** — aplikasi pelacak emisi kendaraan (CO₂, CH₄, N₂O) berbasis GPS, dengan panel admin dan laporan prediksi emisi. Monorepo berisi frontend **Flutter** (Android, iOS, dan Web), backend API **Laravel**, serta inference service **FastAPI**.
 
-🌐 Produksi: **https://cemtrack.id** · Versi aplikasi: **1.6.0**
+🌐 Produksi: **https://cemtrack.id** · Versi aplikasi: **1.7.0**
 
 ## Struktur Repo
 
@@ -32,6 +32,12 @@ Dokumentasi setup, arsitektur, dan cara deploy masing-masing ada di dalam tiap f
 3. Saat perjalanan dihentikan, hasilnya (jarak, durasi, emisi, titik GPS penuh, lokasi awal/akhir) dikirim ke API dan disimpan.
 4. Pengguna melihat rekap emisi (harian/mingguan/bulanan), riwayat per-trip dengan preview rute, statistik per kendaraan, serta insight edukasi. Ringkasan statistik dan riwayat perjalanan dapat **diekspor ke PDF**. Riwayat Aktivitas pribadi (login, ubah password/MFA, ubah profil, dsb.) bisa dilihat di Pengaturan.
 5. Admin/superadmin memantau seluruh aktivitas lewat panel terpisah: dashboard metrik agregat (termasuk grafik kunjungan/login harian), manajemen user (aktif/nonaktif, promosi role), manajemen kendaraan, konten (About, FAQ, tips, insight, kebijakan privasi), laporan berbasis prediksi, dan halaman Keamanan & Akses (kebijakan password/lockout, sesi aktif lintas pengguna, pemantauan percobaan login, log aktivitas keamanan).
+
+## Yang Baru di 1.7.0
+
+- **Ukur otomatis (Android).** Setelah diaktifkan, pengukuran mulai sendiri saat mobil atau motor melaju dan berakhir setelah parkir, juga dengan layar mati. Berjalan kaki dan bersepeda tidak dihitung. Bila aplikasi ditutup total, muncul notifikasi yang memulai pengukuran sekali ketuk.
+- **Tampilan setelah masuk yang baru.** Satu set ikon di seluruh aplikasi, menu bawah melayang dengan tombol ukur di tengah, peta penuh dengan spidometer di layar pengukuran, dan rute dari mana ke mana di riwayat. Berlaku untuk pengguna dan admin.
+- **Rute dan kecepatan tertinggi tersimpan.** Keduanya sebelumnya hilang sebelum terkirim, sehingga pratinjau rute memakai perkiraan jalan.
 
 ## Yang Baru di 1.6.0
 
