@@ -233,7 +233,7 @@ class _VehicleFormState extends State<VehicleForm> {
             key: ValueKey(_year),
             initialValue: _year,
             isExpanded: true,
-            icon: Icon(Icons.expand_more_rounded, size: 18, color: p.inkSoft),
+            icon: Icon(AppIcons.caretDown, size: 18, color: p.inkSoft),
             dropdownColor: p.surface,
             style: input.copyWith(fontFamily: kAppFontFamily),
             decoration: appInputDecoration(context),

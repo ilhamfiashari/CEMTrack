@@ -198,7 +198,7 @@ class _ProfileFormState extends State<ProfileForm> {
             decoration: appInputDecoration(
               context,
               suffixIcon: Icon(
-                Icons.calendar_today_outlined,
+                AppIcons.calendarBlank,
                 size: 16,
                 color: p.inkSoft,
               ),

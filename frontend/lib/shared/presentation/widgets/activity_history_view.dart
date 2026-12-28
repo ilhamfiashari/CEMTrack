@@ -160,7 +160,7 @@ class _ActivityHistoryViewState extends State<ActivityHistoryView> {
                 style: TextButton.styleFrom(
                   padding: const EdgeInsets.only(right: 10),
                 ),
-                icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                icon: const Icon(AppIcons.arrowLeft, size: 18),
                 label: Text(l10n.navPengaturan),
               ),
             ),
@@ -298,7 +298,7 @@ class _ActivityHistoryViewState extends State<ActivityHistoryView> {
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, size: 20, color: p.inkFaint),
+                Icon(AppIcons.caretRight, size: 20, color: p.inkFaint),
               ],
             ),
           ),
