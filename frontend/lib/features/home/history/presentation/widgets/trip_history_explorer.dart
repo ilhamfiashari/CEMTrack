@@ -204,7 +204,7 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
                 });
                 _fetch();
               },
-              icon: const Icon(Icons.swap_vert_rounded, size: 17),
+              icon: const Icon(AppIcons.arrowsDownUp, size: 17),
               label: Text(
                 _newestFirst ? l10n.historySortNewest : l10n.historySortOldest,
               ),
@@ -315,67 +315,69 @@ class _TripTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = AppPalette.of(context);
-    final soft = TextStyle(
-      color: p.inkSoft,
-      fontSize: 13,
-      height: 1.5,
-      fontFeatures: AppPalette.figures,
-    );
     return InkWell(
       onTap: () => TripDetailDialog.show(context, tripId: trip.id),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${trip.startLocationName ?? '-'} → ${trip.endLocationName ?? '-'}',
-                    style: TextStyle(
-                      color: p.ink,
-                      fontSize: 14.5,
-                      height: 1.4,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    trip.startTime != null
-                        ? DateFormat(
-                            'd MMM yyyy, HH:mm',
-                          ).format(trip.startTime!.toLocal())
-                        : '-',
-                    style: soft,
-                  ),
-                  Text(
-                    [
-                      ?trip.vehicleName,
-                      '${trip.durationMinutes} ${l10n.historyMinutesWord}',
-                    ].join(' · '),
-                    style: soft,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+            Row(
               children: [
-                Text(
-                  '${trip.distanceKm.toStringAsFixed(1)} km',
-                  style: TextStyle(
-                    color: p.ink,
-                    fontSize: 14.5,
-                    height: 1.4,
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: AppPalette.figures,
+                Expanded(
+                  child: TripRoute(
+                    from: trip.startLocationName ?? '-',
+                    to: trip.endLocationName ?? '-',
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text('CO₂ ${formatMass(trip.co2Gram)}', style: soft),
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${trip.distanceKm.toStringAsFixed(1)} km',
+                      style: TextStyle(
+                        color: p.ink,
+                        fontSize: 17,
+                        height: 1.3,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -.3,
+                        fontFeatures: AppPalette.figures,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'CO₂ ${formatMass(trip.co2Gram)}',
+                      style: TextStyle(
+                        color: p.inkSoft,
+                        fontSize: 12.5,
+                        height: 1.4,
+                        fontFeatures: AppPalette.figures,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 14,
+              runSpacing: 4,
+              children: [
+                AppFact(
+                  icon: AppIcons.calendarBlank,
+                  text: trip.startTime != null
+                      ? DateFormat(
+                          'd MMM yyyy, HH:mm',
+                        ).format(trip.startTime!.toLocal())
+                      : '-',
+                ),
+                AppFact(
+                  icon: AppIcons.timer,
+                  text: '${trip.durationMinutes} ${l10n.historyMinutesWord}',
+                ),
+                if (trip.vehicleName case final name?)
+                  AppFact(icon: vehicleIconOf(name), text: name),
               ],
             ),
           ],

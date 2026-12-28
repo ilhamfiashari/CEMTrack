@@ -89,7 +89,7 @@ class TripDetailPanel extends StatelessWidget {
         const SizedBox(height: 20),
         OutlinedButton.icon(
           onPressed: _hasCoordinates ? () => _openMaps(context) : null,
-          icon: const Icon(Icons.open_in_new_rounded, size: 16),
+          icon: const Icon(AppIcons.arrowSquareOut, size: 16),
           label: Text(l10n.tripOpenInGoogleMapsButton),
         ),
       ],

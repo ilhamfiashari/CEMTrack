@@ -79,6 +79,7 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
             state.errorMessage != null &&
             !state.isLoadingFilter) {
           return AppPanel(
+            icon: AppDuotone.chartBar,
             title: l10n.statisticsTravelStatsTitle,
             child: AppLoadFailed(onRetry: _fetch),
           );
@@ -158,6 +159,7 @@ class _TravelStatsSectionState extends State<TravelStatsSection> {
         ];
 
         return AppPanel(
+          icon: AppDuotone.chartBar,
           title: l10n.statisticsTravelStatsTitle,
           trailing: AppSegmented<_StatTab>(
             options: {

@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:smart_emission_tracker/core/theme/app_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
@@ -75,7 +76,7 @@ void main() {
     expect(find.text('Semua Kendaraan'), findsOneWidget);
     // Header bersama (lonceng notifikasi + avatar profil) yang sebelumnya
     // hilang di tab ini harus ada, sama seperti tab lain.
-    expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
+    expect(find.byIcon(AppIcons.bell), findsOneWidget);
     // Konten dashboard-statistik lama TIDAK boleh ada lagi di tab ini.
     expect(find.text('Skor Eco Rata-rata'), findsNothing);
     expectNoOverflow(tester);

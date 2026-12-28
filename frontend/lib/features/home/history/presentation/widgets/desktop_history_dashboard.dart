@@ -372,16 +372,19 @@ class _HistoryMetrics extends StatelessWidget {
     return MiniStatCardGrid(
       cards: [
         MiniStatCard(
+          icon: AppDuotone.path,
           label: l10n.overviewTripsLabel,
           value: totals == null ? '-' : '${totals.trips}',
           unit: l10n.overviewTripsUnit,
         ),
         MiniStatCard(
+          icon: AppDuotone.roadHorizon,
           label: l10n.overviewDistanceLabel,
           value: totals?.distanceKm.toStringAsFixed(1) ?? '-',
           unit: 'km',
         ),
         MiniStatCard(
+          icon: AppDuotone.clock,
           label: l10n.historyTotalDuration,
           value: totals == null
               ? '-'
@@ -391,6 +394,7 @@ class _HistoryMetrics extends StatelessWidget {
                 ),
         ),
         MiniStatCard(
+          icon: AppDuotone.cloud,
           label: l10n.overviewEmissionLabel,
           value: totals == null
               ? '-'
@@ -458,7 +462,7 @@ class _TripList extends StatelessWidget {
                   children: [
                     OutlinedButton.icon(
                       onPressed: onSortChanged,
-                      icon: const Icon(Icons.swap_vert_rounded, size: 17),
+                      icon: const Icon(AppIcons.arrowsDownUp, size: 17),
                       label: Text(
                         newestFirst
                             ? l10n.historySortNewest
@@ -877,7 +881,7 @@ class _Pager extends StatelessWidget {
           IconButton(
             tooltip: MaterialLocalizations.of(context).previousPageTooltip,
             onPressed: page == 0 ? null : () => onChanged(page - 1),
-            icon: const Icon(Icons.chevron_left_rounded),
+            icon: const Icon(AppIcons.caretLeft),
           ),
           for (final item in items)
             if (item == null)
@@ -893,7 +897,7 @@ class _Pager extends StatelessWidget {
           IconButton(
             tooltip: MaterialLocalizations.of(context).nextPageTooltip,
             onPressed: page >= pageCount - 1 ? null : () => onChanged(page + 1),
-            icon: const Icon(Icons.chevron_right_rounded),
+            icon: const Icon(AppIcons.caretRight),
           ),
         ],
       ),

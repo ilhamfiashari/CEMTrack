@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_emission_tracker/core/theme/app_icons.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
@@ -78,13 +79,13 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byIcon(Icons.add_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.remove_rounded), findsOneWidget);
+    expect(find.byIcon(AppIcons.plus), findsOneWidget);
+    expect(find.byIcon(AppIcons.minus), findsOneWidget);
 
     final mapBefore = tester.widget<FlutterMap>(find.byType(FlutterMap));
     final zoomBefore = mapBefore.mapController!.camera.zoom;
 
-    await tester.tap(find.byIcon(Icons.add_rounded));
+    await tester.tap(find.byIcon(AppIcons.plus));
     await tester.pump();
 
     final mapAfter = tester.widget<FlutterMap>(find.byType(FlutterMap));

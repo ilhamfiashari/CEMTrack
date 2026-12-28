@@ -37,7 +37,7 @@ class SavedTripNoticeBar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
         child: Row(
           children: [
-            Icon(Icons.check_circle_outline_rounded, color: p.accent, size: 22),
+            Icon(AppIcons.checkCircle, color: p.accent, size: 22),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -66,7 +66,7 @@ class SavedTripNoticeBar extends StatelessWidget {
             IconButton(
               tooltip: l10n.tripSavedNoticeDismiss,
               onPressed: onDismiss,
-              icon: Icon(Icons.close_rounded, size: 18, color: p.inkSoft),
+              icon: Icon(AppIcons.x, size: 18, color: p.inkSoft),
             ),
           ],
         ),

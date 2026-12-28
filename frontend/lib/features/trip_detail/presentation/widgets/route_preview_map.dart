@@ -325,7 +325,7 @@ class _RouteMapViewState extends State<_RouteMapView> {
                     height: 32,
                     alignment: Alignment.topCenter,
                     child: const Icon(
-                      Icons.location_on,
+                      AppIcons.mapPinFill,
                       color: Color(0xFFC8433A),
                       size: 32,
                     ),
@@ -336,7 +336,7 @@ class _RouteMapViewState extends State<_RouteMapView> {
                     height: 32,
                     alignment: Alignment.topCenter,
                     child: const Icon(
-                      Icons.location_on,
+                      AppIcons.mapPinFill,
                       color: Color(0xFF1C8A4B),
                       size: 32,
                     ),
