@@ -104,16 +104,19 @@ class _Report extends StatelessWidget {
         MiniStatCardGrid(
           cards: [
             MiniStatCard(
+              icon: AppDuotone.cloud,
               label: l10n.overviewEmissionLabel,
               value: total.value,
               unit: total.unit,
             ),
             MiniStatCard(
+              icon: AppDuotone.calendarBlank,
               label: l10n.weeklyReportAverageDay,
               value: average.value,
               unit: average.unit,
             ),
             MiniStatCard(
+              icon: AppDuotone.carProfile,
               label: l10n.weeklyReportActiveVehicles,
               value: '${report.activeVehicles ?? 0}',
             ),
@@ -137,6 +140,7 @@ class _Report extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         AppPanel(
+          icon: AppDuotone.carProfile,
           title: l10n.weeklyReportByVehicle,
           child: vehicles.isEmpty
               ? AppMessage(text: l10n.weeklyReportEmpty)

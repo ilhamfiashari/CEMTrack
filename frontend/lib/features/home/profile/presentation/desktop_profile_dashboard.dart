@@ -119,6 +119,7 @@ class _StatusRow extends StatelessWidget {
     return MiniStatCardGrid(
       cards: [
         MiniStatCard(
+          icon: AppDuotone.shieldCheck,
           label: l10n.profileAccountStatus,
           value: (user?.isActive ?? true)
               ? l10n.adminStatusActive
@@ -129,15 +130,17 @@ class _StatusRow extends StatelessWidget {
           subtitle: (user?.isActive ?? true) ? null : l10n.profileContactAdmin,
         ),
         MiniStatCard(
+          icon: AppDuotone.path,
           label: l10n.overviewTripsLabel,
           value: '${recap?.weeklyStats?.totalTrips.value.toInt() ?? 0}',
           subtitle: l10n.profileThisWeek,
         ),
         MiniStatCard(
+          icon: AppDuotone.carProfile,
           label: l10n.profileRegisteredVehicles,
           value: '${recap?.vehicles.length ?? 0}',
         ),
-        MiniStatCard(label: l10n.profileJoinedSince, value: joinedLabel),
+        MiniStatCard(icon: AppDuotone.calendarBlank, label: l10n.profileJoinedSince, value: joinedLabel),
       ],
     );
   }

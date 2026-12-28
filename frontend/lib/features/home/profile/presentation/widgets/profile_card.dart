@@ -40,7 +40,7 @@ class ProfileCardWidget extends StatelessWidget {
   }
 }
 
-/// Satu baris pengaturan: ikon polos, judul, keterangan, dan kontrol di kanan
+/// Satu baris pengaturan: ikon di bidang berwarna aksen, judul, keterangan, dan kontrol di kanan
 /// (panah bila barisnya membuka sesuatu).
 class SettingsTile extends StatelessWidget {
   final IconData icon;
@@ -65,8 +65,16 @@ class SettingsTile extends StatelessWidget {
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 20),
       horizontalTitleGap: 14,
-      minLeadingWidth: 22,
-      leading: Icon(icon, size: 22, color: p.inkSoft),
+      minLeadingWidth: 38,
+      leading: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: p.accentTint,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icon, size: 21, color: p.accent),
+      ),
       title: Text(
         title,
         style: TextStyle(
@@ -85,7 +93,7 @@ class SettingsTile extends StatelessWidget {
           trailing ??
           (onTap == null
               ? null
-              : Icon(Icons.chevron_right_rounded, size: 20, color: p.inkFaint)),
+              : Icon(AppIcons.caretRight, size: 20, color: p.inkFaint)),
     );
   }
 }

@@ -144,27 +144,27 @@ class _ProfileHeaderButtonState extends State<ProfileHeaderButton> {
             });
         return [
           go(
-            Icons.person_outline_rounded,
+            AppIcons.userCircle,
             l10n.profileMyProfile,
             widget.onProfileTap,
           ),
           go(
-            Icons.edit_outlined,
+            AppIcons.pencilSimple,
             l10n.profileEditProfileButton,
             () => _editProfile(rootContext),
           ),
           go(
-            Icons.history_rounded,
+            AppIcons.clockCounterClockwise,
             l10n.navRiwayatPerjalanan,
             widget.onHistoryTap,
           ),
           go(
-            Icons.directions_car_outlined,
+            AppIcons.carProfile,
             l10n.navKendaraanSaya,
             widget.onVehiclesTap,
           ),
           go(
-            Icons.help_outline_rounded,
+            AppIcons.question,
             l10n.settingsFaq,
             () => FaqDialog.show(rootContext),
           ),

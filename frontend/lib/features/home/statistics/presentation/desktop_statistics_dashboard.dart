@@ -158,6 +158,7 @@ class _DesktopStatisticsDashboardState
             const SizedBox(height: 18),
             if (_summaryFailed && !_isLoadingSummary)
               AppPanel(
+                icon: AppDuotone.cloud,
                 title: l10n.statisticsEmissionSummaryTitle,
                 child: AppLoadFailed(onRetry: _fetchSummary),
               )
@@ -247,21 +248,25 @@ class _Metrics extends StatelessWidget {
     return MiniStatCardGrid(
       cards: [
         MiniStatCard(
+          icon: AppDuotone.path,
           label: l10n.overviewTripsLabel,
           value: summary == null ? '-' : '${summary.totalTrips}',
           unit: l10n.overviewTripsUnit,
         ),
         MiniStatCard(
+          icon: AppDuotone.roadHorizon,
           label: l10n.overviewDistanceLabel,
           value: summary?.totalDistanceKm.toStringAsFixed(1) ?? '-',
           unit: 'km',
         ),
         MiniStatCard(
+          icon: AppDuotone.speedometer,
           label: l10n.overviewSpeedLabel,
           value: summary?.avgSpeedKmh.toStringAsFixed(1) ?? '-',
           unit: l10n.overviewSpeedUnit,
         ),
         MiniStatCard(
+          icon: AppDuotone.cloud,
           label: l10n.overviewEmissionLabel,
           value: summary == null
               ? '-'
@@ -287,6 +292,7 @@ class _EmissionSummaryPanel extends StatelessWidget {
       ..sort((a, b) => b.emissionGram.compareTo(a.emissionGram));
     final kg = summary.totalEmissionGram / 1000;
     return AppPanel(
+      icon: AppDuotone.cloud,
       title: l10n.statisticsEmissionSummaryTitle,
       // 1 pohon menyerap sekitar 21 kg CO2 per tahun - angka kasar yang umum
       // dipakai kalkulator jejak karbon, sekadar pembanding.
@@ -427,6 +433,7 @@ class _SummaryTableState extends State<_SummaryTable> {
               vehicles.length;
 
     return AppPanel(
+      icon: AppDuotone.clipboardText,
       title: l10n.statisticsSummaryTableTitle,
       trailing: Wrap(
         spacing: 8,

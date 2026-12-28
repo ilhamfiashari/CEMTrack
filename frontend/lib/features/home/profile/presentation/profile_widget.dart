@@ -137,13 +137,13 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                 child: Column(
                   children: [
                     SettingsTile(
-                      icon: Icons.person,
+                      icon: AppIcons.carProfile,
                       title: l10n.profileAddVehicle,
                       subtitle: l10n.profileAddVehicleDesc,
                       onTap: () => AddVehicleDialog.show(context),
                     ),
                     SettingsTile(
-                      icon: Icons.lock_outline,
+                      icon: AppIcons.lockKey,
                       title: l10n.settingsChangePassword,
                       subtitle: l10n.profileChangePasswordDesc,
                       onTap: () => UpdatePasswordDialog.show(context),
@@ -155,7 +155,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
               ProfileCardWidget(
                 label: l10n.settingsHistoryData,
                 child: SettingsTile(
-                  icon: Icons.history,
+                  icon: AppIcons.clockCounterClockwise,
                   title: l10n.settingsCheckHistory,
                   subtitle: l10n.settingsCheckHistoryDesc,
                   onTap: () => widget.onHistoryTap(),
@@ -167,13 +167,13 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                 child: Column(
                   children: [
                     SettingsTile(
-                      icon: Icons.settings_outlined,
+                      icon: AppIcons.gearSix,
                       title: l10n.navPengaturan,
                       subtitle: l10n.settingsSubtitle,
                       onTap: () => widget.onSettingsTap(),
                     ),
                     SettingsTile(
-                      icon: Icons.info,
+                      icon: AppIcons.info,
                       title: l10n.settingsAbout,
                       subtitle: l10n.profileAboutDesc,
                       onTap: () {
@@ -181,13 +181,13 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       },
                     ),
                     SettingsTile(
-                      icon: Icons.help,
+                      icon: AppIcons.question,
                       title: l10n.settingsFaq,
                       subtitle: l10n.profileFaqDesc,
                       onTap: () => FaqDialog.show(context),
                     ),
                     SettingsTile(
-                      icon: Icons.dark_mode_outlined,
+                      icon: AppIcons.moon,
                       title: l10n.settingsDisplayMode,
                       subtitle: l10n.profileDisplayModeDesc,
                       onTap: () => ThemeModeDialog.show(context),
