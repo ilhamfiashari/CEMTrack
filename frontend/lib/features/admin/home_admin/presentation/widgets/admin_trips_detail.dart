@@ -457,7 +457,7 @@ class _AdminTripsDetailState extends State<AdminTripsDetail> {
                   ],
                 ),
                 const SizedBox(width: 6),
-                Icon(Icons.chevron_right_rounded, size: 20, color: p.inkFaint),
+                Icon(AppIcons.caretRight, size: 20, color: p.inkFaint),
               ],
             ),
           ),

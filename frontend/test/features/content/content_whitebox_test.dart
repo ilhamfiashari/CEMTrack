@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_emission_tracker/core/theme/app_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:smart_emission_tracker/core/error/failures.dart';
@@ -321,14 +322,14 @@ void main() {
         const MaterialApp(
           home: Scaffold(
             body: VehicleListItem(
-              icon: Icons.directions_car,
+              icon: AppIcons.carProfile,
               label: 'Mobil Penumpang',
             ),
           ),
         ),
       );
 
-      expect(find.byIcon(Icons.directions_car), findsOneWidget);
+      expect(find.byIcon(AppIcons.carProfile), findsOneWidget);
       expect(find.text('Mobil Penumpang'), findsOneWidget);
     });
   });

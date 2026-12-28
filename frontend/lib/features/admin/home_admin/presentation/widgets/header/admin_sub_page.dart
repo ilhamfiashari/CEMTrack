@@ -25,9 +25,7 @@ class AdminSubPage extends StatelessWidget {
       color: AppPalette.of(context).ground,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding:
-            AppPanel.pagePadding(context) +
-            EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+        padding: AppPanel.pagePadding(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -39,7 +37,7 @@ class AdminSubPage extends StatelessWidget {
                       context,
                     ).backButtonTooltip,
                     onPressed: onBack,
-                    icon: const Icon(Icons.arrow_back_rounded),
+                    icon: const Icon(AppIcons.arrowLeft),
                   ),
                   const SizedBox(width: 4),
                 ],

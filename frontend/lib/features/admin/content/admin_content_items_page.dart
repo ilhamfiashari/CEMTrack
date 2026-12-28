@@ -137,7 +137,7 @@ class _AdminContentItemsPageState extends State<AdminContentItemsPage> {
       embedded: widget.embedded,
       action: FilledButton.icon(
         onPressed: _openForm,
-        icon: const Icon(Icons.add_rounded, size: 18),
+        icon: const Icon(AppIcons.plus, size: 18),
         label: Text(labels.add),
       ),
       child: SingleChildScrollView(
@@ -231,13 +231,13 @@ class _ItemRow extends StatelessWidget {
                 children: [
                   IconButton(
                     tooltip: l10n.vehiclesEditButton,
-                    icon: Icon(Icons.edit_outlined, size: 18, color: p.inkSoft),
+                    icon: Icon(AppIcons.pencilSimple, size: 18, color: p.inkSoft),
                     onPressed: onEdit,
                   ),
                   IconButton(
                     tooltip: l10n.vehiclesDeleteButton,
                     icon: Icon(
-                      Icons.delete_outline_rounded,
+                      AppIcons.trash,
                       size: 18,
                       color: p.danger,
                     ),

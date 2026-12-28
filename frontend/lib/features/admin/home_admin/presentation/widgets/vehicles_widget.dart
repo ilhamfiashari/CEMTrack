@@ -238,6 +238,7 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                       return MiniStatCardGrid(
                         cards: [
                           MiniStatCard(
+                            icon: AppDuotone.carProfile,
                             label: l10n.adminTotalVehicles,
                             value: '$totalVehicles',
                             trendChangeValue: trends?['total_vehicle']?.change,
@@ -249,18 +250,21 @@ class _VehiclesWidgetState extends State<VehiclesWidget> {
                             trendLabel: l10n.adminTrendThisWeek,
                           ),
                           MiniStatCard(
+                            icon: AppDuotone.steeringWheel,
                             label: l10n.adminActiveVehicles,
                             value: '$activeCount',
                             subtitle:
                                 '${activePct.toStringAsFixed(0)}% ${l10n.adminPctOfTotalVehicles}',
                           ),
                           MiniStatCard(
+                            icon: AppDuotone.wrench,
                             label: l10n.adminInactiveVehicles,
                             value: '$inactiveCount',
                             subtitle:
                                 '${inactivePct.toStringAsFixed(0)}% ${l10n.adminPctOfTotalVehicles}',
                           ),
                           MiniStatCard(
+                            icon: AppDuotone.roadHorizon,
                             label: l10n.overviewDistanceLabel,
                             value: totalDistanceKm.toStringAsFixed(1),
                             unit: 'km',

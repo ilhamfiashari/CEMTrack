@@ -195,7 +195,7 @@ class _SettingsBody extends StatelessWidget {
                       context,
                     ).backButtonTooltip,
                     onPressed: onBack,
-                    icon: const Icon(Icons.arrow_back),
+                    icon: const Icon(AppIcons.arrowLeft),
                   ),
                   const SizedBox(width: 4),
                 ],
@@ -282,13 +282,13 @@ class _AccountSecurityCard extends StatelessWidget {
       child: Column(
         children: [
           SettingsTile(
-            icon: Icons.lock_outline,
+            icon: AppIcons.lockKey,
             title: l10n.settingsChangePassword,
             subtitle: l10n.settingsChangePasswordDesc,
             onTap: () => UpdatePasswordDialog.show(context),
           ),
           SettingsTile(
-            icon: Icons.mark_email_read_outlined,
+            icon: AppIcons.envelopeSimpleOpen,
             title: l10n.settingsEmailVerif,
             subtitle: l10n.settingsEmailVerifDesc,
             trailing: AppStatus(
@@ -297,13 +297,13 @@ class _AccountSecurityCard extends StatelessWidget {
             ),
           ),
           SettingsTile(
-            icon: Icons.phonelink_lock_outlined,
+            icon: AppIcons.fingerprint,
             title: l10n.settings2fa,
             subtitle: l10n.settings2faDesc,
             onTap: () => MfaSettingsDialog.show(context),
           ),
           SettingsTile(
-            icon: Icons.history_rounded,
+            icon: AppIcons.clockCounterClockwise,
             title: l10n.settingsActivityHistory,
             subtitle: l10n.settingsActivityHistoryDesc,
             onTap: onActivityHistoryTap,
@@ -346,7 +346,7 @@ class _AppPreferencesCard extends StatelessWidget {
       child: Column(
         children: [
           SettingsTile(
-            icon: Icons.notifications_active_outlined,
+            icon: AppIcons.bellRinging,
             title: l10n.adminSystemNotifTitle,
             subtitle: l10n.adminSystemNotifDesc,
             trailing: Switch(
@@ -363,19 +363,19 @@ class _AppPreferencesCard extends StatelessWidget {
             ),
           ),
           SettingsTile(
-            icon: Icons.language_outlined,
+            icon: AppIcons.globeHemisphereEast,
             title: l10n.settingsLanguage,
             subtitle: l10n.settingsLanguageCurrent(languageLabel),
             onTap: () => LanguageDialog.show(context),
           ),
           SettingsTile(
-            icon: Icons.dark_mode_outlined,
+            icon: AppIcons.moon,
             title: l10n.settingsDisplayMode,
             subtitle: l10n.settingsDisplayModeCurrent(themeLabel),
             onTap: () => ThemeModeDialog.show(context),
           ),
           SettingsTile(
-            icon: Icons.straighten_outlined,
+            icon: AppIcons.ruler,
             title: l10n.settingsUnit,
             subtitle: unit == MeasurementUnit.metric
                 ? l10n.settingsUnitCurrentMetric
@@ -405,7 +405,7 @@ class _ContentManagementCard extends StatelessWidget {
       child: Column(
         children: [
           SettingsTile(
-            icon: Icons.info_outline,
+            icon: AppIcons.info,
             title: l10n.settingsAbout,
             subtitle: l10n.adminEditAboutCemtrackDesc,
             onTap: () => AdminContentPopup.show(
@@ -417,7 +417,7 @@ class _ContentManagementCard extends StatelessWidget {
             ),
           ),
           SettingsTile(
-            icon: Icons.help_outline,
+            icon: AppIcons.question,
             title: l10n.settingsFaq,
             subtitle: l10n.adminManageFaqListDesc,
             onTap: () => AdminContentPopup.show(
@@ -429,7 +429,7 @@ class _ContentManagementCard extends StatelessWidget {
             ),
           ),
           SettingsTile(
-            icon: Icons.eco_outlined,
+            icon: AppIcons.leaf,
             title: l10n.adminEmissionInsightTitle,
             subtitle: l10n.adminEmissionInsightDesc,
             onTap: () => AdminContentPopup.show(
@@ -438,7 +438,7 @@ class _ContentManagementCard extends StatelessWidget {
             ),
           ),
           SettingsTile(
-            icon: Icons.lightbulb_outline,
+            icon: AppIcons.lightbulb,
             title: l10n.overviewEcoTipsTitle,
             subtitle: l10n.adminEcoTipsManageDesc,
             onTap: () => AdminContentPopup.show(
@@ -447,7 +447,7 @@ class _ContentManagementCard extends StatelessWidget {
             ),
           ),
           SettingsTile(
-            icon: Icons.privacy_tip_outlined,
+            icon: AppIcons.shieldStar,
             title: l10n.settingsPrivacy,
             subtitle: l10n.adminEditPrivacyDesc,
             onTap: () => AdminContentPopup.show(
@@ -487,7 +487,7 @@ class _DataSystemCard extends StatelessWidget {
       child: Column(
         children: [
           SettingsTile(
-            icon: Icons.delete_sweep_outlined,
+            icon: AppIcons.broom,
             title: l10n.settingsClearCache,
             subtitle: l10n.settingsClearCacheDesc,
             onTap: isClearingCache ? null : onClearCache,
@@ -495,14 +495,14 @@ class _DataSystemCard extends StatelessWidget {
           ),
           SettingsTile(
             key: const ValueKey('admin-bug-reports-menu-tile'),
-            icon: Icons.bug_report_outlined,
+            icon: AppIcons.bugBeetle,
             title: l10n.adminBugReportsMenuTitle,
             subtitle: l10n.adminBugReportsMenuDesc,
             onTap: onBugReportsTap,
           ),
           SettingsTile(
             key: const ValueKey('admin-upload-settings-menu-tile'),
-            icon: Icons.upload_file_outlined,
+            icon: AppIcons.fileArrowUp,
             title: l10n.adminUploadSettingsMenuTitle,
             subtitle: l10n.adminUploadSettingsMenuDesc,
             onTap: onUploadSettingsTap,
@@ -515,7 +515,7 @@ class _DataSystemCard extends StatelessWidget {
               sl<AuthSession>().role == 'superadmin')
             SettingsTile(
               key: const ValueKey('admin-backups-menu-tile'),
-              icon: Icons.backup_outlined,
+              icon: AppIcons.cloudArrowUp,
               title: l10n.adminBackupMenuTitle,
               subtitle: l10n.adminBackupMenuDesc,
               onTap: onBackupsTap,
@@ -526,7 +526,7 @@ class _DataSystemCard extends StatelessWidget {
               sl<AuthSession>().role == 'superadmin')
             SettingsTile(
               key: const ValueKey('admin-maintenance-menu-tile'),
-              icon: Icons.construction_rounded,
+              icon: AppIcons.wrench,
               title: l10n.adminMaintenanceMenuTitle,
               subtitle: l10n.adminMaintenanceMenuDesc,
               onTap: onMaintenanceTap,

@@ -198,6 +198,7 @@ class _StatusRow extends StatelessWidget {
     return MiniStatCardGrid(
       cards: [
         MiniStatCard(
+          icon: AppDuotone.shieldCheck,
           label: l10n.profileAccountStatus,
           value: (user?.isActive ?? true)
               ? l10n.adminStatusActive
@@ -210,15 +211,17 @@ class _StatusRow extends StatelessWidget {
               : l10n.adminContactSuperadmin,
         ),
         MiniStatCard(
+          icon: AppDuotone.usersThree,
           label: l10n.adminTotalUsers,
           value: '${(dashboardData?.summaryCards['total_user'] ?? 0).toInt()}',
         ),
         MiniStatCard(
+          icon: AppDuotone.carProfile,
           label: l10n.adminTotalVehicles,
           value:
               '${(dashboardData?.summaryCards['total_vehicle'] ?? 0).toInt()}',
         ),
-        MiniStatCard(label: l10n.adminSinceLabel, value: joinedLabel),
+        MiniStatCard(icon: AppDuotone.calendarBlank, label: l10n.adminSinceLabel, value: joinedLabel),
       ],
     );
   }
@@ -244,19 +247,19 @@ class _MobileMoreCard extends StatelessWidget {
       child: Column(
         children: [
           SettingsTile(
-            icon: Icons.shield_outlined,
+            icon: AppIcons.shieldCheck,
             title: l10n.navKeamananAkses,
             subtitle: l10n.securityAccessSubtitle,
             onTap: () => context.go(Routes.adminHome, extra: 5),
           ),
           SettingsTile(
-            icon: Icons.settings_outlined,
+            icon: AppIcons.gearSix,
             title: l10n.navPengaturan,
             subtitle: l10n.settingsSubtitle,
             onTap: () => context.go(Routes.adminHome, extra: 6),
           ),
           SettingsTile(
-            icon: Icons.info,
+            icon: AppIcons.info,
             title: l10n.settingsAbout,
             subtitle: l10n.adminEditAboutDesc,
             onTap: () => AdminContentPopup.show(
@@ -268,7 +271,7 @@ class _MobileMoreCard extends StatelessWidget {
             ),
           ),
           SettingsTile(
-            icon: Icons.help,
+            icon: AppIcons.question,
             title: l10n.settingsFaq,
             subtitle: l10n.adminManageFaqDesc,
             onTap: () => AdminContentPopup.show(
@@ -280,7 +283,7 @@ class _MobileMoreCard extends StatelessWidget {
             ),
           ),
           SettingsTile(
-            icon: Icons.dark_mode_outlined,
+            icon: AppIcons.moon,
             title: l10n.settingsDisplayMode,
             subtitle: l10n.profileDisplayModeDesc,
             onTap: () => ThemeModeDialog.show(context),

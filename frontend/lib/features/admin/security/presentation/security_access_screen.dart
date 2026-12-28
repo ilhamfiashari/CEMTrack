@@ -79,9 +79,7 @@ class _SecurityAccessScreenState extends State<SecurityAccessScreen> {
       color: AppPalette.of(context).ground,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding:
-            AppPanel.pagePadding(context) +
-            EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+        padding: AppPanel.pagePadding(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -93,7 +91,7 @@ class _SecurityAccessScreenState extends State<SecurityAccessScreen> {
                       context,
                     ).backButtonTooltip,
                     onPressed: widget.onBack,
-                    icon: const Icon(Icons.arrow_back_rounded),
+                    icon: const Icon(AppIcons.arrowLeft),
                   ),
                   const SizedBox(width: 4),
                 ],
@@ -186,21 +184,25 @@ class _StatsRow extends StatelessWidget {
     return MiniStatCardGrid(
       cards: [
         MiniStatCard(
+          icon: AppDuotone.usersThree,
           label: l10n.securityAccessStatTotalUsers,
           value: fmt(stats.total),
           subtitle: newLabel(stats.total),
         ),
         MiniStatCard(
+          icon: AppDuotone.crown,
           label: l10n.securityAccessStatSuperadmin,
           value: stats.superadmin != null ? fmt(stats.superadmin) : '-',
           subtitle: stats.superadmin != null ? newLabel(stats.superadmin) : '',
         ),
         MiniStatCard(
+          icon: AppDuotone.shieldCheck,
           label: l10n.securityAccessStatAdmin,
           value: fmt(stats.admin),
           subtitle: newLabel(stats.admin),
         ),
         MiniStatCard(
+          icon: AppDuotone.user,
           label: l10n.securityAccessStatUser,
           value: fmt(stats.user),
           subtitle: newLabel(stats.user),
@@ -224,19 +226,19 @@ class _QuickSettingsCard extends StatelessWidget {
       child: Column(
         children: [
           SettingsTile(
-            icon: Icons.lock_outline,
+            icon: AppIcons.lockKey,
             title: l10n.securityAccessChangeAdminPassword,
             subtitle: l10n.securityAccessChangeAdminPasswordDesc,
             onTap: () => UpdatePasswordDialog.show(context),
           ),
           SettingsTile(
-            icon: Icons.phonelink_lock_outlined,
+            icon: AppIcons.fingerprint,
             title: l10n.settings2fa,
             subtitle: l10n.securityAccessTwoFactorDesc,
             onTap: () => MfaSettingsDialog.show(context),
           ),
           SettingsTile(
-            icon: Icons.devices_outlined,
+            icon: AppIcons.devices,
             title: l10n.securityAccessTabSessions,
             subtitle: l10n.securityAccessActiveSessionsDesc,
             onTap: onSessionsTap,

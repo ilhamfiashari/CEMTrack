@@ -42,9 +42,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
     const AdminReportWidget(),
     const AdminProfileWidget(),
     SecurityAccessScreen(onBack: () => _goToTab(4)),
-    AdminSettingsWidget(
-      onBack: () => _goToTab(4),
-    ),
+    AdminSettingsWidget(onBack: () => _goToTab(4)),
   ];
 
   late int _currentIndex = widget.initialIndex;
@@ -102,10 +100,8 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
           },
           child: Scaffold(
             backgroundColor: AppPalette.of(context).ground,
-            appBar: PreferredSize(
-              preferredSize: Size.zero,
-              child: AppBar(),
-            ),
+            appBar: PreferredSize(preferredSize: Size.zero, child: AppBar()),
+            extendBody: true,
             body: isDesktop
                 ? Row(
                     children: [
@@ -146,9 +142,9 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
               context.go(Routes.login);
               sl<AuthSession>().signOut();
             } else if (state.errorMessage != null) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(state.errorMessage!)),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(state.errorMessage!)));
             }
           },
         ),
@@ -169,13 +165,19 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
           // loading; akibatnya request dashboard yang masih berjalan ikut
           // mengunci scroll, tombol, dan nav Pengaturan. Refresh/skeleton
           // untuk dashboard ditangani oleh DashboardWidget saja.
-          return IndexedStack(
+          return AppTabTransition(
             index: _currentIndex,
-            children: [
-              // The scene on the dashboard rests while another tab is open.
-              for (final (i, page) in _widgets.indexed)
-                TickerMode(enabled: i != 0 || _currentIndex == 0, child: page),
-            ],
+            child: IndexedStack(
+              index: _currentIndex,
+              children: [
+                // The scene on the dashboard rests while another tab is open.
+                for (final (i, page) in _widgets.indexed)
+                  TickerMode(
+                    enabled: i != 0 || _currentIndex == 0,
+                    child: page,
+                  ),
+              ],
+            ),
           );
         },
       ),

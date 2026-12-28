@@ -59,12 +59,14 @@ class AdminHeaderTrailing extends StatelessWidget {
           AdminPeriodDropdown(onChanged: onPeriodChanged),
           const SizedBox(width: 12),
         ],
-        const AdminNotificationBell(),
-        SizedBox(width: compact ? 2 : 4),
-        HeaderThemeModeButton(compact: compact),
-        SizedBox(width: compact ? 2 : 4),
-        HeaderLanguageButton(compact: compact),
-        SizedBox(width: compact ? 8 : 10),
+        HeaderActions(
+          children: [
+            const AdminNotificationBell(),
+            HeaderThemeModeButton(compact: compact),
+            HeaderLanguageButton(compact: compact),
+          ],
+        ),
+        SizedBox(width: compact ? 6 : 10),
         AdminProfileChip(compact: compact),
       ],
     );
@@ -356,16 +358,16 @@ class _AdminProfileChipState extends State<AdminProfileChip> {
               () => rootContext.go(Routes.adminHome, extra: index),
             );
         return [
-          tab(Icons.person_outline_rounded, l10n.profileMyProfile, 4),
+          tab(AppIcons.userCircle, l10n.profileMyProfile, 4),
           go(
-            Icons.edit_outlined,
+            AppIcons.pencilSimple,
             l10n.profileEditProfileButton,
             () => _editProfile(rootContext),
           ),
-          tab(Icons.shield_outlined, l10n.navKeamananAkses, 5),
-          tab(Icons.settings_outlined, l10n.navPengaturan, 6),
+          tab(AppIcons.shieldCheck, l10n.navKeamananAkses, 5),
+          tab(AppIcons.gearSix, l10n.navPengaturan, 6),
           go(
-            Icons.help_outline_rounded,
+            AppIcons.question,
             l10n.settingsFaq,
             () => FaqDialog.show(rootContext),
           ),

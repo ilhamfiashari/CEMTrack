@@ -63,6 +63,7 @@ class _LoginAttemptsTabState extends State<LoginAttemptsTab> {
     final p = AppPalette.of(context);
 
     return AppPanel(
+      icon: AppDuotone.warning,
       title: l10n.securityAccessLoginAttemptsTitle,
       subtitle: l10n.securityAccessLoginAttemptsSubtitle,
       child: Column(

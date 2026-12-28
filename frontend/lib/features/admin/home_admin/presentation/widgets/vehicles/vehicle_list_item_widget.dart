@@ -43,7 +43,7 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
     return AdminListRow(
       wide: widget.wide,
       photo: vehicle.photo,
-      placeholderIcon: Icons.directions_car_filled_rounded,
+      placeholderIcon: vehicleIconOf(vehicle.vehicleName),
       title: vehicle.plateNumber,
       details: [
         vehicle.vehicleName,
@@ -71,7 +71,7 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
       ),
       actions: [
         AdminRowAction(
-          icon: Icons.edit_outlined,
+          icon: AppIcons.pencilSimple,
           label: l10n.activityTypeVehicleUpdate,
           onSelected: () async {
             final saved = await AdminEditVehicleDialog.show(
@@ -82,7 +82,7 @@ class _VehicleListItemWidgetState extends State<VehicleListItemWidget> {
           },
         ),
         AdminRowAction(
-          icon: Icons.delete_outline_rounded,
+          icon: AppIcons.trash,
           label: l10n.activityTypeVehicleDelete,
           danger: true,
           onSelected: () => _showConfirmationDialog(context: context),

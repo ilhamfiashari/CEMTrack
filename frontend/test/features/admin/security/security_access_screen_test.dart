@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:smart_emission_tracker/core/theme/app_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -194,7 +195,7 @@ void main() {
   testWidgets('di HP tombol kembali membawa ke Profil', (tester) async {
     await pumpShell(tester, const Size(390, 2600));
 
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.tap(find.byIcon(AppIcons.arrowLeft));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
@@ -205,6 +206,6 @@ void main() {
   testWidgets('di desktop tidak ada tombol kembali', (tester) async {
     await pumpShell(tester, const Size(1600, 1000));
 
-    expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
+    expect(find.byIcon(AppIcons.arrowLeft), findsNothing);
   });
 }

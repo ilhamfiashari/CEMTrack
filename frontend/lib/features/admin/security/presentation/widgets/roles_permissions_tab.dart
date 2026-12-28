@@ -87,7 +87,7 @@ class RolesPermissionsTab extends StatelessWidget {
     final p = AppPalette.of(context);
     Widget mark(bool allowed) => Center(
       child: allowed
-          ? Icon(Icons.check_rounded, size: 18, color: p.accent)
+          ? Icon(AppIcons.check, size: 18, color: p.accent)
           : Container(width: 10, height: 1.5, color: p.lineStrong),
     );
     Widget head(String label) => Expanded(
@@ -99,6 +99,7 @@ class RolesPermissionsTab extends StatelessWidget {
     );
 
     return AppPanel(
+      icon: AppDuotone.key,
       title: l10n.securityAccessRolesTitle,
       subtitle: l10n.securityAccessRolesSubtitle,
       child: Column(

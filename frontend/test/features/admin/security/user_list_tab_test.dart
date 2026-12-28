@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:smart_emission_tracker/core/theme/app_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:smart_emission_tracker/core/error/failures.dart';
@@ -183,7 +184,7 @@ void main() {
     expect(find.text('User 11'), findsNothing);
     expect(find.text('Halaman 1 dari 2'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.chevron_right_rounded));
+    await tester.tap(find.byIcon(AppIcons.caretRight));
     await tester.pump();
 
     expect(find.text('User 11'), findsOneWidget);
@@ -196,7 +197,7 @@ void main() {
     final users = List.generate(10, (i) => _user(i + 1, online: false));
     await pumpTab(tester, users);
 
-    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+    expect(find.byIcon(AppIcons.caretRight), findsNothing);
   });
 
   testWidgets(

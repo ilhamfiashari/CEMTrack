@@ -152,6 +152,7 @@ class _UserListTabState extends State<UserListTab> {
     );
 
     return AppPanel(
+      icon: AppDuotone.usersThree,
       title: l10n.securityAccessUserListTitle,
       subtitle: l10n.securityAccessUserListSubtitle,
       child: Column(
