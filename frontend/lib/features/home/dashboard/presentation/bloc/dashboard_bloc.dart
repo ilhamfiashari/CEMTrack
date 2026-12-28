@@ -21,6 +21,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
               state.copyWith(
                 selectedVehicle: value.vehicle,
                 trackingEntity: baseEntity,
+                // Tanpa ini, memilih kendaraan untuk perjalanan berikutnya
+                // terbaca sebagai "baru saja tersimpan" sekali lagi.
+                successUpdateTrackingData: false,
                 errorMessage: null,
               ),
             );
@@ -116,9 +119,10 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
                 isLoading: false,
                 errorMessage: failure.message,
               )),
-              (_) => emit(state.copyWith(
+              (tripId) => emit(state.copyWith(
                 isLoading: false,
                 trackingEntity: finalEntity,
+                savedTripId: tripId,
                 successUpdateTrackingData: true,
               )),
             );

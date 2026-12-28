@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:smart_emission_tracker/core/widgets/app_navigation.dart';
 import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/core/settings/notification_prefs_cubit.dart';
@@ -12,11 +13,13 @@ import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bl
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/home_admin_screen.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/header/admin_notification_dismiss_controller.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/bloc/admin_profile_bloc.dart';
+import 'package:smart_emission_tracker/features/admin/security/presentation/security_access_screen.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_state.dart';
 import 'package:smart_emission_tracker/injections.dart';
 import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
+import 'package:smart_emission_tracker/routes.dart';
 import 'package:smart_emission_tracker/shared/domain/usecase/update_profile_usecase.dart';
 
 import '../../../helpers/widget_test_helper.dart';
@@ -80,32 +83,44 @@ void main() {
     Size size, {
     Locale locale = const Locale('id'),
   }) async {
+    // Tombol kembali berpindah tab lewat GoRouter, jadi rutenya harus ada.
+    final router = GoRouter(
+      initialLocation: Routes.adminHome,
+      routes: [
+        GoRoute(
+          path: Routes.adminHome,
+          builder: (_, state) =>
+              HomeAdminScreen(initialIndex: state.extra as int? ?? 5),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
 
     await tester.pumpWidget(
-      MaterialApp(
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: (_, child) => withStillAtmosphere(child!),
-        home: MultiBlocProvider(
-          providers: [
-            BlocProvider<LocaleCubit>.value(value: sl<LocaleCubit>()),
-            BlocProvider<ThemeCubit>.value(value: sl<ThemeCubit>()),
-            BlocProvider<NotificationPrefsCubit>.value(
-                value: sl<NotificationPrefsCubit>()),
-            BlocProvider<HomeAdminBloc>.value(value: homeBloc),
-            BlocProvider<AuthBloc>.value(value: authBloc),
-            BlocProvider<AdminProfileBloc>(
-              create: (_) => AdminProfileBloc(
-                updateProfileUsecase: sl<UpdateProfileUsecase>(),
-              ),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<LocaleCubit>.value(value: sl<LocaleCubit>()),
+          BlocProvider<ThemeCubit>.value(value: sl<ThemeCubit>()),
+          BlocProvider<NotificationPrefsCubit>.value(
+              value: sl<NotificationPrefsCubit>()),
+          BlocProvider<HomeAdminBloc>.value(value: homeBloc),
+          BlocProvider<AuthBloc>.value(value: authBloc),
+          BlocProvider<AdminProfileBloc>(
+            create: (_) => AdminProfileBloc(
+              updateProfileUsecase: sl<UpdateProfileUsecase>(),
             ),
-          ],
-          child: const HomeAdminScreen(initialIndex: 5),
+          ),
+        ],
+        child: MaterialApp.router(
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (_, child) => withStillAtmosphere(child!),
+          routerConfig: router,
         ),
       ),
     );
@@ -174,5 +189,22 @@ void main() {
             'Sesi login yang masih berlangsung di seluruh pengguna yang dapat Anda kelola.'),
         findsOneWidget);
     expectNoOverflow(tester);
+  });
+
+  testWidgets('di HP tombol kembali membawa ke Profil', (tester) async {
+    await pumpShell(tester, const Size(390, 2600));
+
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(SecurityAccessScreen), findsNothing);
+    expect(find.byType(AppBottomBar), findsOneWidget);
+  });
+
+  testWidgets('di desktop tidak ada tombol kembali', (tester) async {
+    await pumpShell(tester, const Size(1600, 1000));
+
+    expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
   });
 }

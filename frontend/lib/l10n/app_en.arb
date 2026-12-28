@@ -1455,6 +1455,8 @@
   "gpsWait": "Please wait until GPS and the map are ready.",
   "gpsNoRoute": "There is no route to show yet.",
   "tripRecorded": "Trip saved.",
+  "tripSavedNoticeBody": "Your measurement is marked in the list below.",
+  "tripSavedNoticeDismiss": "Dismiss notice",
   "listLoadFailed": "The data could not be loaded.",
   "navUsersShort": "Users",
   "greetingMorning": "Good morning",

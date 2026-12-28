@@ -11,13 +11,13 @@ class TrackingRepositoryImpl implements TrackingRepository {
   TrackingRepositoryImpl(this.remoteDataSource);
 
   @override
-  Future<Either<Failure, Unit>> storeTracking(
+  Future<Either<Failure, int?>> storeTracking(
       HomeTrackingEntity tracking) async {
     try {
-      await remoteDataSource.storeTracking(
+      final id = await remoteDataSource.storeTracking(
         ChemTrackRequestModel.fromEntity(tracking),
       );
-      return const Right(unit);
+      return Right(id);
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }

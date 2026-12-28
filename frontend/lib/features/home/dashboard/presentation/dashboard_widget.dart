@@ -18,6 +18,7 @@ import 'package:smart_emission_tracker/features/home/dashboard/presentation/serv
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/widgets/header_widget.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/widgets/desktop_measurement_dashboard.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/widgets/tracking_widget.dart';
+import 'package:smart_emission_tracker/features/home/dashboard/presentation/widgets/vehicle_marker.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/bloc/add_vehicle_bloc.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/widgets/vehicle_picker_bottom_sheet.dart';
 import 'package:smart_emission_tracker/imports.dart';
@@ -30,11 +31,15 @@ class DashboardWidget extends StatefulWidget {
   final VoidCallback? onProfileTap;
   final VoidCallback? onVehiclesTap;
 
+  /// Dipanggil sekali setelah pengukuran tersimpan, dengan id perjalanannya.
+  final ValueChanged<int?>? onTripSaved;
+
   const DashboardWidget({
     super.key,
     this.onHistoryTap,
     this.onProfileTap,
     this.onVehiclesTap,
+    this.onTripSaved,
   });
 
   @override
@@ -64,6 +69,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   final MapController _mapController = MapController();
   bool _isMapReady = false;
   List<Marker> _markers = [];
+  List<CircleMarker> _accuracy = [];
+  final VehicleHeading _heading = VehicleHeading();
   List<Polyline> _polylines = [];
 
   // Sampel kecepatan (m/s) beserta waktunya - hanya sampel dalam
@@ -140,20 +147,10 @@ class _DashboardWidgetState extends State<DashboardWidget> {
 
   void _updateCarMarker(Position position) {
     if (!mounted) return;
+    final heading = _heading.update(position);
     setState(() {
-      _markers = [
-        Marker(
-          point: LatLng(position.latitude, position.longitude),
-          width: 52,
-          height: 52,
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.directions_car,
-            color: kSecondaryColor,
-            size: 52,
-          ),
-        ),
-      ];
+      _markers = [vehicleMarker(position, heading: heading)];
+      _accuracy = accuracyCircles(position);
     });
   }
 
@@ -775,10 +772,17 @@ class _DashboardWidgetState extends State<DashboardWidget> {
             // hitungannya supaya badge di lonceng langsung ter-update.
             _bumpNotificationRefreshToken();
 
-            CommonUtils.showSnackbar(
-              context: context,
-              content: AppLocalizations.of(context)!.tripRecorded,
-            );
+            // Riwayat punya pemberitahuannya sendiri; snackbar hanya bila
+            // tidak ada yang membawa pengguna ke sana.
+            final onTripSaved = widget.onTripSaved;
+            if (onTripSaved != null) {
+              onTripSaved(state.savedTripId);
+            } else {
+              CommonUtils.showSnackbar(
+                context: context,
+                content: AppLocalizations.of(context)!.tripRecorded,
+              );
+            }
           } else if (state.errorMessage != null) {
             CommonUtils.showSnackbar(
               context: context,
@@ -818,6 +822,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
               state: state,
               mapController: _mapController,
               markers: _markers,
+              accuracy: _accuracy,
               polylines: _polylines,
               isMapReady: _isMapReady,
               isLocationAcquired: _isLocationAcquired,
@@ -920,6 +925,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                                 userAgentPackageName:
                                     'com.example.smart_emission_tracker',
                               ),
+                              CircleLayer(circles: _accuracy),
                               PolylineLayer(polylines: _polylines),
                               MarkerLayer(markers: _markers),
                               // ExpandableAttributionLayer (bukan

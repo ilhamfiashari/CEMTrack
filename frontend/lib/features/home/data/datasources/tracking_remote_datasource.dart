@@ -2,7 +2,8 @@ import '../../../../core/network/dio_client.dart';
 import '../models/chem_track_request_model.dart';
 
 abstract class TrackingRemoteDataSource {
-  Future<void> storeTracking(ChemTrackRequestModel request);
+  /// Mengembalikan id perjalanan yang baru dibuat, bila server mengirimnya.
+  Future<int?> storeTracking(ChemTrackRequestModel request);
 
   Future<String?> reverseGeocode({required double lat, required double lng});
 
@@ -16,11 +17,16 @@ class TrackingRemoteDataSourceImpl implements TrackingRemoteDataSource {
   TrackingRemoteDataSourceImpl(this.client);
 
   @override
-  Future<void> storeTracking(ChemTrackRequestModel request) async {
-    await client.post(
+  Future<int?> storeTracking(ChemTrackRequestModel request) async {
+    final response = await client.post(
       endpoint: '/chem-track',
       body: request.toJson(),
     );
+    // Perjalanannya sudah tersimpan di titik ini: bentuk respons yang tidak
+    // terduga tidak boleh membuatnya terbaca sebagai gagal.
+    final data = response is Map ? response['data'] : null;
+    final id = data is Map ? data['id'] : null;
+    return id is num ? id.toInt() : int.tryParse('$id');
   }
 
   @override

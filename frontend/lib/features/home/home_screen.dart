@@ -4,6 +4,7 @@ import 'package:smart_emission_tracker/features/home/history/presentation/bloc/h
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_event.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_state.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/history_widget.dart';
+import 'package:smart_emission_tracker/features/home/history/presentation/widgets/saved_trip_highlight.dart';
 import 'package:smart_emission_tracker/features/home/overview/presentation/user_overview_widget.dart';
 import 'package:smart_emission_tracker/features/home/vehicles/presentation/desktop_vehicles_dashboard.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/bloc/profile_bloc.dart';
@@ -76,8 +77,17 @@ class _HomeScreenState extends State<HomeScreen> {
   // pernah tahu ada data baru (mis. selesai pengukuran emisi).
   late final HistoryBloc _historyBloc = sl();
 
+  /// Perjalanan yang baru tersimpan, ditunjuk selama Riwayat masih terbuka.
+  SavedTrip? _savedTrip;
+
+  void _onTripSaved(int? tripId) {
+    _savedTrip = SavedTrip(tripId);
+    _onTabChanged(2);
+  }
+
   void _onTabChanged(int value) {
     _index = value;
+    if (value != 2) _savedTrip = null;
     if (value == 0 || value == 2 || value == 3 || value == 4 || value == 5) {
       _historyBloc.add(const HistoryEvent.fetchRecap());
     }
@@ -190,6 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
               onHistoryTap: () => _onTabChanged(2),
               onProfileTap: () => _onTabChanged(5),
               onVehiclesTap: () => _onTabChanged(4),
+              onTripSaved: _onTripSaved,
             ),
           ),
           BlocProvider<HistoryBloc>.value(
@@ -202,6 +213,8 @@ class _HomeScreenState extends State<HomeScreen> {
             child: HistoryWidget(
               onProfileTap: () => _onTabChanged(5),
               onVehiclesTap: () => _onTabChanged(4),
+              savedTrip: _savedTrip,
+              onSavedTripDismissed: () => setState(() => _savedTrip = null),
             ),
           ),
           BlocProvider<HistoryBloc>.value(

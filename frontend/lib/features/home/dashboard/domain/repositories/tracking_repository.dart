@@ -3,7 +3,8 @@ import '../../../../../core/error/failures.dart';
 import '../home_tracking_entity.dart';
 
 abstract class TrackingRepository {
-  Future<Either<Failure, Unit>> storeTracking(HomeTrackingEntity tracking);
+  /// Berhasil berarti id perjalanan yang baru, atau null bila tak dikirim.
+  Future<Either<Failure, int?>> storeTracking(HomeTrackingEntity tracking);
 
   Future<Either<Failure, String?>> reverseGeocode({
     required double lat,

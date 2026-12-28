@@ -13,6 +13,7 @@ class DesktopMeasurementDashboard extends StatelessWidget {
   final DashboardState state;
   final MapController mapController;
   final List<Marker> markers;
+  final List<CircleMarker> accuracy;
   final List<Polyline> polylines;
   final bool isMapReady;
   final bool isLocationAcquired;
@@ -31,6 +32,7 @@ class DesktopMeasurementDashboard extends StatelessWidget {
     required this.state,
     required this.mapController,
     required this.markers,
+    this.accuracy = const [],
     required this.polylines,
     required this.isMapReady,
     required this.isLocationAcquired,
@@ -82,6 +84,7 @@ class DesktopMeasurementDashboard extends StatelessWidget {
               l10n: l10n,
               mapController: mapController,
               markers: markers,
+              accuracy: accuracy,
               polylines: polylines,
               isLocationAcquired: isLocationAcquired,
               isTracking: _isTracking,
@@ -241,6 +244,7 @@ class _MapCard extends StatelessWidget {
   final AppLocalizations l10n;
   final MapController mapController;
   final List<Marker> markers;
+  final List<CircleMarker> accuracy;
   final List<Polyline> polylines;
   final bool isLocationAcquired;
   final bool isTracking;
@@ -255,6 +259,7 @@ class _MapCard extends StatelessWidget {
     required this.l10n,
     required this.mapController,
     required this.markers,
+    required this.accuracy,
     required this.polylines,
     required this.isLocationAcquired,
     required this.isTracking,
@@ -333,6 +338,7 @@ class _MapCard extends StatelessWidget {
                       userAgentPackageName:
                           'com.example.smart_emission_tracker',
                     ),
+                    CircleLayer(circles: accuracy),
                     PolylineLayer(polylines: polylines),
                     MarkerLayer(markers: markers),
                     ExpandableAttributionLayer(
