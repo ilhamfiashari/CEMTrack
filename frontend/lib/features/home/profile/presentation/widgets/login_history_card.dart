@@ -56,6 +56,7 @@ class _LoginHistoryCardState extends State<LoginHistoryCard> {
     final p = AppPalette.of(context);
     final l10n = AppLocalizations.of(context)!;
     return AppPanel(
+      icon: AppDuotone.clockCounterClockwise,
       title: l10n.profileActivityTitle,
       child: _isLoading
           ? const Padding(

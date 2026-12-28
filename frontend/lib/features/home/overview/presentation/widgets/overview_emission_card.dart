@@ -69,6 +69,7 @@ class _OverviewEmissionCardState extends State<OverviewEmissionCard> {
         : widget.weekGram?[gas.index];
 
     return AppPanel(
+      icon: AppDuotone.chartLineUp,
       title: daily
           ? l10n.overviewWeeklyEmissionTitle
           : l10n.overviewWeeksChartTitle,

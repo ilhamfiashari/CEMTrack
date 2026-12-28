@@ -7,6 +7,7 @@ import '../../imports.dart';
 class AppPanel extends StatelessWidget {
   const AppPanel({
     super.key,
+    this.icon,
     this.title,
     this.subtitle,
     this.trailing,
@@ -14,6 +15,8 @@ class AppPanel extends StatelessWidget {
     required this.child,
   });
 
+  /// Before the title, for the panels that open a part of the screen.
+  final DuotoneIconData? icon;
   final String? title;
   final String? subtitle;
 
@@ -23,11 +26,14 @@ class AppPanel extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final Widget child;
 
-  /// Space around the panels of a screen: 28 px, less on phones.
-  static EdgeInsets pagePadding(BuildContext context) =>
-      MediaQuery.sizeOf(context).width >= 600
-      ? const EdgeInsets.fromLTRB(28, 22, 28, 32)
-      : const EdgeInsets.fromLTRB(16, 16, 16, 24);
+  /// Space around the panels of a screen: 28 px, less on phones. The last
+  /// panel ends above the dock or the system bar that lies over the page.
+  static EdgeInsets pagePadding(BuildContext context) {
+    final foot = MediaQuery.paddingOf(context).bottom;
+    return MediaQuery.sizeOf(context).width >= 600
+        ? EdgeInsets.fromLTRB(28, 22, 28, 32 + foot)
+        : EdgeInsets.fromLTRB(16, 16, 16, 20 + foot);
+  }
 
   static BoxDecoration decoration(AppPalette p) => BoxDecoration(
     color: p.surface,
@@ -57,6 +63,7 @@ class AppPanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppPanelHeader(
+                  icon: icon,
                   title: title ?? '',
                   subtitle: subtitle,
                   trailing: trailing,
@@ -73,11 +80,13 @@ class AppPanel extends StatelessWidget {
 class AppPanelHeader extends StatelessWidget {
   const AppPanelHeader({
     super.key,
+    this.icon,
     required this.title,
     this.subtitle,
     this.trailing,
   });
 
+  final DuotoneIconData? icon;
   final String title;
   final String? subtitle;
   final Widget? trailing;
@@ -85,7 +94,7 @@ class AppPanelHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = AppPalette.of(context);
-    final heading = Column(
+    final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -99,6 +108,17 @@ class AppPanelHeader extends StatelessWidget {
         ],
       ],
     );
+    final icon = this.icon;
+    final heading = icon == null
+        ? words
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppIconTile(icon),
+              const SizedBox(width: 12),
+              Flexible(child: words),
+            ],
+          );
     if (trailing == null) return heading;
     return SizedBox(
       width: double.infinity,
@@ -253,7 +273,7 @@ class AppSelect<T> extends StatelessWidget {
           isDense: true,
           borderRadius: BorderRadius.circular(AppPalette.controlRadius),
           dropdownColor: p.surface,
-          icon: Icon(Icons.expand_more_rounded, size: 18, color: p.inkSoft),
+          icon: Icon(AppIcons.caretDown, size: 18, color: p.inkSoft),
           style: TextStyle(
             fontFamily: kAppFontFamily,
             color: p.ink,
@@ -305,7 +325,7 @@ class AppSearchField extends StatelessWidget {
         filled: true,
         fillColor: p.surface,
         hintText: hint,
-        prefixIcon: Icon(Icons.search_rounded, size: 18, color: p.inkFaint),
+        prefixIcon: Icon(AppIcons.magnifyingGlass, size: 18, color: p.inkFaint),
         prefixIconConstraints: const BoxConstraints(minWidth: 38, minHeight: 0),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 12,
@@ -359,7 +379,7 @@ class AppDateRangeButton extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        Icons.calendar_today_outlined,
+                        AppIcons.calendarBlank,
                         size: 15,
                         color: p.inkSoft,
                       ),
@@ -392,7 +412,7 @@ class AppDateRangeButton extends StatelessWidget {
                   width: 34,
                   height: 34,
                 ),
-                icon: Icon(Icons.close_rounded, size: 16, color: p.inkSoft),
+                icon: Icon(AppIcons.x, size: 16, color: p.inkSoft),
               ),
           ],
         ),
@@ -468,7 +488,7 @@ class AppNotice extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 2, right: 10),
             child: Icon(
-              icon ?? Icons.info_outline_rounded,
+              icon ?? AppIcons.info,
               size: 17,
               color: p.inkSoft,
             ),

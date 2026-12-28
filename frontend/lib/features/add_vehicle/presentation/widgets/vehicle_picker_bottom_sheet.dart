@@ -6,6 +6,23 @@ import 'package:smart_emission_tracker/imports.dart';
 
 import 'vehicle_list_item.dart';
 
+/// Membuka daftar kendaraan aktif; null bila ditutup tanpa memilih.
+Future<VehicleEntity?> showVehiclePicker(BuildContext context) {
+  final bloc = sl<AddVehicleBloc>();
+  return showModalBottomSheet<VehicleEntity>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Colors.transparent,
+    builder: (sheetContext) => BlocProvider.value(
+      value: bloc,
+      child: VehiclePickerBottomSheet(
+        onVehicleSelected: (vehicle) => Navigator.of(sheetContext).pop(vehicle),
+      ),
+    ),
+  );
+}
+
 class VehiclePickerBottomSheet extends StatefulWidget {
   const VehiclePickerBottomSheet({
     super.key,

@@ -321,7 +321,7 @@ class AdminListRow extends StatelessWidget {
             icon: AnimatedRotation(
               turns: expanded ? .5 : 0,
               duration: const Duration(milliseconds: 160),
-              child: const Icon(Icons.expand_more_rounded),
+              child: const Icon(AppIcons.caretDown),
             ),
             iconSize: 22,
             color: p.inkSoft,
@@ -473,7 +473,7 @@ class AdminListRow extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(child: Text(label(value))),
                 if (value == isActive)
-                  Icon(Icons.check_rounded, size: 18, color: p.inkSoft),
+                  Icon(AppIcons.check, size: 18, color: p.inkSoft),
               ],
             ),
           ),
@@ -493,7 +493,7 @@ class AdminListRow extends StatelessWidget {
                 fontWeight: FontWeight.w500,
               ),
             ),
-            Icon(Icons.arrow_drop_down_rounded, size: 18, color: p.inkFaint),
+            Icon(AppIcons.caretDown, size: 18, color: p.inkFaint),
           ],
         ),
       ),
@@ -502,7 +502,7 @@ class AdminListRow extends StatelessWidget {
 
   Widget _actionsMenu(BuildContext context, AppPalette p) =>
       PopupMenuButton<AdminRowAction>(
-        icon: const Icon(Icons.more_vert_rounded),
+        icon: const Icon(AppIcons.dotsThreeVertical),
         iconSize: 20,
         iconColor: p.inkSoft,
         constraints: const BoxConstraints(minWidth: 200),

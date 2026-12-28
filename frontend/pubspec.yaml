@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.6.0+9
+version: 1.7.0+10
 
 environment:
   sdk: '>=3.12.0 <4.0.0'
@@ -141,6 +141,17 @@ flutter:
           weight: 700
         - asset: assets/google_fonts/PlusJakartaSans-ExtraBold.ttf
           weight: 800
+    # Ikon aplikasi setelah login (Phosphor, MIT) - dipakai lewat AppIcons.
+    # Build rilis hanya menyimpan glyph yang dipakai.
+    - family: Phosphor
+      fonts:
+        - asset: assets/fonts/Phosphor.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/Phosphor-Fill.ttf
+    - family: PhosphorDuotone
+      fonts:
+        - asset: assets/fonts/Phosphor-Duotone.ttf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware

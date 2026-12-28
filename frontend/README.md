@@ -2,7 +2,7 @@
 
 Aplikasi Flutter **CEMTrack (Carbon Emission Track)** — melacak emisi kendaraan (CO₂, CH₄, N₂O) secara real-time lewat GPS, dengan panel admin terintegrasi. Satu codebase untuk **Android, iOS, dan Web**.
 
-Versi: **1.6.0** (`pubspec.yaml`: `1.6.0+9`). Produksi: **https://cemtrack.id** (web). Build Android didistribusikan sebagai APK dan build iOS dipasang melalui Xcode/provisioning developer; aplikasi belum dipublikasikan ke Play Store atau App Store.
+Versi: **1.7.0** (`pubspec.yaml`: `1.7.0+10`). Produksi: **https://cemtrack.id** (web). Build Android didistribusikan sebagai APK dan build iOS dipasang melalui Xcode/provisioning developer; aplikasi belum dipublikasikan ke Play Store atau App Store.
 
 Backend API: [`../backend`](../backend) (Laravel, lihat README di sana untuk endpoint & setup server).
 
@@ -41,6 +41,7 @@ presentation/  bloc/cubit, screen, widgets
 |---|---|
 | `splash`, `landing`, `auth` | Splash, onboarding, login/register/lupa password (OTP)/verifikasi email. `auth/presentation/mfa` = pengaturan MFA dan dialog kode OTP email saat login; `auth/presentation/passkey` = pendaftaran passkey |
 | `choose_vehicle`, `input_vehicle_data`, `add_vehicle` | Alur wajib pilih/tambah kendaraan pertama kali |
+| `home/auto_drive` | Pengukuran otomatis saat berkendara (Android): sensor gerak (`DriveDetection.kt`) dan kecepatan GPS mengenali awal perjalanan, parkir mengakhirinya |
 | `home/dashboard`, `home/overview` | Layar utama: mulai/hentikan tracking trip (GPS live, foreground service), kirim hasil ke `chem-track`; ringkasan beranda |
 | `home/history` | "Riwayat Perjalanan": daftar berpaginasi dengan filter, pager ringkas, dan **Export PDF** perjalanan sesuai filter aktif |
 | `home/statistics` | Statistik per kendaraan dan **Export PDF** ringkasan |

@@ -78,6 +78,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
               startLocationName: incomingEntity.startLocationName ??
                   state.trackingEntity.startLocationName,
               endLocationName: incomingEntity.endLocationName,
+              maxSpeed: incomingEntity.maxSpeed,
+              routePoints: incomingEntity.routePoints,
             );
 
             // 4. Hitung emisi secara REAL-TIME setiap ada update jarak

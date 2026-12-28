@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_emission_tracker/core/theme/app_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
@@ -121,7 +122,7 @@ void main() {
     'perjalanan baru dimuat ulang, diurutkan terbaru, lalu ditandai',
     (tester) async {
       await pump(tester, null);
-      await tester.tap(find.byIcon(Icons.swap_vert_rounded));
+      await tester.tap(find.byIcon(AppIcons.arrowsDownUp));
       await tester.pumpAndSettle();
       expect(repository.sorts.last, 'asc');
 

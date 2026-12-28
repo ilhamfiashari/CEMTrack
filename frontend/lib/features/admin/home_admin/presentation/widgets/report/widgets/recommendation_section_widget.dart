@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_emission_tracker/core/theme/app_icons.dart';
 import '../../../../domain/models/ai_report_model.dart';
 import '../report_colors.dart';
 
@@ -86,7 +87,7 @@ class RecommendationSectionWidget extends StatelessWidget {
                     ),
                   ),
                   Icon(
-                    Icons.arrow_forward_ios_rounded,
+                    AppIcons.caretRight,
                     size: 14,
                     color: textSecondary,
                   ),
@@ -133,7 +134,7 @@ class RecommendationSectionWidget extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
-                      Icons.chevron_right_rounded,
+                      AppIcons.caretRight,
                       size: 16,
                       color: Color(0xFF2B7FA6),
                     ),

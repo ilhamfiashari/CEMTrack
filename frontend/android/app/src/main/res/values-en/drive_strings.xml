@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drive_channel">Automatic measurement</string>
+    <string name="drive_offer_title">Are you driving?</string>
+    <string name="drive_offer_text">Tap to start measuring the emission of this trip.</string>
+</resources>

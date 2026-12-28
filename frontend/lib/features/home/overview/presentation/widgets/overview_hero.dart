@@ -82,11 +82,11 @@ class _OverviewHeroState extends State<OverviewHero> {
             0 => (l10n.overviewEmissionSame, null),
             < 0 => (
               l10n.overviewEmissionLower((-change).toStringAsFixed(1)),
-              Icons.south_east_rounded,
+              AppIcons.trendDown,
             ),
             _ => (
               l10n.overviewEmissionHigher(change.toStringAsFixed(1)),
-              Icons.north_east_rounded,
+              AppIcons.trendUp,
             ),
           };
     return SceneHero(

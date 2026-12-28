@@ -1,4 +1,6 @@
 export 'app_carousel.dart';
+export 'trip_route.dart';
+export 'app_motion.dart';
 export 'app_table.dart';
 export 'map_controls.dart';
 export 'app_page.dart';

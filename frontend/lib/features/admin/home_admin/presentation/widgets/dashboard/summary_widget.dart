@@ -57,8 +57,8 @@ class AdminHero extends StatelessWidget {
         noteIcon: change == null || change == 0
             ? null
             : change > 0
-            ? Icons.north_east_rounded
-            : Icons.south_east_rounded,
+            ? AppIcons.trendUp
+            : AppIcons.trendDown,
       ),
     );
   }
@@ -189,12 +189,14 @@ class SummarySection extends StatelessWidget {
     return MetricTileGrid(
       tiles: [
         MetricTile(
+          icon: AppDuotone.usersThree,
           label: l10n.adminTotalUsers,
           value: number.format((cards['total_user'] ?? 0).toInt()),
           trend: trend('total_user', _signed),
           series: data.summarySeries['total_user'] ?? const [],
         ),
         MetricTile(
+          icon: AppDuotone.carProfile,
           label: l10n.adminTotalVehicles,
           value: number.format((cards['total_vehicle'] ?? 0).toInt()),
           trend: trend('total_vehicle', _signed),
@@ -202,6 +204,7 @@ class SummarySection extends StatelessWidget {
           color: p.ch4,
         ),
         MetricTile(
+          icon: AppDuotone.roadHorizon,
           label: l10n.overviewDistanceLabel,
           value: number.format(
             double.parse((cards['total_distance_km'] ?? 0).toStringAsFixed(1)),
@@ -215,6 +218,7 @@ class SummarySection extends StatelessWidget {
           color: p.n2o,
         ),
         MetricTile(
+          icon: AppDuotone.cloud,
           label: l10n.adminAvgGas('CO₂'),
           value: (cards['avg_co2_kg'] ?? 0).toStringAsFixed(2),
           unit: 'kg',

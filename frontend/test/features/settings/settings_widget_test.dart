@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:smart_emission_tracker/core/theme/app_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -110,7 +111,7 @@ void main() {
     expect(find.text('Keluar Akun'), findsOneWidget);
     expect(find.text('Hapus Akun'), findsOneWidget);
     // Tombol back cuma tampil di layar sempit (rail desktop tidak butuh).
-    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+    expect(find.byIcon(AppIcons.arrowLeft), findsOneWidget);
     expectNoOverflow(tester);
   });
 
@@ -120,7 +121,7 @@ void main() {
     expect(find.text('Akun & Keamanan'), findsOneWidget);
     expect(find.text('Preferensi Aplikasi'), findsOneWidget);
     // Rail desktop menggantikan tombol back manual.
-    expect(find.byIcon(Icons.arrow_back), findsNothing);
+    expect(find.byIcon(AppIcons.arrowLeft), findsNothing);
     expectNoOverflow(tester);
   });
 

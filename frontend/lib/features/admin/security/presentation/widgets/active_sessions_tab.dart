@@ -98,6 +98,7 @@ class _ActiveSessionsTabState extends State<ActiveSessionsTab> {
     final l10n = AppLocalizations.of(context)!;
 
     return AppPanel(
+      icon: AppDuotone.pulse,
       title: l10n.securityAccessSessionsTitle,
       subtitle: l10n.securityAccessSessionsSubtitle,
       child: Column(

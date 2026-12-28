@@ -245,10 +245,12 @@ class _AdminBackupScreenState extends State<AdminBackupScreen> {
         MiniStatCardGrid(
           cards: [
             MiniStatCard(
+              icon: AppDuotone.database,
               label: l10n.adminBackupKpiTotal,
               value: unknown ? '-' : '${summary.total}',
             ),
             MiniStatCard(
+              icon: AppDuotone.clockCounterClockwise,
               label: l10n.adminBackupKpiLast,
               value: unknown
                   ? '-'
@@ -259,6 +261,7 @@ class _AdminBackupScreenState extends State<AdminBackupScreen> {
                     ).format(summary.lastBackupAt!.toLocal()),
             ),
             MiniStatCard(
+              icon: AppDuotone.hardDrives,
               label: l10n.adminBackupKpiLastSize,
               value: unknown || summary.lastBackupSizeBytes == null
                   ? l10n.adminBackupKpiLastSizeEmpty
@@ -295,6 +298,7 @@ class _AdminBackupScreenState extends State<AdminBackupScreen> {
     final p = AppPalette.of(context);
     final items = _filteredItems;
     return AppPanel(
+      icon: AppDuotone.database,
       title: l10n.adminBackupHistoryTitle,
       subtitle: l10n.adminBackupHistorySubtitle,
       child: Column(
@@ -415,28 +419,28 @@ class _AdminBackupScreenState extends State<AdminBackupScreen> {
     return PopupMenuButton<VoidCallback>(
       key: ValueKey('backup-actions-${item.id}'),
       tooltip: l10n.adminBackupColumnActions,
-      icon: const Icon(Icons.more_vert_rounded),
+      icon: const Icon(AppIcons.dotsThreeVertical),
       iconSize: 20,
       iconColor: p.inkSoft,
       onSelected: (run) => run(),
       itemBuilder: (_) => [
         action(
           'download',
-          Icons.download_outlined,
+          AppIcons.downloadSimple,
           l10n.adminBackupDownload,
           () => _download(item),
           enabled: item.isSuccess,
         ),
         action(
           'restore',
-          Icons.restore_rounded,
+          AppIcons.arrowCounterClockwise,
           l10n.adminBackupRestoreAction,
           () => _restore(item),
           enabled: item.isSuccess,
         ),
         action(
           'delete',
-          Icons.delete_outline_rounded,
+          AppIcons.trash,
           l10n.adminBackupDelete,
           () => _delete(item),
           color: p.danger,
@@ -495,6 +499,7 @@ class _CreateBackupPanelState extends State<_CreateBackupPanel> {
         );
 
     return AppPanel(
+      icon: AppDuotone.hardDrives,
       title: l10n.adminBackupCreateTitle,
       subtitle: l10n.adminBackupCreateSubtitle,
       // Efek tekan CheckboxListTile butuh Material di atas warna panel.

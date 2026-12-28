@@ -104,18 +104,22 @@ class _AdminUploadSettingsScreenState extends State<AdminUploadSettingsScreen> {
         MiniStatCardGrid(
           cards: [
             MiniStatCard(
+              icon: AppDuotone.uploadSimple,
               label: l10n.adminUploadSettingsKpiTotal,
               value: count(summary.total),
             ),
             MiniStatCard(
+              icon: AppDuotone.shieldCheck,
               label: l10n.adminUploadSettingsKpiAdmin,
               value: count(summary.admin),
             ),
             MiniStatCard(
+              icon: AppDuotone.user,
               label: l10n.adminUploadSettingsKpiUser,
               value: count(summary.user),
             ),
             MiniStatCard(
+              icon: AppDuotone.checkCircle,
               label: l10n.adminUploadSettingsKpiActive,
               value: count(summary.activeRules),
             ),
@@ -217,7 +221,7 @@ class _AdminUploadSettingsScreenState extends State<AdminUploadSettingsScreen> {
                       tooltip: l10n.adminUploadSettingsEdit,
                       onPressed: () => _openEdit(item),
                       color: p.inkSoft,
-                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      icon: const Icon(AppIcons.pencilSimple, size: 18),
                     ),
                   ], onTap: () => _openEdit(item)),
               ],
@@ -265,6 +269,7 @@ class _GeneralRules extends StatelessWidget {
       l10n.adminUploadSettingsGeneralMagicNumber,
     ];
     return AppPanel(
+      icon: AppDuotone.uploadSimple,
       title: l10n.adminUploadSettingsGeneralTitle,
       subtitle: l10n.adminUploadSettingsGeneralSubtitle,
       child: Column(

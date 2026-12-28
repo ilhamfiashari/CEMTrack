@@ -21,15 +21,11 @@ class HeaderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = ThemeCubit.isDarkActive;
-
     return Container(
       width: double.infinity,
-      // Disamakan dengan jarak tepi menu lain (Riwayat/Statistik/Kendaraan
-      // Saya/Profil/Pengaturan, semua 28 kiri-kanan/22 atas) - sebelumnya 16
-      // rata di sini, beda sendiri dari yang lain.
-      padding: const EdgeInsets.fromLTRB(28, 22, 28, 18),
-      color: isDark ? colorBlackSolid : colorWhite,
+      // Sejajar dengan tepi halaman tab lain.
+      padding: AppPanel.pagePadding(context).copyWith(bottom: 14),
+      color: AppPalette.of(context).ground,
       child: AppHeaderBar(
         title: AppLocalizations.of(context)!.measurementTitle,
         subtitle: AppLocalizations.of(context)!.measurementSubtitleMobile,

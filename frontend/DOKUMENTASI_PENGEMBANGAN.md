@@ -1,6 +1,6 @@
 # 📚 Dokumentasi Pengembangan - CEMTrack (Carbon Emission Track)
 
-Dokumen ini ditujukan sebagai panduan teknis bagi developer lain yang akan mengembangkan, merawat, atau mengintegrasikan aplikasi **CEMTrack** (versi 1.6.0; nama paket Dart `smart_emission_tracker`). Ringkasan cepat, setup, dan prosedur deploy ada di [README.md](README.md); daftar endpoint di [../backend/DOKUMENTASI_API.md](../backend/DOKUMENTASI_API.md).
+Dokumen ini ditujukan sebagai panduan teknis bagi developer lain yang akan mengembangkan, merawat, atau mengintegrasikan aplikasi **CEMTrack** (versi 1.7.0; nama paket Dart `smart_emission_tracker`). Ringkasan cepat, setup, dan prosedur deploy ada di [README.md](README.md); daftar endpoint di [../backend/DOKUMENTASI_API.md](../backend/DOKUMENTASI_API.md).
 
 ---
 

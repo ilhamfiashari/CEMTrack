@@ -3,8 +3,8 @@ import '../../imports.dart';
 /// Satu angka ringkasan: label, nilai [+ satuan] [+ catatan] [+ tren].
 ///
 /// Selalu berada di dalam [MiniStatCardGrid], yang menggabungkan semua angka
-/// menjadi satu panel yang dibagi garis tipis. Sengaja tanpa ikon: label dan
-/// angkanya sudah cukup, dan warna hanya dipakai untuk status.
+/// menjadi satu panel yang dibagi garis tipis. [icon] berdiri di depan label
+/// dengan warna aksen; warna lain hanya dipakai untuk status.
 ///
 /// Semua teks BOLEH membungkus ke baris berikutnya - tidak pernah dipotong
 /// dengan "..." karena teks Indonesia/Inggris yang panjang (mis. "Diperbarui
@@ -14,6 +14,7 @@ class MiniStatCard extends StatelessWidget {
   final String label;
   final String value;
   final String unit;
+  final DuotoneIconData? icon;
   final Color? valueColor;
   final String? subtitle;
 
@@ -45,6 +46,7 @@ class MiniStatCard extends StatelessWidget {
     required this.label,
     required this.value,
     this.unit = '',
+    this.icon,
     this.valueColor,
     this.subtitle,
     this.trendChangePct,
@@ -68,6 +70,10 @@ class MiniStatCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (icon case final icon?) ...[
+            AppDuoIcon(icon, size: narrow ? 22 : 24, color: p.accent),
+            const SizedBox(height: 9),
+          ],
           Text(
             label,
             style: TextStyle(
@@ -77,7 +83,7 @@ class MiniStatCard extends StatelessWidget {
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text.rich(
             TextSpan(
               children: [
@@ -174,8 +180,8 @@ class TrendNote extends StatelessWidget {
             padding: const EdgeInsets.only(top: 1.5, right: 2),
             child: Icon(
               change > 0
-                  ? Icons.arrow_upward_rounded
-                  : Icons.arrow_downward_rounded,
+                  ? AppIcons.arrowUp
+                  : AppIcons.arrowDown,
               color: color,
               size: 14,
             ),
@@ -197,6 +203,56 @@ class TrendNote extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The change of [note] alone, as a small mark for the corner of a tile. The
+/// tile itself says what it is compared with.
+class TrendChip extends StatelessWidget {
+  const TrendChip(this.note, {super.key});
+
+  final TrendNote note;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    final change = note.change;
+    final good = (change > 0) == note.goodWhenUp;
+    final (color, field) = change == 0
+        ? (p.inkSoft, p.sunken)
+        : good
+        ? (p.accent, p.accentTint)
+        : (p.danger, p.dangerTint);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(7, 3.5, 8, 3.5),
+      decoration: BoxDecoration(
+        color: field,
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (change != 0) ...[
+            Icon(
+              change > 0 ? AppIcons.arrowUpRight : AppIcons.arrowDownRight,
+              size: 13,
+              color: color,
+            ),
+            const SizedBox(width: 3),
+          ],
+          Text(
+            note.text,
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              height: 1.3,
+              fontWeight: FontWeight.w700,
+              fontFeatures: AppPalette.figures,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

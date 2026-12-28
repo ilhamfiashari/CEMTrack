@@ -91,6 +91,7 @@ class _GasBreakdownSectionState extends State<GasBreakdownSection> {
     );
 
     return AppPanel(
+      icon: AppDuotone.atom,
       title: l10n.adminTotalEmissionPerGas,
       subtitle: l10n.adminGasTableSubtitle,
       child: Column(

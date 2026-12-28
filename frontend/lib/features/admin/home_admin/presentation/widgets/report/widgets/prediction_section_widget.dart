@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_emission_tracker/core/theme/app_icons.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
 import '../../../../domain/models/ai_report_model.dart';
@@ -77,7 +78,7 @@ class PredictionSectionWidget extends StatelessWidget {
                 "Total Prediksi",
                 data.totalPrediction.toStringAsFixed(1),
                 textPrimary,
-                Icons.auto_awesome,
+                AppIcons.lightbulbFilament,
                 summaryCardBg,
                 summaryCardBorder,
                 textSecondary,
@@ -87,7 +88,7 @@ class PredictionSectionWidget extends StatelessWidget {
                 "Diesel",
                 data.dieselPrediction.toStringAsFixed(1),
                 const Color(0xFF1C8A4B),
-                Icons.local_gas_station_rounded,
+                AppIcons.gasPumpFill,
                 summaryCardBg,
                 summaryCardBorder,
                 textSecondary,
@@ -97,7 +98,7 @@ class PredictionSectionWidget extends StatelessWidget {
                 "Bensin",
                 data.bensinPrediction.toStringAsFixed(1),
                 const Color(0xFF2B7FA6),
-                Icons.directions_car_filled_rounded,
+                AppIcons.carProfileFill,
                 summaryCardBg,
                 summaryCardBorder,
                 textSecondary,

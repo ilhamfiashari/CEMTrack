@@ -1,5 +1,6 @@
 export 'colors.dart';
 export 'theme.dart';
+export 'theme/app_icons.dart';
 export 'theme/app_palette.dart';
 export 'theme/theme_cubit.dart';
 export 'locale/locale_cubit.dart';

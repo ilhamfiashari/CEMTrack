@@ -70,19 +70,9 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
       );
     }
 
-    return AppBottomBar(
-      destinations: userDestinations(
-        AppLocalizations.of(context)!,
-        short: true,
-      ),
-      selectedIndex: 5,
-      onSelected: (index) {
-        if (index == 5) {
-          context.pop();
-          return;
-        }
-        context.go(Routes.home, extra: index);
-      },
+    return UserBottomBar(
+      tab: 5,
+      onTab: (tab) => context.go(Routes.home, extra: tab),
     );
   }
 }

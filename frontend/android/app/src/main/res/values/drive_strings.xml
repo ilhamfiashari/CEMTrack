@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drive_channel">Pengukuran otomatis</string>
+    <string name="drive_offer_title">Sedang berkendara?</string>
+    <string name="drive_offer_text">Ketuk untuk langsung mengukur emisi perjalanan ini.</string>
+</resources>

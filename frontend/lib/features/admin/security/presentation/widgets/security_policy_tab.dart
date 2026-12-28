@@ -143,6 +143,7 @@ class _SecurityPolicyTabState extends State<SecurityPolicyTab> {
     final locked = widget.readOnly;
 
     return AppPanel(
+      icon: AppDuotone.shieldCheck,
       title: l10n.securityAccessPolicyTitle,
       subtitle: l10n.securityAccessPolicySubtitle,
       child: AppListBody(

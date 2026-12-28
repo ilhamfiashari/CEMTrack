@@ -93,20 +93,20 @@ class _UserListItemWidgetState extends State<UserListItemWidget> {
       ),
       actions: [
         AdminRowAction(
-          icon: Icons.history_rounded,
+          icon: AppIcons.clockCounterClockwise,
           label: l10n.adminLoginHistory,
           onSelected: () => _showLoginLogs(context),
         ),
         if (isSuperAdminViewer)
           AdminRowAction(
             icon: _isAdmin
-                ? Icons.person_remove_outlined
-                : Icons.admin_panel_settings_outlined,
+                ? AppIcons.userMinus
+                : AppIcons.shieldStar,
             label: _isAdmin ? l10n.adminMakeUser : l10n.adminMakeAdmin,
             onSelected: () => _showRoleChangeDialog(context),
           ),
         AdminRowAction(
-          icon: Icons.delete_outline_rounded,
+          icon: AppIcons.trash,
           label: l10n.activityTypeUserDelete,
           danger: true,
           onSelected: () => _showConfirmationDialog(context: context),

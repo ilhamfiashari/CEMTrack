@@ -95,7 +95,7 @@ class _BugReportTrackingPanelState extends State<BugReportTrackingPanel> {
             children: [
               TextButton.icon(
                 onPressed: () => setState(() => _selected = null),
-                icon: const Icon(Icons.arrow_back_rounded, size: 16),
+                icon: const Icon(AppIcons.arrowLeft, size: 16),
                 label: Text(l10n.bugReportTrackingBackToList),
               ),
               const SizedBox(height: 8),
@@ -393,7 +393,7 @@ class _TrackingDetail extends StatelessWidget {
               IconButton(
                 onPressed: () => _copyId(context),
                 tooltip: MaterialLocalizations.of(context).copyButtonLabel,
-                icon: Icon(Icons.copy_rounded, size: 17, color: p.inkSoft),
+                icon: Icon(AppIcons.copy, size: 17, color: p.inkSoft),
               ),
           ],
         ),

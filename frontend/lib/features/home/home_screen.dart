@@ -1,3 +1,5 @@
+import 'package:flutter_foreground_task/flutter_foreground_task.dart';
+import 'package:smart_emission_tracker/features/home/auto_drive/auto_drive_controller.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/dashboard_widget.dart';
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_bloc.dart';
@@ -80,6 +82,8 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Perjalanan yang baru tersimpan, ditunjuk selama Riwayat masih terbuka.
   SavedTrip? _savedTrip;
 
+  bool _measuring = false;
+
   void _onTripSaved(int? tripId) {
     _savedTrip = SavedTrip(tripId);
     _onTabChanged(2);
@@ -111,7 +115,14 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Tombol back Android: semua tab hidup di satu rute (IndexedStack), jadi
   /// tanpa ini back langsung menutup aplikasi. Pengaturan kembali ke Profil,
   /// tab lain kembali ke Beranda; baru dari Beranda aplikasi boleh keluar.
+  ///
+  /// Selama siaga atau mengukur, aplikasi disembunyikan dan bukan ditutup:
+  /// menutupnya menghentikan GPS.
   void _onBackPressed() {
+    if (_index == 0) {
+      FlutterForegroundTask.minimizeApp();
+      return;
+    }
     _onTabChanged(_index == 6 ? 5 : 0);
   }
 
@@ -123,24 +134,34 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final auto = AutoDriveController.instance;
+    return auto == null
+        ? _buildShell(working: false)
+        : ListenableBuilder(
+            listenable: auto,
+            builder: (context, _) =>
+                _buildShell(working: auto.phase != AutoDrivePhase.off),
+          );
+  }
+
+  Widget _buildShell({required bool working}) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isDesktop = constraints.maxWidth >= _desktopBreakpoint;
-        final useExtendedRail = _manualRailExtended ??
+        final useExtendedRail =
+            _manualRailExtended ??
             (constraints.maxWidth >= _extendedRailBreakpoint);
         final pageContent = _buildPageContent();
 
         return PopScope(
-          canPop: _index == 0,
+          canPop: _index == 0 && !working,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) _onBackPressed();
           },
           child: Scaffold(
-            backgroundColor: isDesktop ? AppPalette.of(context).ground : null,
-            appBar: PreferredSize(
-              preferredSize: Size.zero,
-              child: AppBar(),
-            ),
+            backgroundColor: AppPalette.of(context).ground,
+            appBar: PreferredSize(preferredSize: Size.zero, child: AppBar()),
+            extendBody: true,
             body: isDesktop
                 ? Row(
                     children: [
@@ -153,9 +174,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               maxWidth: _desktopMaxContentWidth,
                             ),
                             child: MediaQuery(
-                              data: MediaQuery.of(context).copyWith(
-                                textScaler: TextScaler.noScaling,
-                              ),
+                              data: MediaQuery.of(
+                                context,
+                              ).copyWith(textScaler: TextScaler.noScaling),
                               child: pageContent,
                             ),
                           ),
@@ -164,11 +185,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   )
                 : pageContent,
-            // Bottom nav cuma punya 6 item (index 0-5) - Pengaturan (index 6)
-            // sengaja tidak dapat slot supaya ikon tidak padat di layar
-            // sempit (lihat SettingsWidget.onBack untuk cara kembali).
-            bottomNavigationBar:
-                (isDesktop || _index > 5) ? null : _buildMobileBottomNav(),
+            // Halaman lewat di bawah dok; pagePadding memberi ruang di ujungnya.
+            // Profil dibuka dari foto di header, Pengaturan dari Profil.
+            bottomNavigationBar: (isDesktop || _index > 5)
+                ? null
+                : _buildMobileBottomNav(),
           ),
         );
       },
@@ -178,97 +199,103 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildPageContent() {
     return KeyedSubtree(
       key: _pageContentKey,
-      child: IndexedStack(
+      child: AppTabTransition(
         index: _index,
-        children: [
-          BlocProvider<HistoryBloc>.value(
-            value: _historyBloc,
-            // Pemandangan di beranda beristirahat selama tab lain terbuka.
-            child: TickerMode(
-              enabled: _index == 0,
-              child: UserOverviewWidget(
-                onStartMeasurement: () => _onTabChanged(1),
-                onHistoryTap: () => _onTabChanged(2),
-                onProfileTap: () => _onTabChanged(5),
-                onVehiclesTap: () => _onTabChanged(4),
-              ),
-            ),
-          ),
-          BlocProvider<DashboardBloc>(
-            create: (context) => sl(),
-            child: DashboardWidget(
-              onHistoryTap: () => _onTabChanged(2),
-              onProfileTap: () => _onTabChanged(5),
-              onVehiclesTap: () => _onTabChanged(4),
-              onTripSaved: _onTripSaved,
-            ),
-          ),
-          BlocProvider<HistoryBloc>.value(
-            value: _historyBloc,
-            // Sengaja bukan const - kalau const, instance widget-nya
-            // identical() di tiap rebuild HomeScreen, jadi Flutter skip
-            // build() subtree ini sama sekali dan perubahan tema (dark/
-            // light) tidak pernah sampai ke sini sampai hard refresh.
-            // ignore: prefer_const_constructors
-            child: HistoryWidget(
-              onProfileTap: () => _onTabChanged(5),
-              onVehiclesTap: () => _onTabChanged(4),
-              savedTrip: _savedTrip,
-              onSavedTripDismissed: () => setState(() => _savedTrip = null),
-            ),
-          ),
-          BlocProvider<HistoryBloc>.value(
-            value: _historyBloc,
-            child: BlocBuilder<HistoryBloc, HistoryState>(
-              builder: (context, state) => DesktopStatisticsDashboard(
-                recap: state.recap,
-                onProfileTap: () => _onTabChanged(5),
-                onHistoryTap: () => _onTabChanged(2),
-                onVehiclesTap: () => _onTabChanged(4),
-              ),
-            ),
-          ),
-          BlocProvider<HistoryBloc>.value(
-            value: _historyBloc,
-            child: BlocBuilder<HistoryBloc, HistoryState>(
-              builder: (context, state) => DesktopVehiclesDashboard(
-                vehicles: state.recap?.vehicles ?? const [],
-                failed:
-                    state.recap == null &&
-                    !state.isLoading &&
-                    state.errorMessage != null,
-                totalEmissionGram:
-                    state.recap?.weeklyStats?.totalEmission.value ?? 0,
-                onRefresh: () =>
-                    _historyBloc.add(const HistoryEvent.fetchRecap()),
-                onProfileTap: () => _onTabChanged(5),
-                onHistoryTap: () => _onTabChanged(2),
-              ),
-            ),
-          ),
-          BlocProvider<ProfileBloc>(
-            create: (context) => sl(),
-            child: BlocProvider<HistoryBloc>.value(
+        child: IndexedStack(
+          index: _index,
+          children: [
+            BlocProvider<HistoryBloc>.value(
               value: _historyBloc,
-              child: BlocBuilder<HistoryBloc, HistoryState>(
-                builder: (context, state) => ProfileWidget(
-                  recap: state.recap,
-                  onHistoryTap: () {
-                    _onTabChanged(2);
-                  },
+              // Pemandangan di beranda beristirahat selama tab lain terbuka.
+              child: TickerMode(
+                enabled: _index == 0,
+                child: UserOverviewWidget(
+                  onStartMeasurement: () => _onTabChanged(1),
+                  onHistoryTap: () => _onTabChanged(2),
+                  onProfileTap: () => _onTabChanged(5),
                   onVehiclesTap: () => _onTabChanged(4),
-                  onSettingsTap: () => _onTabChanged(6),
                 ),
               ),
             ),
-          ),
-          SettingsWidget(
-            onBack: () => _onTabChanged(5),
-            onHistoryTap: () => _onTabChanged(2),
-            onProfileTap: () => _onTabChanged(5),
-            onVehiclesTap: () => _onTabChanged(4),
-          ),
-        ],
+            BlocProvider<DashboardBloc>(
+              create: (context) => sl(),
+              child: DashboardWidget(
+                onHistoryTap: () => _onTabChanged(2),
+                onProfileTap: () => _onTabChanged(5),
+                onVehiclesTap: () => _onTabChanged(4),
+                onTripSaved: _onTripSaved,
+                onMeasuringChanged: (measuring) =>
+                    setState(() => _measuring = measuring),
+                onAutoStarted: () => _onTabChanged(1),
+              ),
+            ),
+            BlocProvider<HistoryBloc>.value(
+              value: _historyBloc,
+              // Sengaja bukan const - kalau const, instance widget-nya
+              // identical() di tiap rebuild HomeScreen, jadi Flutter skip
+              // build() subtree ini sama sekali dan perubahan tema (dark/
+              // light) tidak pernah sampai ke sini sampai hard refresh.
+              // ignore: prefer_const_constructors
+              child: HistoryWidget(
+                onProfileTap: () => _onTabChanged(5),
+                onVehiclesTap: () => _onTabChanged(4),
+                savedTrip: _savedTrip,
+                onSavedTripDismissed: () => setState(() => _savedTrip = null),
+              ),
+            ),
+            BlocProvider<HistoryBloc>.value(
+              value: _historyBloc,
+              child: BlocBuilder<HistoryBloc, HistoryState>(
+                builder: (context, state) => DesktopStatisticsDashboard(
+                  recap: state.recap,
+                  onProfileTap: () => _onTabChanged(5),
+                  onHistoryTap: () => _onTabChanged(2),
+                  onVehiclesTap: () => _onTabChanged(4),
+                ),
+              ),
+            ),
+            BlocProvider<HistoryBloc>.value(
+              value: _historyBloc,
+              child: BlocBuilder<HistoryBloc, HistoryState>(
+                builder: (context, state) => DesktopVehiclesDashboard(
+                  vehicles: state.recap?.vehicles ?? const [],
+                  failed:
+                      state.recap == null &&
+                      !state.isLoading &&
+                      state.errorMessage != null,
+                  totalEmissionGram:
+                      state.recap?.weeklyStats?.totalEmission.value ?? 0,
+                  onRefresh: () =>
+                      _historyBloc.add(const HistoryEvent.fetchRecap()),
+                  onProfileTap: () => _onTabChanged(5),
+                  onHistoryTap: () => _onTabChanged(2),
+                ),
+              ),
+            ),
+            BlocProvider<ProfileBloc>(
+              create: (context) => sl(),
+              child: BlocProvider<HistoryBloc>.value(
+                value: _historyBloc,
+                child: BlocBuilder<HistoryBloc, HistoryState>(
+                  builder: (context, state) => ProfileWidget(
+                    recap: state.recap,
+                    onHistoryTap: () {
+                      _onTabChanged(2);
+                    },
+                    onVehiclesTap: () => _onTabChanged(4),
+                    onSettingsTap: () => _onTabChanged(6),
+                  ),
+                ),
+              ),
+            ),
+            SettingsWidget(
+              onBack: () => _onTabChanged(5),
+              onHistoryTap: () => _onTabChanged(2),
+              onProfileTap: () => _onTabChanged(5),
+              onVehiclesTap: () => _onTabChanged(4),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -287,13 +314,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildMobileBottomNav() {
-    return AppBottomBar(
-      destinations: userDestinations(
-        AppLocalizations.of(context)!,
-        short: true,
-      ),
-      selectedIndex: _index,
-      onSelected: _onTabChanged,
-    );
+    return UserBottomBar(tab: _index, onTab: _onTabChanged, live: _measuring);
   }
 }

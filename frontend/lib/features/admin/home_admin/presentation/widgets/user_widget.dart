@@ -268,6 +268,7 @@ class _UsersWidgetState extends State<UsersWidget> {
                       return MiniStatCardGrid(
                         cards: [
                           MiniStatCard(
+                            icon: AppDuotone.usersThree,
                             label: l10n.adminTotalUsers,
                             value: '$totalUsers',
                             trendChangeValue: trends?['total_user']?.change,
@@ -279,18 +280,21 @@ class _UsersWidgetState extends State<UsersWidget> {
                             trendLabel: l10n.adminTrendThisWeek,
                           ),
                           MiniStatCard(
+                            icon: AppDuotone.userCheck,
                             label: l10n.adminActiveUsers,
                             value: '$activeCount',
                             subtitle:
                                 '${activePct.toStringAsFixed(0)}% ${l10n.adminPctOfTotalUsers}',
                           ),
                           MiniStatCard(
+                            icon: AppDuotone.userMinus,
                             label: l10n.adminInactiveUsers,
                             value: '$inactiveCount',
                             subtitle:
                                 '${inactivePct.toStringAsFixed(0)}% ${l10n.adminPctOfTotalUsers}',
                           ),
                           MiniStatCard(
+                            icon: AppDuotone.path,
                             label: l10n.overviewTripsLabel,
                             value:
                                 '${(state.usersData?.data ?? []).fold<int>(0, (sum, u) => sum + u.stats.tripCount)}',

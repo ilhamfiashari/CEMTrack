@@ -155,7 +155,7 @@ class _NotificationRow extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 10),
                 child: Icon(
-                  Icons.chevron_right_rounded,
+                  AppIcons.caretRight,
                   size: 20,
                   color: p.inkFaint,
                 ),

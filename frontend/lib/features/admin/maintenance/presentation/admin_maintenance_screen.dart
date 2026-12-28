@@ -384,7 +384,7 @@ class _AdminMaintenanceScreenState extends State<AdminMaintenanceScreen> {
           if (!_canEdit) ...[
             const SizedBox(height: 12),
             AppNotice(
-              icon: Icons.lock_outline_rounded,
+              icon: AppIcons.lockKey,
               text: l10n.adminMaintenanceSuperadminOnly,
             ),
           ],
@@ -545,7 +545,7 @@ class _DateTimeField extends StatelessWidget {
           decoration: appInputDecoration(
             context,
             suffixIcon: Icon(
-              Icons.calendar_today_outlined,
+              AppIcons.calendarBlank,
               size: 17,
               color: p.inkSoft,
             ),

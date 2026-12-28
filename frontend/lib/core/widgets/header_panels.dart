@@ -57,22 +57,22 @@ class HeaderBell extends StatelessWidget {
       button: true,
       label: AppLocalizations.of(context)!.adminNotificationsTitle,
       child: SizedBox(
-        width: 42,
-        height: 42,
+        width: 38,
+        height: 40,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
             Center(
               child: Icon(
-                Icons.notifications_none_rounded,
+                AppIcons.bell,
                 color: p.inkSoft,
-                size: 22,
+                size: 21,
               ),
             ),
             if (unread > 0)
               Positioned(
-                right: 3,
-                top: 3,
+                right: 1,
+                top: 2,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   constraints: const BoxConstraints(
@@ -82,7 +82,7 @@ class HeaderBell extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppPalette.light.danger,
                     borderRadius: BorderRadius.circular(9),
-                    border: Border.all(color: p.ground, width: 1.5),
+                    border: Border.all(color: p.surface, width: 1.5),
                   ),
                   alignment: Alignment.center,
                   child: Text(
@@ -283,7 +283,7 @@ class AccountAvatar extends StatelessWidget {
                 height: radius * 2,
               ),
             )
-          : Icon(Icons.person_rounded, color: p.inkSoft, size: radius + 2),
+          : Icon(AppIcons.userFill, color: p.inkSoft, size: radius + 2),
     );
   }
 }
@@ -373,7 +373,7 @@ class AccountButton extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Icon(
-                      Icons.expand_more_rounded,
+                      AppIcons.caretDown,
                       size: 18,
                       color: p.inkFaint,
                     ),
@@ -432,7 +432,7 @@ class AccountButton extends StatelessWidget {
                 child: _AccountMenuTile(
                   color: p.danger,
                   entry: AccountMenuEntry(
-                    Icons.logout_rounded,
+                    AppIcons.signOut,
                     l10n.settingsLogout,
                     () {
                       close();

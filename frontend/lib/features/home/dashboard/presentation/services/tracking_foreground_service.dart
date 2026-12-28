@@ -1,14 +1,15 @@
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 
 /// ID data yang dikirim dari notifikasi foreground service ke aplikasi
-/// ketika pengguna menekan tombol "Berhenti" pada notifikasi.
+/// ketika pengguna menekan salah satu tombolnya.
 const String stopTrackingTaskDataId = 'stop_tracking';
+const String discardTrackingTaskDataId = 'discard_tracking';
+const String disableAutoDriveTaskDataId = 'disable_auto_drive';
 
 /// Handler untuk foreground service. Tidak melakukan pekerjaan berkala apa
 /// pun sendiri — pelacakan GPS tetap berjalan di isolate utama seperti
-/// biasa. Handler ini hanya menjaga notifikasi tetap tampil selama
-/// pengukuran berlangsung dan meneruskan tap tombol "Berhenti" kembali ke
-/// aplikasi.
+/// biasa. Handler ini hanya menjaga notifikasi tetap tampil dan meneruskan
+/// tap tombolnya kembali ke aplikasi.
 class TrackingTaskHandler extends TaskHandler {
   @override
   Future<void> onStart(DateTime timestamp, TaskStarter starter) async {}
@@ -20,11 +21,8 @@ class TrackingTaskHandler extends TaskHandler {
   Future<void> onDestroy(DateTime timestamp, bool isTimeout) async {}
 
   @override
-  void onNotificationButtonPressed(String id) {
-    if (id == stopTrackingTaskDataId) {
-      FlutterForegroundTask.sendDataToMain(stopTrackingTaskDataId);
-    }
-  }
+  void onNotificationButtonPressed(String id) =>
+      FlutterForegroundTask.sendDataToMain(id);
 }
 
 /// Callback harus berupa top-level/static function agar bisa dijalankan
@@ -34,9 +32,13 @@ void startTrackingCallback() {
   FlutterForegroundTask.setTaskHandler(TrackingTaskHandler());
 }
 
-/// Wrapper tipis di atas [FlutterForegroundTask] khusus untuk sesi
-/// pengukuran emisi, supaya notifikasi + tombol berhenti tetap tampil
-/// selama tracking berjalan di latar depan/belakang.
+/// Wrapper tipis di atas [FlutterForegroundTask] untuk sesi pengukuran emisi
+/// dan untuk siaga menunggu perjalanan berikutnya.
+///
+/// Keduanya memakai satu service yang isinya diganti. Android melarang
+/// memulai service lokasi dari latar belakang, jadi service siaga yang sudah
+/// berjalan sejak aplikasi terbuka itulah yang membuat pengukuran bisa
+/// dimulai otomatis dengan layar mati.
 class TrackingForegroundService {
   TrackingForegroundService._();
 
@@ -51,7 +53,7 @@ class TrackingForegroundService {
         channelId: 'cemtrack_tracking_channel',
         channelName: 'Pengukuran Emisi',
         channelDescription:
-            'Notifikasi ini tampil selama pengukuran emisi kendaraan berlangsung.',
+            'Tampil selama pengukuran emisi berlangsung atau siaga menunggu perjalanan.',
         onlyAlertOnce: true,
       ),
       iosNotificationOptions: const IOSNotificationOptions(
@@ -61,33 +63,73 @@ class TrackingForegroundService {
       foregroundTaskOptions: ForegroundTaskOptions(
         eventAction: ForegroundTaskEventAction.nothing(),
         autoRunOnBoot: false,
-        allowWakeLock: true,
+        // CPU dijaga menyala oleh AutoDriveController hanya selama mengukur;
+        // siaga seharian tidak boleh menahannya.
+        allowWakeLock: false,
         allowWifiLock: false,
       ),
     );
   }
 
-  static Future<void> start() async {
+  static Future<void> _show({
+    required String title,
+    required String text,
+    required List<NotificationButton> buttons,
+  }) async {
+    if (await FlutterForegroundTask.isRunningService) {
+      await FlutterForegroundTask.updateService(
+        notificationTitle: title,
+        notificationText: text,
+        notificationButtons: buttons,
+      );
+      return;
+    }
+    await FlutterForegroundTask.startService(
+      serviceId: 2001,
+      notificationTitle: title,
+      notificationText: text,
+      notificationButtons: buttons,
+      callback: startTrackingCallback,
+    );
+  }
+
+  /// [askPermission] hanya selagi aplikasi terbuka.
+  static Future<void> start({
+    bool askPermission = true,
+    bool automatic = false,
+  }) async {
+    if (askPermission) await requestNotifications();
+    await _show(
+      title: automatic
+          ? 'Perjalanan terdeteksi, emisi sedang diukur'
+          : 'CEMTrack sedang mengukur emisi',
+      text: 'Ketuk untuk kembali ke aplikasi',
+      buttons: [
+        const NotificationButton(id: stopTrackingTaskDataId, text: 'Berhenti'),
+        if (automatic)
+          const NotificationButton(
+            id: discardTrackingTaskDataId,
+            text: 'Buang',
+          ),
+      ],
+    );
+  }
+
+  /// Menunggu perjalanan berikutnya; [note] menggantikan keterangannya.
+  static Future<void> standby({String? note}) => _show(
+    title: 'CEMTrack siaga',
+    text: note ?? 'Emisi diukur otomatis saat Anda berkendara',
+    buttons: const [
+      NotificationButton(id: disableAutoDriveTaskDataId, text: 'Matikan'),
+    ],
+  );
+
+  static Future<void> requestNotifications() async {
     final permission =
         await FlutterForegroundTask.checkNotificationPermission();
     if (permission != NotificationPermission.granted) {
       await FlutterForegroundTask.requestNotificationPermission();
     }
-
-    if (await FlutterForegroundTask.isRunningService) {
-      await FlutterForegroundTask.restartService();
-      return;
-    }
-
-    await FlutterForegroundTask.startService(
-      serviceId: 2001,
-      notificationTitle: 'CEMTrack sedang mengukur emisi',
-      notificationText: 'Ketuk untuk kembali ke aplikasi',
-      notificationButtons: const [
-        NotificationButton(id: stopTrackingTaskDataId, text: 'Berhenti'),
-      ],
-      callback: startTrackingCallback,
-    );
   }
 
   static Future<void> stop() async {
@@ -110,7 +152,8 @@ class TrackingForegroundService {
 
     await FlutterForegroundTask.updateService(
       notificationTitle: 'Mengukur emisi • ${distance.toStringAsFixed(2)} km',
-      notificationText: 'CO2 ${co2.toStringAsFixed(2)} g · '
+      notificationText:
+          'CO2 ${co2.toStringAsFixed(2)} g · '
           'CH4 ${ch4.toStringAsFixed(2)} g · '
           'N2O ${n2o.toStringAsFixed(2)} g',
     );

@@ -79,7 +79,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
       embedded: widget.embedded,
       action: FilledButton.icon(
         onPressed: _openForm,
-        icon: const Icon(Icons.add_rounded, size: 18),
+        icon: const Icon(AppIcons.plus, size: 18),
         label: Text(l10n.adminAddFaqNew),
       ),
       child: BlocConsumer<QuestionBloc, QuestionState>(
@@ -171,7 +171,7 @@ class _QuestionRow extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                       child: Icon(
-                        Icons.drag_indicator_rounded,
+                        AppIcons.dotsSixVertical,
                         size: 20,
                         color: p.inkFaint,
                       ),
@@ -208,13 +208,13 @@ class _QuestionRow extends StatelessWidget {
                 IconButton(
                   tooltip: l10n.vehiclesEditButton,
                   onPressed: onEdit,
-                  icon: Icon(Icons.edit_outlined, size: 18, color: p.inkSoft),
+                  icon: Icon(AppIcons.pencilSimple, size: 18, color: p.inkSoft),
                 ),
                 IconButton(
                   tooltip: l10n.vehiclesDeleteButton,
                   onPressed: onDelete,
                   icon: Icon(
-                    Icons.delete_outline_rounded,
+                    AppIcons.trash,
                     size: 18,
                     color: p.danger,
                   ),

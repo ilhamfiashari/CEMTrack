@@ -63,32 +63,18 @@ class AppHeaderBar extends StatelessWidget {
           compact: !wide,
         );
 
-        if (!wide) {
-          return Row(
-            children: [
-              Expanded(child: titleColumn),
-              const SizedBox(width: 10),
-              bell,
-              const SizedBox(width: 2),
-              const HeaderThemeModeButton(compact: true),
-              const SizedBox(width: 2),
-              const HeaderLanguageButton(compact: true),
-              const SizedBox(width: 8),
-              profile,
-            ],
-          );
-        }
-
         return Row(
           children: [
             Expanded(child: titleColumn),
-            const SizedBox(width: 12),
-            bell,
-            const SizedBox(width: 4),
-            const HeaderThemeModeButton(),
-            const SizedBox(width: 4),
-            const HeaderLanguageButton(),
-            const SizedBox(width: 10),
+            SizedBox(width: wide ? 12 : 8),
+            HeaderActions(
+              children: [
+                bell,
+                HeaderThemeModeButton(compact: !wide),
+                HeaderLanguageButton(compact: !wide),
+              ],
+            ),
+            SizedBox(width: wide ? 10 : 6),
             profile,
           ],
         );

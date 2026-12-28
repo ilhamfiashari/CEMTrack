@@ -23,7 +23,7 @@ class ImagePickerSheet extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.camera_alt, size: 40),
+                  const Icon(AppIcons.cameraFill, size: 40),
                   Text(
                     'Ambil dari kamera',
                     style: styleTextBlack(),
@@ -41,7 +41,7 @@ class ImagePickerSheet extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.photo, size: 40),
+                  const Icon(AppIcons.image, size: 40),
                   Text(
                     'Ambil dari galeri',
                     style: styleTextBlack(),

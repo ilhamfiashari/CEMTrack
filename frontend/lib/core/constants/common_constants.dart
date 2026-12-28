@@ -35,6 +35,13 @@ class CommonConstants {
   /// bertahan setelah hard refresh, bukan cuma tersimpan di memori.
   static const adminNotificationsRead = 'adminNotificationsRead';
 
+  /// Apakah pengukuran dimulai otomatis saat berkendara: 'true', 'false', atau
+  /// kosong bila pengguna belum pernah ditanya.
+  static const autoDriveEnabled = 'autoDriveEnabled';
+
+  /// Id kendaraan yang dipakai pengukuran otomatis.
+  static const autoDriveVehicle = 'autoDriveVehicle';
+
   /// Kunci untuk menyimpan email pengguna.
   static const email = 'email';
 

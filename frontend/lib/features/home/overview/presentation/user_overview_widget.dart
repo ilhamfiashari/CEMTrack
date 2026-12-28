@@ -147,7 +147,7 @@ class _UserOverviewWidgetState extends State<UserOverviewWidget> {
                     enabled: state.isLoading && state.recap == null,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                      children: revealInOrder([
                         AppHeaderBar(
                           title: AppLocalizations.of(context)!.homeTitle,
                           subtitle: AppLocalizations.of(context)!.homeSubtitle,
@@ -224,7 +224,7 @@ class _UserOverviewWidgetState extends State<UserOverviewWidget> {
                             const _EcoTipCard(),
                           ],
                         ],
-                      ],
+                      ]),
                     ),
                   ),
                 );
@@ -333,6 +333,7 @@ class _MetricGrid extends StatelessWidget {
     return MetricTileGrid(
       tiles: [
         MetricTile(
+          icon: AppDuotone.path,
           label: l10n.overviewTripsLabel,
           value: figure(numbers.totalTrips, 0),
           unit: l10n.overviewTripsUnit,
@@ -340,6 +341,7 @@ class _MetricGrid extends StatelessWidget {
           series: days((day) => day.trips),
         ),
         MetricTile(
+          icon: AppDuotone.roadHorizon,
           label: l10n.overviewDistanceLabel,
           value: figure(numbers.totalDistance, 1),
           unit: 'km',
@@ -348,6 +350,7 @@ class _MetricGrid extends StatelessWidget {
           color: p.n2o,
         ),
         MetricTile(
+          icon: AppDuotone.leaf,
           label: l10n.overviewPerKmLabel,
           value: figure(perKm, 1),
           unit: 'g',
@@ -360,6 +363,7 @@ class _MetricGrid extends StatelessWidget {
           color: p.ch4,
         ),
         MetricTile(
+          icon: AppDuotone.speedometer,
           label: l10n.overviewSpeedLabel,
           value: figure(numbers.avgSpeed, 1),
           unit: l10n.overviewSpeedUnit,
@@ -454,6 +458,7 @@ class _JourneyMapCardState extends State<_JourneyMapCard> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
                 child: AppPanelHeader(
+                  icon: AppDuotone.mapTrifold,
                   title: l10n.overviewMapTitle,
                   subtitle: trip == null
                       ? l10n.overviewMapSubtitleEmpty
@@ -599,7 +604,7 @@ class _LiveMap extends StatelessWidget {
                         width: 46,
                         height: 46,
                         child: const Icon(
-                          Icons.location_on_rounded,
+                          AppIcons.mapPinFill,
                           color: colorDanger,
                           size: 42,
                         ),
@@ -635,14 +640,12 @@ class _EcoTipCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppPanel(
+      icon: AppDuotone.leaf,
       title: AppLocalizations.of(context)!.overviewEcoTipsTitle,
       child: EcoTipCarousel(lines: lines),
     );
   }
 }
-
-String _routeOf(RecentTripEntity trip) =>
-    '${trip.startLocationName ?? '-'} → ${trip.endLocationName ?? '-'}';
 
 /// Perjalanan terakhir; satu sentuhan membuka rinciannya.
 class _LatestTripsCard extends StatelessWidget {
@@ -662,6 +665,7 @@ class _LatestTripsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AppPanel(
+      icon: AppDuotone.clockCounterClockwise,
       title: title,
       trailing: trips.isEmpty
           ? null
@@ -701,22 +705,12 @@ class _CompactTrip extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    _routeOf(trip),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: p.ink,
-                      fontSize: 14,
-                      height: 1.4,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  TripRoute(
+                    from: trip.startLocationName ?? '-',
+                    to: trip.endLocationName ?? '-',
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    trip.dateLabel,
-                    style: TextStyle(color: p.inkFaint, fontSize: 13),
-                  ),
+                  const SizedBox(height: 7),
+                  AppFact(icon: AppIcons.calendarBlank, text: trip.dateLabel),
                 ],
               ),
             ),
@@ -728,9 +722,10 @@ class _CompactTrip extends StatelessWidget {
                   '${trip.distanceKm.toStringAsFixed(1)} km',
                   style: TextStyle(
                     color: p.ink,
-                    fontSize: 14,
+                    fontSize: 16,
                     height: 1.4,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -.2,
                     fontFeatures: AppPalette.figures,
                   ),
                 ),

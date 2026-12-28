@@ -181,8 +181,8 @@ void main() {
 
       // Aktivitas Akun ada di KOLOM KIRI (x sama dengan banner), bukan kanan.
       final activityLeft = tester.getTopLeft(find.text('Aktivitas Akun')).dx;
-      // Judul berada di dalam panel, jadi bergeser selebar padding-nya.
-      expect(activityLeft - bannerLeft, inInclusiveRange(0, 24));
+      // Judul berada di dalam panel, setelah padding dan ikonnya.
+      expect(activityLeft - bannerLeft, inInclusiveRange(0, 80));
       expect(activityLeft, lessThan(infoTopLeft.dx));
     },
   );

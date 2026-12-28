@@ -9,10 +9,15 @@ import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc/dashboard_event.dart';
 
 class _Repository implements TrackingRepository {
+  HomeTrackingEntity? sent;
+
   @override
   Future<Either<Failure, int?>> storeTracking(
     HomeTrackingEntity tracking,
-  ) async => const Right(42);
+  ) async {
+    sent = tracking;
+    return const Right(42);
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -49,4 +54,40 @@ void main() {
       expect(next.successUpdateTrackingData, isFalse);
     },
   );
+
+  test('rute dan kecepatan tertinggi ikut tersimpan', () async {
+    final repository = _Repository();
+    final bloc = DashboardBloc(
+      storeTrackingUseCase: StoreTrackingUseCase(repository),
+    );
+    addTearDown(bloc.close);
+
+    const route = [
+      {'lat': -5.36, 'lng': 105.31},
+      {'lat': -5.37, 'lng': 105.32},
+    ];
+    bloc
+      ..add(const DashboardEvent.setSelectedVehicle(vehicle: _vehicle))
+      ..add(const DashboardEvent.startTracking())
+      ..add(
+        const DashboardEvent.updateTrackingData(
+          trackingEntity: HomeTrackingEntity(
+            distance: 1.6,
+            maxSpeed: 52.5,
+            routePoints: route,
+          ),
+          isStop: true,
+        ),
+      );
+    await bloc.stream.firstWhere((s) => s.successUpdateTrackingData);
+
+    expect(repository.sent?.maxSpeed, 52.5);
+    expect(repository.sent?.routePoints, route);
+
+    // Perjalanan berikutnya mulai tanpa rute yang lama.
+    bloc.add(const DashboardEvent.startTracking());
+    final next = await bloc.stream.first;
+    expect(next.trackingEntity.routePoints, isNull);
+    expect(next.trackingEntity.maxSpeed, isNull);
+  });
 }

@@ -94,7 +94,7 @@ class _AppTextCarouselState extends State<AppTextCarousel> {
                 onPressed: () => _go(-1),
                 tooltip: MaterialLocalizations.of(context).previousPageTooltip,
                 icon: Icon(
-                  Icons.chevron_left_rounded,
+                  AppIcons.caretLeft,
                   size: 20,
                   color: p.inkSoft,
                 ),
@@ -103,7 +103,7 @@ class _AppTextCarouselState extends State<AppTextCarousel> {
                 onPressed: () => _go(1),
                 tooltip: MaterialLocalizations.of(context).nextPageTooltip,
                 icon: Icon(
-                  Icons.chevron_right_rounded,
+                  AppIcons.caretRight,
                   size: 20,
                   color: p.inkSoft,
                 ),

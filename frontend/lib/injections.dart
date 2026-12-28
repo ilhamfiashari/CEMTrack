@@ -129,6 +129,7 @@ import 'shared/data/repository/question_repository_impl.dart';
 import 'shared/domain/repository/question_repository.dart';
 import 'shared/domain/usecase/update_profile_usecase.dart';
 import 'features/vehicle_history/domain/repositories/vehicle_history_repository.dart';
+import 'features/home/auto_drive/auto_drive_controller.dart';
 import 'imports.dart';
 
 final sl = GetIt.instance;
@@ -266,6 +267,7 @@ Future init() async {
   sl.registerLazySingleton(() => AdminNotificationDismissController());
   sl.registerLazySingleton(() => ProfileRefreshController());
   sl.registerLazySingleton(() => VehicleRefreshController());
+  sl.registerLazySingleton(() => AutoDriveController());
   sl.registerLazySingleton(() => NotificationPrefsCubit()..load());
   sl.registerLazySingleton(() => UnitPrefsCubit()..load());
   sl.registerLazySingleton(() => DeleteVehicleUseCase(sl()));

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_emission_tracker/core/theme/app_icons.dart';
 import 'package:smart_emission_tracker/features/home/profile/domain/entities/login_history_entity.dart'
     show deviceLabelFromUserAgent;
 
@@ -130,37 +131,37 @@ class ActivityTypeMeta {
   const ActivityTypeMeta(this.icon, this.color);
 
   static const _map = <String, ActivityTypeMeta>{
-    ActivityLogType.login: ActivityTypeMeta(Icons.login, colorSuccess),
-    ActivityLogType.logout: ActivityTypeMeta(Icons.logout, colorDanger),
+    ActivityLogType.login: ActivityTypeMeta(AppIcons.signIn, colorSuccess),
+    ActivityLogType.logout: ActivityTypeMeta(AppIcons.signOut, colorDanger),
     ActivityLogType.register:
-        ActivityTypeMeta(Icons.person_add_alt_1, colorSuccess),
+        ActivityTypeMeta(AppIcons.userPlus, colorSuccess),
     ActivityLogType.passwordChange:
-        ActivityTypeMeta(Icons.vpn_key_outlined, colorWarning),
+        ActivityTypeMeta(AppIcons.key, colorWarning),
     ActivityLogType.mfaChange:
-        ActivityTypeMeta(Icons.phonelink_lock_outlined, kPrimaryColor),
+        ActivityTypeMeta(AppIcons.fingerprint, kPrimaryColor),
     ActivityLogType.profileUpdate:
-        ActivityTypeMeta(Icons.person_outline, colorInfo),
+        ActivityTypeMeta(AppIcons.userCircle, colorInfo),
     ActivityLogType.vehicleCreate:
-        ActivityTypeMeta(Icons.directions_car_outlined, colorSuccess),
+        ActivityTypeMeta(AppIcons.carProfile, colorSuccess),
     ActivityLogType.vehicleUpdate:
-        ActivityTypeMeta(Icons.edit_outlined, colorInfo),
+        ActivityTypeMeta(AppIcons.pencilSimple, colorInfo),
     ActivityLogType.vehicleDelete:
-        ActivityTypeMeta(Icons.delete_outline, colorDanger),
+        ActivityTypeMeta(AppIcons.trash, colorDanger),
     ActivityLogType.userUpdate:
-        ActivityTypeMeta(Icons.manage_accounts_outlined, kSecondaryColor),
+        ActivityTypeMeta(AppIcons.userGear, kSecondaryColor),
     ActivityLogType.userDelete:
-        ActivityTypeMeta(Icons.person_remove_outlined, colorDanger),
+        ActivityTypeMeta(AppIcons.userMinus, colorDanger),
     ActivityLogType.settingsChange:
-        ActivityTypeMeta(Icons.settings_outlined, colorWarning),
+        ActivityTypeMeta(AppIcons.gearSix, colorWarning),
     ActivityLogType.exportReport:
-        ActivityTypeMeta(Icons.file_download_outlined, kSecondaryColor),
+        ActivityTypeMeta(AppIcons.downloadSimple, kSecondaryColor),
     ActivityLogType.cacheClear:
-        ActivityTypeMeta(Icons.delete_sweep_outlined, colorDanger),
+        ActivityTypeMeta(AppIcons.broom, colorDanger),
     ActivityLogType.uploadSettingsChange:
-        ActivityTypeMeta(Icons.upload_file_outlined, kPrimaryColor),
+        ActivityTypeMeta(AppIcons.fileArrowUp, kPrimaryColor),
   };
 
-  static const _fallback = ActivityTypeMeta(Icons.circle_outlined, colorInfo);
+  static const _fallback = ActivityTypeMeta(AppIcons.circle, colorInfo);
 
   static ActivityTypeMeta of(String type) => _map[type] ?? _fallback;
 }

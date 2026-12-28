@@ -38,7 +38,10 @@ class VehicleListItem extends StatelessWidget {
                   name: vehicle.vehicleName,
                   size: 44,
                   radius: AppPalette.controlRadius,
-                  icon: Icons.directions_car_outlined,
+                  icon: vehicleIconOf(
+                    vehicle.vehicleName,
+                    engineCapacity: vehicle.engineCapacity,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -79,8 +82,8 @@ class VehicleListItem extends StatelessWidget {
                 const SizedBox(width: 12),
                 Icon(
                   selected
-                      ? Icons.radio_button_checked_rounded
-                      : Icons.radio_button_unchecked_rounded,
+                      ? AppIcons.radioButtonFill
+                      : AppIcons.circle,
                   size: 20,
                   color: selected ? p.accent : p.lineStrong,
                 ),

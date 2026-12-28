@@ -78,7 +78,7 @@ class AppDialogFrame extends StatelessWidget {
                 IconButton(
                   onPressed: onClose ?? () => Navigator.of(context).pop(),
                   tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  icon: Icon(Icons.close_rounded, size: 20, color: p.inkSoft),
+                  icon: Icon(AppIcons.x, size: 20, color: p.inkSoft),
                 ),
             ],
           ),
@@ -300,7 +300,7 @@ class AppSelectField<T> extends StatelessWidget {
       key: ValueKey(selected),
       initialValue: selected,
       isExpanded: true,
-      icon: Icon(Icons.expand_more_rounded, size: 18, color: p.inkSoft),
+      icon: Icon(AppIcons.caretDown, size: 18, color: p.inkSoft),
       dropdownColor: p.surface,
       borderRadius: BorderRadius.circular(AppPalette.controlRadius),
       style: TextStyle(fontFamily: kAppFontFamily, color: p.ink, fontSize: 14),
@@ -383,7 +383,7 @@ class AppPhotoPicker extends StatelessWidget {
                         height: 96,
                       )
                     : Icon(
-                        Icons.add_photo_alternate_outlined,
+                        AppIcons.imageSquare,
                         size: 28,
                         color: p.inkSoft,
                       ),
@@ -420,7 +420,7 @@ class AppPhotoPicker extends StatelessWidget {
                   tooltip: MaterialLocalizations.of(
                     context,
                   ).deleteButtonTooltip,
-                  icon: Icon(Icons.close_rounded, size: 18, color: p.inkSoft),
+                  icon: Icon(AppIcons.x, size: 18, color: p.inkSoft),
                 ),
               const SizedBox(width: 6),
             ],

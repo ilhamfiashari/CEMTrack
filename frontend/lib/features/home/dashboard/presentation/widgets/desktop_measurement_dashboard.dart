@@ -102,6 +102,7 @@ class DesktopMeasurementDashboard extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: AppPanel(
+                    icon: AppDuotone.cloud,
                     title: l10n.measurementCurrentEmissionTitle,
                     subtitle: _isTracking
                         ? l10n.measurementEmissionSubtitleTracking
@@ -131,6 +132,7 @@ class DesktopMeasurementDashboard extends StatelessWidget {
                 const SizedBox(width: 18),
                 Expanded(
                   child: AppPanel(
+                    icon: AppDuotone.leaf,
                     title: l10n.measurementEcoTipsTitle,
                     child: const EcoTipCarousel(),
                   ),
@@ -213,23 +215,27 @@ class _MeasurementMetrics extends StatelessWidget {
     return MiniStatCardGrid(
       cards: [
         MiniStatCard(
+          icon: AppDuotone.roadHorizon,
           label: l10n.adminMetricDistanceLabel,
           value: distance.toStringAsFixed(2),
           unit: 'km',
           subtitle: l10n.measurementDistanceUpdatedFromGps,
         ),
         MiniStatCard(
+          icon: AppDuotone.clock,
           label: l10n.measurementDurationLabel,
           value: duration,
           subtitle: l10n.measurementSinceStarted,
         ),
         MiniStatCard(
+          icon: AppDuotone.speedometer,
           label: l10n.measurementAvgSpeedLabel,
           value: speed.toStringAsFixed(1),
           unit: l10n.overviewSpeedUnit,
           subtitle: l10n.measurementGpsSampleSubtitle,
         ),
         MiniStatCard(
+          icon: AppDuotone.cloud,
           label: l10n.measurementTotalEmissionEstimate,
           value: emissionValue,
           unit: emissionUnit,
@@ -288,6 +294,7 @@ class _MapCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
             child: AppPanelHeader(
+              icon: AppDuotone.mapTrifold,
               title: l10n.measurementMapTitle,
               subtitle: l10n.measurementMapSubtitle,
               trailing: Row(

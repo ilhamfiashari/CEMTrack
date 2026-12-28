@@ -119,10 +119,12 @@ class _AdminBugReportsScreenState extends State<AdminBugReportsScreen> {
   Widget _kpis(AppLocalizations l10n) {
     final known = !_isLoading && !_hasError;
     MiniStatCard card(
+      DuotoneIconData icon,
       String label,
       AdminBugReportKpi kpi, {
       bool goodWhenUp = true,
     }) => MiniStatCard(
+      icon: icon,
       label: label,
       value: known ? '${kpi.count}' : '–',
       trendChangePct: known ? kpi.changePct : null,
@@ -131,10 +133,28 @@ class _AdminBugReportsScreenState extends State<AdminBugReportsScreen> {
     );
     return MiniStatCardGrid(
       cards: [
-        card(l10n.adminBugReportsKpiTotal, _stats.total, goodWhenUp: false),
-        card(l10n.adminBugReportsKpiBug, _stats.bug, goodWhenUp: false),
-        card(l10n.adminBugReportsKpiFeature, _stats.feature),
-        card(l10n.adminBugReportsKpiCompleted, _stats.completedThisWeek),
+        card(
+          AppDuotone.chatCircleDots,
+          l10n.adminBugReportsKpiTotal,
+          _stats.total,
+          goodWhenUp: false,
+        ),
+        card(
+          AppDuotone.bugBeetle,
+          l10n.adminBugReportsKpiBug,
+          _stats.bug,
+          goodWhenUp: false,
+        ),
+        card(
+          AppDuotone.lightbulbFilament,
+          l10n.adminBugReportsKpiFeature,
+          _stats.feature,
+        ),
+        card(
+          AppDuotone.checkCircle,
+          l10n.adminBugReportsKpiCompleted,
+          _stats.completedThisWeek,
+        ),
       ],
     );
   }
@@ -142,6 +162,7 @@ class _AdminBugReportsScreenState extends State<AdminBugReportsScreen> {
   Widget _statusBreakdown(AppLocalizations l10n) {
     final p = AppPalette.of(context);
     return AppPanel(
+      icon: AppDuotone.listChecks,
       title: l10n.adminBugReportsStatusBreakdown,
       child: AppListBody(
         isLoading: _isLoading,
@@ -203,6 +224,7 @@ class _AdminBugReportsScreenState extends State<AdminBugReportsScreen> {
   Widget _recentReports(AppLocalizations l10n) {
     final p = AppPalette.of(context);
     return AppPanel(
+      icon: AppDuotone.clockCounterClockwise,
       title: l10n.adminBugReportsRecent,
       child: AppListBody(
         isLoading: _isLoading,
@@ -377,7 +399,7 @@ class _ReportsPanelState extends State<_ReportsPanel> {
                 dimension: 14,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : const Icon(Icons.download_rounded, size: 16),
+            : const Icon(AppIcons.downloadSimple, size: 16),
         label: Text(l10n.adminBugReportsExport),
       ),
       child: Column(

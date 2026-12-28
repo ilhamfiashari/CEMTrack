@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
@@ -19,7 +20,10 @@ import 'package:smart_emission_tracker/features/home/dashboard/presentation/widg
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/widgets/desktop_measurement_dashboard.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/widgets/tracking_widget.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/widgets/vehicle_marker.dart';
-import 'package:smart_emission_tracker/features/add_vehicle/presentation/bloc/add_vehicle_bloc.dart';
+import 'package:smart_emission_tracker/features/home/auto_drive/auto_drive_controller.dart';
+import 'package:smart_emission_tracker/features/home/auto_drive/auto_drive_widgets.dart';
+import 'package:smart_emission_tracker/features/home/auto_drive/drive_detector.dart';
+import 'package:smart_emission_tracker/shared/presentation/widgets/confirmation_dialog_widget.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/widgets/vehicle_picker_bottom_sheet.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
@@ -34,17 +38,34 @@ class DashboardWidget extends StatefulWidget {
   /// Dipanggil sekali setelah pengukuran tersimpan, dengan id perjalanannya.
   final ValueChanged<int?>? onTripSaved;
 
+  /// Berubah setiap kali pengukuran mulai atau selesai.
+  final ValueChanged<bool>? onMeasuringChanged;
+
+  /// Pengukuran dimulai sendiri karena pengguna berkendara.
+  final VoidCallback? onAutoStarted;
+
   const DashboardWidget({
     super.key,
     this.onHistoryTap,
     this.onProfileTap,
     this.onVehiclesTap,
     this.onTripSaved,
+    this.onMeasuringChanged,
+    this.onAutoStarted,
   });
 
   @override
   State<DashboardWidget> createState() => _DashboardWidgetState();
 }
+
+/// Keadaan perjalanan saat kendaraan terakhir melaju. Perjalanan otomatis
+/// dipotong sampai di sini supaya waktu parkir dan berjalan kaki tidak ikut.
+typedef _DriveMark = ({
+  DateTime time,
+  double meters,
+  int points,
+  Position position,
+});
 
 class _DashboardWidgetState extends State<DashboardWidget> {
   // Titik tengah netral (Indonesia) sebelum lokasi GPS pertama didapat.
@@ -88,6 +109,29 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   double _maxSpeedKmh = 0.0;
 
   String _currentStatus = 'idle';
+
+  /// Null di web dan iOS.
+  final AutoDriveController? _auto = AutoDriveController.instance;
+
+  /// Perjalanan ini dimulai sendiri, jadi juga berakhir sendiri.
+  bool _automatic = false;
+  bool _startingAutomatically = false;
+  bool _stoppedByUser = true;
+  _DriveMark? _mark;
+
+  /// Jeda sebelum perjalanan otomatis yang gagal tersimpan dicoba lagi:
+  /// sinyal di jalan atau parkiran sering hilang sebentar.
+  static const _saveRetries = [
+    Duration(seconds: 5),
+    Duration(seconds: 30),
+    Duration(minutes: 2),
+  ];
+  int _saveAttempts = 0;
+  Timer? _saveRetryTimer;
+  Timer? _reconnectTimer;
+
+  /// Posisi yang lebih tua dari ini bukan lagi tempat perjalanan dimulai.
+  static const _freshPosition = Duration(minutes: 1);
 
   StreamSubscription<Position>? _positionStream;
 
@@ -141,8 +185,100 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _checkLocationService();
+      _prepare();
     });
+  }
+
+  Future<void> _prepare() async {
+    await _checkLocationService();
+    final auto = _auto;
+    if (auto == null || !mounted) return;
+    auto.attach(_startAutomatically);
+    await auto.load();
+    if (!mounted) return;
+    if (!auto.decided) {
+      final enable = await askForAutoDrive(context);
+      if (!mounted) return;
+      await auto.setEnabled(enable);
+    } else {
+      await auto.arm();
+    }
+    if (await auto.takeStartRequest()) await _startAutomatically(const []);
+  }
+
+  void _setStatus(String status) {
+    if (_currentStatus == status) return;
+    _currentStatus = status;
+    widget.onMeasuringChanged?.call(status == 'tracking');
+    if (mounted) setState(() {});
+  }
+
+  /// Dipanggil [AutoDriveController] saat pengguna mulai berkendara. [seed]
+  /// adalah titik-titik yang membuktikannya, bagian awal dari perjalanan.
+  Future<void> _startAutomatically(List<DriveSample> seed) async {
+    final auto = _auto;
+    if (auto == null || !mounted) return;
+    if (_currentStatus != 'idle' || _startingAutomatically) return;
+    _startingAutomatically = true;
+    final vehicle = auto.vehicle ?? await auto.refreshVehicle();
+    _startingAutomatically = false;
+    if (!mounted || _currentStatus != 'idle') return;
+    if (vehicle == null) {
+      final message = AppLocalizations.of(context)!.autoDriveNoVehicle;
+      CommonUtils.showSnackbar(
+        context: context,
+        content: message,
+        bgColor: colorWarning,
+      );
+      await auto.finish(byUser: true, note: message);
+      return;
+    }
+    context.read<DashboardBloc>()
+      ..add(DashboardEvent.setSelectedVehicle(vehicle: vehicle))
+      ..add(const DashboardEvent.startTracking());
+    _automatic = true;
+    _setStatus('tracking');
+    widget.onAutoStarted?.call();
+    CommonUtils.showSnackbar(
+      context: context,
+      content: AppLocalizations.of(context)!.autoDriveStarted,
+    );
+    await _startTracking(seed: seed);
+  }
+
+  /// Perjalanan otomatis yang bukan milik pengguna, mis. saat naik bus.
+  Future<void> _confirmDiscard() async {
+    final l10n = AppLocalizations.of(context)!;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (context) => ConfirmationDialogWidget(
+        title: l10n.autoDriveDiscardTitle,
+        content: l10n.autoDriveDiscardBody,
+        confirmLabel: l10n.autoDriveDiscard,
+        danger: true,
+        onConfirm: () => Navigator.of(context).pop(true),
+      ),
+    );
+    if (discard == true && mounted && _currentStatus == 'tracking') {
+      await _discardTrip(
+        AppLocalizations.of(context)!.autoDriveDiscarded,
+        byUser: true,
+      );
+    }
+  }
+
+  Future<void> _discardTrip(String message, {required bool byUser}) async {
+    _endSensors();
+    _automatic = false;
+    context.read<DashboardBloc>().add(const DashboardEvent.startTracking());
+    _polylines = [];
+    _setStatus('idle');
+    CommonUtils.showSnackbar(
+      context: context,
+      content: message,
+      bgColor: colorWarning,
+    );
+    await _auto?.finish(byUser: byUser, note: message);
   }
 
   void _updateCarMarker(Position position) {
@@ -167,10 +303,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     if (!_isMapReady) return;
     try {
       final camera = _mapController.camera;
-      _mapController.move(
-        camera.center,
-        camera.zoom + (zoomIn ? 1 : -1),
-      );
+      _mapController.move(camera.center, camera.zoom + (zoomIn ? 1 : -1));
     } catch (_) {
       debugPrint('Unable to change the map zoom.');
     }
@@ -198,35 +331,25 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       return;
     }
 
-    final bloc = sl<AddVehicleBloc>();
-    final selectedVehicle = await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => BlocProvider.value(
-        value: bloc,
-        child: VehiclePickerBottomSheet(
-          onVehicleSelected: (vehicle) {
-            context.read<DashboardBloc>().add(
-                  DashboardEvent.setSelectedVehicle(vehicle: vehicle),
-                );
-            Navigator.of(sheetContext).pop(vehicle);
-          },
-        ),
-      ),
+    final vehicle = await showVehiclePicker(context);
+    // Perjalanan bisa saja sudah dimulai otomatis selagi memilih.
+    if (!mounted || vehicle == null || _currentStatus != 'idle') return;
+    context.read<DashboardBloc>().add(
+      DashboardEvent.setSelectedVehicle(vehicle: vehicle),
     );
-
-    if (!mounted || selectedVehicle == null) return;
+    unawaited(_auto?.remember(vehicle));
     _handleStatusChanged('tracking');
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _saveRetryTimer?.cancel();
+    _reconnectTimer?.cancel();
     _positionStream?.cancel();
     _serviceStatusStream?.cancel();
     _stopSessionHeartbeat();
+    unawaited(_auto?.detach());
     unawaited(WakelockPlus.disable());
     if (!kIsWeb) {
       FlutterForegroundTask.removeTaskDataCallback(_onForegroundTaskData);
@@ -238,8 +361,18 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   /// Menerima data dari [TrackingTaskHandler], mis. tombol "Berhenti" yang
   /// ditekan langsung dari notifikasi foreground service.
   void _onForegroundTaskData(Object data) {
-    if (data == stopTrackingTaskDataId) {
-      _handleStatusChanged('stopping');
+    switch (data) {
+      case stopTrackingTaskDataId when _currentStatus == 'tracking':
+        _handleStatusChanged('stopping');
+      case discardTrackingTaskDataId when _currentStatus == 'tracking':
+        unawaited(
+          _discardTrip(
+            AppLocalizations.of(context)!.autoDriveDiscarded,
+            byUser: true,
+          ),
+        );
+      case disableAutoDriveTaskDataId:
+        unawaited(_auto?.setEnabled(false));
     }
   }
 
@@ -247,19 +380,16 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   /// tombol di dalam aplikasi maupun dari tombol "Berhenti" pada notifikasi
   /// foreground service.
   void _handleStatusChanged(String status) {
-    _currentStatus = status;
-
-    if (_currentStatus == 'tracking') {
-      context.read<DashboardBloc>().add(
-            const DashboardEvent.startTracking(),
-          );
+    if (status == 'tracking') {
+      _automatic = false;
+      _setStatus(status);
+      context.read<DashboardBloc>().add(const DashboardEvent.startTracking());
 
       _startTracking();
-    } else if (_currentStatus == 'stopping') {
+    } else if (status == 'stopping') {
+      _setStatus(status);
       _stopTracking();
     }
-
-    if (mounted) setState(() {});
   }
 
   Future<void> _checkLocationService() async {
@@ -291,8 +421,9 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       });
     }
 
-    _serviceStatusStream ??=
-        Geolocator.getServiceStatusStream().listen((ServiceStatus status) {
+    _serviceStatusStream ??= Geolocator.getServiceStatusStream().listen((
+      ServiceStatus status,
+    ) {
       if (mounted) {
         final isOn = status == ServiceStatus.enabled;
         setState(() {
@@ -342,6 +473,12 @@ class _DashboardWidgetState extends State<DashboardWidget> {
         });
         _updateCarMarker(pos);
         _moveCamera(LatLng(pos.latitude, pos.longitude), zoom: _followZoom);
+        // Pengukuran dimulai sebelum lokasinya terbaca.
+        if (_currentStatus == 'tracking' &&
+            _startTime != null &&
+            _startPosition == null) {
+          _beginAt(pos);
+        }
       }
     } catch (e) {
       // Jika gagal, coba lagi nanti atau biarkan user menunggu
@@ -381,7 +518,13 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   }
 
   // Fungsi untuk memulai tracking
-  void _startTracking() async {
+  Future<void> _startTracking({List<DriveSample> seed = const []}) async {
+    // Belum ada perjalanan sampai semuanya siap; lihat _stopTracking.
+    _startTime = null;
+    _stoppedByUser = true;
+    _mark = null;
+    _saveAttempts = 0;
+
     // Mencegah layar mengunci otomatis selama pengukuran berjalan - kalau
     // layar mati (terutama di web/PWA), browser/OS menghentikan sepenuhnya
     // stream GPS (watchPosition/getPositionStream berhenti dipanggil sama
@@ -389,11 +532,18 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     // tercatat "tertinggal" jauh dari posisi sebenarnya saat layar
     // dinyalakan lagi. Wakelock menjaga layar tetap menyala selama
     // pengukuran aktif supaya GPS terus mengalir.
-    unawaited(WakelockPlus.enable());
-
-    await _checkLocationService();
+    // Perjalanan otomatis tidak menahan layar: di Android foreground service
+    // sudah menjaga GPS-nya, dan ponselnya biasanya di saku.
+    if (!_automatic) {
+      unawaited(WakelockPlus.enable());
+      await _checkLocationService();
+    }
+    await _auto?.begin(automatic: _automatic);
     if (!kIsWeb) {
-      await TrackingForegroundService.start();
+      await TrackingForegroundService.start(
+        askPermission: !_automatic,
+        automatic: _automatic,
+      );
     } else {
       // Tidak ada konsep foreground service di browser - notifikasi Web
       // Notifications API dipakai sebagai padanan paling dekat, jadi minta
@@ -401,6 +551,9 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       // mengizinkan prompt izin yang butuh gestur pengguna).
       await requestWebNotificationPermission();
     }
+
+    // Dihentikan lagi selagi menunggu izin di atas.
+    if (!mounted || _currentStatus != 'tracking') return;
 
     // Reset semua data saat mulai baru
     _startTime = DateTime.now();
@@ -421,78 +574,203 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     // diam sesaat setelah "Mulai" ditekan, lokasi awal (dan ikutannya
     // lokasi akhir, karena _lastPosition tidak pernah terisi) bisa gagal
     // tercatat sama sekali sepanjang perjalanan.
-    _startPosition = _lastPosition;
-    if (_startPosition != null) {
-      _routePoints.add(
-        LatLng(_startPosition!.latitude, _startPosition!.longitude),
-      );
-      unawaited(_resolveLocationName(_startPosition!, isStart: true));
+    //
+    // Posisi lama tidak dipakai: jarak dari sana ke tempat mulai yang
+    // sebenarnya akan ikut terhitung sebagai perjalanan.
+    _startPosition = null;
+    if (seed.isNotEmpty) {
+      _beginWithSeed(seed);
+    } else {
+      final last = _lastPosition;
+      if (last != null &&
+          DateTime.now().difference(last.timestamp).abs() <= _freshPosition) {
+        _beginAt(last);
+      } else {
+        _lastPosition = null;
+        if (_automatic) unawaited(_fetchLocation());
+      }
     }
 
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       _sendUpdateToBloc(isStop: false);
+      if (_automatic && (_auto?.isTripOver(DateTime.now()) ?? false)) {
+        _stoppedByUser = false;
+        _handleStatusChanged('stopping');
+      }
     });
 
     _startSessionHeartbeat();
 
-    _positionStream = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: 2, // Sensitivitas diperketat untuk akurasi jarak
-      ),
-    ).listen((Position position) {
-      if (_lastPosition != null) {
-        // 1. Hitung Jarak Kumulatif
-        double distance = Geolocator.distanceBetween(
-          _lastPosition!.latitude,
-          _lastPosition!.longitude,
-          position.latitude,
-          position.longitude,
-        );
-        _totalDistance += distance;
-      }
-
-      // Fallback kalau _lastPosition masih null saat tracking baru
-      // dimulai (mis. GPS belum sempat terbaca sama sekali) - titik GPS
-      // pertama pada sesi ini dijadikan lokasi awal perjalanan.
-      if (_startPosition == null) {
-        _startPosition = position;
-        _resolveLocationName(position, isStart: true);
-      }
-
-      // Rekam jejak titik GPS supaya rute lengkap (bukan cuma titik awal &
-      // akhir) bisa digambar nanti lewat "Lihat Rute".
-      _routePoints.add(LatLng(position.latitude, position.longitude));
-
-      // 2. Simpan kecepatan (m/s) beserta waktunya untuk rata-rata bergulir
-      if (position.speed > 0) {
-        _speedSamples.add(MapEntry(DateTime.now(), position.speed));
-
-        final speedKmh = position.speed * 3.6;
-        if (speedKmh > _maxSpeedKmh) {
-          _maxSpeedKmh = speedKmh;
-        }
-      }
-
-      _lastPosition = position;
-
-      // 3. Update Peta
-      _updateCarMarker(position);
-      _moveCamera(LatLng(position.latitude, position.longitude));
-    });
+    _listenToPositions();
   }
 
-  void _stopTracking() async {
+  /// Aliran GPS yang gagal (GPS dimatikan sebentar, Play Services dimulai
+  /// ulang) tidak pulih sendiri, jadi disambung lagi selama masih mengukur.
+  void _listenToPositions() {
+    _positionStream?.cancel();
+    _positionStream =
+        Geolocator.getPositionStream(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: 2, // Sensitivitas diperketat untuk akurasi jarak
+          ),
+        ).listen(
+          _onPosition,
+          onError: (Object error) {
+            debugPrint('GPS pengukuran: $error');
+            _reconnectTimer?.cancel();
+            _reconnectTimer = Timer(const Duration(seconds: 5), () {
+              if (mounted && _currentStatus == 'tracking') _listenToPositions();
+            });
+          },
+        );
+  }
+
+  void _onPosition(Position position) {
+    final previous = _lastPosition;
+    var distance = 0.0;
+    if (previous != null) {
+      // 1. Hitung Jarak Kumulatif
+      distance = Geolocator.distanceBetween(
+        _lastPosition!.latitude,
+        _lastPosition!.longitude,
+        position.latitude,
+        position.longitude,
+      );
+      _totalDistance += distance;
+    }
+
+    // Fallback kalau _lastPosition masih null saat tracking baru
+    // dimulai (mis. GPS belum sempat terbaca sama sekali) - titik GPS
+    // pertama pada sesi ini dijadikan lokasi awal perjalanan.
+    if (_startPosition == null) {
+      _beginAt(position);
+    } else {
+      // Rekam jejak titik GPS supaya rute lengkap (bukan cuma titik awal &
+      // akhir) bisa digambar.
+      _routePoints.add(LatLng(position.latitude, position.longitude));
+    }
+
+    // 2. Simpan kecepatan (m/s) beserta waktunya untuk rata-rata bergulir
+    if (position.speed > 0) {
+      _speedSamples.add(MapEntry(DateTime.now(), position.speed));
+
+      final speedKmh = position.speed * 3.6;
+      if (speedKmh > _maxSpeedKmh) {
+        _maxSpeedKmh = speedKmh;
+      }
+    }
+
+    _lastPosition = position;
+    if (_automatic) _markDriving(position, previous, distance);
+
+    // 3. Update Peta
+    _polylines = _drawnRoute();
+    _updateCarMarker(position);
+    _moveCamera(LatLng(position.latitude, position.longitude));
+  }
+
+  void _beginAt(Position position) {
+    _startPosition = position;
+    _routePoints.add(LatLng(position.latitude, position.longitude));
+    unawaited(_resolveLocationName(position, isStart: true));
+  }
+
+  /// Perjalanan sudah berjalan beberapa detik saat ia dikenali.
+  void _beginWithSeed(List<DriveSample> seed) {
+    _startTime = DateTime.now().subtract(
+      seed.last.time.difference(seed.first.time),
+    );
+    for (final (i, sample) in seed.indexed) {
+      if (i > 0) _totalDistance += seed[i - 1].metersTo(sample);
+      _maxSpeedKmh = math.max(_maxSpeedKmh, sample.speed * 3.6);
+      _routePoints.add(LatLng(sample.lat, sample.lng));
+    }
+    Position at(DriveSample sample) => Position(
+      latitude: sample.lat,
+      longitude: sample.lng,
+      timestamp: sample.time,
+      accuracy: sample.accuracy,
+      speed: sample.speed,
+      altitude: 0,
+      altitudeAccuracy: 0,
+      heading: 0,
+      headingAccuracy: 0,
+      speedAccuracy: 0,
+    );
+    _startPosition = at(seed.first);
+    _lastPosition = at(seed.last);
+    _speedSamples.add(MapEntry(DateTime.now(), seed.last.speed));
+    unawaited(_resolveLocationName(_startPosition!, isStart: true));
+    setState(() => _isLocationAcquired = true);
+  }
+
+  /// Mencatat sampai di mana kendaraan benar-benar melaju.
+  void _markDriving(Position position, Position? previous, double meters) {
+    var speed = position.speed;
+    if (speed <= 0 && previous != null) {
+      final seconds =
+          position.timestamp.difference(previous.timestamp).inMilliseconds /
+          1000;
+      speed = seconds > 0 ? meters / seconds : 0;
+    }
+    if (speed < TripEndDetector.movingSpeed) return;
+    final now = DateTime.now();
+    _auto?.onDriving(now);
+    _mark = (
+      time: now,
+      meters: _totalDistance,
+      points: _routePoints.length,
+      position: position,
+    );
+  }
+
+  List<Polyline> _drawnRoute() => [
+    if (_routePoints.length > 1)
+      Polyline(
+        points: List.of(_routePoints),
+        color: AppPalette.light.accent,
+        strokeWidth: 6,
+        borderColor: Colors.white,
+        borderStrokeWidth: 2,
+      ),
+  ];
+
+  void _endSensors() {
+    _reconnectTimer?.cancel();
     _timer?.cancel();
-    _endTime = DateTime.now();
+    _timer = null;
     _positionStream?.cancel();
     _positionStream = null;
     _stopSessionHeartbeat();
     unawaited(WakelockPlus.disable());
-    if (!kIsWeb) {
-      TrackingForegroundService.stop();
-    } else {
-      closeWebTrackingNotification();
+    if (kIsWeb) closeWebTrackingNotification();
+  }
+
+  void _stopTracking() async {
+    _endSensors();
+    if (_startTime == null) {
+      // Dihentikan sebelum sempat mulai: tidak ada yang disimpan.
+      _setStatus('idle');
+      await _release();
+      return;
+    }
+    _endTime = DateTime.now();
+
+    if (_automatic && !_stoppedByUser) {
+      final mark = _mark;
+      if (mark == null || mark.meters < AutoDriveController.minTripMeters) {
+        await _discardTrip(
+          AppLocalizations.of(context)!.autoDriveTooShort,
+          byUser: false,
+        );
+        return;
+      }
+      _endTime = mark.time;
+      _totalDistance = mark.meters;
+      _routePoints.length = mark.points;
+      _lastPosition = mark.position;
+      _polylines = _drawnRoute();
     }
 
     // Nama lokasi akhir diusahakan ikut terkirim dalam payload penyimpanan,
@@ -505,10 +783,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     // pembaruan bloc di _resolveLocationName.
     if (_lastPosition != null) {
       final resolveEnd = _resolveLocationName(_lastPosition!, isStart: false);
-      await resolveEnd.timeout(
-        const Duration(seconds: 3),
-        onTimeout: () {},
-      );
+      await resolveEnd.timeout(const Duration(seconds: 3), onTimeout: () {});
     }
 
     // Kirim data final setelah pelacakan berhenti
@@ -525,7 +800,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     Position position, {
     required bool isStart,
   }) async {
-    final name = await _nativeReverseGeocode(position) ??
+    final name =
+        await _nativeReverseGeocode(position) ??
         await _backendReverseGeocode(position);
 
     // Nama kosong diperlakukan sama dengan "tidak ketemu" - geocoder bisa
@@ -674,15 +950,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       return;
     }
 
-    setState(() {
-      _polylines = [
-        Polyline(
-          points: List<LatLng>.from(_routePoints),
-          color: kPrimaryColor,
-          strokeWidth: 6,
-        ),
-      ];
-    });
+    setState(() => _polylines = _drawnRoute());
 
     if (_isMapReady) {
       try {
@@ -696,6 +964,39 @@ class _DashboardWidgetState extends State<DashboardWidget> {
         debugPrint('Unable to fit the map camera to the route.');
       }
     }
+  }
+
+  /// Server menerima paling banyak 2000 titik; rute yang lebih panjang
+  /// dijarangkan merata, dengan titik terakhirnya tetap ikut.
+  static const _maxSavedPoints = 2000;
+
+  List<Map<String, double>> _savedRoute() {
+    final step = (_routePoints.length / (_maxSavedPoints - 1)).ceil();
+    return [
+      for (final (i, point) in _routePoints.indexed)
+        if (i % step == 0 || i == _routePoints.length - 1)
+          {'lat': point.latitude, 'lng': point.longitude},
+    ];
+  }
+
+  /// Pengukuran selesai diurus: kembali siaga, atau matikan service-nya.
+  Future<void> _release({String? note}) async {
+    final auto = _auto;
+    if (auto != null) {
+      await auto.finish(byUser: _stoppedByUser, note: note);
+    } else if (!kIsWeb) {
+      await TrackingForegroundService.stop();
+    }
+  }
+
+  /// True bila penyimpanan yang gagal akan dicoba lagi.
+  bool _retrySaving() {
+    if (!_automatic || _saveAttempts >= _saveRetries.length) return false;
+    _saveRetryTimer = Timer(_saveRetries[_saveAttempts++], () {
+      if (!mounted) return;
+      context.read<DashboardBloc>().add(const DashboardEvent.stopTracking());
+    });
+    return true;
   }
 
   void _sendUpdateToBloc({required bool isStop}) {
@@ -718,8 +1019,10 @@ class _DashboardWidgetState extends State<DashboardWidget> {
 
     double avgSpeed = 0.0;
     if (_speedSamples.isNotEmpty) {
-      final sumSpeed =
-          _speedSamples.fold<double>(0, (sum, sample) => sum + sample.value);
+      final sumSpeed = _speedSamples.fold<double>(
+        0,
+        (sum, sample) => sum + sample.value,
+      );
       avgSpeed =
           (sumSpeed / _speedSamples.length) * 3.6; // Konversi m/s ke km/jam
     }
@@ -736,276 +1039,259 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       endLng: isStop ? _lastPosition?.longitude : null,
       startLocationName: _startLocationName,
       endLocationName: isStop ? _endLocationName : null,
-      maxSpeed: isStop ? _maxSpeedKmh : null,
-      routePoints: isStop
-          ? _routePoints
-              .map((p) => {'lat': p.latitude, 'lng': p.longitude})
-              .toList()
-          : null,
+      // Loncatan GPS bisa memberi angka yang ditolak server.
+      maxSpeed: isStop ? math.min(_maxSpeedKmh, 300) : null,
+      routePoints: isStop ? _savedRoute() : null,
     );
 
     context.read<DashboardBloc>().add(
-          DashboardEvent.updateTrackingData(
-            trackingEntity: entity,
-            isStop: isStop,
-          ),
-        );
+      DashboardEvent.updateTrackingData(trackingEntity: entity, isStop: isStop),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return WithForegroundTask(
-      child: BlocConsumer<DashboardBloc, DashboardState>(
-        listener: (context, state) {
-          if (state.successUpdateTrackingData) {
-            _currentStatus = 'idle';
+    return BlocConsumer<DashboardBloc, DashboardState>(
+      listener: (context, state) {
+        if (state.successUpdateTrackingData) {
+          _setStatus('idle');
+          final km = (state.trackingEntity.distance ?? 0).toStringAsFixed(2);
+          unawaited(_release(note: 'Perjalanan $km km tersimpan'));
 
-            _timer?.cancel();
-            _timer = null;
+          // Pengukuran baru saja tersimpan di backend, yang otomatis
+          // membuat satu notifikasi baru yang belum dibaca - tarik ulang
+          // hitungannya supaya badge di lonceng langsung ter-update.
+          _bumpNotificationRefreshToken();
 
-            _positionStream?.cancel();
-            _positionStream = null;
-            setState(() {});
-
-            // Pengukuran baru saja tersimpan di backend, yang otomatis
-            // membuat satu notifikasi baru yang belum dibaca - tarik ulang
-            // hitungannya supaya badge di lonceng langsung ter-update.
-            _bumpNotificationRefreshToken();
-
-            // Riwayat punya pemberitahuannya sendiri; snackbar hanya bila
-            // tidak ada yang membawa pengguna ke sana.
-            final onTripSaved = widget.onTripSaved;
-            if (onTripSaved != null) {
-              onTripSaved(state.savedTripId);
-            } else {
-              CommonUtils.showSnackbar(
-                context: context,
-                content: AppLocalizations.of(context)!.tripRecorded,
-              );
-            }
-          } else if (state.errorMessage != null) {
+          // Riwayat punya pemberitahuannya sendiri; snackbar hanya bila
+          // tidak ada yang membawa pengguna ke sana.
+          final onTripSaved = widget.onTripSaved;
+          if (onTripSaved != null) {
+            onTripSaved(state.savedTripId);
+          } else {
             CommonUtils.showSnackbar(
               context: context,
-              content: state.errorMessage!,
-              bgColor: colorDanger,
+              content: AppLocalizations.of(context)!.tripRecorded,
             );
-            _currentStatus = 'idle';
-            setState(() {});
-          } else if (_currentStatus == 'tracking') {
-            // Setiap kali DashboardBloc menghitung ulang jarak & emisi
-            // (kira-kira tiap detik selama tracking berjalan), sinkronkan
-            // nilainya ke notifikasi supaya pengguna tetap bisa memantau
-            // pengukuran tanpa harus membuka aplikasi.
-            final entity = state.trackingEntity;
-            if (kIsWeb) {
-              showOrUpdateWebTrackingNotification(
+          }
+        } else if (state.errorMessage != null) {
+          if (_retrySaving()) return;
+          CommonUtils.showSnackbar(
+            context: context,
+            content: state.errorMessage!,
+            bgColor: colorDanger,
+          );
+          _setStatus('idle');
+          unawaited(_release());
+        } else if (_currentStatus == 'tracking') {
+          // Setiap kali DashboardBloc menghitung ulang jarak & emisi
+          // (kira-kira tiap detik selama tracking berjalan), sinkronkan
+          // nilainya ke notifikasi supaya pengguna tetap bisa memantau
+          // pengukuran tanpa harus membuka aplikasi.
+          final entity = state.trackingEntity;
+          if (kIsWeb) {
+            showOrUpdateWebTrackingNotification(
+              distance: entity.distance ?? 0.0,
+              co2: entity.co2 ?? 0.0,
+              ch4: entity.nmvoc ?? 0.0,
+              n2o: entity.n2o ?? 0.0,
+            );
+          } else {
+            unawaited(
+              TrackingForegroundService.updateNotification(
                 distance: entity.distance ?? 0.0,
                 co2: entity.co2 ?? 0.0,
                 ch4: entity.nmvoc ?? 0.0,
                 n2o: entity.n2o ?? 0.0,
-              );
-            } else {
-              unawaited(
-                TrackingForegroundService.updateNotification(
-                  distance: entity.distance ?? 0.0,
-                  co2: entity.co2 ?? 0.0,
-                  ch4: entity.nmvoc ?? 0.0,
-                  n2o: entity.n2o ?? 0.0,
-                ),
-              );
-            }
-          }
-        },
-        builder: (context, state) {
-          if (MediaQuery.sizeOf(context).width >= 1024) {
-            return DesktopMeasurementDashboard(
-              state: state,
-              mapController: _mapController,
-              markers: _markers,
-              accuracy: _accuracy,
-              polylines: _polylines,
-              isMapReady: _isMapReady,
-              isLocationAcquired: _isLocationAcquired,
-              status: _currentStatus,
-              onLocate: _goToCurrentLocation,
-              onShowRoute: _showRoute,
-              onPrimaryAction: () {
-                if (_currentStatus == 'idle') {
-                  _startTrackingWithVehicle();
-                } else if (_currentStatus == 'tracking') {
-                  _handleStatusChanged('stopping');
-                }
-              },
-              onMapReady: () {
-                if (!mounted) return;
-                setState(() => _isMapReady = true);
-                final position = _lastPosition;
-                if (position != null) {
-                  _updateCarMarker(position);
-                  _moveCamera(
-                    LatLng(position.latitude, position.longitude),
-                    zoom: _followZoom,
-                  );
-                }
-              },
-              notificationRefreshToken: _notificationRefreshToken,
-              onProfileTap: widget.onProfileTap ?? () {},
-              onHistoryTap: widget.onHistoryTap ?? () {},
-              onVehiclesTap: widget.onVehiclesTap ?? () {},
+              ),
             );
           }
+        }
+      },
+      builder: (context, state) {
+        if (MediaQuery.sizeOf(context).width >= 1024) {
+          return DesktopMeasurementDashboard(
+            state: state,
+            mapController: _mapController,
+            markers: _markers,
+            accuracy: _accuracy,
+            polylines: _polylines,
+            isMapReady: _isMapReady,
+            isLocationAcquired: _isLocationAcquired,
+            status: _currentStatus,
+            onLocate: _goToCurrentLocation,
+            onShowRoute: _showRoute,
+            onPrimaryAction: _onPrimaryAction,
+            onMapReady: _onMapReady,
+            notificationRefreshToken: _notificationRefreshToken,
+            onProfileTap: widget.onProfileTap ?? () {},
+            onHistoryTap: widget.onHistoryTap ?? () {},
+            onVehiclesTap: widget.onVehiclesTap ?? () {},
+          );
+        }
 
-          return Column(
-            children: [
-              HeaderWidget(
-                notificationRefreshToken: _notificationRefreshToken,
-                onProfileTap: widget.onProfileTap ?? () {},
-                onHistoryTap: widget.onHistoryTap ?? () {},
-                onVehiclesTap: widget.onVehiclesTap ?? () {},
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Container(
-                    // Sebelumnya cuma ClipRRect tanpa border eksplisit, jadi
-                    // sudut membulat map nyaris tidak terlihat batasnya.
-                    // Border hitam solid dipasang di sini (permintaan
-                    // langsung, bukan mengikuti dark/light seperti border
-                    // kartu lain), radius ClipRRect di dalam sengaja
-                    // sedikit lebih kecil (16 - lebar border) supaya konten
-                    // peta pas berhenti tepat di tepi dalam garis border,
-                    // bukan menumpuk di atasnya.
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Colors.black,
-                        width: 1.5,
-                      ),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(14.5),
-                      child: Stack(
-                        children: [
-                          FlutterMap(
-                            mapController: _mapController,
-                            options: MapOptions(
-                              initialCenter: _initialCenter,
-                              initialZoom: _initialZoom,
-                              minZoom: _minZoom,
-                              maxZoom: _maxZoom,
-                              // Gestur sentuh/scroll (drag, pinch, scroll-
-                              // wheel/trackpad) sengaja dimatikan - peta
-                              // sering ikut bergeser tak sengaja waktu
-                              // pengguna scroll 2 jari di trackpad. Zoom
-                              // tetap bisa lewat tombol +/- (_changeMapZoom)
-                              // yang menggerakkan _mapController langsung.
-                              interactionOptions: const InteractionOptions(
-                                flags: InteractiveFlag.none,
-                              ),
-                              onMapReady: () {
-                                if (!mounted) return;
-                                setState(() => _isMapReady = true);
-                                final position = _lastPosition;
-                                if (position != null) {
-                                  _updateCarMarker(position);
-                                  _moveCamera(
-                                    LatLng(
-                                      position.latitude,
-                                      position.longitude,
-                                    ),
-                                    zoom: _followZoom,
-                                  );
-                                }
-                              },
-                            ),
-                            children: [
-                              TileLayer(
-                                urlTemplate:
-                                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                userAgentPackageName:
-                                    'com.example.smart_emission_tracker',
-                              ),
-                              CircleLayer(circles: _accuracy),
-                              PolylineLayer(polylines: _polylines),
-                              MarkerLayer(markers: _markers),
-                              // ExpandableAttributionLayer (bukan
-                              // SimpleAttributionWidget) - default-nya cuma
-                              // ikon kecil yang baru menampilkan teks atribusi
-                              // saat disentuh, tetap memenuhi syarat wajib
-                              // atribusi OpenStreetMap tanpa mengganggu peta.
-                              ExpandableAttributionLayer(
-                                alignment: Alignment.bottomRight,
-                                initialExpansionDuration: Duration.zero,
-                                expandedBuilder: (context) =>
-                                    const Text('© OpenStreetMap contributors'),
-                              ),
-                            ],
-                          ),
-                          // Selama lokasi awal belum didapat, tampilkan
-                          // indikator eksplisit di atas peta - baru
-                          // ditumpuk SETELAH FlutterMap (bukan sebelum)
-                          // supaya benar-benar tergambar di atas.
-                          if (!_isLocationAcquired)
-                            Positioned.fill(
-                              child: IgnorePointer(
-                                child: ColoredBox(
-                                  color: AppPalette.of(context).surface,
-                                  child: AppMessage(
-                                    text:
-                                        '${AppLocalizations.of(context)!.measurementSearchingGps}. '
-                                        '${AppLocalizations.of(context)!.measurementWaitGpsMessage}',
-                                  ),
-                                ),
-                              ),
-                            ),
-                          if (_isLocationAcquired)
-                            Positioned(
-                              top: 12,
-                              left: 12,
-                              child: AppMapZoom(
-                                onIn: () => _changeMapZoom(zoomIn: true),
-                                onOut: () => _changeMapZoom(zoomIn: false),
-                              ),
-                            ),
-                          Positioned(
-                            top: 12,
-                            right: 12,
-                            child: AppMapButton(
-                              label: AppLocalizations.of(
-                                context,
-                              )!.overviewMyLocation,
-                              onTap: _goToCurrentLocation,
-                            ),
-                          ),
-                          // Kiri bawah: atribusi peta ada di kanan bawah.
-                          Positioned(
-                            left: 12,
-                            bottom: 12,
-                            child: AppMapButton(
-                              label: AppLocalizations.of(
-                                context,
-                              )!.overviewViewRoute,
-                              onTap: _showRoute,
-                            ),
-                          ),
-                        ],
+        return _buildPhone(context, state);
+      },
+    );
+  }
+
+  void _onMapReady() {
+    if (!mounted) return;
+    setState(() => _isMapReady = true);
+    final position = _lastPosition;
+    if (position == null) return;
+    _updateCarMarker(position);
+    _moveCamera(
+      LatLng(position.latitude, position.longitude),
+      zoom: _followZoom,
+    );
+  }
+
+  void _onPrimaryAction() {
+    if (_currentStatus == 'idle') {
+      _startTrackingWithVehicle();
+    } else if (_currentStatus == 'tracking') {
+      _handleStatusChanged('stopping');
+    }
+  }
+
+  /// Peta memenuhi layar, lembar rinciannya menutupi bagian bawahnya dan bisa
+  /// ditarik ke atas.
+  Widget _buildPhone(BuildContext context, DashboardState state) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      children: [
+        HeaderWidget(
+          notificationRefreshToken: _notificationRefreshToken,
+          onProfileTap: widget.onProfileTap ?? () {},
+          onHistoryTap: widget.onHistoryTap ?? () {},
+          onVehiclesTap: widget.onVehiclesTap ?? () {},
+        ),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final height = constraints.maxHeight;
+              // Spidometer dan tombolnya selalu terlihat di atas dok.
+              final sheet =
+                  ((272 + MediaQuery.paddingOf(context).bottom) / height).clamp(
+                    .5,
+                    .8,
+                  );
+              return Stack(
+                children: [
+                  // Berhenti sedikit di bawah tepi lembar, supaya mobilnya
+                  // tetap di tengah bagian peta yang terlihat.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    height: height * (1 - sheet) + 28,
+                    child: _buildMap(context, l10n),
+                  ),
+                  Positioned.fill(
+                    child: DraggableScrollableSheet(
+                      initialChildSize: sheet,
+                      minChildSize: sheet,
+                      maxChildSize: math.max(sheet, .96),
+                      snap: true,
+                      builder: (context, controller) => TrackingWidget(
+                        controller: controller,
+                        state: state,
+                        status: _currentStatus,
+                        isReadyToTrack: _isLocationAcquired,
+                        onPrimaryAction: _onPrimaryAction,
+                        onDiscard: _automatic ? _confirmDiscard : null,
                       ),
                     ),
                   ),
-                ),
-              ),
-              Expanded(
-                child: TrackingWidget(
-                  status: _currentStatus,
-                  isReadyToTrack: _isLocationAcquired,
-                  onStatusChanged: _handleStatusChanged,
-                  onHistoryTap: widget.onHistoryTap,
-                ),
-              ),
-            ],
-          );
-        },
-      ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
+
+  Widget _buildMap(BuildContext context, AppLocalizations l10n) => Stack(
+    children: [
+      FlutterMap(
+        mapController: _mapController,
+        options: MapOptions(
+          initialCenter: _initialCenter,
+          initialZoom: _initialZoom,
+          minZoom: _minZoom,
+          maxZoom: _maxZoom,
+          // Gestur sentuh/scroll sengaja dimatikan - peta sering ikut
+          // bergeser tak sengaja. Zoom lewat tombol +/- (_changeMapZoom).
+          interactionOptions: const InteractionOptions(
+            flags: InteractiveFlag.none,
+          ),
+          onMapReady: _onMapReady,
+        ),
+        children: [
+          TileLayer(
+            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            userAgentPackageName: 'com.example.smart_emission_tracker',
+          ),
+          CircleLayer(circles: _accuracy),
+          PolylineLayer(polylines: _polylines),
+          MarkerLayer(markers: _markers),
+          // Atribusi wajib OpenStreetMap: ikon kecil yang membuka
+          // teksnya saat disentuh. Di atas tepi lembar.
+          Padding(
+            padding: const EdgeInsets.only(bottom: 28),
+            child: ExpandableAttributionLayer(
+              alignment: Alignment.bottomLeft,
+              initialExpansionDuration: Duration.zero,
+              expandedBuilder: (context) =>
+                  const Text('© OpenStreetMap contributors'),
+            ),
+          ),
+        ],
+      ),
+      if (!_isLocationAcquired)
+        Positioned.fill(
+          child: ColoredBox(
+            color: AppPalette.of(context).surface,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 28),
+              child: AppMessage(
+                text:
+                    '${l10n.measurementSearchingGps}. '
+                    '${l10n.measurementWaitGpsMessage}',
+              ),
+            ),
+          ),
+        ),
+      Positioned(
+        top: 12,
+        right: 12,
+        child: Column(
+          children: [
+            AppMapIconButton(
+              icon: AppIcons.gpsFix,
+              label: l10n.overviewMyLocation,
+              onTap: _goToCurrentLocation,
+            ),
+            if (_isLocationAcquired) ...[
+              const SizedBox(height: 8),
+              AppMapZoom(
+                onIn: () => _changeMapZoom(zoomIn: true),
+                onOut: () => _changeMapZoom(zoomIn: false),
+              ),
+            ],
+            if (_routePoints.length > 1) ...[
+              const SizedBox(height: 8),
+              AppMapIconButton(
+                icon: AppIcons.path,
+                label: l10n.overviewViewRoute,
+                onTap: _showRoute,
+              ),
+            ],
+          ],
+        ),
+      ),
+    ],
+  );
 }

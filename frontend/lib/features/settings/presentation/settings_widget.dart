@@ -1,3 +1,4 @@
+import '../../home/auto_drive/auto_drive_widgets.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 import '../../../core/settings/notification_prefs_cubit.dart';
@@ -181,11 +182,7 @@ class _SettingsBody extends StatelessWidget {
     final notifEnabled = context.watch<NotificationPrefsCubit>().state;
 
     final content = ListView(
-      // + inset bawah sistem: tab ini tanpa bottom nav, jadi tanpa ini ujung
-      // daftar tertutup tombol navigasi Android.
-      padding:
-          AppPanel.pagePadding(context) +
-          EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+      padding: AppPanel.pagePadding(context),
       children: [
         if (!isDesktop) ...[
           // Subjudul sengaja tidak ditampilkan di mobile - sama seperti
@@ -197,7 +194,7 @@ class _SettingsBody extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
                 child: Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: Icon(Icons.arrow_back, color: textColor),
+                  child: Icon(AppIcons.arrowLeft, color: textColor),
                 ),
               ),
               Text(
@@ -299,13 +296,13 @@ class _AccountSecurityCard extends StatelessWidget {
       child: Column(
         children: [
           SettingsTile(
-            icon: Icons.lock_outline,
+            icon: AppIcons.lockKey,
             title: l10n.settingsChangePassword,
             subtitle: l10n.settingsChangePasswordDesc,
             onTap: () => UpdatePasswordDialog.show(context),
           ),
           SettingsTile(
-            icon: Icons.mark_email_read_outlined,
+            icon: AppIcons.envelopeSimpleOpen,
             title: l10n.settingsEmailVerif,
             subtitle: l10n.settingsEmailVerifDesc,
             trailing: AppStatus(
@@ -314,13 +311,13 @@ class _AccountSecurityCard extends StatelessWidget {
             ),
           ),
           SettingsTile(
-            icon: Icons.phonelink_lock_outlined,
+            icon: AppIcons.fingerprint,
             title: l10n.settings2fa,
             subtitle: l10n.settings2faDesc,
             onTap: () => MfaSettingsDialog.show(context),
           ),
           SettingsTile(
-            icon: Icons.history_rounded,
+            icon: AppIcons.clockCounterClockwise,
             title: l10n.settingsActivityHistory,
             subtitle: l10n.settingsActivityHistoryDesc,
             onTap: onActivityHistoryTap,
@@ -357,7 +354,7 @@ class _AppPreferencesCard extends StatelessWidget {
       child: Column(
         children: [
           SettingsTile(
-            icon: Icons.notifications_active_outlined,
+            icon: AppIcons.bellRinging,
             title: l10n.settingsTripNotif,
             subtitle: l10n.settingsTripNotifDesc,
             trailing: Switch(
@@ -373,14 +370,15 @@ class _AppPreferencesCard extends StatelessWidget {
               },
             ),
           ),
+          const AutoDriveTile(),
           SettingsTile(
-            icon: Icons.dark_mode_outlined,
+            icon: AppIcons.moon,
             title: l10n.settingsDisplayMode,
             subtitle: l10n.settingsDisplayModeCurrent(themeLabel),
             onTap: () => ThemeModeDialog.show(context),
           ),
           SettingsTile(
-            icon: Icons.straighten_outlined,
+            icon: AppIcons.ruler,
             title: l10n.settingsUnit,
             subtitle: unit == MeasurementUnit.metric
                 ? l10n.settingsUnitCurrentMetric
@@ -417,20 +415,20 @@ class _HistoryDataCard extends StatelessWidget {
       child: Column(
         children: [
           SettingsTile(
-            icon: Icons.history,
+            icon: AppIcons.clockCounterClockwise,
             title: l10n.settingsCheckHistory,
             subtitle: l10n.settingsCheckHistoryDesc,
             onTap: onHistoryTap,
           ),
           SettingsTile(
-            icon: Icons.picture_as_pdf_outlined,
+            icon: AppIcons.filePdf,
             title: l10n.settingsExport,
             subtitle: l10n.settingsExportDesc,
             onTap: isExporting ? null : onExport,
             trailing: isExporting ? const TileProgress() : null,
           ),
           SettingsTile(
-            icon: Icons.delete_sweep_outlined,
+            icon: AppIcons.broom,
             title: l10n.settingsClearCache,
             subtitle: l10n.settingsClearCacheDesc,
             onTap: isClearingCache ? null : onClearCache,
@@ -454,25 +452,25 @@ class _HelpInfoCard extends StatelessWidget {
       child: Column(
         children: [
           SettingsTile(
-            icon: Icons.info_outline,
+            icon: AppIcons.info,
             title: l10n.settingsAbout,
             subtitle: l10n.settingsAboutDesc,
             onTap: () => AboutDialogWidget.show(context),
           ),
           SettingsTile(
-            icon: Icons.help_outline,
+            icon: AppIcons.question,
             title: l10n.settingsFaq,
             subtitle: l10n.settingsFaqDesc,
             onTap: () => FaqDialog.show(context),
           ),
           SettingsTile(
-            icon: Icons.privacy_tip_outlined,
+            icon: AppIcons.shieldStar,
             title: l10n.settingsPrivacy,
             subtitle: l10n.settingsPrivacyDesc,
             onTap: () => PrivacyPolicyDialog.show(context),
           ),
           SettingsTile(
-            icon: Icons.chat_bubble_outline_rounded,
+            icon: AppIcons.chatCircleDots,
             title: l10n.settingsBugReport,
             subtitle: l10n.settingsBugReportDesc,
             onTap: () => BugReportDialog.show(context),

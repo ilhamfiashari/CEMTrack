@@ -11,11 +11,9 @@ class FaqScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return AppPage(
       title: l10n.settingsFaq,
-      navigation: AppBottomBar(
-        destinations: userDestinations(l10n, short: true),
-        selectedIndex: 5,
-        onSelected: (index) =>
-            index == 5 ? context.pop() : context.go(Routes.home, extra: index),
+      navigation: UserBottomBar(
+        tab: 5,
+        onTab: (tab) => context.go(Routes.home, extra: tab),
       ),
       child: const FaqView(),
     );
