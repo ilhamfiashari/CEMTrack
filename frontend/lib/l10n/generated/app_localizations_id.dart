@@ -3921,4 +3921,80 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get adminAvgPerTrip => 'Rata-rata per perjalanan';
+
+  @override
+  String get autoDriveTitle => 'Ukur otomatis';
+
+  @override
+  String get autoDriveOn => 'Siaga. Mulai sendiri saat Anda berkendara.';
+
+  @override
+  String get autoDriveOff => 'Pengukuran mulai sendiri saat Anda berkendara.';
+
+  @override
+  String get autoDriveNoLocation => 'Izinkan akses lokasi agar bisa bekerja.';
+
+  @override
+  String get autoDriveMeasuring =>
+      'Perjalanan ini dikenali otomatis dan berakhir sendiri setelah Anda parkir.';
+
+  @override
+  String get autoDriveNoVehicle =>
+      'Tambahkan kendaraan dulu supaya perjalanan bisa diukur.';
+
+  @override
+  String get autoDriveAskTitle => 'Ukur otomatis saat berkendara?';
+
+  @override
+  String get autoDriveAskBody =>
+      'CEMTrack mengenali saat mobil atau motor Anda melaju, lalu langsung mengukur emisinya. Tidak perlu menekan tombol mulai.';
+
+  @override
+  String get autoDriveAskMotion => 'Memakai sensor gerak dan GPS';
+
+  @override
+  String get autoDriveAskMotionDesc =>
+      'Berjalan kaki dan bersepeda tidak dihitung.';
+
+  @override
+  String get autoDriveAskBackground => 'Tetap siaga saat layar mati';
+
+  @override
+  String get autoDriveAskBackgroundDesc =>
+      'Lokasi juga dibaca di latar belakang. Notifikasi tampil selama fitur ini aktif.';
+
+  @override
+  String get autoDriveAskBattery => 'Memakai sedikit baterai lebih banyak';
+
+  @override
+  String get autoDriveAskBatteryDesc =>
+      'Bisa dimatikan kapan saja di layar ini atau di Pengaturan.';
+
+  @override
+  String get autoDriveEnable => 'Aktifkan';
+
+  @override
+  String get autoDriveLater => 'Nanti saja';
+
+  @override
+  String get autoDriveStarted => 'Perjalanan terdeteksi. Emisi sedang diukur.';
+
+  @override
+  String get autoDriveTooShort => 'Perjalanan terlalu pendek, tidak disimpan.';
+
+  @override
+  String get autoDriveDiscard => 'Buang';
+
+  @override
+  String get autoDriveDiscarded => 'Perjalanan tidak disimpan.';
+
+  @override
+  String get measurementReady => 'Siap mengukur';
+
+  @override
+  String get autoDriveDiscardTitle => 'Buang perjalanan ini?';
+
+  @override
+  String get autoDriveDiscardBody =>
+      'Jarak dan emisinya tidak akan disimpan. Pilih ini bila Anda tidak sedang mengemudi, misalnya naik bus.';
 }

@@ -3919,4 +3919,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminAvgPerTrip => 'Average per trip';
+
+  @override
+  String get autoDriveTitle => 'Automatic measuring';
+
+  @override
+  String get autoDriveOn => 'Ready. Starts by itself when you drive.';
+
+  @override
+  String get autoDriveOff => 'Measuring starts by itself when you drive.';
+
+  @override
+  String get autoDriveNoLocation => 'Allow location access so it can work.';
+
+  @override
+  String get autoDriveMeasuring =>
+      'This trip was detected automatically and ends by itself after you park.';
+
+  @override
+  String get autoDriveNoVehicle =>
+      'Add a vehicle first so that trips can be measured.';
+
+  @override
+  String get autoDriveAskTitle => 'Measure automatically when you drive?';
+
+  @override
+  String get autoDriveAskBody =>
+      'CEMTrack notices when your car or motorcycle moves off and measures the emissions right away. No need to press start.';
+
+  @override
+  String get autoDriveAskMotion => 'Uses the motion sensor and GPS';
+
+  @override
+  String get autoDriveAskMotionDesc => 'Walking and cycling are not counted.';
+
+  @override
+  String get autoDriveAskBackground => 'Stays ready with the screen off';
+
+  @override
+  String get autoDriveAskBackgroundDesc =>
+      'Location is also read in the background. A notification shows while this is on.';
+
+  @override
+  String get autoDriveAskBattery => 'Uses a little more battery';
+
+  @override
+  String get autoDriveAskBatteryDesc =>
+      'Turn it off at any time on this screen or in Settings.';
+
+  @override
+  String get autoDriveEnable => 'Turn on';
+
+  @override
+  String get autoDriveLater => 'Not now';
+
+  @override
+  String get autoDriveStarted => 'Trip detected. Measuring emissions.';
+
+  @override
+  String get autoDriveTooShort => 'The trip was too short and was not saved.';
+
+  @override
+  String get autoDriveDiscard => 'Discard';
+
+  @override
+  String get autoDriveDiscarded => 'The trip was not saved.';
+
+  @override
+  String get measurementReady => 'Ready to measure';
+
+  @override
+  String get autoDriveDiscardTitle => 'Discard this trip?';
+
+  @override
+  String get autoDriveDiscardBody =>
+      'Its distance and emissions will not be saved. Choose this if you are not the driver, for example on a bus.';
 }

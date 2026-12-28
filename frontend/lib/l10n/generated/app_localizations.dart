@@ -7279,6 +7279,144 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Rata-rata per perjalanan'**
   String get adminAvgPerTrip;
+
+  /// No description provided for @autoDriveTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ukur otomatis'**
+  String get autoDriveTitle;
+
+  /// No description provided for @autoDriveOn.
+  ///
+  /// In id, this message translates to:
+  /// **'Siaga. Mulai sendiri saat Anda berkendara.'**
+  String get autoDriveOn;
+
+  /// No description provided for @autoDriveOff.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengukuran mulai sendiri saat Anda berkendara.'**
+  String get autoDriveOff;
+
+  /// No description provided for @autoDriveNoLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Izinkan akses lokasi agar bisa bekerja.'**
+  String get autoDriveNoLocation;
+
+  /// No description provided for @autoDriveMeasuring.
+  ///
+  /// In id, this message translates to:
+  /// **'Perjalanan ini dikenali otomatis dan berakhir sendiri setelah Anda parkir.'**
+  String get autoDriveMeasuring;
+
+  /// No description provided for @autoDriveNoVehicle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambahkan kendaraan dulu supaya perjalanan bisa diukur.'**
+  String get autoDriveNoVehicle;
+
+  /// No description provided for @autoDriveAskTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ukur otomatis saat berkendara?'**
+  String get autoDriveAskTitle;
+
+  /// No description provided for @autoDriveAskBody.
+  ///
+  /// In id, this message translates to:
+  /// **'CEMTrack mengenali saat mobil atau motor Anda melaju, lalu langsung mengukur emisinya. Tidak perlu menekan tombol mulai.'**
+  String get autoDriveAskBody;
+
+  /// No description provided for @autoDriveAskMotion.
+  ///
+  /// In id, this message translates to:
+  /// **'Memakai sensor gerak dan GPS'**
+  String get autoDriveAskMotion;
+
+  /// No description provided for @autoDriveAskMotionDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Berjalan kaki dan bersepeda tidak dihitung.'**
+  String get autoDriveAskMotionDesc;
+
+  /// No description provided for @autoDriveAskBackground.
+  ///
+  /// In id, this message translates to:
+  /// **'Tetap siaga saat layar mati'**
+  String get autoDriveAskBackground;
+
+  /// No description provided for @autoDriveAskBackgroundDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi juga dibaca di latar belakang. Notifikasi tampil selama fitur ini aktif.'**
+  String get autoDriveAskBackgroundDesc;
+
+  /// No description provided for @autoDriveAskBattery.
+  ///
+  /// In id, this message translates to:
+  /// **'Memakai sedikit baterai lebih banyak'**
+  String get autoDriveAskBattery;
+
+  /// No description provided for @autoDriveAskBatteryDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Bisa dimatikan kapan saja di layar ini atau di Pengaturan.'**
+  String get autoDriveAskBatteryDesc;
+
+  /// No description provided for @autoDriveEnable.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan'**
+  String get autoDriveEnable;
+
+  /// No description provided for @autoDriveLater.
+  ///
+  /// In id, this message translates to:
+  /// **'Nanti saja'**
+  String get autoDriveLater;
+
+  /// No description provided for @autoDriveStarted.
+  ///
+  /// In id, this message translates to:
+  /// **'Perjalanan terdeteksi. Emisi sedang diukur.'**
+  String get autoDriveStarted;
+
+  /// No description provided for @autoDriveTooShort.
+  ///
+  /// In id, this message translates to:
+  /// **'Perjalanan terlalu pendek, tidak disimpan.'**
+  String get autoDriveTooShort;
+
+  /// No description provided for @autoDriveDiscard.
+  ///
+  /// In id, this message translates to:
+  /// **'Buang'**
+  String get autoDriveDiscard;
+
+  /// No description provided for @autoDriveDiscarded.
+  ///
+  /// In id, this message translates to:
+  /// **'Perjalanan tidak disimpan.'**
+  String get autoDriveDiscarded;
+
+  /// No description provided for @measurementReady.
+  ///
+  /// In id, this message translates to:
+  /// **'Siap mengukur'**
+  String get measurementReady;
+
+  /// No description provided for @autoDriveDiscardTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buang perjalanan ini?'**
+  String get autoDriveDiscardTitle;
+
+  /// No description provided for @autoDriveDiscardBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Jarak dan emisinya tidak akan disimpan. Pilih ini bila Anda tidak sedang mengemudi, misalnya naik bus.'**
+  String get autoDriveDiscardBody;
 }
 
 class _AppLocalizationsDelegate
