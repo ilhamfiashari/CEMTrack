@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'dashboard_state.dart';
@@ -9,70 +9,56 @@ part of 'dashboard_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
-
 /// @nodoc
 mixin _$DashboardState {
-  HomeTrackingEntity get trackingEntity;
-  bool get isLoading;
-  bool get successUpdateTrackingData;
-  String? get errorMessage;
-  VehicleEntity? get selectedVehicle;
 
-  /// Create a copy of DashboardState
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DashboardStateCopyWith<DashboardState> get copyWith =>
-      _$DashboardStateCopyWithImpl<DashboardState>(
-          this as DashboardState, _$identity);
+ HomeTrackingEntity get trackingEntity; bool get isLoading; bool get successUpdateTrackingData;/// Id perjalanan yang terakhir tersimpan, untuk ditunjuk di riwayat.
+ int? get savedTripId; String? get errorMessage; VehicleEntity? get selectedVehicle;
+/// Create a copy of DashboardState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DashboardStateCopyWith<DashboardState> get copyWith => _$DashboardStateCopyWithImpl<DashboardState>(this as DashboardState, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is DashboardState &&
-            (identical(other.trackingEntity, trackingEntity) ||
-                other.trackingEntity == trackingEntity) &&
-            (identical(other.isLoading, isLoading) ||
-                other.isLoading == isLoading) &&
-            (identical(other.successUpdateTrackingData,
-                    successUpdateTrackingData) ||
-                other.successUpdateTrackingData == successUpdateTrackingData) &&
-            (identical(other.errorMessage, errorMessage) ||
-                other.errorMessage == errorMessage) &&
-            (identical(other.selectedVehicle, selectedVehicle) ||
-                other.selectedVehicle == selectedVehicle));
-  }
 
-  @override
-  int get hashCode => Object.hash(runtimeType, trackingEntity, isLoading,
-      successUpdateTrackingData, errorMessage, selectedVehicle);
 
-  @override
-  String toString() {
-    return 'DashboardState(trackingEntity: $trackingEntity, isLoading: $isLoading, successUpdateTrackingData: $successUpdateTrackingData, errorMessage: $errorMessage, selectedVehicle: $selectedVehicle)';
-  }
+@override
+bool operator ==(Object other) {
+  final _this = this as DashboardState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardState&&(identical(other.trackingEntity, _this.trackingEntity) || other.trackingEntity == _this.trackingEntity)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.successUpdateTrackingData, _this.successUpdateTrackingData) || other.successUpdateTrackingData == _this.successUpdateTrackingData)&&(identical(other.savedTripId, _this.savedTripId) || other.savedTripId == _this.savedTripId)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage)&&(identical(other.selectedVehicle, _this.selectedVehicle) || other.selectedVehicle == _this.selectedVehicle));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as DashboardState;
+  return Object.hash(runtimeType,_this.trackingEntity,_this.isLoading,_this.successUpdateTrackingData,_this.savedTripId,_this.errorMessage,_this.selectedVehicle);
+}
+
+@override
+String toString() {
+  final _this = this as DashboardState;
+  return 'DashboardState(trackingEntity: ${_this.trackingEntity}, isLoading: ${_this.isLoading}, successUpdateTrackingData: ${_this.successUpdateTrackingData}, savedTripId: ${_this.savedTripId}, errorMessage: ${_this.errorMessage}, selectedVehicle: ${_this.selectedVehicle})';
+}
+
+
 }
 
 /// @nodoc
-abstract mixin class $DashboardStateCopyWith<$Res> {
-  factory $DashboardStateCopyWith(
-          DashboardState value, $Res Function(DashboardState) _then) =
-      _$DashboardStateCopyWithImpl;
-  @useResult
-  $Res call(
-      {HomeTrackingEntity trackingEntity,
-      bool isLoading,
-      bool successUpdateTrackingData,
-      String? errorMessage,
-      VehicleEntity? selectedVehicle});
+abstract mixin class $DashboardStateCopyWith<$Res>  {
+  factory $DashboardStateCopyWith(DashboardState value, $Res Function(DashboardState) _then) = _$DashboardStateCopyWithImpl;
+@useResult
+$Res call({
+ HomeTrackingEntity trackingEntity, bool isLoading, bool successUpdateTrackingData, int? savedTripId, String? errorMessage, VehicleEntity? selectedVehicle
+});
 
-  $HomeTrackingEntityCopyWith<$Res> get trackingEntity;
-  $VehicleEntityCopyWith<$Res>? get selectedVehicle;
+
+$HomeTrackingEntityCopyWith<$Res> get trackingEntity;$VehicleEntityCopyWith<$Res>? get selectedVehicle;
+
 }
-
 /// @nodoc
 class _$DashboardStateCopyWithImpl<$Res>
     implements $DashboardStateCopyWith<$Res> {
@@ -81,337 +67,228 @@ class _$DashboardStateCopyWithImpl<$Res>
   final DashboardState _self;
   final $Res Function(DashboardState) _then;
 
-  /// Create a copy of DashboardState
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? trackingEntity = null,
-    Object? isLoading = null,
-    Object? successUpdateTrackingData = null,
-    Object? errorMessage = freezed,
-    Object? selectedVehicle = freezed,
-  }) {
-    return _then(_self.copyWith(
-      trackingEntity: null == trackingEntity
-          ? _self.trackingEntity
-          : trackingEntity // ignore: cast_nullable_to_non_nullable
-              as HomeTrackingEntity,
-      isLoading: null == isLoading
-          ? _self.isLoading
-          : isLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
-      successUpdateTrackingData: null == successUpdateTrackingData
-          ? _self.successUpdateTrackingData
-          : successUpdateTrackingData // ignore: cast_nullable_to_non_nullable
-              as bool,
-      errorMessage: freezed == errorMessage
-          ? _self.errorMessage
-          : errorMessage // ignore: cast_nullable_to_non_nullable
-              as String?,
-      selectedVehicle: freezed == selectedVehicle
-          ? _self.selectedVehicle
-          : selectedVehicle // ignore: cast_nullable_to_non_nullable
-              as VehicleEntity?,
-    ));
-  }
-
-  /// Create a copy of DashboardState
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @pragma('vm:prefer-inline')
-  $HomeTrackingEntityCopyWith<$Res> get trackingEntity {
-    return $HomeTrackingEntityCopyWith<$Res>(_self.trackingEntity, (value) {
-      return _then(_self.copyWith(trackingEntity: value));
-    });
-  }
-
-  /// Create a copy of DashboardState
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @pragma('vm:prefer-inline')
-  $VehicleEntityCopyWith<$Res>? get selectedVehicle {
-    if (_self.selectedVehicle == null) {
-      return null;
-    }
-
-    return $VehicleEntityCopyWith<$Res>(_self.selectedVehicle!, (value) {
-      return _then(_self.copyWith(selectedVehicle: value));
-    });
-  }
+/// Create a copy of DashboardState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? trackingEntity = null,Object? isLoading = null,Object? successUpdateTrackingData = null,Object? savedTripId = freezed,Object? errorMessage = freezed,Object? selectedVehicle = freezed,}) {
+  return _then(DashboardState(
+trackingEntity: null == trackingEntity ? _self.trackingEntity : trackingEntity // ignore: cast_nullable_to_non_nullable
+as HomeTrackingEntity,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
+as bool,successUpdateTrackingData: null == successUpdateTrackingData ? _self.successUpdateTrackingData : successUpdateTrackingData // ignore: cast_nullable_to_non_nullable
+as bool,savedTripId: freezed == savedTripId ? _self.savedTripId : savedTripId // ignore: cast_nullable_to_non_nullable
+as int?,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String?,selectedVehicle: freezed == selectedVehicle ? _self.selectedVehicle : selectedVehicle // ignore: cast_nullable_to_non_nullable
+as VehicleEntity?,
+  ));
 }
+/// Create a copy of DashboardState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$HomeTrackingEntityCopyWith<$Res> get trackingEntity {
+  
+  return $HomeTrackingEntityCopyWith<$Res>(_self.trackingEntity, (value) {
+    return _then(_self.copyWith(trackingEntity: value));
+  });
+}/// Create a copy of DashboardState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$VehicleEntityCopyWith<$Res>? get selectedVehicle {
+    if (_self.selectedVehicle == null) {
+    return null;
+  }
+
+  return $VehicleEntityCopyWith<$Res>(_self.selectedVehicle!, (value) {
+    return _then(_self.copyWith(selectedVehicle: value));
+  });
+}
+}
+
 
 /// Adds pattern-matching-related methods to [DashboardState].
 extension DashboardStatePatterns on DashboardState {
-  /// A variant of `map` that fallback to returning `orElse`.
-  ///
-  /// It is equivalent to doing:
-  /// ```dart
-  /// switch (sealedClass) {
-  ///   case final Subclass value:
-  ///     return ...;
-  ///   case _:
-  ///     return orElse();
-  /// }
-  /// ```
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
 
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>(
-    TResult Function(_DashboardState value)? $default, {
-    required TResult orElse(),
-  }) {
-    final _that = this;
-    switch (_that) {
-      case _DashboardState() when $default != null:
-        return $default(_that);
-      case _:
-        return orElse();
-    }
-  }
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DashboardState value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DashboardState() when $default != null:
+return $default(_that);case _:
+  return orElse();
 
-  /// A `switch`-like method, using callbacks.
-  ///
-  /// Callbacks receives the raw object, upcasted.
-  /// It is equivalent to doing:
-  /// ```dart
-  /// switch (sealedClass) {
-  ///   case final Subclass value:
-  ///     return ...;
-  ///   case final Subclass2 value:
-  ///     return ...;
-  /// }
-  /// ```
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
 
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>(
-    TResult Function(_DashboardState value) $default,
-  ) {
-    final _that = this;
-    switch (_that) {
-      case _DashboardState():
-        return $default(_that);
-      case _:
-        throw StateError('Unexpected subclass');
-    }
-  }
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DashboardState value)  $default,){
+final _that = this;
+switch (_that) {
+case _DashboardState():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
 
-  /// A variant of `map` that fallback to returning `null`.
-  ///
-  /// It is equivalent to doing:
-  /// ```dart
-  /// switch (sealedClass) {
-  ///   case final Subclass value:
-  ///     return ...;
-  ///   case _:
-  ///     return null;
-  /// }
-  /// ```
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
 
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>(
-    TResult? Function(_DashboardState value)? $default,
-  ) {
-    final _that = this;
-    switch (_that) {
-      case _DashboardState() when $default != null:
-        return $default(_that);
-      case _:
-        return null;
-    }
-  }
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DashboardState value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DashboardState() when $default != null:
+return $default(_that);case _:
+  return null;
 
-  /// A variant of `when` that fallback to an `orElse` callback.
-  ///
-  /// It is equivalent to doing:
-  /// ```dart
-  /// switch (sealedClass) {
-  ///   case Subclass(:final field):
-  ///     return ...;
-  ///   case _:
-  ///     return orElse();
-  /// }
-  /// ```
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
 
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>(
-    TResult Function(
-            HomeTrackingEntity trackingEntity,
-            bool isLoading,
-            bool successUpdateTrackingData,
-            String? errorMessage,
-            VehicleEntity? selectedVehicle)?
-        $default, {
-    required TResult orElse(),
-  }) {
-    final _that = this;
-    switch (_that) {
-      case _DashboardState() when $default != null:
-        return $default(
-            _that.trackingEntity,
-            _that.isLoading,
-            _that.successUpdateTrackingData,
-            _that.errorMessage,
-            _that.selectedVehicle);
-      case _:
-        return orElse();
-    }
-  }
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( HomeTrackingEntity trackingEntity,  bool isLoading,  bool successUpdateTrackingData,  int? savedTripId,  String? errorMessage,  VehicleEntity? selectedVehicle)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DashboardState() when $default != null:
+return $default(_that.trackingEntity,_that.isLoading,_that.successUpdateTrackingData,_that.savedTripId,_that.errorMessage,_that.selectedVehicle);case _:
+  return orElse();
 
-  /// A `switch`-like method, using callbacks.
-  ///
-  /// As opposed to `map`, this offers destructuring.
-  /// It is equivalent to doing:
-  /// ```dart
-  /// switch (sealedClass) {
-  ///   case Subclass(:final field):
-  ///     return ...;
-  ///   case Subclass2(:final field2):
-  ///     return ...;
-  /// }
-  /// ```
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
 
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>(
-    TResult Function(
-            HomeTrackingEntity trackingEntity,
-            bool isLoading,
-            bool successUpdateTrackingData,
-            String? errorMessage,
-            VehicleEntity? selectedVehicle)
-        $default,
-  ) {
-    final _that = this;
-    switch (_that) {
-      case _DashboardState():
-        return $default(
-            _that.trackingEntity,
-            _that.isLoading,
-            _that.successUpdateTrackingData,
-            _that.errorMessage,
-            _that.selectedVehicle);
-      case _:
-        throw StateError('Unexpected subclass');
-    }
-  }
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( HomeTrackingEntity trackingEntity,  bool isLoading,  bool successUpdateTrackingData,  int? savedTripId,  String? errorMessage,  VehicleEntity? selectedVehicle)  $default,) {final _that = this;
+switch (_that) {
+case _DashboardState():
+return $default(_that.trackingEntity,_that.isLoading,_that.successUpdateTrackingData,_that.savedTripId,_that.errorMessage,_that.selectedVehicle);case _:
+  throw StateError('Unexpected subclass');
 
-  /// A variant of `when` that fallback to returning `null`
-  ///
-  /// It is equivalent to doing:
-  /// ```dart
-  /// switch (sealedClass) {
-  ///   case Subclass(:final field):
-  ///     return ...;
-  ///   case _:
-  ///     return null;
-  /// }
-  /// ```
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
 
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>(
-    TResult? Function(
-            HomeTrackingEntity trackingEntity,
-            bool isLoading,
-            bool successUpdateTrackingData,
-            String? errorMessage,
-            VehicleEntity? selectedVehicle)?
-        $default,
-  ) {
-    final _that = this;
-    switch (_that) {
-      case _DashboardState() when $default != null:
-        return $default(
-            _that.trackingEntity,
-            _that.isLoading,
-            _that.successUpdateTrackingData,
-            _that.errorMessage,
-            _that.selectedVehicle);
-      case _:
-        return null;
-    }
-  }
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( HomeTrackingEntity trackingEntity,  bool isLoading,  bool successUpdateTrackingData,  int? savedTripId,  String? errorMessage,  VehicleEntity? selectedVehicle)?  $default,) {final _that = this;
+switch (_that) {
+case _DashboardState() when $default != null:
+return $default(_that.trackingEntity,_that.isLoading,_that.successUpdateTrackingData,_that.savedTripId,_that.errorMessage,_that.selectedVehicle);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
+
 
 class _DashboardState extends DashboardState {
-  const _DashboardState(
-      {required this.trackingEntity,
-      this.isLoading = false,
-      this.successUpdateTrackingData = false,
-      this.errorMessage,
-      this.selectedVehicle})
-      : super._();
+  const _DashboardState({required this.trackingEntity, this.isLoading = false, this.successUpdateTrackingData = false, this.savedTripId, this.errorMessage, this.selectedVehicle}): super._();
+  
 
-  @override
-  final HomeTrackingEntity trackingEntity;
-  @override
-  @JsonKey()
-  final bool isLoading;
-  @override
-  @JsonKey()
-  final bool successUpdateTrackingData;
-  @override
-  final String? errorMessage;
-  @override
-  final VehicleEntity? selectedVehicle;
+@override final  HomeTrackingEntity trackingEntity;
+@override@JsonKey() final  bool isLoading;
+@override@JsonKey() final  bool successUpdateTrackingData;
+/// Id perjalanan yang terakhir tersimpan, untuk ditunjuk di riwayat.
+@override final  int? savedTripId;
+@override final  String? errorMessage;
+@override final  VehicleEntity? selectedVehicle;
 
-  /// Create a copy of DashboardState
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  _$DashboardStateCopyWith<_DashboardState> get copyWith =>
-      __$DashboardStateCopyWithImpl<_DashboardState>(this, _$identity);
+/// Create a copy of DashboardState
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DashboardStateCopyWith<_DashboardState> get copyWith => __$DashboardStateCopyWithImpl<_DashboardState>(this, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _DashboardState &&
-            (identical(other.trackingEntity, trackingEntity) ||
-                other.trackingEntity == trackingEntity) &&
-            (identical(other.isLoading, isLoading) ||
-                other.isLoading == isLoading) &&
-            (identical(other.successUpdateTrackingData,
-                    successUpdateTrackingData) ||
-                other.successUpdateTrackingData == successUpdateTrackingData) &&
-            (identical(other.errorMessage, errorMessage) ||
-                other.errorMessage == errorMessage) &&
-            (identical(other.selectedVehicle, selectedVehicle) ||
-                other.selectedVehicle == selectedVehicle));
-  }
 
-  @override
-  int get hashCode => Object.hash(runtimeType, trackingEntity, isLoading,
-      successUpdateTrackingData, errorMessage, selectedVehicle);
 
-  @override
-  String toString() {
-    return 'DashboardState(trackingEntity: $trackingEntity, isLoading: $isLoading, successUpdateTrackingData: $successUpdateTrackingData, errorMessage: $errorMessage, selectedVehicle: $selectedVehicle)';
-  }
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DashboardState&&(identical(other.trackingEntity, trackingEntity) || other.trackingEntity == trackingEntity)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.successUpdateTrackingData, successUpdateTrackingData) || other.successUpdateTrackingData == successUpdateTrackingData)&&(identical(other.savedTripId, savedTripId) || other.savedTripId == savedTripId)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.selectedVehicle, selectedVehicle) || other.selectedVehicle == selectedVehicle));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,trackingEntity,isLoading,successUpdateTrackingData,savedTripId,errorMessage,selectedVehicle);
+}
+
+@override
+String toString() {
+    return 'DashboardState(trackingEntity: $trackingEntity, isLoading: $isLoading, successUpdateTrackingData: $successUpdateTrackingData, savedTripId: $savedTripId, errorMessage: $errorMessage, selectedVehicle: $selectedVehicle)';
+}
+
+
 }
 
 /// @nodoc
-abstract mixin class _$DashboardStateCopyWith<$Res>
-    implements $DashboardStateCopyWith<$Res> {
-  factory _$DashboardStateCopyWith(
-          _DashboardState value, $Res Function(_DashboardState) _then) =
-      __$DashboardStateCopyWithImpl;
-  @override
-  @useResult
-  $Res call(
-      {HomeTrackingEntity trackingEntity,
-      bool isLoading,
-      bool successUpdateTrackingData,
-      String? errorMessage,
-      VehicleEntity? selectedVehicle});
+abstract mixin class _$DashboardStateCopyWith<$Res> implements $DashboardStateCopyWith<$Res> {
+  factory _$DashboardStateCopyWith(_DashboardState value, $Res Function(_DashboardState) _then) = __$DashboardStateCopyWithImpl;
+@override @useResult
+$Res call({
+ HomeTrackingEntity trackingEntity, bool isLoading, bool successUpdateTrackingData, int? savedTripId, String? errorMessage, VehicleEntity? selectedVehicle
+});
 
-  @override
-  $HomeTrackingEntityCopyWith<$Res> get trackingEntity;
-  @override
-  $VehicleEntityCopyWith<$Res>? get selectedVehicle;
+
+@override $HomeTrackingEntityCopyWith<$Res> get trackingEntity;@override $VehicleEntityCopyWith<$Res>? get selectedVehicle;
+
 }
-
 /// @nodoc
 class __$DashboardStateCopyWithImpl<$Res>
     implements _$DashboardStateCopyWith<$Res> {
@@ -420,64 +297,42 @@ class __$DashboardStateCopyWithImpl<$Res>
   final _DashboardState _self;
   final $Res Function(_DashboardState) _then;
 
-  /// Create a copy of DashboardState
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @pragma('vm:prefer-inline')
-  $Res call({
-    Object? trackingEntity = null,
-    Object? isLoading = null,
-    Object? successUpdateTrackingData = null,
-    Object? errorMessage = freezed,
-    Object? selectedVehicle = freezed,
-  }) {
-    return _then(_DashboardState(
-      trackingEntity: null == trackingEntity
-          ? _self.trackingEntity
-          : trackingEntity // ignore: cast_nullable_to_non_nullable
-              as HomeTrackingEntity,
-      isLoading: null == isLoading
-          ? _self.isLoading
-          : isLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
-      successUpdateTrackingData: null == successUpdateTrackingData
-          ? _self.successUpdateTrackingData
-          : successUpdateTrackingData // ignore: cast_nullable_to_non_nullable
-              as bool,
-      errorMessage: freezed == errorMessage
-          ? _self.errorMessage
-          : errorMessage // ignore: cast_nullable_to_non_nullable
-              as String?,
-      selectedVehicle: freezed == selectedVehicle
-          ? _self.selectedVehicle
-          : selectedVehicle // ignore: cast_nullable_to_non_nullable
-              as VehicleEntity?,
-    ));
-  }
+/// Create a copy of DashboardState
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? trackingEntity = null,Object? isLoading = null,Object? successUpdateTrackingData = null,Object? savedTripId = freezed,Object? errorMessage = freezed,Object? selectedVehicle = freezed,}) {
+  return _then(_DashboardState(
+trackingEntity: null == trackingEntity ? _self.trackingEntity : trackingEntity // ignore: cast_nullable_to_non_nullable
+as HomeTrackingEntity,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
+as bool,successUpdateTrackingData: null == successUpdateTrackingData ? _self.successUpdateTrackingData : successUpdateTrackingData // ignore: cast_nullable_to_non_nullable
+as bool,savedTripId: freezed == savedTripId ? _self.savedTripId : savedTripId // ignore: cast_nullable_to_non_nullable
+as int?,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String?,selectedVehicle: freezed == selectedVehicle ? _self.selectedVehicle : selectedVehicle // ignore: cast_nullable_to_non_nullable
+as VehicleEntity?,
+  ));
+}
 
-  /// Create a copy of DashboardState
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @pragma('vm:prefer-inline')
-  $HomeTrackingEntityCopyWith<$Res> get trackingEntity {
-    return $HomeTrackingEntityCopyWith<$Res>(_self.trackingEntity, (value) {
-      return _then(_self.copyWith(trackingEntity: value));
-    });
-  }
-
-  /// Create a copy of DashboardState
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @pragma('vm:prefer-inline')
-  $VehicleEntityCopyWith<$Res>? get selectedVehicle {
+/// Create a copy of DashboardState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$HomeTrackingEntityCopyWith<$Res> get trackingEntity {
+  
+  return $HomeTrackingEntityCopyWith<$Res>(_self.trackingEntity, (value) {
+    return _then(_self.copyWith(trackingEntity: value));
+  });
+}/// Create a copy of DashboardState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$VehicleEntityCopyWith<$Res>? get selectedVehicle {
     if (_self.selectedVehicle == null) {
-      return null;
-    }
-
-    return $VehicleEntityCopyWith<$Res>(_self.selectedVehicle!, (value) {
-      return _then(_self.copyWith(selectedVehicle: value));
-    });
+    return null;
   }
+
+  return $VehicleEntityCopyWith<$Res>(_self.selectedVehicle!, (value) {
+    return _then(_self.copyWith(selectedVehicle: value));
+  });
+}
 }
 
 // dart format on

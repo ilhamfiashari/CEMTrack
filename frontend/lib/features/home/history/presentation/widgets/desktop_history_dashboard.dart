@@ -14,6 +14,7 @@ import 'package:smart_emission_tracker/imports.dart';
 
 import '../../../../trip_detail/presentation/trip_detail_dialog.dart';
 import '../trip_history_export.dart';
+import 'saved_trip_highlight.dart';
 
 /// Riwayat desktop. Daftar perjalanan, paginasi, filter tanggal/kendaraan,
 /// pencarian, dan urutan SEMUANYA menyaring lewat [GetTripListUseCase] di
@@ -26,6 +27,8 @@ class DesktopHistoryDashboard extends StatefulWidget {
   final Future<void> Function() onRefresh;
   final VoidCallback onProfileTap;
   final VoidCallback onVehiclesTap;
+  final SavedTrip? savedTrip;
+  final VoidCallback? onSavedTripDismissed;
 
   const DesktopHistoryDashboard({
     super.key,
@@ -34,6 +37,8 @@ class DesktopHistoryDashboard extends StatefulWidget {
     required this.onRefresh,
     required this.onProfileTap,
     required this.onVehiclesTap,
+    this.savedTrip,
+    this.onSavedTripDismissed,
   });
 
   @override
@@ -58,9 +63,38 @@ class _DesktopHistoryDashboardState extends State<DesktopHistoryDashboard> {
   bool _isExporting = false;
   bool _failed = false;
 
+  /// Nomor permintaan terakhir: jawaban yang lebih lama diabaikan.
+  int _request = 0;
+
   @override
   void initState() {
     super.initState();
+    _selectedId = widget.savedTrip?.id;
+    _fetch();
+  }
+
+  @override
+  void didUpdateWidget(covariant DesktopHistoryDashboard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final saved = widget.savedTrip;
+    if (saved != null && !identical(saved, oldWidget.savedTrip)) {
+      _showNewest(saved);
+    }
+  }
+
+  /// Filter yang sedang aktif bisa menyembunyikan perjalanan yang baru, jadi
+  /// daftar dikembalikan ke halaman pertama urutan terbaru tanpa filter, dan
+  /// perjalanan itu yang dipilih di panel detail.
+  void _showNewest(SavedTrip saved) {
+    _searchDelay?.cancel();
+    _searchCtrl.clear();
+    _vehicleId = null;
+    _dateRange = null;
+    _query = '';
+    _newestFirst = true;
+    _page = 1;
+    _selectedId = saved.id;
+    _pageData = TripHistoryPageEntity.empty;
     _fetch();
   }
 
@@ -81,6 +115,7 @@ class _DesktopHistoryDashboardState extends State<DesktopHistoryDashboard> {
   }
 
   Future<void> _fetch() async {
+    final request = ++_request;
     setState(() => _isLoadingTrips = true);
     final result = await sl<GetTripListUseCase>().call(
       GetTripListParams(
@@ -97,7 +132,7 @@ class _DesktopHistoryDashboardState extends State<DesktopHistoryDashboard> {
         query: _query.trim().isEmpty ? null : _query.trim(),
       ),
     );
-    if (!mounted) return;
+    if (!mounted || request != _request) return;
     result.fold(
       (_) => setState(() {
         _isLoadingTrips = false;
@@ -198,6 +233,12 @@ class _DesktopHistoryDashboardState extends State<DesktopHistoryDashboard> {
                 onVehiclesTap: widget.onVehiclesTap,
               ),
               const SizedBox(height: 22),
+              if (widget.savedTrip != null) ...[
+                SavedTripNoticeBar(
+                  onDismiss: widget.onSavedTripDismissed ?? () {},
+                ),
+                const SizedBox(height: 14),
+              ],
               _FilterRow(
                 dateRange: _dateRange,
                 onPickDateRange: _pickDateRange,
@@ -222,6 +263,7 @@ class _DesktopHistoryDashboardState extends State<DesktopHistoryDashboard> {
                     failed: _failed,
                     onRetry: _fetch,
                     selectedId: selected?.id,
+                    savedTrip: widget.savedTrip,
                     newestFirst: _newestFirst,
                     isExporting: _isExporting,
                     onExport: _export,
@@ -366,6 +408,7 @@ class _TripList extends StatelessWidget {
   final bool failed;
   final VoidCallback onRetry;
   final int? selectedId;
+  final SavedTrip? savedTrip;
   final bool newestFirst;
   final bool isExporting;
   final VoidCallback onExport;
@@ -378,6 +421,7 @@ class _TripList extends StatelessWidget {
     required this.failed,
     required this.onRetry,
     required this.selectedId,
+    required this.savedTrip,
     required this.newestFirst,
     required this.isExporting,
     required this.onExport,
@@ -444,10 +488,16 @@ class _TripList extends StatelessWidget {
             else
               for (final (i, trip) in page.items.indexed) ...[
                 if (i > 0) const Divider(),
-                _TripRow(
-                  trip: trip,
-                  selected: trip.id == selectedId,
-                  onTap: () => onSelected(trip),
+                SavedTripHighlight(
+                  key: ValueKey(trip.id),
+                  active:
+                      page.currentPage == 1 &&
+                      (savedTrip?.matches(trip.id, isFirst: i == 0) ?? false),
+                  child: _TripRow(
+                    trip: trip,
+                    selected: trip.id == selectedId,
+                    onTap: () => onSelected(trip),
+                  ),
                 ),
               ],
             if (page.total > 0) ...[

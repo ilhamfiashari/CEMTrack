@@ -1455,6 +1455,8 @@
   "gpsWait": "Mohon tunggu lokasi GPS dan peta siap.",
   "gpsNoRoute": "Belum ada rute untuk ditampilkan.",
   "tripRecorded": "Perjalanan tersimpan.",
+  "tripSavedNoticeBody": "Hasil pengukuran Anda ditandai pada daftar di bawah.",
+  "tripSavedNoticeDismiss": "Tutup pemberitahuan",
   "listLoadFailed": "Data gagal dimuat.",
   "navUsersShort": "User",
   "greetingMorning": "Selamat pagi",

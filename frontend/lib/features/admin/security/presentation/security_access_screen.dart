@@ -22,7 +22,10 @@ import 'widgets/user_list_tab.dart';
 /// backend/app/Http/Controllers/Api/AdminSecurityController.php untuk
 /// seluruh endpoint yang dipakai layar ini.
 class SecurityAccessScreen extends StatefulWidget {
-  const SecurityAccessScreen({super.key});
+  const SecurityAccessScreen({super.key, this.onBack});
+
+  /// Tombol kembali, hanya di layar tanpa sidebar.
+  final VoidCallback? onBack;
 
   @override
   State<SecurityAccessScreen> createState() => _SecurityAccessScreenState();
@@ -69,6 +72,9 @@ class _SecurityAccessScreenState extends State<SecurityAccessScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
+    final showBack =
+        widget.onBack != null && MediaQuery.sizeOf(context).width < 1024;
+
     return ColoredBox(
       color: AppPalette.of(context).ground,
       child: SingleChildScrollView(
@@ -79,9 +85,25 @@ class _SecurityAccessScreenState extends State<SecurityAccessScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AdminPageHeader(
-              title: l10n.securityAccessTitle,
-              subtitle: l10n.securityAccessSubtitle,
+            Row(
+              children: [
+                if (showBack) ...[
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).backButtonTooltip,
+                    onPressed: widget.onBack,
+                    icon: const Icon(Icons.arrow_back_rounded),
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                Expanded(
+                  child: AdminPageHeader(
+                    title: l10n.securityAccessTitle,
+                    subtitle: l10n.securityAccessSubtitle,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 22),
             _StatsRow(stats: _stats, isLoading: _loadingStats),

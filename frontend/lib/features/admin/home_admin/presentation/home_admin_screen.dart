@@ -41,7 +41,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
     const VehiclesWidget(),
     const AdminReportWidget(),
     const AdminProfileWidget(),
-    const SecurityAccessScreen(),
+    SecurityAccessScreen(onBack: () => _goToTab(4)),
     AdminSettingsWidget(
       onBack: () => _goToTab(4),
     ),

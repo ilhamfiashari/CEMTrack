@@ -3827,6 +3827,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripRecorded => 'Trip saved.';
 
   @override
+  String get tripSavedNoticeBody =>
+      'Your measurement is marked in the list below.';
+
+  @override
+  String get tripSavedNoticeDismiss => 'Dismiss notice';
+
+  @override
   String get listLoadFailed => 'The data could not be loaded.';
 
   @override

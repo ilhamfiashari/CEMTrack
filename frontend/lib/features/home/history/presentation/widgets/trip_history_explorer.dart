@@ -4,6 +4,7 @@ import '../../domain/entities/history_recap_entity.dart';
 import '../../domain/entities/trip_history_entity.dart';
 import '../../domain/usecases/get_trip_list_usecase.dart';
 import '../trip_history_export.dart';
+import 'saved_trip_highlight.dart';
 
 /// Pencarian/filter/daftar riwayat perjalanan bergaya kartu - versi mobile
 /// dari isi [DesktopHistoryDashboard] (search box, filter tanggal/kendaraan/
@@ -18,7 +19,13 @@ import '../trip_history_export.dart';
 class TripHistoryExplorer extends StatefulWidget {
   final List<VehicleRecapEntity> vehicles;
 
-  const TripHistoryExplorer({super.key, required this.vehicles});
+  final SavedTrip? savedTrip;
+
+  const TripHistoryExplorer({
+    super.key,
+    required this.vehicles,
+    this.savedTrip,
+  });
 
   @override
   State<TripHistoryExplorer> createState() => TripHistoryExplorerState();
@@ -40,6 +47,9 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
   bool _isExporting = false;
   bool _failed = false;
 
+  /// Nomor permintaan terakhir: jawaban yang lebih lama diabaikan.
+  int _request = 0;
+
   @override
   void initState() {
     super.initState();
@@ -54,9 +64,27 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
     if (_vehicleId != null && !widget.vehicles.any((v) => v.id == _vehicleId)) {
       _vehicleId = null;
     }
+    final saved = widget.savedTrip;
+    if (saved != null && !identical(saved, oldWidget.savedTrip)) {
+      _showNewest();
+    }
+  }
+
+  /// Filter yang sedang aktif bisa menyembunyikan perjalanan yang baru, jadi
+  /// daftar dikembalikan ke halaman pertama urutan terbaru tanpa filter.
+  void _showNewest() {
+    _vehicleId = null;
+    _dateRange = null;
+    _query = '';
+    _newestFirst = true;
+    _page = 1;
+    // Baris lama tidak boleh sempat ditandai sebagai yang baru.
+    _pageData = TripHistoryPageEntity.empty;
+    _fetch();
   }
 
   Future<void> _fetch() async {
+    final request = ++_request;
     setState(() => _isLoading = true);
     final result = await sl<GetTripListUseCase>().call(
       GetTripListParams(
@@ -73,7 +101,7 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
         query: _query.trim().isEmpty ? null : _query.trim(),
       ),
     );
-    if (!mounted) return;
+    if (!mounted || request != _request) return;
     result.fold(
       (_) => setState(() {
         _isLoading = false;
@@ -245,7 +273,17 @@ class TripHistoryExplorerState extends State<TripHistoryExplorer> {
                     children: [
                       for (final (i, trip) in _pageData.items.indexed) ...[
                         if (i > 0) const Divider(),
-                        _TripTile(l10n: l10n, trip: trip),
+                        SavedTripHighlight(
+                          key: ValueKey(trip.id),
+                          active:
+                              _pageData.currentPage == 1 &&
+                              (widget.savedTrip?.matches(
+                                    trip.id,
+                                    isFirst: i == 0,
+                                  ) ??
+                                  false),
+                          child: _TripTile(l10n: l10n, trip: trip),
+                        ),
                       ],
                       if (_pageData.lastPage > 1) ...[
                         const Divider(),

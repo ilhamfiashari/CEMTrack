@@ -7118,6 +7118,18 @@ abstract class AppLocalizations {
   /// **'Perjalanan tersimpan.'**
   String get tripRecorded;
 
+  /// No description provided for @tripSavedNoticeBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil pengukuran Anda ditandai pada daftar di bawah.'**
+  String get tripSavedNoticeBody;
+
+  /// No description provided for @tripSavedNoticeDismiss.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup pemberitahuan'**
+  String get tripSavedNoticeDismiss;
+
   /// No description provided for @listLoadFailed.
   ///
   /// In id, this message translates to:

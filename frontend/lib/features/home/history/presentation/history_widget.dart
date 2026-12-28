@@ -6,12 +6,23 @@ import 'package:smart_emission_tracker/features/home/history/presentation/bloc/h
 import 'package:smart_emission_tracker/imports.dart';
 import 'widgets/trip_history_explorer.dart';
 import 'widgets/desktop_history_dashboard.dart';
+import 'widgets/saved_trip_highlight.dart';
 
 class HistoryWidget extends StatefulWidget {
   final VoidCallback? onProfileTap;
   final VoidCallback? onVehiclesTap;
 
-  const HistoryWidget({super.key, this.onProfileTap, this.onVehiclesTap});
+  /// Perjalanan yang baru tersimpan, untuk ditunjuk; null bila tidak ada.
+  final SavedTrip? savedTrip;
+  final VoidCallback? onSavedTripDismissed;
+
+  const HistoryWidget({
+    super.key,
+    this.onProfileTap,
+    this.onVehiclesTap,
+    this.savedTrip,
+    this.onSavedTripDismissed,
+  });
 
   @override
   State<HistoryWidget> createState() => _HistoryWidgetState();
@@ -64,6 +75,8 @@ class _HistoryWidgetState extends State<HistoryWidget> {
               },
               onProfileTap: widget.onProfileTap ?? () {},
               onVehiclesTap: widget.onVehiclesTap ?? () {},
+              savedTrip: widget.savedTrip,
+              onSavedTripDismissed: widget.onSavedTripDismissed,
             );
           }
           // Isinya sengaja SAMA dengan desktop (header bersama + pencarian +
@@ -95,9 +108,16 @@ class _HistoryWidgetState extends State<HistoryWidget> {
                       onVehiclesTap: widget.onVehiclesTap ?? () {},
                     ),
                     const SizedBox(height: 16),
+                    if (widget.savedTrip != null) ...[
+                      SavedTripNoticeBar(
+                        onDismiss: widget.onSavedTripDismissed ?? () {},
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     TripHistoryExplorer(
                       key: _explorerKey,
                       vehicles: state.recap?.vehicles ?? const [],
+                      savedTrip: widget.savedTrip,
                     ),
                   ],
                 ),

@@ -13,6 +13,9 @@ abstract class DashboardState with _$DashboardState {
     required HomeTrackingEntity trackingEntity,
     @Default(false) bool isLoading,
     @Default(false) bool successUpdateTrackingData,
+
+    /// Id perjalanan yang terakhir tersimpan, untuk ditunjuk di riwayat.
+    int? savedTripId,
     String? errorMessage,
     VehicleEntity? selectedVehicle,
   }) = _DashboardState;

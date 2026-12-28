@@ -3829,6 +3829,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get tripRecorded => 'Perjalanan tersimpan.';
 
   @override
+  String get tripSavedNoticeBody =>
+      'Hasil pengukuran Anda ditandai pada daftar di bawah.';
+
+  @override
+  String get tripSavedNoticeDismiss => 'Tutup pemberitahuan';
+
+  @override
   String get listLoadFailed => 'Data gagal dimuat.';
 
   @override
