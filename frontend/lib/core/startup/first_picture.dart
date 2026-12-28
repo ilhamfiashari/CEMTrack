@@ -29,7 +29,11 @@ abstract final class FirstPicture {
   static void holdFor(WidgetsBinding binding, Future<void> picture) {
     binding.deferFirstFrame();
     unawaited(
+      // `then<void>` first: what arrives here may be a Future<List<void>>, and
+      // `timeout` on that rejects a callback without a list at run time. In an
+      // installed app that threw before runApp and nothing was ever drawn.
       picture
+          .then<void>((_) {})
           .timeout(patience, onTimeout: () {})
           .whenComplete(binding.allowFirstFrame),
     );
