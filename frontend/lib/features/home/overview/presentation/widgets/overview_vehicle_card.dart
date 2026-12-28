@@ -18,6 +18,7 @@ class OverviewVehicleCard extends StatelessWidget {
     final vehicle = this.vehicle;
     if (vehicle == null) {
       return AppPanel(
+        icon: AppDuotone.steeringWheel,
         title: l10n.overviewVehicleCardTitle,
         child: AppMessage(
           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -70,6 +71,7 @@ class OverviewVehicleCard extends StatelessWidget {
       ],
     );
     return AppPanel(
+      icon: AppDuotone.steeringWheel,
       title: l10n.overviewVehicleCardTitle,
       trailing: TextButton(
         onPressed: () => AddVehicleDialog.show(context),
@@ -90,7 +92,7 @@ class OverviewVehicleCard extends StatelessWidget {
                   name: vehicle.vehicleName,
                   size: 76,
                   radius: 14,
-                  icon: Icons.directions_car_filled_rounded,
+                  icon: vehicleIconOf(vehicle.vehicleName),
                 ),
                 const SizedBox(width: 14),
                 Expanded(child: title),
@@ -162,7 +164,7 @@ class _Picture extends StatelessWidget {
             : ColoredBox(
                 color: p.accentTint,
                 child: Icon(
-                  Icons.directions_car_filled_rounded,
+                  vehicleIconOf(vehicle.vehicleName),
                   size: 52,
                   color: p.accent,
                 ),
