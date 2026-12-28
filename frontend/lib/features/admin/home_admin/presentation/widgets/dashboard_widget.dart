@@ -84,7 +84,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
 
   Widget _sections(AdminDashboardResponse data) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
+    children: revealInOrder([
       // Di layar lebar skor eko melayang di atas pemandangan.
       LayoutBuilder(
         builder: (context, constraints) =>
@@ -111,7 +111,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
         first: TopVehiclesSection(data: data),
         second: TopUsersSection(data: data),
       ),
-    ],
+    ]),
   );
 }
 

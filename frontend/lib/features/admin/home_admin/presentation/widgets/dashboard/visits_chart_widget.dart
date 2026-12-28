@@ -96,6 +96,7 @@ class _VisitsChartSectionState extends State<VisitsChartSection> {
     final height = MediaQuery.sizeOf(context).width >= 900 ? 280.0 : 230.0;
 
     return AppPanel(
+      icon: AppDuotone.pulse,
       title: l10n.adminVisitsChartTitle,
       subtitle: l10n.adminVisitsChartSubtitle,
       trailing: AppSegmented<_VisitsPeriod>(

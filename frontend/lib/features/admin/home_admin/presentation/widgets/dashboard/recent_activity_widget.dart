@@ -102,7 +102,7 @@ List<AdminActivityItem> buildAdminActivityItems(
     item(
       'total_user',
       l10n.adminTotalUsers,
-      Icons.person_add_alt_1_rounded,
+      AppIcons.userPlus,
       const Color(0xFF178045),
       true,
       1,
@@ -110,7 +110,7 @@ List<AdminActivityItem> buildAdminActivityItems(
     item(
       'total_vehicle',
       l10n.adminTotalVehicles,
-      Icons.directions_car_rounded,
+      AppIcons.carProfileFill,
       const Color(0xFFE09A2B),
       true,
       2,
@@ -118,7 +118,7 @@ List<AdminActivityItem> buildAdminActivityItems(
     item(
       'total_trips',
       l10n.overviewTripsLabel,
-      Icons.alt_route_rounded,
+      AppIcons.gitBranch,
       colorSuccess,
       true,
       0,
@@ -126,7 +126,7 @@ List<AdminActivityItem> buildAdminActivityItems(
     item(
       'total_distance_km',
       l10n.overviewDistanceLabel,
-      Icons.route_rounded,
+      AppIcons.path,
       const Color(0xFF2B7FA6),
       false,
       0,
@@ -134,7 +134,7 @@ List<AdminActivityItem> buildAdminActivityItems(
     item(
       'avg_eco_score_pct',
       l10n.adminAvgEcoScore,
-      Icons.eco_rounded,
+      AppIcons.leafFill,
       colorSuccess,
       false,
       0,
@@ -142,7 +142,7 @@ List<AdminActivityItem> buildAdminActivityItems(
     item(
       'avg_co2_kg',
       l10n.adminMetricCo2,
-      Icons.cloud_outlined,
+      AppIcons.cloud,
       const Color(0xFF178045),
       false,
       0,
@@ -150,7 +150,7 @@ List<AdminActivityItem> buildAdminActivityItems(
     item(
       'avg_ch4_kg',
       l10n.adminMetricCh4,
-      Icons.bubble_chart_outlined,
+      AppIcons.chartScatter,
       const Color(0xFFE09A2B),
       false,
       0,
@@ -158,7 +158,7 @@ List<AdminActivityItem> buildAdminActivityItems(
     item(
       'avg_n2o_kg',
       l10n.adminMetricN2o,
-      Icons.science_outlined,
+      AppIcons.flask,
       const Color(0xFF178045),
       false,
       0,
@@ -166,7 +166,7 @@ List<AdminActivityItem> buildAdminActivityItems(
     item(
       'total_co2e_kg',
       l10n.overviewEmissionLabel,
-      Icons.co2_rounded,
+      AppIcons.cloudFill,
       const Color(0xFFC8433A),
       false,
       0,

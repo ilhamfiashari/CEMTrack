@@ -17,6 +17,7 @@ class XaiFactorsWidget extends StatelessWidget {
       _FactorGroup(title: l10n.adminFuelTypeDiesel, factors: data.xaiDiesel),
     ];
     return AppPanel(
+      icon: AppDuotone.brain,
       title: l10n.adminXaiFactorsTitle,
       subtitle: l10n.adminXaiFactorsSource,
       child: LayoutBuilder(

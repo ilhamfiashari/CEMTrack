@@ -42,6 +42,7 @@ class _EmissionsChartSectionState extends State<EmissionsChartSection> {
       ),
     ];
     return AppPanel(
+      icon: AppDuotone.chartLineUp,
       title: l10n.adminEmissionsChartTitle,
       subtitle: l10n.adminEmissionsChartSubtitle,
       trailing: AppSegmented<String>(

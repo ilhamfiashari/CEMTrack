@@ -17,6 +17,7 @@ class FuelPredictionWidget extends StatelessWidget {
     String percent(double part) => '${(part * 100).round()}%';
 
     return AppPanel(
+      icon: AppDuotone.gasPump,
       title: l10n.adminPredictionByFuelTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

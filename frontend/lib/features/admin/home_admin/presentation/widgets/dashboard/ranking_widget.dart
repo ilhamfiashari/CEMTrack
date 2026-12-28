@@ -19,7 +19,7 @@ class TopVehiclesSection extends StatelessWidget {
     return _RankingPanel(
       title: l10n.adminTopVehiclesTitle,
       emptyText: l10n.adminTopVehiclesEmpty,
-      icon: Icons.directions_car_filled_rounded,
+      vehicles: true,
       items: [
         for (final v in data.topVehicles)
           (
@@ -69,13 +69,13 @@ class TopUsersSection extends StatelessWidget {
 class _RankingPanel extends StatefulWidget {
   final String title;
   final String emptyText;
-  final IconData? icon;
+  final bool vehicles;
   final List<_Ranked> items;
 
   const _RankingPanel({
     required this.title,
     required this.emptyText,
-    this.icon,
+    this.vehicles = false,
     required this.items,
   });
 
@@ -97,6 +97,7 @@ class _RankingPanelState extends State<_RankingPanel> {
     final highest = top.isEmpty ? 0.0 : kg(top.first);
 
     return AppPanel(
+      icon: AppDuotone.trophy,
       title: widget.title,
       trailing: AppSelect<_RankBy>(
         selected: _by,
@@ -118,7 +119,7 @@ class _RankingPanelState extends State<_RankingPanel> {
                     rank: index + 1,
                     name: item.name,
                     photo: item.photo,
-                    icon: widget.icon,
+                    icon: widget.vehicles ? vehicleIconOf(item.name) : null,
                     kg: kg(item),
                     share: highest > 0 ? kg(item) / highest : 0,
                   ),
