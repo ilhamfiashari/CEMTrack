@@ -120,19 +120,29 @@ class ArcGauge extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ChartReveal(
-    trigger: value,
-    builder: (context, t) => SizedBox.square(
+  // From where the needle stands, so that a live figure does not start over.
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: value.clamp(0.0, 1.0)),
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 900),
+    curve: Curves.easeOutCubic,
+    builder: (context, value, _) => SizedBox.square(
       dimension: size,
       child: CustomPaint(
         painter: _GaugePainter(
-          value: value.clamp(0.0, 1.0) * Curves.easeOutCubic.transform(t),
+          value: value,
           color: color,
           track: track ?? AppPalette.of(context).sunken,
+          tick: AppPalette.of(context).lineStrong,
+          knob: AppPalette.of(context).surface,
           stroke: stroke,
         ),
         child: Center(
-          child: Padding(padding: EdgeInsets.all(stroke + 4), child: child),
+          child: Padding(
+            padding: EdgeInsets.all(stroke + size * .11),
+            child: child,
+          ),
         ),
       ),
     ),
@@ -144,34 +154,64 @@ class _GaugePainter extends CustomPainter {
     required this.value,
     required this.color,
     required this.track,
+    required this.tick,
+    required this.knob,
     required this.stroke,
   });
 
   final double value;
   final Color color;
   final Color track;
+  final Color tick;
+
+  /// Centre of the mark at the end of the arc.
+  final Color knob;
   final double stroke;
 
   /// Open at the bottom.
   static const _start = math.pi * .75;
   static const _sweep = math.pi * 1.5;
+  static const _ticks = 30;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = (Offset.zero & size).deflate(stroke / 2);
+    final centre = rect.center;
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect, _start, _sweep, false, paint..color = track);
-    if (value > 0) {
-      canvas.drawArc(rect, _start, _sweep * value, false, paint..color = color);
+    // The scale of an instrument, inside the arc; it fills with the value.
+    final outer = rect.width / 2 - stroke / 2 - size.width * .035;
+    for (var i = 0; i <= _ticks; i++) {
+      final share = i / _ticks;
+      final long = i % 10 == 0;
+      final direction = Offset.fromDirection(_start + _sweep * share);
+      canvas.drawLine(
+        centre + direction * outer,
+        centre + direction * (outer - size.width * (long ? .05 : .028)),
+        Paint()
+          ..strokeWidth = long ? 1.8 : 1.2
+          ..strokeCap = StrokeCap.round
+          ..color = value > 0 && share <= value ? color : tick,
+      );
     }
+    if (value <= 0) return;
+    canvas.drawArc(rect, _start, _sweep * value, false, paint..color = color);
+    canvas.drawCircle(
+      centre + Offset.fromDirection(_start + _sweep * value, rect.width / 2),
+      stroke * .22,
+      Paint()..color = knob,
+    );
   }
 
   @override
   bool shouldRepaint(_GaugePainter old) =>
-      old.value != value || old.color != color || old.track != track;
+      old.value != value ||
+      old.color != color ||
+      old.track != track ||
+      old.knob != knob;
 }
 
 /// Parts of a whole as a ring; [child] stands in the middle.

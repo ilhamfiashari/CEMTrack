@@ -15,6 +15,7 @@ class MetricTile extends StatelessWidget {
     this.trend,
     this.series = const [],
     this.color,
+    this.icon,
   }) : _narrow = false;
 
   MetricTile._narrow(MetricTile tile)
@@ -24,6 +25,7 @@ class MetricTile extends StatelessWidget {
       trend = tile.trend,
       series = tile.series,
       color = tile.color,
+      icon = tile.icon,
       _narrow = true,
       super(key: tile.key);
 
@@ -35,6 +37,7 @@ class MetricTile extends StatelessWidget {
   /// Drawn when it has a shape to show (see [Sparkline.hasShape]).
   final List<double?> series;
   final Color? color;
+  final DuotoneIconData? icon;
   final bool _narrow;
 
   @override
@@ -42,6 +45,9 @@ class MetricTile extends StatelessWidget {
     final p = AppPalette.of(context);
     final narrow = _narrow;
     final side = narrow ? 14.0 : 20.0;
+    final trend = this.trend;
+    final icon = this.icon;
+    final color = this.color ?? p.co2;
     return Container(
       decoration: AppPanel.decoration(p),
       clipBehavior: Clip.antiAlias,
@@ -49,10 +55,30 @@ class MetricTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(side, narrow ? 14 : 18, side, 12),
+            padding: EdgeInsets.fromLTRB(side, narrow ? 14 : 18, side, 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (icon != null) ...[
+                  Row(
+                    children: [
+                      AppIconTile(icon, size: narrow ? 34 : 38, color: color),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: trend == null
+                              ? null
+                              : FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: TrendChip(trend),
+                                ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: narrow ? 12 : 14),
+                ],
                 Text(
                   label,
                   style: TextStyle(
@@ -62,43 +88,54 @@ class MetricTile extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                const SizedBox(height: 6),
-                Text.rich(
-                  TextSpan(
-                    text: value,
-                    style: TextStyle(
-                      color: p.ink,
-                      fontSize: narrow ? 24 : 30,
-                      height: 1.15,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -.8,
-                      fontFeatures: AppPalette.figures,
-                    ),
-                    children: [
-                      if (unit.isNotEmpty)
-                        TextSpan(
-                          text: ' $unit',
-                          style: TextStyle(
-                            color: p.inkFaint,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 0,
+                const SizedBox(height: 3),
+                AppCountUp(
+                  value: value,
+                  builder: (context, text) => Text.rich(
+                    TextSpan(
+                      text: text,
+                      style: TextStyle(
+                        color: p.ink,
+                        fontSize: narrow ? 26 : 32,
+                        height: 1.15,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -.8,
+                        fontFeatures: AppPalette.figures,
+                      ),
+                      children: [
+                        if (unit.isNotEmpty)
+                          TextSpan(
+                            text: ' $unit',
+                            style: TextStyle(
+                              color: p.inkFaint,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              letterSpacing: 0,
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-                if (trend != null) ...[const SizedBox(height: 6), trend!],
+                if (trend != null) ...[
+                  const SizedBox(height: 4),
+                  icon == null
+                      ? trend
+                      : Text(
+                          trend.label,
+                          style: TextStyle(
+                            color: p.inkFaint,
+                            fontSize: 12,
+                            height: 1.35,
+                          ),
+                        ),
+                ],
               ],
             ),
           ),
           const Spacer(),
           if (Sparkline.hasShape(series))
-            Sparkline(
-              values: series,
-              color: color ?? p.co2,
-              height: narrow ? 40 : 52,
-            )
+            Sparkline(values: series, color: color, height: narrow ? 40 : 52)
           else
             const SizedBox(height: 6),
         ],
@@ -137,7 +174,7 @@ class MetricTileGrid extends StatelessWidget {
             if (i > 0) SizedBox(height: gap),
             ConstrainedBox(
               constraints: BoxConstraints(
-                minHeight: lines ? (narrow ? 104 : 112) + 82 * scale : 0,
+                minHeight: lines ? (narrow ? 134 : 150) + 78 * scale : 0,
               ),
               child: IntrinsicHeight(
                 child: Row(
