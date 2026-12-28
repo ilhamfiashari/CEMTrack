@@ -103,7 +103,8 @@ class _SplashPicture extends StatelessWidget {
         final size = constraints.biggest;
         final portrait = size.aspectRatio < .75;
         // The living scene brings its own fleet.
-        final quiet = device.preferStaticScene || still;
+        final quiet =
+            AuthSkyBackdrop.onPhone || device.preferStaticScene || still;
         final alignment = portrait
             ? const Alignment(-.07, 0)
             : Alignment.center;
@@ -155,6 +156,8 @@ class _SplashPicture extends StatelessWidget {
             children: [
               AuthSkyBackdrop(
                 photographic: true,
+                // The boat below is the one that sails here.
+                picture: false,
                 alignment: alignment,
                 conditions: conditions,
               ),
@@ -213,9 +216,7 @@ class _SplashBrand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final ink = CemTrackColors.ink(
-      night ? Brightness.dark : Brightness.light,
-    );
+    final ink = CemTrackColors.ink(night ? Brightness.dark : Brightness.light);
     final glow = night ? const Color(0xB3061226) : const Color(0xCCFFFFFF);
     final shadows = [Shadow(color: glow, blurRadius: 12)];
 

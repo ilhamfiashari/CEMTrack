@@ -25,6 +25,16 @@ void main() {
     expect(binding.sendFramesToEngine, isTrue);
   });
 
+  // main() passes the result of Future.wait, a Future<List<void>>. On a phone
+  // that once threw before runApp, and the app stayed on its opening screen.
+  testWidgets('a list of pictures is waited for like one', (tester) async {
+    final binding = tester.binding;
+    binding.resetFirstFrameSent();
+    FirstPicture.holdFor(binding, Future.wait([Future<void>.value()]));
+    await tester.pump();
+    expect(binding.sendFramesToEngine, isTrue);
+  });
+
   testWidgets('emblem and lake are decoded ahead', (tester) async {
     await tester.runAsync(() => FirstPicture.load(withLandscape: true));
     expect(tester.takeException(), isNull);
