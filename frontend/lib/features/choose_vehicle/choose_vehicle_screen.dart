@@ -55,28 +55,28 @@ class _ChooseVehicleScreenState extends State<ChooseVehicleScreen> {
               children: [
                 InkWell(
                   child: const VehicleListItem(
-                      icon: Icons.motorcycle, label: 'Motor'),
+                      icon: AppIcons.motorcycle, label: 'Motor'),
                   onTap: () {
                     context.pop({'label': 'Motor', 'id': 1});
                   },
                 ),
                 InkWell(
                   child: const VehicleListItem(
-                      icon: Icons.directions_car, label: 'Mobil'),
+                      icon: AppIcons.carProfile, label: 'Mobil'),
                   onTap: () {
                     context.pop({'label': 'Mobil', 'id': 2});
                   },
                 ),
                 InkWell(
                   child: const VehicleListItem(
-                      icon: Icons.directions_bus, label: 'Bus'),
+                      icon: AppIcons.bus, label: 'Bus'),
                   onTap: () {
                     context.pop({'label': 'Bus', 'id': 3});
                   },
                 ),
                 InkWell(
                   child: const VehicleListItem(
-                      icon: Icons.directions_transit_rounded, label: 'Truk'),
+                      icon: AppIcons.trainFill, label: 'Truk'),
                   onTap: () {
                     context.pop({'label': 'Truk', 'id': 4});
                   },

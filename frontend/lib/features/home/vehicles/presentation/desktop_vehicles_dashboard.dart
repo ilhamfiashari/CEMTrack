@@ -177,11 +177,13 @@ class _Metrics extends StatelessWidget {
     return MiniStatCardGrid(
       cards: [
         MiniStatCard(
+          icon: AppDuotone.carProfile,
           label: l10n.adminTotalVehicles,
           value: '${vehicles.length}',
         ),
-        MiniStatCard(label: l10n.adminActiveVehicles, value: '$active'),
+        MiniStatCard(icon: AppDuotone.steeringWheel, label: l10n.adminActiveVehicles, value: '$active'),
         MiniStatCard(
+          icon: AppDuotone.gauge,
           label: l10n.vehiclesAvgEmission,
           value: avgEfficiency == null ? '-' : massParts(avgEfficiency).value,
           unit: avgEfficiency == null
@@ -189,6 +191,7 @@ class _Metrics extends StatelessWidget {
               : '${massParts(avgEfficiency).unit}/100 km',
         ),
         MiniStatCard(
+          icon: AppDuotone.cloud,
           label: l10n.overviewWeeklyEmissionTitle,
           value: (emission / 1000).toStringAsFixed(2),
           unit: 'kg',
@@ -363,7 +366,7 @@ class _VehicleRow extends StatelessWidget {
                   ],
                   PopupMenuButton<_RowAction>(
                     icon: Icon(
-                      Icons.more_vert_rounded,
+                      AppIcons.dotsThreeVertical,
                       color: p.inkSoft,
                       size: 20,
                     ),
@@ -423,6 +426,7 @@ class _Detail extends StatelessWidget {
     return Column(
       children: [
         AppPanel(
+          icon: AppDuotone.carProfile,
           title: l10n.vehiclesDetailTitle,
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
@@ -568,6 +572,7 @@ class _UsageStatsState extends State<_UsageStats> {
     final l10n = AppLocalizations.of(context)!;
     final v = _summary.vehicles.isEmpty ? null : _summary.vehicles.first;
     return AppPanel(
+      icon: AppDuotone.chartBar,
       title: l10n.vehiclesUsageStatsTitle,
       trailing: AppSelect<int>(
         options: {
@@ -663,6 +668,7 @@ class _MaintenanceTips extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AppPanel(
+      icon: AppDuotone.wrench,
       title: l10n.vehiclesMaintenanceTipsTitle,
       trailing: TextButton(
         onPressed: () => _showAll(context),
@@ -684,8 +690,8 @@ class _VehicleArt extends StatelessWidget {
     imageUrl: vehicle.photo,
     name: vehicle.vehicleName,
     size: large ? 76 : 60,
-    radius: 10,
-    icon: _vehicleIcon(vehicle),
+    radius: 16,
+    icon: vehicleIconOf(vehicle.vehicleName),
   );
 }
 
@@ -705,11 +711,7 @@ class _Status extends StatelessWidget {
   }
 }
 
-IconData _vehicleIcon(VehicleRecapEntity v) =>
-    v.vehicleName.toLowerCase().contains('motor')
-    ? Icons.two_wheeler_rounded
-    : Icons.directions_car_filled_rounded;
 String _vehicleType(AppLocalizations l10n, VehicleRecapEntity v) =>
-    v.vehicleName.toLowerCase().contains('motor')
+    isMotorcycle(v.vehicleName)
     ? l10n.vehiclesTypeMotorcycle
     : l10n.vehiclesTypeGeneric;

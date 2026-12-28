@@ -57,7 +57,7 @@ class VehicleSegmentOption extends StatelessWidget {
                   ),
                 ),
                 if (selected)
-                  Icon(Icons.check_rounded, size: 18, color: p.accent),
+                  Icon(AppIcons.check, size: 18, color: p.accent),
               ],
             ),
           ),

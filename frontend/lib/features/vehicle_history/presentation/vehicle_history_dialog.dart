@@ -148,7 +148,7 @@ class _VehicleRow extends StatelessWidget {
           name: vehicle.name,
           size: 52,
           radius: AppPalette.controlRadius,
-          icon: Icons.directions_car_outlined,
+          icon: vehicleIconOf(vehicle.name),
         ),
         const SizedBox(width: 14),
         Expanded(

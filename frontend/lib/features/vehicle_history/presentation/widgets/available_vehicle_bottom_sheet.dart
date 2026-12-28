@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_emission_tracker/core/theme/app_icons.dart';
 
 class AvailableVehicleBottomSheet extends StatelessWidget {
   const AvailableVehicleBottomSheet({super.key});
@@ -139,7 +140,7 @@ class _VehicleItem extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
               child: const Icon(
-                Icons.directions_car_filled_rounded,
+                AppIcons.carProfileFill,
                 color: Color(0xFFB0BCB5),
                 size: 28,
               ),
@@ -190,7 +191,7 @@ class _VehicleItem extends StatelessWidget {
             ),
             if (selected)
               const Icon(
-                Icons.check_circle_rounded,
+                AppIcons.checkCircleFill,
                 color: Color(0xFF178045),
               ),
           ],
