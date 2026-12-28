@@ -6,6 +6,7 @@ import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/mfa/mfa_login_verification_dialog.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/auth_form.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/auth_shell.dart';
+import 'package:smart_emission_tracker/features/auth/presentation/widgets/auth_sky_backdrop.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/auth_stage.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/widgets/sky_ambience.dart';
 import 'package:smart_emission_tracker/injections.dart';
@@ -137,6 +138,115 @@ void main() {
     expectNoOverflow(tester);
   });
 
+  double sheetTop(WidgetTester tester) =>
+      tester.getTopLeft(find.byKey(const ValueKey('auth-sheet'))).dy;
+
+  Future<void> keyboard(WidgetTester tester, double height) async {
+    tester.view.viewInsets = FakeViewPadding(bottom: height);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  testWidgets('HP: mengisi lalu menghapus tidak memindahkan kartu', (
+    tester,
+  ) async {
+    await pumpStage(tester, const Size(390, 844));
+    addTearDown(tester.view.resetViewInsets);
+    AuthStage.push<void>(const _Typed());
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    final sheet = sheetTop(tester);
+    final field = tester.getTopLeft(find.byType(TextFormField).first);
+
+    await tester.tap(find.byType(TextFormField).first);
+    await keyboard(tester, 330);
+    expect(sheetTop(tester), lessThan(sheet));
+    await tester.enterText(find.byType(TextFormField).first, 'a@b.id');
+    await tester.enterText(find.byType(TextFormField).first, '');
+    // Berpindah isian memunculkan pesan salah, formulirnya jadi lebih tinggi.
+    await tester.tap(find.byType(TextFormField).last);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Wajib diisi'), findsOneWidget);
+    await tester.drag(find.byType(TextFormField).last, const Offset(0, -80));
+    await tester.pump();
+
+    FocusManager.instance.primaryFocus?.unfocus();
+    await keyboard(tester, 0);
+    expect(sheetTop(tester), sheet);
+    expect(tester.getTopLeft(find.byType(TextFormField).first), field);
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('HP: jendela yang mengecil karena papan ketik pulih', (
+    tester,
+  ) async {
+    await pumpStage(tester, const Size(390, 844));
+    AuthStage.push<void>(const _Typed());
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    final field = tester.getTopLeft(find.byType(TextFormField).first);
+
+    await tester.tap(find.byType(TextFormField).last);
+    tester.view.physicalSize = const Size(390, 480);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.drag(find.byType(TextFormField).last, const Offset(0, -120));
+    await tester.pump();
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.getTopLeft(find.byType(TextFormField).first), field);
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('HP: pemandangan berupa gambar, utuh di atas kartu', (
+    tester,
+  ) async {
+    AuthSkyBackdrop.debugOnPhone = true;
+    addTearDown(() => AuthSkyBackdrop.debugOnPhone = null);
+    await pumpStage(tester, const Size(390, 844));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(SkyAmbience), findsNothing);
+    final picture = find.byWidgetPredicate(
+      (widget) =>
+          widget is Image &&
+          widget.image is AssetImage &&
+          (widget.image as AssetImage).assetName ==
+              'assets/images/phone_roadside_day.webp',
+    );
+    final rect = tester.getRect(picture);
+    expect(rect.top, 0);
+    // Berakhir tepat di bawah sudut bulat kartu.
+    expect(rect.bottom, sheetTop(tester) + 24);
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('HP pendek: judul mengalah agar gambar terlihat', (tester) async {
+    AuthSkyBackdrop.debugOnPhone = true;
+    addTearDown(() => AuthSkyBackdrop.debugOnPhone = null);
+    await pumpStage(tester, const Size(360, 640));
+    AuthStage.push<void>(const _Typed());
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+
+    final words = tester.widget<Opacity>(
+      find
+          .ancestor(
+            of: find.text('Judul Isian'),
+            matching: find.byType(Opacity),
+          )
+          .first,
+    );
+    expect(words.opacity, 0);
+    expectNoOverflow(tester);
+  });
+
   testWidgets('HP: tombol verifikasi dua langkah ada di atas papan ketik', (
     tester,
   ) async {
@@ -168,6 +278,46 @@ class _MfaPage extends StatelessWidget {
     verificationEndpoint: '/mfa/email/verify',
     isAuthenticator: false,
     emailHint: 'n***@contoh.id',
+  );
+}
+
+class _Typed extends StatefulWidget {
+  const _Typed();
+
+  @override
+  State<_Typed> createState() => _TypedState();
+}
+
+class _TypedState extends State<_Typed> {
+  final _first = TextEditingController();
+  final _second = TextEditingController();
+
+  @override
+  void dispose() {
+    _first.dispose();
+    _second.dispose();
+    super.dispose();
+  }
+
+  Widget _field(TextEditingController controller) => TextFormField(
+    controller: controller,
+    autovalidateMode: AutovalidateMode.onUnfocus,
+    validator: (value) => value!.isEmpty ? 'Wajib diisi' : null,
+  );
+
+  @override
+  Widget build(BuildContext context) => AuthShell(
+    title: 'Judul Isian',
+    lead: 'Pengantar',
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(height: 260),
+        _field(_first),
+        _field(_second),
+        const SizedBox(height: 60),
+      ],
+    ),
   );
 }
 

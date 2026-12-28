@@ -258,25 +258,36 @@ class _AuthStageState extends State<AuthStage> with TickerProviderStateMixin {
   /// Where the sheet of the form starts (narrow).
   late final _sheet = AnimationController.unbounded(vsync: this);
   double? _sheetTarget;
+
+  /// Where the sheet starts while nobody types (narrow).
+  late final _rest = AnimationController.unbounded(vsync: this);
+  double? _restTarget;
   _Plan? _plan;
   double _keyboard = 0;
 
-  /// Moves the sheet to where the form on it and the keyboard want it.
+  /// Moves the sheet to where the form on it and the keyboard want it. It is
+  /// placed for the form as it first stood: error messages under the fields do
+  /// not push the sheet about, the form scrolls on it instead.
   void _placeSheet() {
     final plan = _plan;
     if (plan == null || plan.wide || _target.value == 0) return;
-    final top = plan.sheetTop(_target.value, _keyboard);
-    if (top == _sheetTarget) return;
-    final first = _sheetTarget == null;
+    final form = _owner?._restHeight ?? _target.value;
+    final rest = plan.sheetTop(form, 0);
+    final top = plan.sheetTop(form, _keyboard);
+    if (top == _sheetTarget && rest == _restTarget) return;
+    final first = _sheetTarget == null || _restTarget == null;
     _sheetTarget = top;
-    if (first || _still) {
-      _sheet.value = top;
-    } else {
-      _sheet.animateTo(
-        top,
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
-      );
+    _restTarget = rest;
+    for (final (controller, to) in [(_sheet, top), (_rest, rest)]) {
+      if (first || _still) {
+        controller.value = to;
+      } else if (controller.value != to) {
+        controller.animateTo(
+          to,
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+        );
+      }
     }
   }
 
@@ -289,6 +300,8 @@ class _AuthStageState extends State<AuthStage> with TickerProviderStateMixin {
       setState(() => _scenery = page.widget.scenery);
     }
     _measured(page, changed: changed);
+    // Two forms of one height can rest at different places.
+    _placeSheet();
     if (_scroll.value != page._offset) {
       if (changed && !_still) {
         _scroll.animateTo(
@@ -343,6 +356,7 @@ class _AuthStageState extends State<AuthStage> with TickerProviderStateMixin {
     if (_live == this) _live = null;
     _height.dispose();
     _sheet.dispose();
+    _rest.dispose();
     _scroll.dispose();
     _target.dispose();
     super.dispose();
@@ -359,11 +373,22 @@ class _AuthStageState extends State<AuthStage> with TickerProviderStateMixin {
         builder: (context, box) {
           final plan = _Plan.of(box.biggest, safe);
           if (plan != _plan || keyboard != _keyboard) {
+            // Some phone browsers shrink the window for the keyboard instead
+            // of saying how high it is.
+            final before = _plan?.size;
+            final closed =
+                (_keyboard > 0 && keyboard == 0) ||
+                (before != null &&
+                    before.width == plan.size.width &&
+                    plan.size.height - before.height > 120);
             if (plan != _plan) _sheetTarget = null;
             _plan = plan;
             _keyboard = keyboard;
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) _placeSheet();
+              if (!mounted) return;
+              _placeSheet();
+              // Back to the page as it was opened.
+              if (closed) _owner?._rewind();
             });
           }
           return _StageScope(
@@ -452,10 +477,20 @@ class _AuthStageState extends State<AuthStage> with TickerProviderStateMixin {
     final side = plan.tablet ? 32.0 : 20.0;
     final headline = plan.tablet ? 32.0 : 24.0;
     final headlineTop = plan.top + (plan.tablet ? 92 : 74);
-    final moves = Listenable.merge([_sheet, _scroll]);
+    final moves = Listenable.merge([_sheet, _rest, _scroll]);
     double sheetNow() =>
         (_sheetTarget == null ? plan.lowest : _sheet.value) -
         math.max(0.0, _scroll.value);
+    // A phone shows a picture: it is given just the room above the form, so
+    // that all of it is seen. The moving scene keeps its size.
+    double pictureRoom() => AuthSkyBackdrop.onPhone && _restTarget != null
+        ? _rest.value
+        : plan.lowest;
+    // On a short phone the words would lie over all of the picture; the
+    // picture goes first.
+    bool wordsFit() =>
+        !AuthSkyBackdrop.onPhone ||
+        pictureRoom() - headlineTop - headline * 2.4 > 110;
     return [
       // The landscape keeps its size and gives way at half the speed.
       AnimatedBuilder(
@@ -463,8 +498,8 @@ class _AuthStageState extends State<AuthStage> with TickerProviderStateMixin {
         builder: (context, child) => Positioned(
           left: 0,
           right: 0,
-          top: (sheetNow() - plan.lowest) * .5,
-          height: plan.lowest + _Plan.radius,
+          top: (sheetNow() - pictureRoom()) * .5,
+          height: pictureRoom() + _Plan.radius,
           child: child!,
         ),
         child: Stack(
@@ -493,8 +528,13 @@ class _AuthStageState extends State<AuthStage> with TickerProviderStateMixin {
         right: 0,
         top: 0,
         height: headlineTop + headline * 2.4 + 56,
-        child: const IgnorePointer(
-          child: AuthSceneTheme(child: _HeadlineVeil()),
+        child: IgnorePointer(
+          child: AnimatedBuilder(
+            animation: moves,
+            builder: (context, veil) =>
+                wordsFit() ? veil! : const SizedBox.shrink(),
+            child: const AuthSceneTheme(child: _HeadlineVeil()),
+          ),
         ),
       ),
       AnimatedBuilder(
@@ -506,7 +546,10 @@ class _AuthStageState extends State<AuthStage> with TickerProviderStateMixin {
             left: side,
             right: side,
             top: headlineTop,
-            child: Opacity(opacity: (room / 24).clamp(0, 1), child: child),
+            child: Opacity(
+              opacity: wordsFit() ? (room / 24).clamp(0, 1) : 0,
+              child: child,
+            ),
           );
         },
         child: IgnorePointer(
@@ -861,6 +904,11 @@ class _AuthStagePageState extends State<AuthStagePage> {
   _AuthStageState? _stage;
   double? _height;
 
+  /// The height of the form until it is first touched. The sheet of a phone
+  /// is placed for this one.
+  double? _restHeight;
+  bool _touched = false;
+
   double get _offset => _controller.hasClients ? _controller.offset : 0;
 
   @override
@@ -889,8 +937,22 @@ class _AuthStagePageState extends State<AuthStagePage> {
     });
   }
 
+  void _rewind() {
+    if (!_controller.hasClients || _controller.offset <= 0) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.jumpTo(0);
+    } else {
+      _controller.animateTo(
+        0,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
   void _measured(double height) {
     _height = height;
+    if (!_touched) _restHeight = height;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _stage?._measured(this);
     });
@@ -935,8 +997,26 @@ class _AuthStagePageState extends State<AuthStagePage> {
     }
     final palette = AppPalette.of(context);
     final stage = scope.stage;
+    return Listener(
+      onPointerDown: (_) => _touched = true,
+      // The controller says nothing when the room grows and the form is put
+      // back without a scroll, as when the keyboard closes. The sheet would
+      // then stay where the scrolled form had it.
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: (_) {
+          _stage?._scrolled(this);
+          return false;
+        },
+        child: _sheetForm(plan, stage, palette),
+      ),
+    );
+  }
+
+  Widget _sheetForm(_Plan plan, _AuthStageState stage, AppPalette palette) {
     return SingleChildScrollView(
       controller: _controller,
+      // A form that fits cannot be dragged out of its place.
+      physics: const ClampingScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
