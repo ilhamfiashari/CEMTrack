@@ -94,14 +94,19 @@ The object and view layouts are arrays of floats: change `scene_models.dart` and
 
 - **Wide (1000 px and up):** the landscape fills the window. The card floats left of the car, which stands at the right edge of the plate (`AuthLandscapeGeometry.car`), and has the same place on every page. `cover` gives the scene the card's rectangle: boats and gulls stay left of it and ducks whose lane meets it are left out, so nothing vanishes behind it.
 - **Narrow:** the landscape fills the upper part of the screen, and the form stands on a sheet that is only as high as the form needs. The usual forms fit one screen; a longer one scrolls over the landscape. When the keyboard opens the sheet moves up and the form gets just the room above it, so the button of the form stays in reach.
+- **The sheet stays where it opened.** It is placed for the height the form had before it was first touched, so error messages under the fields do not push it up; the form scrolls on it instead. When the keyboard closes the form is scrolled back to its top.
 - **Page changes** (`AuthStage.change`, 460 ms): one form fades into the other with a 22 px shift, the card's height follows, and the roadside and reset lakes melt into each other over 800 ms. The next lake is fetched while login is idle. Reduced motion drops the travel and the melt.
 - **Further steps** such as the login verification code open on the same card through `AuthStage.push`.
 
 `foreground` places a widget at the lower right of the landscape (the maintenance technician). Nothing on these pages follows the pointer.
 
+### Phones
+
+Phones and tablets, the app and the browser, draw no moving scene (`AuthSkyBackdrop.onPhone`). They show `phone_{roadside,reset}_{day,night}.webp`: one frame of the moving scene, with the boats, ducks, gulls, clouds, falling leaves and car lights in it, in the room above the sheet. Only the colour of the hour and weather is laid over it. On a short phone the headline gives way so that the picture can be seen. Redraw the pictures after the scene or a photograph changes with `./scripts/render_phone_stills.sh`.
+
 ### Splash
 
-`web/index.html` shows the same lake while the engine loads, from small copies in `web/splash/` (under 130 KB each; portrait phones load their own crop). On capable desktops a worker runs a short version of the water and sky programs on an `OffscreenCanvas`, so it stays smooth while WASM compiles; phones, small devices and reduced motion keep the photo with compositor-only CSS motion. It leaves on `flutter-first-frame` and adds no wait. In the installed app `SplashScreen` shows the same picture for at least 0.9 s, and the Android launch window uses its sky colours.
+`web/index.html` shows the same lake while the engine loads, from small copies in `web/splash/` (under 130 KB each; portrait phones load their own crop). On capable desktops a worker runs a short version of the water and sky programs on an `OffscreenCanvas`, so it stays smooth while WASM compiles; phones, small devices and reduced motion keep the photo with compositor-only CSS motion. It leaves on `flutter-first-frame` and adds no wait. In the installed app `SplashScreen` shows the bare photograph with one boat for at least 0.9 s, and the Android launch window uses its sky colours.
 
 ### Baked sprites
 

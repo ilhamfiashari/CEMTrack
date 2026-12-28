@@ -32,6 +32,7 @@ class AuthSkyBackdrop extends StatefulWidget {
     this.scene = AuthLandscapeScene.roadside,
     this.cover,
     this.onReady,
+    this.picture = true,
   });
 
   final Alignment alignment;
@@ -46,13 +47,26 @@ class AuthSkyBackdrop extends StatefulWidget {
   /// Called once, when the scene is fit to be shown.
   final VoidCallback? onReady;
 
-  /// Loads the photograph of [scene] for this hour, ahead of the page with it.
+  /// Whether a phone shows the picture with all the moving things in it.
+  /// False leaves the bare photograph, for a page that adds its own.
+  final bool picture;
+
+  /// Phones and tablets draw no moving scene: it is more than many of them
+  /// can do while a form is being filled in.
+  static bool get onPhone => debugOnPhone ?? device.mobileDevice;
+
+  @visibleForTesting
+  static bool? debugOnPhone;
+
+  /// Loads the picture of [scene] for this hour, ahead of the page with it.
   static void fetch(BuildContext context, AuthLandscapeScene scene) {
-    if (device.preferStaticScene) return;
+    if (!onPhone && device.preferStaticScene) return;
     final night = AtmosphereScope.of(context).conditions.night;
     precacheImage(
       AssetImage(
-        night
+        onPhone
+            ? AuthLandscapeGeometry.pictureFor(scene, night: night)
+            : night
             ? AuthLandscapeGeometry.nightFor(scene)
             : AuthLandscapeGeometry.dayFor(scene),
       ),
@@ -133,7 +147,9 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop>
   }
 
   bool _isStaticMode(BuildContext context) {
-    return device.preferStaticScene || MediaQuery.disableAnimationsOf(context);
+    return AuthSkyBackdrop.onPhone ||
+        device.preferStaticScene ||
+        MediaQuery.disableAnimationsOf(context);
   }
 
   int _staticCacheWidth(BuildContext context) {
@@ -583,6 +599,28 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop>
         : const SizedBox.expand(),
   );
 
+  Widget _phonePicture(bool night, Color tint) => ExcludeSemantics(
+    child: IgnorePointer(
+      child: Image.asset(
+        AuthLandscapeGeometry.pictureFor(widget.scene, night: night),
+        key: ValueKey(night ? 'atmosphere-night' : 'atmosphere-day'),
+        fit: BoxFit.cover,
+        alignment: AuthLandscapeGeometry.pictureAlignment,
+        width: double.infinity,
+        height: double.infinity,
+        filterQuality: FilterQuality.medium,
+        gaplessPlayback: true,
+        color: tint,
+        colorBlendMode: BlendMode.modulate,
+        frameBuilder: (context, child, frame, _) {
+          if (frame == null) return _placeholder(night, tint);
+          _reportReady();
+          return child;
+        },
+      ),
+    ),
+  );
+
   Widget _photographicScene(
     AtmosphereConditions conditions, {
     required bool staticMode,
@@ -618,7 +656,11 @@ class _AuthSkyBackdropState extends State<AuthSkyBackdrop>
     final standIn = !conditions.night && (mood?.readsDark ?? false)
         ? Color.lerp(target, const Color(0xFF000000), .32)!
         : target;
-    if (!staticMode || mood != null) {
+    if (AuthSkyBackdrop.onPhone && widget.picture) {
+      return _phonePicture(conditions.night, standIn);
+    }
+    // Relighting is a GPU program, which phones are spared as well.
+    if (!staticMode || (mood != null && !AuthSkyBackdrop.onPhone)) {
       _ensureArt();
       _resolvePhoto(asset);
       _preparePlate(key, conditions, mood);

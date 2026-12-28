@@ -19,6 +19,17 @@ class AuthLandscapeGeometry {
   static const cloudAsset = 'assets/images/auth_cloud.webp';
   static const duckAsset = 'assets/images/auth_mallards.png';
 
+  /// What phones show instead of the moving scene: one frame of it, with the
+  /// boats, ducks, birds and clouds (see tool/phone_stills_main.dart).
+  static String pictureFor(AuthLandscapeScene scene, {required bool night}) {
+    final name = scene == AuthLandscapeScene.resetLake ? 'reset' : 'roadside';
+    return 'assets/images/phone_${name}_${night ? 'night' : 'day'}.webp';
+  }
+
+  /// Keeps the car at the right and the lake in sight where the room for the
+  /// picture is taller or wider than the picture.
+  static const pictureAlignment = Alignment(1, .6);
+
   static String dayFor(AuthLandscapeScene scene) =>
       AuthSceneDescriptor.of(scene).dayAsset;
   static String nightFor(AuthLandscapeScene scene) =>
