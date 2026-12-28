@@ -45,7 +45,7 @@ class AppMapZoom extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     Widget button(IconData icon, String tooltip, VoidCallback onTap) =>
         SizedBox.square(
-          dimension: 40,
+          dimension: 44,
           child: IconButton(
             tooltip: tooltip,
             padding: EdgeInsets.zero,
@@ -57,13 +57,40 @@ class AppMapZoom extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          button(Icons.add_rounded, l10n.overviewZoomIn, onIn),
-          const SizedBox(width: 40, child: Divider()),
-          button(Icons.remove_rounded, l10n.overviewZoomOut, onOut),
+          button(AppIcons.plus, l10n.overviewZoomIn, onIn),
+          const SizedBox(width: 44, child: Divider()),
+          button(AppIcons.minus, l10n.overviewZoomOut, onOut),
         ],
       ),
     );
   }
+}
+
+/// The same as an icon, for maps with little room. [label] is its tooltip.
+class AppMapIconButton extends StatelessWidget {
+  const AppMapIconButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => _MapSurface(
+    child: SizedBox.square(
+      dimension: 44,
+      child: IconButton(
+        tooltip: label,
+        padding: EdgeInsets.zero,
+        onPressed: onTap,
+        icon: Icon(icon, size: 21, color: AppPalette.of(context).ink),
+      ),
+    ),
+  );
 }
 
 class _MapSurface extends StatelessWidget {
@@ -78,7 +105,7 @@ class _MapSurface extends StatelessWidget {
       color: p.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppPalette.controlRadius),
         side: BorderSide(color: p.lineStrong),
       ),
       child: child,

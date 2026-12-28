@@ -47,7 +47,7 @@ class AppPage extends StatelessWidget {
         centerTitle: false,
         leading: IconButton(
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          icon: const Icon(Icons.arrow_back_rounded, size: 21),
+          icon: const Icon(AppIcons.arrowLeft, size: 21),
           onPressed: onBack ?? () => Navigator.of(context).pop(),
         ),
         title: Text(title),

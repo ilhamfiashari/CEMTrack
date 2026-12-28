@@ -279,10 +279,10 @@ class AppThumbnail extends StatelessWidget {
         child: NetworkConsts.resolveStorageUrl(imageUrl) != null
             ? WidgetNetworkImage(imageUrl: imageUrl, width: size, height: size)
             : ColoredBox(
-                color: p.sunken,
+                color: icon != null ? p.accentTint : p.sunken,
                 child: Center(
                   child: icon != null
-                      ? Icon(icon, size: size * .5, color: p.inkSoft)
+                      ? Icon(icon, size: size * .54, color: p.accent)
                       : Text(
                           trimmed.isEmpty
                               ? '-'
@@ -416,14 +416,14 @@ class AppPager extends StatelessWidget {
           IconButton(
             tooltip: material.previousPageTooltip,
             onPressed: page > 1 ? () => onChanged(page - 1) : null,
-            icon: const Icon(Icons.chevron_left_rounded),
+            icon: const Icon(AppIcons.caretLeft),
             color: p.ink,
             disabledColor: p.lineStrong,
           ),
           IconButton(
             tooltip: material.nextPageTooltip,
             onPressed: page < lastPage ? () => onChanged(page + 1) : null,
-            icon: const Icon(Icons.chevron_right_rounded),
+            icon: const Icon(AppIcons.caretRight),
             color: p.ink,
             disabledColor: p.lineStrong,
           ),

@@ -101,10 +101,10 @@ class CommonUtils {
     Color? bgColor,
   }) {
     final (icon, color) = switch (bgColor) {
-      null || colorSuccess => (Icons.check_circle_rounded, AppPalette.dark.co2),
+      null || colorSuccess => (AppIcons.checkCircleFill, AppPalette.dark.co2),
       colorDanger ||
-      Colors.red => (Icons.error_rounded, AppPalette.dark.danger),
-      _ => (Icons.info_rounded, AppPalette.dark.warning),
+      Colors.red => (AppIcons.warningCircleFill, AppPalette.dark.danger),
+      _ => (AppIcons.infoFill, AppPalette.dark.warning),
     };
     final wide = MediaQuery.sizeOf(context).width >= 600;
     ScaffoldMessenger.of(context).showSnackBar(

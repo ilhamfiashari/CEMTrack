@@ -117,8 +117,8 @@ class AppPalette {
   static AppPalette get current => ThemeCubit.isDarkActive ? dark : light;
 
   /// Radii of a panel and of a control inside it.
-  static const panelRadius = 16.0;
-  static const controlRadius = 10.0;
+  static const panelRadius = 20.0;
+  static const controlRadius = 12.0;
 
   /// Digits of equal width, for figures that stand in columns or change.
   static const figures = [FontFeature.tabularFigures()];
