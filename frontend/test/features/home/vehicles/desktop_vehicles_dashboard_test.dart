@@ -38,8 +38,6 @@ void main() {
             vehicles: const [],
             totalEmissionGram: 0,
             onRefresh: () {},
-            onProfileTap: () {},
-            onHistoryTap: () {},
           ),
         ),
       ),

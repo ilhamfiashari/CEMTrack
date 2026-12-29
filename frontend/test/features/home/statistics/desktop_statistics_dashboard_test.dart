@@ -55,11 +55,8 @@ void main() {
             // TravelStatsSection (dipakai di dalam dashboard ini) butuh
             // HistoryBloc dari ancestor - sama seperti dipasang HistoryWidget/
             // home_screen.dart di app sungguhan.
-            child: DesktopStatisticsDashboard(
+            child: const DesktopStatisticsDashboard(
               recap: null,
-              onProfileTap: () {},
-              onHistoryTap: () {},
-              onVehiclesTap: () {},
             ),
           ),
         ),

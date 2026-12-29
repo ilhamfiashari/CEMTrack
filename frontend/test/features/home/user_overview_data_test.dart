@@ -143,8 +143,6 @@ void main() {
               child: UserOverviewWidget(
                 onStartMeasurement: onStart ?? () {},
                 onHistoryTap: () {},
-                onProfileTap: () {},
-                onVehiclesTap: () {},
               ),
             ),
           ),
