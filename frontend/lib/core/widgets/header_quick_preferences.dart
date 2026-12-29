@@ -42,19 +42,17 @@ class HeaderThemeModeButton extends StatelessWidget {
           ThemeMode.dark => AppIcons.moon,
           ThemeMode.system => AppIcons.circleHalf,
         };
-        return Tooltip(
-          message: AppLocalizations.of(context)!.settingsDisplayMode,
-          child: IconButton(
-            onPressed: () => ThemeModeDialog.show(context),
-            icon: Icon(icon),
-            color: AppPalette.of(context).inkSoft,
-            iconSize: compact ? 20 : 21,
-            constraints: BoxConstraints.tightFor(
-              width: compact ? 34 : 40,
-              height: compact ? 40 : 42,
-            ),
-            padding: EdgeInsets.zero,
+        return IconButton(
+          tooltip: AppLocalizations.of(context)!.settingsDisplayMode,
+          onPressed: () => ThemeModeDialog.show(context),
+          icon: Icon(icon),
+          color: AppPalette.of(context).inkSoft,
+          iconSize: compact ? 20 : 21,
+          constraints: BoxConstraints.tightFor(
+            width: compact ? 34 : 40,
+            height: compact ? 40 : 42,
           ),
+          padding: EdgeInsets.zero,
         );
       },
     );
@@ -68,19 +66,17 @@ class HeaderLanguageButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: AppLocalizations.of(context)!.settingsLanguage,
-      child: IconButton(
-        onPressed: () => LanguageDialog.show(context),
-        icon: const Icon(AppIcons.globeHemisphereEast),
-        color: AppPalette.of(context).inkSoft,
-        iconSize: compact ? 20 : 21,
-        constraints: BoxConstraints.tightFor(
-          width: compact ? 34 : 40,
-          height: compact ? 40 : 42,
-        ),
-        padding: EdgeInsets.zero,
+    return IconButton(
+      tooltip: AppLocalizations.of(context)!.settingsLanguage,
+      onPressed: () => LanguageDialog.show(context),
+      icon: const Icon(AppIcons.globeHemisphereEast),
+      color: AppPalette.of(context).inkSoft,
+      iconSize: compact ? 20 : 21,
+      constraints: BoxConstraints.tightFor(
+        width: compact ? 34 : 40,
+        height: compact ? 40 : 42,
       ),
+      padding: EdgeInsets.zero,
     );
   }
 }
