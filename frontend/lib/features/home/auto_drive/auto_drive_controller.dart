@@ -373,6 +373,8 @@ class AutoDriveController extends ChangeNotifier with WidgetsBindingObserver {
     if (_phase != AutoDrivePhase.standby) return;
     _heardAt = DateTime.now();
     _beat();
+    // Lokasi tiruan tidak pernah memulai perjalanan.
+    if (position.isMocked) return;
     final seed = _detector.add(
       DriveSample(
         time: position.timestamp,
