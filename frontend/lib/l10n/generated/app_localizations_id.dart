@@ -30,6 +30,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get navPengaturan => 'Pengaturan';
 
   @override
+  String get accountMenuLabel => 'Menu akun';
+
+  @override
   String get navBerandaShort => 'Beranda';
 
   @override
@@ -48,7 +51,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get navProfileShort => 'Profil';
 
   @override
-  String get homeTitle => 'Dashboard Pengguna';
+  String get homeTitle => 'Beranda';
 
   @override
   String get homeSubtitle =>
@@ -89,13 +92,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get profileTitle => 'Profil';
 
   @override
-  String get profileSubtitle => 'Kelola informasi akun dan preferensi Anda.';
+  String get profileSubtitle => 'Data diri dan ringkasan akun Anda.';
 
   @override
   String get settingsTitle => 'Pengaturan';
 
   @override
-  String get settingsSubtitle => 'Kelola preferensi akun dan aplikasi Anda.';
+  String get settingsSubtitle => 'Keamanan akun dan preferensi aplikasi.';
 
   @override
   String get settingsSecurityLabel => 'Keamanan Akun';
@@ -157,14 +160,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsActivityHistoryDesc =>
-      'Lihat riwayat login dan perubahan penting pada akun';
+      'Riwayat login dan perubahan penting pada akun';
 
   @override
   String get activityHistoryTitle => 'Riwayat Aktivitas';
 
   @override
   String get activityHistorySubtitle =>
-      'Lihat dan pantau semua aktivitas penting yang terjadi di akun Anda.';
+      'Riwayat login dan semua perubahan penting pada akun Anda.';
 
   @override
   String get activityHistorySearchHint =>
@@ -298,14 +301,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get navKeamananAkses => 'Keamanan & Akses';
 
   @override
+  String get navKeamananShort => 'Keamanan';
+
+  @override
   String get securityAccessTitle => 'Keamanan & Akses';
 
   @override
   String get securityAccessSubtitle =>
-      'Kelola akses pengguna, peran, dan pengaturan keamanan untuk menjaga sistem tetap aman.';
+      'Kelola peran, kebijakan, dan sesi login seluruh pengguna.';
 
   @override
-  String get securityAccessStatTotalUsers => 'Total Pengguna';
+  String get securityAccessStatTotalUsers => 'Total Akun';
 
   @override
   String get securityAccessStatSuperadmin => 'Superadmin';
@@ -322,9 +328,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get securityAccessTabUsers => 'Pengguna Sistem';
-
-  @override
   String get securityAccessTabRoles => 'Peran & Hak Akses';
 
   @override
@@ -334,25 +337,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get securityAccessTabSessions => 'Sesi Aktif';
 
   @override
-  String get securityAccessTabLoginAttempts => 'Login Attempt';
-
-  @override
-  String get securityAccessQuickSettings => 'Pengaturan Cepat';
-
-  @override
-  String get securityAccessChangeAdminPassword => 'Ubah Password Admin';
-
-  @override
-  String get securityAccessChangeAdminPasswordDesc =>
-      'Perbarui password akun admin';
-
-  @override
-  String get securityAccessTwoFactorDesc =>
-      'Aktifkan 2FA untuk keamanan tambahan';
-
-  @override
-  String get securityAccessActiveSessionsDesc =>
-      'Lihat perangkat yang sedang login';
+  String get securityAccessTabLoginAttempts => 'Percobaan Login';
 
   @override
   String get securityAccessRecentActivity => 'Aktivitas Keamanan Terbaru';
@@ -364,26 +349,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get securityAccessShowLess => 'Tampilkan Lebih Sedikit';
 
   @override
-  String get securityAccessUserListTitle => 'Daftar Pengguna';
-
-  @override
-  String get securityAccessUserListSubtitle =>
-      'Pengguna yang dapat mengakses sistem CEMTrack, beserta peran, status, dan informasi login terakhir.';
-
-  @override
   String get securityAccessColumnName => 'Nama';
 
   @override
   String get securityAccessColumnEmail => 'Email';
 
   @override
-  String get securityAccessColumnRole => 'Peran';
-
-  @override
   String get securityAccessColumnStatus => 'Status';
-
-  @override
-  String get securityAccessColumnLastLogin => 'Terakhir Login';
 
   @override
   String get securityAccessRolesTitle => 'Peran & Hak Akses';
@@ -504,7 +476,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get securityAccessLoginAttemptsTitle => 'Login Attempt';
+  String get securityAccessLoginAttemptsTitle => 'Percobaan Login';
 
   @override
   String get securityAccessLoginAttemptsSubtitle =>
@@ -545,17 +517,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsLanguage => 'Bahasa';
 
   @override
-  String settingsLanguageCurrent(String lang) {
-    return 'Saat ini: $lang';
-  }
-
-  @override
   String get settingsDisplayMode => 'Mode Tampilan';
-
-  @override
-  String settingsDisplayModeCurrent(String mode) {
-    return 'Saat ini: $mode';
-  }
 
   @override
   String get settingsUnit => 'Satuan Jarak & Emisi';
@@ -581,22 +543,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsUnitImperialDesc => 'Mil (mi) dan pound CO2e (lb)';
-
-  @override
-  String get settingsHistoryData => 'Riwayat & Data';
-
-  @override
-  String get settingsCheckHistory => 'Cek Histori Emisi Kendaraan';
-
-  @override
-  String get settingsCheckHistoryDesc =>
-      'Lihat riwayat emisi dari setiap perjalanan';
-
-  @override
-  String get settingsExport => 'Ekspor Data Perjalanan';
-
-  @override
-  String get settingsExportDesc => 'Unduh riwayat perjalanan dan emisi ke PDF';
 
   @override
   String get settingsClearCache => 'Hapus Cache';
@@ -1802,76 +1748,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get profileAddress => 'Alamat';
 
   @override
-  String get profileActivityTitle => 'Aktivitas Akun';
-
-  @override
-  String get profileNoHistory => 'Belum ada riwayat';
-
-  @override
-  String get profileUnknown => 'Tidak diketahui';
-
-  @override
-  String get profileColumnTime => 'Waktu';
-
-  @override
-  String get profileColumnDevice => 'Perangkat';
-
-  @override
-  String get profileColumnLocation => 'Lokasi';
-
-  @override
-  String get profileColumnIp => 'Alamat IP';
-
-  @override
-  String get profileColumnStatus => 'Status';
-
-  @override
-  String get profileSessionActiveBadge => 'Aktif sekarang';
-
-  @override
-  String get profileHistoryLoadError => 'Gagal memuat riwayat login.';
-
-  @override
   String get profileRetryButton => 'Coba lagi';
 
   @override
   String get profileNotFilled => 'Belum diisi';
 
   @override
-  String get profileAccountSectionLabel => 'Akun';
-
-  @override
   String get profileAddVehicle => 'Tambah Kendaraan';
 
   @override
-  String get profileAddVehicleDesc => 'Daftarkan kendaraan baru';
-
-  @override
-  String get profileChangePasswordDesc => 'Ganti password akun Anda';
-
-  @override
-  String get profileOtherSectionLabel => 'Lainnya';
-
-  @override
-  String get profileAboutDesc => 'Informasi seputar aplikasi';
-
-  @override
-  String get profileFaqDesc => 'Pusat bantuan dan pertanyaan umum';
-
-  @override
-  String get profileDisplayModeDesc => 'Terang, gelap, atau ikuti sistem';
-
-  @override
-  String get profileLogoutButton => 'Logout';
-
-  @override
-  String get profileLogoutSubtitle => 'Keluar dari akun Anda';
-
-  @override
   String get profileDefaultName => 'Pengguna CEMTrack';
-
-  @override
-  String get profileMyProfile => 'Profil Saya';
 
   @override
   String get profileChangePhoto => 'Ganti Foto';
@@ -2033,7 +1919,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get vehiclesEmptyStateText => 'Belum ada kendaraan.';
 
   @override
-  String get adminDashboardTitle => 'Dashboard Admin';
+  String get adminDashboardTitle => 'Dashboard';
 
   @override
   String get adminDashboardSubtitle =>
@@ -2122,19 +2008,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminSinceLabel => 'Admin Sejak';
 
   @override
-  String get adminRoleAccessLevel => 'Peran / Level Akses';
-
-  @override
   String get adminPasswordLastChanged => 'Kata Sandi Terakhir Diubah';
 
   @override
   String get adminNeverChanged => 'Belum pernah diubah';
-
-  @override
-  String get adminEditAboutDesc => 'Edit informasi seputar aplikasi';
-
-  @override
-  String get adminManageFaqDesc => 'Kelola pusat bantuan dan pertanyaan umum';
 
   @override
   String get adminCacheCleared => 'Cache aplikasi berhasil dibersihkan.';
@@ -2171,7 +2048,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminEditPrivacyDesc => 'Edit ketentuan data dan privasi pengguna';
 
   @override
-  String get adminAppDataLabel => 'Data Aplikasi';
+  String get adminAppDataLabel => 'Sistem';
 
   @override
   String get adminDataUpdateSuccess => 'Sukses mengubah data';
@@ -2363,9 +2240,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get adminValidatorPrivacyContent => 'Isi kebijakan privasi';
-
-  @override
-  String get adminReportHeaderTitle => 'Laporan Prediksi Emisi';
 
   @override
   String get adminReportHeaderSubtitle =>

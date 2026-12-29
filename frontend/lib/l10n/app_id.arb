@@ -8,6 +8,7 @@
   "navKendaraanSaya": "Kendaraan Saya",
   "navProfile": "Profil",
   "navPengaturan": "Pengaturan",
+  "accountMenuLabel": "Menu akun",
 
   "navBerandaShort": "Beranda",
   "navUkurEmisi": "Ukur Emisi",
@@ -16,7 +17,7 @@
   "navKendaraanShort": "Kendaraan",
   "navProfileShort": "Profil",
 
-  "homeTitle": "Dashboard Pengguna",
+  "homeTitle": "Beranda",
   "homeSubtitle": "Pantau perjalanan dan kontribusi Anda untuk lingkungan yang lebih bersih.",
   "measurementTitle": "Pengukuran Emisi",
   "measurementSubtitle": "Pantau perjalanan, rute, dan estimasi emisi kendaraan Anda secara real-time.",
@@ -28,9 +29,9 @@
   "vehiclesTitle": "Kendaraan Saya",
   "vehiclesSubtitle": "Kelola kendaraan yang Anda gunakan untuk menghitung emisi perjalanan.",
   "profileTitle": "Profil",
-  "profileSubtitle": "Kelola informasi akun dan preferensi Anda.",
+  "profileSubtitle": "Data diri dan ringkasan akun Anda.",
   "settingsTitle": "Pengaturan",
-  "settingsSubtitle": "Kelola preferensi akun dan aplikasi Anda.",
+  "settingsSubtitle": "Keamanan akun dan preferensi aplikasi.",
 
   "settingsSecurityLabel": "Keamanan Akun",
   "settingsSecurityValue": "Aman",
@@ -52,10 +53,10 @@
   "settings2fa": "Autentikasi Dua Faktor",
   "settings2faDesc": "Tambahkan lapisan keamanan ekstra",
   "settingsActivityHistory": "Riwayat Aktivitas",
-  "settingsActivityHistoryDesc": "Lihat riwayat login dan perubahan penting pada akun",
+  "settingsActivityHistoryDesc": "Riwayat login dan perubahan penting pada akun",
 
   "activityHistoryTitle": "Riwayat Aktivitas",
-  "activityHistorySubtitle": "Lihat dan pantau semua aktivitas penting yang terjadi di akun Anda.",
+  "activityHistorySubtitle": "Riwayat login dan semua perubahan penting pada akun Anda.",
   "activityHistorySearchHint": "Cari aktivitas (misalnya: login, ubah, hapus ...)",
   "activityHistoryFilterAllTypes": "Semua Aktivitas",
   "activityHistoryFilterAllDevices": "Semua Perangkat",
@@ -101,10 +102,11 @@
   "activityTypeUploadSettingsChange": "Pengaturan Upload Diubah",
 
   "navKeamananAkses": "Keamanan & Akses",
+  "navKeamananShort": "Keamanan",
 
   "securityAccessTitle": "Keamanan & Akses",
-  "securityAccessSubtitle": "Kelola akses pengguna, peran, dan pengaturan keamanan untuk menjaga sistem tetap aman.",
-  "securityAccessStatTotalUsers": "Total Pengguna",
+  "securityAccessSubtitle": "Kelola peran, kebijakan, dan sesi login seluruh pengguna.",
+  "securityAccessStatTotalUsers": "Total Akun",
   "securityAccessStatSuperadmin": "Superadmin",
   "securityAccessStatAdmin": "Admin",
   "securityAccessStatUser": "User",
@@ -113,29 +115,19 @@
     "placeholders": { "count": { "type": "int" } }
   },
 
-  "securityAccessTabUsers": "Pengguna Sistem",
   "securityAccessTabRoles": "Peran & Hak Akses",
   "securityAccessTabPolicy": "Kebijakan Keamanan",
   "securityAccessTabSessions": "Sesi Aktif",
-  "securityAccessTabLoginAttempts": "Login Attempt",
+  "securityAccessTabLoginAttempts": "Percobaan Login",
 
-  "securityAccessQuickSettings": "Pengaturan Cepat",
-  "securityAccessChangeAdminPassword": "Ubah Password Admin",
-  "securityAccessChangeAdminPasswordDesc": "Perbarui password akun admin",
-  "securityAccessTwoFactorDesc": "Aktifkan 2FA untuk keamanan tambahan",
-  "securityAccessActiveSessionsDesc": "Lihat perangkat yang sedang login",
 
   "securityAccessRecentActivity": "Aktivitas Keamanan Terbaru",
   "securityAccessShowAll": "Lihat Semua",
   "securityAccessShowLess": "Tampilkan Lebih Sedikit",
 
-  "securityAccessUserListTitle": "Daftar Pengguna",
-  "securityAccessUserListSubtitle": "Pengguna yang dapat mengakses sistem CEMTrack, beserta peran, status, dan informasi login terakhir.",
   "securityAccessColumnName": "Nama",
   "securityAccessColumnEmail": "Email",
-  "securityAccessColumnRole": "Peran",
   "securityAccessColumnStatus": "Status",
-  "securityAccessColumnLastLogin": "Terakhir Login",
 
   "securityAccessRolesTitle": "Peran & Hak Akses",
   "securityAccessRolesSubtitle": "Ringkasan hak akses berdasarkan peran saat ini. Pengaturan izin granular per-pengguna belum tersedia.",
@@ -179,7 +171,7 @@
     "placeholders": { "time": { "type": "String" } }
   },
 
-  "securityAccessLoginAttemptsTitle": "Login Attempt",
+  "securityAccessLoginAttemptsTitle": "Percobaan Login",
   "securityAccessLoginAttemptsSubtitle": "Seluruh percobaan login (berhasil maupun gagal) untuk memantau pola percobaan mencurigakan.",
   "securityAccessFilterAll": "Semua",
   "securityAccessFilterSuccessful": "Berhasil",
@@ -193,15 +185,7 @@
   "settingsTripNotif": "Notifikasi Perjalanan",
   "settingsTripNotifDesc": "Info penting seputar perjalanan dan emisi",
   "settingsLanguage": "Bahasa",
-  "settingsLanguageCurrent": "Saat ini: {lang}",
-  "@settingsLanguageCurrent": {
-    "placeholders": { "lang": { "type": "String" } }
-  },
   "settingsDisplayMode": "Mode Tampilan",
-  "settingsDisplayModeCurrent": "Saat ini: {mode}",
-  "@settingsDisplayModeCurrent": {
-    "placeholders": { "mode": { "type": "String" } }
-  },
   "settingsUnit": "Satuan Jarak & Emisi",
   "settingsUnitCurrentMetric": "Saat ini: km & kg CO2e",
   "settingsUnitCurrentImperial": "Saat ini: mi & lb CO2e",
@@ -211,11 +195,6 @@
   "settingsUnitImperialLabel": "Imperial",
   "settingsUnitImperialDesc": "Mil (mi) dan pound CO2e (lb)",
 
-  "settingsHistoryData": "Riwayat & Data",
-  "settingsCheckHistory": "Cek Histori Emisi Kendaraan",
-  "settingsCheckHistoryDesc": "Lihat riwayat emisi dari setiap perjalanan",
-  "settingsExport": "Ekspor Data Perjalanan",
-  "settingsExportDesc": "Unduh riwayat perjalanan dan emisi ke PDF",
   "settingsClearCache": "Hapus Cache",
   "settingsClearCacheDesc": "Bersihkan data cache untuk performa optimal",
 
@@ -684,32 +663,12 @@
   "profileDateOfBirth": "Tanggal Lahir",
   "profileGender": "Jenis Kelamin",
   "profileAddress": "Alamat",
-  "profileActivityTitle": "Aktivitas Akun",
-  "profileNoHistory": "Belum ada riwayat",
-  "profileUnknown": "Tidak diketahui",
-  "profileColumnTime": "Waktu",
-  "profileColumnDevice": "Perangkat",
-  "profileColumnLocation": "Lokasi",
-  "profileColumnIp": "Alamat IP",
-  "profileColumnStatus": "Status",
-  "profileSessionActiveBadge": "Aktif sekarang",
-  "profileHistoryLoadError": "Gagal memuat riwayat login.",
   "profileRetryButton": "Coba lagi",
 
   "profileNotFilled": "Belum diisi",
-  "profileAccountSectionLabel": "Akun",
   "profileAddVehicle": "Tambah Kendaraan",
-  "profileAddVehicleDesc": "Daftarkan kendaraan baru",
-  "profileChangePasswordDesc": "Ganti password akun Anda",
-  "profileOtherSectionLabel": "Lainnya",
-  "profileAboutDesc": "Informasi seputar aplikasi",
-  "profileFaqDesc": "Pusat bantuan dan pertanyaan umum",
-  "profileDisplayModeDesc": "Terang, gelap, atau ikuti sistem",
-  "profileLogoutButton": "Logout",
-  "profileLogoutSubtitle": "Keluar dari akun Anda",
 
   "profileDefaultName": "Pengguna CEMTrack",
-  "profileMyProfile": "Profil Saya",
 
   "profileChangePhoto": "Ganti Foto",
   "profilePhotoHint": "JPG atau PNG, maks. 1MB",
@@ -773,7 +732,7 @@
   },
   "vehiclesEmptyStateText": "Belum ada kendaraan.",
 
-  "adminDashboardTitle": "Dashboard Admin",
+  "adminDashboardTitle": "Dashboard",
   "adminDashboardSubtitle": "Pantau Analisis Emisi dan Aktivitas Pengguna",
   "adminAvgEcoScore": "Rata-rata Eco Score",
   "adminPointsUnit": "poin",
@@ -804,11 +763,8 @@
 
   "adminContactSuperadmin": "Hubungi superadmin",
   "adminSinceLabel": "Admin Sejak",
-  "adminRoleAccessLevel": "Peran / Level Akses",
   "adminPasswordLastChanged": "Kata Sandi Terakhir Diubah",
   "adminNeverChanged": "Belum pernah diubah",
-  "adminEditAboutDesc": "Edit informasi seputar aplikasi",
-  "adminManageFaqDesc": "Kelola pusat bantuan dan pertanyaan umum",
 
   "adminCacheCleared": "Cache aplikasi berhasil dibersihkan.",
   "adminSystemNotifTitle": "Notifikasi Sistem",
@@ -820,7 +776,7 @@
   "adminEmissionInsightDesc": "Teks \"Tahukah Anda?\" di halaman pengguna",
   "adminEcoTipsManageDesc": "Daftar tips di kartu \"Tips Ramah Lingkungan\"",
   "adminEditPrivacyDesc": "Edit ketentuan data dan privasi pengguna",
-  "adminAppDataLabel": "Data Aplikasi",
+  "adminAppDataLabel": "Sistem",
 
   "adminDataUpdateSuccess": "Sukses mengubah data",
   "adminSortOrderValue": "Urutan: {order}",
@@ -911,7 +867,6 @@
   "adminValidatorAnswer": "Jawaban",
   "adminValidatorPrivacyContent": "Isi kebijakan privasi",
 
-  "adminReportHeaderTitle": "Laporan Prediksi Emisi",
   "adminReportHeaderSubtitle": "Analisis AI berbasis LSTM, N-BEATS & XAI",
   "adminReportErrorMessage": "Terjadi kesalahan: {error}",
   "@adminReportErrorMessage": {
