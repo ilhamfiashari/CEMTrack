@@ -1,41 +1,27 @@
 import 'dart:convert';
 
+import 'package:smart_emission_tracker/core/widgets/account_scope.dart';
 import 'package:smart_emission_tracker/core/widgets/mini_stat_card.dart';
-import 'package:smart_emission_tracker/features/admin/about/presentation/about_screen.dart';
-import 'package:smart_emission_tracker/features/admin/about/presentation/bloc/about_bloc.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_bloc.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/header/admin_page_header.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/bloc/admin_profile_bloc.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/bloc/admin_profile_event.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/bloc/admin_profile_state.dart';
-import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/settings/admin_content_popup.dart';
-import 'package:smart_emission_tracker/features/admin/question/presentation/bloc/question_bloc.dart';
-import 'package:smart_emission_tracker/features/admin/question/questions_screen.dart';
 import 'package:smart_emission_tracker/features/auth/data/models/user_model.dart';
 import 'package:smart_emission_tracker/features/auth/domain/entities/user_entity.dart';
-import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/login_history_card.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_identity.dart';
-import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_card.dart';
 import 'package:smart_emission_tracker/imports.dart';
-import 'package:smart_emission_tracker/shared/presentation/widgets/preference_dialogs.dart';
 
 import 'widgets/edit_profile_widget.dart';
 
-/// Layar "Profil" sisi Admin - SAMA PERSIS strukturnya dengan
-/// DesktopProfileDashboard milik sisi User (kartu ringkasan, banner profil,
-/// Aktivitas Akun, Informasi Pribadi), TAPI lebih detail karena ini akun
-/// admin: kartu ringkasan menampilkan skala yang dikelola (Total User/
-/// Kendaraan Terdaftar SISTEM, bukan data pribadi seperti "Total Perjalanan"
-/// yang tidak relevan untuk admin), dan Informasi Pribadi menambah baris
-/// Peran/Level Akses + Kata Sandi Terakhir Diubah yang tidak ada di sisi
-/// User.
-///
-/// SATU widget responsif (bukan dipisah ProfileWidget mobile +
-/// DesktopProfileDashboard desktop seperti sisi User) - mengikuti pola yang
-/// sudah dipakai widget admin lain (mis. ReportSummaryGridWidget), cukup
-/// LayoutBuilder internal untuk pindah dari 2 kolom ke ditumpuk.
+/// Layar Profil admin: seperti ProfileDashboard milik pengguna, tetapi kartu
+/// ringkasannya menghitung seluruh sistem, dan Informasi Pribadi menyebut level
+/// akses serta kapan password terakhir diganti.
 class AdminProfileWidget extends StatefulWidget {
-  const AdminProfileWidget({super.key});
+  const AdminProfileWidget({super.key, this.onBack});
+
+  /// Tombol kembali, hanya di layar tanpa sidebar.
+  final VoidCallback? onBack;
 
   @override
   State<AdminProfileWidget> createState() => _AdminProfileWidgetState();
@@ -77,65 +63,31 @@ class _AdminProfileWidgetState extends State<AdminProfileWidget> {
                 AdminPageHeader(
                   title: l10n.profileTitle,
                   subtitle: l10n.profileSubtitle,
+                  onBack: AccountScope.hasSidebar(context)
+                      ? null
+                      : widget.onBack,
                 ),
                 const SizedBox(height: 22),
-                _StatusRow(user: user),
-                const SizedBox(height: 18),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final left = Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ProfileIdentityCard(
-                          user: user,
-                          roleLabel: _roleLabel(user?.role),
-                          onEdit: () =>
-                              _showEditProfileDialog(context: context),
-                        ),
-                        const SizedBox(height: 18),
-                        const LoginHistoryCard(),
-                      ],
-                    );
-                    final right = PersonalInfoCard(
-                      user: user,
-                      // Hanya untuk admin: level akses & kapan password
-                      // terakhir diganti.
-                      extra: {
-                        l10n.adminRoleAccessLevel: _roleLabel(user?.role),
-                        l10n.adminPasswordLastChanged:
-                            user?.passwordChangedAt != null
-                            ? DateFormat(
-                                'd MMMM yyyy',
-                              ).format(user!.passwordChangedAt!)
-                            : l10n.adminNeverChanged,
-                      },
-                    );
-                    if (constraints.maxWidth < 980) {
-                      return Column(
-                        children: [left, const SizedBox(height: 18), right],
-                      );
-                    }
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(flex: 3, child: left),
-                        const SizedBox(width: 18),
-                        Expanded(flex: 2, child: right),
-                      ],
-                    );
-                  },
+                ProfileLayout(
+                  identity: ProfileIdentityCard(
+                    user: user,
+                    roleLabel: _roleLabel(user?.role),
+                    onEdit: () => _showEditProfileDialog(context: context),
+                  ),
+                  stats: _StatusRow(user: user),
+                  info: PersonalInfoCard(
+                    user: user,
+                    // Hanya untuk admin: kapan password terakhir diganti.
+                    extra: {
+                      l10n.adminPasswordLastChanged:
+                          user?.passwordChangedAt != null
+                          ? DateFormat(
+                              'd MMMM yyyy',
+                            ).format(user!.passwordChangedAt!)
+                          : l10n.adminNeverChanged,
+                    },
+                  ),
                 ),
-                // Kartu "Lainnya" HANYA di layar sempit (< 1024, saat
-                // NavigationRail desktop diganti bottom nav yang tidak
-                // menyisakan slot untuk Pengaturan) - sama seperti flow
-                // mobile ProfileWidget sisi User (Profil > Lainnya >
-                // Pengaturan). Di layar lebar tidak perlu, karena
-                // Pengaturan sudah selalu ada sebagai destinasi
-                // NavigationRail sendiri.
-                if (MediaQuery.sizeOf(context).width < 1024) ...[
-                  const SizedBox(height: 18),
-                  const _MobileMoreCard(),
-                ],
               ],
             ),
           ),
@@ -223,73 +175,6 @@ class _StatusRow extends StatelessWidget {
         ),
         MiniStatCard(icon: AppDuotone.calendarBlank, label: l10n.adminSinceLabel, value: joinedLabel),
       ],
-    );
-  }
-}
-
-/// Satu-satunya jalan mencapai Pengaturan di layar sempit (selain lewat
-/// dropdown avatar header yang kecil/kurang terlihat) - dulu ADA di versi
-/// lama halaman Profil admin (ListTile "Pengaturan" di kartu "Lainnya"),
-/// tapi hilang saat halaman ini ditulis ulang jadi tata letak 2 kolom gaya
-/// desktop. Tentang Aplikasi/Bantuan & FAQ juga dipertahankan di sini
-/// sebagai pintasan cepat (tujuannya versi ADMIN yang bisa diedit, sama
-/// dengan yang ada di kartu "Kelola Konten Aplikasi" milik halaman
-/// Pengaturan - bukan duplikat konten baru).
-class _MobileMoreCard extends StatelessWidget {
-  const _MobileMoreCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    return ProfileCardWidget(
-      label: l10n.profileOtherSectionLabel,
-      child: Column(
-        children: [
-          SettingsTile(
-            icon: AppIcons.shieldCheck,
-            title: l10n.navKeamananAkses,
-            subtitle: l10n.securityAccessSubtitle,
-            onTap: () => context.go(Routes.adminHome, extra: 5),
-          ),
-          SettingsTile(
-            icon: AppIcons.gearSix,
-            title: l10n.navPengaturan,
-            subtitle: l10n.settingsSubtitle,
-            onTap: () => context.go(Routes.adminHome, extra: 6),
-          ),
-          SettingsTile(
-            icon: AppIcons.info,
-            title: l10n.settingsAbout,
-            subtitle: l10n.adminEditAboutDesc,
-            onTap: () => AdminContentPopup.show(
-              context,
-              BlocProvider<AboutBloc>(
-                create: (_) => sl(),
-                child: const AboutScreen(embedded: true),
-              ),
-            ),
-          ),
-          SettingsTile(
-            icon: AppIcons.question,
-            title: l10n.settingsFaq,
-            subtitle: l10n.adminManageFaqDesc,
-            onTap: () => AdminContentPopup.show(
-              context,
-              BlocProvider<QuestionBloc>(
-                create: (_) => sl(),
-                child: const QuestionScreen(embedded: true),
-              ),
-            ),
-          ),
-          SettingsTile(
-            icon: AppIcons.moon,
-            title: l10n.settingsDisplayMode,
-            subtitle: l10n.profileDisplayModeDesc,
-            onTap: () => ThemeModeDialog.show(context),
-          ),
-        ],
-      ),
     );
   }
 }
