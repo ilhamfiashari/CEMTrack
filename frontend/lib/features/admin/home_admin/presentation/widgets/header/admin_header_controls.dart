@@ -8,14 +8,12 @@ import 'package:smart_emission_tracker/features/auth/data/models/user_model.dart
 import 'package:smart_emission_tracker/features/auth/domain/entities/user_entity.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
-import 'package:smart_emission_tracker/features/faq/presentation/faq_dialog.dart';
+import 'package:smart_emission_tracker/features/home/profile/presentation/profile_refresh_controller.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 import '../../bloc/home_admin_bloc.dart';
 import '../../bloc/home_admin_event.dart';
 import '../dashboard/recent_activity_widget.dart';
-import '../profile/presentation/bloc/admin_profile_bloc.dart';
-import '../profile/presentation/widgets/edit_profile_widget.dart';
 import 'admin_notification_dismiss_controller.dart';
 
 /// Tiga kontrol pojok kanan atas (dropdown periode, lonceng notifikasi,
@@ -238,11 +236,7 @@ class _NotificationPanelBody extends StatelessWidget {
   }
 }
 
-/// Chip profil admin di header - avatar, nama, peran, plus dropdown "Profil
-/// Saya"/"Keluar Akun". Sengaja jauh lebih ringkas dibanding
-/// [ProfileHeaderButton] milik sisi User (tanpa statistik perjalanan/
-/// kendaraan pribadi) karena akun admin tidak punya riwayat pengukuran
-/// emisi pribadi yang relevan ditampilkan di sini.
+/// Foto akun admin di header beserta menunya, lihat [AccountButton].
 class AdminProfileChip extends StatefulWidget {
   /// Kalau true, tombol trigger di header cuma menampilkan avatar bulat
   /// tanpa nama/peran di sebelahnya - dipakai [AdminHeaderTrailing] di
@@ -264,6 +258,13 @@ class _AdminProfileChipState extends State<AdminProfileChip> {
   void initState() {
     super.initState();
     _loadUser();
+    sl<ProfileRefreshController>().addListener(_loadUser);
+  }
+
+  @override
+  void dispose() {
+    sl<ProfileRefreshController>().removeListener(_loadUser);
+    super.dispose();
   }
 
   Future<void> _loadUser() async {
@@ -286,59 +287,13 @@ class _AdminProfileChipState extends State<AdminProfileChip> {
         _ => 'Administrator',
       };
 
-  Future<void> _editProfile(BuildContext context) async {
-    try {
-      final saved = await CommonUtils.readFromSecureStorage(
-        key: CommonConstants.userData,
-      );
-      final userModel = UserModel.fromJson(jsonDecode(saved));
-      if (!context.mounted) return;
-      await showDialog(
-        context: context,
-        builder: (_) => Dialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          backgroundColor:
-              ThemeCubit.isDarkActive ? const Color(0xFF171C19) : Colors.white,
-          // sl<AdminProfileBloc>() (bukan context.read) - panel dropdown ini
-          // dirender lewat OverlayEntry (lihat HeaderDropdownTrigger), yang
-          // Element tree-nya BUKAN keturunan BlocProvider<AdminProfileBloc>
-          // milik route /admin/home walau tampak begitu secara visual -
-          // context.read di sini selalu melempar ProviderNotFoundError.
-          // AdminProfileBloc didaftarkan sebagai registerFactory di GetIt
-          // (instance baru tiap dipanggil, sama seperti route-nya sendiri
-          // memanggil sl() untuk BlocProvider-nya), jadi mengambil langsung
-          // dari sl() di sini perilakunya identik, cuma tidak terikat posisi
-          // di widget tree.
-          // Tanpa batas ini, Row(Batal, Simpan) di dalam EditProfileWidget
-          // (dua Expanded) melebar mengikuti constraint LONGGAR bawaan
-          // Dialog, jadi popupnya bisa selebar hampir seluruh layar desktop
-          // - sama seperti perbaikan ConfirmationDialogWidget.
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: BlocProvider.value(
-              value: sl<AdminProfileBloc>(),
-              child: EditProfileWidget(user: userModel),
-            ),
-          ),
-        ),
-      );
-      _loadUser();
-    } catch (_) {
-      // Data tersimpan rusak - biarkan pengguna membuka "Lihat Profil"
-      // penuh yang sudah punya penanganan error sendiri.
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     // Diambil dari context tombol ini (keturunan asli BlocProvider<AuthBloc>
     // milik route /admin/home), bukan dari context panel: panel dirender
     // lewat OverlayEntry di luar provider itu, sehingga context.read di sana
     // melempar ProviderNotFoundError.
     final authBloc = context.read<AuthBloc>();
-    final rootContext = context;
 
     return AccountButton(
       user: _user,
@@ -346,33 +301,6 @@ class _AdminProfileChipState extends State<AdminProfileChip> {
       role: _roleLabel,
       compact: widget.compact,
       onLogout: () => authBloc.add(const AuthEvent.logout()),
-      entries: (context, close) {
-        AccountMenuEntry go(IconData icon, String label, VoidCallback action) =>
-            AccountMenuEntry(icon, label, () {
-              close();
-              action();
-            });
-        AccountMenuEntry tab(IconData icon, String label, int index) => go(
-              icon,
-              label,
-              () => rootContext.go(Routes.adminHome, extra: index),
-            );
-        return [
-          tab(AppIcons.userCircle, l10n.profileMyProfile, 4),
-          go(
-            AppIcons.pencilSimple,
-            l10n.profileEditProfileButton,
-            () => _editProfile(rootContext),
-          ),
-          tab(AppIcons.shieldCheck, l10n.navKeamananAkses, 5),
-          tab(AppIcons.gearSix, l10n.navPengaturan, 6),
-          go(
-            AppIcons.question,
-            l10n.settingsFaq,
-            () => FaqDialog.show(rootContext),
-          ),
-        ];
-      },
     );
   }
 }
