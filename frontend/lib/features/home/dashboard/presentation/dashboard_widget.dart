@@ -331,7 +331,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   /// Dengan begitu faktor emisi selalu dihitung dari kendaraan nyata yang
   /// dipilih pengguna sebelum GPS tracking dimulai.
   Future<void> _startTrackingWithVehicle() async {
-    if (_fakeGps) {
+    if (_fakeGps || await _lastKnownIsFake()) {
+      if (!mounted) return;
       // Mungkin aplikasi GPS palsunya baru saja dimatikan.
       await _fetchLocation();
       if (!mounted) return;
@@ -344,6 +345,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
         return;
       }
     }
+    if (!mounted) return;
     if (!_isLocationAcquired || !_isMapReady) {
       CommonUtils.showSnackbar(
         context: context,
@@ -513,6 +515,17 @@ class _DashboardWidgetState extends State<DashboardWidget> {
           bgColor: colorDanger,
         );
       }
+    }
+  }
+
+  /// GPS palsu bisa dinyalakan setelah layar ini terakhir membaca lokasi.
+  /// Browser tidak punya lokasi terakhir maupun penandanya.
+  Future<bool> _lastKnownIsFake() async {
+    if (kIsWeb) return false;
+    try {
+      return (await Geolocator.getLastKnownPosition())?.isMocked ?? false;
+    } catch (_) {
+      return false;
     }
   }
 
