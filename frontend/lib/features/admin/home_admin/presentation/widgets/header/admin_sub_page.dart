@@ -14,13 +14,13 @@ class AdminSubPage extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  /// Tombol kembali, hanya di layar tanpa sidebar.
+  /// Kembali ke Pengaturan, juga di layar bersidebar: sidebar tidak punya
+  /// baris untuk halaman ini.
   final VoidCallback? onBack;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    final showBack = onBack != null && MediaQuery.sizeOf(context).width < 1024;
     return ColoredBox(
       color: AppPalette.of(context).ground,
       child: SingleChildScrollView(
@@ -29,23 +29,7 @@ class AdminSubPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                if (showBack) ...[
-                  IconButton(
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).backButtonTooltip,
-                    onPressed: onBack,
-                    icon: const Icon(AppIcons.arrowLeft),
-                  ),
-                  const SizedBox(width: 4),
-                ],
-                Expanded(
-                  child: AdminPageHeader(title: title, subtitle: subtitle),
-                ),
-              ],
-            ),
+            AdminPageHeader(title: title, subtitle: subtitle, onBack: onBack),
             const SizedBox(height: 22),
             ...children,
           ],

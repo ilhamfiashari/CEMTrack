@@ -16,12 +16,16 @@ class AdminPageHeader extends StatelessWidget {
   final VoidCallback? onPeriodChanged;
   final bool showPeriod;
 
+  /// Untuk halaman yang tidak ada di menu bawah, dan halaman di bawahnya.
+  final VoidCallback? onBack;
+
   const AdminPageHeader({
     super.key,
     required this.title,
     required this.subtitle,
     this.onPeriodChanged,
     this.showPeriod = false,
+    this.onBack,
   });
 
   @override
@@ -53,6 +57,7 @@ class AdminPageHeader extends StatelessWidget {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            if (onBack case final onBack?) HeaderBackButton(onPressed: onBack),
             Expanded(child: titleColumn),
             SizedBox(width: wide ? 12 : 8),
             trailing,
