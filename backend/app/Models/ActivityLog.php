@@ -31,11 +31,13 @@ class ActivityLog extends Model
     public const TYPE_SETTINGS_CHANGE = 'settings_change';
     public const TYPE_EXPORT_REPORT = 'export_report';
     public const TYPE_CACHE_CLEAR = 'cache_clear';
+    public const TYPE_FAKE_GPS = 'fake_gps';
 
     public const CLIENT_REPORTABLE_TYPES = [
         self::TYPE_SETTINGS_CHANGE,
         self::TYPE_EXPORT_REPORT,
         self::TYPE_CACHE_CLEAR,
+        self::TYPE_FAKE_GPS,
     ];
 
     protected $fillable = [
