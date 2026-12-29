@@ -3,60 +3,49 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 import '../../../core/settings/notification_prefs_cubit.dart';
 import '../../../core/settings/unit_prefs_cubit.dart';
+import '../../../core/widgets/account_scope.dart';
 import '../../../core/widgets/app_header_bar.dart';
 import '../../../imports.dart';
-import '../../auth/presentation/bloc/auth_bloc.dart';
-import '../../auth/presentation/bloc/auth_event.dart';
-import '../../auth/presentation/bloc/auth_state.dart';
-import '../../auth/presentation/update_password/update_password_dialog.dart';
-import '../../auth/presentation/mfa/mfa_settings_dialog.dart';
 import '../../bug_report/presentation/bug_report_dialog.dart';
 import '../../faq/presentation/faq_dialog.dart';
 import '../../home/profile/presentation/widgets/about_dialog_widget.dart';
 import '../../home/profile/presentation/widgets/profile_card.dart';
 import '../../../shared/domain/entities/activity_log_entity.dart';
 import '../../../shared/domain/usecases/report_activity_usecase.dart';
+import '../../../shared/presentation/widgets/account_security_card.dart';
 import '../../../shared/presentation/widgets/activity_history_view.dart';
 import '../../../shared/presentation/widgets/preference_dialogs.dart';
-import '../data/trip_pdf_exporter.dart';
 import 'widgets/privacy_policy_dialog.dart';
 
-/// Layar "Pengaturan" - dipetakan sebagai tab ke-7 (index 6) di HomeScreen,
-/// sama seperti Beranda/Riwayat/dst. Selalu tampil di NavigationRail
-/// desktop; di HP dicapai lewat Profile > Lainnya > Pengaturan (lihat
-/// [onBack] - tab ini tidak punya slot di bottom nav supaya ikon tidak
-/// terlalu padat di layar sempit).
+/// Pengaturan akun dan aplikasi milik pengguna.
 ///
-/// Halaman ini (+ label navigasi & header semua tab) sudah memakai
-/// [AppLocalizations] - bagian PERTAMA yang diterjemahkan ke Inggris
-/// (lihat lib/l10n/) supaya toggle "Bahasa" di sini langsung terlihat
-/// efeknya. Konten lain di aplikasi (isi form, pesan error, dst.) masih
-/// Bahasa Indonesia untuk sementara - menyusul bertahap.
+/// Isinya hanya yang tidak punya tempat lain: tema dan bahasa ada di header,
+/// ekspor ada di Riwayat, dan keluar ada di menu akun.
 class SettingsWidget extends StatefulWidget {
-  final VoidCallback onBack;
-  final VoidCallback onHistoryTap;
-  final VoidCallback onProfileTap;
-  final VoidCallback onVehiclesTap;
+  const SettingsWidget({super.key, required this.onBack});
 
-  const SettingsWidget({
-    super.key,
-    required this.onBack,
-    required this.onHistoryTap,
-    required this.onProfileTap,
-    required this.onVehiclesTap,
-  });
+  /// Tombol kembali, hanya di layar tanpa sidebar.
+  final VoidCallback onBack;
 
   @override
-  State<SettingsWidget> createState() => _SettingsWidgetState();
+  State<SettingsWidget> createState() => SettingsWidgetState();
 }
 
-class _SettingsWidgetState extends State<SettingsWidget> {
-  bool _isExporting = false;
+class SettingsWidgetState extends State<SettingsWidget> {
   bool _isClearingCache = false;
   bool _showActivityHistory = false;
 
+  /// Kembali ke daftar pengaturan. `false` bila memang sudah di sana.
+  bool closeSubPage() {
+    if (!_showActivityHistory) return false;
+    setState(() => _showActivityHistory = false);
+    return true;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final showBack = !AccountScope.hasSidebar(context) && !_showActivityHistory;
     return MultiBlocProvider(
       providers: [
         BlocProvider<NotificationPrefsCubit>.value(
@@ -64,61 +53,39 @@ class _SettingsWidgetState extends State<SettingsWidget> {
         ),
         BlocProvider<UnitPrefsCubit>.value(value: sl<UnitPrefsCubit>()),
       ],
-      child: BlocListener<AuthBloc, AuthState>(
-        listener: (context, authState) {
-          if (authState.logoutSuccess) {
-            context.go(Routes.login);
-            sl<AuthSession>().signOut();
-          }
-          if (authState.errorMessage != null) {
-            CommonUtils.showSnackbar(
-              context: context,
-              content: authState.errorMessage!,
-              bgColor: colorDanger,
-            );
-          }
-        },
-        child: _SettingsBody(
-          onBack: widget.onBack,
-          onHistoryTap: widget.onHistoryTap,
-          onProfileTap: widget.onProfileTap,
-          onVehiclesTap: widget.onVehiclesTap,
-          isExporting: _isExporting,
-          isClearingCache: _isClearingCache,
-          onExport: _exportPdf,
-          onClearCache: _clearCache,
-          showActivityHistory: _showActivityHistory,
-          onActivityHistoryTap: () =>
-              setState(() => _showActivityHistory = true),
-          onActivityHistoryBack: () =>
-              setState(() => _showActivityHistory = false),
+      child: ColoredBox(
+        color: AppPalette.of(context).ground,
+        child: ListView(
+          padding: AppPanel.pagePadding(context),
+          children: [
+            AppHeaderBar(
+              title: l10n.settingsTitle,
+              subtitle: l10n.settingsSubtitle,
+              onBack: showBack ? widget.onBack : null,
+            ),
+            const SizedBox(height: 22),
+            if (_showActivityHistory)
+              ActivityHistoryView(onBack: closeSubPage)
+            else
+              _TwoColumns(
+                left: [
+                  AccountSecurityCard(
+                    onActivityHistoryTap: () =>
+                        setState(() => _showActivityHistory = true),
+                  ),
+                  const _DeleteAccountCard(),
+                ],
+                right: [
+                  _AppPreferencesCard(
+                    isClearingCache: _isClearingCache,
+                    onClearCache: _clearCache,
+                  ),
+                  const _HelpInfoCard(),
+                ],
+              ),
+          ],
         ),
       ),
-    );
-  }
-
-  Future<void> _exportPdf() async {
-    setState(() => _isExporting = true);
-    var success = false;
-    try {
-      success = await TripPdfExporter.export();
-    } catch (error, stackTrace) {
-      // Tanpa ini, exception membuat tombol tersangkut "mengekspor" tanpa pesan.
-      debugPrint('Ekspor riwayat perjalanan gagal: $error\n$stackTrace');
-    }
-    sl<ReportActivityUseCase>().call(
-      type: ActivityLogType.exportReport,
-      description: 'Menjalankan ekspor data riwayat perjalanan (PDF)',
-      status: success ? 'success' : 'failed',
-    );
-    if (!mounted) return;
-    setState(() => _isExporting = false);
-    CommonUtils.showSnackbar(
-      context: context,
-      content: success
-          ? 'Riwayat perjalanan siap diunduh/disimpan sebagai PDF.'
-          : 'Gagal mengekspor riwayat perjalanan. Coba lagi.',
-      bgColor: success ? colorSuccess : colorDanger,
     );
   }
 
@@ -146,109 +113,6 @@ class _SettingsWidgetState extends State<SettingsWidget> {
   }
 }
 
-class _SettingsBody extends StatelessWidget {
-  final VoidCallback onBack;
-  final VoidCallback onHistoryTap;
-  final VoidCallback onProfileTap;
-  final VoidCallback onVehiclesTap;
-  final bool isExporting;
-  final bool isClearingCache;
-  final Future<void> Function() onExport;
-  final Future<void> Function() onClearCache;
-  final bool showActivityHistory;
-  final VoidCallback onActivityHistoryTap;
-  final VoidCallback onActivityHistoryBack;
-
-  const _SettingsBody({
-    required this.onBack,
-    required this.onHistoryTap,
-    required this.onProfileTap,
-    required this.onVehiclesTap,
-    required this.isExporting,
-    required this.isClearingCache,
-    required this.onExport,
-    required this.onClearCache,
-    required this.showActivityHistory,
-    required this.onActivityHistoryTap,
-    required this.onActivityHistoryBack,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final textColor = AppPalette.of(context).ink;
-    final isDesktop = MediaQuery.sizeOf(context).width >= 1024;
-    final themeMode = context.watch<ThemeCubit>().state;
-    final notifEnabled = context.watch<NotificationPrefsCubit>().state;
-
-    final content = ListView(
-      padding: AppPanel.pagePadding(context),
-      children: [
-        if (!isDesktop) ...[
-          // Subjudul sengaja tidak ditampilkan di mobile - sama seperti
-          // AppHeaderBar (dipakai tab lain).
-          Row(
-            children: [
-              InkWell(
-                onTap: onBack,
-                borderRadius: BorderRadius.circular(20),
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Icon(AppIcons.arrowLeft, color: textColor),
-                ),
-              ),
-              Text(
-                l10n.settingsTitle,
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 22,
-                  color: textColor,
-                ),
-              ),
-            ],
-          ),
-        ] else ...[
-          AppHeaderBar(
-            title: l10n.settingsTitle,
-            subtitle: l10n.settingsSubtitle,
-            onProfileTap: onProfileTap,
-            onHistoryTap: onHistoryTap,
-            onVehiclesTap: onVehiclesTap,
-          ),
-        ],
-        const SizedBox(height: 22),
-        if (showActivityHistory)
-          ActivityHistoryView(onBack: onActivityHistoryBack)
-        else ...[
-          _TwoColumns(
-            left: [
-              _AccountSecurityCard(onActivityHistoryTap: onActivityHistoryTap),
-              _HistoryDataCard(
-                onHistoryTap: onHistoryTap,
-                isExporting: isExporting,
-                isClearingCache: isClearingCache,
-                onExport: onExport,
-                onClearCache: onClearCache,
-              ),
-            ],
-            right: [
-              _AppPreferencesCard(
-                themeMode: themeMode,
-                notifEnabled: notifEnabled,
-              ),
-              const _HelpInfoCard(),
-            ],
-          ),
-          const _DangerZoneCard(),
-        ],
-        const SizedBox(height: 24),
-      ],
-    );
-
-    return ColoredBox(color: AppPalette.of(context).ground, child: content);
-  }
-}
-
 /// Dua kolom yang masing-masing disusun rapat di layar lebar (>= 760); di
 /// layar sempit semuanya satu kolom.
 class _TwoColumns extends StatelessWidget {
@@ -269,7 +133,7 @@ class _TwoColumns extends StatelessWidget {
       ],
     );
     if (MediaQuery.sizeOf(context).width < 760) {
-      return column([left[0], right[0], left[1], right[1]]);
+      return column([left[0], ...right, left[1]]);
     }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,72 +146,20 @@ class _TwoColumns extends StatelessWidget {
   }
 }
 
-class _AccountSecurityCard extends StatelessWidget {
-  final VoidCallback onActivityHistoryTap;
-
-  const _AccountSecurityCard({required this.onActivityHistoryTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    return ProfileCardWidget(
-      label: l10n.settingsAccountSecurity,
-      child: Column(
-        children: [
-          SettingsTile(
-            icon: AppIcons.lockKey,
-            title: l10n.settingsChangePassword,
-            subtitle: l10n.settingsChangePasswordDesc,
-            onTap: () => UpdatePasswordDialog.show(context),
-          ),
-          SettingsTile(
-            icon: AppIcons.envelopeSimpleOpen,
-            title: l10n.settingsEmailVerif,
-            subtitle: l10n.settingsEmailVerifDesc,
-            trailing: AppStatus(
-              label: l10n.settingsVerified,
-              color: AppPalette.of(context).accent,
-            ),
-          ),
-          SettingsTile(
-            icon: AppIcons.fingerprint,
-            title: l10n.settings2fa,
-            subtitle: l10n.settings2faDesc,
-            onTap: () => MfaSettingsDialog.show(context),
-          ),
-          SettingsTile(
-            icon: AppIcons.clockCounterClockwise,
-            title: l10n.settingsActivityHistory,
-            subtitle: l10n.settingsActivityHistoryDesc,
-            onTap: onActivityHistoryTap,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _AppPreferencesCard extends StatelessWidget {
-  final ThemeMode themeMode;
-  final bool notifEnabled;
+  final bool isClearingCache;
+  final Future<void> Function() onClearCache;
 
   const _AppPreferencesCard({
-    required this.themeMode,
-    required this.notifEnabled,
+    required this.isClearingCache,
+    required this.onClearCache,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final locale = context.watch<LocaleCubit>().state;
+    final notifEnabled = context.watch<NotificationPrefsCubit>().state;
     final unit = context.watch<UnitPrefsCubit>().state;
-    final isEnglish = locale.languageCode == 'en';
-    final themeLabel = switch (themeMode) {
-      ThemeMode.light => isEnglish ? 'Light' : 'Terang',
-      ThemeMode.dark => isEnglish ? 'Dark' : 'Gelap',
-      ThemeMode.system => isEnglish ? 'Follow System' : 'Ikuti Sistem',
-    };
 
     return ProfileCardWidget(
       label: l10n.settingsAppPreferences,
@@ -372,60 +184,12 @@ class _AppPreferencesCard extends StatelessWidget {
           ),
           const AutoDriveTile(),
           SettingsTile(
-            icon: AppIcons.moon,
-            title: l10n.settingsDisplayMode,
-            subtitle: l10n.settingsDisplayModeCurrent(themeLabel),
-            onTap: () => ThemeModeDialog.show(context),
-          ),
-          SettingsTile(
             icon: AppIcons.ruler,
             title: l10n.settingsUnit,
             subtitle: unit == MeasurementUnit.metric
                 ? l10n.settingsUnitCurrentMetric
                 : l10n.settingsUnitCurrentImperial,
             onTap: () => MeasurementUnitDialog.show(context),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HistoryDataCard extends StatelessWidget {
-  final VoidCallback onHistoryTap;
-  final bool isExporting;
-  final bool isClearingCache;
-  final Future<void> Function() onExport;
-  final Future<void> Function() onClearCache;
-
-  const _HistoryDataCard({
-    required this.onHistoryTap,
-    required this.isExporting,
-    required this.isClearingCache,
-    required this.onExport,
-    required this.onClearCache,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    return ProfileCardWidget(
-      label: l10n.settingsHistoryData,
-      child: Column(
-        children: [
-          SettingsTile(
-            icon: AppIcons.clockCounterClockwise,
-            title: l10n.settingsCheckHistory,
-            subtitle: l10n.settingsCheckHistoryDesc,
-            onTap: onHistoryTap,
-          ),
-          SettingsTile(
-            icon: AppIcons.filePdf,
-            title: l10n.settingsExport,
-            subtitle: l10n.settingsExportDesc,
-            onTap: isExporting ? null : onExport,
-            trailing: isExporting ? const TileProgress() : null,
           ),
           SettingsTile(
             icon: AppIcons.broom,
@@ -481,8 +245,8 @@ class _HelpInfoCard extends StatelessWidget {
   }
 }
 
-class _DangerZoneCard extends StatelessWidget {
-  const _DangerZoneCard();
+class _DeleteAccountCard extends StatelessWidget {
+  const _DeleteAccountCard();
 
   Future<void> _confirmDeleteAccount(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -517,29 +281,18 @@ class _DangerZoneCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final p = AppPalette.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 18),
-      child: AppPanel(
-        title: l10n.settingsDangerZone,
-        subtitle: l10n.settingsDangerZoneWarning,
-        child: Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            OutlinedButton(
-              onPressed: () =>
-                  context.read<AuthBloc>().add(const AuthEvent.logout()),
-              child: Text(l10n.settingsLogout),
-            ),
-            OutlinedButton(
-              onPressed: () => _confirmDeleteAccount(context),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: p.danger,
-                side: BorderSide(color: p.danger),
-              ),
-              child: Text(l10n.settingsDeleteAccount),
-            ),
-          ],
+    return AppPanel(
+      title: l10n.settingsDangerZone,
+      subtitle: l10n.settingsDangerZoneWarning,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton(
+          onPressed: () => _confirmDeleteAccount(context),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: p.danger,
+            side: BorderSide(color: p.danger),
+          ),
+          child: Text(l10n.settingsDeleteAccount),
         ),
       ),
     );
