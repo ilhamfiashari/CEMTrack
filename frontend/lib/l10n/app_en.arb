@@ -8,6 +8,7 @@
   "navKendaraanSaya": "My Vehicles",
   "navProfile": "Profile",
   "navPengaturan": "Settings",
+  "accountMenuLabel": "Account menu",
 
   "navBerandaShort": "Home",
   "navUkurEmisi": "Track",
@@ -16,7 +17,7 @@
   "navKendaraanShort": "Vehicles",
   "navProfileShort": "Profile",
 
-  "homeTitle": "User Dashboard",
+  "homeTitle": "Home",
   "homeSubtitle": "Track your trips and contribution to a cleaner environment.",
   "measurementTitle": "Emission Tracking",
   "measurementSubtitle": "Monitor your trip, route, and vehicle emission estimate in real time.",
@@ -28,9 +29,9 @@
   "vehiclesTitle": "My Vehicles",
   "vehiclesSubtitle": "Manage the vehicles you use to calculate trip emissions.",
   "profileTitle": "Profile",
-  "profileSubtitle": "Manage your account information and preferences.",
+  "profileSubtitle": "Your personal details and account summary.",
   "settingsTitle": "Settings",
-  "settingsSubtitle": "Manage your account and app preferences.",
+  "settingsSubtitle": "Account security and app preferences.",
 
   "settingsSecurityLabel": "Account Security",
   "settingsSecurityValue": "Safe",
@@ -52,10 +53,10 @@
   "settings2fa": "Two-Factor Authentication",
   "settings2faDesc": "Add an extra layer of security",
   "settingsActivityHistory": "Activity History",
-  "settingsActivityHistoryDesc": "View your login history and important account changes",
+  "settingsActivityHistoryDesc": "Sign-in history and important changes on your account",
 
   "activityHistoryTitle": "Activity History",
-  "activityHistorySubtitle": "View and monitor all important activity on your account.",
+  "activityHistorySubtitle": "Sign-in history and every important change on your account.",
   "activityHistorySearchHint": "Search activity (e.g. login, change, delete ...)",
   "activityHistoryFilterAllTypes": "All Activity",
   "activityHistoryFilterAllDevices": "All Devices",
@@ -99,12 +100,14 @@
   "activityTypeExportReport": "Report Exported",
   "activityTypeCacheClear": "Cache Cleared",
   "activityTypeUploadSettingsChange": "Upload Settings Changed",
+  "activityTypeFakeGps": "Fake GPS",
 
   "navKeamananAkses": "Security & Access",
+  "navKeamananShort": "Security",
 
   "securityAccessTitle": "Security & Access",
-  "securityAccessSubtitle": "Manage user access, roles, and security settings to keep the system safe.",
-  "securityAccessStatTotalUsers": "Total Users",
+  "securityAccessSubtitle": "Manage the roles, policy and sessions of all users.",
+  "securityAccessStatTotalUsers": "Total Accounts",
   "securityAccessStatSuperadmin": "Superadmin",
   "securityAccessStatAdmin": "Admin",
   "securityAccessStatUser": "User",
@@ -113,29 +116,19 @@
     "placeholders": { "count": { "type": "int" } }
   },
 
-  "securityAccessTabUsers": "System Users",
   "securityAccessTabRoles": "Roles & Permissions",
   "securityAccessTabPolicy": "Security Policy",
   "securityAccessTabSessions": "Active Sessions",
   "securityAccessTabLoginAttempts": "Login Attempts",
 
-  "securityAccessQuickSettings": "Quick Settings",
-  "securityAccessChangeAdminPassword": "Change Admin Password",
-  "securityAccessChangeAdminPasswordDesc": "Update the admin account password",
-  "securityAccessTwoFactorDesc": "Enable 2FA for extra security",
-  "securityAccessActiveSessionsDesc": "See which devices are signed in",
 
   "securityAccessRecentActivity": "Recent Security Activity",
   "securityAccessShowAll": "View All",
   "securityAccessShowLess": "Show Less",
 
-  "securityAccessUserListTitle": "User List",
-  "securityAccessUserListSubtitle": "Users who can access CEMTrack, along with their role, status, and last login.",
   "securityAccessColumnName": "Name",
   "securityAccessColumnEmail": "Email",
-  "securityAccessColumnRole": "Role",
   "securityAccessColumnStatus": "Status",
-  "securityAccessColumnLastLogin": "Last Login",
 
   "securityAccessRolesTitle": "Roles & Permissions",
   "securityAccessRolesSubtitle": "A read-only summary of access per role. Per-user granular permissions are not available yet.",
@@ -193,15 +186,7 @@
   "settingsTripNotif": "Trip Notifications",
   "settingsTripNotifDesc": "Important updates about your trips and emissions",
   "settingsLanguage": "Language",
-  "settingsLanguageCurrent": "Current: {lang}",
-  "@settingsLanguageCurrent": {
-    "placeholders": { "lang": { "type": "String" } }
-  },
   "settingsDisplayMode": "Display Mode",
-  "settingsDisplayModeCurrent": "Current: {mode}",
-  "@settingsDisplayModeCurrent": {
-    "placeholders": { "mode": { "type": "String" } }
-  },
   "settingsUnit": "Distance & Emission Units",
   "settingsUnitCurrentMetric": "Current: km & kg CO2e",
   "settingsUnitCurrentImperial": "Current: mi & lb CO2e",
@@ -211,11 +196,6 @@
   "settingsUnitImperialLabel": "Imperial",
   "settingsUnitImperialDesc": "Miles (mi) and pounds CO2e (lb)",
 
-  "settingsHistoryData": "History & Data",
-  "settingsCheckHistory": "Check Vehicle Emission History",
-  "settingsCheckHistoryDesc": "View the emission history of every trip",
-  "settingsExport": "Export Trip Data",
-  "settingsExportDesc": "Download your trip and emission history as PDF",
   "settingsClearCache": "Clear Cache",
   "settingsClearCacheDesc": "Clean up cached data for better performance",
 
@@ -684,32 +664,12 @@
   "profileDateOfBirth": "Date of Birth",
   "profileGender": "Gender",
   "profileAddress": "Address",
-  "profileActivityTitle": "Account Activity",
-  "profileNoHistory": "No history yet",
-  "profileUnknown": "Unknown",
-  "profileColumnTime": "Time",
-  "profileColumnDevice": "Device",
-  "profileColumnLocation": "Location",
-  "profileColumnIp": "IP Address",
-  "profileColumnStatus": "Status",
-  "profileSessionActiveBadge": "Active now",
-  "profileHistoryLoadError": "Failed to load login history.",
   "profileRetryButton": "Try again",
 
   "profileNotFilled": "Not filled in",
-  "profileAccountSectionLabel": "Account",
   "profileAddVehicle": "Add Vehicle",
-  "profileAddVehicleDesc": "Register a new vehicle",
-  "profileChangePasswordDesc": "Change your account password",
-  "profileOtherSectionLabel": "Other",
-  "profileAboutDesc": "Information about the app",
-  "profileFaqDesc": "Help center and FAQs",
-  "profileDisplayModeDesc": "Light, dark, or follow system",
-  "profileLogoutButton": "Logout",
-  "profileLogoutSubtitle": "Sign out of your account",
 
   "profileDefaultName": "CEMTrack User",
-  "profileMyProfile": "My Profile",
 
   "profileChangePhoto": "Change Photo",
   "profilePhotoHint": "JPG or PNG, max. 1MB",
@@ -773,7 +733,7 @@
   },
   "vehiclesEmptyStateText": "No vehicle yet.",
 
-  "adminDashboardTitle": "Admin Dashboard",
+  "adminDashboardTitle": "Dashboard",
   "adminDashboardSubtitle": "Monitor Emission Analysis and User Activity",
   "adminAvgEcoScore": "Average Eco Score",
   "adminPointsUnit": "points",
@@ -804,11 +764,8 @@
 
   "adminContactSuperadmin": "Contact the superadmin",
   "adminSinceLabel": "Admin Since",
-  "adminRoleAccessLevel": "Role / Access Level",
   "adminPasswordLastChanged": "Password Last Changed",
   "adminNeverChanged": "Never changed",
-  "adminEditAboutDesc": "Edit information about the app",
-  "adminManageFaqDesc": "Manage the help center and FAQs",
 
   "adminCacheCleared": "App cache cleared successfully.",
   "adminSystemNotifTitle": "System Notifications",
@@ -820,7 +777,7 @@
   "adminEmissionInsightDesc": "The \"Did You Know?\" text on the user page",
   "adminEcoTipsManageDesc": "The tip list in the \"Eco-Friendly Tips\" card",
   "adminEditPrivacyDesc": "Edit user data and privacy terms",
-  "adminAppDataLabel": "App Data",
+  "adminAppDataLabel": "System",
 
   "adminDataUpdateSuccess": "Data updated successfully",
   "adminSortOrderValue": "Order: {order}",
@@ -911,7 +868,6 @@
   "adminValidatorAnswer": "Answer",
   "adminValidatorPrivacyContent": "Privacy policy content",
 
-  "adminReportHeaderTitle": "Emission Prediction Report",
   "adminReportHeaderSubtitle": "AI analysis based on LSTM, N-BEATS & XAI",
   "adminReportErrorMessage": "An error occurred: {error}",
   "@adminReportErrorMessage": {
@@ -1453,6 +1409,10 @@
   "landingStart": "Get Started",
   "gpsReadFailed": "Your location cannot be read. Allow location access, then press My Location.",
   "gpsWait": "Please wait until GPS and the map are ready.",
+  "fakeGpsTitle": "Fake GPS detected",
+  "fakeGpsBlocked": "Turn off the fake location app, then press Start Measurement again.",
+  "fakeGpsMeasuring": "Fake locations are not counted. Turn off that app to continue.",
+  "fakeGpsNotSaved": "The trip was not saved because it used a fake GPS.",
   "gpsNoRoute": "There is no route to show yet.",
   "tripRecorded": "Trip saved.",
   "tripSavedNoticeBody": "Your measurement is marked in the list below.",

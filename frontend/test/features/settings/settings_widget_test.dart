@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:smart_emission_tracker/core/theme/app_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
 import 'package:smart_emission_tracker/core/network/dio_client.dart';
 import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
@@ -83,9 +82,6 @@ void main() {
               child: Scaffold(
                 body: SettingsWidget(
                   onBack: () {},
-                  onHistoryTap: () {},
-                  onProfileTap: () {},
-                  onVehiclesTap: () {},
                 ),
               ),
             ),
@@ -103,12 +99,13 @@ void main() {
     expect(find.text('Pengaturan'), findsWidgets);
     expect(find.text('Akun & Keamanan'), findsOneWidget);
     expect(find.text('Preferensi Aplikasi'), findsOneWidget);
-    expect(find.text('Riwayat & Data'), findsOneWidget);
     expect(find.text('Bantuan & Informasi'), findsOneWidget);
     expect(find.text('Zona Berbahaya'), findsOneWidget);
     expect(find.text('Ubah Password'), findsOneWidget);
-    expect(find.text('Ekspor Data Perjalanan'), findsOneWidget);
-    expect(find.text('Keluar Akun'), findsOneWidget);
+    // Ada di Riwayat, di header, dan di menu akun; tidak diulang di sini.
+    expect(find.text('Ekspor Data Perjalanan'), findsNothing);
+    expect(find.text('Mode Tampilan'), findsNothing);
+    expect(find.text('Keluar Akun'), findsNothing);
     expect(find.text('Hapus Akun'), findsOneWidget);
     // Tombol back cuma tampil di layar sempit (rail desktop tidak butuh).
     expect(find.byIcon(AppIcons.arrowLeft), findsOneWidget);
@@ -188,14 +185,5 @@ void main() {
 
     expect(find.text('Kirim Laporan'), findsOneWidget);
     expectNoOverflow(tester);
-  });
-
-  testWidgets('tap Keluar Akun memicu AuthEvent.logout', (tester) async {
-    await pumpSettings(tester, const Size(390, 6000));
-
-    await tester.tap(find.text('Keluar Akun'));
-    await tester.pump();
-
-    verify(() => authBloc.add(const AuthEvent.logout())).called(1);
   });
 }

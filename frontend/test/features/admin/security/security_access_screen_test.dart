@@ -3,9 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:smart_emission_tracker/core/theme/app_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
+import 'package:smart_emission_tracker/core/error/failures.dart';
 import 'package:smart_emission_tracker/core/widgets/app_navigation.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:smart_emission_tracker/core/locale/locale_cubit.dart';
+import 'package:smart_emission_tracker/core/widgets/header_panels.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/profile_widget.dart';
+import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/settings/admin_settings_widget.dart';
 import 'package:smart_emission_tracker/core/settings/notification_prefs_cubit.dart';
 import 'package:smart_emission_tracker/core/theme/theme_cubit.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/bloc/home_admin_bloc.dart';
@@ -21,6 +27,8 @@ import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_stat
 import 'package:smart_emission_tracker/injections.dart';
 import 'package:smart_emission_tracker/l10n/generated/app_localizations.dart';
 import 'package:smart_emission_tracker/routes.dart';
+import 'package:smart_emission_tracker/shared/domain/entities/activity_log_entity.dart';
+import 'package:smart_emission_tracker/shared/domain/usecases/get_my_activity_log_usecase.dart';
 import 'package:smart_emission_tracker/shared/domain/usecase/update_profile_usecase.dart';
 
 import '../../../helpers/widget_test_helper.dart';
@@ -37,6 +45,17 @@ class MockHomeAdminBloc extends MockBloc<HomeAdminEvent, HomeAdminState>
     implements HomeAdminBloc {}
 
 class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
+
+class _NoActivity extends Mock implements GetMyActivityLogUseCase {
+  @override
+  Future<Either<Failure, ActivityLogPageEntity>> call({
+    int? page,
+    String? type,
+    String? device,
+    int? days,
+    String? q,
+  }) async => Right(ActivityLogPageEntity.empty());
+}
 
 void main() {
   late MockHomeAdminBloc homeBloc;
@@ -91,7 +110,7 @@ void main() {
         GoRoute(
           path: Routes.adminHome,
           builder: (_, state) =>
-              HomeAdminScreen(initialIndex: state.extra as int? ?? 5),
+              HomeAdminScreen(initialIndex: state.extra as int? ?? 4),
         ),
       ],
     );
@@ -133,32 +152,16 @@ void main() {
     await pumpShell(tester, const Size(1600, 1000));
 
     expect(find.text('Keamanan & Akses'), findsWidgets);
-    expect(find.text('Pengguna Sistem'), findsOneWidget);
-    expect(find.text('Peran & Hak Akses'), findsOneWidget);
+    // Daftar pengguna ada di Manajemen User.
+    expect(find.text('Pengguna Sistem'), findsNothing);
+    expect(find.text('Peran & Hak Akses'), findsWidgets);
     expect(find.text('Kebijakan Keamanan'), findsOneWidget);
     expect(find.text('Sesi Aktif'), findsWidgets);
-    expect(find.text('Login Attempt'), findsOneWidget);
-    expect(find.text('Pengaturan Cepat'), findsOneWidget);
+    expect(find.text('Percobaan Login'), findsOneWidget);
+    expect(find.text('Pengaturan Cepat'), findsNothing);
     expect(find.text('Aktivitas Keamanan Terbaru'), findsOneWidget);
     expect(find.byType(AppSidebar), findsOneWidget);
     expect(find.byType(AppBottomBar), findsNothing);
-    expectNoOverflow(tester);
-  });
-
-  testWidgets(
-      'locale Inggris tidak melempar assertion DropdownButton di filter '
-      'Pengguna Sistem - value filter sempat hardcode string Indonesia yang '
-      'tidak cocok dengan item hasil terjemahan Inggris', (tester) async {
-    await pumpShell(tester, const Size(1600, 1000), locale: const Locale('en'));
-
-    // Tab default (Pengguna Sistem/"System Users") langsung merender
-    // dropdown filter Role/Status - ini yang sebelumnya melempar
-    // "There should be exactly one item with [DropdownButton]'s value"
-    // karena _roleFilter/_statusFilter diinisialisasi dengan literal
-    // Indonesia ('Semua Role'/'Semua Status') padahal item dropdownnya
-    // dibangun dari l10n (jadi berbunyi "All Roles"/"All Status" di sini).
-    expect(tester.takeException(), isNull);
-    expect(find.text('Security & Access'), findsWidgets);
     expectNoOverflow(tester);
   });
 
@@ -167,9 +170,8 @@ void main() {
     await pumpShell(tester, const Size(390, 2600));
 
     expect(find.text('Keamanan & Akses'), findsWidgets);
-    // Tab ini (seperti Pengaturan) sengaja tidak ada di bottom nav mobile -
-    // hanya bisa dicapai lewat Profil > Lainnya.
-    expect(find.byType(AppBottomBar), findsNothing);
+    expect(find.byType(AppBottomBar), findsOneWidget);
+    expect(find.text('Keamanan'), findsOneWidget);
     expectNoOverflow(tester);
   });
 
@@ -182,7 +184,7 @@ void main() {
             'Sesi login yang masih berlangsung di seluruh pengguna yang dapat Anda kelola.'),
         findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('security-access-tab-3')));
+    await tester.tap(find.byKey(const ValueKey('security-access-tab-2')));
     await tester.pump();
 
     expect(
@@ -192,20 +194,86 @@ void main() {
     expectNoOverflow(tester);
   });
 
-  testWidgets('di HP tombol kembali membawa ke Profil', (tester) async {
-    await pumpShell(tester, const Size(390, 2600));
+  Finder inDock(String label) =>
+      find.descendant(of: find.byType(AppBottomBar), matching: find.text(label));
 
-    await tester.tap(find.byIcon(AppIcons.arrowLeft));
+  Future<void> settle(WidgetTester tester) async {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+  }
 
-    expect(find.byType(SecurityAccessScreen), findsNothing);
-    expect(find.byType(AppBottomBar), findsOneWidget);
+  testWidgets('di HP Profil dan Pengaturan dibuka dari foto akun, dan tombol '
+      'kembali membawa ke tab asalnya', (tester) async {
+    await pumpShell(tester, const Size(390, 900));
+
+    for (final label in ['Dashboard', 'User', 'Kendaraan', 'Keamanan']) {
+      expect(inDock(label), findsOneWidget);
+    }
+    expect(inDock('Profil'), findsNothing);
+
+    for (final (entry, page) in [
+      ('Profil', AdminProfileWidget),
+      ('Pengaturan', AdminSettingsWidget),
+    ]) {
+      await tester.tap(find.byType(AccountButton).hitTestable());
+      await settle(tester);
+      expect(find.text('Keluar Akun'), findsOneWidget);
+      await tester.tap(find.text(entry));
+      await settle(tester);
+      expect(find.byType(page).hitTestable(), findsOneWidget);
+      expect(find.byType(AppBottomBar), findsOneWidget);
+
+      await tester.tap(find.byIcon(AppIcons.arrowLeft).hitTestable());
+      await settle(tester);
+      expect(find.byType(SecurityAccessScreen).hitTestable(), findsOneWidget);
+    }
+    expectNoOverflow(tester);
   });
 
-  testWidgets('di desktop tidak ada tombol kembali', (tester) async {
+  testWidgets('di desktop sidebar memuat semuanya, menu akun hanya untuk keluar',
+      (tester) async {
     await pumpShell(tester, const Size(1600, 1000));
 
     expect(find.byIcon(AppIcons.arrowLeft), findsNothing);
+    for (final label in ['Keamanan & Akses', 'Profil', 'Pengaturan']) {
+      expect(
+        find.descendant(
+          of: find.byType(AppSidebar),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+      );
+    }
+    await tester.tap(find.byType(AccountButton).hitTestable());
+    await settle(tester);
+    expect(find.text('Keluar Akun'), findsOneWidget);
+    // Hanya yang di sidebar; menu akun tidak mengulangnya.
+    expect(find.text('Profil'), findsOneWidget);
+    expect(find.text('Pengaturan'), findsOneWidget);
+
+    await tester.tap(find.text('Keluar Akun'));
+    verify(() => authBloc.add(const AuthEvent.logout())).called(1);
+  });
+
+  testWidgets('halaman di dalam Pengaturan bisa ditutup di desktop: lewat '
+      'tombol kembali dan lewat sidebar', (tester) async {
+    sl.registerFactory<GetMyActivityLogUseCase>(_NoActivity.new);
+    addTearDown(() => sl.unregister<GetMyActivityLogUseCase>());
+    await pumpShell(tester, const Size(1600, 1400));
+    final settings = find.descendant(
+      of: find.byType(AppSidebar),
+      matching: find.text('Pengaturan'),
+    );
+    await tester.tap(settings);
+    await settle(tester);
+
+    for (final leave in [find.byIcon(AppIcons.arrowLeft), settings]) {
+      await tester.tap(find.text('Riwayat Aktivitas'));
+      await settle(tester);
+      expect(find.text('Akun & Keamanan'), findsNothing);
+      await tester.tap(leave);
+      await settle(tester);
+      expect(find.text('Akun & Keamanan'), findsOneWidget);
+    }
   });
 }

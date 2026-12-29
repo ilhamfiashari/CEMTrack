@@ -60,7 +60,7 @@ class _AdminReportWidgetState extends State<AdminReportWidget> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     AdminPageHeader(
-                      title: l10n.adminReportHeaderTitle,
+                      title: l10n.adminReportTitle,
                       subtitle: l10n.adminReportHeaderSubtitle,
                     ),
                     const SizedBox(height: 20),

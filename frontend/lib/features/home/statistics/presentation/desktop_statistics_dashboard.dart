@@ -15,16 +15,10 @@ import 'package:smart_emission_tracker/imports.dart';
 /// data contoh).
 class DesktopStatisticsDashboard extends StatefulWidget {
   final HistoryRecapEntity? recap;
-  final VoidCallback onProfileTap;
-  final VoidCallback onHistoryTap;
-  final VoidCallback onVehiclesTap;
 
   const DesktopStatisticsDashboard({
     super.key,
     required this.recap,
-    required this.onProfileTap,
-    required this.onHistoryTap,
-    required this.onVehiclesTap,
   });
 
   @override
@@ -125,9 +119,6 @@ class _DesktopStatisticsDashboardState
             AppHeaderBar(
               title: l10n.statisticsTitle,
               subtitle: l10n.statisticsSubtitle,
-              onProfileTap: widget.onProfileTap,
-              onHistoryTap: widget.onHistoryTap,
-              onVehiclesTap: widget.onVehiclesTap,
             ),
             const SizedBox(height: 22),
             _FilterRow(

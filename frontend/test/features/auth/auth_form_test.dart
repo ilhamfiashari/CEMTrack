@@ -70,11 +70,11 @@ void main() {
       expect(code, '12345');
     });
 
-    testWidgets('a rejected code empties the boxes and takes focus back', (
-      tester,
-    ) async {
+    testWidgets('the keyboard stays while a code is checked, and a rejected '
+        'code can be typed again', (tester) async {
       var rejections = 0;
-      var enabled = true;
+      var busy = false;
+      var code = '';
       late StateSetter update;
       await tester.pumpWidget(
         MaterialApp(
@@ -84,29 +84,45 @@ void main() {
                 update = setState;
                 return AuthOtpInput(
                   autofocus: true,
-                  enabled: enabled,
+                  busy: busy,
                   rejections: rejections,
-                  onChanged: (_) {},
+                  onChanged: (v) => code = v,
                 );
               },
             ),
           ),
         ),
       );
-      await tester.enterText(find.byType(TextField), '111111');
-      update(() => enabled = false);
       await tester.pump();
+      tester.testTextInput.enterText('111111');
+      await tester.pump();
+      tester.testTextInput.log.clear();
+
+      update(() => busy = true);
+      await tester.pump();
+      // Typing goes nowhere while the server looks at the code.
+      tester.testTextInput.enterText('11111');
+      await tester.pump();
+      expect(code, '111111');
+      expect(find.text('1'), findsNWidgets(6));
+
       update(() {
-        enabled = true;
+        busy = false;
         rejections++;
       });
-      await tester.pump();
-      await tester.pump();
-
+      await tester.pumpAndSettle();
       expect(find.text('1'), findsNothing);
-      final field = tester.widget<EditableText>(find.byType(EditableText));
-      expect(field.controller.text, isEmpty);
-      expect(field.focusNode.hasFocus, isTrue);
+      // Phone browsers do not open a keyboard again once it was closed.
+      expect(
+        tester.testTextInput.log.map((call) => call.method),
+        isNot(anyOf(contains('TextInput.hide'), contains('TextInput.clearClient'))),
+      );
+
+      // Without a new tap.
+      tester.testTextInput.enterText('222222');
+      await tester.pump();
+      expect(code, '222222');
+      expect(find.text('2'), findsNWidgets(6));
     });
   });
 

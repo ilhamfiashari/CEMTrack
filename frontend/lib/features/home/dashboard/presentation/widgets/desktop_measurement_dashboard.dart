@@ -1,5 +1,6 @@
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:smart_emission_tracker/features/home/gps/fake_gps_notice.dart';
 import 'package:smart_emission_tracker/core/widgets/app_header_bar.dart';
 import 'package:smart_emission_tracker/core/widgets/mini_stat_card.dart';
 import 'package:smart_emission_tracker/features/eco_tips/presentation/widgets/eco_tip_carousel.dart';
@@ -23,9 +24,9 @@ class DesktopMeasurementDashboard extends StatelessWidget {
   final VoidCallback onPrimaryAction;
   final VoidCallback onMapReady;
   final Object? notificationRefreshToken;
-  final VoidCallback onProfileTap;
-  final VoidCallback onHistoryTap;
-  final VoidCallback onVehiclesTap;
+
+  /// Lokasi yang terbaca adalah lokasi tiruan.
+  final bool fakeGps;
 
   const DesktopMeasurementDashboard({
     super.key,
@@ -42,9 +43,7 @@ class DesktopMeasurementDashboard extends StatelessWidget {
     required this.onPrimaryAction,
     required this.onMapReady,
     this.notificationRefreshToken,
-    required this.onProfileTap,
-    required this.onHistoryTap,
-    required this.onVehiclesTap,
+    this.fakeGps = false,
   });
 
   bool get _isTracking => status == 'tracking';
@@ -67,11 +66,12 @@ class DesktopMeasurementDashboard extends StatelessWidget {
               title: AppLocalizations.of(context)!.measurementTitle,
               subtitle: AppLocalizations.of(context)!.measurementSubtitle,
               notificationRefreshToken: notificationRefreshToken,
-              onProfileTap: onProfileTap,
-              onHistoryTap: onHistoryTap,
-              onVehiclesTap: onVehiclesTap,
             ),
             const SizedBox(height: 22),
+            if (fakeGps) ...[
+              FakeGpsNotice(measuring: _isTracking),
+              const SizedBox(height: 18),
+            ],
             _MeasurementMetrics(
               l10n: l10n,
               distance: tracking.distance ?? 0,

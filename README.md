@@ -2,7 +2,7 @@
 
 **CEMTrack (Carbon Emission Track)** — aplikasi pelacak emisi kendaraan (CO₂, CH₄, N₂O) berbasis GPS, dengan panel admin dan laporan prediksi emisi. Monorepo berisi frontend **Flutter** (Android, iOS, dan Web), backend API **Laravel**, serta inference service **FastAPI**.
 
-🌐 Produksi: **https://cemtrack.id** · Versi aplikasi: **1.7.0**
+🌐 Produksi: **https://cemtrack.id** · Versi aplikasi: **1.7.1**
 
 ## Struktur Repo
 
@@ -32,6 +32,12 @@ Dokumentasi setup, arsitektur, dan cara deploy masing-masing ada di dalam tiap f
 3. Saat perjalanan dihentikan, hasilnya (jarak, durasi, emisi, titik GPS penuh, lokasi awal/akhir) dikirim ke API dan disimpan.
 4. Pengguna melihat rekap emisi (harian/mingguan/bulanan), riwayat per-trip dengan preview rute, statistik per kendaraan, serta insight edukasi. Ringkasan statistik dan riwayat perjalanan dapat **diekspor ke PDF**. Riwayat Aktivitas pribadi (login, ubah password/MFA, ubah profil, dsb.) bisa dilihat di Pengaturan.
 5. Admin/superadmin memantau seluruh aktivitas lewat panel terpisah: dashboard metrik agregat (termasuk grafik kunjungan/login harian), manajemen user (aktif/nonaktif, promosi role), manajemen kendaraan, konten (About, FAQ, tips, insight, kebijakan privasi), laporan berbasis prediksi, dan halaman Keamanan & Akses (kebijakan password/lockout, sesi aktif lintas pengguna, pemantauan percobaan login, log aktivitas keamanan).
+
+## Yang Baru di 1.7.1
+
+- **Anti GPS palsu.** Lokasi tiruan yang ditandai Android/iOS ditolak: pengukuran tidak bisa dimulai dengannya, dan titik palsu di tengah perjalanan tidak dihitung. Loncatan yang mustahil tidak menambah jarak, dan server menolak perjalanan yang tidak mungkin ditempuh kendaraan. Percobaannya terlihat admin di Keamanan & Akses.
+- **Menu lebih jelas.** Halaman kerja ada di menu bawah atau sidebar; Profil, Pengaturan, dan Keluar ada di foto akun (di desktop, Profil dan Pengaturan ada di sidebar). Setiap fungsi hanya punya satu tempat.
+- **Kode OTP bisa langsung diketik lagi** setelah kode yang salah.
 
 ## Yang Baru di 1.7.0
 

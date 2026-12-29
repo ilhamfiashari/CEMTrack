@@ -1,5 +1,7 @@
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
+import 'package:smart_emission_tracker/core/widgets/account_scope.dart';
+import 'package:smart_emission_tracker/shared/presentation/widgets/account_security_card.dart';
 import 'package:smart_emission_tracker/core/settings/notification_prefs_cubit.dart';
 import 'package:smart_emission_tracker/features/admin/backups/presentation/admin_backup_screen.dart';
 import 'package:smart_emission_tracker/features/admin/maintenance/presentation/admin_maintenance_screen.dart';
@@ -14,10 +16,6 @@ import 'package:smart_emission_tracker/features/admin/home_admin/presentation/wi
 import 'package:smart_emission_tracker/features/admin/privacy_policy/presentation/privacy_policy_screen.dart';
 import 'package:smart_emission_tracker/features/admin/question/presentation/bloc/question_bloc.dart';
 import 'package:smart_emission_tracker/features/admin/question/questions_screen.dart';
-import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:smart_emission_tracker/features/auth/presentation/bloc/auth_event.dart';
-import 'package:smart_emission_tracker/features/auth/presentation/mfa/mfa_settings_dialog.dart';
-import 'package:smart_emission_tracker/features/auth/presentation/update_password/update_password_dialog.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_card.dart';
 import 'package:smart_emission_tracker/imports.dart';
 import 'package:smart_emission_tracker/shared/domain/entities/activity_log_entity.dart';
@@ -27,29 +25,35 @@ import 'package:smart_emission_tracker/shared/presentation/widgets/preference_di
 
 import 'admin_content_popup.dart';
 
-/// Layar "Pengaturan" sisi Admin - belum ada sebelumnya (Admin Console cuma
-/// punya Profil di index 4, tanpa Pengaturan terpisah seperti sisi User).
-/// Strukturnya disamakan dengan SettingsWidget milik sisi User (kartu
-/// ringkasan status, Akun & Keamanan, Preferensi Aplikasi, dst.), TAPI
-/// konten "Preferensi Aplikasi"/"Riwayat & Data"-nya diganti jadi relevan
-/// untuk admin (bukan preferensi trip pribadi) - lihat komentar di tiap
-/// kartu untuk alasannya masing-masing.
-class AdminSettingsWidget extends StatefulWidget {
-  final VoidCallback? onBack;
+/// Halaman yang dibuka dari dalam Pengaturan admin.
+enum _SubPage { activity, bugReports, uploads, backups, maintenance }
 
+/// Pengaturan sisi admin: akun, preferensi, konten aplikasi, dan sistem.
+///
+/// Isinya hanya yang tidak punya tempat lain: tema dan bahasa ada di header,
+/// keluar ada di menu akun, dan urusan pengguna lain ada di Keamanan & Akses.
+class AdminSettingsWidget extends StatefulWidget {
   const AdminSettingsWidget({super.key, this.onBack});
 
+  /// Tombol kembali, hanya di layar tanpa sidebar.
+  final VoidCallback? onBack;
+
   @override
-  State<AdminSettingsWidget> createState() => _AdminSettingsWidgetState();
+  State<AdminSettingsWidget> createState() => AdminSettingsWidgetState();
 }
 
-class _AdminSettingsWidgetState extends State<AdminSettingsWidget> {
+class AdminSettingsWidgetState extends State<AdminSettingsWidget> {
   bool _isClearingCache = false;
-  bool _showActivityHistory = false;
-  bool _showBugReports = false;
-  bool _showUploadSettings = false;
-  bool _showBackups = false;
-  bool _showMaintenance = false;
+  _SubPage? _subPage;
+
+  void _open(_SubPage page) => setState(() => _subPage = page);
+
+  /// Kembali ke daftar pengaturan. `false` bila memang sudah di sana.
+  bool closeSubPage() {
+    if (_subPage == null) return false;
+    setState(() => _subPage = null);
+    return true;
+  }
 
   Future<void> _clearCache() async {
     setState(() => _isClearingCache = true);
@@ -75,163 +79,65 @@ class _AdminSettingsWidgetState extends State<AdminSettingsWidget> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider<NotificationPrefsCubit>.value(
-          value: sl<NotificationPrefsCubit>(),
-        ),
-        BlocProvider<UnitPrefsCubit>.value(value: sl<UnitPrefsCubit>()),
-      ],
-      child: _SettingsBody(
-        onBack: widget.onBack,
-        isClearingCache: _isClearingCache,
-        onClearCache: _clearCache,
-        showActivityHistory: _showActivityHistory,
-        onActivityHistoryTap: () => setState(() => _showActivityHistory = true),
-        onActivityHistoryBack: () =>
-            setState(() => _showActivityHistory = false),
-        showBugReports: _showBugReports,
-        onBugReportsTap: () => setState(() => _showBugReports = true),
-        onBugReportsBack: () => setState(() => _showBugReports = false),
-        showUploadSettings: _showUploadSettings,
-        onUploadSettingsTap: () => setState(() => _showUploadSettings = true),
-        onUploadSettingsBack: () => setState(() => _showUploadSettings = false),
-        showBackups: _showBackups,
-        onBackupsTap: () => setState(() => _showBackups = true),
-        onBackupsBack: () => setState(() => _showBackups = false),
-        showMaintenance: _showMaintenance,
-        onMaintenanceTap: () => setState(() => _showMaintenance = true),
-        onMaintenanceBack: () => setState(() => _showMaintenance = false),
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider<NotificationPrefsCubit>.value(
+        value: sl<NotificationPrefsCubit>(),
       ),
-    );
-  }
-}
+      BlocProvider<UnitPrefsCubit>.value(value: sl<UnitPrefsCubit>()),
+    ],
+    child: switch (_subPage) {
+      _SubPage.bugReports => AdminBugReportsScreen(onBack: closeSubPage),
+      _SubPage.uploads => AdminUploadSettingsScreen(onBack: closeSubPage),
+      _SubPage.backups => AdminBackupScreen(onBack: closeSubPage),
+      _SubPage.maintenance => AdminMaintenanceScreen(onBack: closeSubPage),
+      _SubPage.activity => _page(
+        context,
+        ActivityHistoryView(onBack: closeSubPage),
+      ),
+      null => _page(
+        context,
+        Column(
+          children: [
+            _AdaptiveRow(
+              left: AccountSecurityCard(
+                onActivityHistoryTap: () => _open(_SubPage.activity),
+              ),
+              right: _AppPreferencesCard(
+                isClearingCache: _isClearingCache,
+                onClearCache: _clearCache,
+              ),
+            ),
+            const SizedBox(height: 18),
+            _AdaptiveRow(
+              left: const _ContentManagementCard(),
+              right: _SystemCard(onOpen: _open),
+            ),
+          ],
+        ),
+      ),
+    },
+  );
 
-class _SettingsBody extends StatelessWidget {
-  final VoidCallback? onBack;
-  final bool isClearingCache;
-  final Future<void> Function() onClearCache;
-  final bool showActivityHistory;
-  final VoidCallback onActivityHistoryTap;
-  final VoidCallback onActivityHistoryBack;
-  final bool showBugReports;
-  final VoidCallback onBugReportsTap;
-  final VoidCallback onBugReportsBack;
-  final bool showUploadSettings;
-  final VoidCallback onUploadSettingsTap;
-  final VoidCallback onUploadSettingsBack;
-  final bool showBackups;
-  final VoidCallback onBackupsTap;
-  final VoidCallback onBackupsBack;
-  final bool showMaintenance;
-  final VoidCallback onMaintenanceTap;
-  final VoidCallback onMaintenanceBack;
-
-  const _SettingsBody({
-    required this.onBack,
-    required this.isClearingCache,
-    required this.onClearCache,
-    required this.showActivityHistory,
-    required this.onActivityHistoryTap,
-    required this.onActivityHistoryBack,
-    required this.showBugReports,
-    required this.onBugReportsTap,
-    required this.onBugReportsBack,
-    required this.showUploadSettings,
-    required this.onUploadSettingsTap,
-    required this.onUploadSettingsBack,
-    required this.showBackups,
-    required this.onBackupsTap,
-    required this.onBackupsBack,
-    required this.showMaintenance,
-    required this.onMaintenanceTap,
-    required this.onMaintenanceBack,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _page(BuildContext context, Widget child) {
     final l10n = AppLocalizations.of(context)!;
-    final isMobile = MediaQuery.sizeOf(context).width < 1024;
-
-    // Halaman penuh tersendiri (sama seperti mockup-nya), BUKAN ditumpuk di
-    // bawah header+kartu status "Pengaturan" seperti ActivityHistoryView -
-    // layar ini sudah punya AdminPageHeader + tombol back sendiri.
-    if (showBugReports) {
-      return AdminBugReportsScreen(onBack: onBugReportsBack);
-    }
-    if (showUploadSettings) {
-      return AdminUploadSettingsScreen(onBack: onUploadSettingsBack);
-    }
-    if (showBackups) {
-      return AdminBackupScreen(onBack: onBackupsBack);
-    }
-    if (showMaintenance) {
-      return AdminMaintenanceScreen(onBack: onMaintenanceBack);
-    }
-
+    final showBack = !AccountScope.hasSidebar(context) && _subPage == null;
     return ColoredBox(
       color: AppPalette.of(context).ground,
       child: SingleChildScrollView(
-        // Tetap bisa ditarik pada seluruh tinggi layar, termasuk saat
-        // konten pendek atau dashboard sedang refresh di belakang layar.
+        // Tetap bisa ditarik walau isinya pendek.
         physics: const AlwaysScrollableScrollPhysics(),
-        // + inset bawah sistem: tab ini tanpa bottom nav, jadi tanpa ini
-        // ujung daftar tertutup tombol navigasi Android.
-        padding: EdgeInsets.fromLTRB(
-          28,
-          22,
-          28,
-          28 + MediaQuery.paddingOf(context).bottom,
-        ),
+        padding: AppPanel.pagePadding(context),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                if (isMobile && onBack != null) ...[
-                  IconButton(
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).backButtonTooltip,
-                    onPressed: onBack,
-                    icon: const Icon(AppIcons.arrowLeft),
-                  ),
-                  const SizedBox(width: 4),
-                ],
-                Expanded(
-                  child: AdminPageHeader(
-                    title: l10n.navPengaturan,
-                    subtitle: l10n.settingsSubtitle,
-                  ),
-                ),
-              ],
+            AdminPageHeader(
+              title: l10n.navPengaturan,
+              subtitle: l10n.settingsSubtitle,
+              onBack: showBack ? widget.onBack : null,
             ),
             const SizedBox(height: 22),
-            if (showActivityHistory)
-              ActivityHistoryView(onBack: onActivityHistoryBack)
-            else ...[
-              _AdaptiveRow(
-                left: _AccountSecurityCard(
-                  onActivityHistoryTap: onActivityHistoryTap,
-                ),
-                right: const _AppPreferencesCard(),
-              ),
-              const SizedBox(height: 18),
-              _AdaptiveRow(
-                left: const _ContentManagementCard(),
-                right: _DataSystemCard(
-                  isClearingCache: isClearingCache,
-                  onClearCache: onClearCache,
-                  onBugReportsTap: onBugReportsTap,
-                  onUploadSettingsTap: onUploadSettingsTap,
-                  onBackupsTap: onBackupsTap,
-                  onMaintenanceTap: onMaintenanceTap,
-                ),
-              ),
-              const SizedBox(height: 18),
-              const _AccountZoneCard(),
-            ],
+            child,
           ],
         ),
       ),
@@ -268,78 +174,20 @@ class _AdaptiveRow extends StatelessWidget {
   }
 }
 
-class _AccountSecurityCard extends StatelessWidget {
-  final VoidCallback onActivityHistoryTap;
-
-  const _AccountSecurityCard({required this.onActivityHistoryTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    return ProfileCardWidget(
-      label: l10n.settingsAccountSecurity,
-      child: Column(
-        children: [
-          SettingsTile(
-            icon: AppIcons.lockKey,
-            title: l10n.settingsChangePassword,
-            subtitle: l10n.settingsChangePasswordDesc,
-            onTap: () => UpdatePasswordDialog.show(context),
-          ),
-          SettingsTile(
-            icon: AppIcons.envelopeSimpleOpen,
-            title: l10n.settingsEmailVerif,
-            subtitle: l10n.settingsEmailVerifDesc,
-            trailing: AppStatus(
-              label: l10n.settingsVerified,
-              color: AppPalette.of(context).accent,
-            ),
-          ),
-          SettingsTile(
-            icon: AppIcons.fingerprint,
-            title: l10n.settings2fa,
-            subtitle: l10n.settings2faDesc,
-            onTap: () => MfaSettingsDialog.show(context),
-          ),
-          SettingsTile(
-            icon: AppIcons.clockCounterClockwise,
-            title: l10n.settingsActivityHistory,
-            subtitle: l10n.settingsActivityHistoryDesc,
-            onTap: onActivityHistoryTap,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Beda dari sisi User (yang isinya preferensi trip pribadi: notifikasi
-/// perjalanan, satuan jarak) - untuk admin diganti jadi preferensi yang
-/// relevan buat akun operasional: notifikasi aktivitas sistem (bukan
-/// notifikasi perjalanan pribadi, karena admin tidak melakukan perjalanan),
-/// bahasa, mode tampilan, satuan. "Bahasa"/"Satuan" tetap "Segera hadir"
-/// (BUKAN diklaim sudah ada) karena memang belum diimplementasikan sama
-/// sekali di aplikasi ini, sama seperti sisi User.
 class _AppPreferencesCard extends StatelessWidget {
-  const _AppPreferencesCard();
+  final bool isClearingCache;
+  final Future<void> Function() onClearCache;
+
+  const _AppPreferencesCard({
+    required this.isClearingCache,
+    required this.onClearCache,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final themeMode = context.watch<ThemeCubit>().state;
     final notifEnabled = context.watch<NotificationPrefsCubit>().state;
-    final locale = context.watch<LocaleCubit>().state;
     final unit = context.watch<UnitPrefsCubit>().state;
-    final isEnglish = locale.languageCode == 'en';
-    final languageLabel = isEnglish
-        ? l10n.languageEnglish
-        : l10n.languageIndonesian;
-    final themeLabel = switch (themeMode) {
-      ThemeMode.light => isEnglish ? 'Light' : 'Terang',
-      ThemeMode.dark => isEnglish ? 'Dark' : 'Gelap',
-      ThemeMode.system => isEnglish ? 'Follow System' : 'Ikuti Sistem',
-    };
 
     return ProfileCardWidget(
       label: l10n.settingsAppPreferences,
@@ -363,18 +211,6 @@ class _AppPreferencesCard extends StatelessWidget {
             ),
           ),
           SettingsTile(
-            icon: AppIcons.globeHemisphereEast,
-            title: l10n.settingsLanguage,
-            subtitle: l10n.settingsLanguageCurrent(languageLabel),
-            onTap: () => LanguageDialog.show(context),
-          ),
-          SettingsTile(
-            icon: AppIcons.moon,
-            title: l10n.settingsDisplayMode,
-            subtitle: l10n.settingsDisplayModeCurrent(themeLabel),
-            onTap: () => ThemeModeDialog.show(context),
-          ),
-          SettingsTile(
             icon: AppIcons.ruler,
             title: l10n.settingsUnit,
             subtitle: unit == MeasurementUnit.metric
@@ -382,17 +218,20 @@ class _AppPreferencesCard extends StatelessWidget {
                 : l10n.settingsUnitCurrentImperial,
             onTap: () => MeasurementUnitDialog.show(context),
           ),
+          SettingsTile(
+            icon: AppIcons.broom,
+            title: l10n.settingsClearCache,
+            subtitle: l10n.settingsClearCacheDesc,
+            onTap: isClearingCache ? null : onClearCache,
+            trailing: isClearingCache ? const TileProgress() : null,
+          ),
         ],
       ),
     );
   }
 }
 
-/// Pengganti "Riwayat & Data" milik sisi User (yang isinya riwayat
-/// perjalanan pribadi - tidak relevan buat admin) - berisi jalan pintas ke
-/// menu CMS yang sudah ada tapi sebelumnya cuma bisa dicapai lewat halaman
-/// Profil admin versi lama ("Kelola Insight Pengukuran Emisi"/"Kelola Tips
-/// Ramah Lingkungan"/dst.), sekarang dikumpulkan di sini.
+/// Konten yang dibaca pengguna; tiap baris membuka penyuntingnya.
 class _ContentManagementCard extends StatelessWidget {
   const _ContentManagementCard();
 
@@ -461,22 +300,10 @@ class _ContentManagementCard extends StatelessWidget {
   }
 }
 
-class _DataSystemCard extends StatelessWidget {
-  final bool isClearingCache;
-  final Future<void> Function() onClearCache;
-  final VoidCallback onBugReportsTap;
-  final VoidCallback onUploadSettingsTap;
-  final VoidCallback onBackupsTap;
-  final VoidCallback onMaintenanceTap;
+class _SystemCard extends StatelessWidget {
+  const _SystemCard({required this.onOpen});
 
-  const _DataSystemCard({
-    required this.isClearingCache,
-    required this.onClearCache,
-    required this.onBugReportsTap,
-    required this.onUploadSettingsTap,
-    required this.onBackupsTap,
-    required this.onMaintenanceTap,
-  });
+  final ValueChanged<_SubPage> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -487,25 +314,18 @@ class _DataSystemCard extends StatelessWidget {
       child: Column(
         children: [
           SettingsTile(
-            icon: AppIcons.broom,
-            title: l10n.settingsClearCache,
-            subtitle: l10n.settingsClearCacheDesc,
-            onTap: isClearingCache ? null : onClearCache,
-            trailing: isClearingCache ? const TileProgress() : null,
-          ),
-          SettingsTile(
             key: const ValueKey('admin-bug-reports-menu-tile'),
             icon: AppIcons.bugBeetle,
             title: l10n.adminBugReportsMenuTitle,
             subtitle: l10n.adminBugReportsMenuDesc,
-            onTap: onBugReportsTap,
+            onTap: () => onOpen(_SubPage.bugReports),
           ),
           SettingsTile(
             key: const ValueKey('admin-upload-settings-menu-tile'),
             icon: AppIcons.fileArrowUp,
             title: l10n.adminUploadSettingsMenuTitle,
             subtitle: l10n.adminUploadSettingsMenuDesc,
-            onTap: onUploadSettingsTap,
+            onTap: () => onOpen(_SubPage.uploads),
           ),
           // Backend membatasi SELURUH endpoint /admin/backups ke superadmin
           // (isi backup mencakup data semua pengguna) - sembunyikan juga
@@ -518,7 +338,7 @@ class _DataSystemCard extends StatelessWidget {
               icon: AppIcons.cloudArrowUp,
               title: l10n.adminBackupMenuTitle,
               subtitle: l10n.adminBackupMenuDesc,
-              onTap: onBackupsTap,
+              onTap: () => onOpen(_SubPage.backups),
             ),
           // Sama seperti backup: backend membatasi pengubahan maintenance ke
           // superadmin, jadi menunya hanya muncul untuk mereka.
@@ -529,44 +349,8 @@ class _DataSystemCard extends StatelessWidget {
               icon: AppIcons.wrench,
               title: l10n.adminMaintenanceMenuTitle,
               subtitle: l10n.adminMaintenanceMenuDesc,
-              onTap: onMaintenanceTap,
+              onTap: () => onOpen(_SubPage.maintenance),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Cuma "Keluar Akun" (BEDA dari Zona Berbahaya sisi User yang juga punya
-/// tombol "Hapus Akun") - akun admin tidak punya alur hapus-akun-sendiri di
-/// aplikasi ini (beda dari akun user biasa yang dihapus lewat FAQ/kontak
-/// admin), dan self-service delete untuk akun admin berisiko mengunci
-/// sistem kalau kebetulan itu satu-satunya admin aktif - jadi sengaja TIDAK
-/// ditambahkan tombolnya di sini.
-class _AccountZoneCard extends StatelessWidget {
-  const _AccountZoneCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return AppPanel(
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              l10n.profileLogoutSubtitle,
-              style: TextStyle(
-                color: AppPalette.of(context).inkSoft,
-                fontSize: 14,
-              ),
-            ),
-          ),
-          const SizedBox(width: 16),
-          OutlinedButton(
-            onPressed: () =>
-                context.read<AuthBloc>().add(const AuthEvent.logout()),
-            child: Text(l10n.settingsLogout),
-          ),
         ],
       ),
     );

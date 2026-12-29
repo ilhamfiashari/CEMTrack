@@ -1,4 +1,4 @@
-import 'package:smart_emission_tracker/features/home/profile/domain/entities/login_history_entity.dart';
+import 'package:smart_emission_tracker/core/utils/device_label.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 /// Peringatan "login tidak lazim" - muncul sekali setelah login berhasil

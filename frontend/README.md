@@ -2,7 +2,7 @@
 
 Aplikasi Flutter **CEMTrack (Carbon Emission Track)** — melacak emisi kendaraan (CO₂, CH₄, N₂O) secara real-time lewat GPS, dengan panel admin terintegrasi. Satu codebase untuk **Android, iOS, dan Web**.
 
-Versi: **1.7.0** (`pubspec.yaml`: `1.7.0+10`). Produksi: **https://cemtrack.id** (web). Build Android didistribusikan sebagai APK dan build iOS dipasang melalui Xcode/provisioning developer; aplikasi belum dipublikasikan ke Play Store atau App Store.
+Versi: **1.7.1** (`pubspec.yaml`: `1.7.1+11`). Produksi: **https://cemtrack.id** (web). Build Android didistribusikan sebagai APK dan build iOS dipasang melalui Xcode/provisioning developer; aplikasi belum dipublikasikan ke Play Store atau App Store.
 
 Backend API: [`../backend`](../backend) (Laravel, lihat README di sana untuk endpoint & setup server).
 

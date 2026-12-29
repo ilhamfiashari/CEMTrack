@@ -7,16 +7,10 @@ import 'package:smart_emission_tracker/imports.dart';
 /// berperilaku identik di semua tab.
 class HeaderWidget extends StatelessWidget {
   final Object? notificationRefreshToken;
-  final VoidCallback onProfileTap;
-  final VoidCallback onHistoryTap;
-  final VoidCallback onVehiclesTap;
 
   const HeaderWidget({
     super.key,
     this.notificationRefreshToken,
-    required this.onProfileTap,
-    required this.onHistoryTap,
-    required this.onVehiclesTap,
   });
 
   @override
@@ -30,9 +24,6 @@ class HeaderWidget extends StatelessWidget {
         title: AppLocalizations.of(context)!.measurementTitle,
         subtitle: AppLocalizations.of(context)!.measurementSubtitleMobile,
         notificationRefreshToken: notificationRefreshToken,
-        onProfileTap: onProfileTap,
-        onHistoryTap: onHistoryTap,
-        onVehiclesTap: onVehiclesTap,
       ),
     );
   }

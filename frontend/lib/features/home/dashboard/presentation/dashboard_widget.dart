@@ -23,6 +23,10 @@ import 'package:smart_emission_tracker/features/home/dashboard/presentation/widg
 import 'package:smart_emission_tracker/features/home/auto_drive/auto_drive_controller.dart';
 import 'package:smart_emission_tracker/features/home/auto_drive/auto_drive_widgets.dart';
 import 'package:smart_emission_tracker/features/home/auto_drive/drive_detector.dart';
+import 'package:smart_emission_tracker/features/home/gps/fake_gps_notice.dart';
+import 'package:smart_emission_tracker/features/home/gps/location_guard.dart';
+import 'package:smart_emission_tracker/shared/domain/entities/activity_log_entity.dart';
+import 'package:smart_emission_tracker/shared/domain/usecases/report_activity_usecase.dart';
 import 'package:smart_emission_tracker/shared/presentation/widgets/confirmation_dialog_widget.dart';
 import 'package:smart_emission_tracker/features/add_vehicle/presentation/widgets/vehicle_picker_bottom_sheet.dart';
 import 'package:smart_emission_tracker/imports.dart';
@@ -31,10 +35,6 @@ import 'bloc/dashboard_bloc.dart';
 import 'bloc/dashboard_state.dart';
 
 class DashboardWidget extends StatefulWidget {
-  final VoidCallback? onHistoryTap;
-  final VoidCallback? onProfileTap;
-  final VoidCallback? onVehiclesTap;
-
   /// Dipanggil sekali setelah pengukuran tersimpan, dengan id perjalanannya.
   final ValueChanged<int?>? onTripSaved;
 
@@ -46,9 +46,6 @@ class DashboardWidget extends StatefulWidget {
 
   const DashboardWidget({
     super.key,
-    this.onHistoryTap,
-    this.onProfileTap,
-    this.onVehiclesTap,
     this.onTripSaved,
     this.onMeasuringChanged,
     this.onAutoStarted,
@@ -147,6 +144,18 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   // dipakai untuk menggambar rute yang benar-benar dilalui saat "Lihat
   // Rute" ditekan - bukan cuma garis lurus antara titik awal & akhir.
   final List<LatLng> _routePoints = [];
+
+  final LocationGuard _guard = LocationGuard();
+
+  /// Titik GPS terakhir adalah lokasi tiruan.
+  bool _fakeGps = false;
+
+  /// Lokasi tiruan muncul selama perjalanan ini.
+  bool _fakeDuringTrip = false;
+
+  /// Perjalanan dengan GPS palsu yang jarak aslinya di bawah ini tidak
+  /// disimpan: isinya cuma ponsel yang diam.
+  static const _minGenuineMeters = 100.0;
 
   Timer? _timer;
 
@@ -322,6 +331,21 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   /// Dengan begitu faktor emisi selalu dihitung dari kendaraan nyata yang
   /// dipilih pengguna sebelum GPS tracking dimulai.
   Future<void> _startTrackingWithVehicle() async {
+    if (_fakeGps || await _lastKnownIsFake()) {
+      if (!mounted) return;
+      // Mungkin aplikasi GPS palsunya baru saja dimatikan.
+      await _fetchLocation();
+      if (!mounted) return;
+      if (_fakeGps) {
+        CommonUtils.showSnackbar(
+          context: context,
+          content: AppLocalizations.of(context)!.fakeGpsBlocked,
+          bgColor: colorDanger,
+        );
+        return;
+      }
+    }
+    if (!mounted) return;
     if (!_isLocationAcquired || !_isMapReady) {
       CommonUtils.showSnackbar(
         context: context,
@@ -467,6 +491,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
         ),
       );
       if (mounted) {
+        if (_rejectFake(pos)) return;
         setState(() {
           _isLocationAcquired = true;
           _lastPosition = pos;
@@ -491,6 +516,42 @@ class _DashboardWidgetState extends State<DashboardWidget> {
         );
       }
     }
+  }
+
+  /// GPS palsu bisa dinyalakan setelah layar ini terakhir membaca lokasi.
+  /// Browser tidak punya lokasi terakhir maupun penandanya.
+  Future<bool> _lastKnownIsFake() async {
+    if (kIsWeb) return false;
+    try {
+      return (await Geolocator.getLastKnownPosition())?.isMocked ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// True bila [position] lokasi tiruan: ia tidak dipakai sama sekali, dan
+  /// pengguna diberi tahu.
+  bool _rejectFake(Position position) {
+    if (!position.isMocked) {
+      if (_fakeGps && mounted) setState(() => _fakeGps = false);
+      return false;
+    }
+    final measuring = _currentStatus == 'tracking';
+    // Satu perjalanan atau satu percobaan mulai cukup dilaporkan sekali.
+    if (measuring ? !_fakeDuringTrip : !_fakeGps) {
+      unawaited(
+        sl<ReportActivityUseCase>()(
+          type: ActivityLogType.fakeGps,
+          description: measuring
+              ? 'GPS palsu terdeteksi saat mengukur perjalanan'
+              : 'GPS palsu terdeteksi sebelum mengukur perjalanan',
+          status: 'failed',
+        ),
+      );
+    }
+    _fakeDuringTrip = _fakeDuringTrip || measuring;
+    if (!_fakeGps && mounted) setState(() => _fakeGps = true);
+    return true;
   }
 
   void _closeApp() {
@@ -578,6 +639,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     // Posisi lama tidak dipakai: jarak dari sana ke tempat mulai yang
     // sebenarnya akan ikut terhitung sebagai perjalanan.
     _startPosition = null;
+    _fakeDuringTrip = false;
     if (seed.isNotEmpty) {
       _beginWithSeed(seed);
     } else {
@@ -590,6 +652,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
         if (_automatic) unawaited(_fetchLocation());
       }
     }
+    _guard.reset(_lastPosition);
 
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       _sendUpdateToBloc(isStop: false);
@@ -627,13 +690,19 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   }
 
   void _onPosition(Position position) {
-    final previous = _lastPosition;
+    if (_rejectFake(position)) return;
+    final verdict = _guard.check(position);
+    if (verdict == LocationVerdict.jump) return;
+    // Setelah loncatan yang menetap, jaraknya dihitung lagi dari sini.
+    final previous = verdict == LocationVerdict.relocated
+        ? null
+        : _lastPosition;
     var distance = 0.0;
     if (previous != null) {
       // 1. Hitung Jarak Kumulatif
       distance = Geolocator.distanceBetween(
-        _lastPosition!.latitude,
-        _lastPosition!.longitude,
+        previous.latitude,
+        previous.longitude,
         position.latitude,
         position.longitude,
       );
@@ -756,6 +825,14 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       return;
     }
     _endTime = DateTime.now();
+
+    if (_fakeDuringTrip && _totalDistance < _minGenuineMeters) {
+      await _discardTrip(
+        AppLocalizations.of(context)!.fakeGpsNotSaved,
+        byUser: _stoppedByUser,
+      );
+      return;
+    }
 
     if (_automatic && !_stoppedByUser) {
       final mark = _mark;
@@ -919,7 +996,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
           timeLimit: Duration(seconds: 10),
         ),
       );
-      if (!mounted) return;
+      if (!mounted || _rejectFake(pos)) return;
       setState(() {
         _isLocationAcquired = true;
         _lastPosition = pos;
@@ -1118,15 +1195,13 @@ class _DashboardWidgetState extends State<DashboardWidget> {
             polylines: _polylines,
             isMapReady: _isMapReady,
             isLocationAcquired: _isLocationAcquired,
+            fakeGps: _fakeGps,
             status: _currentStatus,
             onLocate: _goToCurrentLocation,
             onShowRoute: _showRoute,
             onPrimaryAction: _onPrimaryAction,
             onMapReady: _onMapReady,
             notificationRefreshToken: _notificationRefreshToken,
-            onProfileTap: widget.onProfileTap ?? () {},
-            onHistoryTap: widget.onHistoryTap ?? () {},
-            onVehiclesTap: widget.onVehiclesTap ?? () {},
           );
         }
 
@@ -1163,9 +1238,6 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       children: [
         HeaderWidget(
           notificationRefreshToken: _notificationRefreshToken,
-          onProfileTap: widget.onProfileTap ?? () {},
-          onHistoryTap: widget.onHistoryTap ?? () {},
-          onVehiclesTap: widget.onVehiclesTap ?? () {},
         ),
         Expanded(
           child: LayoutBuilder(
@@ -1250,7 +1322,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
           ),
         ],
       ),
-      if (!_isLocationAcquired)
+      if (!_isLocationAcquired && !_fakeGps)
         Positioned.fill(
           child: ColoredBox(
             color: AppPalette.of(context).surface,
@@ -1263,6 +1335,13 @@ class _DashboardWidgetState extends State<DashboardWidget> {
               ),
             ),
           ),
+        ),
+      if (_fakeGps)
+        Positioned(
+          top: 12,
+          left: 12,
+          right: 64,
+          child: FakeGpsNotice(measuring: _currentStatus == 'tracking'),
         ),
       Positioned(
         top: 12,

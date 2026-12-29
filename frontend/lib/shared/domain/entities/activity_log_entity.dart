@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smart_emission_tracker/core/theme/app_icons.dart';
-import 'package:smart_emission_tracker/features/home/profile/domain/entities/login_history_entity.dart'
-    show deviceLabelFromUserAgent;
+import 'package:smart_emission_tracker/core/utils/device_label.dart';
 
 import '../../../core/colors.dart';
 
@@ -26,13 +25,19 @@ abstract class ActivityLogType {
   static const exportReport = 'export_report';
   static const cacheClear = 'cache_clear';
   static const uploadSettingsChange = 'upload_settings_change';
+  static const fakeGps = 'fake_gps';
 
   /// Jenis aktivitas yang boleh dilaporkan sendiri oleh klien lewat
   /// POST /activity-logs - HARUS sama persis dengan
   /// ActivityLog::CLIENT_REPORTABLE_TYPES di backend. Jenis sensitif
   /// (login, password_change, dst) sengaja tidak ada di sini karena hanya
   /// boleh ditulis server lewat aksi aslinya.
-  static const clientReportable = [settingsChange, exportReport, cacheClear];
+  static const clientReportable = [
+    settingsChange,
+    exportReport,
+    cacheClear,
+    fakeGps,
+  ];
 
   static const all = [
     login,
@@ -50,12 +55,12 @@ abstract class ActivityLogType {
     exportReport,
     cacheClear,
     uploadSettingsChange,
+    fakeGps,
   ];
 }
 
-/// Satu baris "Riwayat Aktivitas" di Pengaturan (Admin & User) - superset
-/// dari LoginHistoryEntryEntity (yang dipakai kartu "Aktivitas Akun" di
-/// Profil dan HANYA berisi event login).
+/// Satu baris "Riwayat Aktivitas" di Pengaturan (Admin & User), termasuk
+/// setiap login.
 class ActivityLogEntryEntity {
   final int id;
   final String type;
@@ -159,6 +164,7 @@ class ActivityTypeMeta {
         ActivityTypeMeta(AppIcons.broom, colorDanger),
     ActivityLogType.uploadSettingsChange:
         ActivityTypeMeta(AppIcons.fileArrowUp, kPrimaryColor),
+    ActivityLogType.fakeGps: ActivityTypeMeta(AppIcons.warning, colorDanger),
   };
 
   static const _fallback = ActivityTypeMeta(AppIcons.circle, colorInfo);

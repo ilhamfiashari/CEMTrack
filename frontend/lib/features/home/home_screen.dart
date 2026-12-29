@@ -1,4 +1,5 @@
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
+import 'package:smart_emission_tracker/core/widgets/account_scope.dart';
 import 'package:smart_emission_tracker/features/home/auto_drive/auto_drive_controller.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:smart_emission_tracker/features/home/dashboard/presentation/dashboard_widget.dart';
@@ -17,8 +18,8 @@ import 'package:smart_emission_tracker/imports.dart';
 
 /// Layar utama setelah pengguna berhasil masuk.
 ///
-/// Menyediakan tab navigasi untuk Beranda, Pengukuran Emisi, Riwayat, dan
-/// Profil.
+/// Menu bawah HP berisi lima tab kerja; Profil dan Pengaturan dibuka dari foto
+/// akun di header. Sidebar desktop memuat semuanya.
 ///
 /// Di layar lebar (web/desktop, >= 1024px) tampilannya beralih ke shell
 /// ala desktop yang sama dengan Admin Console (lihat HomeAdminScreen) -
@@ -31,14 +32,19 @@ import 'package:smart_emission_tracker/imports.dart';
 class HomeScreen extends StatefulWidget {
   final int initialIndex;
 
-  const HomeScreen({super.key, this.initialIndex = 0});
+  /// Penanda navigasi yang membuka layar ini. Nilainya berganti di setiap
+  /// `context.go`, tetapi tetap sama saat rute hanya dibangun ulang (ganti
+  /// tema atau bahasa).
+  final Object? visit;
+
+  const HomeScreen({super.key, this.initialIndex = 0, this.visit});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static const double _desktopBreakpoint = 1024;
+  static const double _desktopBreakpoint = AccountScope.sidebarWidth;
   // Gunakan sidebar panjang mulai lebar laptop/desktop umum. Sebelumnya 1440
   // membuat Beranda dan Pengukuran dapat memakai bentuk rail berbeda ketika
   // lebar browser berubah sedikit, sehingga area konten kanan tampak tidak
@@ -89,8 +95,22 @@ class _HomeScreenState extends State<HomeScreen> {
     _onTabChanged(2);
   }
 
+  static const _profileTab = 5;
+  static const _settingsTab = 6;
+
+  final _settings = GlobalKey<SettingsWidgetState>();
+
+  /// Tab kerja terakhir, tujuan tombol kembali di Profil dan Pengaturan.
+  int _workTab = 0;
+
+  void _leaveAccountPage() => _onTabChanged(_workTab);
+
   void _onTabChanged(int value) {
+    // Memilih Pengaturan selalu membuka daftarnya, juga dari halaman di
+    // dalamnya.
+    if (value == _settingsTab) _settings.currentState?.closeSubPage();
     _index = value;
+    if (value < _profileTab) _workTab = value;
     if (value != 2) _savedTrip = null;
     if (value == 0 || value == 2 || value == 3 || value == 4 || value == 5) {
       _historyBloc.add(const HistoryEvent.fetchRecap());
@@ -99,13 +119,25 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    if (_index < _profileTab) _workTab = _index;
+  }
+
+  @override
   void didUpdateWidget(covariant HomeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Ganti tema atau bahasa membangun ulang rute tanpa berpindah halaman:
+    // tab yang sedang dibuka harus tetap.
+    if (identical(widget.visit, oldWidget.visit) &&
+        widget.initialIndex == oldWidget.initialIndex) {
+      return;
+    }
     // context.go(Routes.home, extra: index) dari layar lain (mis. bottom
     // nav di Ubah Password / Bantuan & FAQ) menuju path yang sama membuat
     // GoRouter/Navigator memakai ulang State ini (bukan bikin baru), jadi
-    // `late _index` di atas tidak ke-reset. Sinkronkan TANPA syarat (bukan
-    // hanya saat initialIndex berubah nilai) - karena bottom nav internal
+    // `late _index` di atas tidak ke-reset. Sinkronkan di SETIAP navigasi
+    // (bukan hanya saat initialIndex berubah nilai) - karena bottom nav internal
     // widget ini juga bisa mengubah _index langsung tanpa lewat GoRouter,
     // sehingga initialIndex baru bisa saja kebetulan sama nilainya dengan
     // yang lama padahal _index sudah menyimpang gara-gara tap tab internal.
@@ -113,8 +145,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Tombol back Android: semua tab hidup di satu rute (IndexedStack), jadi
-  /// tanpa ini back langsung menutup aplikasi. Pengaturan kembali ke Profil,
-  /// tab lain kembali ke Beranda; baru dari Beranda aplikasi boleh keluar.
+  /// tanpa ini back langsung menutup aplikasi. Halaman di dalam Pengaturan
+  /// ditutup lebih dulu, lalu Profil dan Pengaturan kembali ke tab asalnya,
+  /// tab lain ke Beranda; baru dari Beranda aplikasi boleh keluar.
   ///
   /// Selama siaga atau mengukur, aplikasi disembunyikan dan bukan ditutup:
   /// menutupnya menghentikan GPS.
@@ -123,7 +156,11 @@ class _HomeScreenState extends State<HomeScreen> {
       FlutterForegroundTask.minimizeApp();
       return;
     }
-    _onTabChanged(_index == 6 ? 5 : 0);
+    if (_index == _settingsTab &&
+        (_settings.currentState?.closeSubPage() ?? false)) {
+      return;
+    }
+    _index >= _profileTab ? _leaveAccountPage() : _onTabChanged(0);
   }
 
   @override
@@ -153,43 +190,44 @@ class _HomeScreenState extends State<HomeScreen> {
             (constraints.maxWidth >= _extendedRailBreakpoint);
         final pageContent = _buildPageContent();
 
-        return PopScope(
-          canPop: _index == 0 && !working,
-          onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) _onBackPressed();
-          },
-          child: Scaffold(
-            backgroundColor: AppPalette.of(context).ground,
-            appBar: PreferredSize(preferredSize: Size.zero, child: AppBar()),
-            extendBody: true,
-            body: isDesktop
-                ? Row(
-                    children: [
-                      _buildDesktopNavigation(useExtendedRail),
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.topCenter,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              maxWidth: _desktopMaxContentWidth,
-                            ),
-                            child: MediaQuery(
-                              data: MediaQuery.of(
-                                context,
-                              ).copyWith(textScaler: TextScaler.noScaling),
-                              child: pageContent,
+        return AccountScope(
+          onProfile: () => _onTabChanged(_profileTab),
+          onSettings: () => _onTabChanged(_settingsTab),
+          child: PopScope(
+            canPop: _index == 0 && !working,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) _onBackPressed();
+            },
+            child: Scaffold(
+              backgroundColor: AppPalette.of(context).ground,
+              appBar: PreferredSize(preferredSize: Size.zero, child: AppBar()),
+              extendBody: true,
+              body: isDesktop
+                  ? Row(
+                      children: [
+                        _buildDesktopNavigation(useExtendedRail),
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxWidth: _desktopMaxContentWidth,
+                              ),
+                              child: MediaQuery(
+                                data: MediaQuery.of(
+                                  context,
+                                ).copyWith(textScaler: TextScaler.noScaling),
+                                child: pageContent,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  )
-                : pageContent,
-            // Halaman lewat di bawah dok; pagePadding memberi ruang di ujungnya.
-            // Profil dibuka dari foto di header, Pengaturan dari Profil.
-            bottomNavigationBar: (isDesktop || _index > 5)
-                ? null
-                : _buildMobileBottomNav(),
+                      ],
+                    )
+                  : pageContent,
+              // Halaman lewat di bawah dok; pagePadding memberi ruang di ujungnya.
+              bottomNavigationBar: isDesktop ? null : _buildMobileBottomNav(),
+            ),
           ),
         );
       },
@@ -212,17 +250,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: UserOverviewWidget(
                   onStartMeasurement: () => _onTabChanged(1),
                   onHistoryTap: () => _onTabChanged(2),
-                  onProfileTap: () => _onTabChanged(5),
-                  onVehiclesTap: () => _onTabChanged(4),
                 ),
               ),
             ),
             BlocProvider<DashboardBloc>(
               create: (context) => sl(),
               child: DashboardWidget(
-                onHistoryTap: () => _onTabChanged(2),
-                onProfileTap: () => _onTabChanged(5),
-                onVehiclesTap: () => _onTabChanged(4),
                 onTripSaved: _onTripSaved,
                 onMeasuringChanged: (measuring) =>
                     setState(() => _measuring = measuring),
@@ -237,8 +270,6 @@ class _HomeScreenState extends State<HomeScreen> {
               // light) tidak pernah sampai ke sini sampai hard refresh.
               // ignore: prefer_const_constructors
               child: HistoryWidget(
-                onProfileTap: () => _onTabChanged(5),
-                onVehiclesTap: () => _onTabChanged(4),
                 savedTrip: _savedTrip,
                 onSavedTripDismissed: () => setState(() => _savedTrip = null),
               ),
@@ -246,12 +277,8 @@ class _HomeScreenState extends State<HomeScreen> {
             BlocProvider<HistoryBloc>.value(
               value: _historyBloc,
               child: BlocBuilder<HistoryBloc, HistoryState>(
-                builder: (context, state) => DesktopStatisticsDashboard(
-                  recap: state.recap,
-                  onProfileTap: () => _onTabChanged(5),
-                  onHistoryTap: () => _onTabChanged(2),
-                  onVehiclesTap: () => _onTabChanged(4),
-                ),
+                builder: (context, state) =>
+                    DesktopStatisticsDashboard(recap: state.recap),
               ),
             ),
             BlocProvider<HistoryBloc>.value(
@@ -267,8 +294,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       state.recap?.weeklyStats?.totalEmission.value ?? 0,
                   onRefresh: () =>
                       _historyBloc.add(const HistoryEvent.fetchRecap()),
-                  onProfileTap: () => _onTabChanged(5),
-                  onHistoryTap: () => _onTabChanged(2),
                 ),
               ),
             ),
@@ -279,21 +304,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: BlocBuilder<HistoryBloc, HistoryState>(
                   builder: (context, state) => ProfileWidget(
                     recap: state.recap,
-                    onHistoryTap: () {
-                      _onTabChanged(2);
-                    },
-                    onVehiclesTap: () => _onTabChanged(4),
-                    onSettingsTap: () => _onTabChanged(6),
+                    onBack: _leaveAccountPage,
                   ),
                 ),
               ),
             ),
-            SettingsWidget(
-              onBack: () => _onTabChanged(5),
-              onHistoryTap: () => _onTabChanged(2),
-              onProfileTap: () => _onTabChanged(5),
-              onVehiclesTap: () => _onTabChanged(4),
-            ),
+            SettingsWidget(key: _settings, onBack: _leaveAccountPage),
           ],
         ),
       ),
@@ -309,7 +325,7 @@ class _HomeScreenState extends State<HomeScreen> {
       extended: extended,
       onToggle: () => setState(() => _manualRailExtended = !extended),
       caption: l10n.navPengukuranEmisi,
-      accountFrom: 5,
+      accountFrom: _profileTab,
     );
   }
 

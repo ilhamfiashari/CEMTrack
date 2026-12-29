@@ -18,18 +18,16 @@ import 'package:smart_emission_tracker/imports.dart';
 class AppHeaderBar extends StatelessWidget {
   final String title;
   final String subtitle;
-  final VoidCallback onProfileTap;
-  final VoidCallback onHistoryTap;
-  final VoidCallback onVehiclesTap;
+
+  /// Untuk halaman yang tidak ada di menu bawah (Profil, Pengaturan).
+  final VoidCallback? onBack;
   final Object? notificationRefreshToken;
 
   const AppHeaderBar({
     super.key,
     required this.title,
     required this.subtitle,
-    required this.onProfileTap,
-    required this.onHistoryTap,
-    required this.onVehiclesTap,
+    this.onBack,
     this.notificationRefreshToken,
   });
 
@@ -52,9 +50,6 @@ class AppHeaderBar extends StatelessWidget {
         );
 
         final profile = ProfileHeaderButton(
-          onProfileTap: onProfileTap,
-          onHistoryTap: onHistoryTap,
-          onVehiclesTap: onVehiclesTap,
           // Tombol trigger avatar diringkas jadi lingkaran polos (tanpa
           // nama+peran) di layar sempit - kombinasi lonceng+avatar+teks nama
           // sebelumnya bisa overflow di HP sempit (mis. 360-375px, ukuran
@@ -65,6 +60,7 @@ class AppHeaderBar extends StatelessWidget {
 
         return Row(
           children: [
+            if (onBack case final onBack?) HeaderBackButton(onPressed: onBack),
             Expanded(child: titleColumn),
             SizedBox(width: wide ? 12 : 8),
             HeaderActions(

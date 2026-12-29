@@ -60,8 +60,6 @@ void main() {
               child: UserOverviewWidget(
                 onStartMeasurement: () {},
                 onHistoryTap: () {},
-                onProfileTap: () {},
-                onVehiclesTap: () {},
               ),
             ),
           ),
@@ -75,7 +73,7 @@ void main() {
       (tester) async {
     await pumpOverview(tester, const Size(1440, 900));
 
-    expect(find.text('Dashboard Pengguna'), findsOneWidget);
+    expect(find.text('Beranda'), findsOneWidget);
     expect(find.text('Peta Perjalanan Hari Ini'), findsOneWidget);
     expect(find.text('Target Pengurangan Emisi'), findsOneWidget);
     expect(find.text('Perjalanan Terakhir'), findsOneWidget);
@@ -85,7 +83,7 @@ void main() {
   testWidgets('dashboard mobile tetap rapi dan dapat digulir', (tester) async {
     await pumpOverview(tester, const Size(390, 844));
 
-    expect(find.text('Dashboard Pengguna'), findsOneWidget);
+    expect(find.text('Beranda'), findsOneWidget);
     expect(find.text('Mulai Pengukuran'), findsOneWidget);
     expect(find.byType(SingleChildScrollView), findsOneWidget);
     expectNoOverflow(tester);

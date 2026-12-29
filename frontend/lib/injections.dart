@@ -87,7 +87,6 @@ import 'package:smart_emission_tracker/features/privacy_policy/domain/usecases/u
 
 import 'package:smart_emission_tracker/features/home/history/presentation/bloc/history_bloc.dart';
 import 'package:smart_emission_tracker/features/home/profile/domain/usecases/get_about_usecase.dart';
-import 'package:smart_emission_tracker/features/home/profile/domain/usecases/get_my_login_history_usecase.dart';
 import 'package:smart_emission_tracker/shared/data/datasource/activity_log_remote_datasource.dart';
 import 'package:smart_emission_tracker/shared/data/repository/activity_log_repository_impl.dart';
 import 'package:smart_emission_tracker/shared/domain/repository/activity_log_repository.dart';
@@ -250,7 +249,6 @@ Future init() async {
   sl.registerLazySingleton(() => SearchAdminUsersUseCase(sl()));
   sl.registerLazySingleton(() => UpdateProfileUsecase(sl()));
   sl.registerLazySingleton(() => GetAboutUsecase(repository: sl()));
-  sl.registerLazySingleton(() => GetMyLoginHistoryUseCase(sl()));
   sl.registerLazySingleton(() => GetMyActivityLogUseCase(sl()));
   sl.registerLazySingleton(() => ReportActivityUseCase(sl()));
   sl.registerLazySingleton(() => GetSecurityStatsUseCase(sl()));

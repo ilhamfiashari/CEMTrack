@@ -4,9 +4,6 @@ import 'package:smart_emission_tracker/core/widgets/mini_stat_card.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/header/admin_page_header.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/users/recent_user_activity_panel.dart';
 import 'package:smart_emission_tracker/features/auth/data/models/user_model.dart';
-import 'package:smart_emission_tracker/features/auth/presentation/mfa/mfa_settings_dialog.dart';
-import 'package:smart_emission_tracker/features/auth/presentation/update_password/update_password_dialog.dart';
-import 'package:smart_emission_tracker/features/home/profile/presentation/widgets/profile_card.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 import '../domain/entities/security_stats_entity.dart';
@@ -15,17 +12,14 @@ import 'widgets/active_sessions_tab.dart';
 import 'widgets/login_attempts_tab.dart';
 import 'widgets/roles_permissions_tab.dart';
 import 'widgets/security_policy_tab.dart';
-import 'widgets/user_list_tab.dart';
 
-/// Halaman "Keamanan & Akses" - tab admin/superadmin baru, dipasang di
-/// home_admin_screen.dart antara Profil dan Pengaturan. Lihat
-/// backend/app/Http/Controllers/Api/AdminSecurityController.php untuk
-/// seluruh endpoint yang dipakai layar ini.
+/// Halaman "Keamanan & Akses": peran, kebijakan, sesi, dan percobaan login
+/// seluruh pengguna. Daftar penggunanya sendiri ada di Manajemen User, dan
+/// keamanan akun admin yang sedang masuk ada di Pengaturan.
+///
+/// Endpoint-nya di AdminSecurityController.php.
 class SecurityAccessScreen extends StatefulWidget {
-  const SecurityAccessScreen({super.key, this.onBack});
-
-  /// Tombol kembali, hanya di layar tanpa sidebar.
-  final VoidCallback? onBack;
+  const SecurityAccessScreen({super.key});
 
   @override
   State<SecurityAccessScreen> createState() => _SecurityAccessScreenState();
@@ -72,9 +66,6 @@ class _SecurityAccessScreenState extends State<SecurityAccessScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    final showBack =
-        widget.onBack != null && MediaQuery.sizeOf(context).width < 1024;
-
     return ColoredBox(
       color: AppPalette.of(context).ground,
       child: SingleChildScrollView(
@@ -83,25 +74,9 @@ class _SecurityAccessScreenState extends State<SecurityAccessScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                if (showBack) ...[
-                  IconButton(
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).backButtonTooltip,
-                    onPressed: widget.onBack,
-                    icon: const Icon(AppIcons.arrowLeft),
-                  ),
-                  const SizedBox(width: 4),
-                ],
-                Expanded(
-                  child: AdminPageHeader(
-                    title: l10n.securityAccessTitle,
-                    subtitle: l10n.securityAccessSubtitle,
-                  ),
-                ),
-              ],
+            AdminPageHeader(
+              title: l10n.securityAccessTitle,
+              subtitle: l10n.securityAccessSubtitle,
             ),
             const SizedBox(height: 22),
             _StatsRow(stats: _stats, isLoading: _loadingStats),
@@ -111,7 +86,6 @@ class _SecurityAccessScreenState extends State<SecurityAccessScreen> {
               index: _tabIndex,
               onChanged: (index) => setState(() => _tabIndex = index),
               labels: [
-                l10n.securityAccessTabUsers,
                 l10n.securityAccessTabRoles,
                 l10n.securityAccessTabPolicy,
                 l10n.securityAccessTabSessions,
@@ -122,21 +96,13 @@ class _SecurityAccessScreenState extends State<SecurityAccessScreen> {
             LayoutBuilder(
               builder: (context, constraints) {
                 final tabContent = _buildTabContent();
-                final sidebar = Column(
-                  children: [
-                    _QuickSettingsCard(
-                      onSessionsTap: () => setState(() => _tabIndex = 3),
-                    ),
-                    const SizedBox(height: 16),
-                    RecentUserActivityPanel(
-                      title: l10n.securityAccessRecentActivity,
-                    ),
-                  ],
+                final recent = RecentUserActivityPanel(
+                  title: l10n.securityAccessRecentActivity,
                 );
 
                 if (constraints.maxWidth < _wideBreakpoint) {
                   return Column(
-                    children: [tabContent, const SizedBox(height: 18), sidebar],
+                    children: [tabContent, const SizedBox(height: 18), recent],
                   );
                 }
 
@@ -145,7 +111,7 @@ class _SecurityAccessScreenState extends State<SecurityAccessScreen> {
                   children: [
                     Expanded(child: tabContent),
                     const SizedBox(width: 16),
-                    SizedBox(width: 320, child: sidebar),
+                    SizedBox(width: 320, child: recent),
                   ],
                 );
               },
@@ -158,10 +124,9 @@ class _SecurityAccessScreenState extends State<SecurityAccessScreen> {
 
   Widget _buildTabContent() {
     return switch (_tabIndex) {
-      0 => const UserListTab(),
-      1 => const RolesPermissionsTab(),
-      2 => SecurityPolicyTab(readOnly: !_isSuperadmin),
-      3 => const ActiveSessionsTab(),
+      0 => const RolesPermissionsTab(),
+      1 => SecurityPolicyTab(readOnly: !_isSuperadmin),
+      2 => const ActiveSessionsTab(),
       _ => const LoginAttemptsTab(),
     };
   }
@@ -208,43 +173,6 @@ class _StatsRow extends StatelessWidget {
           subtitle: newLabel(stats.user),
         ),
       ],
-    );
-  }
-}
-
-/// Bagian halaman ini, dengan garis di bawah yang terpilih.
-class _QuickSettingsCard extends StatelessWidget {
-  const _QuickSettingsCard({required this.onSessionsTap});
-
-  final VoidCallback onSessionsTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return ProfileCardWidget(
-      label: l10n.securityAccessQuickSettings,
-      child: Column(
-        children: [
-          SettingsTile(
-            icon: AppIcons.lockKey,
-            title: l10n.securityAccessChangeAdminPassword,
-            subtitle: l10n.securityAccessChangeAdminPasswordDesc,
-            onTap: () => UpdatePasswordDialog.show(context),
-          ),
-          SettingsTile(
-            icon: AppIcons.fingerprint,
-            title: l10n.settings2fa,
-            subtitle: l10n.securityAccessTwoFactorDesc,
-            onTap: () => MfaSettingsDialog.show(context),
-          ),
-          SettingsTile(
-            icon: AppIcons.devices,
-            title: l10n.securityAccessTabSessions,
-            subtitle: l10n.securityAccessActiveSessionsDesc,
-            onTap: onSessionsTap,
-          ),
-        ],
-      ),
     );
   }
 }

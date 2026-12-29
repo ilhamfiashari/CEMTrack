@@ -1,3 +1,4 @@
+import 'package:smart_emission_tracker/core/widgets/account_scope.dart';
 import 'package:smart_emission_tracker/core/widgets/fit_title.dart';
 import 'package:smart_emission_tracker/core/widgets/header_dropdown.dart';
 import 'package:smart_emission_tracker/features/auth/domain/entities/user_entity.dart';
@@ -62,13 +63,7 @@ class HeaderBell extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Center(
-              child: Icon(
-                AppIcons.bell,
-                color: p.inkSoft,
-                size: 21,
-              ),
-            ),
+            Center(child: Icon(AppIcons.bell, color: p.inkSoft, size: 21)),
             if (unread > 0)
               Positioned(
                 right: 1,
@@ -288,17 +283,27 @@ class AccountAvatar extends StatelessWidget {
   }
 }
 
-/// A line of [AccountMenu].
-@immutable
-class AccountMenuEntry {
-  const AccountMenuEntry(this.icon, this.label, this.onTap);
+/// Back button before the title of a page.
+class HeaderBackButton extends StatelessWidget {
+  const HeaderBackButton({super.key, required this.onPressed});
 
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(right: 4),
+    child: IconButton(
+      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+      onPressed: onPressed,
+      icon: const Icon(AppIcons.arrowLeft),
+    ),
+  );
 }
 
 /// The account at the top right of every screen, with its menu.
+///
+/// The one way to the profile and the settings on phones. With a sidebar
+/// beside the page, which lists both, only signing out is left.
 class AccountButton extends StatelessWidget {
   const AccountButton({
     super.key,
@@ -306,7 +311,6 @@ class AccountButton extends StatelessWidget {
     required this.fallbackName,
     required this.role,
     required this.compact,
-    required this.entries,
     required this.onLogout,
   });
 
@@ -317,12 +321,6 @@ class AccountButton extends StatelessWidget {
   /// Photo only, for narrow screens.
   final bool compact;
 
-  /// Built with the menu's own context and the call that closes the menu.
-  final List<AccountMenuEntry> Function(
-    BuildContext context,
-    VoidCallback close,
-  )
-  entries;
   final VoidCallback onLogout;
 
   @override
@@ -330,10 +328,14 @@ class AccountButton extends StatelessWidget {
     final p = AppPalette.of(context);
     final l10n = AppLocalizations.of(context)!;
     final name = user?.name ?? fallbackName;
+    final scope = AccountScope.hasSidebar(context)
+        ? null
+        : AccountScope.maybeOf(context);
     return HeaderDropdownTrigger(
       panelWidth: 280,
       childBuilder: (context) => Semantics(
         button: true,
+        label: compact ? l10n.accountMenuLabel : null,
         child: Padding(
           padding: const EdgeInsets.all(4),
           child: compact
@@ -372,11 +374,7 @@ class AccountButton extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(width: 4),
-                    Icon(
-                      AppIcons.caretDown,
-                      size: 18,
-                      color: p.inkFaint,
-                    ),
+                    Icon(AppIcons.caretDown, size: 18, color: p.inkFaint),
                   ],
                 ),
         ),
@@ -417,28 +415,42 @@ class AccountButton extends StatelessWidget {
                 ),
               ),
               const Divider(),
-              Padding(
-                padding: const EdgeInsets.all(6),
-                child: Column(
-                  children: [
-                    for (final entry in entries(context, close))
-                      _AccountMenuTile(entry: entry),
-                  ],
+              if (scope != null) ...[
+                Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Column(
+                    children: [
+                      _AccountMenuTile(
+                        icon: AppIcons.userCircle,
+                        label: l10n.navProfile,
+                        onTap: () {
+                          close();
+                          scope.onProfile();
+                        },
+                      ),
+                      _AccountMenuTile(
+                        icon: AppIcons.gearSix,
+                        label: l10n.navPengaturan,
+                        onTap: () {
+                          close();
+                          scope.onSettings();
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const Divider(),
+                const Divider(),
+              ],
               Padding(
                 padding: const EdgeInsets.all(6),
                 child: _AccountMenuTile(
                   color: p.danger,
-                  entry: AccountMenuEntry(
-                    AppIcons.signOut,
-                    l10n.settingsLogout,
-                    () {
-                      close();
-                      onLogout();
-                    },
-                  ),
+                  icon: AppIcons.signOut,
+                  label: l10n.settingsLogout,
+                  onTap: () {
+                    close();
+                    onLogout();
+                  },
                 ),
               ),
             ],
@@ -450,26 +462,33 @@ class AccountButton extends StatelessWidget {
 }
 
 class _AccountMenuTile extends StatelessWidget {
-  const _AccountMenuTile({required this.entry, this.color});
+  const _AccountMenuTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.color,
+  });
 
-  final AccountMenuEntry entry;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
   final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final p = AppPalette.of(context);
     return InkWell(
-      onTap: entry.onTap,
+      onTap: onTap,
       borderRadius: BorderRadius.circular(8),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: Row(
           children: [
-            Icon(entry.icon, size: 19, color: color ?? p.inkSoft),
+            Icon(icon, size: 19, color: color ?? p.inkSoft),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                entry.label,
+                label,
                 style: TextStyle(
                   color: color ?? p.ink,
                   fontSize: 14,

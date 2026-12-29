@@ -24,16 +24,12 @@ class DesktopVehiclesDashboard extends StatefulWidget {
   /// Data gagal dimuat, jadi daftar kosong bukan berarti belum punya.
   final bool failed;
   final VoidCallback onRefresh;
-  final VoidCallback onProfileTap;
-  final VoidCallback onHistoryTap;
   const DesktopVehiclesDashboard({
     super.key,
     required this.vehicles,
     required this.totalEmissionGram,
     this.failed = false,
     required this.onRefresh,
-    required this.onProfileTap,
-    required this.onHistoryTap,
   });
   @override
   State<DesktopVehiclesDashboard> createState() =>
@@ -107,9 +103,6 @@ class _DesktopVehiclesDashboardState extends State<DesktopVehiclesDashboard> {
             AppHeaderBar(
               title: AppLocalizations.of(context)!.vehiclesTitle,
               subtitle: AppLocalizations.of(context)!.vehiclesSubtitle,
-              onProfileTap: widget.onProfileTap,
-              onHistoryTap: widget.onHistoryTap,
-              onVehiclesTap: () {},
             ),
             const SizedBox(height: 22),
             if (!widget.failed) ...[

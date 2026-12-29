@@ -18,8 +18,8 @@ class AppDestination {
 /// Navigation of wide screens, shared by the user app and the admin console.
 ///
 /// It lies on the page ground, so the panels beside it are the brightest
-/// thing on the screen. The items from [accountFrom] on (profile, security,
-/// settings) are about the account and stand at the foot.
+/// thing on the screen. The items from [accountFrom] on (profile, settings)
+/// are about the account and stand at the foot.
 class AppSidebar extends StatelessWidget {
   const AppSidebar({
     super.key,
@@ -103,9 +103,7 @@ class AppSidebar extends StatelessWidget {
       tooltip: extended ? l10n.adminCollapseMenu : l10n.adminExpandMenu,
       onPressed: onToggle,
       icon: Icon(
-        extended
-            ? AppIcons.caretDoubleLeft
-            : AppIcons.caretDoubleRight,
+        extended ? AppIcons.caretDoubleLeft : AppIcons.caretDoubleRight,
       ),
       iconSize: 18,
       color: p.inkFaint,
@@ -115,9 +113,7 @@ class AppSidebar extends StatelessWidget {
     if (!extended) {
       return Column(
         children: [
-          const ShortCopyright(
-            child: CemTrackEmblem(size: 40),
-          ),
+          const ShortCopyright(child: CemTrackEmblem(size: 40)),
           const SizedBox(height: 6),
           toggle,
         ],
@@ -299,9 +295,7 @@ class AppBottomBar extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: p.surface,
                         borderRadius: BorderRadius.circular(24),
-                        border: Border.all(
-                          color: dark ? p.lineStrong : p.line,
-                        ),
+                        border: Border.all(color: dark ? p.lineStrong : p.line),
                         boxShadow: [
                           BoxShadow(
                             color: Color(dark ? 0x66000000 : 0x2415301F),
@@ -553,8 +547,8 @@ class _LiveRingState extends State<_LiveRing>
 
 /// The dock of the user app, in terms of the tabs of the home screen.
 ///
-/// Measuring stands raised in the middle. The profile is opened from the photo
-/// at the top of every page, so that five places are enough.
+/// Measuring stands raised in the middle. The profile and the settings open
+/// from the photo at the top of every page, so that five places are enough.
 class UserBottomBar extends StatelessWidget {
   const UserBottomBar({
     super.key,
@@ -625,7 +619,8 @@ List<AppDestination> userDestinations(
     ),
 ];
 
-/// Where the admin console can go; the first five fit the bottom bar.
+/// Where the admin console can go. The bottom bar takes the five places of
+/// work; the profile and the settings open from the photo in the header.
 List<AppDestination> adminDestinations(
   AppLocalizations l10n, {
   bool short = false,
@@ -651,15 +646,15 @@ List<AppDestination> adminDestinations(
     label: l10n.adminReportTitle,
   ),
   AppDestination(
-    icon: AppIcons.userCircle,
-    selectedIcon: AppIcons.userCircleFill,
-    label: l10n.profileTitle,
+    icon: AppIcons.shieldCheck,
+    selectedIcon: AppIcons.shieldCheckFill,
+    label: short ? l10n.navKeamananShort : l10n.navKeamananAkses,
   ),
   if (!short) ...[
     AppDestination(
-      icon: AppIcons.shieldCheck,
-      selectedIcon: AppIcons.shieldCheckFill,
-      label: l10n.navKeamananAkses,
+      icon: AppIcons.userCircle,
+      selectedIcon: AppIcons.userCircleFill,
+      label: l10n.navProfile,
     ),
     AppDestination(
       icon: AppIcons.gearSix,

@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:smart_emission_tracker/core/widgets/account_scope.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/profile_widget.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/report/admin_report_widget.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/settings/admin_settings_widget.dart';
@@ -28,24 +29,32 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   @override
   void initState() {
     super.initState();
+    if (_currentIndex < _profileTab) _workTab = _currentIndex;
     context.read<HomeAdminBloc>().add(const HomeAdminEvent.getDashboardData());
   }
 
+  static const _profileTab = 5;
+  static const _settingsTab = 6;
+
+  final _settings = GlobalKey<AdminSettingsWidgetState>();
+
   // Seluruh tab dipertahankan oleh IndexedStack agar data/form tidak hilang
-  // saat admin berpindah menu. Keamanan & Akses (index 5) dan Pengaturan
-  // (index 6, bergeser dari 5 semula) hanya ada di rail desktop; di mobile
-  // dibuka dari Profil dan harus punya jalan kembali sendiri.
+  // saat admin berpindah menu. Lima yang pertama ada di menu bawah HP; Profil
+  // dan Pengaturan dibuka dari foto akun di header.
   late final _widgets = <Widget>[
     const DashboardWidget(),
     const UsersWidget(),
     const VehiclesWidget(),
     const AdminReportWidget(),
-    const AdminProfileWidget(),
-    SecurityAccessScreen(onBack: () => _goToTab(4)),
-    AdminSettingsWidget(onBack: () => _goToTab(4)),
+    const SecurityAccessScreen(),
+    AdminProfileWidget(onBack: _leaveAccountPage),
+    AdminSettingsWidget(key: _settings, onBack: _leaveAccountPage),
   ];
 
   late int _currentIndex = widget.initialIndex;
+
+  /// Tab kerja terakhir, tujuan tombol kembali di Profil dan Pengaturan.
+  int _workTab = 0;
 
   /// Override manual dari tombol ciutkan/perluas menu di sidebar - null
   /// berarti ikuti breakpoint lebar layar otomatis ([useExtendedNavigation]
@@ -66,21 +75,39 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
     // saja kebetulan sama nilainya dengan initialIndex lama padahal
     // _currentIndex sudah menyimpang gara-gara tap tab internal tadi.
     _currentIndex = widget.initialIndex;
+    if (_currentIndex < _profileTab) _workTab = _currentIndex;
   }
 
   /// Tombol back Android: tab hidup di satu rute (IndexedStack), jadi tanpa
-  /// ini back langsung menutup aplikasi. Keamanan & Akses dan Pengaturan
-  /// kembali ke Profil, tab lain kembali ke Dashboard; baru dari Dashboard
-  /// aplikasi boleh keluar.
-  void _onBackPressed() =>
-      _goToTab((_currentIndex == 5 || _currentIndex == 6) ? 4 : 0);
+  /// ini back langsung menutup aplikasi. Halaman di dalam Pengaturan ditutup
+  /// lebih dulu, lalu Profil dan Pengaturan kembali ke tab asalnya, tab lain
+  /// ke Dashboard; baru dari Dashboard aplikasi boleh keluar.
+  void _onBackPressed() {
+    if (_currentIndex == _settingsTab &&
+        (_settings.currentState?.closeSubPage() ?? false)) {
+      return;
+    }
+    if (_currentIndex >= _profileTab) {
+      _leaveAccountPage();
+    } else {
+      _goToTab(0);
+    }
+  }
+
+  void _leaveAccountPage() => _goToTab(_workTab);
 
   /// Pindah tab sekaligus menyinkronkan `extra` GoRouter. Tanpa itu, `extra`
   /// lama (mis. 5 dari tombol Pengaturan) tertinggal, sehingga
   /// `context.go(Routes.adminHome, extra: 5)` berikutnya dianggap tidak
   /// berubah oleh GoRouter dan tombol Pengaturan tidak bereaksi.
   void _goToTab(int index) {
-    setState(() => _currentIndex = index);
+    // Memilih Pengaturan selalu membuka daftarnya, juga dari halaman di
+    // dalamnya.
+    if (index == _settingsTab) _settings.currentState?.closeSubPage();
+    setState(() {
+      _currentIndex = index;
+      if (index < _profileTab) _workTab = index;
+    });
     context.go(Routes.adminHome, extra: index);
   }
 
@@ -88,45 +115,43 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isDesktop = constraints.maxWidth >= 1024;
+        final isDesktop = constraints.maxWidth >= AccountScope.sidebarWidth;
         final useExtendedNavigation =
             _manualRailExtended ?? (constraints.maxWidth >= 1440);
         final pageContent = _buildPageContent();
 
-        return PopScope(
-          canPop: _currentIndex == 0,
-          onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) _onBackPressed();
-          },
-          child: Scaffold(
-            backgroundColor: AppPalette.of(context).ground,
-            appBar: PreferredSize(preferredSize: Size.zero, child: AppBar()),
-            extendBody: true,
-            body: isDesktop
-                ? Row(
-                    children: [
-                      _buildDesktopNavigation(useExtendedNavigation),
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.topCenter,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 1680),
-                            child: pageContent,
+        return AccountScope(
+          onProfile: () => _goToTab(_profileTab),
+          onSettings: () => _goToTab(_settingsTab),
+          child: PopScope(
+            canPop: _currentIndex == 0,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) _onBackPressed();
+            },
+            child: Scaffold(
+              backgroundColor: AppPalette.of(context).ground,
+              appBar: PreferredSize(preferredSize: Size.zero, child: AppBar()),
+              extendBody: true,
+              body: isDesktop
+                  ? Row(
+                      children: [
+                        _buildDesktopNavigation(useExtendedNavigation),
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 1680),
+                              child: pageContent,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  )
-                : pageContent,
-            // Bottom navigation mobile hanya memiliki tab 0-4. Keamanan &
-            // Akses (index 5) dan Pengaturan (index 6) dibuka dari Profil,
-            // jadi nav harus disembunyikan saat salah satu tab itu aktif;
-            // sebelumnya currentIndex=5 dipakai terhadap lima item dan
-            // membuat state navigasi/gesture tidak valid.
-            bottomNavigationBar:
-                (isDesktop || _currentIndex == 5 || _currentIndex == 6)
-                ? null
-                : _buildMobileBottomNavigation(),
+                      ],
+                    )
+                  : pageContent,
+              bottomNavigationBar: isDesktop
+                  ? null
+                  : _buildMobileBottomNavigation(),
+            ),
           ),
         );
       },
@@ -188,14 +213,11 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
     return AppSidebar(
       destinations: adminDestinations(AppLocalizations.of(context)!),
       selectedIndex: _currentIndex,
-      onSelected: (value) {
-        if (_currentIndex == value) return;
-        _goToTab(value);
-      },
+      onSelected: _goToTab,
       extended: extended,
       onToggle: () => setState(() => _manualRailExtended = !extended),
       caption: 'Admin Console',
-      accountFrom: 4,
+      accountFrom: _profileTab,
     );
   }
 

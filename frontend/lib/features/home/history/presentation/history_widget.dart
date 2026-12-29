@@ -9,8 +9,6 @@ import 'widgets/desktop_history_dashboard.dart';
 import 'widgets/saved_trip_highlight.dart';
 
 class HistoryWidget extends StatefulWidget {
-  final VoidCallback? onProfileTap;
-  final VoidCallback? onVehiclesTap;
 
   /// Perjalanan yang baru tersimpan, untuk ditunjuk; null bila tidak ada.
   final SavedTrip? savedTrip;
@@ -18,8 +16,6 @@ class HistoryWidget extends StatefulWidget {
 
   const HistoryWidget({
     super.key,
-    this.onProfileTap,
-    this.onVehiclesTap,
     this.savedTrip,
     this.onSavedTripDismissed,
   });
@@ -73,8 +69,6 @@ class _HistoryWidgetState extends State<HistoryWidget> {
                   const HistoryEvent.fetchRecap(),
                 );
               },
-              onProfileTap: widget.onProfileTap ?? () {},
-              onVehiclesTap: widget.onVehiclesTap ?? () {},
               savedTrip: widget.savedTrip,
               onSavedTripDismissed: widget.onSavedTripDismissed,
             );
@@ -103,9 +97,6 @@ class _HistoryWidgetState extends State<HistoryWidget> {
                     AppHeaderBar(
                       title: AppLocalizations.of(context)!.historyTitle,
                       subtitle: AppLocalizations.of(context)!.historySubtitle,
-                      onProfileTap: widget.onProfileTap ?? () {},
-                      onHistoryTap: () {},
-                      onVehiclesTap: widget.onVehiclesTap ?? () {},
                     ),
                     const SizedBox(height: 16),
                     if (widget.savedTrip != null) ...[

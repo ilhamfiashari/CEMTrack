@@ -139,7 +139,8 @@ void main() {
     expect(find.byType(AppSidebar), findsOneWidget);
     expect(find.byType(AppBottomBar), findsNothing);
     expect(find.text('CEMTrack'), findsOneWidget);
-    expect(find.text('Laporan Prediksi Emisi'), findsOneWidget);
+    // Judul halaman sama dengan nama menunya di sidebar.
+    expect(find.text('Laporan AI'), findsNWidgets(2));
     expectNoOverflow(tester);
   });
 }

@@ -276,6 +276,7 @@ class AdminSecurityController extends Controller
             ActivityLog::TYPE_USER_UPDATE,
             ActivityLog::TYPE_USER_DELETE,
             ActivityLog::TYPE_SECURITY_ALERT,
+            ActivityLog::TYPE_FAKE_GPS,
         ];
 
         $paginated = ActivityLog::query()

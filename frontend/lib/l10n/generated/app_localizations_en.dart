@@ -30,6 +30,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navPengaturan => 'Settings';
 
   @override
+  String get accountMenuLabel => 'Account menu';
+
+  @override
   String get navBerandaShort => 'Home';
 
   @override
@@ -48,7 +51,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navProfileShort => 'Profile';
 
   @override
-  String get homeTitle => 'User Dashboard';
+  String get homeTitle => 'Home';
 
   @override
   String get homeSubtitle =>
@@ -89,14 +92,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileTitle => 'Profile';
 
   @override
-  String get profileSubtitle =>
-      'Manage your account information and preferences.';
+  String get profileSubtitle => 'Your personal details and account summary.';
 
   @override
   String get settingsTitle => 'Settings';
 
   @override
-  String get settingsSubtitle => 'Manage your account and app preferences.';
+  String get settingsSubtitle => 'Account security and app preferences.';
 
   @override
   String get settingsSecurityLabel => 'Account Security';
@@ -158,14 +160,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsActivityHistoryDesc =>
-      'View your login history and important account changes';
+      'Sign-in history and important changes on your account';
 
   @override
   String get activityHistoryTitle => 'Activity History';
 
   @override
   String get activityHistorySubtitle =>
-      'View and monitor all important activity on your account.';
+      'Sign-in history and every important change on your account.';
 
   @override
   String get activityHistorySearchHint =>
@@ -296,17 +298,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityTypeUploadSettingsChange => 'Upload Settings Changed';
 
   @override
+  String get activityTypeFakeGps => 'Fake GPS';
+
+  @override
   String get navKeamananAkses => 'Security & Access';
+
+  @override
+  String get navKeamananShort => 'Security';
 
   @override
   String get securityAccessTitle => 'Security & Access';
 
   @override
   String get securityAccessSubtitle =>
-      'Manage user access, roles, and security settings to keep the system safe.';
+      'Manage the roles, policy and sessions of all users.';
 
   @override
-  String get securityAccessStatTotalUsers => 'Total Users';
+  String get securityAccessStatTotalUsers => 'Total Accounts';
 
   @override
   String get securityAccessStatSuperadmin => 'Superadmin';
@@ -323,9 +331,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get securityAccessTabUsers => 'System Users';
-
-  @override
   String get securityAccessTabRoles => 'Roles & Permissions';
 
   @override
@@ -338,23 +343,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get securityAccessTabLoginAttempts => 'Login Attempts';
 
   @override
-  String get securityAccessQuickSettings => 'Quick Settings';
-
-  @override
-  String get securityAccessChangeAdminPassword => 'Change Admin Password';
-
-  @override
-  String get securityAccessChangeAdminPasswordDesc =>
-      'Update the admin account password';
-
-  @override
-  String get securityAccessTwoFactorDesc => 'Enable 2FA for extra security';
-
-  @override
-  String get securityAccessActiveSessionsDesc =>
-      'See which devices are signed in';
-
-  @override
   String get securityAccessRecentActivity => 'Recent Security Activity';
 
   @override
@@ -364,26 +352,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get securityAccessShowLess => 'Show Less';
 
   @override
-  String get securityAccessUserListTitle => 'User List';
-
-  @override
-  String get securityAccessUserListSubtitle =>
-      'Users who can access CEMTrack, along with their role, status, and last login.';
-
-  @override
   String get securityAccessColumnName => 'Name';
 
   @override
   String get securityAccessColumnEmail => 'Email';
 
   @override
-  String get securityAccessColumnRole => 'Role';
-
-  @override
   String get securityAccessColumnStatus => 'Status';
-
-  @override
-  String get securityAccessColumnLastLogin => 'Last Login';
 
   @override
   String get securityAccessRolesTitle => 'Roles & Permissions';
@@ -544,17 +519,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguage => 'Language';
 
   @override
-  String settingsLanguageCurrent(String lang) {
-    return 'Current: $lang';
-  }
-
-  @override
   String get settingsDisplayMode => 'Display Mode';
-
-  @override
-  String settingsDisplayModeCurrent(String mode) {
-    return 'Current: $mode';
-  }
 
   @override
   String get settingsUnit => 'Distance & Emission Units';
@@ -581,23 +546,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsUnitImperialDesc => 'Miles (mi) and pounds CO2e (lb)';
-
-  @override
-  String get settingsHistoryData => 'History & Data';
-
-  @override
-  String get settingsCheckHistory => 'Check Vehicle Emission History';
-
-  @override
-  String get settingsCheckHistoryDesc =>
-      'View the emission history of every trip';
-
-  @override
-  String get settingsExport => 'Export Trip Data';
-
-  @override
-  String get settingsExportDesc =>
-      'Download your trip and emission history as PDF';
 
   @override
   String get settingsClearCache => 'Clear Cache';
@@ -1801,76 +1749,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAddress => 'Address';
 
   @override
-  String get profileActivityTitle => 'Account Activity';
-
-  @override
-  String get profileNoHistory => 'No history yet';
-
-  @override
-  String get profileUnknown => 'Unknown';
-
-  @override
-  String get profileColumnTime => 'Time';
-
-  @override
-  String get profileColumnDevice => 'Device';
-
-  @override
-  String get profileColumnLocation => 'Location';
-
-  @override
-  String get profileColumnIp => 'IP Address';
-
-  @override
-  String get profileColumnStatus => 'Status';
-
-  @override
-  String get profileSessionActiveBadge => 'Active now';
-
-  @override
-  String get profileHistoryLoadError => 'Failed to load login history.';
-
-  @override
   String get profileRetryButton => 'Try again';
 
   @override
   String get profileNotFilled => 'Not filled in';
 
   @override
-  String get profileAccountSectionLabel => 'Account';
-
-  @override
   String get profileAddVehicle => 'Add Vehicle';
 
   @override
-  String get profileAddVehicleDesc => 'Register a new vehicle';
-
-  @override
-  String get profileChangePasswordDesc => 'Change your account password';
-
-  @override
-  String get profileOtherSectionLabel => 'Other';
-
-  @override
-  String get profileAboutDesc => 'Information about the app';
-
-  @override
-  String get profileFaqDesc => 'Help center and FAQs';
-
-  @override
-  String get profileDisplayModeDesc => 'Light, dark, or follow system';
-
-  @override
-  String get profileLogoutButton => 'Logout';
-
-  @override
-  String get profileLogoutSubtitle => 'Sign out of your account';
-
-  @override
   String get profileDefaultName => 'CEMTrack User';
-
-  @override
-  String get profileMyProfile => 'My Profile';
 
   @override
   String get profileChangePhoto => 'Change Photo';
@@ -2033,7 +1921,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vehiclesEmptyStateText => 'No vehicle yet.';
 
   @override
-  String get adminDashboardTitle => 'Admin Dashboard';
+  String get adminDashboardTitle => 'Dashboard';
 
   @override
   String get adminDashboardSubtitle =>
@@ -2121,19 +2009,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminSinceLabel => 'Admin Since';
 
   @override
-  String get adminRoleAccessLevel => 'Role / Access Level';
-
-  @override
   String get adminPasswordLastChanged => 'Password Last Changed';
 
   @override
   String get adminNeverChanged => 'Never changed';
-
-  @override
-  String get adminEditAboutDesc => 'Edit information about the app';
-
-  @override
-  String get adminManageFaqDesc => 'Manage the help center and FAQs';
 
   @override
   String get adminCacheCleared => 'App cache cleared successfully.';
@@ -2170,7 +2049,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminEditPrivacyDesc => 'Edit user data and privacy terms';
 
   @override
-  String get adminAppDataLabel => 'App Data';
+  String get adminAppDataLabel => 'System';
 
   @override
   String get adminDataUpdateSuccess => 'Data updated successfully';
@@ -2359,9 +2238,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminValidatorPrivacyContent => 'Privacy policy content';
-
-  @override
-  String get adminReportHeaderTitle => 'Emission Prediction Report';
 
   @override
   String get adminReportHeaderSubtitle =>
@@ -3819,6 +3695,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gpsWait => 'Please wait until GPS and the map are ready.';
+
+  @override
+  String get fakeGpsTitle => 'Fake GPS detected';
+
+  @override
+  String get fakeGpsBlocked =>
+      'Turn off the fake location app, then press Start Measurement again.';
+
+  @override
+  String get fakeGpsMeasuring =>
+      'Fake locations are not counted. Turn off that app to continue.';
+
+  @override
+  String get fakeGpsNotSaved =>
+      'The trip was not saved because it used a fake GPS.';
 
   @override
   String get gpsNoRoute => 'There is no route to show yet.';

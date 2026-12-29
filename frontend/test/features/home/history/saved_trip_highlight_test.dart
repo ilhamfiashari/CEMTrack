@@ -178,8 +178,6 @@ void main() {
                 recap: null,
                 isLoading: false,
                 onRefresh: () async {},
-                onProfileTap: () {},
-                onVehiclesTap: () {},
                 savedTrip: saved,
               ),
             ),

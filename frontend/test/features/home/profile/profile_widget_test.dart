@@ -65,11 +65,7 @@ void main() {
                   getAboutUsecase: sl(),
                 ),
                 child: Scaffold(
-                  body: ProfileWidget(
-                    onHistoryTap: () {},
-                    onSettingsTap: () {},
-                    onVehiclesTap: () {},
-                  ),
+                  body: ProfileWidget(onBack: () {}),
                 ),
               ),
             ),
@@ -99,15 +95,13 @@ void main() {
     expectNoOverflow(tester);
   });
 
-  testWidgets('desktop (>=1024px) mendelegasikan ke DesktopProfileDashboard',
+  testWidgets('desktop (>=1024px) hanya berisi data diri, tanpa pengaturan',
       (tester) async {
     await pumpProfile(tester, const Size(1440, 1400));
 
-    // Keamanan Akun/Preferensi TIDAK ADA lagi di Profil desktop - sudah
-    // dipindah ke Pengaturan supaya tidak duplikat (lihat
-    // desktop_profile_dashboard.dart).
+    // Keamanan akun, preferensi dan riwayat login hanya ada di Pengaturan.
     expect(find.text('Informasi Pribadi'), findsOneWidget);
-    expect(find.text('Aktivitas Akun'), findsOneWidget);
+    expect(find.text('Riwayat Login'), findsNothing);
     expectNoOverflow(tester);
   });
 }

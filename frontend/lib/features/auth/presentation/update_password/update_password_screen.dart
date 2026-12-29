@@ -59,14 +59,8 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
           AppLocalizations.of(context)!,
           short: true,
         ),
-        selectedIndex: 4,
-        onSelected: (index) {
-          if (index == 4) {
-            context.pop();
-            return;
-          }
-          context.go(Routes.adminHome, extra: index);
-        },
+        selectedIndex: -1,
+        onSelected: (index) => context.go(Routes.adminHome, extra: index),
       );
     }
 

@@ -140,6 +140,12 @@ abstract class AppLocalizations {
   /// **'Pengaturan'**
   String get navPengaturan;
 
+  /// No description provided for @accountMenuLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Menu akun'**
+  String get accountMenuLabel;
+
   /// No description provided for @navBerandaShort.
   ///
   /// In id, this message translates to:
@@ -179,7 +185,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeTitle.
   ///
   /// In id, this message translates to:
-  /// **'Dashboard Pengguna'**
+  /// **'Beranda'**
   String get homeTitle;
 
   /// No description provided for @homeSubtitle.
@@ -251,7 +257,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Kelola informasi akun dan preferensi Anda.'**
+  /// **'Data diri dan ringkasan akun Anda.'**
   String get profileSubtitle;
 
   /// No description provided for @settingsTitle.
@@ -263,7 +269,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Kelola preferensi akun dan aplikasi Anda.'**
+  /// **'Keamanan akun dan preferensi aplikasi.'**
   String get settingsSubtitle;
 
   /// No description provided for @settingsSecurityLabel.
@@ -383,7 +389,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsActivityHistoryDesc.
   ///
   /// In id, this message translates to:
-  /// **'Lihat riwayat login dan perubahan penting pada akun'**
+  /// **'Riwayat login dan perubahan penting pada akun'**
   String get settingsActivityHistoryDesc;
 
   /// No description provided for @activityHistoryTitle.
@@ -395,7 +401,7 @@ abstract class AppLocalizations {
   /// No description provided for @activityHistorySubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Lihat dan pantau semua aktivitas penting yang terjadi di akun Anda.'**
+  /// **'Riwayat login dan semua perubahan penting pada akun Anda.'**
   String get activityHistorySubtitle;
 
   /// No description provided for @activityHistorySearchHint.
@@ -650,11 +656,23 @@ abstract class AppLocalizations {
   /// **'Pengaturan Upload Diubah'**
   String get activityTypeUploadSettingsChange;
 
+  /// No description provided for @activityTypeFakeGps.
+  ///
+  /// In id, this message translates to:
+  /// **'GPS Palsu'**
+  String get activityTypeFakeGps;
+
   /// No description provided for @navKeamananAkses.
   ///
   /// In id, this message translates to:
   /// **'Keamanan & Akses'**
   String get navKeamananAkses;
+
+  /// No description provided for @navKeamananShort.
+  ///
+  /// In id, this message translates to:
+  /// **'Keamanan'**
+  String get navKeamananShort;
 
   /// No description provided for @securityAccessTitle.
   ///
@@ -665,13 +683,13 @@ abstract class AppLocalizations {
   /// No description provided for @securityAccessSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Kelola akses pengguna, peran, dan pengaturan keamanan untuk menjaga sistem tetap aman.'**
+  /// **'Kelola peran, kebijakan, dan sesi login seluruh pengguna.'**
   String get securityAccessSubtitle;
 
   /// No description provided for @securityAccessStatTotalUsers.
   ///
   /// In id, this message translates to:
-  /// **'Total Pengguna'**
+  /// **'Total Akun'**
   String get securityAccessStatTotalUsers;
 
   /// No description provided for @securityAccessStatSuperadmin.
@@ -698,12 +716,6 @@ abstract class AppLocalizations {
   /// **'{count} baru dalam 30 hari'**
   String securityAccessNewInDays(int count);
 
-  /// No description provided for @securityAccessTabUsers.
-  ///
-  /// In id, this message translates to:
-  /// **'Pengguna Sistem'**
-  String get securityAccessTabUsers;
-
   /// No description provided for @securityAccessTabRoles.
   ///
   /// In id, this message translates to:
@@ -725,38 +737,8 @@ abstract class AppLocalizations {
   /// No description provided for @securityAccessTabLoginAttempts.
   ///
   /// In id, this message translates to:
-  /// **'Login Attempt'**
+  /// **'Percobaan Login'**
   String get securityAccessTabLoginAttempts;
-
-  /// No description provided for @securityAccessQuickSettings.
-  ///
-  /// In id, this message translates to:
-  /// **'Pengaturan Cepat'**
-  String get securityAccessQuickSettings;
-
-  /// No description provided for @securityAccessChangeAdminPassword.
-  ///
-  /// In id, this message translates to:
-  /// **'Ubah Password Admin'**
-  String get securityAccessChangeAdminPassword;
-
-  /// No description provided for @securityAccessChangeAdminPasswordDesc.
-  ///
-  /// In id, this message translates to:
-  /// **'Perbarui password akun admin'**
-  String get securityAccessChangeAdminPasswordDesc;
-
-  /// No description provided for @securityAccessTwoFactorDesc.
-  ///
-  /// In id, this message translates to:
-  /// **'Aktifkan 2FA untuk keamanan tambahan'**
-  String get securityAccessTwoFactorDesc;
-
-  /// No description provided for @securityAccessActiveSessionsDesc.
-  ///
-  /// In id, this message translates to:
-  /// **'Lihat perangkat yang sedang login'**
-  String get securityAccessActiveSessionsDesc;
 
   /// No description provided for @securityAccessRecentActivity.
   ///
@@ -776,18 +758,6 @@ abstract class AppLocalizations {
   /// **'Tampilkan Lebih Sedikit'**
   String get securityAccessShowLess;
 
-  /// No description provided for @securityAccessUserListTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Daftar Pengguna'**
-  String get securityAccessUserListTitle;
-
-  /// No description provided for @securityAccessUserListSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Pengguna yang dapat mengakses sistem CEMTrack, beserta peran, status, dan informasi login terakhir.'**
-  String get securityAccessUserListSubtitle;
-
   /// No description provided for @securityAccessColumnName.
   ///
   /// In id, this message translates to:
@@ -800,23 +770,11 @@ abstract class AppLocalizations {
   /// **'Email'**
   String get securityAccessColumnEmail;
 
-  /// No description provided for @securityAccessColumnRole.
-  ///
-  /// In id, this message translates to:
-  /// **'Peran'**
-  String get securityAccessColumnRole;
-
   /// No description provided for @securityAccessColumnStatus.
   ///
   /// In id, this message translates to:
   /// **'Status'**
   String get securityAccessColumnStatus;
-
-  /// No description provided for @securityAccessColumnLastLogin.
-  ///
-  /// In id, this message translates to:
-  /// **'Terakhir Login'**
-  String get securityAccessColumnLastLogin;
 
   /// No description provided for @securityAccessRolesTitle.
   ///
@@ -1019,7 +977,7 @@ abstract class AppLocalizations {
   /// No description provided for @securityAccessLoginAttemptsTitle.
   ///
   /// In id, this message translates to:
-  /// **'Login Attempt'**
+  /// **'Percobaan Login'**
   String get securityAccessLoginAttemptsTitle;
 
   /// No description provided for @securityAccessLoginAttemptsSubtitle.
@@ -1094,23 +1052,11 @@ abstract class AppLocalizations {
   /// **'Bahasa'**
   String get settingsLanguage;
 
-  /// No description provided for @settingsLanguageCurrent.
-  ///
-  /// In id, this message translates to:
-  /// **'Saat ini: {lang}'**
-  String settingsLanguageCurrent(String lang);
-
   /// No description provided for @settingsDisplayMode.
   ///
   /// In id, this message translates to:
   /// **'Mode Tampilan'**
   String get settingsDisplayMode;
-
-  /// No description provided for @settingsDisplayModeCurrent.
-  ///
-  /// In id, this message translates to:
-  /// **'Saat ini: {mode}'**
-  String settingsDisplayModeCurrent(String mode);
 
   /// No description provided for @settingsUnit.
   ///
@@ -1159,36 +1105,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Mil (mi) dan pound CO2e (lb)'**
   String get settingsUnitImperialDesc;
-
-  /// No description provided for @settingsHistoryData.
-  ///
-  /// In id, this message translates to:
-  /// **'Riwayat & Data'**
-  String get settingsHistoryData;
-
-  /// No description provided for @settingsCheckHistory.
-  ///
-  /// In id, this message translates to:
-  /// **'Cek Histori Emisi Kendaraan'**
-  String get settingsCheckHistory;
-
-  /// No description provided for @settingsCheckHistoryDesc.
-  ///
-  /// In id, this message translates to:
-  /// **'Lihat riwayat emisi dari setiap perjalanan'**
-  String get settingsCheckHistoryDesc;
-
-  /// No description provided for @settingsExport.
-  ///
-  /// In id, this message translates to:
-  /// **'Ekspor Data Perjalanan'**
-  String get settingsExport;
-
-  /// No description provided for @settingsExportDesc.
-  ///
-  /// In id, this message translates to:
-  /// **'Unduh riwayat perjalanan dan emisi ke PDF'**
-  String get settingsExportDesc;
 
   /// No description provided for @settingsClearCache.
   ///
@@ -3446,66 +3362,6 @@ abstract class AppLocalizations {
   /// **'Alamat'**
   String get profileAddress;
 
-  /// No description provided for @profileActivityTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Aktivitas Akun'**
-  String get profileActivityTitle;
-
-  /// No description provided for @profileNoHistory.
-  ///
-  /// In id, this message translates to:
-  /// **'Belum ada riwayat'**
-  String get profileNoHistory;
-
-  /// No description provided for @profileUnknown.
-  ///
-  /// In id, this message translates to:
-  /// **'Tidak diketahui'**
-  String get profileUnknown;
-
-  /// No description provided for @profileColumnTime.
-  ///
-  /// In id, this message translates to:
-  /// **'Waktu'**
-  String get profileColumnTime;
-
-  /// No description provided for @profileColumnDevice.
-  ///
-  /// In id, this message translates to:
-  /// **'Perangkat'**
-  String get profileColumnDevice;
-
-  /// No description provided for @profileColumnLocation.
-  ///
-  /// In id, this message translates to:
-  /// **'Lokasi'**
-  String get profileColumnLocation;
-
-  /// No description provided for @profileColumnIp.
-  ///
-  /// In id, this message translates to:
-  /// **'Alamat IP'**
-  String get profileColumnIp;
-
-  /// No description provided for @profileColumnStatus.
-  ///
-  /// In id, this message translates to:
-  /// **'Status'**
-  String get profileColumnStatus;
-
-  /// No description provided for @profileSessionActiveBadge.
-  ///
-  /// In id, this message translates to:
-  /// **'Aktif sekarang'**
-  String get profileSessionActiveBadge;
-
-  /// No description provided for @profileHistoryLoadError.
-  ///
-  /// In id, this message translates to:
-  /// **'Gagal memuat riwayat login.'**
-  String get profileHistoryLoadError;
-
   /// No description provided for @profileRetryButton.
   ///
   /// In id, this message translates to:
@@ -3518,77 +3374,17 @@ abstract class AppLocalizations {
   /// **'Belum diisi'**
   String get profileNotFilled;
 
-  /// No description provided for @profileAccountSectionLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Akun'**
-  String get profileAccountSectionLabel;
-
   /// No description provided for @profileAddVehicle.
   ///
   /// In id, this message translates to:
   /// **'Tambah Kendaraan'**
   String get profileAddVehicle;
 
-  /// No description provided for @profileAddVehicleDesc.
-  ///
-  /// In id, this message translates to:
-  /// **'Daftarkan kendaraan baru'**
-  String get profileAddVehicleDesc;
-
-  /// No description provided for @profileChangePasswordDesc.
-  ///
-  /// In id, this message translates to:
-  /// **'Ganti password akun Anda'**
-  String get profileChangePasswordDesc;
-
-  /// No description provided for @profileOtherSectionLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Lainnya'**
-  String get profileOtherSectionLabel;
-
-  /// No description provided for @profileAboutDesc.
-  ///
-  /// In id, this message translates to:
-  /// **'Informasi seputar aplikasi'**
-  String get profileAboutDesc;
-
-  /// No description provided for @profileFaqDesc.
-  ///
-  /// In id, this message translates to:
-  /// **'Pusat bantuan dan pertanyaan umum'**
-  String get profileFaqDesc;
-
-  /// No description provided for @profileDisplayModeDesc.
-  ///
-  /// In id, this message translates to:
-  /// **'Terang, gelap, atau ikuti sistem'**
-  String get profileDisplayModeDesc;
-
-  /// No description provided for @profileLogoutButton.
-  ///
-  /// In id, this message translates to:
-  /// **'Logout'**
-  String get profileLogoutButton;
-
-  /// No description provided for @profileLogoutSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Keluar dari akun Anda'**
-  String get profileLogoutSubtitle;
-
   /// No description provided for @profileDefaultName.
   ///
   /// In id, this message translates to:
   /// **'Pengguna CEMTrack'**
   String get profileDefaultName;
-
-  /// No description provided for @profileMyProfile.
-  ///
-  /// In id, this message translates to:
-  /// **'Profil Saya'**
-  String get profileMyProfile;
 
   /// No description provided for @profileChangePhoto.
   ///
@@ -3893,7 +3689,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminDashboardTitle.
   ///
   /// In id, this message translates to:
-  /// **'Dashboard Admin'**
+  /// **'Dashboard'**
   String get adminDashboardTitle;
 
   /// No description provided for @adminDashboardSubtitle.
@@ -4064,12 +3860,6 @@ abstract class AppLocalizations {
   /// **'Admin Sejak'**
   String get adminSinceLabel;
 
-  /// No description provided for @adminRoleAccessLevel.
-  ///
-  /// In id, this message translates to:
-  /// **'Peran / Level Akses'**
-  String get adminRoleAccessLevel;
-
   /// No description provided for @adminPasswordLastChanged.
   ///
   /// In id, this message translates to:
@@ -4081,18 +3871,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Belum pernah diubah'**
   String get adminNeverChanged;
-
-  /// No description provided for @adminEditAboutDesc.
-  ///
-  /// In id, this message translates to:
-  /// **'Edit informasi seputar aplikasi'**
-  String get adminEditAboutDesc;
-
-  /// No description provided for @adminManageFaqDesc.
-  ///
-  /// In id, this message translates to:
-  /// **'Kelola pusat bantuan dan pertanyaan umum'**
-  String get adminManageFaqDesc;
 
   /// No description provided for @adminCacheCleared.
   ///
@@ -4157,7 +3935,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminAppDataLabel.
   ///
   /// In id, this message translates to:
-  /// **'Data Aplikasi'**
+  /// **'Sistem'**
   String get adminAppDataLabel;
 
   /// No description provided for @adminDataUpdateSuccess.
@@ -4495,12 +4273,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Isi kebijakan privasi'**
   String get adminValidatorPrivacyContent;
-
-  /// No description provided for @adminReportHeaderTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Laporan Prediksi Emisi'**
-  String get adminReportHeaderTitle;
 
   /// No description provided for @adminReportHeaderSubtitle.
   ///
@@ -7105,6 +6877,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Mohon tunggu lokasi GPS dan peta siap.'**
   String get gpsWait;
+
+  /// No description provided for @fakeGpsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'GPS palsu terdeteksi'**
+  String get fakeGpsTitle;
+
+  /// No description provided for @fakeGpsBlocked.
+  ///
+  /// In id, this message translates to:
+  /// **'Matikan aplikasi lokasi palsu, lalu tekan Mulai Pengukuran lagi.'**
+  String get fakeGpsBlocked;
+
+  /// No description provided for @fakeGpsMeasuring.
+  ///
+  /// In id, this message translates to:
+  /// **'Titik lokasi palsu tidak dihitung. Matikan aplikasinya untuk melanjutkan.'**
+  String get fakeGpsMeasuring;
+
+  /// No description provided for @fakeGpsNotSaved.
+  ///
+  /// In id, this message translates to:
+  /// **'Perjalanan tidak disimpan karena memakai GPS palsu.'**
+  String get fakeGpsNotSaved;
 
   /// No description provided for @gpsNoRoute.
   ///

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/bloc/admin_profile_event.dart';
 import 'package:smart_emission_tracker/features/admin/home_admin/presentation/widgets/profile/presentation/bloc/admin_profile_state.dart';
 import 'package:smart_emission_tracker/features/auth/data/models/user_model.dart';
+import 'package:smart_emission_tracker/features/home/profile/presentation/profile_refresh_controller.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
 import '../../../../../../../../shared/domain/usecase/update_profile_usecase.dart';
@@ -56,6 +57,7 @@ class AdminProfileBloc extends Bloc<AdminProfileEvent, AdminProfileState> {
                     userData: r,
                   ),
                 );
+                sl<ProfileRefreshController>().bump();
               },
             );
           },
