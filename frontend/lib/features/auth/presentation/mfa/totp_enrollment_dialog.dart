@@ -185,7 +185,7 @@ class _TotpEnrollmentDialogState extends State<TotpEnrollmentDialog> {
         label: l10n.mfaTotpEnterCode,
         child: AuthOtpInput(
           autofocus: true,
-          enabled: !_isLoading,
+          busy: _isLoading,
           rejections: _rejections,
           onChanged: (code) => _code = code,
         ),
