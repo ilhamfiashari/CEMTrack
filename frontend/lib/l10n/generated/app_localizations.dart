@@ -656,6 +656,12 @@ abstract class AppLocalizations {
   /// **'Pengaturan Upload Diubah'**
   String get activityTypeUploadSettingsChange;
 
+  /// No description provided for @activityTypeFakeGps.
+  ///
+  /// In id, this message translates to:
+  /// **'GPS Palsu'**
+  String get activityTypeFakeGps;
+
   /// No description provided for @navKeamananAkses.
   ///
   /// In id, this message translates to:
@@ -6871,6 +6877,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Mohon tunggu lokasi GPS dan peta siap.'**
   String get gpsWait;
+
+  /// No description provided for @fakeGpsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'GPS palsu terdeteksi'**
+  String get fakeGpsTitle;
+
+  /// No description provided for @fakeGpsBlocked.
+  ///
+  /// In id, this message translates to:
+  /// **'Matikan aplikasi lokasi palsu, lalu tekan Mulai Pengukuran lagi.'**
+  String get fakeGpsBlocked;
+
+  /// No description provided for @fakeGpsMeasuring.
+  ///
+  /// In id, this message translates to:
+  /// **'Titik lokasi palsu tidak dihitung. Matikan aplikasinya untuk melanjutkan.'**
+  String get fakeGpsMeasuring;
+
+  /// No description provided for @fakeGpsNotSaved.
+  ///
+  /// In id, this message translates to:
+  /// **'Perjalanan tidak disimpan karena memakai GPS palsu.'**
+  String get fakeGpsNotSaved;
 
   /// No description provided for @gpsNoRoute.
   ///

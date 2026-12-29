@@ -298,6 +298,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get activityTypeUploadSettingsChange => 'Pengaturan Upload Diubah';
 
   @override
+  String get activityTypeFakeGps => 'GPS Palsu';
+
+  @override
   String get navKeamananAkses => 'Keamanan & Akses';
 
   @override
@@ -3695,6 +3698,21 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get gpsWait => 'Mohon tunggu lokasi GPS dan peta siap.';
+
+  @override
+  String get fakeGpsTitle => 'GPS palsu terdeteksi';
+
+  @override
+  String get fakeGpsBlocked =>
+      'Matikan aplikasi lokasi palsu, lalu tekan Mulai Pengukuran lagi.';
+
+  @override
+  String get fakeGpsMeasuring =>
+      'Titik lokasi palsu tidak dihitung. Matikan aplikasinya untuk melanjutkan.';
+
+  @override
+  String get fakeGpsNotSaved =>
+      'Perjalanan tidak disimpan karena memakai GPS palsu.';
 
   @override
   String get gpsNoRoute => 'Belum ada rute untuk ditampilkan.';

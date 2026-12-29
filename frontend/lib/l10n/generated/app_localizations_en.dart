@@ -298,6 +298,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityTypeUploadSettingsChange => 'Upload Settings Changed';
 
   @override
+  String get activityTypeFakeGps => 'Fake GPS';
+
+  @override
   String get navKeamananAkses => 'Security & Access';
 
   @override
@@ -3692,6 +3695,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gpsWait => 'Please wait until GPS and the map are ready.';
+
+  @override
+  String get fakeGpsTitle => 'Fake GPS detected';
+
+  @override
+  String get fakeGpsBlocked =>
+      'Turn off the fake location app, then press Start Measurement again.';
+
+  @override
+  String get fakeGpsMeasuring =>
+      'Fake locations are not counted. Turn off that app to continue.';
+
+  @override
+  String get fakeGpsNotSaved =>
+      'The trip was not saved because it used a fake GPS.';
 
   @override
   String get gpsNoRoute => 'There is no route to show yet.';

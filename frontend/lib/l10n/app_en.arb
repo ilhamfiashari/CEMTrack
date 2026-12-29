@@ -100,6 +100,7 @@
   "activityTypeExportReport": "Report Exported",
   "activityTypeCacheClear": "Cache Cleared",
   "activityTypeUploadSettingsChange": "Upload Settings Changed",
+  "activityTypeFakeGps": "Fake GPS",
 
   "navKeamananAkses": "Security & Access",
   "navKeamananShort": "Security",
@@ -1408,6 +1409,10 @@
   "landingStart": "Get Started",
   "gpsReadFailed": "Your location cannot be read. Allow location access, then press My Location.",
   "gpsWait": "Please wait until GPS and the map are ready.",
+  "fakeGpsTitle": "Fake GPS detected",
+  "fakeGpsBlocked": "Turn off the fake location app, then press Start Measurement again.",
+  "fakeGpsMeasuring": "Fake locations are not counted. Turn off that app to continue.",
+  "fakeGpsNotSaved": "The trip was not saved because it used a fake GPS.",
   "gpsNoRoute": "There is no route to show yet.",
   "tripRecorded": "Trip saved.",
   "tripSavedNoticeBody": "Your measurement is marked in the list below.",

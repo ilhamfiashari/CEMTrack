@@ -100,6 +100,7 @@
   "activityTypeExportReport": "Ekspor Laporan",
   "activityTypeCacheClear": "Hapus Cache",
   "activityTypeUploadSettingsChange": "Pengaturan Upload Diubah",
+  "activityTypeFakeGps": "GPS Palsu",
 
   "navKeamananAkses": "Keamanan & Akses",
   "navKeamananShort": "Keamanan",
@@ -1408,6 +1409,10 @@
   "landingStart": "Mulai Sekarang",
   "gpsReadFailed": "Lokasi tidak bisa dibaca. Izinkan akses lokasi, lalu tekan Lokasi Saya.",
   "gpsWait": "Mohon tunggu lokasi GPS dan peta siap.",
+  "fakeGpsTitle": "GPS palsu terdeteksi",
+  "fakeGpsBlocked": "Matikan aplikasi lokasi palsu, lalu tekan Mulai Pengukuran lagi.",
+  "fakeGpsMeasuring": "Titik lokasi palsu tidak dihitung. Matikan aplikasinya untuk melanjutkan.",
+  "fakeGpsNotSaved": "Perjalanan tidak disimpan karena memakai GPS palsu.",
   "gpsNoRoute": "Belum ada rute untuk ditampilkan.",
   "tripRecorded": "Perjalanan tersimpan.",
   "tripSavedNoticeBody": "Hasil pengukuran Anda ditandai pada daftar di bawah.",
