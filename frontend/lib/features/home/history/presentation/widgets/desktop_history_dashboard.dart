@@ -25,8 +25,6 @@ class DesktopHistoryDashboard extends StatefulWidget {
   final HistoryRecapEntity? recap;
   final bool isLoading;
   final Future<void> Function() onRefresh;
-  final VoidCallback onProfileTap;
-  final VoidCallback onVehiclesTap;
   final SavedTrip? savedTrip;
   final VoidCallback? onSavedTripDismissed;
 
@@ -35,8 +33,6 @@ class DesktopHistoryDashboard extends StatefulWidget {
     required this.recap,
     required this.isLoading,
     required this.onRefresh,
-    required this.onProfileTap,
-    required this.onVehiclesTap,
     this.savedTrip,
     this.onSavedTripDismissed,
   });
@@ -228,9 +224,6 @@ class _DesktopHistoryDashboardState extends State<DesktopHistoryDashboard> {
               AppHeaderBar(
                 title: AppLocalizations.of(context)!.historyTitle,
                 subtitle: AppLocalizations.of(context)!.historySubtitle,
-                onProfileTap: widget.onProfileTap,
-                onHistoryTap: () {},
-                onVehiclesTap: widget.onVehiclesTap,
               ),
               const SizedBox(height: 22),
               if (widget.savedTrip != null) ...[

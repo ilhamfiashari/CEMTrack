@@ -28,15 +28,11 @@ import 'widgets/overview_vehicle_card.dart';
 class UserOverviewWidget extends StatefulWidget {
   final VoidCallback onStartMeasurement;
   final VoidCallback onHistoryTap;
-  final VoidCallback onProfileTap;
-  final VoidCallback onVehiclesTap;
 
   const UserOverviewWidget({
     super.key,
     required this.onStartMeasurement,
     required this.onHistoryTap,
-    required this.onProfileTap,
-    required this.onVehiclesTap,
   });
 
   @override
@@ -151,9 +147,6 @@ class _UserOverviewWidgetState extends State<UserOverviewWidget> {
                         AppHeaderBar(
                           title: AppLocalizations.of(context)!.homeTitle,
                           subtitle: AppLocalizations.of(context)!.homeSubtitle,
-                          onProfileTap: widget.onProfileTap,
-                          onHistoryTap: widget.onHistoryTap,
-                          onVehiclesTap: widget.onVehiclesTap,
                         ),
                         const SizedBox(height: 22),
                         OverviewHero(

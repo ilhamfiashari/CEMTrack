@@ -31,9 +31,6 @@ import 'bloc/dashboard_bloc.dart';
 import 'bloc/dashboard_state.dart';
 
 class DashboardWidget extends StatefulWidget {
-  final VoidCallback? onHistoryTap;
-  final VoidCallback? onProfileTap;
-  final VoidCallback? onVehiclesTap;
 
   /// Dipanggil sekali setelah pengukuran tersimpan, dengan id perjalanannya.
   final ValueChanged<int?>? onTripSaved;
@@ -46,9 +43,6 @@ class DashboardWidget extends StatefulWidget {
 
   const DashboardWidget({
     super.key,
-    this.onHistoryTap,
-    this.onProfileTap,
-    this.onVehiclesTap,
     this.onTripSaved,
     this.onMeasuringChanged,
     this.onAutoStarted,
@@ -1124,9 +1118,6 @@ class _DashboardWidgetState extends State<DashboardWidget> {
             onPrimaryAction: _onPrimaryAction,
             onMapReady: _onMapReady,
             notificationRefreshToken: _notificationRefreshToken,
-            onProfileTap: widget.onProfileTap ?? () {},
-            onHistoryTap: widget.onHistoryTap ?? () {},
-            onVehiclesTap: widget.onVehiclesTap ?? () {},
           );
         }
 
@@ -1163,9 +1154,6 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       children: [
         HeaderWidget(
           notificationRefreshToken: _notificationRefreshToken,
-          onProfileTap: widget.onProfileTap ?? () {},
-          onHistoryTap: widget.onHistoryTap ?? () {},
-          onVehiclesTap: widget.onVehiclesTap ?? () {},
         ),
         Expanded(
           child: LayoutBuilder(

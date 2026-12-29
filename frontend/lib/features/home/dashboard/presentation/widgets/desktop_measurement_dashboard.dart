@@ -23,9 +23,6 @@ class DesktopMeasurementDashboard extends StatelessWidget {
   final VoidCallback onPrimaryAction;
   final VoidCallback onMapReady;
   final Object? notificationRefreshToken;
-  final VoidCallback onProfileTap;
-  final VoidCallback onHistoryTap;
-  final VoidCallback onVehiclesTap;
 
   const DesktopMeasurementDashboard({
     super.key,
@@ -42,9 +39,6 @@ class DesktopMeasurementDashboard extends StatelessWidget {
     required this.onPrimaryAction,
     required this.onMapReady,
     this.notificationRefreshToken,
-    required this.onProfileTap,
-    required this.onHistoryTap,
-    required this.onVehiclesTap,
   });
 
   bool get _isTracking => status == 'tracking';
@@ -67,9 +61,6 @@ class DesktopMeasurementDashboard extends StatelessWidget {
               title: AppLocalizations.of(context)!.measurementTitle,
               subtitle: AppLocalizations.of(context)!.measurementSubtitle,
               notificationRefreshToken: notificationRefreshToken,
-              onProfileTap: onProfileTap,
-              onHistoryTap: onHistoryTap,
-              onVehiclesTap: onVehiclesTap,
             ),
             const SizedBox(height: 22),
             _MeasurementMetrics(
