@@ -91,10 +91,14 @@ class RolesPermissionsTab extends StatelessWidget {
           : Container(width: 10, height: 1.5, color: p.lineStrong),
     );
     Widget head(String label) => Expanded(
-      child: Text(
-        label,
-        textAlign: TextAlign.center,
-        style: TextStyle(color: p.inkFaint, fontSize: 12.5),
+      child: FittedBox(
+        // Nama peran tidak pernah terpenggal di layar HP.
+        fit: BoxFit.scaleDown,
+        child: Text(
+          label,
+          maxLines: 1,
+          style: TextStyle(color: p.inkFaint, fontSize: 12.5),
+        ),
       ),
     );
 
@@ -107,7 +111,7 @@ class RolesPermissionsTab extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Spacer(flex: 3),
+              const Spacer(flex: 2),
               head(l10n.adminRoleUser),
               head(l10n.adminRoleAdmin),
               head(l10n.adminRoleSuperadmin),
@@ -121,7 +125,7 @@ class RolesPermissionsTab extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    flex: 3,
+                    flex: 2,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
