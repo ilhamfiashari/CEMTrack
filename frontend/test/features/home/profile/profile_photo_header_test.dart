@@ -49,11 +49,8 @@ void main() {
       supportedLocales: AppLocalizations.supportedLocales,
       home: BlocProvider<LocaleCubit>.value(
         value: sl<LocaleCubit>(),
-        child: Scaffold(
+        child: const Scaffold(
             body: ProfileHeaderButton(
-          onProfileTap: () {},
-          onHistoryTap: () {},
-          onVehiclesTap: () {},
         )),
       ),
     ));

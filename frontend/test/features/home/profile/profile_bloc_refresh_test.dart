@@ -2,7 +2,6 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_emission_tracker/core/error/failures.dart';
 import 'package:smart_emission_tracker/features/auth/domain/entities/user_entity.dart';
-import 'package:smart_emission_tracker/features/home/profile/domain/entities/login_history_entity.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/bloc/profile_bloc.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/bloc/profile_event.dart';
 import 'package:smart_emission_tracker/features/home/profile/presentation/bloc/profile_state.dart';
@@ -31,12 +30,6 @@ class _SuccessProfileRepository implements ProfileRepository {
   @override
   Future<Either<Failure, AboutAppData>> getAbout() async =>
       throw UnimplementedError();
-
-  @override
-  Future<Either<Failure, LoginHistoryPageEntity>> getMyLoginHistory({
-    int? page,
-  }) async =>
-      Right(LoginHistoryPageEntity.empty());
 }
 
 class _FailedProfileRepository extends _SuccessProfileRepository {

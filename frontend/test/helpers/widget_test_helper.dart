@@ -51,9 +51,7 @@ import 'package:smart_emission_tracker/features/home/statistics/domain/usecases/
 import 'package:smart_emission_tracker/features/home/history/domain/entities/history_entity.dart';
 import 'package:smart_emission_tracker/features/home/history/domain/entities/history_recap_entity.dart';
 import 'package:smart_emission_tracker/features/home/data/models/about_app_model_response.dart';
-import 'package:smart_emission_tracker/features/home/profile/domain/entities/login_history_entity.dart';
 import 'package:smart_emission_tracker/features/home/profile/domain/usecases/get_about_usecase.dart';
-import 'package:smart_emission_tracker/features/home/profile/domain/usecases/get_my_login_history_usecase.dart';
 import 'package:smart_emission_tracker/features/auth/domain/entities/user_entity.dart';
 import 'package:smart_emission_tracker/shared/domain/repository/profile_repository.dart';
 import 'package:smart_emission_tracker/shared/domain/usecase/update_profile_usecase.dart';
@@ -253,16 +251,10 @@ class _StubProfileRepository implements ProfileRepository {
   @override
   Future<Either<Failure, AboutAppData>> getAbout() async =>
       throw UnimplementedError();
-
-  @override
-  Future<Either<Failure, LoginHistoryPageEntity>> getMyLoginHistory({
-    int? page,
-  }) async =>
-      Right(LoginHistoryPageEntity.empty());
 }
 
 /// Registrasi usecase profil (update/about/login activity) yang butuh
-/// GetIt - dipakai widget test untuk DesktopProfileDashboard/ProfileWidget/
+/// GetIt - dipakai widget test untuk ProfileDashboard/ProfileWidget/
 /// EditProfileWidget supaya tidak melempar "not registered".
 void registerProfileUseCaseStubs() {
   if (sl.isRegistered<UpdateProfileUsecase>()) {
@@ -278,13 +270,6 @@ void registerProfileUseCaseStubs() {
   sl.registerFactory<GetAboutUsecase>(
     () => GetAboutUsecase(repository: _StubProfileRepository()),
   );
-
-  if (sl.isRegistered<GetMyLoginHistoryUseCase>()) {
-    sl.unregister<GetMyLoginHistoryUseCase>();
-  }
-  sl.registerFactory<GetMyLoginHistoryUseCase>(
-    () => GetMyLoginHistoryUseCase(_StubProfileRepository()),
-  );
 }
 
 void unregisterProfileUseCaseStubs() {
@@ -293,9 +278,6 @@ void unregisterProfileUseCaseStubs() {
   }
   if (sl.isRegistered<GetAboutUsecase>()) {
     sl.unregister<GetAboutUsecase>();
-  }
-  if (sl.isRegistered<GetMyLoginHistoryUseCase>()) {
-    sl.unregister<GetMyLoginHistoryUseCase>();
   }
 }
 
