@@ -542,6 +542,7 @@ class AuthOtpInput extends StatefulWidget {
     required this.onChanged,
     this.length = 6,
     this.enabled = true,
+    this.busy = false,
     this.autofocus = false,
     this.fieldKey,
     this.rejections = 0,
@@ -549,11 +550,16 @@ class AuthOtpInput extends StatefulWidget {
 
   final ValueChanged<String> onChanged;
 
-  /// Counts the codes that were turned down. Each rise empties the boxes and
-  /// brings the keyboard back for another try.
+  /// Counts the codes that were turned down. Each rise empties the boxes for
+  /// another try.
   final int rejections;
   final int length;
   final bool enabled;
+
+  /// A code is being checked: typing does nothing, but the field keeps its
+  /// focus and the keyboard. Disabling it here instead closes the keyboard,
+  /// and phone browsers do not bring it back without a tap.
+  final bool busy;
   final bool autofocus;
   final Key? fieldKey;
 
@@ -576,7 +582,6 @@ class _AuthOtpInputState extends State<AuthOtpInput> {
     super.didUpdateWidget(old);
     if (widget.rejections == old.rejections) return;
     _controller.clear();
-    // After this frame, when a field that was busy is enabled again.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focus.requestFocus();
     });
@@ -599,6 +604,7 @@ class _AuthOtpInputState extends State<AuthOtpInput> {
   }
 
   TextEditingValue _format(TextEditingValue old, TextEditingValue next) {
+    if (widget.busy) return old;
     var digits = next.text.replaceAll(RegExp('[^0-9]'), '');
     if (digits.length > widget.length) {
       digits = digits.length == widget.length + 1 && digits.startsWith(old.text)
@@ -635,7 +641,12 @@ class _AuthOtpInputState extends State<AuthOtpInput> {
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.oneTimeCode],
             inputFormatters: [TextInputFormatter.withFunction(_format)],
-            onChanged: widget.onChanged,
+            onChanged: (code) {
+              if (!widget.busy) widget.onChanged(code);
+            },
+            // On phone browsers a tap on the button would close the keyboard
+            // just before a rejected code needs it again.
+            onTapOutside: (_) {},
             // Room for the button under the boxes when the keyboard is up.
             scrollPadding: const EdgeInsets.only(top: 20, bottom: 96),
             showCursor: false,
