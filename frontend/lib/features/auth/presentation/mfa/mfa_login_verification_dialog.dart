@@ -242,7 +242,7 @@ class _MfaLoginVerificationDialogState
                   fieldKey: const ValueKey('mfa-otp-input'),
                   rejections: _rejections,
                   autofocus: true,
-                  enabled: !_isVerifying,
+                  busy: _isVerifying,
                   onChanged: (code) {
                     setState(() {
                       _code = code;
