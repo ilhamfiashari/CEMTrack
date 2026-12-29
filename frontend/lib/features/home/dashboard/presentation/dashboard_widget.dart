@@ -153,6 +153,10 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   /// Lokasi tiruan muncul selama perjalanan ini.
   bool _fakeDuringTrip = false;
 
+  /// Perjalanan dengan GPS palsu yang jarak aslinya di bawah ini tidak
+  /// disimpan: isinya cuma ponsel yang diam.
+  static const _minGenuineMeters = 100.0;
+
   Timer? _timer;
 
   /// Pengirim "saya masih aktif" ke server selama pengukuran berjalan.
@@ -795,6 +799,14 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       return;
     }
     _endTime = DateTime.now();
+
+    if (_fakeDuringTrip && _totalDistance < _minGenuineMeters) {
+      await _discardTrip(
+        AppLocalizations.of(context)!.fakeGpsNotSaved,
+        byUser: _stoppedByUser,
+      );
+      return;
+    }
 
     if (_automatic && !_stoppedByUser) {
       final mark = _mark;
