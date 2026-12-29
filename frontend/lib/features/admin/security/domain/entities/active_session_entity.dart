@@ -1,5 +1,4 @@
-import 'package:smart_emission_tracker/features/home/profile/domain/entities/login_history_entity.dart'
-    show deviceLabelFromUserAgent;
+import 'package:smart_emission_tracker/core/utils/device_label.dart';
 
 class SessionUserEntity {
   final int id;

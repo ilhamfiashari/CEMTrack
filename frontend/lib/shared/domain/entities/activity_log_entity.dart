@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smart_emission_tracker/core/theme/app_icons.dart';
-import 'package:smart_emission_tracker/features/home/profile/domain/entities/login_history_entity.dart'
-    show deviceLabelFromUserAgent;
+import 'package:smart_emission_tracker/core/utils/device_label.dart';
 
 import '../../../core/colors.dart';
 
@@ -53,9 +52,8 @@ abstract class ActivityLogType {
   ];
 }
 
-/// Satu baris "Riwayat Aktivitas" di Pengaturan (Admin & User) - superset
-/// dari LoginHistoryEntryEntity (yang dipakai kartu "Aktivitas Akun" di
-/// Profil dan HANYA berisi event login).
+/// Satu baris "Riwayat Aktivitas" di Pengaturan (Admin & User), termasuk
+/// setiap login.
 class ActivityLogEntryEntity {
   final int id;
   final String type;
