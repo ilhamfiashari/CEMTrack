@@ -331,6 +331,19 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   /// Dengan begitu faktor emisi selalu dihitung dari kendaraan nyata yang
   /// dipilih pengguna sebelum GPS tracking dimulai.
   Future<void> _startTrackingWithVehicle() async {
+    if (_fakeGps) {
+      // Mungkin aplikasi GPS palsunya baru saja dimatikan.
+      await _fetchLocation();
+      if (!mounted) return;
+      if (_fakeGps) {
+        CommonUtils.showSnackbar(
+          context: context,
+          content: AppLocalizations.of(context)!.fakeGpsBlocked,
+          bgColor: colorDanger,
+        );
+        return;
+      }
+    }
     if (!_isLocationAcquired || !_isMapReady) {
       CommonUtils.showSnackbar(
         context: context,
