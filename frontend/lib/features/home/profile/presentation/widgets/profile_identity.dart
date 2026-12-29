@@ -1,6 +1,46 @@
 import 'package:smart_emission_tracker/features/auth/domain/entities/user_entity.dart';
 import 'package:smart_emission_tracker/imports.dart';
 
+/// Susunan halaman Profil, sama untuk pengguna dan admin: siapa pemilik akunnya
+/// lebih dulu, lalu angka ringkasnya, lalu data pribadinya. Di layar lebar data
+/// pribadi berdiri di kolom kanan.
+class ProfileLayout extends StatelessWidget {
+  const ProfileLayout({
+    super.key,
+    required this.identity,
+    required this.stats,
+    required this.info,
+  });
+
+  final Widget identity;
+  final Widget stats;
+  final Widget info;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final main = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [identity, const SizedBox(height: 18), stats],
+      );
+      if (constraints.maxWidth < 980) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [main, const SizedBox(height: 18), info],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(flex: 3, child: main),
+          const SizedBox(width: 18),
+          Expanded(flex: 2, child: info),
+        ],
+      );
+    },
+  );
+}
+
 /// Foto, nama, peran dan email pemilik akun; sama untuk pengguna dan admin.
 class ProfileIdentityCard extends StatelessWidget {
   final UserEntity? user;
