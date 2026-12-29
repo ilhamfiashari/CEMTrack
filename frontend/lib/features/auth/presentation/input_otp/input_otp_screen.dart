@@ -189,7 +189,8 @@ class _InputOtpScreenState extends State<InputOtpScreen> {
         SizedBox(height: gap + 10),
         AuthOtpInput(
           key: ValueKey('otp-input-$_otpFieldGeneration'),
-          enabled: !_isOtpExpired && !state.isLoading,
+          enabled: !_isOtpExpired,
+          busy: state.isLoading,
           autofocus: true,
           rejections: _otpRejections,
           onChanged: (value) {
