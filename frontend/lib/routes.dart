@@ -234,7 +234,7 @@ String? _guard(BuildContext context, GoRouterState state) {
 /// Konfigurasi router untuk seluruh aplikasi.
 ///
 /// Memetakan path rute ke widget layar dan memasang BLoC yang diperlukan.
-final routes = GoRouter(
+final GoRouter routes = GoRouter(
     navigatorKey: rootNavigatorKey,
     errorBuilder: (context, state) => const NotFoundScreen(),
     // Dievaluasi ulang setiap kali status login berubah (login/logout/sesi
@@ -388,9 +388,13 @@ final routes = GoRouter(
             'pengaturan' => 6,
             _ => state.extra as int? ?? 0,
           };
+          final visit =
+              routes.routerDelegate.currentConfiguration.matches.firstOrNull;
           return BlocProvider(
             create: (context) => sl<AuthBloc>(),
-            child: _themed(() => HomeScreen(initialIndex: tabIndex)),
+            child: _themed(
+              () => HomeScreen(initialIndex: tabIndex, visit: visit),
+            ),
           );
         },
       ),
