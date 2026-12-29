@@ -8,7 +8,6 @@ import '../bloc/home_admin_bloc.dart';
 import '../bloc/home_admin_state.dart';
 import 'header/admin_page_header.dart';
 import 'users/admin_list_panel.dart';
-import 'users/recent_user_activity_panel.dart';
 import 'users/user_list_item_widget.dart';
 
 class UsersWidget extends StatefulWidget {
@@ -315,8 +314,6 @@ class _UsersWidgetState extends State<UsersWidget> {
                   const SizedBox(height: 24),
 
                   _buildSearchAndTable(l10n, filteredUsers, state),
-                  const SizedBox(height: 16),
-                  const RecentUserActivityPanel(),
                 ],
               );
             },
