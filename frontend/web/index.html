@@ -526,6 +526,20 @@
       try { if (wantsLiveScene()) startLiveScene(); } catch (_) { stopWorker(); }
     })();
   </script>
+  <script>
+    // Saat keyboard HP terbuka, browser kadang menggeser layarnya sendiri
+    // supaya kolomnya terlihat, padahal Flutter sudah menggeser formulirnya.
+    // Tergeser dua kali, kolom yang sedang diisi malah keluar dari layar.
+    // Perbesaran dengan dua jari (scale > 1) dibiarkan.
+    if (window.visualViewport) {
+      visualViewport.addEventListener('scroll', function () {
+        if (visualViewport.offsetTop < 1 || visualViewport.scale > 1.01) return;
+        requestAnimationFrame(function () {
+          document.documentElement.scrollIntoView({ block: 'start' });
+        });
+      });
+    }
+  </script>
   <script src="passkey.js" defer></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
