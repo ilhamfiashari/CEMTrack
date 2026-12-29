@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\ChemTracking;
 use App\Models\Vehicle;
+use App\Services\ActivityLogService;
 use App\Services\GeocodingService;
+use App\Services\TripPlausibilityService;
 use Carbon\Carbon;
 use App\Support\Pagination;
 use Illuminate\Http\Request;
@@ -26,8 +29,11 @@ class ChemTrackingController extends Controller
     {
     }
 
-    public function store(Request $request)
-    {
+    public function store(
+        Request $request,
+        TripPlausibilityService $plausibility,
+        ActivityLogService $activityLogs,
+    ) {
         $validator = Validator::make($request->all(), [
             'vehicle_id' => 'bail|required|integer|exists:vehicles,id',
             'distance' => 'required|numeric|min:0|max:100000',
@@ -74,6 +80,14 @@ class ChemTrackingController extends Controller
         // Hanya field yang lolos validasi. `$request->all()` ikut membawa kolom
         // yang fillable tetapi bukan milik klien, mis. read_at (CWE-915).
         $data = $validator->validated();
+
+        if (! $plausibility->isPlausible($data)) {
+            $this->recordImplausibleTrip($request, $activityLogs, $data);
+
+            return response()->json([
+                'message' => 'Perjalanan tidak disimpan: jarak dan waktunya tidak mungkin ditempuh kendaraan. Pastikan GPS palsu tidak aktif.',
+            ], 422);
+        }
 
         // Nama titik lokasi diturunkan dari lat/lng lewat reverse geocoding,
         // bukan dikirim langsung oleh mobile, supaya penamaannya konsisten.
@@ -130,6 +144,32 @@ class ChemTrackingController extends Controller
             'message' => 'Tracking data saved successfully',
             'data' => $tracking
         ], 201);
+    }
+
+    /**
+     * Terlihat admin di "Aktivitas Keamanan Terbaru". Aplikasi mencoba ulang
+     * penyimpanan yang gagal, jadi penolakan beruntun dicatat sekali.
+     */
+    private function recordImplausibleTrip(Request $request, ActivityLogService $activityLogs, array $trip): void
+    {
+        $alreadyRecorded = ActivityLog::where('user_id', $request->user()->id)
+            ->where('type', ActivityLog::TYPE_FAKE_GPS)
+            ->where('created_at', '>=', now()->subMinutes(10))
+            ->whereNotNull('metadata')
+            ->exists();
+
+        if ($alreadyRecorded) {
+            return;
+        }
+
+        $activityLogs->record(
+            $request->user(),
+            ActivityLog::TYPE_FAKE_GPS,
+            'Perjalanan ditolak karena tidak mungkin ditempuh kendaraan',
+            $request,
+            'failed',
+            ['distance' => (float) $trip['distance'], 'duration' => $trip['duration']],
+        );
     }
 
     /**
