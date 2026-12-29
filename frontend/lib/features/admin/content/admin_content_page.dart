@@ -31,10 +31,9 @@ class AdminContentPage extends StatelessWidget {
               AppLocalizations.of(context)!,
               short: true,
             ),
-            selectedIndex: 4,
-            onSelected: (index) => index == 4
-                ? context.pop()
-                : context.go(Routes.adminHome, extra: index),
+            // Dibuka dari Pengaturan, yang tidak ada di menu bawah.
+            selectedIndex: -1,
+            onSelected: (index) => context.go(Routes.adminHome, extra: index),
           ),
     child: child,
   );
