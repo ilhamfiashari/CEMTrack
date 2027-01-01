@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" role="img" aria-label="Figure 1: Multi-Tier System Architecture and Defense-in-Depth Topology of CEMTrack">
+  <defs>
+    <style>
+      .bg { fill: #FFFFFF; }
+      .title { font: 700 18px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #0F172A; }
+      .subtitle { font: 500 12.5px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #475569; }
+      .tier-label { font: 700 11px "Inter", -apple-system, sans-serif; letter-spacing: 0.08em; fill: #334155; }
+      .node-title { font: 700 13px "Inter", -apple-system, sans-serif; fill: #0F172A; }
+      .node-sub { font: 500 11px "Inter", -apple-system, sans-serif; fill: #475569; }
+      .node-white { font: 700 13px "Inter", -apple-system, sans-serif; fill: #FFFFFF; }
+      .node-white-sub { font: 500 10.5px "Inter", -apple-system, sans-serif; fill: #DCFCE7; }
+      .edge-label { font: 600 10.5px "Inter", -apple-system, sans-serif; fill: #334155; }
+      .badge-green { font: 700 10px "Inter", -apple-system, sans-serif; fill: #15803D; }
+      .badge-navy { font: 700 10px "Inter", -apple-system, sans-serif; fill: #1E3A8A; }
+      .badge-teal { font: 700 10px "Inter", -apple-system, sans-serif; fill: #0F766E; }
+      .badge-amber { font: 700 10px "Inter", -apple-system, sans-serif; fill: #B45309; }
+      .caption { font: 500 11.5px "Georgia", "Times New Roman", serif; fill: #334155; }
+      .caption-bold { font: 700 11.5px "Georgia", "Times New Roman", serif; fill: #0F172A; }
+    </style>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#148A2E"/>
+    </marker>
+    <marker id="arrow-navy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0B2347"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas -->
+  <rect class="bg" width="1200" height="680" rx="12"/>
+  <rect x="12" y="12" width="1176" height="656" rx="10" fill="none" stroke="#E2E8F0" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="36" y="46" class="title">CEMTrack v1.7.1 — Multi-Tier System Architecture &amp; Defense-in-Depth Topology</text>
+  <text x="36" y="66" class="subtitle">Cross-platform Flutter clients connected to hardened non-root read-only Docker containers on AlmaLinux 10.2 (SELinux enforcing) with air-gapped AI inference</text>
+  <line x1="36" y1="80" x2="1164" y2="80" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- TIER 1: CLIENT LAYER -->
+  <rect x="36" y="96" width="248" height="492" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="5 3"/>
+  <text x="52" y="118" class="tier-label">TIER 1 · CLIENT LAYER (FLUTTER)</text>
+
+  <g filter="url(#card-shadow)">
+    <rect x="52" y="134" width="216" height="134" rx="10" fill="#FFFFFF" stroke="#148A2E" stroke-width="1.6"/>
+    <rect x="52" y="134" width="216" height="28" rx="10" fill="#F0FDF4"/>
+    <text x="64" y="152" class="badge-green">WEB APP · cemtrack.id</text>
+    <text x="64" y="178" class="node-title">Flutter Web (CanvasKit)</text>
+    <text x="64" y="196" class="node-sub">• BLoC/Cubit + GoRouter + GetIt</text>
+    <text x="64" y="212" class="node-sub">• Living Lakeside Weather UI (30 fps)</text>
+    <text x="64" y="228" class="node-sub">• WebAuthn Passkeys (JS Interop)</text>
+    <text x="64" y="244" class="node-sub">• Bilingual ID/EN + PDF Export</text>
+    <text x="64" y="260" class="node-sub">• User Portal &amp; Admin Console</text>
+  </g>
+
+  <g filter="url(#card-shadow)">
+    <rect x="52" y="286" width="216" height="142" rx="10" fill="#FFFFFF" stroke="#0B2347" stroke-width="1.6"/>
+    <rect x="52" y="286" width="216" height="28" rx="10" fill="#EFF6FF"/>
+    <text x="64" y="304" class="badge-navy">ANDROID APK &amp; iOS v1.7.1</text>
+    <text x="64" y="330" class="node-title">Native Mobile App</text>
+    <text x="64" y="348" class="node-sub">• Android Auto-Drive (DriveDetection.kt)</text>
+    <text x="64" y="364" class="node-sub">• Foreground GPS + Live Speedometer</text>
+    <text x="64" y="380" class="node-sub">• LocationGuard (isMocked + Jump Filter)</text>
+    <text x="64" y="396" class="node-sub">• Real-Time CO₂ / CH₄ / N₂O Engine</text>
+    <text x="64" y="412" class="node-sub">• allowBackup=false, Cleartext=false</text>
+  </g>
+
+  <g filter="url(#card-shadow)">
+    <rect x="52" y="446" width="216" height="124" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+    <rect x="52" y="446" width="216" height="28" rx="10" fill="#F0FDFA"/>
+    <text x="64" y="464" class="badge-teal">CLEAN ARCHITECTURE</text>
+    <text x="64" y="490" class="node-title">Feature-First Modules</text>
+    <text x="64" y="508" class="node-sub">• domain/ → Entities &amp; UseCases</text>
+    <text x="64" y="524" class="node-sub">• data/ → Freezed Models &amp; Dio</text>
+    <text x="64" y="540" class="node-sub">• presentation/ → BLoC &amp; Adaptive UI</text>
+    <text x="64" y="556" class="node-sub">• 556 Unit, Widget &amp; Fuzz Tests</text>
+  </g>
+
+  <!-- TIER 2: EDGE & PROXY -->
+  <rect x="312" y="96" width="212" height="492" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="5 3"/>
+  <text x="328" y="118" class="tier-label">TIER 2 · EDGE &amp; TLS GATEWAY</text>
+
+  <g filter="url(#card-shadow)">
+    <rect x="328" y="134" width="180" height="170" rx="10" fill="#0B2347"/>
+    <text x="342" y="160" class="node-white">Nginx 1.30 (Non-Root)</text>
+    <text x="342" y="178" class="node-white-sub">Read-Only Rootfs · cap_drop: ALL</text>
+    <line x1="342" y1="190" x2="494" y2="190" stroke="#1E3A8A" stroke-width="1"/>
+    <text x="342" y="210" class="node-white-sub">• TLS 1.2 / 1.3 (Let's Encrypt)</text>
+    <text x="342" y="226" class="node-white-sub">• HSTS + Blocking Web CSP</text>
+    <text x="342" y="242" class="node-white-sub">• COOP + nosniff + server_tokens off</text>
+    <text x="342" y="258" class="node-white-sub">• Serves Flutter Web Bundle</text>
+    <text x="342" y="274" class="node-white-sub">• FastCGI Proxy → PHP-FPM</text>
+    <text x="342" y="290" class="node-white-sub">• Static Signed APK Downloads</text>
+  </g>
+
+  <g filter="url(#card-shadow)">
+    <rect x="328" y="326" width="180" height="120" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+    <rect x="328" y="326" width="180" height="28" rx="10" fill="#FFFBEB"/>
+    <text x="340" y="344" class="badge-amber">HOST HARDENING</text>
+    <text x="340" y="370" class="node-title">AlmaLinux 10.2 VPS</text>
+    <text x="340" y="388" class="node-sub">• SELinux Enforcing Mode</text>
+    <text x="340" y="404" class="node-sub">• firewalld (80/443 + SSH Key)</text>
+    <text x="340" y="420" class="node-sub">• dnf-automatic OS Patching</text>
+    <text x="340" y="436" class="node-sub">• Certbot Auto-Renewal</text>
+  </g>
+
+  <g filter="url(#card-shadow)">
+    <rect x="328" y="466" width="180" height="104" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+    <rect x="328" y="466" width="180" height="28" rx="10" fill="#F1F5F9"/>
+    <text x="340" y="484" class="tier-label">OWASP 2025 / CWE 2026</text>
+    <text x="340" y="510" class="node-title">Security Controls</text>
+    <text x="340" y="528" class="node-sub">• Per-IP &amp; Per-Account Throttle</text>
+    <text x="340" y="544" class="node-sub">• EXIF/GPS Stripping &amp; Whitelist</text>
+    <text x="340" y="560" class="node-sub">• SHA-256 Reset Tokens &amp; HMAC</text>
+  </g>
+
+  <!-- TIER 3: APPLICATION & DATA CORE -->
+  <rect x="552" y="96" width="316" height="492" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="5 3"/>
+  <text x="568" y="118" class="tier-label">TIER 3 · API CORE &amp; PERSISTENCE</text>
+
+  <g filter="url(#card-shadow)">
+    <rect x="568" y="134" width="284" height="262" rx="10" fill="#FFFFFF" stroke="#148A2E" stroke-width="1.8"/>
+    <rect x="568" y="134" width="284" height="30" rx="10" fill="#148A2E"/>
+    <text x="582" y="154" class="node-white">Laravel 13 API (PHP 8.5-FPM · Non-Root)</text>
+    <text x="582" y="182" class="node-title">Authentication, MFA &amp; Governance</text>
+    <text x="582" y="200" class="node-sub">• Sanctum Bearer Tokens (Idle + 30d Expiry)</text>
+    <text x="582" y="216" class="node-sub">• Google OAuth + WebAuthn Passkeys + TOTP + Email OTP</text>
+    <text x="582" y="232" class="node-sub">• LoginAnomalyService (IP History + Session Revoke)</text>
+    <text x="582" y="248" class="node-sub">• Dynamic SecurityPolicy &amp; EnforceMaintenance</text>
+    <line x1="582" y1="262" x2="838" y2="262" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="582" y="282" class="node-title">Telemetry, Plausibility &amp; Admin Services</text>
+    <text x="582" y="300" class="node-sub">• ChemTrackingController (Trips, Recaps, Stats)</text>
+    <text x="582" y="316" class="node-sub">• TripPlausibilityService (Anti-GPS-Spoofing Gate)</text>
+    <text x="582" y="332" class="node-sub">• PredictionController (24×23 Matrix Builder + XAI)</text>
+    <text x="582" y="348" class="node-sub">• MediaController (Safe EXIF-Stripped File Proxy)</text>
+    <text x="582" y="364" class="node-sub">• BackupService (Encrypted/Restricted Superadmin Dump)</text>
+    <text x="582" y="380" class="node-sub">• 492 PHPUnit, Security Inventory &amp; Fuzz Tests</text>
+  </g>
+
+  <g filter="url(#card-shadow)">
+    <rect x="568" y="416" width="284" height="154" rx="10" fill="#FFFFFF" stroke="#0B2347" stroke-width="1.6"/>
+    <rect x="568" y="416" width="284" height="28" rx="10" fill="#EFF6FF"/>
+    <text x="582" y="434" class="badge-navy">RELATIONAL STORAGE · INTERNAL BRIDGE</text>
+    <text x="582" y="460" class="node-title">MariaDB 10.11 Container</text>
+    <text x="582" y="478" class="node-sub">• Users, Passkeys, Vehicles, ChemTrackings (Route JSON)</text>
+    <text x="582" y="494" class="node-sub">• LoginLogs, LoginAttempts, ActivityLogs (TYPE_FAKE_GPS)</text>
+    <text x="582" y="510" class="node-sub">• Append-Only SecurityPolicies &amp; About Versions</text>
+    <text x="582" y="526" class="node-sub">• CMS Content (EcoTips, Insights, FAQ, Privacy, Maintenance)</text>
+    <text x="582" y="542" class="node-sub">• Isolated Volume Storage (No Public Port Exposure)</text>
+  </g>
+
+  <!-- TIER 4: AIR-GAPPED AI & EXTERNAL APIS -->
+  <rect x="896" y="96" width="268" height="492" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="5 3"/>
+  <text x="912" y="118" class="tier-label">TIER 4 · INTERNAL AI &amp; EXTERNAL APIS</text>
+
+  <g filter="url(#card-shadow)">
+    <rect x="912" y="134" width="236" height="218" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
+    <rect x="912" y="134" width="236" height="30" rx="10" fill="#0F766E"/>
+    <text x="926" y="154" class="node-white">AI Inference Service (Port 8100)</text>
+    <text x="926" y="182" class="node-title">FastAPI + Pure-NumPy Runtime</text>
+    <text x="926" y="200" class="node-sub">• Air-Gapped Docker Bridge Only</text>
+    <text x="926" y="216" class="node-sub">• Fail-Closed X-Internal-Token Auth</text>
+    <text x="926" y="232" class="node-sub">• 2-Layer Stacked LSTM Network</text>
+    <text x="926" y="248" class="node-sub">• 3-Stack Residual N-BEATS Network</text>
+    <text x="926" y="264" class="node-sub">• Exported cemtrack_models.npz</text>
+    <text x="926" y="280" class="node-sub">• 48-Step Recursive Multi-Gas Forecast</text>
+    <text x="926" y="296" class="node-sub">• Strict |x| ≤ 1e9 &amp; Finite Validation</text>
+    <text x="926" y="312" class="node-sub">• 30 Contract, Security &amp; Hypothesis Tests</text>
+    <text x="926" y="330" class="badge-teal">Zero TensorFlow Runtime Overhead</text>
+  </g>
+
+  <g filter="url(#card-shadow)">
+    <rect x="912" y="374" width="236" height="196" rx="10" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4"/>
+    <rect x="912" y="374" width="236" height="28" rx="10" fill="#F1F5F9"/>
+    <text x="926" y="392" class="tier-label">FIXED-DESTINATION EXTERNAL APIS</text>
+    <text x="926" y="418" class="node-title">Proxied &amp; SSRF-Safe Integrations</text>
+    <text x="926" y="438" class="node-sub">• Nominatim / OSM (Reverse Geocode)</text>
+    <text x="926" y="456" class="node-sub">• Geoapify Static Maps (Route Previews)</text>
+    <text x="926" y="474" class="node-sub">• Open-Meteo (Live Lakeside Weather)</text>
+    <text x="926" y="492" class="node-sub">• Google Identity (OAuth ID Token Verify)</text>
+    <text x="926" y="510" class="node-sub">• ipapi.co (30-Day Cached IP Location)</text>
+    <text x="926" y="528" class="node-sub">• SMTP Port 2525 (OTP &amp; Alerts)</text>
+    <text x="926" y="548" class="badge-navy">No User-Controlled Egress Hosts</text>
+  </g>
+
+  <!-- ARROWS -->
+  <!-- Tier 1 -> Tier 2 -->
+  <line x1="268" y1="200" x2="326" y2="200" stroke="#148A2E" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="275" y="192" class="edge-label">HTTPS</text>
+  <line x1="268" y1="356" x2="326" y2="245" stroke="#0B2347" stroke-width="2" marker-end="url(#arrow-navy)"/>
+  <text x="272" y="318" class="edge-label">Bearer</text>
+
+  <!-- Tier 2 -> Tier 3 -->
+  <line x1="508" y1="215" x2="566" y2="215" stroke="#148A2E" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="514" y="206" class="edge-label">FastCGI</text>
+
+  <!-- Laravel -> MariaDB -->
+  <line x1="710" y1="396" x2="710" y2="414" stroke="#0B2347" stroke-width="2" marker-end="url(#arrow-navy)"/>
+  <text x="720" y="410" class="edge-label">PDO / SQL</text>
+
+  <!-- Laravel -> AI Service -->
+  <line x1="852" y1="242" x2="910" y2="242" stroke="#0F766E" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="857" y="233" class="edge-label">POST /predict</text>
+  <text x="856" y="256" class="node-sub">X-Token</text>
+
+  <!-- Laravel -> External APIs -->
+  <line x1="852" y1="355" x2="910" y2="440" stroke="#475569" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-slate)"/>
+  <text x="855" y="395" class="edge-label">HTTPS</text>
+
+  <!-- Caption -->
+  <line x1="36" y1="608" x2="1164" y2="608" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="36" y="632" class="caption-bold">Figure 1.</text>
+  <text x="96" y="632" class="caption">Multi-tier defense-in-depth topology of CEMTrack v1.7.1. All four production Docker services (nginx, app, db, ai) execute on an internal bridge network</text>
+  <text x="36" y="650" class="caption">with read-only root filesystems, non-root users, and dropped Linux capabilities, isolating MariaDB and FastAPI inference strictly from public ingress.</text>
+</svg>

@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-label="Figure 2: Integrated Algorithmic Methodology Pipeline of CEMTrack">
+  <defs>
+    <style>
+      .bg { fill: #FFFFFF; }
+      .title { font: 700 18px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #0F172A; }
+      .subtitle { font: 500 12.5px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #475569; }
+      .sec-title { font: 700 13.5px "Inter", -apple-system, sans-serif; fill: #0F172A; }
+      .box-title { font: 700 12px "Inter", -apple-system, sans-serif; fill: #0F172A; }
+      .box-sub { font: 500 10.5px "Inter", -apple-system, sans-serif; fill: #475569; }
+      .formula { font: 600 11px "JetBrains Mono", "SFMono-Regular", Menlo, monospace; fill: #0B2347; }
+      .pill-green { font: 700 10px "Inter", -apple-system, sans-serif; fill: #15803D; }
+      .pill-navy { font: 700 10px "Inter", -apple-system, sans-serif; fill: #1E3A8A; }
+      .pill-teal { font: 700 10px "Inter", -apple-system, sans-serif; fill: #0F766E; }
+      .pill-amber { font: 700 10px "Inter", -apple-system, sans-serif; fill: #B45309; }
+      .caption { font: 500 11.5px "Georgia", "Times New Roman", serif; fill: #334155; }
+      .caption-bold { font: 700 11.5px "Georgia", "Times New Roman", serif; fill: #0F172A; }
+    </style>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#148A2E"/>
+    </marker>
+    <marker id="arr-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0B2347"/>
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect class="bg" width="1200" height="720" rx="12"/>
+  <rect x="12" y="12" width="1176" height="696" rx="10" fill="none" stroke="#E2E8F0" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="36" y="46" class="title">CEMTrack v1.7.1 — Integrated Algorithmic Methodology Pipeline</text>
+  <text x="36" y="66" class="subtitle">End-to-end telemetry integrity, multi-gas IPCC AR6 emission modeling, dual deep-learning time-series forecasting, and zero-trust security enforcement</text>
+  <line x1="36" y1="80" x2="1164" y2="80" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- PIPELINE A: Auto-Drive & Anti-GPS-Spoofing -->
+  <rect x="36" y="96" width="1128" height="126" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.2"/>
+  <text x="52" y="118" class="sec-title">(a) Android Auto-Drive Detection &amp; Dual-Layer Anti-GPS-Spoofing Guard</text>
+
+  <rect x="52" y="130" width="236" height="78" rx="8" fill="#FFFFFF" stroke="#148A2E" stroke-width="1.3"/>
+  <text x="64" y="148" class="pill-green">1. AUTO-DRIVE SENSOR FUSION</text>
+  <text x="64" y="166" class="box-title">DriveDetection.kt + DriveDetector</text>
+  <text x="64" y="182" class="box-sub">• Motion activity + GPS speed hold</text>
+  <text x="64" y="197" class="formula">v ≥ 20 km/h (8s) | 12 km/h (4s)</text>
+
+  <line x1="288" y1="169" x2="318" y2="169" stroke="#148A2E" stroke-width="1.8" marker-end="url(#arr-g)"/>
+
+  <rect x="320" y="130" width="262" height="78" rx="8" fill="#FFFFFF" stroke="#148A2E" stroke-width="1.3"/>
+  <text x="332" y="148" class="pill-green">2. CLIENT KINEMATIC FILTER</text>
+  <text x="332" y="166" class="box-title">LocationGuard (Client-Side)</text>
+  <text x="332" y="182" class="box-sub">• Rejects OS isMocked + teleport jumps</text>
+  <text x="332" y="197" class="formula">d ≤ 100m + acc₁ + acc₂ + 70·Δt</text>
+
+  <line x1="582" y1="169" x2="612" y2="169" stroke="#148A2E" stroke-width="1.8" marker-end="url(#arr-g)"/>
+
+  <rect x="614" y="130" width="276" height="78" rx="8" fill="#FFFFFF" stroke="#148A2E" stroke-width="1.3"/>
+  <text x="626" y="148" class="pill-green">3. SERVER PLAUSIBILITY GATE</text>
+  <text x="626" y="166" class="box-title">TripPlausibilityService (Laravel)</text>
+  <text x="626" y="182" class="box-sub">• Independent of client honesty (&gt;1 km)</text>
+  <text x="626" y="197" class="formula">v̄ ≤ 200 km/h ∧ d ≤ 1.5·d_route + 1km</text>
+
+  <line x1="890" y1="169" x2="920" y2="169" stroke="#148A2E" stroke-width="1.8" marker-end="url(#arr-g)"/>
+
+  <rect x="922" y="130" width="226" height="78" rx="8" fill="#FFFFFF" stroke="#148A2E" stroke-width="1.3"/>
+  <text x="934" y="148" class="pill-green">4. AUDIT &amp; ENFORCEMENT</text>
+  <text x="934" y="166" class="box-title">Reject HTTP 422 + Audit Log</text>
+  <text x="934" y="182" class="box-sub">• Logs TYPE_FAKE_GPS (10m dedup)</text>
+  <text x="934" y="197" class="box-sub">• Visible in Admin Security Console</text>
+
+  <!-- PIPELINE B: Multi-Gas Emission Estimation -->
+  <rect x="36" y="236" width="1128" height="126" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="52" y="258" class="sec-title">(b) Real-Time Vehicle Emission Calculation &amp; Spatial Enrichment</text>
+
+  <rect x="52" y="270" width="256" height="78" rx="8" fill="#FFFFFF" stroke="#0B2347" stroke-width="1.3"/>
+  <text x="64" y="288" class="pill-navy">1. HAVERSINE TRAJECTORY</text>
+  <text x="64" y="306" class="box-title">GPS Path &amp; Velocity Metrics</text>
+  <text x="64" y="322" class="box-sub">• Up to 2,000 route points per trip</text>
+  <text x="64" y="337" class="formula">d = 2R·arcsin(√(sin²Δφ/2 + …))</text>
+
+  <line x1="308" y1="309" x2="338" y2="309" stroke="#0B2347" stroke-width="1.8" marker-end="url(#arr-n)"/>
+
+  <rect x="340" y="270" width="256" height="78" rx="8" fill="#FFFFFF" stroke="#0B2347" stroke-width="1.3"/>
+  <text x="352" y="288" class="pill-navy">2. EURO CLASS FACTORS</text>
+  <text x="352" y="306" class="box-title">Fuel × Vehicle × Euro 2/3/4</text>
+  <text x="352" y="322" class="box-sub">• Petrol &amp; Diesel emission lookup</text>
+  <text x="352" y="337" class="formula">E_gas = EF_gas(fuel, class, euro) · d</text>
+
+  <line x1="596" y1="309" x2="626" y2="309" stroke="#0B2347" stroke-width="1.8" marker-end="url(#arr-n)"/>
+
+  <rect x="628" y="270" width="268" height="78" rx="8" fill="#FFFFFF" stroke="#0B2347" stroke-width="1.3"/>
+  <text x="640" y="288" class="pill-navy">3. IPCC AR6 GWP100 WEIGHTING</text>
+  <text x="640" y="306" class="box-title">Composite CO₂e Aggregation</text>
+  <text x="640" y="322" class="box-sub">• Consistent across Flutter &amp; Laravel</text>
+  <text x="640" y="337" class="formula">E_tot = 0.1·CO₂ + 27.2·CH₄ + 273·N₂O</text>
+
+  <line x1="896" y1="309" x2="926" y2="309" stroke="#0B2347" stroke-width="1.8" marker-end="url(#arr-n)"/>
+
+  <rect x="928" y="270" width="220" height="78" rx="8" fill="#FFFFFF" stroke="#0B2347" stroke-width="1.3"/>
+  <text x="940" y="288" class="pill-navy">4. MAPS &amp; REPORTING</text>
+  <text x="940" y="306" class="box-title">Geocode, Route &amp; PDF Export</text>
+  <text x="940" y="322" class="box-sub">• Concurrent Nominatim reverse geocode</text>
+  <text x="940" y="337" class="box-sub">• Geoapify static route + PDF summary</text>
+
+  <!-- PIPELINE C: Dual Deep Learning Forecasting -->
+  <rect x="36" y="376" width="1128" height="126" rx="10" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.2"/>
+  <text x="52" y="398" class="sec-title">(c) Dual Deep-Learning Time-Series Emission Forecasting (Pure-NumPy LSTM &amp; N-BEATS) + XAI</text>
+
+  <rect x="52" y="410" width="236" height="78" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.3"/>
+  <text x="64" y="428" class="pill-teal">1. FEATURE ENGINEERING</text>
+  <text x="64" y="446" class="box-title">Dual-Fuel Sliding Windows</text>
+  <text x="64" y="462" class="box-sub">• Separate Petrol &amp; Diesel tensors</text>
+  <text x="64" y="477" class="formula">X ∈ ℝ^(24 × 23), Min-Max scaled</text>
+
+  <line x1="288" y1="449" x2="318" y2="449" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arr-t)"/>
+
+  <rect x="320" y="410" width="272" height="78" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.3"/>
+  <text x="332" y="428" class="pill-teal">2. NEURAL BACKBONE (.NPZ)</text>
+  <text x="332" y="446" class="box-title">2-Layer LSTM  OR  3-Stack N-BEATS</text>
+  <text x="332" y="462" class="box-sub">• LSTM: 2× gated recurrent + ReLU dense</text>
+  <text x="332" y="477" class="box-sub">• N-BEATS: 3× doubly-residual 4-FC stacks</text>
+
+  <line x1="592" y1="449" x2="622" y2="449" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arr-t)"/>
+
+  <rect x="624" y="410" width="268" height="78" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.3"/>
+  <text x="636" y="428" class="pill-teal">3. RECURSIVE MULTI-HORIZON</text>
+  <text x="636" y="446" class="box-title">48-Step Autoregressive Rollout</text>
+  <text x="636" y="462" class="box-sub">• Feeds predicted gases back into window</text>
+  <text x="636" y="477" class="formula">ŷ_g = y_norm · (max_g − min_g) + min_g</text>
+
+  <line x1="892" y1="449" x2="922" y2="449" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arr-t)"/>
+
+  <rect x="924" y="410" width="224" height="78" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.3"/>
+  <text x="936" y="428" class="pill-teal">4. DECISION INTELLIGENCE</text>
+  <text x="936" y="446" class="box-title">Admin Forecast &amp; XAI Insights</text>
+  <text x="936" y="462" class="box-sub">• Weekly/Monthly/Yearly CO₂, CH₄, N₂O</text>
+  <text x="936" y="477" class="box-sub">• Feature importance &amp; policy advice</text>
+
+  <!-- PIPELINE D: Zero-Trust Auth & Anomaly Defense -->
+  <rect x="36" y="516" width="1128" height="126" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.2"/>
+  <text x="52" y="538" class="sec-title">(d) Zero-Trust Authentication, Behavioral Anomaly Detection &amp; Media Hygiene</text>
+
+  <rect x="52" y="550" width="248" height="78" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.3"/>
+  <text x="64" y="568" class="pill-amber">1. ADAPTIVE MFA CEREMONY</text>
+  <text x="64" y="586" class="box-title">Passkey / TOTP / Email OTP</text>
+  <text x="64" y="602" class="box-sub">• WebAuthn public-key credentials</text>
+  <text x="64" y="617" class="box-sub">• Atomic 10-fail / 15-min lockout</text>
+
+  <line x1="300" y1="589" x2="330" y2="589" stroke="#D97706" stroke-width="1.8" marker-end="url(#arr-a)"/>
+
+  <rect x="332" y="550" width="256" height="78" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.3"/>
+  <text x="344" y="568" class="pill-amber">2. IP ANOMALY DETECTION</text>
+  <text x="344" y="586" class="box-title">LoginAnomalyService</text>
+  <text x="344" y="602" class="box-sub">• Flags unseen IP vs account history</text>
+  <text x="344" y="617" class="box-sub">• 1-tap "This was me" or revoke all</text>
+
+  <line x1="588" y1="589" x2="618" y2="589" stroke="#D97706" stroke-width="1.8" marker-end="url(#arr-a)"/>
+
+  <rect x="620" y="550" width="258" height="78" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.3"/>
+  <text x="632" y="568" class="pill-amber">3. MEDIA SANITIZATION (CWE-434)</text>
+  <text x="632" y="586" class="box-title">PhotoUpload &amp; MediaController</text>
+  <text x="632" y="602" class="box-sub">• Magic-byte check, strip EXIF/GPS</text>
+  <text x="632" y="617" class="box-sub">• Rejects polyglots &amp; path traversal</text>
+
+  <line x1="878" y1="589" x2="908" y2="589" stroke="#D97706" stroke-width="1.8" marker-end="url(#arr-a)"/>
+
+  <rect x="910" y="550" width="238" height="78" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.3"/>
+  <text x="922" y="568" class="pill-amber">4. CONTINUOUS GOVERNANCE</text>
+  <text x="922" y="586" class="box-title">Security &amp; Access Console</text>
+  <text x="922" y="602" class="box-sub">• Cross-user active session revocation</text>
+  <text x="922" y="617" class="box-sub">• Append-only SecurityPolicy &amp; logs</text>
+
+  <!-- Caption -->
+  <line x1="36" y1="658" x2="1164" y2="658" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="36" y="680" class="caption-bold">Figure 2.</text>
+  <text x="96" y="680" class="caption">Integrated algorithmic pipeline of CEMTrack combining client/server GPS spoofing rejection, Euro-class multi-gas GWP100 emission modeling,</text>
+  <text x="36" y="698" class="caption">pure-NumPy LSTM and N-BEATS 48-step recursive forecasting with XAI attribution, and defense-in-depth account security.</text>
+</svg>

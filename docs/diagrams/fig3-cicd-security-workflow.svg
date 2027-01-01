@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" width="1200" height="580" role="img" aria-label="Figure 3: DevSecOps Verification, Security Scanning, and Automated Production Deployment Pipeline">
+  <defs>
+    <style>
+      .bg { fill: #FFFFFF; }
+      .title { font: 700 18px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #0F172A; }
+      .subtitle { font: 500 12.5px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #475569; }
+      .tier-label { font: 700 10.5px "Inter", -apple-system, sans-serif; letter-spacing: 0.08em; fill: #334155; }
+      .node-title { font: 700 12.5px "Inter", -apple-system, sans-serif; fill: #0F172A; }
+      .node-sub { font: 500 10.8px "Inter", -apple-system, sans-serif; fill: #475569; }
+      .node-white { font: 700 12.5px "Inter", -apple-system, sans-serif; fill: #FFFFFF; }
+      .node-white-sub { font: 500 10.5px "Inter", -apple-system, sans-serif; fill: #DBEAFE; }
+      .badge-g { font: 700 10px "Inter", -apple-system, sans-serif; fill: #15803D; }
+      .badge-b { font: 700 10px "Inter", -apple-system, sans-serif; fill: #1D4ED8; }
+      .badge-t { font: 700 10px "Inter", -apple-system, sans-serif; fill: #0F766E; }
+      .badge-a { font: 700 10px "Inter", -apple-system, sans-serif; fill: #B45309; }
+      .caption { font: 500 11.5px "Georgia", "Times New Roman", serif; fill: #334155; }
+      .caption-bold { font: 700 11.5px "Georgia", "Times New Roman", serif; fill: #0F172A; }
+    </style>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0B2347"/>
+    </marker>
+    <marker id="arr-green2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#148A2E"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect class="bg" width="1200" height="580" rx="12"/>
+  <rect x="12" y="12" width="1176" height="556" rx="10" fill="none" stroke="#E2E8F0" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="36" y="46" class="title">CEMTrack — DevSecOps Verification, Continuous Security &amp; Deployment Pipeline</text>
+  <text x="36" y="66" class="subtitle">SHA-pinned GitHub Actions (1,068+ automated tests, multi-engine SAST/SCA/Fuzz/DAST, weekend auto-maintenance, and rollback-safe VPS deploy)</text>
+  <line x1="36" y1="80" x2="1164" y2="80" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- STAGE 1: TRIGGERS -->
+  <rect x="36" y="98" width="212" height="392" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="5 3"/>
+  <text x="52" y="120" class="tier-label">STAGE 1 · TRIGGERS</text>
+
+  <rect x="52" y="136" width="180" height="96" rx="8" fill="#FFFFFF" stroke="#148A2E" stroke-width="1.5"/>
+  <text x="64" y="156" class="badge-g">CONTINUOUS</text>
+  <text x="64" y="174" class="node-title">Push / Pull Request</text>
+  <text x="64" y="192" class="node-sub">• main branch &amp; PRs</text>
+  <text x="64" y="208" class="node-sub">• Dependabot weekly PRs</text>
+  <text x="64" y="224" class="node-sub">• Concurrency cancellation</text>
+
+  <rect x="52" y="248" width="180" height="106" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+  <text x="64" y="268" class="badge-a">SCHEDULED CRON</text>
+  <text x="64" y="286" class="node-title">Weekend Maintenance</text>
+  <text x="64" y="304" class="node-sub">• Sat &amp; Sun 03:00 WIB</text>
+  <text x="64" y="320" class="node-sub">• Auto-fix Composer/npm/pub</text>
+  <text x="64" y="336" class="node-sub">• Weekly Mon 03:00 CVE scan</text>
+
+  <rect x="52" y="370" width="180" height="102" rx="8" fill="#FFFFFF" stroke="#0B2347" stroke-width="1.5"/>
+  <text x="64" y="390" class="badge-b">CONTROLLED RELEASE</text>
+  <text x="64" y="408" class="node-title">Manual Dispatch</text>
+  <text x="64" y="426" class="node-sub">• workflow_dispatch</text>
+  <text x="64" y="442" class="node-sub">• Typed "DEPLOY" guard</text>
+  <text x="64" y="458" class="node-sub">• Target: backend / web / all</text>
+
+  <!-- STAGE 2: CI GATE -->
+  <rect x="276" y="98" width="290" height="392" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.3"/>
+  <text x="292" y="120" class="tier-label">STAGE 2 · CI GATE (ci.yml)</text>
+
+  <rect x="292" y="136" width="258" height="62" rx="8" fill="#FFFFFF" stroke="#148A2E" stroke-width="1.4"/>
+  <text x="304" y="155" class="node-title">Backend (PHP 8.5 + MariaDB 10.11)</text>
+  <text x="304" y="172" class="node-sub">• 492 PHPUnit + Fuzz + Route Security Tests</text>
+  <text x="304" y="187" class="node-sub">• Argon2id check + composer audit</text>
+
+  <rect x="292" y="208" width="258" height="58" rx="8" fill="#FFFFFF" stroke="#148A2E" stroke-width="1.4"/>
+  <text x="304" y="227" class="node-title">Backend Frontend Assets (Node 24)</text>
+  <text x="304" y="244" class="node-sub">• npm ci --ignore-scripts + npm audit + Vite</text>
+
+  <rect x="292" y="276" width="258" height="62" rx="8" fill="#FFFFFF" stroke="#148A2E" stroke-width="1.4"/>
+  <text x="304" y="295" class="node-title">Frontend (Flutter 3.47.8 / Dart 3.13)</text>
+  <text x="304" y="312" class="node-sub">• flutter pub get + flutter analyze (0 issues)</text>
+  <text x="304" y="327" class="node-sub">• 556 Unit, Widget, Regression &amp; Fuzz Tests</text>
+
+  <rect x="292" y="348" width="258" height="58" rx="8" fill="#FFFFFF" stroke="#148A2E" stroke-width="1.4"/>
+  <text x="304" y="367" class="node-title">AI Service (Python 3.12)</text>
+  <text x="304" y="384" class="node-sub">• 30 Contract, Security &amp; Hypothesis Fuzz Tests</text>
+
+  <rect x="292" y="416" width="258" height="58" rx="8" fill="#FFFFFF" stroke="#148A2E" stroke-width="1.4"/>
+  <text x="304" y="435" class="node-title">Docker Build &amp; Compose Validation</text>
+  <text x="304" y="452" class="node-sub">• docker-compose.prod.yml + amd64 Image Build</text>
+
+  <!-- STAGE 3: SECURITY & QUALITY -->
+  <rect x="594" y="98" width="318" height="392" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text x="610" y="120" class="tier-label">STAGE 3 · SECURITY SUITE (security.yml + CodeQL)</text>
+
+  <rect x="610" y="136" width="286" height="72" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+  <text x="622" y="155" class="badge-b">SAST &amp; SECRET DETECTION</text>
+  <text x="622" y="172" class="node-title">Semgrep + CodeQL + Gitleaks</text>
+  <text x="622" y="188" class="node-sub">• PHP/Python/OWASP + custom Flutter Semgrep rules</text>
+  <text x="622" y="202" class="node-sub">• CodeQL (Actions, C/C++, JS/TS, Python) + full git scan</text>
+
+  <rect x="610" y="218" width="286" height="72" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+  <text x="622" y="237" class="badge-b">SUPPLY CHAIN, CONTAINERS &amp; SBOM</text>
+  <text x="622" y="254" class="node-title">Trivy + OSV + pip-audit + CycloneDX</text>
+  <text x="622" y="270" class="node-sub">• FS &amp; Docker image CVE scans (HIGH/CRITICAL)</text>
+  <text x="622" y="284" class="node-sub">• Hadolint (Dockerfile) + Zizmor (Workflow audit)</text>
+
+  <rect x="610" y="300" width="286" height="72" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+  <text x="622" y="319" class="badge-b">DYNAMIC FUZZING &amp; RUNTIME HYGIENE</text>
+  <text x="622" y="336" class="node-title">Random-Seed Fuzz + EOL + Cert Guard</text>
+  <text x="622" y="352" class="node-sub">• Randomized Laravel API/Upload &amp; Hypothesis fuzz</text>
+  <text x="622" y="366" class="node-sub">• endoflife.date check + TLS cert expiry (&gt;21 days)</text>
+
+  <rect x="610" y="382" width="286" height="90" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+  <text x="622" y="401" class="badge-t">PRODUCTION DAST &amp; TLS AUDIT (SCHEDULED)</text>
+  <text x="622" y="418" class="node-title">OWASP ZAP Baseline + SSLyze</text>
+  <text x="622" y="434" class="node-sub">• Passive web vulnerability scan on cemtrack.id</text>
+  <text x="622" y="450" class="node-sub">• TLS cipher, protocol &amp; HSTS verification</text>
+  <text x="622" y="464" class="node-sub">• Outdated/abandoned check across all 4 ecosystems</text>
+
+  <!-- STAGE 4: PRODUCTION DEPLOY -->
+  <rect x="940" y="98" width="224" height="392" rx="10" fill="#0B2347"/>
+  <text x="956" y="122" class="node-white">STAGE 4 · PRODUCTION</text>
+  <text x="956" y="139" class="node-white-sub">deploy.yml (Rollback-Safe)</text>
+
+  <rect x="956" y="156" width="192" height="72" rx="8" fill="#1E3A8A"/>
+  <text x="968" y="176" class="node-white">1. CI Gate Verification</text>
+  <text x="968" y="194" class="node-white-sub">• Calls ci.yml (must pass)</text>
+  <text x="968" y="210" class="node-white-sub">• main branch only</text>
+
+  <rect x="956" y="242" width="192" height="76" rx="8" fill="#1E3A8A"/>
+  <text x="968" y="262" class="node-white">2. Build &amp; Ship</text>
+  <text x="968" y="280" class="node-white-sub">• amd64 Docker images</text>
+  <text x="968" y="296" class="node-white-sub">• Flutter Web + SELinux relabel</text>
+  <text x="968" y="310" class="node-white-sub">• Automated pre-deploy backup</text>
+
+  <rect x="956" y="332" width="192" height="76" rx="8" fill="#1E3A8A"/>
+  <text x="968" y="352" class="node-white">3. Migrate &amp; Cutover</text>
+  <text x="968" y="370" class="node-white-sub">• Recreate app / ai containers</text>
+  <text x="968" y="386" class="node-white-sub">• php artisan migrate --force</text>
+  <text x="968" y="400" class="node-white-sub">• Reload nginx non-root</text>
+
+  <rect x="956" y="422" width="192" height="52" rx="8" fill="#148A2E"/>
+  <text x="968" y="443" class="node-white">4. Health Check &amp; Rollback</text>
+  <text x="968" y="460" class="node-white-sub">• HTTP 200 verify / auto-revert</text>
+
+  <!-- ARROWS -->
+  <line x1="248" y1="220" x2="274" y2="220" stroke="#148A2E" stroke-width="2" marker-end="url(#arr-green2)"/>
+  <line x1="566" y1="220" x2="592" y2="220" stroke="#0B2347" stroke-width="2" marker-end="url(#arr-dark)"/>
+  <line x1="912" y1="220" x2="938" y2="220" stroke="#0B2347" stroke-width="2" marker-end="url(#arr-dark)"/>
+
+  <!-- Caption -->
+  <line x1="36" y1="510" x2="1164" y2="510" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="36" y="534" class="caption-bold">Figure 3.</text>
+  <text x="96" y="534" class="caption">Automated DevSecOps verification and deployment lifecycle. All GitHub Actions are pinned to immutable commit SHAs with persist-credentials: false,</text>
+  <text x="36" y="552" class="caption">enforcing 1,068+ automated tests, multi-layer security scanners, weekend dependency self-healing, and automated health-checked production rollouts.</text>
+</svg>
